@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-99: Best Practice Summary &amp; DQL Reference</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the ORGNZ series (notebooks 01-10) into a single definitive reference. Each section provides the exact setting, value, or action to take — and a <strong>Validation Queries</strong> subsection with executable DQL to verify your configuration against a live Grail environment.</p>
@@ -206,7 +206,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>4</td>
 <td>Bucket names: lowercase, letter-first, underscores/hyphens only</td>
-<td>Regex: <code>^[a-z][a-z0-9_-]*$</code>; never start with <code>default_</code> or <code>dt_</code> (reserved)</td>
+<td>Regex: <code>^[a-z][a-z0-9_-]{2,99}$</code> (3–100 characters); never start with <code>default_</code> or <code>dt_</code> (reserved)</td>
 <td>Critical</td>
 <td>Naming</td>
 </tr>
@@ -262,7 +262,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy">Best practices for a logs bucket strategy (DT docs)</a> — row 1 as quoted; <em>&quot;Split log buckets by line of business rather than by individual application.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Use Grail buckets to partition data (DT docs)</a> — <em>&quot;We recommend splitting up buckets that receive more than 2 TB of daily ingest.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning">Best practices for data partitioning (DT docs)</a> — row 10a as quoted, <a href="https://docs.dynatrace.com/docs/manage-your-costs/allocate/plan-and-set-up">Set up Cost Allocation (DT docs)</a> — row 7. <a href="https://developer.dynatrace.com/develop/sdks/client-bucket-management/">Bucket management SDK (Dynatrace Developer)</a> — row 4: <em>&quot;Bucket name can not start with&quot;</em> <code>default_</code> or <code>dt_</code>. Where the pages differ, the newer and more specific page is followed (read 10/14/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy">Best practices for a logs bucket strategy (DT docs)</a> — row 1 as quoted; <em>&quot;Split log buckets by line of business rather than by individual application.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Use Grail buckets to partition data (DT docs)</a> — <em>&quot;We recommend splitting up buckets that receive more than 2 TB of daily ingest.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning">Best practices for data partitioning (DT docs)</a> — row 10a as quoted, <a href="https://docs.dynatrace.com/docs/manage-your-costs/allocate/plan-and-set-up">Set up Cost Allocation (DT docs)</a> — row 7. <a href="https://developer.dynatrace.com/develop/sdks/client-bucket-management/">Bucket management SDK (Dynatrace Developer)</a> — row 4: <em>&quot;Bucket name can not start with&quot;</em> <code>default_</code> or <code>dt_</code>; <em>&quot;It has to be between 3-100 characters long and start with a letter&quot;</em>. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">SaaS 1.346 release notes (DT docs)</a> — row 6: <em>&quot;up to 250 custom Grail buckets by default&quot;</em>. Where the pages differ, the newer and more specific page is followed (read 10/14/2026).</sub></p>
 </blockquote>
 <h3>Validation Queries — Bucket Design</h3>
 <p>List all buckets with data type, retention, and estimated storage:</p>
@@ -336,12 +336,15 @@ fetch dt.system.buckets
 <tr>
 <td>17</td>
 <td>Never lower retention without understanding data loss</td>
-<td>Reducing retention immediately deletes data older than the new setting; this is irreversible</td>
+<td>Reducing retention permanently deletes data older than the new setting; the deletion can take up to a few days</td>
 <td>Critical</td>
 <td>Operations</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 release notes (DT docs)</a> — row 13: <em>&quot;By default, metrics are stored in the system default bucket (default_metrics) for 462 days.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Organize data in Grail (DT docs)</a> — row 17: <em>&quot;shortening the retention period will permanently delete all data exceeding the new limit&quot;</em>, <em>&quot;deleting data can take up to a few days&quot;</em>.</sub></p>
+</blockquote>
 <h3>Validation Queries — Retention Strategy</h3>
 <p>Compare retention settings across all bucket types:</p>
 <pre><code class="language-dql">// Compare bucket retention configurations — verify each tier matches its compliance requirement
@@ -559,7 +562,7 @@ fetch logs, from:-1h
 <tr>
 <td>37</td>
 <td>Plan security context hierarchy before implementation</td>
-<td>Context values are assigned to records at ingest time; changing schema requires re-ingesting data</td>
+<td>OpenPipeline's security context processors assign <code>dt.security_context</code> <em>&quot;when new data arrives&quot;</em> (<a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/advanced-permission-setup">advanced permission setup (DT docs)</a>)</td>
 <td>Critical</td>
 <td>Planning</td>
 </tr>
@@ -726,7 +729,7 @@ fetch logs, from:-1h
 <tr>
 <td>51</td>
 <td>Limit segment variable dropdowns to 15,000 values</td>
-<td>15,000 values in the variable dropdown (5 MB byte cap also applies); 100 selected values per segment</td>
+<td>15,000 values in the variable dropdown (5 MB byte cap also applies); 100 selected values per segment (classic entities only)</td>
 <td>Recommended</td>
 <td>Architecture</td>
 </tr>
@@ -845,6 +848,9 @@ fetch logs, from:-1h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-345">OneAgent 1.345 release notes (DT docs)</a> — row 60a, as quoted.</sub></p>
+</blockquote>
 <h3>Validation Queries — Metadata Enrichment</h3>
 <p>Audit primary Grail field coverage before building segment definitions:</p>
 <pre><code class="language-dql">// Audit primary Grail field coverage on logs — low-coverage fields need enrichment before segment use
@@ -921,7 +927,7 @@ smartscapeNodes &quot;K8S_NAMESPACE&quot;
 <tr>
 <td>63</td>
 <td>Use exact match (<code>=</code>) over pattern match in segment filters</td>
-<td><code>=</code> is faster than <code>starts-with</code>; use exact values when known</td>
+<td>Use exact values when known; they are simpler to review</td>
 <td>Recommended</td>
 <td>Performance</td>
 </tr>
@@ -1052,14 +1058,14 @@ fetch logs, from:-1h
 <tr>
 <td>77</td>
 <td>Bucket deletion destroys all data permanently</td>
-<td>Deleting a bucket removes ALL records immediately and irreversibly</td>
+<td>Deleting a bucket permanently deletes it and all its records (irreversible). Deletion runs asynchronously, and is refused (409) while an OpenPipeline processor still references the bucket</td>
 <td>Critical</td>
 <td>Operations</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail">Record deletion in Grail via API (DT docs)</a> — row 76: <em>&quot;You can delete records from Grail using the API by leveraging DQL&quot;</em>; <em>&quot;The maximum timeframe for a record deletion request is 24 hours.&quot;</em>; <em>&quot;The end of the timeframe must be at least 4 hours prior to the time of record deletion.&quot;</em>; <em>&quot;Deleting data using the record deletion API is a hard delete, but it won't reduce the bucket size.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail">Record deletion in Grail via API (DT docs)</a> — row 76: <em>&quot;You can delete records from Grail using the API by leveraging DQL&quot;</em>; <em>&quot;The maximum timeframe for a record deletion request is 24 hours.&quot;</em>; <em>&quot;The end of the timeframe must be at least 4 hours prior to the time of record deletion.&quot;</em>; <em>&quot;Deleting data using the record deletion API is a hard delete, but it won't reduce the bucket size.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Organize data in Grail (DT docs)</a> — row 77: <em>&quot;Permanently deletes a user-defined bucket, including all data stored within it.&quot;</em>; <em>&quot;If the bucket is still in use, the request returns a 409 conflict&quot;</em>; <a href="https://developer.dynatrace.com/develop/sdks/client-bucket-management/">Bucket management SDK (Dynatrace Developer)</a> — row 77: <em>&quot;Delete is an asynchronous task.&quot;</em></sub></p>
 </blockquote>
 <h3>Validation Queries — Governance and Operations</h3>
 <p>Routine audit queries for operational health checks:</p>

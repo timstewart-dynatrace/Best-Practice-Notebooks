@@ -1,6 +1,6 @@
 # ORGNZ-08: Grail Segments
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 11/07/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -11,7 +11,7 @@
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS environment with Grail enabled |
-| **Permissions** | `storage:filter-segments:read`, `storage:logs:read`, `storage:entities:read` |
+| **Permissions** | `storage:filter-segments:read`, `storage:logs:read`, `storage:entities:read`, `storage:buckets:read` |
 | **Knowledge** | Completed ORGNZ-07 (Advanced Permissions) |
 | **Data** | At least 1 hour of log, span, and entity data |
 
@@ -40,7 +40,7 @@ By the end of this notebook, you will:
 - Understand segments vs buckets
 - Design effective segment rules
 - Use dynamic variables in segments
-- Apply entity relationships for comprehensive filtering
+- Scope Services and Smartscape nodes with a variable and an Entities include
 
 <a id="segments-vs-buckets"></a>
 ## Segments vs Buckets
@@ -63,7 +63,7 @@ By the end of this notebook, you will:
 ## Segment Use Cases
 ### 1. Team-Based Views
 
-```
+```text
 Segment: "Platform Team"
 Includes: Infrastructure hosts, Kubernetes clusters, platform services
 Benefit: Team sees only relevant data, faster troubleshooting
@@ -71,7 +71,7 @@ Benefit: Team sees only relevant data, faster troubleshooting
 
 ### 2. Application Isolation
 
-```
+```text
 Segment: "Checkout Application"
 Includes: Checkout service, related databases, frontend components
 Benefit: Complete application view across logs, traces, metrics
@@ -79,7 +79,7 @@ Benefit: Complete application view across logs, traces, metrics
 
 ### 3. Environment Filtering
 
-```
+```text
 Segment: "Production Only"
 Includes: Entities with environment=production tag
 Benefit: Focused production monitoring without dev/test noise
@@ -124,6 +124,7 @@ Filter conditions use the segment filter grammar (`=`, `in()`, `*` inside the va
 | Values per variable | 15,000 | Maximum values in the variable dropdown; a 5 MB byte cap also applies |
 | Selected variable values per segment | 100 | Classic entities |
 | Additional include per classic entity type + relationship | 1 | One relationship hop only |
+| Sub-queries in `join`, `lookup` and `in` | Not filtered | *"Sub-queries in `join`, `lookup`, and `in` blocks execute outside the segment execution context and return unfiltered results."* |
 
 ### Operators and Wildcards
 
@@ -185,8 +186,8 @@ OneAgent automatically enriches signals with metadata for precise filtering:
 | `k8s.namespace.name` | Kubernetes namespace | Filter by namespace |
 | `k8s.cluster.name` | Kubernetes cluster | Filter by cluster |
 | `cloud.provider` | Cloud detection | Filter by AWS/Azure/GCP |
-| `cloud.region` | Cloud region | Filter by region |
-| `tags` | Entity tags | Filter by custom tags |
+| `aws.region` / `azure.location` / `gcp.region` | Cloud region (per provider) | Filter by region |
+| `primary_tags.<key>` | Customer-defined primary Grail tags | Filter by team, app or stage |
 
 ### Host Group Filtering Example
 
@@ -196,7 +197,7 @@ OneAgent automatically enriches signals with metadata for precise filtering:
 
 `Data (all types)` is the recommended include for Smartscape nodes as well as signals, so the one condition covers logs, spans and the hosts themselves — no separate host-entity include.
 
-> <sub>**Sources:** [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes) — *"you can filter monitored entities using the recommended Data (all types) include block or the type-specific include block for entities."*</sub>
+> <sub>**Sources:** [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes) — *"you can filter monitored entities using the recommended Data (all types) include block or the type-specific include block for entities."*; [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — *"Primary Grail tags are customer-defined"*; standard tags *"are available only on the respective Smartscape node."*</sub>
 
 <a id="entity-relationship-strategies"></a>
 ## Entity Relationship Strategies
@@ -319,7 +320,7 @@ A segment that always targets a single bucket:
 
 Use a variable to make the bucket selection interactive at runtime:
 
-```
+```text
 Variable DQL:
 fetch dt.system.buckets
 | filter dt.system.table == "logs"

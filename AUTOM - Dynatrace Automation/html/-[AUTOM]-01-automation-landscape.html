@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-01: Automation Landscape</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/13/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <p>Dynatrace provides multiple ways to automate configuration management and operational tasks. This series covers all major automation options, helping you choose the right approach for your needs.</p>
 <hr />
@@ -699,7 +699,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td>Synthetic monitors</td>
-<td>Full</td>
+<td>Partial — monitors are created through the Synthetic Monitors API; per-monitor settings (name, frequency and locations, outage handling, performance thresholds) are Settings 2.0 schemas</td>
 <td>Full</td>
 <td>Full</td>
 </tr>
@@ -750,6 +750,9 @@ For environments where SVG doesn't render
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas">Monaco YAML configuration (DT docs)</a> — <em>&quot;Automation defines a workflow.&quot;</em>; <em>&quot;Document defines a dashboard, a notebook and a launchpad.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Monaco manage resources (DT docs)</a> — <em>&quot;a platform token or OAuth client for the Dynatrace Platform APIs, such as automation workflows, documents, and Grail buckets.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic/synthetic-monitors">Synthetic monitors API (DT docs)</a> — <em>&quot;Create a new synthetic monitor with the exact parameters you need.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas">Settings 2.0 available schemas (DT docs)</a> — the <code>builtin:synthetic.http.*</code> and <code>builtin:synthetic.browser.*</code> schemas (monitor name, frequency and locations, outage handling, performance thresholds) take an existing monitor as their scope.</sub></li>
+<li><sub><strong>Derived:</strong> the Synthetic monitors row combines both: the Settings API configures a monitor that the Synthetic Monitors API created.</sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md"><code>dynatrace_automation_workflow</code> (Dynatrace GitHub)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em></sub></li>
 </ul>
@@ -960,7 +963,7 @@ For environments where SVG doesn't render
 </blockquote>
 <ol>
 <li><strong>Install the Terraform CLI</strong> — see <strong>AUTOM-04 §2 Getting Started</strong> for OS-specific install commands.</li>
-<li><strong>Configure the Dynatrace provider</strong> — see <strong>AUTOM-04 §3 Provider Configuration</strong>. Set <code>DYNATRACE_ENV_URL</code> + a Platform Token (<code>dt0s16</code>) for platform resources (workflows, documents, segments, buckets, OpenPipeline). Add a classic API Token (<code>dt0c01</code>) for classic resources — the provider documents that platform tokens cannot be used for them — and for the resources its v1.88.0 release moved to API-token-only (16 resources incl. synthetic and network monitors, SLOs, credentials and network zones; full list in <strong>AUTOM-04 §3</strong>). IAM resources need an OAuth client. Classic API tokens no longer exist once the environment is on Latest Dynatrace.</li>
+<li><strong>Configure the Dynatrace provider</strong> — see <strong>AUTOM-04 §3 Provider Configuration</strong>. Set <code>DYNATRACE_ENV_URL</code> + a Platform Token (<code>dt0s16</code>) for platform resources (workflows, documents, segments, buckets, OpenPipeline). Add a classic API Token (<code>dt0c01</code>) for classic resources — the provider documents that platform tokens cannot be used for them — and for the resources its v1.88.0 release moved to API-token-only (16 resources incl. synthetic and network monitors, SLOs, credentials and network zones; full list in the provider v1.88.0 release notes). IAM resources need an OAuth client. Classic API tokens no longer exist once the environment is on Latest Dynatrace.</li>
 <li><strong>Bulk-export the tenant's existing config to HCL</strong> — run <code>terraform-provider-dynatrace -export</code> (the provider's built-in export utility — <strong>NOT</strong> <code>terraform import</code>, which is per-resource). Output lands in <code>.configuration/</code>; triage <code>.flawed/</code> (deprecated configs) and <code>.requires_attention/</code> (sensitive fields the API can't return) before committing. See <strong>AUTOM-04 §8 Next Steps</strong> for invocation details and <strong>AUTOM-01 §5 bulk-download workflow</strong> for the full triage flow.</li>
 <li><strong>Stand up the repo layout</strong> — choose single-repo (<code>modules/</code> + <code>envs/</code>) or two-repo (modules separate from consumer). See <strong>AUTOM-09 §2 Opinionated Repo Layout</strong>.</li>
 <li><strong>Configure the state backend</strong> — S3+DynamoDB, GCS, Azure Storage, or HCP Terraform. See <strong>AUTOM-09 §3 State Backend Setup</strong> for <code>backend.tf</code> examples per backend.</li>
@@ -1166,7 +1169,7 @@ For environments where SVG doesn't render
 <p><a id="emerging-capabilities"></a></p>
 <h2>8. Emerging Capabilities</h2>
 <h3>Dynatrace Intelligence Agents</h3>
-<p>Announced at Perform 2026, <strong>Dynatrace Intelligence</strong> is an agentic operations system that fuses deterministic and agentic AI. Intelligence Agents transform insights into autonomous outcomes across IT and business operations.</p>
+<p>Announced at Perform 2026, <strong>Dynatrace Intelligence</strong> is an agentic operations system that fuses deterministic and agentic AI. Its docs say it <em>&quot;can propose and run approved actions through agentic workflows and built-in agents operating under policy guardrails&quot;</em> (Preview).</p>
 <table>
 <thead>
 <tr>
@@ -1181,7 +1184,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Capabilities</strong></td>
-<td>Autonomous SRE, security, and development agents</td>
+<td>Built-in agents that propose and run approved actions (Preview)</td>
 </tr>
 <tr>
 <td><strong>Integration</strong></td>
@@ -1251,7 +1254,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Autonomous</strong></td>
-<td>Intelligence Agents with guardrails</td>
+<td>Intelligence Agents with guardrails (Preview)</td>
 </tr>
 <tr>
 <td><strong>AI-Assisted</strong></td>
@@ -1262,6 +1265,7 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
+<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence">Dynatrace Intelligence (DT docs)</a> — <em>&quot;Dynatrace Intelligence can propose and run approved actions through agentic workflows and built-in agents operating under policy guardrails&quot;</em> (marked Preview on the page)</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;Every request to the MCP server needs a bearer token in the authorization header.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/dynatrace-mcp">dynatrace-mcp README (Dynatrace GitHub)</a> — <em>&quot;This repository is deprecated. Version 2.1.2 was the final release — no further updates will be made.&quot;</em></sub></li>
 </ul>

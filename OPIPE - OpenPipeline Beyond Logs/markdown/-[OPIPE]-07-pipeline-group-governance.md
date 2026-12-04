@@ -1,6 +1,6 @@
 # OPIPE-07: Pipeline Group Governance Patterns
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 7 of 7 | **Created:** October 2026 | **Last Updated:** 10/26/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 7 of 7 | **Created:** October 2026 | **Last Updated:** 11/30/2026
 
 ## Central Control, Team Autonomy
 
@@ -36,7 +36,7 @@ Every behavior below that goes beyond the documentation was reproduced on a SaaS
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail and OpenPipeline |
-| **Permissions** | `settings:objects:read` and `settings:objects:write` for `builtin:openpipeline.<scope>.pipelines`, `.pipeline-groups` and `.routing`; `storage:logs:read` and `storage:system:read` for the verification queries |
+| **Permissions** | `settings:objects:read` and `settings:objects:write` for `builtin:openpipeline.<scope>.pipelines`, `.pipeline-groups` and `.routing`; `storage:logs:read` and `storage:system:read` for the verification queries, plus `storage:buckets:read` (required in addition to a table permission) |
 | **Recommended** | **OPIPE-01** (stages, matching conditions vs. pipelines vs. groups) and **OPIPE-04** (cardinality) |
 
 <a id="what-a-pipeline-group-is"></a>
@@ -397,7 +397,7 @@ The Settings API and the Terraform provider manage the same three object types. 
         "description": "Parse order ID",
         "enabled": true,
         "matcher": "true",
-        "dql": {"script": "parse content, \"LD 'order=' LD:order.id\""}
+        "dql": {"script": "parse content, \"LD? 'order=' NSPACE:order.id\""}
       }]
     },
     "metricExtraction": {

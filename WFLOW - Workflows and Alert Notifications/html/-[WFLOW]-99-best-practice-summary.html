@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the WFLOW series (notebooks 01-09 and the WFLOW-94 and WFLOW-95 LABs) into definitive tables organized by category. Each best practice includes the exact setting or value to use, a priority rating, and the source notebook.</p>
@@ -476,7 +476,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>3</td>
 <td>Slack only for Minor problems</td>
-<td><code>event.severity</code> 3, or unset: Slack #alerts-production; staging gets a daily digest. Problems never carry 4 or 5</td>
+<td><code>event.severity</code> 3, or unset: Slack #alerts-production; staging gets a daily digest. Problems can carry 4 or 5 when a Davis event processor sets that severity (SaaS 1.350); the <code>&gt;= 3</code> condition catches them</td>
 <td>Recommended</td>
 <td>WFLOW-04</td>
 </tr>
@@ -625,7 +625,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>1</td>
 <td>Route by severity</td>
-<td><code>event.severity</code> 1 Critical: PagerDuty + Slack + Email; 2 Major: Slack + Email; 3 Minor, or unset: Slack. Problems never carry 4 (Warning) or 5 (Informational). Check which sources set severity: SaaS 1.348 stops defaulting it to 3 (rollout start 10/12/2026, staged tenant rollout)</td>
+<td><code>event.severity</code> 1 Critical: PagerDuty + Slack + Email; 2 Major: Slack + Email; 3 Minor, or unset: Slack. Problems can carry 4 (Warning) or 5 (Informational) when a Davis event processor sets that severity (SaaS 1.350). Check which sources set severity: SaaS 1.348 stops defaulting it to 3 (rollout start 10/12/2026, staged tenant rollout)</td>
 <td>Critical</td>
 <td>WFLOW-04</td>
 </tr>
@@ -745,7 +745,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>7</td>
 <td>Write the incident number back onto the problem</td>
-<td>Read <code>result(&quot;create_snow_incident&quot;).number</code> downstream and post it with <code>problemsClient.createComment()</code> on <code>event()[&quot;event.id&quot;]</code>. Comment and Resolve take the incident number, not the <code>sys_id</code>. Deprecated in Dynatrace API 1.349 (staged rollout from 10/27/2026): <em>&quot;POST /problems/{problemId}/comments Deprecated&quot;</em>, no successor named</td>
+<td>Read <code>result(&quot;create_snow_incident&quot;).number</code> downstream and post it with <code>problemsClient.createComment()</code> on <code>event()[&quot;event.id&quot;]</code>. Comment and Resolve take the incident number, not the <code>sys_id</code>. Deprecated in Dynatrace API 1.349 (staged rollout from 10/27/2026): <em>&quot;POST /problems/{problemId}/comments Deprecated&quot;</em>, no successor named; the <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">client-classic-environment-v2 SDK (Dynatrace Developer)</a> says <em>&quot;Use Annotation events instead.&quot;</em></td>
 <td>Recommended</td>
 <td>WFLOW-05</td>
 </tr>
@@ -978,7 +978,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>12</td>
 <td>Add problem comments after remediation</td>
-<td><code>problemsClient.createComment()</code> with the problem ID <code>event.id</code>, not <code>display_id</code>. Deprecated in Dynatrace API 1.349 (staged rollout from 10/27/2026): <em>&quot;POST /problems/{problemId}/comments Deprecated&quot;</em>, no successor named</td>
+<td><code>problemsClient.createComment()</code> with the problem ID <code>event.id</code>, not <code>display_id</code>. Deprecated in Dynatrace API 1.349 (staged rollout from 10/27/2026): <em>&quot;POST /problems/{problemId}/comments Deprecated&quot;</em>, no successor named; the <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">client-classic-environment-v2 SDK (Dynatrace Developer)</a> says <em>&quot;Use Annotation events instead.&quot;</em></td>
 <td>Recommended</td>
 <td>WFLOW-08</td>
 </tr>

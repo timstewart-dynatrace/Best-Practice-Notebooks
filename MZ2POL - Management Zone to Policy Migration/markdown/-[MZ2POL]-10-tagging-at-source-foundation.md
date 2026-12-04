@@ -1,6 +1,6 @@
 # MZ2POL-10: Tagging at Source — The Foundation Under Every MZ Replacement
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 11/15/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -38,7 +38,7 @@ It is the migration-specific layer over two general references, which it routes 
 | **Dynatrace Environment** | SaaS on Latest Dynatrace (Grail, Smartscape on Grail) |
 | **OneAgent** | 1.333+ for primary Grail field and tag enrichment (one page says 1.337 for `primary_tags.*` and `dt.security_context` — plan on the higher); 1.343+ for central *Ingest enrichment configuration* |
 | **Existing management zones** | The classified inventory from MZ2POL-00 and MZ2POL-03 |
-| **Permissions** | `storage:logs:read`, `storage:metrics:read` and `storage:entities:read` for the §9 queries; `settings:objects:write` to create central enrichment or OpenPipeline tag rules |
+| **Permissions** | `storage:logs:read`, `storage:metrics:read`, `storage:entities:read` and `storage:smartscape:read` (plus `storage:buckets:read`) for the §9 queries; `settings:objects:write` to create central enrichment or OpenPipeline tag rules |
 | **Background reading** | FAQ-02 (tag naming and sources), FAQ-26 (metadata by producer), K8S-10 (Kubernetes enrichment) |
 
 <a id="why-tagging-first"></a>
@@ -387,7 +387,7 @@ fetch dt.semantic_dictionary.fields
 ```dql
 // Inventory of classic tag keys on hosts — the vocabulary the zones were built from.
 // Classic entity model on purpose: auto-tags live only there. Zero bytes scanned.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, tags
 | expand tags
 | parse tags, "LD:tag_key ':' LD"
@@ -405,7 +405,7 @@ On the validation tenant (10/13/2026) this returned the auto-tag keys `Team`, `O
 // Host-level readiness: standard tags vs primary tags vs security context.
 // On Smartscape nodes `tags` is a record holding both standard and primary_tags.* keys.
 // Zero bytes scanned.
-smartscapeNodes "HOST"
+smartscapeNodes "HOST", from:-7d
 | fieldsAdd tag_text = toString(tags)
 | fieldsAdd has_any_tag = tag_text != "{}",
     has_primary_tag = contains(tag_text, "\"primary_tags."),

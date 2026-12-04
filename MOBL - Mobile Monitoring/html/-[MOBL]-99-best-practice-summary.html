@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the MOBL series (notebooks 01 through 12) into a single, definitive reference. Each best practice specifies the exact setting or value to use, its priority level, and which category it belongs to. Use this as a checklist when instrumenting, configuring, and operating Dynatrace native mobile monitoring.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:smartscape:read</code>; <code>storage:bizevents:read</code> for custom business events</td>
+<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:smartscape:read</code>, <code>storage:buckets:read</code>; <code>storage:bizevents:read</code> for custom business events</td>
 </tr>
 <tr>
 <td><strong>Mobile App</strong></td>
@@ -289,7 +289,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>11</td>
 <td>Verify both platforms report for cross-platform apps</td>
-<td>Group <code>user.sessions</code> by <code>os.name</code> and confirm both Android and iOS sessions appear; list frontends with <code>smartscapeNodes &quot;FRONTEND&quot; | filter frontend.type == &quot;mobile&quot;</code>. Classic equivalent: <code>fetch dt.entity.mobile_application</code> -- <strong>not</strong> <code>dt.entity.device_application</code>, which does not exist and returns zero rows</td>
+<td>Group <code>user.sessions</code> by <code>os.name</code> and confirm both Android and iOS sessions appear; list frontends with <code>smartscapeNodes &quot;FRONTEND&quot; | filter frontend.type == &quot;mobile&quot;</code>. Classic equivalent: <code>fetch dt.entity.mobile_application, from:-30d</code> -- <strong>not</strong> <code>dt.entity.device_application</code>, which does not exist and returns zero rows</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-04</td>
 </tr>
@@ -505,7 +505,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>2</td>
 <td>Use manual web request tagging for non-standard transports</td>
-<td>Add the header named by <code>Dynatrace.getRequestTagHeader()</code> (<code>x-dynatrace</code>) with a tag from <code>action?.getTagFor(url)</code> (iOS) or <code>action.getRequestTag()</code> / <code>Dynatrace.getRequestTag()</code> (Android) for WebSocket, gRPC, or custom HTTP clients</td>
+<td>New RUM experience: propagate the W3C trace context with <code>Dynatrace.generateTraceContext(...)</code>. RUM Classic: add the header named by <code>Dynatrace.getRequestTagHeader()</code> (<code>x-dynatrace</code>) with a tag from <code>action?.getTagFor(url)</code> (iOS) or <code>action.getRequestTag()</code> / <code>Dynatrace.getRequestTag()</code> (Android) for WebSocket, gRPC, or custom HTTP clients</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-12</td>
 </tr>
@@ -584,7 +584,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>1</td>
 <td>Enable session replay on crash</td>
-<td>App settings &gt; General &gt; Enablement and cost control &gt; <strong>Enable Session Replay on crashes</strong> (no client-side key)</td>
+<td>App settings &gt; General &gt; Enablement and cost control &gt; <strong>Enable Session Replay on crashes</strong>; on Latest Dynatrace, frontend Settings &gt; Enablement and cost control &gt; <strong>Session Replay for crashes</strong> (no client-side key)</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-08</td>
 </tr>
@@ -598,7 +598,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>3</td>
 <td>Set the production Full Session Replay percentage to 5-10%</td>
-<td>App settings &gt; General &gt; Enablement and cost control; there is no SDK sample rate</td>
+<td>App settings &gt; General &gt; Enablement and cost control (Latest Dynatrace: <strong>Capture rate of session replay</strong>); there is no SDK sample rate</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-08</td>
 </tr>
@@ -735,7 +735,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>1</td>
 <td>Implement opt-in mode for GDPR compliance</td>
-<td><code>DTXUserOptIn = true</code> (iOS) or <code>userOptIn(true)</code> (Android); call <code>applyUserPrivacyOptions</code> after user consent</td>
+<td>Turn on <strong>Enable user opt-in mode</strong> (app settings &gt; General &gt; Data privacy), then <code>DTXUserOptIn = true</code> (iOS) or <code>userOptIn(true)</code> (Android); call <code>applyUserPrivacyOptions</code> after user consent</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-09</td>
 </tr>
@@ -763,7 +763,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>5</td>
 <td>Handle right-to-erasure requests with the documented deletion routes</td>
-<td>Sensitive Data Center deletion request (UI) or Grail record deletion (API, covers <code>user.events</code>, <code>user.sessions</code>, <code>user.replays</code>)</td>
+<td>Grail record deletion (API) for RUM data in <code>user.events</code>, <code>user.sessions</code>, <code>user.replays</code>; Sensitive Data Center deletion request (UI) for personal data in logs, since its documented procedure scopes to log buckets</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-09</td>
 </tr>
@@ -1072,7 +1072,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>5</td>
 <td>Query mobile app entities for inventory</td>
-<td>Preferred: <code>smartscapeNodes &quot;FRONTEND&quot; | filter frontend.type == &quot;mobile&quot;</code>. Classic fallback (still functional): <code>fetch dt.entity.mobile_application</code>. No time range needed; returns current state. <code>dt.entity.device_application</code> does not exist -- it returns zero rows, not an error</td>
+<td>Preferred: <code>smartscapeNodes &quot;FRONTEND&quot; | filter frontend.type == &quot;mobile&quot;</code>. Classic fallback (still functional): <code>fetch dt.entity.mobile_application, from:-30d</code>. Give the classic table an explicit window: it returns only entities whose lifetime overlaps the query timeframe (default: last 2 hours). <code>dt.entity.device_application</code> does not exist -- it returns zero rows, not an error</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-10</td>
 </tr>

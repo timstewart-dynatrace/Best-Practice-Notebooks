@@ -1,6 +1,6 @@
 # DBMON-05: Query Analysis
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ This notebook provides deep query analysis techniques for identifying database p
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail (Managed has no Grail, so these DQL cells do not run there) |
 | **OneAgent** | Deployed on application hosts with database clients |
-| **Permissions** | `storage:spans:read` |
+| **Permissions** | `storage:spans:read`, `storage:buckets:read` |
 | **Data** | Significant application traffic with diverse database query patterns |
 | **Prior Reading** | DBMON-01 through DBMON-03 for database monitoring context |
 
@@ -247,9 +247,9 @@ fetch spans, from:-24h
 
 Connection pool exhaustion causes application threads to wait for available connections, leading to increased response times and timeouts. Spans do not carry pool counters, so the queries below look for its symptoms: call volume per service, connection errors, and error-rate spikes. Pool metrics themselves come from runtime metrics (for example JMX or .NET connection-pool counters), not from spans.
 
-> **Measure the pool directly on Java (updated 11/11/2026).** For Java application servers and pool libraries, the Dynatrace Hub has **Connection Pools** extensions built on Extensions 2.0, with pages for JBoss, WebLogic, WebSphere, WebSphere Liberty, Apache Commons and C3P0. Each one reads pool counters over JMX through OneAgent. You activate the OneAgent feature *Java Metric Extensions 2.0 (JMX)* and add the extension, and it ships an overview dashboard. The C3P0 extension, for example, reports `c3p0.connectionPool.maxPoolSize`, `c3p0.connectionPool.numConnections` and `c3p0.connectionPool.numBusyConnections`. With busy connections close to the maximum, the symptom queries below become a confirmed diagnosis. The extensions are free to use, but the metrics they ingest are billed (Metrics powered by Grail on DPS, DDUs on a classic license). Each page gives a per-pool data-point formula, so size the cost before you enable every feature set.
+> **Measure the pool directly on Java (updated 11/11/2026).** For Java application servers and pool libraries, the Dynatrace Hub has **Connection Pools** extensions built on Extensions 2.0, with pages for JBoss, WebLogic, WebSphere, WebSphere Liberty, Apache Commons and C3P0. Each one reads pool counters over JMX through OneAgent. You activate the OneAgent feature *Java Metric Extensions 2.0 (JMX)* and add the extension, and it ships an overview dashboard. The C3P0 extension, for example, reports `c3p0.connectionPool.maxPoolSize`, `c3p0.connectionPool.numConnections` and `c3p0.connectionPool.numBusyConnections`. With busy connections close to the maximum, the symptom queries below become a confirmed diagnosis. The extensions are free to use, but the metrics they ingest are billed (Metrics powered by Grail on DPS, DDUs on a classic license). The WebLogic and JBoss pages give a per-pool data-point formula, and JMX extensions on OneAgent hosts count against the included metrics per host unit, so size the cost before you enable every feature set.
 
-> <sub>**Sources:** [Connection Pools C3P0 extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools-c3p0) — *"Several built-in OneAgent extensions provide an insight into the connection pool performance and issues such as connection leaks."*, *"Activate the OneAgent feature Java Metric Extensions 2.0 (JMX)."*; [Connection Pools WebLogic extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools-weblogic) — *"There is no charge to use the extension. You are only charged for the data that the extension ingests."*; [Connection Pools JBoss extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools) — *"This extension is built on top of the new Extension 2.0 Framework."*; re-read 11/11/2026. **Derived:** reading busy against maximum connections to confirm exhaustion combines the C3P0 metric list with this section's symptom queries.</sub>
+> <sub>**Sources:** [Connection Pools C3P0 extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools-c3p0) — *"Several built-in OneAgent extensions provide an insight into the connection pool performance and issues such as connection leaks."*, *"Activate the OneAgent feature Java Metric Extensions 2.0 (JMX)."*; [Connection Pools WebLogic extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools-weblogic) — *"There is no charge to use the extension. You are only charged for the data that the extension ingests."*, *"The following formula provides approximate metric data points ingested per minute with all feature sets enabled."*; [Connection Pools JBoss extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools) — *"This extension is built on top of the new Extension 2.0 Framework."*, *"Since JMX Extensions run on OneAgent-monitored hosts, they are subjected to included metrics per host unit."*; re-read 11/11/2026. **Derived:** reading busy against maximum connections to confirm exhaustion combines the C3P0 metric list with this section's symptom queries.</sub>
 
 ```dql
 // dt.service.name: dt.entity.service is deprecated in the semantic dictionary (dt.service.name is stable).
@@ -257,10 +257,11 @@ Connection pool exhaustion causes application threads to wait for available conn
 // This counts calls in the window; it is not concurrency (calls in flight at the same moment).
 fetch spans, from:-1h
 | filter isNotNull(db.system)
+| fieldsAdd stmt_duration = if(not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"})), duration)  // latency over statements only (DBMON-01 § 4); counts keep every call
 | summarize {
     call_count = count(),
     unique_db_targets = countDistinct(server.address),
-    avg_ms = avg(duration) / 1ms
+    avg_ms = avg(stmt_duration) / 1ms
 }, by:{dt.service.name, db.system}
 | sort call_count desc
 | limit 20
@@ -391,7 +392,7 @@ In this notebook you learned:
 ### Where to Go Deeper
 
 - **SPANS series** (9 notebooks) — Span fundamentals, trace topology, parent/child span relationships (foundational for N+1 detection)
-- **AIOPS series** (8 notebooks) — Davis anomaly detection on connection-pool exhaustion, slow-query rate, query-pattern shifts
+- **AIOPS series** (8 notebooks) — anomaly-detection mechanisms (static, auto-adaptive, seasonal) to apply to the queries above
 - **WFLOW series** (12 notebooks) — Workflow-driven alert routing for DB-engineering teams
 - **DASH series** (8 notebooks) — Impact-ranking dashboard tiles (rank queries by total impact, not average)
 

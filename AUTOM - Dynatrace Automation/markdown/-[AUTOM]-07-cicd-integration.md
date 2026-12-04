@@ -1,6 +1,6 @@
 # AUTOM-07: CI/CD Integration
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 11/20/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 CI/CD integration brings software development practices to Dynatrace configuration management. By storing configs in Git and deploying via pipelines, teams gain version control, review processes, and automated deployments.
 
@@ -109,6 +109,12 @@ By the end of this notebook, you will:
 | 4 | Validation pipeline runs |
 | 5 | Review and approve |
 | 6 | Merge triggers deploy |
+
+| Environment | Branch | Promotion |
+|-------------|--------|-----------|
+| Development | `feature/*` branches | Auto deploy on merge (optional sandbox) |
+| Staging | `develop` branch | Auto deploy + smoke test; plan / dry run first |
+| Production | `main` branch | Manual approval gate; audited promotion |
 -->
 
 ![GitOps Workflow](images/07-gitops-workflow_930x500.png)
@@ -125,17 +131,15 @@ dynatrace-config/
 │   └── workflows/
 │       ├── validate.yml
 │       └── deploy.yml
-├── manifest.yaml          # Monaco manifest
-├── environments/
-│   ├── dev.yaml
-│   ├── staging.yaml
-│   └── production.yaml
+├── manifest.yaml          # Monaco manifest: projects and environmentGroups (every environment)
 ├── projects/
 │   ├── alerting/
 │   ├── management-zones/
 │   └── synthetic/
 └── README.md
 ```
+
+> <sub>**Sources:** [Monaco: manage resources (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources) — *"The deployment manifest file has three top-level keys: manifestVersion, projects, and environmentGroups."*</sub>
 
 ### Branch Strategy
 
@@ -195,6 +199,7 @@ jobs:
         env:
           DT_DEV_URL: ${{ secrets.DT_DEV_URL }}
           DT_DEV_TOKEN: ${{ secrets.DT_DEV_TOKEN }}
+          DT_DEV_PLATFORM_TOKEN: ${{ secrets.DT_DEV_PLATFORM_TOKEN }}
         run: |
           monaco deploy manifest.yaml --environment development --dry-run
 ```
@@ -230,6 +235,7 @@ jobs:
         env:
           DT_STAGING_URL: ${{ secrets.DT_STAGING_URL }}
           DT_STAGING_TOKEN: ${{ secrets.DT_STAGING_TOKEN }}
+          DT_STAGING_PLATFORM_TOKEN: ${{ secrets.DT_STAGING_PLATFORM_TOKEN }}
         run: |
           monaco deploy manifest.yaml --environment staging
 
@@ -250,6 +256,7 @@ jobs:
         env:
           DT_PROD_URL: ${{ secrets.DT_PROD_URL }}
           DT_PROD_TOKEN: ${{ secrets.DT_PROD_TOKEN }}
+          DT_PROD_PLATFORM_TOKEN: ${{ secrets.DT_PROD_PLATFORM_TOKEN }}
         run: |
           monaco deploy manifest.yaml --environment production
 ```
@@ -775,6 +782,9 @@ on:
 
 jobs:
   terraform:
+    permissions:            # the called workflow can only lower these, never raise them
+      contents: read
+      pull-requests: write  # the plan job posts the plan as a PR comment
     uses: my-org/dt-templates/.github/workflows/terraform-dynatrace.yml@main
     with:
       working_directory: terraform/
@@ -783,6 +793,8 @@ jobs:
       DT_PLATFORM_TOKEN: ${{ secrets.DT_PLATFORM_TOKEN }}
       DT_API_TOKEN: ${{ secrets.DT_API_TOKEN }}
 ```
+
+> **Grant the permissions in the calling job.** *"If `jobs.<job_id>.permissions` is not specified in the calling job, the called workflow will have the default permissions for the GITHUB_TOKEN"*, and those permissions *"can be only downgraded (not elevated) by the called workflow"* ([Reusing workflow configurations (GitHub Docs)](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations)). On a repository with the restricted default token, the `plan` job's `pull-requests: write` fails unless the caller grants it.
 
 > **Plan comment working directory.** `defaults.run.working-directory` sets *"a default working directory for all run steps"* ([Workflow syntax (GitHub Docs)](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax)) — it does not reach `uses:` steps. `terraform-plan-comment` has its own `working-directory` input (default `"."`), so it is passed explicitly above; without it the action looks for `tfplan` in the repository root.
 
@@ -846,10 +858,13 @@ In GitLab: **Settings → CI/CD → Variables**
 |----------|-----------|--------|
 | `DT_DEV_URL` | No | No |
 | `DT_DEV_TOKEN` | No | Yes |
+| `DT_DEV_PLATFORM_TOKEN` | No | Yes |
 | `DT_STAGING_URL` | No | No |
 | `DT_STAGING_TOKEN` | Yes | Yes |
+| `DT_STAGING_PLATFORM_TOKEN` | Yes | Yes |
 | `DT_PROD_URL` | Yes | No |
 | `DT_PROD_TOKEN` | Yes | Yes |
+| `DT_PROD_PLATFORM_TOKEN` | Yes | Yes |
 
 ---
 
@@ -866,7 +881,7 @@ Bitbucket Cloud (bitbucket.org) ships **Bitbucket Pipelines** as the integrated 
 >
 > - **`DrFaust92/bitbucket`** — the long-standing community provider — entered **maintenance mode** in March 2026. The maintainer is no longer using Bitbucket and has limited bandwidth for substantive changes.
 > - **Bitbucket App Passwords are retired.** Atlassian's [app-password deprecation announcement (Atlassian)](https://www.atlassian.com/blog/bitbucket/bitbucket-cloud-transitions-to-api-tokens-enhancing-security-with-app-password-deprecation) states that *"Integrations with app passwords will stop working entirely on June 9, 2026."* Existing `DrFaust92` configurations need an [API token (Atlassian)](https://support.atlassian.com/bitbucket-cloud/docs/api-tokens/) in place of the App Password (workaround community-validated: the Atlassian-account email as `BITBUCKET_USERNAME` + an API token as `BITBUCKET_PASSWORD`, with `-parallelism=2` to avoid throttling).
-> - **`FabianSchurig/bitbucket`** — a newer, actively-maintained provider — is the going-forward recommendation. It uses a "generic resources" architecture (resources expose Bitbucket Cloud API endpoints directly via typed core fields, and most also take `request_body` for full API flexibility) and authenticates with an Atlassian API token or a workspace/repository access token. The current release is v0.20.2 (08/21/2026) — **pre-1.0, with schema flux possible** — so verify the examples below against the [provider docs](https://registry.terraform.io/providers/FabianSchurig/bitbucket/latest/docs) at use time.
+> - **`FabianSchurig/bitbucket`** — a newer, actively-maintained provider — is the going-forward recommendation. It uses a "generic resources" architecture (resources expose Bitbucket Cloud API endpoints directly via typed core fields, and most also take `request_body` for full API flexibility) and authenticates with an Atlassian API token or a workspace/repository access token. The examples below were validated against v0.20.2 (08/21/2026); v0.21.1 was released 11/19/2026 — **pre-1.0, with schema flux possible** — so verify the examples below against the [provider docs](https://registry.terraform.io/providers/FabianSchurig/bitbucket/latest/docs) at use time.
 >
 > The examples in this section use **`FabianSchurig/bitbucket`**. For teams with existing `DrFaust92` code, the [migration guide](https://github.com/FabianSchurig/bitbucket-cli/blob/main/MIGRATION.md) covers resource-name mapping, auth changes, and path-parameter renames (`owner` → `workspace`, `repository` → `repo_slug`).
 
@@ -1187,7 +1202,7 @@ Bitbucket Pipelines has three variable scopes. Pick the right scope per credenti
 If you want short-lived credentials anyway, the indirection is: Bitbucket OIDC → Vault (or AWS Secrets Manager) → fetches a Dynatrace token at pipeline start. The pipeline still ends up with a token in memory, but the token in storage is in Vault, not in Bitbucket variables.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Bitbucket provider (FabianSchurig)](https://github.com/FabianSchurig/bitbucket-cli) — actively-maintained successor to `DrFaust92/bitbucket`; v0.20.2 released 08/21/2026 (pre-1.0, schema flux possible).</sub>
+> - <sub>[Bitbucket provider (FabianSchurig)](https://github.com/FabianSchurig/bitbucket-cli) — actively-maintained successor to `DrFaust92/bitbucket`; v0.20.2 released 08/21/2026 (pre-1.0, schema flux possible); v0.21.1 published 11/19/2026 per the [Terraform Registry (HashiCorp)](https://registry.terraform.io/providers/FabianSchurig/bitbucket/latest).</sub>
 > - <sub>[Bitbucket provider docs v0.20.2 (FabianSchurig GitHub)](https://github.com/FabianSchurig/terraform-provider-bitbucket/blob/v0.20.2/docs/index.md) — *"The provider authenticates via HTTP Basic Auth using an Atlassian API token."* Resource schemas (including `commit-file.md`) in the same `docs/` tree.</sub>
 > - <sub>[Migration guide DrFaust92 → FabianSchurig](https://github.com/FabianSchurig/bitbucket-cli/blob/main/MIGRATION.md) — resource-name mapping, auth changes, path-parameter renames.</sub>
 > - <sub>[DrFaust92/terraform-provider-bitbucket](https://github.com/DrFaust92/terraform-provider-bitbucket) — long-standing provider, now in maintenance mode (issue #242, March 2026).</sub>
@@ -1315,7 +1330,7 @@ Bamboo's **Plan Branches** feature creates a child plan per Bitbucket branch aut
 
 1. **Developer opens a PR** from `feat/new-segment` → `main` in Bitbucket.
 2. **Bamboo detects the new branch** (via the Linked Repository's polling or webhook trigger) and creates a child plan `DTRF-TERRAFORM-FEAT-NEW-SEGMENT` automatically.
-3. **The child plan runs `Plan` stage only.** The `Apply` stage is marked `manual: true` and is gated behind a reviewer in Bamboo — but in the PR workflow you typically also wire stage permissions so the gate effectively means "merge the PR first."
+3. **The child plan runs `Plan` stage only.** The `Apply` stage is marked `manual: true`, so Bamboo pauses before it until a user starts it. In the PR workflow you also disable it on plan branches (below), so the gate effectively means "merge the PR first."
 4. **PR review happens in Bitbucket.** Required reviewers + branch restrictions are enforced there; Bamboo posts plan output as a build status / Bitbucket build update.
 5. **Merge to `main` triggers the main plan.** Plan runs, then the manual Apply gate waits for an authorized user to release production.
 6. **Branch deletion** — once the PR is merged and the source branch deleted, the child plan is removed after `delete.after-deleted-days: 30`.
@@ -1326,7 +1341,7 @@ In community practice, the usual approach is **branch-aware stage conditions** t
 
 - Define the Apply stage with `manual: true` in the YAML (as above).
 - In the Bamboo UI under the plan's *Branches* tab, set the **Branch overrides** to disable the Apply stage on plan branches — only the main-branch plan executes Apply.
-- Alternatively, gate via Bamboo's *Plan permissions* — only users with "Release production" permission can trigger the Apply stage; ordinary developers cannot.
+- Bamboo has no per-stage permission: anyone with the plan's *Build* permission ("trigger a manual build") can start the manual Apply stage. To keep ordinary developers from applying, restrict who holds *Build* on the main plan, or run the apply from a deployment project environment whose *Deploy* permission is granted only to approvers.
 
 The combination means: plan branches show the diff but cannot apply; only the main-branch plan, post-merge, with a privileged reviewer's action, applies to production.
 
@@ -1400,7 +1415,7 @@ terraform {
 }
 ```
 
-The `dynatrace/*` object statement also covers the `.tflock` lock files, which need `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject`. Scope the resource ARN to the `dynatrace/` prefix so the role can't touch state for other systems sharing the bucket. For production-only roles (separate Bamboo agents for prod), narrow further to `dynatrace/production.tfstate`.
+The `dynatrace/*` object statement also covers the `.tflock` lock files, which need `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject`. Scope the resource ARN to the `dynatrace/` prefix so the role can't touch state for other systems sharing the bucket. For production-only roles (separate Bamboo agents for prod), narrow further to `dynatrace/production.tfstate` **and** `dynatrace/production.tfstate.tflock`: with `use_lockfile`, the lock file also needs `s3:GetObject`, `s3:PutObject` and `s3:DeleteObject`.
 
 <a id="bamboo-variables"></a>
 ### Bamboo Variables and Credentials
@@ -1446,11 +1461,10 @@ stages:
         - Apply
 ```
 
-**Pair `manual: true` with stage permissions.** The gate is only meaningful if not everyone can release it:
+**A `manual: true` stage is a pause, not an access control.** Bamboo's plan permissions are View, View configuration, Edit, Build, Clone and Admin. None of them applies to a single stage, so anyone with *Build* on the plan can start the manual stage. The gate is only meaningful if not everyone can release it:
 
-1. In the Bamboo UI under the plan's *Permissions* tab, define a "Release production" permission set with restricted membership.
-2. Configure the manual stage to require that permission to start.
-3. Result: developers can trigger plans and review output, but only authorized users can release the apply.
+1. Restrict the plan's *Build* permission to the people who may release production, or
+2. Run the apply from a deployment project, and grant the production environment's *Deploy* permission only to approvers. Deployment environments exist because plan permissions *"do not give enough fine grained control over which people in the team can deploy to production or other sensitive environments."*
 
 **Auditing.** Bamboo records who started each stage, with timestamp, in the plan's audit log. For SOX / SOC2 / regulated environments, this is the auditable record of who authorized each production apply. Retain it according to your control framework — Bamboo's default retention is configurable.
 
@@ -1462,6 +1476,8 @@ stages:
 > - <sub>[Bamboo variables (Atlassian)](https://confluence.atlassian.com/bamboo/bamboo-variables-289277087.html) — *"For example, the variable bamboo.my.variable is $bamboo_my_variable in bash."* *"Project variables can override global variables with the same name."*</sub>
 > - <sub>[Bamboo Specs encryption (Atlassian)](https://confluence.atlassian.com/bamboo/bamboo-specs-encryption-970268127.html) — *"From the top navigation bar, select Specs > Sensitive data encryption."*</sub>
 > - <sub>[Plan branches (Atlassian)](https://confluence.atlassian.com/bamboo/using-plan-branches-289276872.html) — per-Bitbucket-branch child plans and lifecycle.</sub>
+> - <sub>[Bamboo permissions (Atlassian)](https://confluence.atlassian.com/bamboo/bamboo-permissions-369296034.html) — plan permissions View, View configuration, Edit, Build, Clone, Admin; *"Build - trigger a manual build, or suspend and resume the plan."* *"Deploy - deploy releases to this environment and create releases for this project."*</sub>
+> - <sub>[Deployment projects (Atlassian)](https://confluence.atlassian.com/bamboo/deployment-projects-338363438.html) — *"Environments have permissions that allow fine grained control of who can deploy, edit or view an environment"*.</sub>
 > - <sub>[Terraform S3 backend (HashiCorp)](https://developer.hashicorp.com/terraform/language/backend/s3) — *"DynamoDB-based locking is deprecated and will be removed in a future minor version."* `use_lockfile` and the `.tflock` permissions: *"If use_lockfile is set, s3:GetObject, s3:PutObject, and s3:DeleteObject are required on the lock file"*.</sub>
 > - <sub>**Derived:** the IAM policy snippet narrows the documented Terraform S3-backend permissions to the `dynatrace/` key prefix.</sub>
 
@@ -1617,7 +1633,7 @@ Variable Groups live in **Pipelines → Library**. Two flavors:
 | Variable | Type | Required when |
 |---|---|---|
 | `DYNATRACE_ENV_URL` | Plaintext (URL — not secret) | Always |
-| `DYNATRACE_PLATFORM_TOKEN` | Secret | Primary token is a Platform Token (`dt0s16` / `dt0s01`) |
+| `DYNATRACE_PLATFORM_TOKEN` | Secret | Primary token is a Platform Token (`dt0s16`) |
 | `DYNATRACE_API_TOKEN` | Secret | Primary is Platform Token AND you manage v1.88.0-excluded resources, OR primary itself is a classic `dt0c01` Token |
 | `DYNATRACE_HTTP_OAUTH_PREFERENCE` | Plaintext (`"true"`) | When Platform Token is in play |
 
@@ -2284,7 +2300,7 @@ In community practice, the pattern earns its operational overhead in the cases b
 **Don't use it for:**
 
 - **Single-team, low-frequency dev applies** — a few applies per week against a non-production tenant. The simpler pattern (long-lived Platform Token on a Service User, stored in your CI platform's secret store) is fine. The composed pattern's operational overhead is overkill for the blast radius.
-- **Synthetic monitors / classic SLOs / `dynatrace_api_token`** — these resources cannot use Platform Tokens at all (AUTOM-04 §3 Decision matrix). They require classic API Tokens (`dt0c01.*`), which are minted by the `dynatrace_api_token` Terraform resource with the state-leakage trade-off documented in AUTOM-04 §3 *Operational Safety*.
+- **Synthetic monitors / classic SLOs / `dynatrace_api_token`** — these resources cannot use Platform Tokens at all (AUTOM-04 §3 Decision matrix). They require classic API Tokens (`dt0c01.*`), which are minted by the `dynatrace_api_token` Terraform resource with the state-leakage trade-off documented in AUTOM-04 §3 *Operational Safety*. The resource calls the `/api/v2/apiTokens` endpoints, which Dynatrace API 1.348 (rollout start 10/12/2026, staged) deprecated with no successor named: *"The following endpoints are deprecated: GET /apiTokens Deprecated POST /apiTokens Deprecated"*. Deprecated endpoints keep working for now, so this remains the working path (AUTOM-04 §3 *Deprecation*).
 - **Bootstrap / pre-IAM scenarios** — the very first time you stand up Dynatrace automation, you don't yet have the Service Users or IAM policies in place. Run that bootstrap pipeline with an admin's Platform Token, then transition subsequent runs to this pattern. Don't try to apply this pattern to the pipeline that creates the Service Users it depends on (chicken-and-egg).
 
 **Decision shortcut — three signals that flip the recommendation to "adopt":**
@@ -2303,7 +2319,7 @@ In community practice, the pattern earns its operational overhead in the cases b
 - AUTOM-96 LAB — GitHub Actions worked example using long-lived Platform Tokens (simpler pattern this section upgrades)
 - AUTOM-09 §3 + §8 — secrets handling and state-at-rest encryption (orthogonal but related concerns)
 
-> <sub>**Sources:** [dynatrace_api_token resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/api_token.md) — *"This resource requires the API token scopes"* `apiTokens.read` and `apiTokens.write`: the classic-API-Token exception above.</sub>
+> <sub>**Sources:** [Dynatrace API changelog 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348), [apitokens/service.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/v2/apitokens/service.go), [dynatrace_api_token resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/api_token.md) — *"This resource requires the API token scopes"* `apiTokens.read` and `apiTokens.write`: the classic-API-Token exception above.</sub>
 
 <a id="best-practices"></a>
 ## 12. Best Practices

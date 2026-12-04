@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-05: Step 5 — Migrate Dashboards &amp; Alerts</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/03/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> import dashboards (Wave 1, low risk) and alerts (Wave 3, HIGH risk). Dashboards land first as read-only signal; alerts go through a 1–2 week dual-alert window before NR alerts are silenced.</p>
@@ -206,6 +206,7 @@ terraform apply -target=module.buckets -target=module.host_groups \
 <h2>2. Wave 1 — Dashboards</h2>
 <p>Dashboards are low-risk because they're read-only — users can compare visualizations side-by-side during the parallel run.</p>
 <pre><code class="language-bash"># Preview: export + transform + diff against the live tenant — imports NOTHING
+# Dashboard matching needs DYNATRACE_OAUTH_TOKEN; with only an API token every dashboard shows CREATE
 python3 migrate.py migrate --dry-run --diff --components dashboards --output ./run-dashboards
 
 # Import: the same command without --dry-run (and without --diff)

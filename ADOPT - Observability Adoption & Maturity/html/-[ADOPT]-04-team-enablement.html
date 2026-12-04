@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-04: Team Enablement</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 4 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/23/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 4 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Technology alone does not drive observability maturity — people do. This notebook provides a framework for team enablement: role-based learning paths, recommended notebook study sequences, skill assessment approaches, and strategies for building internal champions. The goal is to move from a small group of Dynatrace experts to broad organizational capability.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:entities:read</code>, <code>storage:events:read</code></td>
+<td><code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:entities:read</code>, <code>storage:events:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Audience</strong></td>
@@ -662,7 +662,7 @@ fetch dt.entity.service, from:-24h
 // Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
 // the classic entity store; for a pre-migration discovery inventory keep the classic query above.
 // Field maps: serviceType -&gt; dt.service.sdv1_type; entity.name -&gt; name.
-// dt.service.sdv1_type is set only when dt.service_detection.version is 1; on SDv2 services it is null — add dt.service_detection.version to the by: list to see which applies.
+// dt.service.sdv1_type is set only when dt.service_detection.version is 1; on SDv2 services it is null — add dt.service_detection.version to the fieldsAdd list to see which applies.
 </code></pre>
 <h3>Exercise 2: &quot;What happened in the last hour?&quot;</h3>
 <pre><code class="language-dql">// Count logs in the last hour by log level

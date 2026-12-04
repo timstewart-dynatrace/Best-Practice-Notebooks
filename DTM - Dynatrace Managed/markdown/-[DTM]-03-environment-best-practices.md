@@ -1,6 +1,6 @@
 # DTM-03: Environment Best Practices
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 03 — Environment Best Practices | **Created:** October 2026 | **Last Updated:** 11/11/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 03 — Environment Best Practices | **Created:** October 2026 | **Last Updated:** 11/30/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -149,7 +149,7 @@ Permissions are granted to **groups**, at three levels.
 <a id="iam-policies"></a>
 ## 7. IAM Policies on Managed
 
-Managed also supports IAM policies alongside the role permissions: *"Starting with Dynatrace version 1.252+, Dynatrace supports defining user and group permissions using IAM policies alongside classic role-based access control."* Policies can scope a role to management zones, for example:
+Managed also supports IAM policies alongside the role permissions: *"Dynatrace supports defining user and group permissions using IAM policies alongside classic role-based access control."* Policies can scope a role to management zones, for example:
 
 ```text
 ALLOW environment:roles:viewer WHERE environment:management-zone IN ("prod");
@@ -170,7 +170,7 @@ ALLOW environment:roles:viewer WHERE environment:management-zone IN ("prod");
 | How the administrator account signs in when the login page is set to *SSO* and the identity provider is down | Confirm the recovery path before choosing *SSO* (§5) |
 | Default values for an environment's quotas and retention | Set every one deliberately (§3) |
 
-**Old pages.** The user-group, LDAP, SAML and OpenID pages carry publication dates from 2017 and 2018 and no later update date. The environment page was updated 10/22/2026 and the IAM policy page 10/28/2026. Check the CMC itself where a page and the console disagree.
+**Old pages.** The user-group, LDAP, SAML and OpenID pages carry publication dates from 2017 and 2018 and no later update date. The environment page was updated 10/22/2026 and the IAM policy page 11/16/2026. Check the CMC itself where a page and the console disagree.
 
 > <sub>**Sources:** [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments), [User groups, permissions, and policies (DT docs)](https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/user-groups-and-permissions), [Upgrade role-based permissions to Dynatrace IAM policies (Dynatrace Classic) (DT docs)](https://docs.dynatrace.com/managed/manage/identity-access-management-classic/permission-management/manage-user-permissions-policies/advanced/migrate-roles-classic).</sub>
 

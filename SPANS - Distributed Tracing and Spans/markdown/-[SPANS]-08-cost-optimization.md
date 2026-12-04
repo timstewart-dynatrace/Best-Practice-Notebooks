@@ -1,6 +1,6 @@
 # SPANS-08: Cost-Efficient DQL Queries
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 10/28/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 11/27/2026
 
 ## Optimizing Span Queries for Performance and Cost Efficiency
 This notebook covers best practices for writing cost-efficient DQL queries, minimizing query consumption while maintaining effective observability.
@@ -29,7 +29,7 @@ Before starting this notebook, ensure you have:
 
 - ✅ Completed previous SPANS notebooks (01-07)
 - ✅ Understanding of DQL fundamentals
-- ✅ Access to span data in your tenant (`storage:spans:read`)
+- ✅ Access to span data in your tenant (`storage:spans:read`, plus `storage:buckets:read`)
 
 <a id="understanding-query-costs"></a>
 ## 1. Understanding Query Costs
@@ -430,7 +430,7 @@ fetch spans, from:-1h                      // 1. Appropriate time range
 ## 9. Performance Checklist
 Use this checklist before running production queries:
 
-```
+```text
 Query Optimization Checklist:
 
 ☐ 1. Time range - Is it as short as possible for my needs?

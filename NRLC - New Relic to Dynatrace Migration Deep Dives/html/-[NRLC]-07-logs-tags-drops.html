@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-07: Logs, Tags &amp; Drop Rules</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/31/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The cost-optimization layer of the migration. NR's flat retention and ingest-time drop rules become DT's tiered Grail buckets, OpenPipeline filters, and entity tags. This deep dive covers log forwarding patterns, drop rule conversion, log parsing rule (Grok→DPL) translation, and tag taxonomy migration.</p>
@@ -312,7 +312,7 @@ matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;front
 <p>Tested with <code>data record(content = &quot;…&quot;) | parse content, &quot;…&quot;</code> on <code>10.0.0.1 - 123 2026-10-05T12:00:00.123Z</code>, <code>10.0.0.1 - 123.5 2026-10-05T12:00:00.004Z</code> and <code>api.example.com - 123 2026-10-05T12:00:00.123Z</code> — all three parse (10/05/2026). The literal translation <code>IPADDR:client_ip ' - ' INT:response_ms ' ' TIMESTAMP('yyyy-MM-dd''T''HH:mm:ss.SSS'):ts</code> returns null on all three: <code>IPADDR</code> rejects host names (Grok <code>IPORHOST</code> accepts them), <code>INT</code> rejects decimals (Grok <code>NUMBER</code> accepts them), and the timestamp format does not cover the trailing <code>Z</code>.</p>
 <h3>Tag rule (NR entity tag → OpenPipeline enrichment)</h3>
 <pre><code class="language-yaml"># OpenPipeline enrichment that adds environment attribute to ingested logs
-matcher: matchesValue(k8s.namespace.name, &quot;*prod*&quot;)
+matcher: matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;, &quot;*-prod&quot;})   # not &quot;*prod*&quot;: it also matches non-production and preprod
 field: environment
 value: prod
 </code></pre>
@@ -388,7 +388,7 @@ value: prod
 <tr>
 <td>Syslog</td>
 <td>NR Syslog forwarder</td>
-<td>OpenPipeline syslog ingest endpoint</td>
+<td>Syslog ingestion on an Environment ActiveGate (Linux) — <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-syslog">Ingest syslog (DT docs)</a></td>
 </tr>
 <tr>
 <td>HTTP/JSON</td>
@@ -409,17 +409,14 @@ value: prod
 matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;frontend&quot;
 </code></pre>
 <p>Map NR <code>service</code> to an attribute your Dynatrace logs actually carry — <code>service.name</code> is often absent on OneAgent-collected logs (check with the coverage query in §6).</p>
-<p>The <code>DropRuleTransformer</code> translates each NR drop rule to an OpenPipeline filter rule, preserving:</p>
-<ul>
-<li>the filter expression (NRQL → DQL matching condition)</li>
-<li>the source identification (NR data type → DT data table)</li>
-<li>the rule's enabled/disabled state</li>
-</ul>
-<p>Translation is HIGH confidence for simple <code>WHERE</code> clauses; MEDIUM for clauses with regex or nested boolean logic.</p>
+<p>The <code>DropRuleTransformer</code> emits one processor per NR drop rule on the log pipelines (<code>builtin:openpipeline.logs.pipelines</code>), keeping the rule's enabled state. It does not translate the condition: it only rewrites <code>=</code> to <code>==</code> and <code>AND</code> / <code>OR</code> to lowercase, and warns <em>&quot;NRQL condition '…' was auto-converted; verify the DQL matcher.&quot;</em> Rewrite <code>LIKE</code>, quoting and attribute names by hand, as in the example above.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/drop_rule_transformer.py">drop_rule_transformer.py (migration utilities GitHub)</a> — <em>&quot;NRQL condition '…' was auto-converted; verify the DQL matcher.&quot;</em></sub></p>
+</blockquote>
 <p><a id="parsing"></a></p>
 <h2>3. Log Parsing — Grok → DPL</h2>
 <p>NR uses Grok patterns for log parsing; DT uses DPL (Dynatrace Pattern Language).</p>
-<p>Both are pattern languages but with different syntax. The <code>LogParsingTransformer</code> handles common Grok primitives:</p>
+<p>Both are pattern languages but with different syntax. The <code>LogParsingTransformer</code> does not convert Grok: each Grok rule becomes a disabled placeholder processor with the warning <em>&quot;Grok pattern in rule '…' requires manual DPL conversion.&quot;</em> Convert it by hand using this table:</p>
 <table>
 <thead>
 <tr>
@@ -454,7 +451,7 @@ matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;front
 </tr>
 </tbody>
 </table>
-<p><strong>Conversion confidence:</strong></p>
+<p><strong>Manual conversion confidence:</strong></p>
 <ul>
 <li>HIGH for patterns built from common Grok aliases</li>
 <li>MEDIUM for patterns with custom Grok library imports</li>
@@ -462,6 +459,9 @@ matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;front
 </ul>
 <p>DPL parses are part of OpenPipeline; once converted, they apply at ingest before data lands in the bucket.</p>
 <p>DPL does not backtrack the way Grok's regex engine does, so a literal Grok-to-DPL substitution can parse nothing: <code>LD:m LD:p ' ' INT:s</code> returns null on <code>GET /api/cart 200</code>, while <code>WORD:m ' ' LD:p ' ' INT:s</code> parses it (10/05/2026). Test every converted pattern against a sample line with <code>data record(content = &quot;&lt;sample&gt;&quot;) | parse content, &quot;&lt;pattern&gt;&quot;</code> before it goes into a pipeline. FAQ-15 covers DPL matching semantics in full.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/log_parsing_transformer.py">log_parsing_transformer.py (migration utilities GitHub)</a> — <em>&quot;Grok pattern in rule '…' requires manual DPL conversion.&quot;</em></sub></p>
+</blockquote>
 <p><a id="tags"></a></p>
 <h2>4. Tag Taxonomy Migration</h2>
 <p>NR has account-wide tags applied to entities. DT has both <strong>entity tags</strong> (applied to discovered entities) and <strong>Grail dimensions</strong> (applied to ingested data).</p>
@@ -490,7 +490,7 @@ matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;front
 <p><em>(Note: Gen2 entity tags and auto-tagging rules still exist, but the canonical Gen3 pattern enriches data at ingest so the attribute is queryable in DQL and usable in IAM bucket conditions.)</em></p>
 <p><strong>Recommended approach:</strong> convert NR tags to <strong>OpenPipeline enrichment rules</strong>. New ingested data automatically receives the attribute as it lands in Grail, so DQL queries and IAM bucket-scoping work without depending on Gen2 entity tagging.</p>
 <pre><code class="language-yaml"># OpenPipeline enrichment example
-matcher: matchesValue(k8s.namespace.name, &quot;*prod*&quot;)
+matcher: matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;, &quot;*-prod&quot;})   # not &quot;*prod*&quot;: it also matches non-production and preprod
 field: environment
 value: prod
 </code></pre>
@@ -508,7 +508,7 @@ value: prod
 <tbody>
 <tr>
 <td>Drop noisy health-check logs</td>
-<td>OpenPipeline drop rule (catches 15–25% of log volume)</td>
+<td>OpenPipeline drop rule (catches 15–25% of log volume). Scope it to the emitting workload, as in §2, and add <code>and not(status == &quot;ERROR&quot;)</code>: a bare <code>*health*</code> term also matches error records whose text mentions a health check. Run the condition as a query over an hour of logs before enabling it</td>
 </tr>
 <tr>
 <td>Drop DEBUG in production</td>

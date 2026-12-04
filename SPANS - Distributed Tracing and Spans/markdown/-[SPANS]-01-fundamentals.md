@@ -1,6 +1,6 @@
 # SPANS-01: Spans & Distributed Tracing Fundamentals
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 10/02/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Understanding the Building Blocks of Observability
 
@@ -32,7 +32,7 @@ This notebook introduces distributed tracing concepts and demonstrates how to qu
 Before starting this notebook, ensure you have:
 
 - ✅ Access to a Dynatrace environment with span data
-- ✅ Permission to read spans (`storage:spans:read`)
+- ✅ Permission to read spans (`storage:spans:read`, plus `storage:buckets:read`)
 - ✅ Basic understanding of microservices architecture
 
 <a id="what-is-distributed-tracing"></a>
@@ -117,10 +117,10 @@ Every span contains these essential fields:
 |-----------|------|-------------|
 | `dt.service.name` | string | Dynatrace service name from service detection — present on every span |
 | `dt.smartscape.service` | smartscape ID | Service ID for joins (`dt.entity.service` is the `deprecated` predecessor) |
-| `service.name` | string | Logical service name set by OpenTelemetry SDKs — absent on OneAgent spans |
+| `service.name` | string | Logical service name set by OpenTelemetry SDKs — rare on OneAgent spans (0.3% over 7 days on the validation tenant, 12/02/2026) |
 | `service.namespace` | string | Optional OpenTelemetry grouping that scopes `service.name` (`experimental`) |
 
-> **Which service field?** On the validation tenant, `dt.service.name` was set on all 322,799 spans in an hour and `service.name` on 21,586 (6.7%) — the OpenTelemetry ones. Grouping by `service.name` puts every OneAgent span in one null row, so this series uses `dt.service.name`. Names are not unique, though: on the validation tenant `dt.service.name == "frontend"` covered **4** different services (and `image-provider` 2), from different applications. Where identity matters — error counts per service, dependency maps — group by `dt.smartscape.service`, or by both.
+> **Which service field?** On the validation tenant, `dt.service.name` was set on all 322,799 spans in an hour and `service.name` on 21,586 (6.7%) — mostly the OpenTelemetry ones. Grouping by `service.name` puts almost every OneAgent span in one null row, so this series uses `dt.service.name`. Names are not unique, though: on the validation tenant `dt.service.name == "frontend"` covered **4** different services (and `image-provider` 2), from different applications. Where identity matters — error counts per service, dependency maps — group by `dt.smartscape.service`, or by both.
 
 ### Status Attributes
 

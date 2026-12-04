@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-03: HTTP Monitors</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 10/25/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Lightweight API and Endpoint Monitoring</h2>
 <p>This notebook covers HTTP monitors for API health checks, endpoint validation, and multi-step API workflows using the latest Dynatrace platform.</p>
@@ -208,7 +208,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Frequency</td>
-<td>1 min and up (to 4 h), or on demand</td>
+<td>1 min and up (to 4 h), or on demand (<a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic-monitoring/http-monitors-classic/configure-http-monitors-classic">configure HTTP monitors, classic (DT docs)</a> lists every 1, 2, 5, 10, 15, 30 or 60 minutes; the <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Synthetic app HTTP monitor page (DT docs)</a> lists 5 min to 4 h; 1- and 2-minute monitors run on the validation tenant, 12/03/2026)</td>
 <td>5, 10, 15, 30 min; 1, 2, 4 h; or on demand</td>
 </tr>
 <tr>
@@ -342,7 +342,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>Request Headers</h3>
-<pre><code>Content-Type: application/json
+<pre><code class="language-http">Content-Type: application/json
 Accept: application/json
 Authorization: Bearer &lt;token&gt;
 X-API-Key: &lt;key&gt;
@@ -351,15 +351,15 @@ User-Agent: Dynatrace Synthetic
 <pre><code class="language-dql">// List all HTTP monitors
 // PREFERRED -- Smartscape. Classic dt.entity.http_check maps to HTTP_MONITOR;
 // id_classic still carries the HTTP_CHECK-* id for joining to unmigrated queries.
-smartscapeNodes &quot;HTTP_MONITOR&quot;
+smartscapeNodes &quot;HTTP_MONITOR&quot;, from: now() - 7d  // the default 2 h window hides monitors that have not run recently
 | fields name, id, id_classic, http_monitor.type, enabled, frequency
-| sort name asc
+| sort enabled desc, name asc  // enabled first: the limit drops disabled monitors before enabled ones
 | limit 50
 
 // Multi-step HTTP requests are separate nodes (HTTP_MONITOR_STEP) joined to the monitor
 // by an edge, not fields of the monitor record. Steps per monitor:
 //
-// smartscapeNodes &quot;HTTP_MONITOR_STEP&quot;
+// smartscapeNodes &quot;HTTP_MONITOR_STEP&quot;, from: now() - 7d
 // | traverse edgeTypes: {&quot;belongs_to&quot;}, targetTypes: {&quot;HTTP_MONITOR&quot;}, direction: forward
 // | summarize steps = count(), by:{monitor = name}
 // | sort steps desc

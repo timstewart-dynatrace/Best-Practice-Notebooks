@@ -1,6 +1,6 @@
 # OPMIG-07: Metric & Event Extraction
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 11/16/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 11/30/2026
 
 ---
 
@@ -39,11 +39,11 @@ By completing this notebook, you will:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and OpenPipeline access — Managed is not covered by this series |
-| **Permissions** | `settings:read`, `settings:write` (OpenPipeline configuration) |
+| **Permissions** | `settings:objects:read`, `settings:objects:write` (OpenPipeline configuration) |
 | **API Access** | `logs.read` for the verification queries; `logs.ingest` for the log shipper. Extraction itself needs no `metrics.ingest` or `events.ingest` scope — it runs inside the pipeline on records already ingested |
 | **Knowledge** | OPMIG-01 through OPMIG-06; understanding of processing/parsing concepts |
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Metric extraction: *"Extract metrics from the records that match the query."*; custom pipelines: *"OpenPipeline Permissions"* `settings:read`, `settings:write`. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Metric extraction: *"Extract metrics from the records that match the query."*; custom pipelines: *"Permissions settings:read, settings:write"*; [Migrate from the classic pipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Processing page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`.</sub>
 
 ---
 
@@ -156,7 +156,7 @@ The **RED Method** (Rate, Errors, Duration) provides comprehensive service obser
 ```
 Type: Counter
 Key: log.api.request_rate
-Dimensions: method, path, status_category, service.name
+Dimensions: method, endpoint, status_category, service.name
 Matching: isNotNull(path)
 ```
 
@@ -193,13 +193,16 @@ Use `fieldsAdd` to create latency buckets:
 fieldsAdd latency_bucket = if(duration_ms < 100, "fast",
                            else: if(duration_ms < 500, "acceptable",
                            else: if(duration_ms < 1000, "slow",
-                           else: "very_slow")))
+                           else: if(duration_ms >= 1000, "very_slow"))))
 ```
+
+The last branch tests `duration_ms` again, so a record without it gets no bucket instead of `very_slow`.
 
 Then create a counter metric:
 ```
 Counter: log.api.latency_bucket_count
 Dimensions: latency_bucket, service.name, endpoint
+Matching: isNotNull(duration_ms)
 ```
 
 ---
@@ -430,6 +433,9 @@ Use any field available after processing:
 // First, parse the log
 // LD? skips the timestamp and level; without the ' - ' anchor, LD:method would capture the timestamp
 parse content, "LD? ' - ' LD:method ' ' LD:path ' completed in ' INT:duration_ms 'ms, status=' INT:status_code"
+// Then replace numeric IDs, so /api/users/12345 becomes /api/users/{id}: a raw path as a
+// metric dimension creates one series per ID
+| fieldsAdd endpoint = replacePattern(path, "'/' INT", replacement: "/{id}")
 ```
 
 **Metric Extraction 1: Request duration**
@@ -437,7 +443,7 @@ parse content, "LD? ' - ' LD:method ' ' LD:path ' completed in ' INT:duration_ms
 Type: Value
 Key: log.api.request_duration_ms
 Value: duration_ms
-Dimensions: method, path, status_code
+Dimensions: method, endpoint, status_code
 Matching: isNotNull(duration_ms)
 ```
 
@@ -445,7 +451,7 @@ Matching: isNotNull(duration_ms)
 ```
 Type: Counter
 Key: log.api.request_count
-Dimensions: method, path, status_code
+Dimensions: method, endpoint, status_code
 Matching: isNotNull(path)
 ```
 
@@ -573,7 +579,7 @@ fetch logs, from: now() - 1h
 // Bucket high-cardinality values
 fieldsAdd duration_bucket = if(duration_ms < 100, "<100ms",
                             else: if(duration_ms < 500, "100-500ms",
-                            else: ">500ms"))
+                            else: if(duration_ms >= 500, ">500ms")))
 
 // Use segments instead of IDs
 fieldsAdd user_segment = if(user_tier == "premium", "premium", else: "free")

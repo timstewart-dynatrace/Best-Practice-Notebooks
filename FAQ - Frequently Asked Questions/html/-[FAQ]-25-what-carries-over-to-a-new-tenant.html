@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-25: What Actually Carries Over When We Migrate to a New Tenant?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 25 — What Carries Over to a New Tenant | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 11/13/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 25 — What Carries Over to a New Tenant | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 11/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This FAQ is decision support for the question every migration team asks in a dozen different shapes: <strong>does <em>this</em> survive the move to the new tenant?</strong></p>
@@ -463,7 +463,7 @@ smartscapeNodes &quot;HOST&quot;
 | fieldsAdd correct = if(toString(id) == id_classic, then: &quot;same&quot;, else: &quot;different&quot;)
 | limit 5
 </code></pre>
-<p>On the validation tenant (09/21/2026) every row came back <code>naive = &quot;different&quot;</code> and <code>correct = &quot;same&quot;</code>, with the <code>id</code> and <code>id_classic</code> columns visibly identical — <code>HOST-0C9138C82CB5F432</code> in both. On that run Grail attached an INFO notification:</p>
+<p>On the validation tenant (09/21/2026) every row came back <code>naive = &quot;different&quot;</code> and <code>correct = &quot;same&quot;</code>, with the <code>id</code> and <code>id_classic</code> columns visibly identical — the same <code>HOST-&lt;id&gt;</code> in both. On that run Grail attached an INFO notification:</p>
 <blockquote>
 <p>Notification text returned by the tenant (09/21/2026): The <code>==</code> operation will always return <code>false</code> as <code>id</code> is a smartscape id, while <code>id_classic</code> is a string.</p>
 </blockquote>

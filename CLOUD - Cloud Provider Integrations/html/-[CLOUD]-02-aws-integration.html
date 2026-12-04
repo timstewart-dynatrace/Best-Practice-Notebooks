@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-02: AWS Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers how to set up and optimize Dynatrace's AWS integration. You will learn about IAM role-based and key-based authentication, which AWS services are supported, how to query AWS entities and metrics, and strategies for managing API costs.</p>
@@ -200,17 +200,17 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p><a id="authentication-methods"></a></p>
 <h2>1. Authentication Methods</h2>
-<p>Dynatrace AWS integration is <strong>role-based</strong> today. Key-based (access key + secret) authentication was <strong>removed for new credentials starting with Dynatrace 1.267</strong>; existing key-based credentials keep working, and Dynatrace recommends switching them to role-based authentication. New AWS connections must use IAM role assumption.</p>
+<p>Dynatrace AWS integration is <strong>role-based</strong> today. Key-based (access key + secret) authentication is <strong>no longer available for new credentials</strong>; existing key-based credentials keep working, and Dynatrace recommends switching them to role-based authentication. New AWS connections must use IAM role assumption.</p>
 <h3>Current — IAM Role via CloudFormation (Clouds App)</h3>
 <p>This is the default and recommended path. The Clouds App onboarding wizard generates a CloudFormation template that creates the Dynatrace monitoring IAM role inside the customer's AWS account, configures the trust policy so Dynatrace SaaS can <code>sts:AssumeRole</code> into it, and registers the connection.</p>
 <ul>
-<li><strong>No long-lived AWS credentials are stored in Dynatrace</strong> — only the role ARN and Dynatrace-side Platform Tokens</li>
-<li><strong>Trust is bound to the Dynatrace SaaS account</strong> (and to an <code>ExternalId</code> to prevent the <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html">confused-deputy</a> class of attack)</li>
+<li><strong>No long-lived AWS credentials are stored in Dynatrace</strong> — the stack creates the IAM monitoring role, and it stores the Dynatrace platform tokens in AWS Secrets Manager in your account: <em>&quot;store Dynatrace platform tokens in Secret Manager&quot;</em></li>
+<li><strong>Trust is bound to the Dynatrace account</strong> — the stack creates a <em>&quot;Dynatrace monitoring role with trust relationship to Dynatrace account&quot;</em>. (The classic role-based connection also asks for an external ID — AWS's guard against the <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html">confused-deputy</a> problem; the new-connection page does not mention one.)</li>
 <li><strong>Cross-account monitoring</strong> works via additional trust policies on each monitored account's role</li>
 <li><strong>Connection health</strong> in the Clouds App reflects whether the SaaS platform was able to successfully assume the role</li>
 </ul>
 <h3>Legacy — Key-Based Authentication (Deprecated)</h3>
-<p>Pre-1.267 connections that used an IAM-user access key + secret continue to function but should be migrated:</p>
+<p>Existing connections that use an IAM-user access key + secret continue to function but should be migrated:</p>
 <ul>
 <li>New tenants cannot create key-based connections</li>
 <li>IAM-user access keys are long-lived, manually rotated, and are a known credential-exposure risk</li>
@@ -229,9 +229,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics">Monitor AWS with CloudWatch metrics (DT docs)</a> — <em>&quot;From Dynatrace version 1.267+, only role-based access can be used. Key-based authorization is no longer available for new credentials. For existing key-based credentials, you can keep using keys indefinitely.&quot;</em> and <em>&quot;Key-based authentication is allowed only for AWS GovCloud and China partitions.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-an-aws-connection/aws-connection-app-settings">Create AWS connection via Settings (DT docs)</a> — <em>&quot;GovCloud and China partitions are not supported&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/manage-aws-connections">Manage your AWS connections (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics">Monitor AWS with CloudWatch metrics (DT docs)</a> — <em>&quot;Under Your Amazon account ID, select Copy to copy the token (External ID)&quot;</em>, <em>&quot;Only role-based access can be used. Key-based authorization is no longer available for new credentials. For existing key-based credentials, you can keep using keys indefinitely.&quot;</em> and <em>&quot;Key-based authentication is allowed only for AWS GovCloud and China partitions.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-settings-app">Create AWS connection via Settings (DT docs)</a> — <em>&quot;GovCloud and China partitions are not supported&quot;</em>, <em>&quot;store Dynatrace platform tokens in Secret Manager&quot;</em> and <em>&quot;Dynatrace monitoring role with trust relationship to Dynatrace account&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/manage-connections/manage-aws-connections">Manage your AWS connections (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/aws/aws-workflows-setup">Set up AWS Connector for Workflows (DT docs)</a> — March 31 2026 legacy-schema deprecation</sub></li>
 </ul>
 </blockquote>
@@ -371,7 +371,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>AWS Organizations (multi-account)</strong></p>
 <p>For org-wide onboarding, use the <strong>Settings app</strong> (not the Clouds App) to create an organization-monitoring configuration. Requires an AWS Organizations delegated admin with permission to run StackSets in the management region. See the <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-organizations">Onboard AWS Organizations</a> docs.</p>
 <p><strong>Classic: Settings UI / ActiveGate polling</strong></p>
-<p>For Managed deployments or environments with strict network requirements, the classic Settings-based AWS connection is still supported (Settings → Cloud and virtualization → AWS).</p>
+<p>For Managed deployments or environments with strict network requirements, the classic Settings-based AWS connection is still supported (Settings → Cloud and virtualization → AWS → <strong>Connect new instance</strong>). Settings is not only the classic path: new connections are also created there — <em>&quot;Go to Collect and capture &gt; Cloud and virtualization &gt; AWS and select New connection&quot;</em>.</p>
 <h3>Advanced-Path Configuration Surface</h3>
 <p>The Advanced path exposes fine-grained controls. The table below combines the documented settings with community observation of the Clouds app UI; exact UI labels evolve — verify against your tenant.</p>
 <table>
@@ -388,7 +388,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>CloudWatch Logs</strong></td>
-<td>Enable log ingestion per region; toggleable post-onboard by updating the CFN stack. Delivered via Kinesis Data Firehose subscriptions — see CLOUD-07. Note the scope: this control covers logs flowing <em>through CloudWatch</em>. Logs <strong>already resident in S3</strong> take a separate <strong>direct-ingestion</strong> path (a Dynatrace-maintained Lambda forwarder, available from SaaS 1.344 — verify it has reached your tenant) that bypasses CloudWatch and Firehose entirely — see CLOUD-07 §3</td>
+<td>Enable log ingestion per region; toggleable post-onboard by updating the CFN stack. Delivered via Kinesis Data Firehose subscriptions — see CLOUD-07. Note the scope: this control covers logs flowing <em>through CloudWatch</em>. Logs <strong>already resident in S3</strong> take a separate <strong>direct-ingestion</strong> path (a Dynatrace-maintained Lambda forwarder, available from SaaS 1.344) that bypasses CloudWatch and Firehose entirely — see CLOUD-07 §3</td>
 </tr>
 <tr>
 <td><strong>Tag Enrichment</strong></td>
@@ -413,7 +413,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <blockquote>
 <p><strong>Where enrichment lives is changing.</strong> Tag and attribute enrichment rules configured <em>inside</em> a cloud connection are being replaced by a <strong>central ingest-time enrichment configuration</strong>, so the same rules are defined once and apply across connections rather than being embedded in each. The readiness scan reports connections still carrying embedded rules, along with how many each holds.</p>
-<p>This does not change what to enable — the Advanced path remains the right posture for production tenants, and <code>dt.security_context</code> / <code>dt.cost.*</code> mapping is still what makes IAM segments and cost allocation work. What changes is <em>where you define it</em>. If you are configuring a connection now, expect to recreate its enrichment rules centrally later; connections carrying no embedded rules simply opt in. Classic AWS connections themselves are recreated rather than converted when moving to the latest Dynatrace — see CLOUD-01 §2.</p>
+<p>This does not change what to enable — the Advanced path remains the right posture for production tenants, and <code>dt.security_context</code> / <code>dt.cost.*</code> mapping is still what makes IAM segments and cost allocation work. What changes is <em>where you define it</em>. You don't recreate the rules by hand: the first time you turn on <em>Use new unified enrichment settings</em> for a connection, its existing enrichment rules are migrated to central configuration automatically, with no separate migration step (the toggle for existing connections is available from SaaS 1.349). Classic AWS connections themselves are recreated rather than converted when moving to the latest Dynatrace — see CLOUD-01 §2.</p>
 </blockquote>
 <h3>Service Selection Strategy</h3>
 <p>Rather than enabling every supported service (80+ at the time of writing — the catalog grows with each Dynatrace release, so check the supported-services list for the current count), start with the services your applications depend on:</p>
@@ -467,28 +467,31 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td><strong>One connection per AWS Organization</strong></td>
+<td><strong>One organization-level monitoring configuration</strong></td>
 <td>Single org, &lt;50 accounts, shared monitoring posture</td>
-<td>Delegated admin role + Org-wide StackSets push the monitoring role into all member accounts</td>
+<td>Delegated admin role + Org-wide StackSets push the monitoring role into all member accounts; each onboarded member account gets its own connection from the template</td>
 </tr>
 <tr>
-<td><strong>One connection per Organizational Unit (OU)</strong></td>
+<td><strong>One monitoring configuration per Organizational Unit (OU)</strong></td>
 <td>Mixed regulated/non-regulated workloads, distinct DT tenants per business unit</td>
-<td>StackSet target = OU rather than the whole org; each Clouds App connection scopes to its OU's accounts</td>
+<td>StackSet target = OU rather than the whole org; each member account in the OU gets its own connection from the OU-level template</td>
 </tr>
 <tr>
-<td><strong>Hybrid: org connection for telemetry + per-account connection for sensitive workloads</strong></td>
+<td><strong>Hybrid: organization-level configuration for telemetry + per-account connection for sensitive workloads</strong></td>
 <td>A small subset of accounts need stricter scope (different IAM policy, different log destination, different region set)</td>
-<td>Org connection covers the long tail; targeted single-account connections override for the exception cases</td>
+<td>The organization-level configuration covers the long tail; targeted single-account connections override for the exception cases</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>In community practice</strong>, the org-connection-with-OU-targeted-StackSets pattern reaches an acceptable rollout cadence for tenants in the 50–500 account range — each new account joining an OU gets the monitoring role within a single Org reconcile cycle. Above ~500 accounts, expect StackSet drift to become a regular operational concern; tenants that scale further typically split into per-OU connections.</p>
+<p><strong>What the organization object is.</strong> With AWS Organizations onboarding, the organization or OU is a monitoring-configuration template, not one connection: <em>&quot;Each onboarded member account maintains its own dedicated AWS connection with a dedicated monitoring configuration&quot;</em>, and <em>&quot;Updates made to the AWS organization or organization OU level monitoring configuration template don't automatically propagate to member accounts' monitoring configurations that have already been onboarded.&quot;</em></p>
+</blockquote>
+<blockquote>
+<p><strong>In community practice</strong>, the organization-level configuration with OU-targeted StackSets reaches an acceptable rollout cadence for tenants in the 50–500 account range — each new account joining an OU gets the monitoring role within a single Org reconcile cycle. Above ~500 accounts, expect StackSet drift to become a regular operational concern; tenants that scale further typically split into per-OU monitoring configurations.</p>
 </blockquote>
 <p><strong>AWS Cost Categories ↔ <code>dt.cost.product</code> mapping.</strong> If your AWS organization uses <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html">AWS Cost Categories</a> for chargeback, mirror the Cost Category dimension into <code>dt.cost.product</code> via Dynatrace Attribute Enrichment in §3's Advanced path. Result: a single dimension joins AWS billing data to Dynatrace cost and capacity dashboards without per-team mapping logic on either side. This mirroring is community practice rather than a documented Dynatrace pattern; verify the dimension naming with your FinOps team before rolling out.</p>
 <h3>EventBridge — Ingesting AWS Events into Davis</h3>
-<p>The Clouds App's <strong>EventBridge</strong> option (Advanced path) registers an <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html">EventBridge API destination</a> pointing at the Dynatrace event-ingest endpoint. Once configured, AWS service events (EC2 state changes, EBS volume modifications, RDS failovers, GuardDuty findings, etc.) flow into Dynatrace as bizevents and can drive Davis problems, trigger Workflows, or feed dashboards.</p>
+<p>The Clouds App's <strong>EventBridge</strong> option (Advanced path) registers an <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html">EventBridge API destination</a> pointing at the Dynatrace event-ingest endpoint. Once configured, AWS service events (EC2 state changes, EBS volume modifications, RDS failovers, GuardDuty findings, etc.) flow into Dynatrace as events in the <code>events</code> table and can drive Davis problems, trigger Workflows, or feed dashboards.</p>
 <table>
 <thead>
 <tr>
@@ -511,7 +514,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>4. Ingest into Grail</strong></td>
-<td>Events land as <code>bizevent</code> records, queryable via <code>fetch bizevents</code></td>
+<td>Events land in the <code>events</code> table with <code>dt.da.source == &quot;aws-event-ingest&quot;</code>, queryable via <code>fetch events | filter dt.da.source == &quot;aws-event-ingest&quot;</code></td>
 </tr>
 <tr>
 <td><strong>5. Davis / Workflows</strong></td>
@@ -523,7 +526,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>In community practice</strong>, EventBridge ingestion is most valuable for <strong>security and operational signals AWS already produces</strong> (GuardDuty, Inspector, Health Dashboard, AutoScaling) rather than for application telemetry — application events are better generated directly by your code and pushed to OneAgent or the Business Events API.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-an-aws-connection/aws-connection-app-settings">Create AWS connection via Settings (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics">Monitor AWS with CloudWatch metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-organizations">Onboard AWS Organizations (DT docs)</a>, <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html">AWS Cost Categories (AWS docs)</a>, <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html">EventBridge API destinations (AWS docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-settings-app">Create AWS connection via Settings (DT docs)</a> — <em>&quot;Go to Collect and capture &gt; Cloud and virtualization &gt; AWS and select New connection&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics">Monitor AWS with CloudWatch metrics (DT docs)</a> — <em>&quot;Go to Settings &gt; Cloud and virtualization &gt; AWS&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-organizations">Onboard AWS Organizations (DT docs)</a>, <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/manage-cost-categories.html">AWS Cost Categories (AWS docs)</a>, <a href="https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-api-destinations.html">EventBridge API destinations (AWS docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/ingest-telemetry/aws-events">Events in Amazon EventBridge (DT docs)</a> — <em>&quot;fetch events | filter dt.da.source == &quot;aws-event-ingest&quot;&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">SaaS 1.344 (DT docs)</a> — <em>&quot;Rollout start on Jul 29, 2026&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 (DT docs)</a> — <em>&quot;Rollout start on Oct 27, 2026&quot;</em>.</sub></p>
 </blockquote>
 <h3>Tagging this producer — primary Grail tags</h3>
 <p>The connection already writes <code>aws.account.id</code> and <code>aws.region</code> on everything it ingests. Dynatrace: <em>&quot;If filtering, routing, and access control at the account or region level cover your use case, there's nothing else to do.&quot;</em> For team, stage or cost tags, AWS data needs up to three rules, because each rule type reaches only its own producer:</p>
@@ -562,12 +565,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Keep the <code>isNull</code> condition.</strong> <em>&quot;The default condition is true, which overwrites values other sources already set&quot;</em> — a Lambda function's <code>DT_TAGS</code> (CLOUD-04) or the Operator's pod tags (CLOUD-03).</li>
 <li><strong>Connection rules never reach OneAgent.</strong> <em>&quot;Cloud rules apply only to data that arrives through the cloud connection, so OneAgent on a cloud VM doesn't evaluate them.&quot;</em> Without the host-group rule, an EC2 instance's cloud metrics carry the team while its spans and logs do not.</li>
 </ul>
-<p><strong>Version and connection type.</strong> Central configuration for cloud tags arrives with SaaS 1.348, a staged rollout — verify it has reached your tenant. It <em>&quot;applies to new cloud connections only&quot;</em>; on an existing connection, <em>&quot;The toggle for existing connections is available starting with Dynatrace version 1.349.&quot;</em> Until then, tag enrichment configured on the AWS connection itself remains the working path: <em>&quot;For now, you can configure tag enrichment either on the AWS connection or through central enrichment configuration.&quot;</em></p>
+<p><strong>Version and connection type.</strong> Central configuration for cloud tags is available from SaaS 1.348. It <em>&quot;applies to new cloud connections only&quot;</em>; on an existing connection, <em>&quot;The toggle for existing connections is available starting with Dynatrace version 1.349.&quot;</em> Until then, tag enrichment configured on the AWS connection itself remains the working path: <em>&quot;For now, you can configure tag enrichment either on the AWS connection or through central enrichment configuration.&quot;</em></p>
 <p>FAQ-26 § 5 has the producer-by-producer model, and MZ2POL-10 the enrichment ladder these rules sit on.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-aws">Enrich AWS telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;This page applies to new cloud connections only.&quot;</em>, <em>&quot;If filtering, routing, and access control at the account or region level cover your use case, there's nothing else to do.&quot;</em> <em>&quot;The toggle for existing connections is available starting with Dynatrace version 1.349.&quot;</em> and <em>&quot;For now, you can configure tag enrichment either on the AWS connection or through central enrichment configuration.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-aws">Enrich AWS telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;This page applies to new cloud connections only.&quot;</em>, <em>&quot;If filtering, routing, and access control at the account or region level cover your use case, there's nothing else to do.&quot;</em> <em>&quot;The toggle for existing connections is available starting with Dynatrace version 1.349.&quot;</em>, <em>&quot;The first time you turn on the toggle, your existing connection-based tag enrichment is migrated to central configuration in the background.&quot;</em>, <em>&quot;This one-time migration happens automatically, with no separate migration step.&quot;</em> and <em>&quot;For now, you can configure tag enrichment either on the AWS connection or through central enrichment configuration.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 (DT docs)</a> — <em>&quot;Rollout start on Oct 12, 2026&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 (DT docs)</a> — <em>&quot;Rollout start on Oct 27, 2026&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws">Apply primary Grail tags across an example AWS estate (DT docs)</a> — <em>&quot;Primary tag isn't yet available as a Target for AWS tag rules, which is why this step needs the OpenPipeline rule.&quot;</em>, <em>&quot;Cloud rules apply only to data that arrives through the cloud connection, so OneAgent on a cloud VM doesn't evaluate them.&quot;</em>, <em>&quot;The default condition is true, which overwrites values other sources already set&quot;</em> and <em>&quot;Access to instance tags in instance metadata is off by default in AWS, so enable it on the instance first.&quot;</em></sub></li>
 </ul>
 </blockquote>
@@ -678,13 +682,20 @@ fetch dt.entity.ec2_instance, from:-7d
 <p><a id="aws-metrics"></a></p>
 <h2>5. AWS Metrics with DQL</h2>
 <h3>EC2 CPU Usage</h3>
+<p>The first query reads OneAgent host CPU: every host that runs OneAgent, on EC2 or not, and no EC2 instance without OneAgent. The second reads the CloudWatch <code>CPUUtilization</code> metric that the AWS connection polls, per EC2 instance (<code>cloud.aws.ec2.CPUUtilization.By.InstanceId</code>).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/metric-commands#timeseries">timeseries command (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/semantic-dictionary">Semantic dictionary (DT docs)</a> — <code>dt.host.cpu.usage</code>, <code>cloud.aws.lambda.*</code> metric definitions, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/ingest-telemetry/aws-topology">AWS topology (DT docs)</a>. <strong>Derived:</strong> the <code>arrayAvg</code> / <code>arraySum</code> post-aggregation step follows from <code>timeseries</code> returning each series as an array, which cannot be sorted on directly.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/metric-commands#timeseries">timeseries command (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/semantic-dictionary">Semantic dictionary (DT docs)</a> — <code>dt.host.cpu.usage</code>, <code>cloud.aws.lambda.*</code> metric definitions, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/references/aws-supported-services">AWS supported services (DT docs)</a> — <em>&quot;cloud.aws.ec2.CPUUtilization.By.InstanceId&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/ingest-telemetry/aws-topology">AWS topology (DT docs)</a>. <strong>Derived:</strong> the <code>arrayAvg</code> / <code>arraySum</code> post-aggregation step follows from <code>timeseries</code> returning each series as an array, which cannot be sorted on directly.</sub></p>
 </blockquote>
-<pre><code class="language-dql">// EC2 CPU usage over the last 6 hours, top 10 busiest instances
+<pre><code class="language-dql">// OneAgent host CPU over the last 6 hours, top 10 busiest hosts (every OneAgent host, EC2 or not)
 timeseries avgCpu = avg(dt.host.cpu.usage), from:-6h, by:{dt.entity.host}
 | fieldsAdd avgCpuValue = arrayAvg(avgCpu)
 | sort avgCpuValue desc
+| limit 10
+</code></pre>
+<pre><code class="language-dql">// EC2 CPU usage from CloudWatch over the last 6 hours, top 10 busiest instances
+timeseries cpu = avg(cloud.aws.ec2.CPUUtilization.By.InstanceId), from:-6h, by:{InstanceId}
+| fieldsAdd avgCpu = arrayAvg(cpu)
+| sort avgCpu desc
 | limit 10
 </code></pre>
 <h3>Lambda Invocation Metrics</h3>
@@ -842,7 +853,7 @@ timeseries {
 <li><strong>API token</strong> in your Dynatrace environment with the <strong>Ingest metrics</strong> permission (note: Metric Streams uses a classic API token, not the Clouds App's Platform Tokens — the two ingest paths authenticate independently)</li>
 <li><strong>API URL:</strong>
 <ul>
-<li>SaaS — <code>https://&lt;your_environment_ID&gt;.live.dynatrace.com</code> or <code>https://&lt;your_environment_ID&gt;.apps.dynatrace.com</code></li>
+<li>SaaS — <code>https://&lt;your_environment_ID&gt;.live.dynatrace.com</code></li>
 <li>ActiveGate — <code>https://&lt;your_active_gate_IP_or_hostname&gt;:9999/e/&lt;your_environment_ID&gt;</code></li>
 </ul>
 </li>
@@ -943,7 +954,7 @@ aws cloudformation deploy \
 </li>
 </ol>
 <p><strong>Path B — Build from scratch in your own IaC</strong></p>
-<p>If policy forbids vendor templates outright, or you already have a mature Terraform / CDK / Pulumi / in-house CloudFormation pipeline you'd rather extend, build the stack yourself. The Dynatrace template provisions only four resources:</p>
+<p>If policy forbids vendor templates outright, or you already have a mature Terraform / CDK / Pulumi / in-house CloudFormation pipeline you'd rather extend, build the stack yourself. The Dynatrace template provisions these five resources, plus the IAM policy (<code>AWS::IAM::Policy</code>) that lets the Firehose role write to the S3 backup bucket:</p>
 <table>
 <thead>
 <tr>
@@ -1060,7 +1071,7 @@ resource &quot;aws_cloudwatch_metric_stream&quot; &quot;to_dynatrace&quot; {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_stream">aws_cloudwatch_metric_stream (Terraform AWS provider)</a>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kinesis_firehose_delivery_stream">aws_kinesis_firehose_delivery_stream (Terraform AWS provider)</a>, <a href="https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html">AWS CloudShell User Guide</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_stream">aws_cloudwatch_metric_stream (Terraform AWS provider)</a>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kinesis_firehose_delivery_stream">aws_kinesis_firehose_delivery_stream (Terraform AWS provider)</a>, <a href="https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html">AWS CloudShell User Guide</a>, <a href="https://assets.cloud.dynatrace.com/awsmetricstreaming/dynatrace-aws-metric-streams-client.yaml">dynatrace-aws-metric-streams-client.yaml (Dynatrace)</a>.</sub></p>
 </blockquote>
 <h3>7.4 Option 2 — Manual Setup in AWS Console</h3>
 <p><strong>Step 1 — Firehose Delivery Stream</strong></p>
@@ -1110,6 +1121,10 @@ resource &quot;aws_cloudwatch_metric_stream&quot; &quot;to_dynatrace&quot; {
 <td>Metrics older than 2 hours are dropped — backfills won't replay.</td>
 </tr>
 <tr>
+<td><strong>Long dimension names and values are rejected, not shortened</strong></td>
+<td>For streamed custom metrics, <em>&quot;Dynatrace converts metric names and dimensions to the required format but doesn't shorten dimension names and values. Make sure they don't exceed the metric ingestion limits; otherwise, the data points are rejected.&quot;</em></td>
+</tr>
+<tr>
 <td><strong>Per-region cost</strong></td>
 <td>Each region adds Firehose ingestion + S3 backup storage. Plan regional scope deliberately.</td>
 </tr>
@@ -1120,7 +1135,7 @@ resource &quot;aws_cloudwatch_metric_stream&quot; &quot;to_dynatrace&quot; {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics">Monitor AWS with CloudWatch metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-an-aws-connection/aws-connection-app-settings">Create AWS connection via Settings (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections">Upgrade from classic to new cloud connections (DT docs)</a> — <em>&quot;Not yet supported by new AWS connections. If you rely on Metric Streams today, keep that classic ingestion path until support ships.&quot;</em> and <em>&quot;Classic entity IDs and classic entity types do not carry over to new Smartscape nodes.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections/metric-and-entity-mapping-aws">AWS metric and entity mapping (DT docs)</a> — classic <code>EC2_INSTANCE</code> → <code>AWS_EC2_INSTANCE</code>, <code>AWS_LAMBDA_FUNCTION</code> → <code>AWS_LAMBDA_FUNCTION</code>. <strong>Derived:</strong> the §7.1 &quot;polling + selective streaming&quot; coexistence pattern synthesizes both pages — no single page recommends this composition by name.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics">Monitor AWS with CloudWatch metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-settings-app">Create AWS connection via Settings (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections">Upgrade from classic to new cloud connections (DT docs)</a> — <em>&quot;Not yet supported by new AWS connections. If you rely on Metric Streams today, keep that classic ingestion path until support ships.&quot;</em> and <em>&quot;Classic entity IDs and classic entity types do not carry over to new Smartscape nodes.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections/metric-and-entity-mapping-aws">AWS metric and entity mapping (DT docs)</a> — classic <code>EC2_INSTANCE</code> → <code>AWS_EC2_INSTANCE</code>, <code>AWS_LAMBDA_FUNCTION</code> → <code>AWS_LAMBDA_FUNCTION</code>. <strong>Derived:</strong> the §7.1 &quot;polling + selective streaming&quot; coexistence pattern synthesizes both pages — no single page recommends this composition by name.</sub></p>
 </blockquote>
 <p><a id="cost-optimization"></a></p>
 <h2>8. Cost Optimization</h2>
@@ -1187,14 +1202,14 @@ Monthly cost = API calls / 1000 x $0.01
 <p>Primary references for everything in this notebook.</p>
 <ul>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding">AWS Cloud Platform Monitoring</a> — the canonical onboarding entry point</li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/manage-aws-connections">Manage your AWS connections</a> — post-onboarding lifecycle</li>
+<li><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/manage-connections/manage-aws-connections">Manage your AWS connections</a> — post-onboarding lifecycle</li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-all-services">All AWS cloud services</a> — current monitored-service catalog (changes per release)</li>
 </ul>
 <h3>Official Dynatrace Open-Source (Secondary)</h3>
 <p>Maintained by Dynatrace on GitHub. Pin to a release before deploying to production — <code>main</code> is a moving target.</p>
 <ul>
 <li><a href="https://github.com/Dynatrace/dynatrace-operator">Dynatrace Operator (dynatrace-operator)</a> — DynaKube CRD + Kubernetes Operator (DT-published, last verified 06/05/2026). The route for EKS / AWS-hosted Kubernetes — see CLOUD-03.</li>
-<li><a href="https://github.com/dynatrace-oss/dynatrace-aws-s3-log-forwarder">S3 Log Forwarder (dynatrace-aws-s3-log-forwarder)</a> — Serverless application pushing logs from Amazon S3 to Dynatrace (DT-published, last verified 06/05/2026). Use for log sources written to S3 by AWS services that don't write to CloudWatch Logs directly.</li>
+<li><a href="https://github.com/dynatrace-oss/dynatrace-aws-s3-log-forwarder">S3 Log Forwarder (dynatrace-aws-s3-log-forwarder)</a> — Serverless application pushing logs from Amazon S3 to Dynatrace (DT-published, last verified 06/05/2026). Its README: <em>&quot;This project is intended for environments using Dynatrace Classic for cloud monitoring. For environments using the new Dynatrace AWS Cloud Platform Monitoring, please use dynatrace-aws-platform-monitoring-s3-log-forwarder&quot;</em>. With a Clouds-app AWS connection, use <a href="https://github.com/Dynatrace/dynatrace-aws-platform-monitoring-s3-log-forwarder">dynatrace-aws-platform-monitoring-s3-log-forwarder</a> — the project the <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/ingest-telemetry/aws-logs/amazon-s3-log-forwarder">Amazon S3 log forwarder (DT docs)</a> feature is based on — for log sources written to S3 by AWS services that don't write to CloudWatch Logs directly.</li>
 </ul>
 <blockquote>
 <p><strong>Disclaimer — Lambda extension distribution:</strong> Dynatrace's AWS Lambda monitoring is distributed via <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration">AWS Lambda Layers and the AWS Serverless Application Repository (SAR)</a>, not as a single open-source repo. The previously-archived <code>dt-awslayertool</code> (2021) is not a current artifact. Follow the canonical Lambda docs in CLOUD-04 rather than searching GitHub.</p>

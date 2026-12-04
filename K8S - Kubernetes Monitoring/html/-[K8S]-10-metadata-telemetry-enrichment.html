@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-10: Metadata Telemetry Enrichment</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 10 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/15/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 10 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Enriching All Telemetry with Kubernetes Metadata</h2>
 <p>Kubernetes metadata enrichment automatically adds labels and annotations from your Kubernetes resources to all telemetry signals. This is the <strong>recommended approach</strong> for adding context to your observability data because it enriches everything: metrics, logs, traces, events, and entities.</p>
@@ -479,6 +479,7 @@ spec:
   metadataEnrichment:
     enabled: false
 </code></pre>
+<p>This affects only namespaces without OneAgent injection. <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>: <em>&quot;When OneAgent injection is configured for a namespace, metadata enrichment is implicitly enabled for that namespace, even if the enabled parameter in .spec.metadataEnrichment is set to false.&quot;</em></p>
 <h3>Defining Resource Attributes in the DynaKube (Operator 1.10.0+)</h3>
 <p>Dynatrace Operator <strong>1.10.0</strong> (released July 15, 2026) adds a cluster-scoped enrichment surface: static resource attributes defined directly in the DynaKube spec. The <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s">Kubernetes tag setup (DT docs)</a> page positions this mechanism in the primary-tag specificity chain below pod/namespace annotations and above central configuration rules. Three spec fields participate:</p>
 <table>
@@ -516,13 +517,13 @@ spec:
         my.team: platform
   otlpExporterConfiguration:
     additionalResourceAttributes:
-      my.team: platform
+      my.otlp.pipeline: sdk
 </code></pre>
 <p>Constraints documented with the feature:</p>
 <ul>
 <li>A <strong>soft limit of 10 attributes</strong> applies across <code>.spec.resourceAttributes</code> and all <code>additionalResourceAttributes</code> blocks combined.</li>
 <li>Keys are sanitized (invalid DNS characters replaced); keys over 63 characters violate Kubernetes label limits.</li>
-<li>When both OneAgent and OTLP injection are active on the same pod, <strong>conflicting keys produce undefined behavior</strong> — keep the two mode-specific blocks consistent.</li>
+<li>When both OneAgent and OTLP injection are active on the same pod, <strong>use distinct keys in the two mode-specific blocks</strong>: <em>&quot;Having the same key defined in both sections will result in undefined behavior. You must use distinct keys across OneAgent and OTLP additionalResourceAttributes when both are active on the same pod to avoid unpredictable behavior.&quot;</em></li>
 <li>The values are cluster-scoped and static. Use pod/namespace annotations for per-workload values; use this surface for cluster-wide facts (account IDs, environment, owning platform team).</li>
 </ul>
 <blockquote>
@@ -763,7 +764,7 @@ timeseries cpuMillicores = sum(dt.kubernetes.container.cpu_usage, rollup: avg), 
 </code></pre>
 <pre><code class="language-dql">// Span volume and latency by namespace and service
 // dt.service.name, not service.name: service.name is the OpenTelemetry resource attribute and is
-// absent on OneAgent spans (on the validation tenant, 10/02/2026, it was set on 4,258 of 304,602
+// rare on OneAgent spans (on the validation tenant, 10/02/2026, it was set on 4,258 of 304,602
 // spans carrying k8s.namespace.name). dt.service.name is set on every span.
 fetch spans, from:-1h
 | filter isNotNull(k8s.namespace.name)
@@ -823,7 +824,7 @@ ALLOW storage:logs:read WHERE storage:k8s.namespace.name = &quot;checkout&quot;;
 <p><strong>This schema is being replaced by the central configuration (SaaS 1.345+ — verify your tenant).</strong> Starting with SaaS 1.345 you can opt a cluster, or the whole tenant, into central configuration, and the rules move to <code>builtin:ingest.enrichment.config</code>. The examples below still describe the working path until you opt in.</p>
 <p>What to know before you opt in:</p>
 <ul>
-<li><strong>Version floors.</strong> The migration guide lists <em>&quot;Dynatrace Operator version 1.10 or later&quot;</em>, <em>&quot;OneAgent version 1.333 or later&quot;</em>, <em>&quot;ActiveGate version 1.343 or later&quot;</em>, and <em>&quot;Dynatrace version 1.345+ (required for the central configuration opt-in)&quot;</em>. Primary Grail tags on edge additionally need <em>&quot;Dynatrace version 1.348+ and ActiveGate version 1.345 or later (for primary Grail tags on edge)&quot;</em>. SaaS 1.348 is a staged rollout, so check it has reached your tenant.</li>
+<li><strong>Version floors.</strong> The migration guide lists <em>&quot;Dynatrace Operator version 1.10 or later&quot;</em>, <em>&quot;OneAgent version 1.333+&quot;</em>, <em>&quot;ActiveGate version 1.343+&quot;</em>, and <em>&quot;Dynatrace version 1.345+ (required for the central configuration opt-in)&quot;</em>. Primary Grail tags on edge additionally need <em>&quot;Dynatrace version 1.348+ and ActiveGate version 1.345+ (for primary Grail tags on edge)&quot;</em>. SaaS 1.348 is a staged rollout, so check it has reached your tenant.</li>
 <li><strong>Automatic migration happens only once.</strong> When you opt in, <em>&quot;If none exist, your current enrichment setup is automatically migrated to the new central configuration setting in the background. If rules already exist, no automatic migration occurs and your existing setup remains unchanged.&quot;</em> If you create even one rule in the new schema by hand first, you migrate the rest yourself.</li>
 <li><strong>Inheritance flips from override to merge.</strong> In the current schema, <em>&quot;rules defined at the Kubernetes cluster level replace rules defined at the environment level.&quot;</em> In the new schema, <em>&quot;The new settings merge rules from the environment level with rules from the cluster level, where cluster-level rules take precedence.&quot;</em> So an environment-level rule that a cluster-level rule set silently hid today starts applying to that cluster after migration. Review environment-level rules before you opt in, because tags and cost fields can appear where they never did.</li>
 <li><strong>Automation that writes this schema</strong> (the <code>curl</code> examples below, Monaco, Terraform) must move to the new schema id. The new rules use a different shape as well: the guide maps a current <code>Label</code> rule to a <code>K8S_NAMESPACE_LABEL</code> rule with a <code>target</code>.</li>
@@ -891,7 +892,7 @@ ALLOW storage:logs:read WHERE storage:k8s.namespace.name = &quot;checkout&quot;;
 </tr>
 <tr>
 <td>Pods not enriched</td>
-<td>metadataEnrichment disabled</td>
+<td>metadataEnrichment disabled and the namespace has no OneAgent injection</td>
 <td>Check DynaKube spec</td>
 </tr>
 </tbody>

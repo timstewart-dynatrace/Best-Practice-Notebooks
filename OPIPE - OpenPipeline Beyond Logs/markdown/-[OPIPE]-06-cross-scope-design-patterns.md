@@ -1,6 +1,6 @@
 # OPIPE-06: Cross-Scope Design Patterns
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 10/26/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 ## Correlating Logs, Spans, Metrics, and Events Across Scopes
 
@@ -28,7 +28,7 @@ For individual scope deep-dives, see **OPIPE-02** (spans), **OPIPE-03** (metrics
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail |
-| **Permissions** | `storage:logs:read`, `storage:spans:read`, `storage:metrics:read`, `storage:events:read`, `storage:bizevents:read` |
+| **Permissions** | `storage:buckets:read` (required in addition to a table permission), `storage:logs:read`, `storage:spans:read`, `storage:metrics:read`, `storage:events:read`, `storage:bizevents:read` |
 | **Recommended** | Complete **OPIPE-01 through OPIPE-05** |
 
 <a id="shared-dimensions"></a>
@@ -44,7 +44,7 @@ Coverage depends on how each signal was captured, so measure it rather than assu
 |-------|------|-------|
 | `dt.smartscape.service` (`dt.entity.service` is `deprecated`, same coverage) | 28,351 of 994,750 — only logs from processes mapped to a service | All 323,480 |
 | `dt.service.name` | 0 | All |
-| `service.name` (OpenTelemetry attribute) | 10,920 | 22,012 — OTel spans only |
+| `service.name` (OpenTelemetry attribute) | 10,920 | 22,012 — mostly OTel spans |
 | `k8s.namespace.name` | 975,330 | 304,318 |
 | `k8s.deployment.name` | 766,504 | 0 |
 | `dt.smartscape.host` | Most | 244,755 (`dt.entity.host`: 304,662) |

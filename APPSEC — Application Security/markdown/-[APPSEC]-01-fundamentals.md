@@ -1,6 +1,6 @@
 # APPSEC-01: Fundamentals and the Three Pillars of Application Security
 
-> **Series:** APPSEC — Application Security | **Notebook:** 1 of 10 | **Created:** June 2026 | **Last Updated:** 10/28/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 1 of 10 | **Created:** June 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -49,7 +49,7 @@ This notebook orients you to the surface area: what each pillar does, what data 
 <a id="three-pillars"></a>
 ## 1. The Three Pillars
 
-The three pillars are separate DPS capabilities, each enabled and billed on its own: Runtime Vulnerability Analytics and Runtime Application Protection in GiB-hours, Kubernetes Security Posture Management in host-hours (each node scanned during an hour counts as one host-hour). RVA and RAP run in the OneAgent code module; SPM is independent of OneAgent. All three write their findings to the same Grail `security.events` table and share the entity model.
+The three pillars are separate DPS capabilities: Runtime Vulnerability Analytics and Runtime Application Protection in GiB-hours, Kubernetes Security Posture Management in host-hours (each node scanned during an hour counts as one host-hour). A host configured to run only RAP still consumes GiB-hours for both RAP and RVA. RVA and RAP run in the OneAgent code module; SPM is independent of OneAgent. All three write their findings to the same Grail `security.events` table and share the entity model.
 
 ### Runtime Vulnerability Analytics (RVA)
 
@@ -61,7 +61,7 @@ Distinguishing feature vs scanner-based tools: RVA reports a third-party vulnera
 
 Sits in the OneAgent code module and watches request traffic for four documented attack classes: SQL injection and command injection on Java, .NET and Go, and JNDI injection and SSRF on Java only. Each technology's attack control is **Off**, **Monitor** (detect only), or **Block**; custom monitoring rules scoped to process groups or vulnerability types override that global control. Start in Monitor and promote to Block once detection has been tuned (APPSEC-04).
 
-RAP needs deep monitoring of the process — the RAP docs list it as a prerequisite — so processes without deep monitoring produce no detections.
+RAP needs deep monitoring of the process — the RAP docs list it as a prerequisite — so enable deep monitoring for every process group you want RAP to protect.
 
 ### Security Posture Management (SPM)
 
@@ -69,7 +69,7 @@ Evaluates the configuration state of Kubernetes clusters, cloud accounts (AWS, A
 
 Where RVA/RAP are *runtime* signals (what's executing right now), SPM is a *config* signal (what's been declared in the platform).
 
-> <sub>**Sources:** [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) for the three-pillar framing and RVA/RAP/SPM definitions; [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) — *"Detection of SQL injection, JNDI injection, command injection, and SSRF attacks"* and *"For Runtime Application Protection to work properly, make sure deep monitoring is enabled"* (its technology table checks JNDI injection and SSRF for Java only); [Vulnerability Analytics (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/vulnerability-analytics) — *"Issues a vulnerability only when the component is in use."*; [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/docs/secure/vulnerabilities/concepts) — vulnerable functions are *"not considered for the DSS calculation"*; DPS capability pages for [RVA](https://docs.dynatrace.com/docs/license/capabilities/application-security/runtime-vulnerability-analytics), [RAP](https://docs.dynatrace.com/docs/license/capabilities/application-security/runtime-application-protection) and [SPM](https://docs.dynatrace.com/docs/license/capabilities/application-security/security-posture-management) — *"The unit of measure for Kubernetes Security Posture Management is a host-hour."*; [Security Posture Management (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/spm) — *"Security Posture Management provides comprehensive visibility into the security posture of your Kubernetes, cloud, and VMware environments."* (all re-read 10/02/2026). **Derived:** the *runtime vs config* distinction is a synthesis aid; the hub page does not phrase it this way directly.</sub>
+> <sub>**Sources:** [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) for the three-pillar framing and RVA/RAP/SPM definitions; [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) — *"Detection of SQL injection, JNDI injection, command injection, and SSRF attacks"* and *"For Runtime Application Protection to work properly, make sure deep monitoring is enabled"* (its technology table checks JNDI injection and SSRF for Java only); [Runtime Vulnerability Analytics (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/vulnerability-analytics) — *"Issues a vulnerability only when the component is in use."*; [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/docs/secure/vulnerabilities/concepts) — vulnerable functions are *"not considered for the DSS calculation"*; DPS capability pages for [RVA consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/application-security/runtime-vulnerability-analytics), [RAP consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/application-security/runtime-application-protection) — *"Even if you configure a host to only run Runtime Application Protection, your environment will consume GiB-Hours for both Runtime Application Protection and Runtime Vulnerability Analytics."* (re-read 11/30/2026) and [SPM consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/application-security/security-posture-management) — *"The unit of measure for Kubernetes Security Posture Management is a host-hour."*; [Security Posture Management (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/spm) — *"Security Posture Management provides comprehensive visibility into the security posture of your Kubernetes, cloud, and VMware environments."* (all re-read 10/02/2026). **Derived:** the *runtime vs config* distinction is a synthesis aid; the hub page does not phrase it this way directly.</sub>
 
 <a id="data-plane"></a>
 ## 2. The Data Plane: Grail and the Vulnerability Service
@@ -83,7 +83,7 @@ AppSec produces two kinds of records that you'll query, alert on, and dashboard:
 
 This split matters for two reasons:
 
-1. **DQL works on events, not problems.** Custom dashboards built on DQL pull from `security.events`. You can't `fetch security.problems` — that surface is exposed via the vulnerability-service API and the Vulnerabilities app. (The classic *Security Problems* / *Third-Party Vulnerabilities* apps are deprecated.)
+1. **DQL works on events, not problems.** Custom dashboards built on DQL pull from `security.events`. You can't `fetch security.problems` — that surface is exposed via the vulnerability-service API and the Vulnerabilities app. (The classic *Third-Party Vulnerabilities* and *Security Overview* apps are deprecated.)
 2. **IAM splits across Grail and the vulnerability-service.** DQL needs `storage:security.events:read` plus `storage:buckets:read`; the Vulnerabilities app and API need `vulnerability-service:vulnerabilities:read`. The `environment:roles:*security-problems` roles serve only the deprecated classic apps. There is no single `storage:security_problems:read` token — see APPSEC-09 for the complete model.
 
 A first DQL to run against your tenant to see what's actually flowing:
@@ -99,7 +99,7 @@ fetch security.events, from:-7d
 
 If that query returns rows, AppSec is producing data. If it returns zero rows, either AppSec is not enabled on the tenant, no vulnerabilities have been detected yet, the OneAgent code module is not attached to your monitored processes, SPM scans have not run in the window, or you lack `storage:buckets:read`. Widen the window to `from:-30d` before concluding.
 
-> <sub>**Sources:** [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security), [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) for permission-token names verified verbatim. **Softened:** the absence of a `storage:security_problems:read` token reflects the IAM reference as of 10/02/2026; verify in your tenant's policy editor before relying on this gap to inform a policy design.</sub>
+> <sub>**Sources:** [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security), [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) for permission-token names verified verbatim, [Runtime Vulnerability Analytics (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/vulnerability-analytics) — *"This permissions section refers to the classic Third-Party Vulnerabilities and Security Overview apps, which are deprecated."* **Softened:** the absence of a `storage:security_problems:read` token reflects the IAM reference as of 10/02/2026; verify in your tenant's policy editor before relying on this gap to inform a policy design.</sub>
 
 <a id="deployment-mode"></a>
 ## 3. Deployment-Mode Dependency
@@ -178,7 +178,7 @@ If you're net-new to AppSec on this tenant: read 01 → 09 (IAM) → 02 (RVA) �
 | [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) | RAP attack classes, supported technologies, attack control |
 | [Security Posture Management (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/spm) | SPM flavors (KSPM / CSPM / VSPM) and compliance standards |
 | [Secure (DT docs)](https://docs.dynatrace.com/docs/secure) | Top-level Secure navigation |
-| [Secure / FAQ (DT docs)](https://docs.dynatrace.com/docs/secure/faq) | Official AppSec FAQ |
+| [Application Security FAQ (DT docs)](https://docs.dynatrace.com/docs/secure/faq) | Official AppSec FAQ |
 | [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) | Verified AppSec permission tokens |
 
 ---

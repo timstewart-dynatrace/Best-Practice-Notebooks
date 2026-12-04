@@ -1,6 +1,6 @@
 # SLO-07: Upgrading Classic SLOs
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 11/19/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -36,7 +36,7 @@ Dynatrace publishes an upgrade guide, and it is the procedure this notebook foll
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail and the Service-Level Objectives app, with SLO Classic definitions still present |
-| **Permissions (new SLOs)** | `slo:slos:read` and `slo:slos:write`, plus read access to the data the SLI queries (`storage:metrics:read` for the service metrics used here); `storage:filter-segments:read` to apply a segment (SLO-01 §3) |
+| **Permissions (new SLOs)** | `slo:slos:read`, `slo:objective-templates:read` and `slo:slos:write` (the SLO page's read/write grant), plus read access to the data the SLI queries (`storage:metrics:read` for the service metrics used here, plus `storage:entities:read` for `entityName()` and `storage:buckets:read`); `storage:filter-segments:read` to apply a segment |
 | **Permissions (inventory)** | A classic API token with `slo.read` for the Classic SLO list and `settings.read` for the metric-event search (§2) |
 | **Prior reading** | SLO-01 (the two SLO generations), SLO-02 (SLI query shapes), SLO-04 (burn-rate alerts), SLO-05 (SLOs as code) |
 | **If zones are involved** | MZ2POL-12 (the access model) and MZ2POL-16 §4 (classic SLOs as one of several zone consumers) |
@@ -276,7 +276,7 @@ A management zone did two jobs for a Classic SLO. It **filtered the data** — `
 
 Only the first job moves to a segment. The guide: *"In this step, management zones become segments."* In a Custom SLO, *"The selected segments are stored with the SLO definition."* and a segment *"is an additional filter to the query."* In Terraform it is `custom_sli.filter_segments` (§8). MZ2POL-05 covers building a segment that matches a zone.
 
-The second job does not move at all. The guide's own entity-selector table says *"Segments aren't related to permissions or access control."*, and the segments documentation adds that *"All queries, with or without segments, always respect data access permissions enforced by IAM policies."* Who can see SLOs in the new app is set by IAM (`slo:slos:read`, SLO-01 §3), and what data a viewer's SLO queries return is set by their data-access policies. If a zone was hiding SLOs from some users, design that with MZ2POL-12 before the Classic SLO goes away.
+The second job does not move at all. The guide's own entity-selector table says *"Segments aren't related to permissions or access control."*, and the segments documentation adds that *"All queries, with or without segments, always respect data access permissions enforced by IAM policies."* Who can see SLOs in the new app is set by IAM (`slo:slos:read`, SLO-01 Prerequisites), and what data a viewer's SLO queries return is set by their data-access policies. If a zone was hiding SLOs from some users, design that with MZ2POL-12 before the Classic SLO goes away.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Configure and monitor service-level objectives (SLOs Classic) (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives-classic/configure-and-monitor-slo) — *"If you add an SLO to a management zone, only users who have access to that management zone can see it"*</sub>
@@ -309,7 +309,7 @@ Everything that points at a Classic SLO stops working when it is deleted. Move e
 
 The metric alerting upgrade guide lists SLO alerts among the metric events other solutions create: *"In Service-Level Objectives Classic you have the option to create a burn rate or status alerts."* It also warns *"SLO use functional metrics which behave different during transformation."* and *"We're working on a separated guide, covering SLOs and how to upgrade them."* No such guide is linked as of 11/19/2026.
 
-So **do not transform** a Classic SLO's metric event. Build the alert again on the new SLO with the burn-rate recipe in SLO-04 §3, and route it with SLO-04 §4. One difference to plan for: *"Segments are currently not supported by Anomaly Detection."* A burn-rate alert for a segment-scoped SLO must carry the scope as a filter in its own DQL.
+So **do not transform** a Classic SLO's metric event. Build the alert again on the new SLO with the burn-rate recipe in SLO-04 §3, and route it with SLO-04 §4. One difference to plan for: scope the new alert the same way as the SLO. The SLO page says *"To narrow the alert to a subset of your data, such as a region or a team, you can apply segments."* A filter in the alert's own DQL also works.
 
 During the parallel run, both alerts can fire for the same breach. Send the new one to a test channel until cutover, or accept duplicate pages for one period — decide which before the new alert goes live.
 
@@ -325,7 +325,8 @@ A guardian objective can reference a Classic SLO. The guardian reference marks t
 
 > <sub>**Sources:**</sub>
 > - <sub>[Upgrade Metric Alerting (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/metric-alerting) — *"In Service-Level Objectives Classic you have the option to create a burn rate or status alerts."*; *"SLO use functional metrics which behave different during transformation."*; *"We're working on a separated guide, covering SLOs and how to upgrade them."*</sub>
-> - <sub>[Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives) — *"Segments are currently not supported by Anomaly Detection."*</sub>
+> - <sub>[Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives) — *"To narrow the alert to a subset of your data, such as a region or a team, you can apply segments."*</sub>
+> - <sub>[Use segments with Anomaly Detection custom alerts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection) — *"Segment filters are automatically applied to your query during execution."*</sub>
 > - <sub>[Add Site Reliability Guardian objective (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/reference) — *"If you want to reference a Classic SLO, you need to create a Classic SLO first and then the SRG allows you to select it."*</sub>
 > - <sub>[Service-level objective tile view (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/service-level-objective-tile-view), [Service-Level Objectives API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1)</sub>
 

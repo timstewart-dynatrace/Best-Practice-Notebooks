@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-01: Mobile Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 11/13/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces Dynatrace mobile Real User Monitoring (RUM) -- the architecture, supported platforms, mobile entity types, and how beacon data flows from device to Grail. Whether you're a mobile developer instrumenting an app or an SRE analyzing mobile performance, this is your starting point.</p>
@@ -300,7 +300,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:smartscape:read</code> (app inventory; classic table: <code>storage:entities:read</code>), <code>storage:user.events:read</code>, <code>storage:user.sessions:read</code></td>
+<td><code>storage:smartscape:read</code> (app inventory; classic table: <code>storage:entities:read</code>), <code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Mobile App</strong></td>
@@ -315,10 +315,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li><strong>User actions</strong> -- taps, swipes, screen loads, and custom actions</li>
 <li><strong>Sessions</strong> -- complete user journeys from app launch to background/close</li>
-<li><strong>Crashes and ANRs</strong> -- native crashes, unhandled exceptions, and Android Application Not Responding events</li>
+<li><strong>Crashes and ANRs</strong> -- native crashes, unhandled exceptions, and Application Not Responding (ANR) events (Android, and iOS on Latest Dynatrace)</li>
 <li><strong>Network requests</strong> -- all HTTP/HTTPS calls made by the app, including response times and errors</li>
 <li><strong>Device context</strong> -- OS version, device model, carrier, connection type, battery level</li>
 </ul>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-07-error-and-crash-reporting">Error and crash reporting for iOS (DT docs)</a> — <em>&quot;On iOS, ANRs are detected when the main thread is blocked for longer than the configured timeout interval (default: 2 seconds).&quot;</em></sub></p>
+</blockquote>
 <h3>Key Mobile Metrics</h3>
 <table>
 <thead>
@@ -639,13 +642,13 @@ smartscapeNodes &quot;FRONTEND&quot;
 </tbody>
 </table>
 <h3>The Entity Model Converged (SaaS 1.344)</h3>
-<p>On the classic surface mobile and web applications were two different entity types. On Smartscape they are <strong>one node type</strong>: <code>FRONTEND</code>. The distinguishing field is <code>frontend.type</code> (<code>&quot;mobile&quot;</code> / <code>&quot;web&quot;</code>) — not the node type. There is <strong>no <code>dt.smartscape.mobile_application</code></strong> and no <code>dt.smartscape.application</code>; both classic types map onto the single model <code>dt.smartscape.frontend</code>, titled <em>Digital Experience Frontend</em>.</p>
+<p>On the classic surface mobile and web applications were two different entity types. On Smartscape they are <strong>one node type</strong>: <code>FRONTEND</code>. The distinguishing field is <code>frontend.type</code> (<code>&quot;mobile&quot;</code> / <code>&quot;web&quot;</code>) — not the node type. There is <strong>no <code>dt.smartscape.mobile_application</code></strong> and no <code>dt.smartscape.application</code>; both classic types map onto the single model <code>dt.smartscape.frontend</code>, titled <em>Frontend</em>.</p>
 <p>SaaS 1.344 (released 07/27/2026 — <strong>staged tenant rollout from 07/29/2026</strong>) is what promotes this to the primary surface: the Digital Experience apps moved their queries and filters onto <code>dt.smartscape.*</code> entities. Verify 1.344 has reached your tenant before depending on that; the node type is already queryable regardless, and the classic entity tables keep working either way.</p>
 <p>What this changes in practice:</p>
 <ul>
 <li><strong>One inventory query covers both platforms.</strong> <code>smartscapeNodes &quot;FRONTEND&quot; | summarize apps = count(), by:{frontend.type}</code> returns the mobile/web split in a single pass — no union of two entity tables.</li>
 <li><strong>Filtering on <code>frontend.type</code> is mandatory in mobile-only queries.</strong> Omit it and a &quot;list my mobile apps&quot; query silently includes every web application as well. There is no error to warn you.</li>
-<li><strong><code>frontend.type</code> is not listed in the model's own <code>fields</code> array</strong>, yet it exists and filters correctly. The Semantic Dictionary field list is an index, not a completeness guarantee — do not conclude a field is missing because it isn't enumerated.</li>
+<li><strong><code>frontend.type</code> is listed in the model's own <code>fields</code> array</strong> (Semantic Dictionary, read 11/30/2026), so a dictionary lookup confirms the discriminator before you filter on it.</li>
 <li><strong><code>id_classic</code> is the migration bridge.</strong> Every <code>FRONTEND</code> node carries its classic id (<code>MOBILE_APPLICATION-*</code> or <code>APPLICATION-*</code>), so half-migrated query sets can be joined during the transition.</li>
 </ul>
 <h3>Key Implications</h3>
@@ -662,7 +665,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <p><strong>Create a mobile frontend</strong> -- create the frontend in <strong>Experience Vitals</strong> with the Frontend creation wizard. A frontend already monitored with RUM Classic needs <strong>RUM</strong> turned on in its <strong>Settings &gt; Enablement and cost control</strong>. The Grail <code>user.events</code> / <code>user.sessions</code> queries throughout this series read the data RUM sends; MOBL-02 / MOBL-03 have the step-by-step.</p>
 </li>
 <li>
-<p><strong>Integrate the SDK</strong> -- Add the Dynatrace mobile SDK to your app's build system (CocoaPods/SPM for iOS, Gradle for Android, npm for React Native/Flutter). Follow the platform-specific setup guide.</p>
+<p><strong>Integrate the SDK</strong> -- Add the Dynatrace mobile SDK to your app's build system (CocoaPods/SPM for iOS, Gradle for Android, npm for React Native, pub (<code>pubspec.yaml</code>) for Flutter). Follow the platform-specific setup guide.</p>
 </li>
 <li>
 <p><strong>Configure the app ID and beacon URL</strong> -- Set the application ID and beacon endpoint URL provided by Dynatrace in your SDK configuration file.</p>
@@ -686,7 +689,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <p><strong>Define custom actions (optional)</strong> -- Use the SDK API to report custom user actions and business events that are specific to your app's workflow.</p>
 </li>
 <li>
-<p><strong>Create dashboards and alerts</strong> -- Build dashboards for crash rate, app launch time, and network errors. For alerting, use <strong>Davis anomaly detectors</strong> rather than classic alerting profiles: <code>builtin:alerting.profile</code> is flagged blocked at upgrade, so a checklist that ends there leaves you building something with an expiry. See ALERT-01 for the target architecture and MOBL-11 §5 for a mobile crash-rate detector.</p>
+<p><strong>Create dashboards and alerts</strong> -- Build dashboards for crash rate, app launch time, and network errors. For alerting, use <strong>Davis anomaly detectors</strong> for detection and <strong>Workflows</strong> for notification routing, rather than classic alerting profiles. The <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting">upgrade guide (DT docs)</a> says: <em>&quot;For each classic alerting profile, translate the filter logic (management zone filters, severity thresholds, and tag-based rules) into equivalent workflow trigger conditions.&quot;</em> See ALERT-01 for the target architecture and MOBL-11 §5 for a mobile crash-rate detector.</p>
 </li>
 </ol>
 <h3>Verify Your Mobile App Configuration</h3>

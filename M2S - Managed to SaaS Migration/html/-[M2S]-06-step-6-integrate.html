@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-06: Step 6 — Integrate: Reconnect Integrations</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <p>With OneAgents reporting to SaaS and configurations migrated, the next challenge is ensuring every external system that depends on Dynatrace is reconnected. Dashboards need updated links, alerting channels need validation, CI/CD pipelines need new API endpoints, and ITSM integrations need reconfiguration. This notebook provides a systematic approach to reconnecting every integration point.</p>
 <blockquote>
@@ -216,7 +216,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>1</td>
 <td>Assess — Inventory current environment</td>
-<td>Step 4: Prepare ✅</td>
+<td>Step 1: Discover ✅</td>
 </tr>
 <tr>
 <td>2</td>
@@ -548,11 +548,14 @@ fetch dt.davis.problems, from:-7d
 </tr>
 <tr>
 <td><strong>Terraform</strong></td>
-<td>Provider configuration (<code>environment_url</code>, <code>api_token</code>)</td>
+<td>Provider configuration (<code>dt_env_url</code>, <code>dt_api_token</code>; <code>platform_token</code> for platform resources), or the <code>DYNATRACE_ENV_URL</code> / <code>DYNATRACE_API_TOKEN</code> environment variables</td>
 <td>Provider block in <code>.tf</code> files or environment variables</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace Terraform provider (Dynatrace GitHub)</a> — <em>&quot;<code>dt_env_url</code> (String) The URL of the Dynatrace environment&quot;</em>; <em>&quot;<code>dt_api_token</code> (String, Sensitive) The API token for classic Dynatrace APIs.&quot;</em>; <em>&quot;Define <code>DYNATRACE_ENV_URL</code> for the Dynatrace environment URL.&quot;</em></sub></p>
+</blockquote>
 <h3>Generate New API Tokens</h3>
 <p>Create dedicated API tokens for each CI/CD integration. Follow the principle of least privilege:</p>
 <table>
@@ -596,7 +599,7 @@ fetch dt.davis.problems, from:-7d
 <p>After updating CI/CD configurations, trigger a test deployment and verify that deployment events appear in SaaS.</p>
 <p>Deployment events are identified by <strong><code>event.type == &quot;CUSTOM_DEPLOYMENT&quot;</code></strong>. <code>CUSTOM_DEPLOYMENT</code> is an event <em>type</em>; filtering on <code>event.kind</code> instead never matches, and returns an empty result that looks exactly like a pipeline that sent nothing. The two queries below were executed successfully against a live tenant, but that tenant held no deployment events, so they were confirmed to run, not confirmed to return rows. The field names come from the documentation and the semantic dictionary. Your first real test deployment is the positive check.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/davis">Davis events model (DT docs)</a> — <code>event.type</code>: <em>&quot;The unique type identifier of a given event. Must be one of:&quot;</em> (the list includes <code>CUSTOM_DEPLOYMENT</code>). <strong>Dictionary:</strong> <code>event.kind</code> (<code>stable</code>), <code>deployment.release_version</code> (<code>experimental</code>), <code>deployment.release_stage</code> (<code>experimental</code>); no row for <code>event.deployment.*</code>, read 09/28/2026 (control: the same filter returned <code>deployment.release_*</code> rows).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/davis">Davis events model (DT docs)</a> — <code>event.type</code>: <em>&quot;The unique type identifier of a given event. Must be one of:&quot;</em> (the list includes <code>CUSTOM_DEPLOYMENT</code>). <strong>Dictionary:</strong> <code>event.kind</code> (<code>stable</code>), <code>deployment.release_version</code> (<code>stable</code>), <code>deployment.release_stage</code> (<code>stable</code>); no row for <code>event.deployment.*</code>, read 11/26/2026 (control: the same filter returned <code>deployment.release_*</code> rows).</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Verify deployment events are being received from CI/CD pipelines
 fetch events, from:-24h
@@ -606,7 +609,7 @@ fetch events, from:-24h
 | limit 10
 </code></pre>
 <h3>Release Tracking</h3>
-<p>If you use Dynatrace release tracking, verify that version metadata is being captured correctly after the CI/CD update. The release fields are <code>deployment.release_version</code> and <code>deployment.release_stage</code> (both <code>experimental</code> in the semantic dictionary) — not <code>event.deployment.*</code>, which does not exist:</p>
+<p>If you use Dynatrace release tracking, verify that version metadata is being captured correctly after the CI/CD update. The release fields are <code>deployment.release_version</code> and <code>deployment.release_stage</code> (both <code>stable</code> in the semantic dictionary) — not <code>event.deployment.*</code>, which does not exist:</p>
 <pre><code class="language-dql">// Check release versions captured by Dynatrace via deployment events
 // Release version and stage are carried on the deployment event, not as entity fields
 fetch events, from:-7d
@@ -1008,7 +1011,9 @@ curl -s &quot;https://{tenant}.live.dynatrace.com/api/v2/apiTokens/lookup&quot; 
 <h3>Verify Synthetic Monitors Are Executing</h3>
 <pre><code class="language-dql">// Count synthetic monitors in SaaS by type — compare to your Managed inventory
 // Browser, HTTP and multi-protocol monitors are separate node types; counting BROWSER_MONITOR alone misses two of them
-smartscapeNodes &quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NETWORK_AVAILABILITY_MONITOR&quot;
+// from:-7d (types in braces, which DQL asks for once from: is added): without a window only monitors seen in the last
+// 2 hours are listed (11 vs 149 on a validation tenant, 11/20/2026), and migrated monitors read as missing.
+smartscapeNodes {&quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NETWORK_AVAILABILITY_MONITOR&quot;}, from:-7d
 | summarize monitorCount = count(), by:{type}
 | sort type asc
 
@@ -1018,10 +1023,12 @@ smartscapeNodes &quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NET
 // corrects an earlier note here that claimed no Smartscape equivalent existed. Unlike ActiveGate,
 // `fetch dt.entity.synthetic_test` does still work and remains a genuine fallback — it reads the
 // classic entity store, which can retain entities Smartscape (live topology) no longer lists.
-// Classic fallback (browser monitors only): fetch dt.entity.synthetic_test | summarize monitorCount = count()
+// Classic fallback (browser monitors only): fetch dt.entity.synthetic_test, from:-7d | summarize monitorCount = count()
 </code></pre>
 <pre><code class="language-dql">// List synthetic monitors with their names and types — verify expected monitors are present
-smartscapeNodes &quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NETWORK_AVAILABILITY_MONITOR&quot;
+// from:-7d (types in braces, which DQL asks for once from: is added): without a window only monitors seen in the last
+// 2 hours are listed (11 vs 149 on a validation tenant, 11/20/2026), and migrated monitors read as missing.
+smartscapeNodes {&quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NETWORK_AVAILABILITY_MONITOR&quot;}, from:-7d
 | fields name, type
 | sort type asc, name asc
 
@@ -1035,7 +1042,7 @@ smartscapeNodes &quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NET
 <pre><code class="language-dql">// Verify synthetic execution results are being recorded
 // Execution results live in dt.synthetic.events, not in the generic events table
 fetch dt.synthetic.events, from:-1h
-| filter in(event.type, {&quot;http_monitor_execution&quot;, &quot;browser_monitor_execution&quot;, &quot;multiprotocol_monitor_execution&quot;})
+| filter in(event.type, {&quot;http_monitor_execution&quot;, &quot;browser_monitor_execution&quot;, &quot;network_availability_monitor_execution&quot;})
 | summarize executionCount = count()
 | fieldsAdd status = if(executionCount &gt; 0, then: &quot;Synthetic monitors executing&quot;, else: &quot;No synthetic results — check monitor configuration&quot;)
 </code></pre>
@@ -1128,7 +1135,7 @@ fetch dt.synthetic.events, from:-1h
 <h3>Additional Resources</h3>
 <ul>
 <li><a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant Documentation</a></li>
-<li><a href="https://docs.dynatrace.com/docs/deliver">Automations (Workflows) Documentation</a></li>
+<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Automations (Workflows) Documentation</a></li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/extensions">Extensions 2.0 Documentation</a></li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from">Cloud Integrations Overview</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic">Synthetic Monitoring Documentation</a></li>

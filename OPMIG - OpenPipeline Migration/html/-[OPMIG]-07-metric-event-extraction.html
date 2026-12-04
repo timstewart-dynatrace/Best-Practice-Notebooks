@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-07: Metric &amp; Event Extraction</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/16/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -193,7 +193,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>settings:read</code>, <code>settings:write</code> (OpenPipeline configuration)</td>
+<td><code>settings:objects:read</code>, <code>settings:objects:write</code> (OpenPipeline configuration)</td>
 </tr>
 <tr>
 <td><strong>API Access</strong></td>
@@ -206,7 +206,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — Metric extraction: <em>&quot;Extract metrics from the records that match the query.&quot;</em>; custom pipelines: <em>&quot;OpenPipeline Permissions&quot;</em> <code>settings:read</code>, <code>settings:write</code>. <strong>Derived:</strong> extraction acts on records already ingested, so it adds no client-side ingest scope.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — Metric extraction: <em>&quot;Extract metrics from the records that match the query.&quot;</em>; custom pipelines: <em>&quot;Permissions settings:read, settings:write&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline">Migrate from the classic pipeline (DT docs)</a> — <em>&quot;ALLOW settings:objects:write WHERE settings:schemaId IN&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>settings:objects:write</code>: <em>&quot;Enables writing of settings objects belonging to the&quot;</em> schema. <strong>Derived:</strong> extraction acts on records already ingested, so it adds no client-side ingest scope; the Processing page's <code>settings:read</code> / <code>settings:write</code> are written in policies as <code>settings:objects:read</code> / <code>settings:objects:write</code>.</sub></p>
 </blockquote>
 <hr />
 <h2>Extraction Processors Overview</h2>
@@ -370,7 +370,7 @@ Examples:
 <h3>Rate: Request Throughput</h3>
 <pre><code>Type: Counter
 Key: log.api.request_rate
-Dimensions: method, path, status_category, service.name
+Dimensions: method, endpoint, status_category, service.name
 Matching: isNotNull(path)
 </code></pre>
 <h3>Errors: Error Rate SLI</h3>
@@ -397,11 +397,13 @@ Dimensions: service.name, endpoint, status_category
 <pre><code>fieldsAdd latency_bucket = if(duration_ms &lt; 100, &quot;fast&quot;,
                            else: if(duration_ms &lt; 500, &quot;acceptable&quot;,
                            else: if(duration_ms &lt; 1000, &quot;slow&quot;,
-                           else: &quot;very_slow&quot;)))
+                           else: if(duration_ms &gt;= 1000, &quot;very_slow&quot;))))
 </code></pre>
+<p>The last branch tests <code>duration_ms</code> again, so a record without it gets no bucket instead of <code>very_slow</code>.</p>
 <p>Then create a counter metric:</p>
 <pre><code>Counter: log.api.latency_bucket_count
 Dimensions: latency_bucket, service.name, endpoint
+Matching: isNotNull(duration_ms)
 </code></pre>
 <hr />
 <hr />
@@ -658,18 +660,21 @@ outcome == &quot;failed&quot; OR outcome == &quot;error&quot;
 <pre><code class="language-dql">// First, parse the log
 // LD? skips the timestamp and level; without the ' - ' anchor, LD:method would capture the timestamp
 parse content, &quot;LD? ' - ' LD:method ' ' LD:path ' completed in ' INT:duration_ms 'ms, status=' INT:status_code&quot;
+// Then replace numeric IDs, so /api/users/12345 becomes /api/users/{id}: a raw path as a
+// metric dimension creates one series per ID
+| fieldsAdd endpoint = replacePattern(path, &quot;'/' INT&quot;, replacement: &quot;/{id}&quot;)
 </code></pre>
 <p><strong>Metric Extraction 1: Request duration</strong></p>
 <pre><code>Type: Value
 Key: log.api.request_duration_ms
 Value: duration_ms
-Dimensions: method, path, status_code
+Dimensions: method, endpoint, status_code
 Matching: isNotNull(duration_ms)
 </code></pre>
 <p><strong>Metric Extraction 2: Request count</strong></p>
 <pre><code>Type: Counter
 Key: log.api.request_count
-Dimensions: method, path, status_code
+Dimensions: method, endpoint, status_code
 Matching: isNotNull(path)
 </code></pre>
 <h3>Example 2: Error Event Generation</h3>
@@ -794,7 +799,7 @@ fetch logs, from: now() - 1h
 <pre><code class="language-dql">// Bucket high-cardinality values
 fieldsAdd duration_bucket = if(duration_ms &lt; 100, &quot;&lt;100ms&quot;,
                             else: if(duration_ms &lt; 500, &quot;100-500ms&quot;,
-                            else: &quot;&gt;500ms&quot;))
+                            else: if(duration_ms &gt;= 500, &quot;&gt;500ms&quot;)))
 
 // Use segments instead of IDs
 fieldsAdd user_segment = if(user_tier == &quot;premium&quot;, &quot;premium&quot;, else: &quot;free&quot;)

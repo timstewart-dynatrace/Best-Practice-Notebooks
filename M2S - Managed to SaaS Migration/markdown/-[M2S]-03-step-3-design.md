@@ -1,6 +1,6 @@
 # M2S-03: Step 3 — Design: Create Target Architecture
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/01/2026
 
 With discovery and strategy complete, it's time to design the target architecture for your Dynatrace SaaS environment. This step produces the technical blueprints that guide every subsequent migration activity—network connectivity, ActiveGate topology, security controls, and high availability.
 
@@ -397,12 +397,16 @@ smartscapeNodes "ACTIVEGATE"
 ![Security Model](images/03-security-model.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Layer | Responsibility |
-|-------|---------------|
-| Infrastructure Security | Dynatrace |
-| Platform Security | Dynatrace |
-| Data Access & IAM | Customer |
-| User Management & SSO | Customer |
+| Layer | Responsibility | Covers |
+|-------|----------------|--------|
+| Infrastructure Security | Dynatrace | Data centers, physical security, hardware |
+| Platform Security | Dynatrace | OS patching, network security, DDoS protection |
+| Data Encryption | Dynatrace | At-rest and in-transit encryption |
+| Compliance Certifications | Dynatrace | SOC2, ISO 27001, GDPR infrastructure |
+| User Access Management | Customer | SSO config, user provisioning, permissions |
+| API Token Security | Customer | Token creation, scope management, rotation |
+| Data Privacy | Customer | PII masking, data minimization |
+| Audit and Monitoring | Customer | Access log review, compliance audits |
 For environments where SVG doesn't render
 -->
 
@@ -419,11 +423,11 @@ Dynatrace documents SAML 2.0 federation for SaaS user sign-in. If your Managed e
 |----------------|---------|------|
 | Local users | Cluster Management Console | Dynatrace Account Management |
 | SAML/SSO | IdP → Managed cluster | IdP → Dynatrace Account |
-| LDAP | Direct LDAP integration | Not documented for SaaS — use SAML 2.0 |
+| LDAP | Direct LDAP integration | No direct LDAP sign-in; the upgrade page lists *"SSO with SAML/SCIM; LDAP via SCIM"* — sign in with SAML 2.0 |
 
 > **Critical:** Your Identity Provider (IdP) must sign the **entire SAML message**, not just the assertion — Dynatrace answers an assertion-only signature with `400 Bad Request`. **Microsoft Entra ID does not do this by default:** its default for most gallery applications is *Sign SAML assertion*. Change the enterprise application's signing option to **Sign SAML response and assertion**.
 >
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"default option set for most of the gallery applications"*.</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"default option set for most of the gallery applications"*; [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information) — SSO and LDAP row, SaaS column: *"SSO with SAML/SCIM; LDAP via SCIM"*.</sub>
 
 ### 4.2 Azure Entra ID Considerations
 
@@ -496,9 +500,11 @@ Create purpose-specific tokens with minimal scopes:
 | Consideration | Detail |
 |--------------|--------|
 | **Increased outbound bandwidth** | Relocating the Dynatrace platform to SaaS increases outbound traffic from your network — plan for this with network team |
-| **SSL certificates** | SSL certificates are possible for ActiveGates but NOT for the Dynatrace SaaS UI |
+| **SSL certificates** | The SaaS UI uses a domain and certificate provisioned by Dynatrace; custom certificates and domain names are possible only through your own organizational proxy. ActiveGates accept custom certificates |
 | **Service requests** | Plan for change management procedures, change windows, and deployment freezes |
 | **OneAgent re-homing strategy** | Choose one: (1) Uninstall agents and install new, or (2) Update agents in place via `oneagentctl` to keep IDs (host, process group, services) and metadata |
+
+> <sub>**Sources:** [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information) — SSL certificates row: *"Automatic domain and SSL certificate provisioned by Dynatrace. Custom certificates and domain names can be implemented with organizational proxy configurations."*</sub>
 
 <a id="high-availability-design"></a>
 ## 5. High Availability Design
@@ -632,7 +638,7 @@ Complete this checklist before proceeding to Step 4 (Prepare).
 
 - [ActiveGate Documentation](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate)
 - [Network Zones](https://docs.dynatrace.com/docs/manage/network-zones-classic)
-- [OneAgent Network Requirements](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oa-requirements)
+- [OneAgent requirements (CPU and memory)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oa-requirements)
 - [IAM Documentation](https://docs.dynatrace.com/docs/manage/identity-access-management)
 - [Dynatrace Trust Center](https://www.dynatrace.com/company/trust-center/)
 - [SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant)

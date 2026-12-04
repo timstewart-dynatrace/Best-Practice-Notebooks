@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-09: Setting Up Alerts</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 10/26/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Getting Notified When Things Go Wrong</h2>
 <p>Dynatrace's DAVIS AI automatically detects problems, but you need to configure where those alerts go. This notebook covers the Workflows app for modern alerting and notification routing.</p>
@@ -166,7 +166,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <hr />
 <h2>Prerequisites</h2>
 <ul>
-<li>IAM permissions for Workflows: <code>automation:workflows:read</code>, <code>automation:workflows:write</code> and <code>automation:workflows:run</code> (write can be limited to simple workflows with <code>automation:workflow-type = &quot;SIMPLE&quot;</code>), plus <code>storage:events:read</code> for the Problem trigger and the queries below</li>
+<li>IAM permissions for Workflows: <code>automation:workflows:read</code>, <code>automation:workflows:write</code> and <code>automation:workflows:run</code> (write can be limited to simple workflows with <code>automation:workflow-type = &quot;SIMPLE&quot;</code>), plus <code>storage:events:read</code> for the Problem trigger and the queries below, <code>storage:system:read</code> for the <code>dt.system.events</code> query, and <code>storage:buckets:read</code> (required with every table permission)</li>
 <li>Permission to create connections under <strong>Settings → Connections</strong> (each connector setup page lists its settings schema)</li>
 <li>DQL fundamentals (ONBRD-08)</li>
 <li>Access to notification target (email, Slack, PagerDuty, etc.)</li>
@@ -341,7 +341,7 @@ maintenance.is_under_maintenance == false
 <blockquote>
 <p><strong>Select categories in Event category, not in the custom filter.</strong> The two are combined: <em>&quot;These are AND conditions, not alternatives.&quot;</em> A custom filter that names a category the Event category selection excludes produces <em>&quot;zero executions, no error, a workflow that looks correctly configured, and never runs.&quot;</em> Keep the custom filter category-agnostic. Then select <strong>Query past events</strong> in the trigger: zero matches in every window in a busy environment almost always means the two contradict each other.</p>
 </blockquote>
-<p>To limit it to production, use the trigger's <strong>Affected entities</strong> tag filter (for example an <code>environment:production</code> tag). Do not match on entity IDs: an ID such as <code>CLOUD_APPLICATION-EADC52AF343668DE</code> carries no environment or application name — none of 3,210 problems on a validation tenant had <code>prod</code> in an affected-entity ID (09/24/2026).</p>
+<p>To limit it to production, use the trigger's <strong>Affected entities</strong> tag filter (for example an <code>environment:production</code> tag). Do not match on entity IDs: an ID such as <code>CLOUD_APPLICATION-&lt;id&gt;</code> carries no environment or application name — none of 3,210 problems on a validation tenant had <code>prod</code> in an affected-entity ID (09/24/2026).</p>
 <h3>Step 4: Add the Action</h3>
 <ol>
 <li>Add a task to the trigger</li>
@@ -661,7 +661,7 @@ fetch dt.system.events, from: now() - 7d
 <li><strong>AIOPS series</strong> (8 notebooks) — Davis AI in depth: Causal/Predictive/Generative, anomaly detection mechanisms (static / auto-adaptive / seasonal / multi-dimensional baseline / novelty/forecast), Davis problems &amp; RCA, Davis CoPilot / Dynatrace Assist, AI models, integrations &amp; agentic workflows</li>
 <li><strong>WFLOW series</strong> (12 notebooks) — Workflows depth: triggers, actions, AI tasks, scheduled workflows, MCP server integration</li>
 <li><strong>ALERT series</strong> (5 notebooks) — Alerting strategy and design: end-to-end architecture, choosing detection, routing and cost, ServiceNow integration</li>
-<li><strong>SLO series</strong> (6 notebooks) — Service level objectives and burn-rate alerting</li>
+<li><strong>SLO series</strong> (7 notebooks) — Service level objectives and burn-rate alerting</li>
 </ul>
 <h3>Alerting Checklist</h3>
 <ul>

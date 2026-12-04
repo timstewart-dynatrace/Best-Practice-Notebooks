@@ -1,10 +1,10 @@
 # CLOUD-99: Best Practice Summary
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 11/10/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
-This notebook distills every actionable best practice from the CLOUD series (CLOUD-01 through CLOUD-08) into definitive, priority-ranked tables. Each entry specifies the exact setting, value, or action to take. No hedging — these are the recommended configurations.
+This notebook distills every actionable best practice from the CLOUD series (CLOUD-01 through CLOUD-08) into priority-ranked tables of recommended starting configurations. Each entry gives a concrete setting, value, or action to start from; adjust it to your environment.
 
 ---
 
@@ -33,8 +33,8 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 2 | Reserve classic ActiveGate polling for Managed only | ActiveGate-based polling for Dynatrace Managed or strict network isolation only | Critical | CLOUD-01 |
 | 3 | AWS: Use IAM role-based auth (STS AssumeRole) | IAM Role with trust policy to Dynatrace AWS account; never use long-lived access keys in production | Critical | CLOUD-02 |
 | 4 | AWS: Use the Dynatrace-generated scoped read-only policy | Use the Dynatrace-generated scoped read-only policy from the CloudFormation template (or a least-privilege policy derived from it); never `AdministratorAccess` | Critical | CLOUD-02 |
-| 5 | Azure: Use Azure Native Dynatrace Service | Deploy from Azure Marketplace for zero-infrastructure setup with unified billing | Recommended | CLOUD-05 |
-| 6 | Azure: Use managed identity only for a classic ActiveGate on an Azure VM | For Clouds-app connections the federated identity credential (row 8) is the recommended method; managed identity applies only to the classic ActiveGate path | Recommended | CLOUD-05 |
+| 5 | Azure: Use Azure Native Dynatrace Service only for a new, Azure-billed environment | It bills through Azure Marketplace, and *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."* An existing SaaS environment onboards Azure through a Clouds-app Azure connection | Recommended | CLOUD-05 |
+| 6 | Azure: Managed identity belongs to the Azure Native Dynatrace Service | For Clouds-app connections the federated identity credential (row 8) is the recommended method; the Native service uses the managed identity of its Dynatrace resource, which needs `Monitoring Reader` on each subscription that sends Azure Monitor metrics (granted by hand when the resource was set up with Contributor) | Recommended | CLOUD-05 |
 | 7 | Azure: Assign `Monitoring Reader` role at subscription scope | Scope: subscription or management group; role: `Monitoring Reader` (the role the Azure connection docs assign); `Reader` only for the classic integration | Critical | CLOUD-05 |
 | 8 | Azure: Use a federated identity credential (non-native) | Use a federated identity credential for Clouds-app Azure connections; client secret only where federation is unavailable (keep expiry < 12 months) | Recommended | CLOUD-05 |
 | 9 | GCP: No service account keys | Clouds-app connection: impersonation — grant the Dynatrace principal `roles/iam.serviceAccountTokenCreator` on a read-only service account; `dynatrace-gcp-monitor`: Workload Identity Federation for GKE with its generated custom roles | Critical | CLOUD-06 |
@@ -54,9 +54,9 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 16 | Enable CloudWatch detailed monitoring for critical EC2 | Detailed monitoring: 1-min granularity (additional cost); standard: 5-min | Recommended | CLOUD-02 |
 | 17 | Combine cloud integration with OneAgent on compute | Cloud integration = cloud context (tags, AZ, instance type); OneAgent = deep observability (traces, code-level). Use both | Critical | CLOUD-01 |
 | 18 | Review CloudWatch billing dashboard monthly | Correlate API cost spikes with Dynatrace service additions | Recommended | CLOUD-02 |
-| 18a | Promote AWS tags to primary tags in two steps, plus OneAgent | AWS tag rule (target Cloud tag) at account scope → OpenPipeline primary Grail tag rule with sources `aws.tags.<key>` and `` `tags:aws`[<key>] ``, condition `isNull(primary_tags.<key>)`; Host/Process property rule at host-group scope for OneAgent on EC2 (SaaS 1.348+, new cloud connections) | Critical | CLOUD-02 |
+| 18a | Promote AWS tags to primary tags in two steps, plus OneAgent | AWS tag rule (target Cloud tag) at account scope → OpenPipeline primary Grail tag rule with sources `aws.tags.<key>` and `` `tags:aws`[<key>] ``, condition `isNull(primary_tags.<key>)`; Host/Process property rule at host-group scope for OneAgent on EC2 (SaaS 1.348+, new cloud connections); on OneAgent 1.349+ `aws.tags` sources and conditions no longer work for injected processes, so use a custom value or another supported source until full cloud-tag support returns | Critical | CLOUD-02 |
 
-> <sub>**Sources:** [AWS integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services). **Derived:** the recommended settings in this table are this series' positions, distilled from CLOUD-01 through CLOUD-08 — each notebook carries the per-claim sources.</sub>
+> <sub>**Sources:** [AWS integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services), [OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes."*, [OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Use a custom value or a different supported source in Host/process property rules."* **Derived:** the recommended settings in this table are this series' positions, distilled from CLOUD-01 through CLOUD-08 — each notebook carries the per-claim sources.</sub>
 
 <a id="azure-integration"></a>
 
@@ -101,7 +101,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 33 | Use nodeSelector to exclude Windows nodes | `nodeSelector: {kubernetes.io/os: linux}` in DynaKube spec | Recommended | CLOUD-03 |
 | 34 | Enforce namespace labels for cost allocation | Require `team`, `cost-center`, `environment` labels on all namespaces | Recommended | CLOUD-03 |
 | 35 | Set resource requests and limits on all pods | Accurate requests enable fair cost attribution and prevent resource contention | Recommended | CLOUD-03 |
-| 36 | Use Dynatrace for workload monitoring, Container Insights for control plane | Keep CloudWatch Container Insights / Azure Monitor for control plane logs; Dynatrace for distributed tracing and AI alerting | Recommended | CLOUD-03 |
+| 36 | Use Dynatrace for workload monitoring, EKS control plane logging for control plane | Keep EKS control plane logging (CloudWatch Logs) / Azure Monitor for control plane logs; Dynatrace for distributed tracing and AI alerting | Recommended | CLOUD-03 |
 | 37 | Use IRSA (AWS) or Workload Identity (GCP) for pod IAM | Never mount service account JSON keys into pods; use cloud-native identity federation | Critical | CLOUD-03, CLOUD-06 |
 
 <a id="serverless-monitoring"></a>
@@ -112,7 +112,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 |---|---|---|---|---|
 | 38 | Install Dynatrace Lambda Layer on all Lambda functions | Enables distributed tracing, code-level visibility, and direct log collection | Critical | CLOUD-04 |
 | 39 | Use meaningful Lambda function names | Avoid auto-generated names; use `<service>-<function>-<env>` pattern for identification | Recommended | CLOUD-04 |
-| 40 | Monitor concurrency headroom | Alert when `cloud.aws.lambda.ConcurrentExecutions.By.FunctionName` (Metric Streams) / `dt.cloud.aws.lambda.conc_executions` (polling) exceeds 80% of account limit (default: 1,000/region) | Critical | CLOUD-04 |
+| 40 | Monitor concurrency headroom | Alert when `cloud.aws.lambda.ConcurrentExecutions.By.FunctionName` (new AWS connection) / `dt.cloud.aws.lambda.conc_executions` (classic AWS connection) exceeds 80% of account limit (default: 1,000/region) | Critical | CLOUD-04 |
 | 41 | Track cold start ratio via spans | Query `faas.coldstart == true` from spans; high ratio indicates need for provisioned concurrency or SnapStart | Recommended | CLOUD-04 |
 | 42 | Use error-to-invocation ratio, not raw error count | `error_pct = errors / invocations * 100`; alert threshold: > 1% for critical functions | Critical | CLOUD-04 |
 | 43 | Correlate API Gateway latency with Lambda duration | End-to-end latency = API GW overhead + Lambda duration; monitor both | Recommended | CLOUD-04 |
@@ -128,15 +128,15 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 |---|---|---|---|---|
 | 46 | Use Amazon Data Firehose for CloudWatch log forwarding | Fully managed, auto-scaling, no custom code. Buffer: 1 MB or 60 seconds. Enable GZIP compression | Critical | CLOUD-07 |
 | 47 | Migrate the legacy **CloudWatch-subscription** Lambda forwarder to Firehose | `dynatrace-aws-log-forwarder` — the CloudWatch Subscription Filter → Lambda → Dynatrace API path — is **deprecated**; do not use it for new *CloudWatch* log forwarding. **Scope of this row:** it retires one named component for one source. It is **not** a prohibition on Lambda-based log forwarding in general — see 47b | Critical | CLOUD-07 |
-| 47b | For logs already in **S3**, use the S3 direct-ingestion forwarder — a *different* component for a *different* source, and supported | Available from **SaaS 1.344** (**staged tenant rollout** from 07/29/2026 — verify it has reached your tenant): a **Dynatrace-maintained** Lambda function in your centralized logging account, triggered by S3 event notifications, deployed by a **single CloudFormation stack**, with records **linked to their Smartscape entity** when the producing account has an active AWS connection. Until it arrives, the Dynatrace-published `dynatrace-aws-s3-log-forwarder` (not the archived `dynatrace-aws-log-forwarder`) remains the working path — CLOUD-07 §3 | Recommended | CLOUD-07 |
-| 48 | Use Lambda Layer log collection for Lambda functions | When Lambda Layer is deployed for tracing, use its built-in log collection instead of Firehose for Lambda logs | Recommended | CLOUD-07 |
+| 47b | For logs already in **S3**, use the S3 direct-ingestion forwarder — a *different* component for a *different* source, and supported | Available from **SaaS 1.344** (**staged tenant rollout** from 07/29/2026 — verify it has reached your tenant): a **Dynatrace-maintained** Lambda function in your centralized logging account, triggered by S3 event notifications, deployed by a **single CloudFormation stack**, with records **linked to their Smartscape entity** when the producing account has an active AWS connection. It is based on the `dynatrace-aws-platform-monitoring-s3-log-forwarder` project. The older `dynatrace-aws-s3-log-forwarder` (not the archived `dynatrace-aws-log-forwarder`) is for Classic AWS monitoring only, per its README — CLOUD-07 §3 | Recommended | CLOUD-07 |
+| 48 | Use Lambda Layer log collection for Lambda functions | Use the Dynatrace Lambda log collector (the combined layer, or the logs-only layer for .NET; needs an ActiveGate with the Log analytics collector module) instead of Firehose for Lambda logs | Recommended | CLOUD-07 |
 | 49 | Apply subscription filter patterns at CloudWatch level | Filter pattern examples: `?"ERROR" ?"WARN" ?"CRITICAL"` for Lambda; `""` (all) for application services | Critical | CLOUD-07 |
-| 50 | Drop debug/trace logs at source | Pre-filter: exclude DEBUG and TRACE in CloudWatch subscription filters. Estimated savings: 40–60% | Critical | CLOUD-07 |
-| 51 | Filter health check log lines at source | Remove `/health`, `/ready`, `/live` endpoint noise before forwarding. Savings: 10–30% | Recommended | CLOUD-07 |
+| 50 | Drop debug/trace logs at source | Pre-filter: exclude DEBUG and TRACE in CloudWatch subscription filters. Savings depend on your log mix: measure your `loglevel` split first; AWS logs carry `loglevel` NONE until an OpenPipeline technology bundle parses them (CLOUD-07 § 7) | Critical | CLOUD-07 |
+| 51 | Filter health check log lines at source | Remove `/health`, `/ready`, `/live` endpoint noise before forwarding. Savings depend on your log mix | Recommended | CLOUD-07 |
 | 52 | Use OpenPipeline for enrichment, routing, and fine-grained filtering | Add `cloud.provider`, route by log group to specific Grail buckets, drop remaining noise | Recommended | CLOUD-07 |
 | 53 | Route logs to purpose-specific Grail buckets | Route `/aws/lambda/*` → `lambda_logs`, `/ecs/*` → `application_logs`, `/aws/rds/*` → `database_logs` | Recommended | CLOUD-07 |
 | 54 | Enable S3 backup on Firehose delivery stream | Backup failed or all records to S3 for disaster recovery and compliance | Recommended | CLOUD-07 |
-| 55 | Azure: One diagnostic setting per resource, regional Event Hubs | Event Hubs must be in the resource's region; each resource allows at most five diagnostic settings | Recommended | CLOUD-05 |
+| 55 | Azure: At most five diagnostic settings per resource, regional Event Hubs | Event Hubs must be in the resource's region; each resource allows at most five diagnostic settings | Recommended | CLOUD-05 |
 | 56 | GCP: Aggregated Log Router sink → Pub/Sub | One folder/organization sink with `includeChildren`; exclusion filters before Pub/Sub; grant the writer identity `roles/pubsub.publisher` | Recommended | CLOUD-06 |
 
 <a id="cost-optimization"></a>
@@ -148,9 +148,9 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 57 | Disable unused cloud service monitoring | Only enable AWS/Azure/GCP services your applications depend on; disable the rest | Critical | CLOUD-02 |
 | 58 | Tag-based filtering is the #1 cost lever | Monitor only resources tagged `dynatrace-monitored: true`; reduces both DPS and cloud API costs | Critical | CLOUD-02 |
 | 59 | Disable individual metrics you do not need | Per-service metric selection in Clouds app or Settings UI | Recommended | CLOUD-02 |
-| 60 | Consider CloudWatch Metric Streams at scale | Streaming can be cheaper than polling for >100 resources with frequent metric retrieval | Optional | CLOUD-02 |
+| 60 | Consider CloudWatch Metric Streams at scale (classic AWS connections only) | New AWS connections do not support it yet (CLOUD-02 §7). On a classic connection, consider it alongside polling for high-volume namespaces where `GetMetricData` cost dominates | Optional | CLOUD-02 |
 | 61 | Set bucket-level retention policies in Grail | Low-value logs: 7–14 days. Standard logs: 35 days. Compliance logs: 365+ days | Critical | CLOUD-07 |
-| 62 | Monitor log volume weekly | Query: `fetch logs, from:-7d \| makeTimeseries log_count = count(), interval:1h` — investigate spikes immediately | Recommended | CLOUD-07 |
+| 62 | Monitor log volume weekly | Query: `fetch logs, from:-7d \| filter cloud.provider == "aws" \| makeTimeseries log_count = count(), interval:1h` — investigate spikes immediately | Recommended | CLOUD-07 |
 | 63 | Rightsize overprovisioned instances | Alert threshold: CPU < 10% sustained over 24h. Action: downsize or terminate | Recommended | CLOUD-08 |
 | 64 | Identify zero-traffic services for decommission | Query services with no spans/requests over 7 days; flag as decommission candidates | Optional | CLOUD-08 |
 | 65 | Enforce K8s resource requests/limits | Pods without requests/limits cause uncontrolled resource usage and inaccurate cost allocation | Recommended | CLOUD-03, CLOUD-08 |
@@ -164,7 +164,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 66 | Apply consistent tag schema across all providers | Required tags: `cloud-provider`, `environment`, `team`, `application`, `cost-center`, `region` | Critical | CLOUD-08 |
 | 67 | Normalize region names across providers | Use normalized values: `us-east`, `eu-west`, `ap-south` — not provider-specific names | Recommended | CLOUD-08 |
 | 68 | Create Dynatrace Segments per cloud provider + environment | One Segment per combination (e.g., `AWS-Production`, `Azure-Staging`) for scoped views; pair with IAM policies for access control, which segments do not provide | Critical | CLOUD-08 |
-| 69 | Enforce tagging compliance with automation | Reject or alert on untagged cloud resources; query: `fetch dt.entity.host \| filter isNull(tags)` | Critical | CLOUD-08 |
+| 69 | Enforce tagging compliance with automation | Reject or alert on untagged cloud resources; query: `fetch dt.entity.host, from:-7d \| filter isNull(tags) or arraySize(tags) == 0` | Critical | CLOUD-08 |
 | 70 | Define SLOs at the service level, not infrastructure level | SLOs are cloud-agnostic: measure user experience (latency, error rate, availability) | Recommended | CLOUD-08 |
 | 71 | Route alerts by team, not by cloud provider | Dynatrace Workflows route to the application owner regardless of which cloud has the issue | Critical | CLOUD-08 |
 | 72 | Use unified runbooks referencing DQL queries | Runbooks should use Dynatrace DQL, not provider-specific CLI tools | Recommended | CLOUD-08 |
@@ -182,7 +182,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 77 | Combine cloud integration with OneAgent on all compute | Cloud integration: infrastructure context. OneAgent: processes, traces, code-level diagnostics. Both required for full-stack visibility | Critical | CLOUD-01 |
 | 78 | Build unified health dashboards showing all providers | Components: host CPU (all providers), active detected problems, service error rates, log error trends, K8s container metrics | Recommended | CLOUD-08 |
 | 79 | Deduplicate alerts using Dynatrace Intelligence correlation | Dynatrace Intelligence automatically correlates related issues across providers; do not create redundant static alerts | Recommended | CLOUD-08 |
-| 80 | Forward control plane logs to Dynatrace for unified analysis | EKS: Container Insights logs. AKS: control-plane resource logs via diagnostic settings (prefer `kube-audit-admin` over `kube-audit` for cost). GKE: audit and control-plane logs via a Log Router sink → Pub/Sub. Forward all to Grail for cross-platform analysis | Recommended | CLOUD-03, CLOUD-06 |
+| 80 | Forward control plane logs to Dynatrace for unified analysis | EKS: control plane log groups (EKS control plane logging). AKS: control-plane resource logs via diagnostic settings (prefer `kube-audit-admin` over `kube-audit` for cost). GKE: audit and control-plane logs via a Log Router sink → Pub/Sub. Forward all to Grail for cross-platform analysis | Recommended | CLOUD-03, CLOUD-06 |
 
 ---
 

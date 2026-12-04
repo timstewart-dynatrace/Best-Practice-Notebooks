@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-08: Step 8 — Expand: Adopt New SaaS Capabilities</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <p>With the migration complete and integrations reconnected, the real value of moving to SaaS begins. Dynatrace SaaS includes an entire generation of capabilities that were never available in Managed — Grail, Notebooks, OpenPipeline, Dynatrace Assist, AppEngine, and AutomationEngine. This notebook provides a structured approach to adopting each capability, with a recommended timeline that avoids overwhelming teams while ensuring steady progress.</p>
 <blockquote>
@@ -504,7 +504,7 @@ timeseries avgCpu = avg(dt.host.cpu.usage), from:-1h
 <li>Share the notebook with your team</li>
 </ol>
 <blockquote>
-<p><strong>Tip:</strong> Notebooks support version history. You can revert to any previous version, making them safe for experimentation.</p>
+<p><strong>Tip:</strong> Notebooks support version history. You can restore any of the 50 most recent versions, each kept for up to 30 days (<a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-version">document versions (DT docs)</a> — <em>&quot;You can access the 50 most recent versions of your document. Each version is available for up to 30 days.&quot;</em>), which makes experimenting low-risk.</p>
 </blockquote>
 <h3>Verify Notebook Availability</h3>
 <p>Confirm that Notebooks are accessible and DQL queries execute correctly:</p>
@@ -944,7 +944,7 @@ fetch logs, from:-1h
 <tr>
 <td><strong>Log redaction rules</strong></td>
 <td>Settings &gt; OpenPipeline &gt; Logs</td>
-<td>Apply regex-based masking to log content</td>
+<td>Mask log content at ingest with DPL patterns (<code>replacePattern</code>; not regex — see § 4)</td>
 </tr>
 <tr>
 <td><strong>Do Not Track</strong></td>
@@ -997,26 +997,29 @@ fetch logs, from:-1h
 <tbody>
 <tr>
 <td><strong>Mask user input</strong></td>
-<td>All text typed by users</td>
-<td>Default — recommended minimum</td>
+<td>All user input, including options in list boxes</td>
+<td>Default; fits when confidential data comes only from user input</td>
 </tr>
 <tr>
-<td><strong>Mask all text</strong></td>
-<td>All visible text on the page</td>
-<td>High-privacy environments</td>
+<td><strong>Mask all</strong></td>
+<td>All text, user input, attribute values and images</td>
+<td>Most restrictive</td>
 </tr>
 <tr>
-<td><strong>Block specific elements</strong></td>
-<td>Targeted CSS selectors</td>
+<td><strong>Block list</strong></td>
+<td>Only the elements you specify (CSS selectors)</td>
 <td>Mask specific sensitive areas</td>
 </tr>
 <tr>
 <td><strong>Allow list</strong></td>
-<td>Only capture explicitly allowed elements</td>
-<td>Most restrictive — compliance-driven</td>
+<td>Everything <em>Mask all</em> masks, except the elements you specify (CSS selectors)</td>
+<td>Dynatrace's recommendation for most applications</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web">Configure Session Replay Classic for web (DT docs)</a> — <em>&quot;Mask all All texts, user input, attributes values, and images&quot;</em>; <em>&quot;Allow list All elements in the Mask all option except for the elements that you've specified We recommend this option for most applications&quot;</em>; <em>&quot;Mask user input is the default masking option.&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="feature-adoption-timeline"></a></p>
 <h2>9. Feature Adoption Timeline</h2>
 <p>This timeline begins after Step 6 (Integrate) is complete and the migration is stable. Adjust the pace based on your team’s capacity and organizational change tolerance.</p>
@@ -1179,7 +1182,7 @@ fetch logs, from:-1h
 <li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL Documentation</a></li>
 <li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks">Notebooks Documentation</a></li>
 <li><a href="https://docs.dynatrace.com/docs/platform/openpipeline">OpenPipeline Documentation</a></li>
-<li><a href="https://docs.dynatrace.com/docs/deliver">AutomationEngine (Workflows) Documentation</a></li>
+<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">AutomationEngine (Workflows) Documentation</a></li>
 <li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai">Dynatrace Assist Documentation</a></li>
 <li><a href="https://docs.dynatrace.com/docs/platform/appengine">AppEngine Documentation</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/hub">Dynatrace Hub</a></li>

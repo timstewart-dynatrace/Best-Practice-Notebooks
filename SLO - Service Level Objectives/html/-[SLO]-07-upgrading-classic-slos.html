@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-07: Upgrading Classic SLOs</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> November 2026 | <strong>Last Updated:</strong> 11/19/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> November 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>SLO-01 to SLO-06 build SLOs in the Service-Level Objectives app from scratch. This notebook is for the other starting point: a tenant that already has <strong>SLO Classic</strong> definitions, and the alerts, guardians, dashboards and Terraform that depend on them.</p>
@@ -190,7 +190,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions (new SLOs)</strong></td>
-<td><code>slo:slos:read</code> and <code>slo:slos:write</code>, plus read access to the data the SLI queries (<code>storage:metrics:read</code> for the service metrics used here); <code>storage:filter-segments:read</code> to apply a segment (SLO-01 §3)</td>
+<td><code>slo:slos:read</code>, <code>slo:objective-templates:read</code> and <code>slo:slos:write</code> (the SLO page's read/write grant), plus read access to the data the SLI queries (<code>storage:metrics:read</code> for the service metrics used here, plus <code>storage:entities:read</code> for <code>entityName()</code> and <code>storage:buckets:read</code>); <code>storage:filter-segments:read</code> to apply a segment</td>
 </tr>
 <tr>
 <td><strong>Permissions (inventory)</strong></td>
@@ -569,7 +569,7 @@ timeseries total = sum(dt.service.request.count), by: { dt.entity.service, dt.se
 <h2>5. Scope and Access</h2>
 <p>A management zone did two jobs for a Classic SLO. It <strong>filtered the data</strong> — <code>mzName(…)</code> in the SLO's <code>filter</code> — and it <strong>controlled who could see the SLO</strong>: <em>&quot;If you add an SLO to a management zone, only users who have access to that management zone can see it&quot;</em>.</p>
 <p>Only the first job moves to a segment. The guide: <em>&quot;In this step, management zones become segments.&quot;</em> In a Custom SLO, <em>&quot;The selected segments are stored with the SLO definition.&quot;</em> and a segment <em>&quot;is an additional filter to the query.&quot;</em> In Terraform it is <code>custom_sli.filter_segments</code> (§8). MZ2POL-05 covers building a segment that matches a zone.</p>
-<p>The second job does not move at all. The guide's own entity-selector table says <em>&quot;Segments aren't related to permissions or access control.&quot;</em>, and the segments documentation adds that <em>&quot;All queries, with or without segments, always respect data access permissions enforced by IAM policies.&quot;</em> Who can see SLOs in the new app is set by IAM (<code>slo:slos:read</code>, SLO-01 §3), and what data a viewer's SLO queries return is set by their data-access policies. If a zone was hiding SLOs from some users, design that with MZ2POL-12 before the Classic SLO goes away.</p>
+<p>The second job does not move at all. The guide's own entity-selector table says <em>&quot;Segments aren't related to permissions or access control.&quot;</em>, and the segments documentation adds that <em>&quot;All queries, with or without segments, always respect data access permissions enforced by IAM policies.&quot;</em> Who can see SLOs in the new app is set by IAM (<code>slo:slos:read</code>, SLO-01 Prerequisites), and what data a viewer's SLO queries return is set by their data-access policies. If a zone was hiding SLOs from some users, design that with MZ2POL-12 before the Classic SLO goes away.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
@@ -617,7 +617,7 @@ timeseries total = sum(dt.service.request.count), by: { dt.entity.service, dt.se
 <p>Everything that points at a Classic SLO stops working when it is deleted. Move each dependent to the new SLO during the parallel run.</p>
 <h3>Status and burn-rate alerts</h3>
 <p>The metric alerting upgrade guide lists SLO alerts among the metric events other solutions create: <em>&quot;In Service-Level Objectives Classic you have the option to create a burn rate or status alerts.&quot;</em> It also warns <em>&quot;SLO use functional metrics which behave different during transformation.&quot;</em> and <em>&quot;We're working on a separated guide, covering SLOs and how to upgrade them.&quot;</em> No such guide is linked as of 11/19/2026.</p>
-<p>So <strong>do not transform</strong> a Classic SLO's metric event. Build the alert again on the new SLO with the burn-rate recipe in SLO-04 §3, and route it with SLO-04 §4. One difference to plan for: <em>&quot;Segments are currently not supported by Anomaly Detection.&quot;</em> A burn-rate alert for a segment-scoped SLO must carry the scope as a filter in its own DQL.</p>
+<p>So <strong>do not transform</strong> a Classic SLO's metric event. Build the alert again on the new SLO with the burn-rate recipe in SLO-04 §3, and route it with SLO-04 §4. One difference to plan for: scope the new alert the same way as the SLO. The SLO page says <em>&quot;To narrow the alert to a subset of your data, such as a region or a team, you can apply segments.&quot;</em> A filter in the alert's own DQL also works.</p>
 <p>During the parallel run, both alerts can fire for the same breach. Send the new one to a test channel until cutover, or accept duplicate pages for one period — decide which before the new alert goes live.</p>
 <h3>Site Reliability Guardian objectives</h3>
 <p>A guardian objective can reference a Classic SLO. The guardian reference marks that option <strong>Deprecated</strong>: <em>&quot;If you want to reference a Classic SLO, you need to create a Classic SLO first and then the SRG allows you to select it.&quot;</em> Replace each such objective with a DQL objective that reuses the new SLO's SLI query (SLO-06 §2) before the Classic SLO is deleted.</p>
@@ -631,7 +631,8 @@ timeseries total = sum(dt.service.request.count), by: { dt.entity.service, dt.se
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/metric-alerting">Upgrade Metric Alerting (DT docs)</a> — <em>&quot;In Service-Level Objectives Classic you have the option to create a burn rate or status alerts.&quot;</em>; <em>&quot;SLO use functional metrics which behave different during transformation.&quot;</em>; <em>&quot;We're working on a separated guide, covering SLOs and how to upgrade them.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">Service-Level Objectives (DT docs)</a> — <em>&quot;Segments are currently not supported by Anomaly Detection.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">Service-Level Objectives (DT docs)</a> — <em>&quot;To narrow the alert to a subset of your data, such as a region or a team, you can apply segments.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection">Use segments with Anomaly Detection custom alerts (DT docs)</a> — <em>&quot;Segment filters are automatically applied to your query during execution.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/reference">Add Site Reliability Guardian objective (DT docs)</a> — <em>&quot;If you want to reference a Classic SLO, you need to create a Classic SLO first and then the SRG allows you to select it.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/service-level-objective-tile-view">Service-level objective tile view (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1">Service-Level Objectives API (DT docs)</a></sub></li>
 </ul>

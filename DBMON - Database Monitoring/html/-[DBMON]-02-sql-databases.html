@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-02: SQL Database Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/13/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook focuses on monitoring relational SQL databases with Dynatrace. You will learn how to analyze query performance for PostgreSQL, MySQL, Microsoft SQL Server, and Oracle databases. We cover slow query detection, operation-level breakdowns, connection monitoring, and response time analysis using distributed trace spans.</p>
@@ -184,7 +184,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:spans:read</code>, <code>storage:entities:read</code></td>
+<td><code>storage:spans:read</code>, <code>storage:entities:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -274,10 +274,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 // Discover active SQL databases in the environment
 fetch spans, from:-1h
 | filter in(db.system, {&quot;postgresql&quot;, &quot;mysql&quot;, &quot;mariadb&quot;, &quot;mssql&quot;, &quot;oracle&quot;, &quot;db2&quot;})
+| fieldsAdd stmt_duration = if(not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;})), duration)  // latency over statements only (DBMON-01 § 4); counts keep every call
 | summarize {
     call_count = count(),
-    avg_duration_ms = avg(duration) / 1ms,
-    p95_duration_ms = percentile(duration, 95) / 1ms,
+    avg_duration_ms = avg(stmt_duration) / 1ms,
+    p95_duration_ms = percentile(stmt_duration, 95) / 1ms,
     unique_queries = countDistinct(db.query.text)
 }, by:{db.system, db.namespace, server.address}
 | sort call_count desc
@@ -312,6 +313,7 @@ fetch spans, from:-6h
 // Detect slow queries — calls exceeding 500ms
 fetch spans, from:-1h
 | filter in(db.system, {&quot;postgresql&quot;, &quot;mysql&quot;, &quot;mariadb&quot;, &quot;mssql&quot;, &quot;oracle&quot;, &quot;db2&quot;})
+| filter not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;}))  // statements only (DBMON-01 § 4)
 | filter duration &gt; 500ms
 | fields start_time, db.system, db.namespace, db.operation.name,
         db.query.text, server.address,
@@ -380,9 +382,10 @@ fetch spans, from:-1h
 // Database calls per service — identify which services make the most DB calls
 fetch spans, from:-1h
 | filter in(db.system, {&quot;postgresql&quot;, &quot;mysql&quot;, &quot;mariadb&quot;, &quot;mssql&quot;, &quot;oracle&quot;, &quot;db2&quot;})
+| fieldsAdd stmt_duration = if(not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;})), duration)  // latency over statements only (DBMON-01 § 4); counts keep every call
 | summarize {
     call_count = count(),
-    avg_ms = avg(duration) / 1ms,
+    avg_ms = avg(stmt_duration) / 1ms,
     error_count = countIf(span.status_code == &quot;error&quot;)
 }, by:{dt.service.name, db.system, server.address}
 | sort call_count desc
@@ -467,13 +470,13 @@ fetch spans, from:-6h
 <li><strong>Always On clusters need two monitoring configurations</strong> — the Always On feature set pointed at <strong>primary replicas only</strong>, everything else at all instances. Mixing primaries and secondaries in one Always On config duplicates metrics (<a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a>: <em>&quot;Don't enable the &quot;Always On&quot; feature set on both the primary and the secondary replica in the same cluster.&quot;</em>).</li>
 <li><strong>Job outcomes arrive as log streams, not metrics</strong> — alert with a DQL log alert or an OpenPipeline log-to-metric rule; the failure text is queryable in Grail.</li>
 <li>Logs from official database extensions land in the dedicated <code>default_database_monitoring</code> Grail bucket (see DBMON-01 §6).</li>
-<li><strong>Minimum ActiveGate version 1.303.</strong> The extension docs are explicit: <em>&quot;If you're not on ActiveGate 1.303 and newer, your monitoring configurations will error upon running.&quot;</em> This is a hard-failure prerequisite, not a recommendation — check the ActiveGate group's version before creating the monitoring configuration.</li>
+<li><strong>Check the extension version's requirements before you create or upgrade a monitoring configuration.</strong> The extension page lists them per version under <em>Breaking changes</em>, for example <em>&quot;v3.1.2 : Requires Dynatrace version 1.338+ and EEC version 1.337+.&quot;</em> The same entry warns: <em>&quot;Most monitoring configurations need to be recreated, and existing feature set selections should be reviewed so the same insights remain enabled.&quot;</em></li>
 <li>The extension ships a fixed set of predefined queries; <strong>the documentation does not describe a user-defined-SQL option</strong>, so treat custom SQL as unavailable unless your extension version's page says otherwise. True gaps (e.g., tempdb version-store pressure) go in a small custom Extensions 2.0 <code>sqlServer</code>-datasource extension on the same ActiveGate.</li>
 </ul>
 <p>For the full decision framework — mapping a homegrown script/Telegraf monitor estate onto the extension, the honest gaps, and the migration sequence — see <strong>FAQ-14: Should I Replace My Custom SQL Server Monitoring Scripts with the Dynatrace Extension?</strong></p>
 <p>Blocked processes from the engine's point of view — the signal caller-side spans can only infer from slow response times:</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — feature sets, the <code>sql-server.*</code> metric keys, the jobs-as-log-streams model, the Always On two-configuration rule and the ActiveGate 1.303 minimum, <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-local">Microsoft SQL Server local extension (DT docs)</a> — the OneAgent-host variant, <a href="https://docs.dynatrace.com/docs/ingest-from/extensions">Extensions (DT docs)</a> — the framework these run on. Read at source 08/27/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — feature sets, the <code>sql-server.*</code> metric keys, the jobs-as-log-streams model, the Always On two-configuration rule and the per-version requirements under <em>Breaking changes</em> (re-read 11/27/2026), <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-local">Microsoft SQL Server local extension (DT docs)</a> — the OneAgent-host variant, <a href="https://docs.dynatrace.com/docs/ingest-from/extensions">Extensions (DT docs)</a> — the framework these run on. Read at source 08/27/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// SQL Server engine blocking — from the ActiveGate extension (Default feature set)
 //
@@ -547,8 +550,8 @@ fetch spans, from:-1h
 </ul>
 <h3>Where to Go Deeper</h3>
 <ul>
-<li><strong>AIOPS series</strong> — Davis anomaly detection on DB connection-pool exhaustion, error rate spikes, and slow-query rate anomalies</li>
-<li><strong>AUTOM series</strong> — Monaco / Terraform automation for vendor-specific extension deployment at scale</li>
+<li><strong>AIOPS series</strong> — anomaly-detection mechanisms (static, auto-adaptive, seasonal) to apply to the SQL database queries above</li>
+<li><strong>AUTOM series</strong> — Monaco / Terraform configuration as code (general patterns, not extension deployment)</li>
 <li><strong>DBMON-05</strong> — Deep query analysis (N+1 detection, optimization prioritization)</li>
 <li><strong>FAQ-14</strong> — Should I replace my custom SQL Server monitoring scripts with the Dynatrace extension? (decision framework, gap handling, migration sequence)</li>
 </ul>

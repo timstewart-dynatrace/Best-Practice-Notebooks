@@ -1,6 +1,6 @@
 # DTM-04: ActiveGate Deployment on Managed
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 04 — ActiveGate Deployment on Managed | **Created:** October 2026 | **Last Updated:** 11/10/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 04 — ActiveGate Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/03/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -70,7 +70,7 @@ Both installable types matter: *"Dynatrace Managed deployments typically require
 
 **Environment ActiveGates next to the OneAgents they serve.** For a network segment whose hosts can't reach the cluster, the docs' advice is one exit: *"you should install an ActiveGate to serve as a single access point, rather than opening the firewall for multiple hosts running OneAgents."*
 
-**Don't let internal OneAgents fall back to a Cluster ActiveGate.** OneAgents prefer an Environment ActiveGate, then a Cluster ActiveGate, then the cluster itself (DTM-14 §2). The fallback costs compression: when no Environment ActiveGate can be reached and OneAgents use a Cluster ActiveGate, *"In that case, OneAgent traffic goes to the Dynatrace Managed cluster uncompressed."* An Environment ActiveGate *"collects messages from OneAgent instances and builds bulks, which are then sent in compressed form"*.
+**Don't let internal OneAgents fall back to a Cluster ActiveGate.** OneAgents prefer an Environment ActiveGate, then a Cluster ActiveGate, then the cluster itself (DTM-14 §2). For OneAgents with no network zone configured (which includes every OneAgent in the Default network zone), the fallback costs compression: when no Environment ActiveGate can be reached and they use a Cluster ActiveGate, *"In that case, OneAgent traffic goes to the Dynatrace Managed cluster uncompressed."* An Environment ActiveGate *"collects messages from OneAgent instances and builds bulks, which are then sent in compressed form"*.
 
 **Decide how each Environment ActiveGate reaches the cluster.** By default it connects straight to the cluster nodes: *"Environment ActiveGates, by default, connect directly to the Dynatrace Cluster (unless custom network zones are used—see below)."* Route it through a Cluster ActiveGate only where that's needed: *"Connecting through the Cluster ActiveGate needs to be arranged, if the Dynatrace Cluster is not directly reachable. For example, if the Environment ActiveGate is in a different network or different data center."*
 
@@ -88,7 +88,7 @@ Both installable types matter: *"Dynatrace Managed deployments typically require
 <a id="redundancy-sizing"></a>
 ## 4. How Many, and How Big
 
-**Two per data center, at least.** The Managed upgrade guide states the rule for the ActiveGate fleet: *"Dynatrace best practices dictate at least two ActiveGates per data center, with additional instances added based on capacity requirements."* Apply it per job: two Cluster ActiveGates behind the load balancer, and two Environment ActiveGates per network segment they serve.
+**Two per data center, at least.** Dynatrace's plan for upgrading from Managed to SaaS states it for the Environment ActiveGates provisioned for that move: *"Dynatrace best practices dictate at least two ActiveGates per data center, with additional instances added based on capacity requirements."* This notebook applies the same rule to each ActiveGate job on Managed: two Cluster ActiveGates behind the load balancer, and two Environment ActiveGates per network segment they serve.
 
 **Size for one being down.** The requirements page says *"It is recommended that the machine on which ActiveGate is running should not exceed 50% CPU and 80% memory."* It also assumes outages: *"it must be assumed that ActiveGates may be inoperable during updates, restarts or short communication problems. In order to ensure high availability, operating ActiveGates should be able to takeover traffic of the unavailable ActiveGates"*.
 
@@ -126,7 +126,7 @@ One Environment ActiveGate can serve several environments of the same cluster, w
 | *"Execute monitors from private Synthetic locations"* | |
 | *"Run Database insights"* | |
 
-**Extensions need their own ActiveGates.** *"Extensions are not supported on multi-environment ActiveGates or Cluster ActiveGates. To run Extensions, deploy a dedicated Environment ActiveGate for each environment and enable the Extension Execution Controller (EEC) ."* Assign it to an ActiveGate group, because *"Dynatrace uses a group to instruct the extension where it should run."* *"If you plan to use a single ActiveGate to run a remote extension, assign it to a dedicated group containing only that ActiveGate."* Set the group at installation with `--set-group`, which *"you can't use"* during an update.
+**Extensions need their own ActiveGates.** *"Extensions are not supported on multi-environment ActiveGates or Cluster ActiveGates. To run Extensions, deploy a dedicated Environment ActiveGate for each environment and enable the Extension Execution Controller (EEC) ."* Assign it to an ActiveGate group, because *"Dynatrace uses a group to instruct the extension where it should run."* *"If you plan to use a single ActiveGate to run a remote extension, assign it to a dedicated group containing only that ActiveGate."* Set the group at installation with `--set-group`, which *"you can't use"* during an update. It can also be assigned later: *"You can assign an ActiveGate to a group during or after installation."*
 
 **Get the main environment right.** The multi-environment configuration names one environment as `mainTenant`, and a mistake there takes the ActiveGate out everywhere: *"Incorrect configuration of the main environment will result in the rejection of the ActiveGate in all configured environments"*. Check the ActiveGate log for the *"Working mode is set to MULTITENANT"* line after every change.
 
@@ -137,7 +137,7 @@ One Environment ActiveGate can serve several environments of the same cluster, w
 
 The two installable types are updated in different places.
 
-**Environment ActiveGates** — per environment, under **Settings > Deployment > ActiveGate updates**:
+**Environment ActiveGates (Managed 1.344+)** — per environment, under **Settings > Deployment > ActiveGate updates**:
 
 | Setting | Options |
 |---------|---------|
@@ -146,13 +146,13 @@ The two installable types are updated in different places.
 
 Update windows are shared with OneAgent: *"The same update windows govern both OneAgent and ActiveGate"*. Pinning is coarse: *"Unlike OneAgent, ActiveGate does not expose a sub-version selector; the latest sub-version of the chosen main version is always applied."*
 
-**Cluster ActiveGates** — in the CMC under **Deployment Status > ActiveGates**, with an *Automatic updates* toggle per ActiveGate; turned off, *Update* applies a new version immediately. Keep them current: the yellow icon means *"your ActiveGate is behind by more than five versions. You should update these ActiveGates as soon as possible."* Back up the configuration first: settings are kept in `custom.properties` and `launcheruserconfig.conf`, *"but it's good practice to back them up before updating the ActiveGate."*
+**Cluster ActiveGates** — in the CMC under **Deployment Status > ActiveGates**, with an *Automatic updates* toggle per ActiveGate; turned off, *Update* applies a new version immediately. Keep them current: the yellow icon means *"your ActiveGate is behind by more than five versions. You should update these ActiveGates as soon as possible."* Back up the configuration first: settings are kept in `custom.properties` and `launcheruserconfig.conf`, *"but it's good practice to back them up before updating the ActiveGate."* The update modes, target versions and windows above don't apply to them: *"Cluster ActiveGates are updated alongside Dynatrace Managed and don't use these settings."*
 
 **Containerized ActiveGates don't auto-update.** *"Auto-update and the manual Update now action only support host-based deployments installed via the installer."* Their versions come from the deployment tooling.
 
-**Best practice:** put Environment ActiveGates on *Automatic (during update window)*, using the same windows as the OneAgents they serve (DTM-05 §5). In community practice, two ActiveGates in a pair are kept in different windows, so one is always up — verify against your window layout.
+**Best practice:** put Environment ActiveGates on *Automatic (during update window)*, using the same windows as the OneAgents they serve (DTM-05 §5). Within one pool, Dynatrace already staggers updates: *"Dynatrace throttles concurrent ActiveGate updates within each pool. A pool is defined by the combination of network zone, ActiveGate group, and ActiveGate purpose (for example, default routing or synthetic). By default: When a pool contains two or more ActiveGates, at most one of them updates at a time."* In community practice, two ActiveGates in a pair are kept in different windows, so one is always up — verify against your window layout.
 
-> <sub>**Sources:** [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate) — *"The availability check is performed at 30-minute intervals."*</sub>
+> <sub>**Sources:** [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate) — *"The availability check is performed at 30-minute intervals."*, [Managed 1.344 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-344) — *"Environment ActiveGate auto-updates now offer the same controls as OneAgent."*</sub>
 
 <a id="doc-gaps"></a>
 ## 8. What the Documentation Does Not Say
@@ -162,7 +162,6 @@ Update windows are shared with OneAgent: *"The same update windows govern both O
 | Gap | Working assumption in this notebook |
 |-----|-------------------------------------|
 | Sizing figures for Cluster ActiveGates specifically | Use the routing table and the 50% CPU / 80% memory rule (§4); DTM-14 §9.4 has more |
-| Whether Cluster ActiveGates follow the Environment ActiveGate update modes and target version | Treat them separately: the toggle in Deployment Status (§7) |
 
 **Pages of different ages.** The Cluster ActiveGate update page was updated 10/22/2026 and still describes a single *Automatic updates* toggle. The ActiveGate update page, updated 07/14/2026, describes update modes, target versions and windows for Environment ActiveGates. This notebook follows each page for its own ActiveGate type.
 
@@ -174,7 +173,7 @@ Update windows are shared with OneAgent: *"The same update windows govern both O
 ## 9. Recommended Approach
 
 1. **Assign each ActiveGate one purpose**: Cluster ActiveGates for external traffic, Environment ActiveGates for local routing and monitoring, separate ActiveGates for private synthetic monitors (§2).
-2. **Put Environment ActiveGates in every segment with OneAgents**, so no internal OneAgent falls back to a Cluster ActiveGate and sends uncompressed (§3).
+2. **Put Environment ActiveGates in every segment with OneAgents**, so no internal OneAgent falls back to a Cluster ActiveGate (one with no network zone configured sends uncompressed when it does) (§3).
 3. **Install the ActiveGate before the OneAgents behind it** (§3).
 4. **Run at least two per data center for each job**, sized at 50% CPU and 80% memory with one down (§4).
 5. **Design network zones with the data centers**, and set `dnsEntryPoint` for every load balancer in front of an ActiveGate (§5).

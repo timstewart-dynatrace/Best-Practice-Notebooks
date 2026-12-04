@@ -1,6 +1,6 @@
 # S2S-07: Step 7 — Expand: OpenPipeline, SLOs, and Alerting
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -36,7 +36,7 @@ With agents reporting to the target tenant (Step 5) and cloud integrations recon
 | **Source Tenant Access** | `settings.read` (API token) or `settings:objects:read` (platform token, OAuth) — OpenPipeline pipelines, ingest sources and routing are Settings 2.0 objects. To export pipelines and ingest sources owned by other users, `settings:objects:admin` (see §1) |
 | **Target Tenant Access** | `settings.write` (API token) or `settings:objects:write` (platform token, OAuth); routing writes need `settings:objects:write` on `builtin:openpipeline.<scope>.routing`, which covers every route in the scope (routing has no owner-based sharing); for SLOs, an OAuth client with `slo:slos:read` / `slo:slos:write` (modern SLO app) — classic `slo.write` only if the target still runs classic SLOs |
 | **Monaco CLI** | v2.x installed for bulk export/import of OpenPipeline and SLO configuration |
-| **Terraform** | v1.5+ with Dynatrace provider (for IAM-gated SLO policies only) |
+| **Terraform** | v1.5+ with Dynatrace provider (classic SLO export with `dynatrace_slo_v2`, modern SLO deploy with `dynatrace_platform_slo`) |
 
 > Older guides list `openpipeline.read` / `openpipeline.write` or `openpipeline:configurations:read` / `:write`. The first pair does not exist. The second belonged to the OpenPipeline Configurations API, which reached end of life on June 29, 2026; the Settings permissions above replace it.
 
@@ -176,6 +176,8 @@ When consolidating tenants, retention policies may differ. Align on the **longer
 | Security logs | 365 days | 365 days | Regulatory minimum |
 | Dev/staging | 7 days | 14 days | Increase slightly for migration debugging |
 
+> **Metric buckets (SaaS 1.349):** [SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Metrics now supports custom buckets. By default, metrics are stored in the system default bucket (default_metrics) for 462 days. You can optionally route subsets of metrics into custom buckets using configuration rules."* If the source tenant routes metrics to custom buckets, add those buckets and their rules to this inventory and recreate them in the target, as for log and span buckets. Verify that SaaS 1.349 has reached both tenants before relying on it.
+
 ### Inventory Target Tenant Buckets
 
 After bucket deployment, verify all expected buckets exist with correct retention:
@@ -183,7 +185,7 @@ After bucket deployment, verify all expected buckets exist with correct retentio
 ```dql
 // List all Grail buckets with retention and estimated size
 fetch dt.system.buckets
-| fields display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
+| fields name, display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
 | fieldsAdd size_gb = round(estimated_uncompressed_bytes / 1073741824.0, decimals: 2)
 | sort size_gb desc
 ```
@@ -211,7 +213,7 @@ SLOs exist in two generations, and a SaaS-to-SaaS move is the natural point to l
 | Monaco | `type: slo-v2` (Monaco v2.22+) | classic SLO API / `builtin:monitoring.slo` |
 | Terraform | `dynatrace_platform_slo` (OAuth client) | `dynatrace_slo_v2` (classic API token) |
 
-The two names that look alike are not the same thing: Monaco's `slo-v2` type is the **modern** Grail-based SLO, while the Terraform resource `dynatrace_slo_v2` is **classic**. Earlier versions of this step paired them as if they were one path. Classic SLOs in the source tenant should be **rewritten** onto the modern app in the target rather than copied — the readiness scan flags the classic surfaces as blocked at upgrade, and Dynatrace's own upgrade guidance expects a manual review of each SLO (SLO-05 §2). Whichever generation you are moving, hard-coded entity IDs inside the SLI are **not portable** and must be audited before migration.
+The two names that look alike are not the same thing: Monaco's `slo-v2` type is the **modern** Grail-based SLO, while the Terraform resource `dynatrace_slo_v2` is **classic**. Earlier versions of this step paired them as if they were one path. Classic SLOs in the source tenant should be **rewritten** onto the modern app in the target rather than copied — the readiness scan flags the classic surfaces as blocked at upgrade, and Dynatrace's own upgrade guidance expects a manual review of each SLO (**SLO-05** §2, **SLO-07** §1). Whichever generation you are moving, hard-coded entity IDs inside the SLI are **not portable** and must be audited before migration.
 
 ### SLO Migration Workflow
 
@@ -409,7 +411,7 @@ Run this query in both tenants to compare data volumes and confirm parity:
 ```dql
 // Bucket size comparison — run in both source and target tenants
 fetch dt.system.buckets
-| fields display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
+| fields name, display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
 | fieldsAdd size_gb = round(estimated_uncompressed_bytes / 1073741824.0, decimals: 2)
 | fieldsAdd cost_tier = if(retention_days > 365, then: "Extended",
     else: if(retention_days > 90, then: "Standard", else: "Short"))

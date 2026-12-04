@@ -1,6 +1,6 @@
 # SL2DT-02: Assessment & Inventory
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 2 of 11 | **Created:** April 2026 | **Last Updated:** 10/27/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 2 of 11 | **Created:** April 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -31,7 +31,7 @@ Everything downstream (SL2DT-03 ingest design, SL2DT-04 translation pass, SL2DT-
 | Requirement | Details |
 |-------------|---------|
 | **Audience** | Migration lead + Sumo admin |
-| **Format** | Procedural — produce six artifacts checked into migration repo |
+| **Format** | Procedural — produce ten artifacts checked into migration repo |
 | **Sumo access** | Admin role, access key + access ID generated |
 | **Dynatrace access** | Not required yet — SL2DT-03 onward |
 | **Prior reading** | SL2DT-01 for strategy and cut-scope framework |
@@ -66,7 +66,7 @@ In Sumo Admin → Security → Access Keys, create a pair with admin scope (for 
 ```bash
 export SUMO_ACCESS_ID="..."
 export SUMO_ACCESS_KEY="..."
-export SUMO_REGION="us2"   # or us1, eu, au, jp, in, de, ca, fed
+export SUMO_REGION="us2"   # or us1, au, ca, ch, de, esc, eu, fed, jp, kr
 ```
 
 Region maps to the API base URL:
@@ -116,7 +116,7 @@ Pull each asset class via the Sumo API. Save each to `inventory/<type>.json`.
 ```bash
 # List dashboards (paginated)
 curl -u "$SUMO_ACCESS_ID:$SUMO_ACCESS_KEY" \
-  "$SUMO_API/api/v2/dashboards?limit=200" \
+  "$SUMO_API/api/v2/dashboards?limit=100" \
   > inventory/dashboards-list.json
 
 # For each, fetch full definition (requires dashboard ID)
@@ -451,7 +451,7 @@ Present aggregate to the executive sponsor. This is the basis for the migration 
 
 All must be true:
 
-- [ ] All 6 inventory JSON files written + committed
+- [ ] All 7 inventory JSON files written + committed
 - [ ] `audit-usage.csv` pulled for last 90 days
 - [ ] `taxonomy-map.md` populated with top-100 `_sourceCategory` → target bucket mappings
 - [ ] `cut-scope.md` signed off by every team owner

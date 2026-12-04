@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-02: SSO and Authentication Configuration</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/08/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Setting Up Enterprise Authentication</h2>
 <p>Single Sign-On (SSO) is the foundation of enterprise IAM. Configure SSO before setting up groups, policies, or user provisioning. This notebook covers SAML configuration, IdP integration, and authentication best practices.</p>
@@ -277,11 +277,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 6. Dynatrace validates assertion
 7. User is logged in with appropriate permissions
 </code></pre>
-<h3>Required SAML Attributes</h3>
+<h3>SAML Attributes</h3>
 <table>
 <thead>
 <tr>
 <th>Attribute</th>
+<th>Required</th>
 <th>Purpose</th>
 <th>Example</th>
 </tr>
@@ -289,26 +290,33 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><strong>NameID</strong></td>
+<td>Yes (email address format)</td>
 <td>User identifier (email)</td>
 <td><code>user@company.com</code></td>
 </tr>
 <tr>
 <td><strong>Groups</strong></td>
+<td>Only for SAML authorization</td>
 <td>Group memberships</td>
 <td><code>IT-DT-Admins, All-Employees</code></td>
 </tr>
 <tr>
 <td><strong>FirstName</strong></td>
+<td>Optional (attribute mapping)</td>
 <td>Display name</td>
 <td><code>John</code></td>
 </tr>
 <tr>
 <td><strong>LastName</strong></td>
+<td>Optional (attribute mapping)</td>
 <td>Display name</td>
 <td><code>Smith</code></td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;The NameID format is urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress.&quot;</em>; for the groups attribute, <em>&quot;You need this value if you want to use SAML authorization.&quot;</em> The page marks the attribute-mapping step optional.</sub></p>
+</blockquote>
 <p><a id="idp-configuration"></a></p>
 <h2>3. IdP Configuration</h2>
 <p>Configure your Identity Provider to work with Dynatrace.</p>
@@ -525,7 +533,7 @@ Reply URL (ACS URL): &lt;ACS URL from the Dynatrace SP metadata&gt;
 <li>
 <p><strong>Create a fallback user</strong></p>
 <ul>
-<li>A non-federated user account in a group with the <em>View and manage users and groups</em> permission, so you can still sign in if the SAML configuration fails</li>
+<li>A non-federated user account (an email address on a domain that is not federated to your IdP) in a group with the <em>View and manage users and groups</em> permission, so you can still sign in if the SAML configuration fails</li>
 </ul>
 </li>
 <li>
@@ -555,9 +563,24 @@ Reply URL (ACS URL): &lt;ACS URL from the Dynatrace SP metadata&gt;
 <li>Download Dynatrace SP metadata if IdP supports it</li>
 </ul>
 </li>
+<li>
+<p><strong>Map the attributes</strong></p>
+<ul>
+<li>Set <strong>First name</strong>, <strong>Last name</strong> and <strong>Federated</strong> to the attribute names your IdP sends. <strong>Federated</strong> is the groups attribute; without it no group mapping (§ 5) takes effect</li>
+</ul>
+</li>
+<li>
+<p><strong>Validate</strong> the configuration, then select <strong>Next</strong></p>
+</li>
+<li>
+<p><strong>Assign scopes</strong> — the account or environments the federation covers, then select <strong>Next</strong></p>
+</li>
+<li>
+<p><strong>Activate</strong> — turn on <strong>Enable SSO</strong> and select <strong>Complete configuration</strong></p>
+</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Before you can configure the domain for which you want to set up SAML, you need to prove ownership of the domain.&quot;</em>, <em>&quot;go to Identity &amp; access management &gt; SAML configuration and select New configuration&quot;</em>, <em>&quot;Select Choose file to specify the metadata file you received from your IdP.&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Before you can configure the domain for which you want to set up SAML, you need to prove ownership of the domain.&quot;</em>, <em>&quot;go to Identity &amp; access management &gt; SAML configuration and select New configuration&quot;</em>, <em>&quot;Select Choose file to specify the metadata file you received from your IdP.&quot;</em>, <em>&quot;Federated — The groups/roles of a user from your IdP. You need this value if you want to use SAML authorization.&quot;</em>, <em>&quot;Validate your configuration and then select Next.&quot;</em>, <em>&quot;Assign scopes and then select Next.&quot;</em>, <em>&quot;Activate your configuration: turn on Enable SSO and select Complete configuration.&quot;</em></sub></p>
 </blockquote>
 <h3>Configuration Options</h3>
 <table>
@@ -637,7 +660,7 @@ IT-DT-Checkout-Team       →  dt-checkout-editors
 IT-DT-Security-Audit      →  dt-security-viewers
 </code></pre>
 <h3>Configuring Group Mapping</h3>
-<p>Mapping is configured on each Dynatrace group, not on the SAML configuration:</p>
+<p>The groups attribute's <em>name</em> is set once, as <strong>Federated</strong> in the SAML configuration's attribute mapping (§ 4, step 6). The group <em>values</em> are mapped on each Dynatrace group:</p>
 <ol>
 <li><strong>Open the group</strong> — Account Management → <strong>Identity &amp; access management</strong> → <strong>Group management</strong>, then the group's <strong>Edit</strong> pane. Test with a new group first.</li>
 <li><strong>Set the SAML Group Attribute Value</strong> — one or more federated group values your IdP sends in the groups attribute. This is the value in the assertion, which is typically an identifier such as an LDAP ID rather than the group's display name.</li>
@@ -647,7 +670,7 @@ IT-DT-Security-Audit      →  dt-security-viewers
 <p><strong>⚠️ Converting an existing group wipes its members.</strong> Adding SAML Group Attribute Values to a LOCAL group turns it into a SAML group and removes every user currently assigned to it. Plan the switch for each group, and make sure the users' IdP groups are sending the right values first.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;This typically isn't a group display name.&quot;</em>, <em>&quot;Switching a LOCAL group to SAML removes all user assignments to that group.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;To create a mapping, you need to specify the SAML Group Attribute Value in the attribute mapping configuration that contains the groups/roles of a user from your IdP&quot;</em>, <em>&quot;This typically isn't a group display name.&quot;</em>, <em>&quot;Switching a LOCAL group to SAML removes all user assignments to that group.&quot;</em></sub></p>
 </blockquote>
 <h3>Group Naming Strategy</h3>
 <table>

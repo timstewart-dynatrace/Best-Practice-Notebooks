@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-02: Platform Health Assessment</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/23/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A healthy observability platform is the foundation for everything else — alerting, troubleshooting, capacity planning, and automation all depend on complete and accurate data. This notebook provides a structured approach to assessing Dynatrace platform health: OneAgent deployment coverage, data ingestion rates, entity monitoring completeness, ActiveGate status, and license consumption. The result is a platform health scorecard you can review regularly.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:metrics:read</code>, <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:system:read</code></td>
+<td><code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:metrics:read</code>, <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:system:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -320,7 +320,7 @@ fetch spans, from:now()@h - 24h, to:now()@h
 <p>ActiveGates serve as routing, monitoring extension, and API endpoints. Their health directly impacts data collection reliability.</p>
 <h3>5.1 ActiveGate Inventory</h3>
 <pre><code class="language-dql">// List all ActiveGates with their properties
-smartscapeNodes &quot;ACTIVEGATE&quot;
+smartscapeNodes &quot;ACTIVEGATE&quot;, from:-24h
 | fields name, version = dt.active_gate.version, group = dt.active_gate.group.name, zone = dt.network_zone.id, is_containerized, modules
 | sort name asc
 
@@ -466,7 +466,7 @@ fetch dt.system.events, from:now()@d - 7d, to:now()@d
 <ul>
 <li>Platform health assessment should be a regular practice, not a one-time exercise</li>
 <li>OneAgent coverage and data ingestion stability are the two most critical health indicators</li>
-<li>A simple scorecard with 8-10 metrics provides actionable visibility into platform health</li>
+<li>A simple scorecard with eight metrics (§ 7) provides actionable visibility into platform health</li>
 <li>Gaps discovered here directly inform your maturity roadmap from ADOPT-01</li>
 </ul>
 <h3>Next Steps</h3>

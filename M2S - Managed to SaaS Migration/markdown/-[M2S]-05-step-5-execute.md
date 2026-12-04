@@ -1,6 +1,6 @@
 # M2S-05: Step 5 — Execute: Migrate Configuration and Agents
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 11/20/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.
 
@@ -44,7 +44,7 @@ With your SaaS environment prepared, it is time to execute the migration. This s
 >
 > | # | Operation | Status |
 > |---|-----------|--------|
-> | 1 | Assess — Inventory current environment | Step 4: Prepare ✅ |
+> | 1 | Assess — Inventory current environment | Step 1: Discover ✅ |
 > | 2 | Provision — SaaS tenant and access (SSO) | Step 4: Prepare ✅ |
 > | 3 | Install — New ActiveGates in parallel | Step 4: Prepare ✅ |
 > | **4** | **Migrate — Configuration and integrations** | **This notebook** |
@@ -139,6 +139,9 @@ Deploy before OneAgents migrate so services are detected with the correct naming
 | Request attributes | Capture rules for request metadata used in filtering and analysis |
 | Deep monitoring settings | Code-level visibility settings (exception rules, method sensors) |
 | Data privacy settings | Masking rules must be active before data flows |
+| Settings on the manual-migration list | The SaaS Upgrade Assistant does not deploy *Merged services*, *Request naming order*, *Custom service rules order*, *Key requests and their references*, or four server-side deep monitoring settings (real-time updates to Java and PHP services, exclude noisy exceptions, exclude incoming web request URLs, capture SQL bind variables). Re-create them by hand in this wave |
+
+> <sub>**Sources:** [Settings that require manual migration (DT docs)](https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration) — *"To ensure a complete configuration migration, you need to check and manually migrate the additional settings listed below."*</sub>
 
 ### Wave 3: Monitoring
 
@@ -229,11 +232,11 @@ Create purpose-specific tokens in SaaS with minimal scopes:
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Step | Action | Result |
 |------|--------|--------|
-| 1 | Set new server endpoint | OneAgent targets SaaS/ActiveGate |
-| 2 | Set new environment ID and tenant token | Authentication to SaaS tenant |
-| 3 | Set network zone | Route through correct ActiveGate |
-| 4 | Restart OneAgent | Agent connects to new endpoint |
-| 5 | Restart application processes | Full instrumentation (traces, services) |
+| 1 | Deploy Environment ActiveGate (if needed) | Verify connectivity to SaaS |
+| 2 | Migrate non-production hosts first | `oneagentctl --set-server`, `--set-tenant`, `--set-tenant-token` |
+| 3 | Validate data flow | DQL checks for hosts, services, metrics |
+| 4 | Migrate production in a maintenance window | Same process as non-production |
+| 5 | Final validation | Stakeholder sign-off |
 For environments where SVG doesn't render
 -->
 
@@ -413,6 +416,9 @@ fetch dt.entity.host, from:-2h
 
 ```dql
 // Verify CPU metrics are flowing — hosts with data in the last hour
+// PaaS hosts (paasVendorType set, for example AWS_ECS_FARGATE) report no dt.host.cpu.usage, so they are
+// absent here. Compare against hosts without paasVendorType, not the full host count above:
+// fetch dt.entity.host, from:-2h | fieldsAdd paasVendorType | filter isNull(paasVendorType) | summarize hostCount = count()
 timeseries avgCpu = avg(dt.host.cpu.usage), from:-1h, by:{dt.entity.host}
 | fieldsAdd hasData = arrayAvg(avgCpu)
 | filter isNotNull(hasData)
@@ -525,6 +531,7 @@ Before proceeding to Step 6, confirm that you have completed each item:
 |-----------|--------|
 | Wave 1 deployed: management zones, auto-tagging rules, host groups | [ ] |
 | Wave 2 deployed: service detection, request attributes, deep monitoring | [ ] |
+| Wave 2 manual settings re-created: merged services, request naming order, custom service rules order, key requests, and the deep monitoring settings on the manual-migration list | [ ] |
 | Wave 3 deployed: alerting profiles, anomaly detection, SLOs | [ ] |
 | Wave 4 deployed: dashboards, calculated metrics, remaining configs | [ ] |
 | Manual items recreated (credentials vault, API tokens, webhook endpoints) | [ ] |

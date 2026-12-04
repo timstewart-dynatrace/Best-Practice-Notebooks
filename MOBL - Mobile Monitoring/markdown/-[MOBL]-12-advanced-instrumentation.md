@@ -1,6 +1,6 @@
 # MOBL-12: Advanced Instrumentation & Optimization
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 11/11/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -25,7 +25,7 @@ This notebook covers advanced mobile SDK techniques that go beyond automatic ins
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:bizevents:read` (custom business events), `storage:user.events:read`, `storage:user.sessions:read` |
+| **Permissions** | `storage:bizevents:read` (custom business events), `storage:user.events:read`, `storage:user.sessions:read`, `storage:buckets:read` |
 | **Mobile App** | iOS or Android app with Dynatrace SDK integrated |
 | **Prior Knowledge** | Familiarity with MOBL-01 through MOBL-09 (fundamentals, SDK setup, user actions, crash reporting, network monitoring) |
 | **SDK Version** | Dynatrace iOS Agent 8.x+ or Android Agent 8.x+ |
@@ -146,6 +146,10 @@ uploadPhoto { result in
 }
 ```
 
+> **Limit:** *"The maximum duration of a mobile custom action is 9 minutes."* *"If a custom action takes longer than 9 minutes and is not closed, such an action is discarded."* Leave long-running actions before that limit.
+
+> <sub>**Sources:** [oneagent-sdk-for-ios (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios) — *"If a custom action takes longer than 9 minutes and is not closed, such an action is discarded."*; [oneagent-sdk-for-android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"The maximum duration of a mobile custom action is 9 minutes."*</sub>
+
 ### Action Properties
 
 Attach custom properties to user actions for richer analysis:
@@ -240,6 +244,8 @@ Web request tagging links mobile-initiated HTTP requests to their corresponding 
 3. The Dynatrace server-side agent (OneAgent) reads the header and correlates the server-side span with the mobile user action
 4. The result is a single distributed trace spanning device to backend
 
+> **New RUM experience:** with a custom networking stack, propagate the W3C trace context instead. Call `Dynatrace.generateTraceContext(traceparent, tracestate)` (Android) or `Dynatrace.generateTraceContext(traceparent:tracestate:)` (Swift) and set the returned `traceparent` and `tracestate` headers. If the call returns null (nil), leave the request headers unchanged. The steps and samples below use the `x-dynatrace` request tag.
+
 ### iOS Implementation
 
 ```swift
@@ -277,7 +283,7 @@ webAction.leaveAction()
 
 > **Correction (09/28/2026).** Earlier revisions used `DTXAction.getRequestTag(for:)` (iOS) and `Dynatrace.getRequestTag(connection)` (Android). The documented calls are `action?.getTagFor(url)` / `Dynatrace.getRequestTagValue(for:)` on iOS and `action.getRequestTag()` / `Dynatrace.getRequestTag()` on Android, with the header name from `Dynatrace.getRequestTagHeader()`.
 
-> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios), [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"To track web requests, add the x-dynatrace HTTP header with a unique value to the web request."*</sub>
+> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios), [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"To track web requests, add the x-dynatrace HTTP header with a unique value to the web request."*, [Web request performance — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent, tracestate)"*, [Web request performance — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent:tracestate:) (Swift)"*.</sub>
 
 ### When to Use Manual Tagging
 

@@ -1,6 +1,6 @@
 # S2S-05: Step 5 — Execute: Configuration Import and Agent Cutover
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 11/18/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -147,7 +147,7 @@ export DT_TARGET_URL="https://<target-env-id>.live.dynatrace.com"
 export DT_TARGET_TOKEN="dt0c01.xxx..."
 ```
 
-Platform configurations (documents, automations, buckets, segments, SLOs, OpenPipeline) additionally need an OAuth client under the environment's `auth` block.
+Platform configurations (documents, automations, buckets, segments, SLOs, OpenPipeline) additionally need a platform token or an OAuth client under the environment's `auth` block.
 
 ### Dry-Run (Offline)
 
@@ -283,12 +283,8 @@ OneAgent instances must be redirected from the source tenant to the target tenan
   --set-tenant-token=<target-tenant-token> \
   --restart-service
 
-# Windows
-"C:\Program Files\dynatrace\oneagent\agent\tools\oneagentctl.exe" \
-  --set-server=https://<target-env-id>.live.dynatrace.com/communication \
-  --set-tenant=<target-env-id> \
-  --set-tenant-token=<target-tenant-token> \
-  --restart-service
+# Windows (elevated prompt, one line, as in the OneAgent CLI docs)
+"C:\Program Files\dynatrace\oneagent\agent\tools\oneagentctl.exe" --set-server=https://<target-env-id>.live.dynatrace.com/communication --set-tenant=<target-env-id> --set-tenant-token=<target-tenant-token> --restart-service
 ```
 
 > **OneAgent and application restarts required.** `--set-tenant` and `--set-tenant-token` always go together — the environment ID changes with the tenant. The OneAgent CLI docs: *"These parameters require restart of OneAgent, as well as restart of all the applications monitored with deep code modules. Add --restart-service to the command to restart OneAgent automatically or stop and start OneAgent process manually."* `--restart-service` handles OneAgent; plan the application restarts as part of the wave execution.
@@ -349,6 +345,8 @@ smartscapeNodes "HOST", from:-2h
 | summarize host_count = count()
 | fieldsAdd validation = "Compare this count against the pre-migration baseline from Step 4"
 
+// The Step 4 baseline reads 7 days; a 2-hour window lists only hosts seen in the last 2 hours.
+// Compare against a source count taken over the same window, or widen this one to match.
 // Use the same surface as the Step 4 baseline (Smartscape vs classic). Classic fallback:
 // fetch dt.entity.host | summarize host_count = count()
 ```
@@ -359,6 +357,9 @@ smartscapeNodes "SERVICE", from:-2h
 | summarize service_count = count()
 | fieldsAdd validation = "Compare against the Step 4 baseline once the wave's traffic has flowed"
 
+// The Step 4 baseline reads 7 days; a 2-hour window lists only services seen in the last
+// 2 hours, so it can read well below a healthy baseline. Compare against a source
+// count taken over the same window, or widen this one to match.
 // Classic fallback: fetch dt.entity.service | summarize service_count = count()
 ```
 
@@ -390,7 +391,7 @@ kubectl apply -f dynakube-target.yaml -n dynatrace
 kubectl get dynakube -n dynatrace -w
 
 # Verify all OneAgent pods are running with new configuration
-kubectl get pods -n dynatrace -l app.kubernetes.io/component=oneagent
+kubectl get pods -n dynatrace -l app.kubernetes.io/name=oneagent
 ```
 
 > **Monitoring gap.** Deleting the DynaKube removes its OneAgent and ActiveGate pods, so monitoring on that cluster stops until the new CR reconciles. Restart the monitored applications afterwards so their code modules report to the target. Schedule the switch inside the wave's maintenance window.
@@ -440,7 +441,7 @@ fetch logs, from:-15m
 // Target tenant: verify span/trace data is flowing
 fetch spans, from:-15m
 | summarize span_count = count()
-| fieldsAdd status = if(span_count > 0, then: "Spans flowing", else: "No spans — check OneAgent instrumentation")
+| fieldsAdd status = if(span_count > 0, then: "Spans flowing", else: "No spans — check OneAgent or OpenTelemetry trace ingest")
 ```
 
 ```dql

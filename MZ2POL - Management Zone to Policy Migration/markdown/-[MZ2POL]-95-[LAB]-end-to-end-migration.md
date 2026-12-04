@@ -1,6 +1,6 @@
 # MZ2POL-95 LAB: Migrating a Sample Zone Estate End to End
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Reference:** 95 — End-to-End Migration LAB | **Created:** October 2026 | **Last Updated:** 10/13/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Reference:** 95 — End-to-End Migration LAB | **Created:** October 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -34,7 +34,7 @@ Step 8 switches to real data on your tenant.
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Any Latest Dynatrace SaaS tenant; Steps 1–7 scan zero bytes |
-| **Permissions** | None for Steps 1–7; `storage:logs:read`, `storage:events:read`, `storage:spans:read` for Step 8 |
+| **Permissions** | None for Steps 1–7; `storage:logs:read`, `storage:events:read`, `storage:spans:read` and `storage:buckets:read` for Step 8 |
 | **Background reading** | MZ2POL-10 (tagging), MZ2POL-11 (rule translation), MZ2POL-12 (IAM), MZ2POL-05 (segments), MZ2POL-09 (alerting) |
 | **Time** | In community practice about two hours, or one workshop session (MZ2POL-14) |
 
@@ -344,14 +344,14 @@ The *Payments on-call* profile was scoped to *Payments - Prod*. Its replacement 
 | Trigger | Problem trigger |
 | Problem state | Active |
 | Severity | As the profile's severity rules |
-| Affected entities | Include entities carrying the payments team tag — on Smartscape nodes it appears under the key `primary_tags.team`; pick the exact key in the trigger's tag selector |
-| Custom filter query | Optional DQL matcher on the problem record |
+| Affected entities | Include all entities |
+| Custom filter query | `matchesValue(primary_tags.team, "payments")` — routing on the problem record, where the field is explicit (MZ2POL-09 §2) |
 | Minimum duration | The profile's delay, mapped to the nearest available value (MZ2POL-09 §6.1) |
 | Action | Payments on-call destination |
 
 Two estate-specific notes:
 
-- **The routing tag comes from Step 3.** The central rule on `prod-pay` enriches the hosts, and host-level enrichment is inherited by the processes on them. Confirm the tag on the affected entities of a real payments problem before switching the profile off.
+- **The routing tag comes from Step 3.** The central rule on `prod-pay` enriches the hosts, and host-level enrichment is inherited by the processes on them. Confirm that a real payments problem carries `primary_tags.team` before switching the profile off: the event-trigger page does not say which tag source the *Affected entities* filter reads (MZ2POL-09 §4).
 - **Visibility is separate.** Who may *see* payments problems is decided by the `team-payments` boundary on `dt.security_context` — with `MATCH`, because problem records hold it as an array (MZ2POL-09 §7).
 
 <a id="step-8"></a>
@@ -408,7 +408,7 @@ Batches follow priority (Step 1). Each batch moves through the states in MZ2POL-
 
 ## Summary
 
-1. **Seven of eight zones translated without an explicit membership tag** — built-in fields, one process tag, three central rules.
+1. **Six of the estate's seven zones translated without an explicit membership tag (the seventh is deleted)** — built-in fields, one process tag, three central rules.
 2. **The gate caught three problems before anything was built** — an unenriched host, an unenriched integration, and a mis-cased team value.
 3. **`MATCH` mattered**: `IN` would have hidden the payments team's own events.
 4. **Drift hid in the segment, not the boundary** — test both layers.

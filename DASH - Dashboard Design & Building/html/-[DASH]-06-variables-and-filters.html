@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-06: Variables and Filters</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/26/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Variables transform a static dashboard into a dynamic, reusable tool. Instead of building separate dashboards for each service, environment, or team, a single template dashboard with variables can serve everyone. This notebook covers variable types in Dynatrace dashboards, filter propagation across tiles, variable-driven DQL queries, DQL-populated dropdowns for services and hosts, and strategies for building template dashboards that work across environments.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:spans:read</code>, <code>storage:entities:read</code></td>
+<td><code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:spans:read</code>, <code>storage:entities:read</code>, <code>storage:buckets:read</code>, <code>storage:smartscape:read</code></td>
 </tr>
 <tr>
 <td><strong>Dashboard Access</strong></td>
@@ -195,7 +195,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="variable-types"></a></p>
 <h2>1. Variable Types</h2>
 <blockquote>
-<p><strong>Variables gain a separate display name and key (SaaS 1.346 — staged rollout from 08/25/2026).</strong> A variable now carries two fields: a <strong>Name</strong>, the human-readable label shown in the UI with no symbol restrictions, and a <strong>Key</strong>, the code identifier used in DQL. Keys are auto-generated from names, and <strong>existing variables migrate automatically — no manual action</strong>. The rule that matters for everything below: <strong>DQL references the key, not the name.</strong> So <code>$myVar</code> in a query continues to resolve against the key, and renaming a variable for readability no longer breaks the queries that use it — which is precisely the coupling that made variable names awkward before. Until 1.346 reaches your tenant, name and identifier remain the same single field.</p>
+<p><strong>Variables have a separate display name and key (since SaaS 1.346, rollout from 08/25/2026).</strong> A variable now carries two fields: a <strong>Name</strong>, the human-readable label shown in the UI with no symbol restrictions, and a <strong>Key</strong>, the code identifier used in DQL. Keys are auto-generated from names, and <strong>existing variables migrate automatically — no manual action</strong>. The rule that matters for everything below: <strong>DQL references the key, not the name.</strong> So <code>$myVar</code> in a query continues to resolve against the key, and renaming a variable for readability no longer breaks the queries that use it — which is precisely the coupling that made variable names awkward before. Until 1.346 reaches your tenant, name and identifier remain the same single field.</p>
 </blockquote>
 <p>The Dashboards app has four variable types:</p>
 <table>
@@ -209,7 +209,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><strong>DQL</strong></td>
-<td>A DQL query that runs when you define the variable</td>
+<td>A DQL query you enter when you define the variable</td>
 <td>Service, host and namespace lists — this is how you build the entity dropdowns that classic dashboards called entity selectors (§2)</td>
 </tr>
 <tr>
@@ -397,7 +397,7 @@ fetch spans, from:-1h
 // (`percentile(duration, 50) / 1ms`) fails with &quot;the parameter has to be an expression-based
 // timeseries aggregation&quot;. Aggregate first, convert afterwards in `fieldsAdd`. Note the unit
 // conversion also changes: makeTimeseries yields a numeric array in NANOSECONDS, not a duration,
-// so `/ 1ms` silently yields null on the array — divide by 1000000.0 instead.
+// so `/ 1ms` yields null on the array (Grail only raises a DATATYPE_MISMATCH warning) — divide by 1000000.0 instead.
 // In a dashboard tile the filter becomes: filter dt.entity.service == $service
 fetch spans, from:-1h
 | filter span.kind == &quot;server&quot;
@@ -442,6 +442,10 @@ For environments where SVG doesn't render
 <li>All tiles that reference <code>$service</code> in their query re-execute with the new filter</li>
 <li>Tiles that do not reference the variable remain unchanged</li>
 </ol>
+<p><strong>Data-point filters (SaaS 1.351, rollout start 11/11/2026, staged tenant rollout; verify it has reached your tenant).</strong> You can <em>&quot;select a data point in a DQL tile and choose Filter dashboard by for one of its fields&quot;</em>. <em>&quot;Filters don't rerun queries: Filtering happens in your browser, on results that are already loaded&quot;</em>, and <em>&quot;Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records.&quot;</em> Until it arrives, variables are the way to filter tiles.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in Dynatrace SaaS 1.351 (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable">Dashboard variables (DT docs)</a>.</sub></p>
+</blockquote>
 <h3>Best Practices for Filter Propagation</h3>
 <table>
 <thead>
@@ -567,7 +571,7 @@ fetch dt.entity.service
 </tr>
 <tr>
 <td><strong>Errors</strong></td>
-<td><code>countIf(span.status_code == &quot;error&quot;)</code> filtered by <code>$service</code></td>
+<td><code>countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)</code> of server spans filtered by <code>$service</code></td>
 <td>Line chart</td>
 </tr>
 <tr>
@@ -581,7 +585,7 @@ fetch dt.entity.service
 <p><a id="deep-links"></a></p>
 <h2>7. Building Deep Links from Variables</h2>
 <p>Variable chaining (§5) exists to parameterize something. The most useful thing to parameterize is often not another query — it is a <strong>URL</strong>. A dashboard that already knows which release the reader selected can hand them a one-click jump to the issue tracker view for exactly that release, with no connector, no stored credential, and no Dynatrace-side state.</p>
-<p>This is a <strong>dashboard recipe, not an integration</strong>. Every mechanic below is a dashboard mechanic: a DQL variable query, a <code>smartscapeNodes</code> base query, <code>concat()</code> to assemble a string, and one column setting to make it clickable. Nothing authenticates to the target tool, and nothing is written anywhere.</p>
+<p>This is a <strong>dashboard recipe, not an integration</strong>. Every mechanic below is a dashboard mechanic: a DQL variable query, a <code>smartscapeNodes</code> tile query, <code>concat()</code> to assemble a string, and one column setting to make it clickable. Nothing authenticates to the target tool, and nothing is written anywhere.</p>
 <h3>Prerequisite: release-identifying process tags</h3>
 <p>The recipe needs three process tags carrying the release identity:</p>
 <table>
@@ -728,7 +732,7 @@ smartscapeNodes &quot;PROCESS&quot;
 <td>Spaces, quotes, and <code>&amp; ? #</code> break URLs. Fix at the tagging source; <code>encodeUrl()</code> is the second line of defence, not the first.</td>
 </tr>
 <tr>
-<td><strong>Deduplicate the base query</strong></td>
+<td><strong>Deduplicate the variable query</strong></td>
 <td>One row per process means one dropdown entry per process. Dedup by product × version so each release appears once.</td>
 </tr>
 <tr>
@@ -741,7 +745,7 @@ smartscapeNodes &quot;PROCESS&quot;
 </tr>
 </tbody>
 </table>
-<p><strong>On that last guardrail.</strong> Build and test this tile in the UI, clicking the link to confirm it lands where you expect. The moment you round-trip the dashboard through <code>dynatrace_document</code> or Monaco, it <em>becomes</em> an API-authored dashboard and falls under the validation gate in <strong>DASH-07 §5</strong> — and the <code>concat()</code> URL patterns are the most edit-prone part of the payload, because they are long single-line strings that reviewers skim. Since SaaS 1.344 — with stricter rules again in SaaS 1.346 — a dashboard that fails validation does not load at all (confirm which version your tenant runs), so a payload edited by hand and merged unvalidated takes the whole dashboard down, not just the link column.</p>
+<p><strong>On that last guardrail.</strong> Build and test this tile in the UI, clicking the link to confirm it lands where you expect. The moment you round-trip the dashboard through <code>dynatrace_document</code> or Monaco, it <em>becomes</em> an API-authored dashboard and falls under the validation gate in <strong>DASH-07 §5</strong> — and the <code>concat()</code> URL patterns are the most edit-prone part of the payload, because they are long single-line strings that reviewers skim. Since SaaS 1.346, a dashboard that fails validation does not load at all (confirm which version your tenant runs), so a payload edited by hand and merged unvalidated takes the whole dashboard down, not just the link column.</p>
 <p>A tag prerequisite that is only half-populated is the other common failure: the tile renders, the dropdown looks right, and links exist for the two products someone remembered to tag. Audit tag coverage across the estate before treating the dropdown as a complete release list.</p>
 <p><a id="summary-and-next-steps"></a></p>
 <h2>8. Summary and Next Steps</h2>

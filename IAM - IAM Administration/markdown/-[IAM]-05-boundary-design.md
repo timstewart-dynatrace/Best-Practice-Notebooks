@@ -1,6 +1,6 @@
 # IAM-05: Boundary Design Patterns
 
-> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Controlling Data Visibility with Boundaries
 Boundaries determine **what data** users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.
@@ -230,7 +230,7 @@ ALLOW environment:roles:manage-settings, environment:roles:viewer;
 ## 4. Security Context and Data Partitioning Strategy
 Security contexts and Grail buckets form the foundation of boundary filtering and data partitioning. Plan your strategy carefully.
 
-> **Boundary design vs policy parameterization (read first).** This notebook covers **standalone Boundary resources** — separate IAM objects applied to groups for defense-in-depth scoping. Standalone boundaries are typically per-team with hardcoded scope (one boundary per team), distinct from the **policy WHERE clauses** in IAM-04 which ARE parameterizable via `${bindParam:NAME}` and bound per group. The two layer together: a parameterized policy (the "what" — bound per team) plus a per-team standalone boundary (the "where" — hardcoded per team) gives both scaling and defense-in-depth. See **IAM REFERENCE.md § Policy Parameterization and Boundary Standardization** for the canonical pattern; standardize the boundary FIELD on `dt.security_context` (Gen3) or management zone (Classic) regardless of which layer you're scoping.
+> **Boundary design vs policy parameterization (read first).** This notebook covers **standalone Boundary resources** — separate IAM objects attached to a group's policy bindings for defense-in-depth scoping. Standalone boundaries are typically per-team with hardcoded scope (one boundary per team), distinct from the **policy WHERE clauses** in IAM-04 which ARE parameterizable via `${bindParam:NAME}` and bound per group. The two layer together: a parameterized policy (the "what" — bound per team) plus a per-team standalone boundary (the "where" — hardcoded per team) gives both scaling and defense-in-depth. See **IAM REFERENCE.md § Policy Parameterization and Boundary Standardization** for the canonical pattern; standardize the boundary FIELD on `dt.security_context` (Gen3) or management zone (Classic) regardless of which layer you're scoping.
 
 ### What is a Security Context?
 
@@ -281,7 +281,7 @@ These fields are automatically enriched from infrastructure metadata and provide
 | **Names are immutable** | Bucket names CANNOT be changed after creation |
 | **No data migration** | Data CANNOT be moved between buckets |
 | **Naming rules** | 3-100 chars, lowercase alphanumeric, underscores, hyphens only |
-| **Maximum buckets** | 250 custom buckets per environment by default from SaaS 1.346 (staged tenant rollout from 08/25/2026); 80 before it |
+| **Maximum buckets** | 250 custom buckets per environment by default from SaaS 1.346 (tenant rollout from 08/25/2026); 80 before it |
 | **Target ingest (logs)** | 1–3 TB/day per log bucket — *"Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day."* |
 | **Split point (other tables)** | Above 2 TB/day — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."* |
 | **Maximum ingest** | No per-bucket ingest cap is documented. The 500 GB scan limit shrinks the queryable window as a bucket grows, and Dynatrace's split guidance differs between pages — see the note below |
@@ -350,7 +350,7 @@ settings:dt.security_context IN ("checkout");
 
 **Classic access during the transition:** if the bound policies also grant `environment:roles:*`, either bind those classic statements separately under a zone-only boundary, or — if they share this binding — they need a zone line of their own (§3). The upgrade guidance below keeps zones out of the target boundary, so the separate binding is the cleaner choice here.
 
-> **Why the policy is parameterized but the standalone boundary isn't:** policy WHERE clauses support `${bindParam:NAME}` and are bound per group at policy-binding time. Standalone Boundary resources are independent IAM objects — typically one boundary per team with hardcoded scope, attached to the group separately. See **IAM-10** for policy-binding mechanics; see **IAM REFERENCE.md § Anti-patterns** for why parameterizing on entity-type-specific fields (e.g., `host.name`) is the "dead in water" failure mode.
+> **Why the policy is parameterized but the standalone boundary isn't:** policy WHERE clauses support `${bindParam:NAME}` and are bound per group at policy-binding time. Standalone Boundary resources are independent IAM objects — typically one boundary per team with hardcoded scope, attached to the policy binding (the same binding that carries the parameters). See **IAM-10** for policy-binding mechanics; see **IAM REFERENCE.md § Anti-patterns** for why parameterizing on entity-type-specific fields (e.g., `host.name`) is the "dead in water" failure mode.
 
 ### Using Buckets for Team Isolation
 
@@ -361,7 +361,7 @@ For team-level data access control (when the bucket scenario fits):
 1. **Create team-specific buckets** - `team_a_logs`, `team_a_spans`, etc.
 2. **Configure pipeline routing** - Route data to buckets based on primary Grail fields
 3. **Create one parameterized policy** — bound to each team's group with different bucket parameters
-4. **Create one standalone boundary per team** — hardcoded scope, applied per group
+4. **Create one standalone boundary per team** — hardcoded scope, attached to each team's policy binding
 
 **Recommended (parameterized policy + per-team standalone boundary):**
 
@@ -380,12 +380,12 @@ Boundary: bnd-team-checkout
     storage:bucket-name IN ("checkout_logs", "checkout_spans", "checkout_metrics");
     storage:dt.security_context IN ("checkout");
 
-// Group: bind both — policy with team-specific parameters, boundary as-is
+// Group: one policy binding carries both the team's parameters and its boundary
 Group: Checkout-Team
-├── Policy binding: tpl-team-data-access
-│     parameters: {log-bucket: "checkout_logs", span-bucket: "checkout_spans",
-│                  metric-bucket: "checkout_metrics"}
-└── Boundary attachment: bnd-team-checkout
+└── Policy binding: tpl-team-data-access
+      parameters: {log-bucket: "checkout_logs", span-bucket: "checkout_spans",
+                   metric-bucket: "checkout_metrics"}
+      boundary:   bnd-team-checkout
 ```
 
 **Resolved view (what the policy evaluates to for the Checkout-Team group):**
@@ -397,10 +397,12 @@ Group: Checkout-Team
 │   ├── ALLOW storage:logs:read    WHERE storage:bucket-name = "checkout_logs";
 │   ├── ALLOW storage:spans:read   WHERE storage:bucket-name = "checkout_spans";
 │   └── ALLOW storage:metrics:read WHERE storage:bucket-name = "checkout_metrics";
-└── Boundary: bnd-team-checkout (unchanged — per-team hardcoded scope)
+└── Boundary on the same binding: bnd-team-checkout (unchanged — per-team hardcoded scope)
     storage:bucket-name IN ("checkout_logs", "checkout_spans", "checkout_metrics");
     storage:dt.security_context IN ("checkout");
 ```
+
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Policy boundaries can only be assigned to policies"*, *"When a policy binding contains boundaries the effective policy is calculated"*.</sub>
 
 > **No management zone in `bnd-team-checkout`.** Dynatrace's upgrade guidance is explicit: *"Boundary definitions must not reference classic management zones."* That is the **target** model. If the group still needs classic pages during the transition, bind the classic statements (`ALLOW environment:roles:viewer;`) in a **separate** binding under a zone-only boundary — and keep that binding free of `storage:` and `settings:` permissions, or they come out unscoped (§3).
 >
@@ -419,9 +421,12 @@ Beyond fields, **Primary Grail Tags** can be configured from:
 
 These tags become first-class Grail attributes available for:
 - Bucket assignment rules
-- Policy/boundary conditions
 - Pipeline routing
 - Segment filters
+
+Access control uses the permission-relevant primary Grail fields and `dt.security_context`, not primary Grail tags: the IAM policy statement reference lists no primary-tag condition.
+
+> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — *"A subset of primary Grail fields can be used as conditions in IAM policies for record-level access control."*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements). **Derived:** the policy statement reference names no `primary_tags` condition.</sub>
 
 ### Assigning Security Context
 
@@ -557,7 +562,7 @@ Policies: Standard User + All Grail data read access (default policies)
 Boundary: none — a policy bound without a boundary is already environment-wide
 ```
 
-*Standard User* alone is not a read-everything policy: it grants app, document, workflow and settings-read access, but no Grail table reads (`storage:logs:read` and the like). Pair it with *All Grail data read access* — or the per-table *Read Logs*, *Read Spans* … policies — for data visibility.
+*Standard User* alone is not a read-everything policy: it grants app, document, workflow and settings-read access, but no observability table reads (`storage:logs:read` and the like; its only table read, since 11/19/2026, is AutomationEngine records in `dt.system.events`). Pair it with *All Grail data read access* — or the per-table *Read Logs*, *Read Spans* … policies — for data visibility.
 
 **Group 2: Checkout-Editors (scoped write)**
 ```
@@ -783,11 +788,11 @@ For organizations serving multiple customers or business units that require stri
 
 ![Multi-Tenant Isolation](images/05-multi-tenant-isolation.png)
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Tenant | Security Context | Isolated Data |
-|--------|------------------|---------------|
-| Customer A | tenant-a | All logs, spans, metrics |
-| Customer B | tenant-b | All logs, spans, metrics |
-| Internal | internal | Platform metrics only |
+| Tenant | Environment | Boundary | Groups | Note |
+|--------|-------------|----------|--------|------|
+| Tenant A | env-tenant-a-prod | security_context: "tenant-a" | dt-tenant-a-admins, dt-tenant-a-viewers | Complete isolation |
+| Tenant B | env-tenant-b-prod | security_context: "tenant-b" | dt-tenant-b-admins, dt-tenant-b-viewers | Complete isolation |
+| MSP Admin | ALL environments | No boundary (full access) | dt-msp-admins (cross-tenant access) | Audit carefully |
 -->
 
 ### Isolation Requirements
@@ -879,7 +884,7 @@ fetch dt.entity.service, from:-7d
 // Keep the classic query above, and also run the documented Smartscape form, which tests the array:
 //   smartscapeNodes "SERVICE", from:-7d | filter dt.security_context == array() | fields name
 // The two can disagree: on the validation tenant (11/11/2026) the classic query found a context on
-// 58 of 58 services, Smartscape on 7 of 58. A Smartscape service takes its value from its deployed
+// 58 of 58 services, Smartscape on 7 of 58 (re-run 11/30/2026 with from:-7d: both 53 of 53). A Smartscape service takes its value from its deployed
 // instances ("from the resource level"), so they measure different things — explain the gap before
 // trusting either number.
 // (entity tags are also not a flat "tags" field on Smartscape — resolve via getNodeField.)

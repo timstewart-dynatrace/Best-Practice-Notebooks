@@ -1,6 +1,6 @@
 # SYNTH-06: Synthetic Analytics & Alerting
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 6 of 6 | **Created:** December 2025 | **Last Updated:** 10/02/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 6 of 6 | **Created:** December 2025 | **Last Updated:** 12/03/2026
 
 ## Dashboards, SLOs, and Alerting Strategies
 This notebook covers advanced analytics for synthetic monitoring, including building dashboards, configuring SLOs, and implementing effective alerting strategies using the latest Dynatrace platform.
@@ -62,7 +62,7 @@ This notebook covers advanced analytics for synthetic monitoring, including buil
 ## 2. Availability Analysis
 ### Calculating Availability
 
-```
+```text
 Availability = (Successful Executions / Total Executions) × 100%
 
 Example SLA Targets:
@@ -486,10 +486,12 @@ fetch dt.synthetic.events, from: now() - 30m
 |-----------|---------|---------------|
 | **Overall Health** | Availability % | Single value |
 | **Availability Trend** | Hourly availability | Line chart |
-| **Response Time** | P95 by monitor | Bar chart |
+| **Response Time** | P95 by monitor | Categorical chart |
 | **Location Map** | Geographic availability | World map |
 | **Failures Table** | Recent failures | Table |
 | **SLO Status** | Error budget | Gauge |
+
+> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
 
 ### Dashboard Layout
 
@@ -530,7 +532,7 @@ fetch dt.synthetic.events, from: now() - 1h
 ```
 
 ```dql
-// Dashboard tile: Response time by monitor (bar chart)
+// Dashboard tile: Response time by monitor (categorical chart)
 fetch dt.synthetic.events, from: now() - 24h
 | filter endsWith(event.type, "_monitor_execution")
 | filter not(coalesce(execution.retry_on_error, false) and result.state == "FAIL")  // one result per scheduled run

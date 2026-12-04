@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-01: Synthetic Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 1 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/18/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 1 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Understanding Proactive Availability and Performance Testing</h2>
 <p>This notebook introduces Dynatrace Synthetic Monitoring, which enables proactive testing of application availability, functionality, and performance from locations around the world.</p>
@@ -456,7 +456,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>One per clickpath step</td>
 </tr>
 <tr>
-<td><code>multiprotocol_monitor_execution</code></td>
+<td><code>network_availability_monitor_execution</code></td>
 <td>Network (ICMP/DNS/TCP)</td>
 <td>One per execution</td>
 </tr>
@@ -596,7 +596,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Migration mechanics</strong> — for the general rules on classifying a query before migrating it (dimension-first for mass data, <code>smartscapeNodes</code> only for entity-list queries), the type and construct mapping, <code>traverse</code>, and the <code>id_classic</code> bridge, see <strong>FAQ-16: Migrating Classic Entity Selectors to Smartscape</strong>.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">Dynatrace SaaS release notes 1.344 (DT docs)</a> — &quot;All latest Dynatrace queries and filters in the above apps now primarily use <code>dt.smartscape.*</code> entities, instead of <code>dt.entity.*</code> and <code>dt.rum.application.*</code>&quot;; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-smartscape">Synthetic monitors in Smartscape (DT docs)</a> — the deprecation quoted above. <strong>Dictionary:</strong> <code>dt.smartscape.browser_monitor</code> (<code>BROWSER_MONITOR</code> ← <code>dt.entity.synthetic_test</code>), <code>dt.smartscape.http_monitor</code> (<code>HTTP_MONITOR</code> ← <code>dt.entity.http_check</code>), <code>dt.smartscape.network_availability_monitor</code> (<code>NETWORK_AVAILABILITY_MONITOR</code> ← <code>dt.entity.multiprotocol_monitor</code>), <code>dt.smartscape.synthetic_location</code> (<code>SYNTHETIC_LOCATION</code> ← <code>dt.entity.synthetic_location</code>), plus <code>dt.smartscape.browser_monitor_step</code> / <code>dt.smartscape.http_monitor_step</code>, read from <code>dt.semantic_dictionary.models</code> (<code>data_object == &quot;smartscape.nodes&quot;</code>, <code>classic_models</code> expanded) 09/28/2026. Observed on a live tenant 09/28/2026: <code>smartscapeNodes &quot;MULTIPROTOCOL_MONITOR&quot;</code> returned 0 rows with no error, while <code>smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;</code> returned 4 — the two &quot;cannot be guessed&quot; traps are observed consequences of that mapping, not documented warnings.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">Dynatrace SaaS release notes 1.344 (DT docs)</a> — &quot;All latest Dynatrace queries and filters in the above apps now primarily use <code>dt.smartscape.*</code> entities, instead of <code>dt.entity.*</code> and <code>dt.rum.application.*</code>&quot;; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-smartscape">Synthetic monitors in Smartscape (DT docs)</a> — the deprecation quoted above; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic">synthetic model (DT docs)</a> — the <code>network_availability_monitor_execution</code> event type. <strong>Dictionary:</strong> <code>dt.smartscape.browser_monitor</code> (<code>BROWSER_MONITOR</code> ← <code>dt.entity.synthetic_test</code>), <code>dt.smartscape.http_monitor</code> (<code>HTTP_MONITOR</code> ← <code>dt.entity.http_check</code>), <code>dt.smartscape.network_availability_monitor</code> (<code>NETWORK_AVAILABILITY_MONITOR</code> ← <code>dt.entity.multiprotocol_monitor</code>), <code>dt.smartscape.synthetic_location</code> (<code>SYNTHETIC_LOCATION</code> ← <code>dt.entity.synthetic_location</code>), plus <code>dt.smartscape.browser_monitor_step</code> / <code>dt.smartscape.http_monitor_step</code>, read from <code>dt.semantic_dictionary.models</code> (<code>data_object == &quot;smartscape.nodes&quot;</code>, <code>classic_models</code> expanded) 09/28/2026. Observed on a live tenant 09/28/2026: <code>smartscapeNodes &quot;MULTIPROTOCOL_MONITOR&quot;</code> returned 0 rows with no error, while <code>smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;</code> returned 4 — the two &quot;cannot be guessed&quot; traps are observed consequences of that mapping, not documented warnings.</sub></p>
 </blockquote>
 <h3>Access scoping: security context on monitors</h3>
 <p>Synthetic access in Latest Dynatrace is scoped by <strong>security context</strong> values set on monitors — the role management zones played in Classic. <em>&quot;A monitor supports a maximum of 10 security context values.&quot;</em> IAM policies then condition Synthetic permissions on those values, and the data permissions on the same values:</p>
@@ -692,14 +692,14 @@ fetch dt.synthetic.events, from: now() - 24h
 <pre><code class="language-dql">// Discover configured synthetic monitors in your environment
 // PREFERRED -- Smartscape. Browser monitors are BROWSER_MONITOR; the node's `name`
 // field IS the display name, so no entityName() resolution is needed.
-smartscapeNodes &quot;BROWSER_MONITOR&quot;
+smartscapeNodes &quot;BROWSER_MONITOR&quot;, from: now() - 7d  // the default 2 h window hides monitors that have not run recently
 | fields name, id, id_classic, url, enabled, frequency
-| sort name asc
+| sort enabled desc, name asc  // enabled first: the limit drops disabled monitors before enabled ones
 | limit 50
 
 // Other monitor types:
-//   HTTP monitors                  -&gt; smartscapeNodes &quot;HTTP_MONITOR&quot;
-//   Network availability monitors  -&gt; smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;
+//   HTTP monitors                  -&gt; smartscapeNodes &quot;HTTP_MONITOR&quot;, from: now() - 7d
+//   Network availability monitors  -&gt; smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;, from: now() - 7d
 // NOT &quot;MULTIPROTOCOL_MONITOR&quot; -- that node type does not exist and returns zero rows
 // rather than an error, which is indistinguishable from having no network monitors.
 

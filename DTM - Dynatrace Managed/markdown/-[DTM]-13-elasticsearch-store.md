@@ -1,6 +1,6 @@
 # DTM-13: Elasticsearch Store Health
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 13 — Elasticsearch Store Health | **Created:** September 2026 | **Last Updated:** 11/11/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 13 — Elasticsearch Store Health | **Created:** September 2026 | **Last Updated:** 12/03/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -52,12 +52,12 @@ This notebook is layer 2 of the DTM-10 health model, for Elasticsearch. It cover
 
 - **Two kinds of data, two replication factors.** RUM Classic user sessions are kept in three copies. Log Monitoring events are kept in **two**, so *"the failure of two nodes makes some log events unavailable."*
 - **RUM can dominate the store.** In heavy-RUM clusters, user sessions *"might take up to 99% of total Elasticsearch storage."*
-- **Retention is the size lever here.** User-session retention (1–90 days, default 35) and log retention (up to 90 days) are set per environment. That is the opposite of Cassandra's fixed five years.
+- **Retention is the size lever here.** User-session retention (1–90 days from Managed 1.348, default 35; on an older cluster check the CMC) and log retention (up to 90 days) are set per environment. That is the opposite of Cassandra's fixed five years.
 - **Healthy means `"status" : "green"`**, or `yellow` on a single-node cluster, in `_cluster/health`.
 - **None of the Elasticsearch-specific events email you.** Overload, log-queue and backup problems appear only in CMC Events and Mission Control.
 - **The backup is incremental, every two hours.** Never delete its files. Log events are backed up only if you opt in.
 
-> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/data-retention-periods), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/estimating-cluster-backup-size), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference).</sub>
+> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/data-retention-periods), [Managed 1.348 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Estimating cluster backup size (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/estimating-cluster-backup-size), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference).</sub>
 
 <a id="what-it-holds"></a>
 ## 2. What the Store Holds
@@ -77,7 +77,7 @@ The retention docs name what lives in the store and how many copies each gets:
 |---|---|---|
 | Share of the store | Up to 99% in heavy-RUM clusters | — |
 | Copies | 3 | 2 — losing two nodes makes some unavailable |
-| Retention | 1–90 days per environment, default 35; custom retention limited by capacity | 1–90 days per environment (Managed 1.340+), optional GiB cap; custom retention limited by capacity |
+| Retention | 1–90 days per environment (Managed 1.348+), default 35; custom retention limited by capacity | 1–90 days per environment (Managed 1.340+), optional GiB cap; custom retention limited by capacity |
 | Adaptive retention | Not covered | Covered — trimmed when the disk is full or the environment exceeds its quota |
 | In the backup | Yes, unless excluded (GDPR option) | Only if "Include backup of Log Monitoring events" is selected |
 For environments where SVG doesn't render
@@ -275,14 +275,14 @@ Checked against the Managed documentation on 09/28/2026 and **not found**:
 | What *"might be overloaded"* means, or what to do about it | Treat it like the log-pressure events (§6) |
 | Where Davis problems and events are stored | Not in the docs. A Dynatrace product manager's 2019 forum answer puts *events* and *problems* in Elasticsearch ([what are the different type of data (Dynatrace community)](https://community.dynatrace.com/t/what-are-the-different-type-of-data/21768)) |
 | A `dsfm:` self-monitoring metric for the store's own disk or health | Measure on the node (§5). Only log-*ingest* metrics are documented (§6) |
-| Where an environment's log ingest limit is set, and its value | Watch the rejected-events metric (§6). The Log Monitoring troubleshooting page answers *"Who can increase the ingestion limit per tenant?"* by referring readers to a Dynatrace product expert |
+| An environment's log ingest limit: its value | The hardware page says where it is set: *"Go to Environments, select your environment, and adjust the limit in Cluster overload prevention settings."* Its value isn't documented; watch the rejected-events metric (§6). The Log Monitoring troubleshooting page answers *"Who can increase the ingestion limit per tenant?"* by referring readers to a Dynatrace product expert |
 
 **Two conflicts in the docs:**
 
 - **Snapshot interval.** *Backup and restore a cluster* says *"every two hours"*. The *Pre-upgrade information* page's Managed-vs-SaaS comparison table says *"Elasticsearch snapshots every 2 days"*. This notebook follows the operational backup page. Confirm the interval your cluster actually runs in CMC **Settings > Backup**.
 - **Copy counts.** The backup page says *"there are two replicas in addition to the primary shard"*, which fits user sessions (three copies) but not log events (two). The retention and HA pages are the more specific source per data type (§2).
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information), [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/data-retention-periods), [Log Monitoring troubleshooting (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/lmc-troubleshooting), [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments). **Observed 10/29/2026:** the environments page lists log quotas and Log Monitoring storage, but no per-minute ingest limit. **Observed 09/28/2026:** none of the four gaps is filled anywhere in the 2,681 pages under `/managed/` (crawled and searched for Elasticsearch disk thresholds and watermarks, the overload event, event-store statements, and `dsfm:` metric names — the only Elasticsearch-related `dsfm:` metrics found are the two log-ingest counters in §6).</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information), [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/data-retention-periods), [Log Monitoring troubleshooting (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/lmc-troubleshooting), [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements). **Observed 10/29/2026:** the environments page lists log quotas and Log Monitoring storage, but no per-minute ingest limit. **Observed 09/28/2026:** none of the four gaps is filled anywhere in the 2,681 pages under `/managed/` (crawled and searched for Elasticsearch disk thresholds and watermarks, the overload event, event-store statements, and `dsfm:` metric names — the only Elasticsearch-related `dsfm:` metrics found are the two log-ingest counters in §6).</sub>
 
 <a id="recommendation"></a>
 ## 11. Recommended Approach

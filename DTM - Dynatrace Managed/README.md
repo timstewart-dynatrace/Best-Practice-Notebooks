@@ -6,11 +6,12 @@ Best practices specific to a self-hosted Dynatrace Managed cluster: designing an
 
 > **Formerly MCH — Managed Cluster Health.** DTM-10 to DTM-16 and DTM-99 were published as MCH-01 to MCH-07 and MCH-99 until October 2026. DTM-00 maps every old notebook to its new number.
 
-> **Note:** This series has no Dynatrace notebook JSON. Dynatrace Managed has no Grail, so there are no DQL queries to run — every check is a Cluster Management Console view, a cluster event, or a Cluster API call. Read it as Markdown or PDF.
+> **Note:** This series has no Dynatrace notebook JSON. Dynatrace Managed has no Grail, so there are no DQL queries to run — every check is a Cluster Management Console view, a cluster event, or a Cluster API call. Read it as Markdown, PDF or HTML.
 
 ## Structure
 - pdfs/ — Printable versions of each notebook
 - markdown/ — Markdown exports of the notebooks
+- html/ — Self-contained HTML pages of each notebook
 
 ## Notebook Lineup
 0. [The Dynatrace Managed Journey](markdown/-[DTM]-00-dynatrace-managed-journey.md) — Series map: what the series applies to, where to start by situation, the numbering bands, and where each former MCH notebook went

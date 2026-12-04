@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-03: Bucket Strategy and Design</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A well-defined bucket strategy optimizes query performance, controls costs, and ensures compliance. This notebook covers naming conventions, retention planning, organizational alignment, and common bucket design patterns.</p>
@@ -167,7 +167,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:bucket-definitions:read</code>, <code>storage:logs:read</code></td>
+<td><code>storage:bucket-definitions:read</code>, <code>storage:logs:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>
@@ -642,7 +642,7 @@ Platform: Access to all buckets
 <p>Write matchers with the functions the OpenPipeline matcher documents — <code>==</code>, <code>matchesValue</code>, <code>matchesPhrase</code>, <code>isNull</code> / <code>isNotNull</code>, <code>iAny</code> — rather than <code>contains</code> or <code>starts-with</code>. <code>matchesValue</code> accepts a leading or trailing <code>*</code> and <em>&quot;works with multi-value attributes (matching any value), and supports wildcards&quot;</em>.</p>
 <p>There is no <code>default:</code> route to set. Where no bucket assignment applies, the record is not lost: <em>&quot;If you haven't specified bucket assignment in the pipeline configuration, Dynatrace will send all ingested data to the default buckets.&quot;</em> Check unmatched records in the pipeline preview before relying on that for a custom pipeline.</p>
 <h3>Routing on primary fields</h3>
-<p>OneAgent enriches telemetry at the source with standardized <strong>primary fields</strong> from the Semantic Dictionary (<code>dt.security_context</code>, <code>dt.cost.costcenter</code>, <code>dt.cost.product</code>) plus customer-defined <strong>primary tags</strong>. They appear as top-level fields on metrics, spans, logs, business events and Smartscape entities, so bucket assignment can key on them directly (Latest Dynatrace):</p>
+<p><strong>Primary Grail fields</strong> are built-in Semantic Dictionary fields that <em>&quot;Dynatrace automatically enriches … on all signals (logs, metrics, spans, events, and problems) and on all relevant Smartscape nodes, without any manual configuration.&quot;</em> Three fields in that set carry values you set yourself: <code>dt.security_context</code> (see <strong>ORGNZ-06</strong>), <code>dt.cost.costcenter</code> and <code>dt.cost.product</code>. Customer-defined <strong>primary tags</strong> come from sources such as OneAgent, Kubernetes labels and annotations, cloud tags and OpenTelemetry resource attributes. All of them are <em>&quot;available before data enters the processing pipeline&quot;</em>, so bucket assignment can key on them directly (Latest Dynatrace):</p>
 <table>
 <thead>
 <tr>
@@ -669,7 +669,7 @@ Platform: Access to all buckets
 <p>Logs from official Dynatrace database extensions already have a built-in bucket, <code>default_database_monitoring</code>, which keeps them out of <code>default_logs</code> for faster queries and tighter IAM scoping. The <code>default_</code> and <code>dt_</code> prefixes are reserved — a custom bucket name cannot start with either.</p>
 <p><strong>Smartscape Ownership integration.</strong> Smartscape entities now carry ownership information that Dynatrace Workflows can read directly — useful when bucket-routing decisions depend on which team owns the producing host or service. See <strong>WFLOW</strong> for the routing-on-ownership pattern.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Use Grail buckets to partition data (DT docs)</a>. Matchers executed as DQL filters on a live tenant 09/24/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Use Grail buckets to partition data (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a>. Matchers executed as DQL filters on a live tenant 09/24/2026.</sub></p>
 </blockquote>
 <p><a id="bucket-design-checklist"></a></p>
 <h2>Bucket Design Checklist</h2>

@@ -164,7 +164,7 @@ End-to-end monitoring of SQL, NoSQL, cache, and messaging database platforms.
 - [DBMON-99: Best Practice Summary](DBMON%20-%20Database%20Monitoring/markdown/-%5BDBMON%5D-99-best-practice-summary.md) — Consolidated best practices from the DBMON series
 
 ### [DTM - Dynatrace Managed](DTM%20-%20Dynatrace%20Managed/README.md)
-What is specific to a self-hosted Dynatrace Managed cluster (Dynatrace Classic only): designing and configuring it, its ActiveGates and OneAgents, then keeping it healthy — node architecture, a five-layer health model, one notebook per layer, and a checklist. Formerly MCH — Managed Cluster Health. Markdown and PDF only.
+What is specific to a self-hosted Dynatrace Managed cluster (Dynatrace Classic only): designing and configuring it, its ActiveGates and OneAgents, then keeping it healthy — node architecture, a five-layer health model, one notebook per layer, and a checklist. Formerly MCH — Managed Cluster Health. Markdown, PDF and HTML.
 
 - [DTM-00: The Dynatrace Managed Journey](DTM%20-%20Dynatrace%20Managed/markdown/-%5BDTM%5D-00-dynatrace-managed-journey.md) — Series map: what the series applies to, where to start by situation, the numbering bands, and where each former MCH notebook went
 - [DTM-01: Cluster Design Best Practices](DTM%20-%20Dynatrace%20Managed/markdown/-%5BDTM%5D-01-cluster-design-best-practices.md) — Sizing for growth, node rules and placement, choosing single-cluster HA, rack awareness or Premium HA, storage layout, and host, operating system and cloud choices

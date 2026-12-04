@@ -1,6 +1,6 @@
 # S2S-06: Step 6 — Integrate: Cloud, Dashboards, and Workflows
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 10/27/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -40,6 +40,7 @@ This step completes the Upgrade phase. After this step, the target tenant is ful
 | **Step 5 Complete** | All agents reporting to target tenant, configuration imported, validation queries passing |
 | **Cloud Provider Access** | AWS: rights to deploy CloudFormation stacks in each monitored account. Azure: rights to create a service principal and assign it on each monitored subscription (Microsoft Entra ID). GCP: IAM admin |
 | **Target Tenant Access** | API token with `WriteConfig`, `settings.write`, `credentialVault.write` scopes |
+| **Workflow export and apply (§4)** | OAuth client on source and target with `automation:workflows:read` and `automation:workflows:write`; add `automation:workflows:admin` to manage workflows owned by other users ([dynatrace_automation_workflow (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md)) |
 | **Notification Channel Access** | Admin access to Slack, PagerDuty, ServiceNow, Teams, or email systems |
 | **Synthetic Private Locations** | Network access from private location hosts to target tenant |
 | **Extension Host** | ActiveGate group for remote extensions; SQL extensions may alternatively run in Kubernetes via Dynatrace Operator — verify per extension |
@@ -98,7 +99,7 @@ The AWS onboarding page read for this update carries no equivalent of the Azure 
 
 > <sub>**Sources:**</sub>
 > - <sub>[Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-onboarding) — *"The new Azure Cloud Platform Monitoring is fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your Azure environment."*</sub>
-> - <sub>[Create your first Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-an-azure-connection) — *"Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads."*</sub>
+> - <sub>[Create your first Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection) — *"Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads."*</sub>
 > - <sub>[AWS Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding) — *"All AWS connection creation methods are powered by CloudFormation as Infrastructure-as-Code (IaC) engine."*; *"Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis."*</sub>
 
 ### Classic Fallback — Dynatrace Classic Integrations
@@ -143,9 +144,9 @@ Use these only where the target cannot use the Latest connections yet.
 | **Azure Monitor** | Subscription-scoped metrics | Configure the same subscriptions in the target — then remove them from the source (no double monitoring) |
 | **Log forwarder** | Classic Azure log forwarder | Redeploy pointing at the target. It ingests directly through the Cluster API by default; an ActiveGate is needed only if you choose not to use direct ingest |
 
-> **Classic log-forwarder cut-over timing.** *"Logs older than 24 hours are rejected (considered too old by the Dynatrace log ingest endpoint)."* A forwarder repointed more than a day after its logs were produced cannot backfill them — switch it inside the change window, not after an outage.
+> **Classic log-forwarder cut-over timing.** *"Logs older than 24 hours are rejected (considered too old by the Dynatrace log ingest endpoint)."* A forwarder repointed more than a day after its logs were produced cannot backfill them — switch it inside the change window, not after an outage. The target's own limit depends on when it was created: *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* and *"The default depends on when the environment was created, not on the version it runs now."* Plan on 24 hours unless you have checked the target's limit.
 >
-> <sub>**Sources:** [Set up the Azure log forwarder (DT docs, Dynatrace Classic)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure) — *"Azure log forwarding is performed directly through Cluster API. If you don't want to use direct ingest through the Cluster API, you have to use an existing ActiveGate for log ingestion."*</sub>
+> <sub>**Sources:** [Log limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."*; [Set up the Azure log forwarder (DT docs, Dynatrace Classic)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure) — *"Azure log forwarding is performed directly through Cluster API. If you don't want to use direct ingest through the Cluster API, you have to use an existing ActiveGate for log ingestion."*</sub>
 
 ### GCP Integration
 
@@ -168,7 +169,7 @@ After configuring cloud integrations in the target tenant, verify data is flowin
 // so it failed with FIELD_DOES_NOT_EXIST. dt.davis.problems does carry `timestamp` — `fields` had
 // simply removed it. Keep the sort key in the projection.
 fetch dt.davis.problems, from:-2h
-| filter contains(event.name, "cloud") or contains(event.name, "integration") or contains(event.name, "AWS") or contains(event.name, "Azure") or contains(event.name, "GCP")
+| filter contains(event.name, "cloud", caseSensitive: false) or contains(event.name, "integration", caseSensitive: false) or contains(event.name, "AWS", caseSensitive: false) or contains(event.name, "Azure", caseSensitive: false) or contains(event.name, "GCP", caseSensitive: false)
 | fields timestamp, display_id, event.name, event.status, event.category
 | sort timestamp desc
 | limit 10
@@ -306,7 +307,7 @@ terraform init && terraform apply
 
 Every workflow has an **actor** — the identity (user or service account) under which the workflow executes. The actor is authorized by IAM policies in the target tenant, not by token scopes:
 
-```
+```text
 Source actor: user@company.com (admin in source tenant)
 Target actor: Same user, or dedicated service account
 Required access: IAM permissions for each action the workflow runs (see the IAM series)
@@ -381,11 +382,13 @@ After migration, verify synthetic monitors are executing in the target tenant:
 
 ```dql
 // Target tenant: count active synthetic monitors, by monitor type
-smartscapeNodes "BROWSER_MONITOR"
-| summarize monitor_count = count()
+// Same window on source and target; the default 2 h window hides monitors that have not run recently.
+// enabled_count is the active count; monitor_count also includes disabled monitors.
+smartscapeNodes "BROWSER_MONITOR", from: now() - 7d
+| summarize monitor_count = count(), enabled_count = countIf(enabled == true)
 | fieldsAdd monitor_type = "browser"
-| append [smartscapeNodes "HTTP_MONITOR" | summarize monitor_count = count() | fieldsAdd monitor_type = "http"]
-| append [smartscapeNodes "NETWORK_AVAILABILITY_MONITOR" | summarize monitor_count = count() | fieldsAdd monitor_type = "network availability"]
+| append [smartscapeNodes "HTTP_MONITOR", from: now() - 7d | summarize monitor_count = count(), enabled_count = countIf(enabled == true) | fieldsAdd monitor_type = "http"]
+| append [smartscapeNodes "NETWORK_AVAILABILITY_MONITOR", from: now() - 7d | summarize monitor_count = count(), enabled_count = countIf(enabled == true) | fieldsAdd monitor_type = "network availability"]
 | fieldsAdd validation = "Compare each type against the source tenant count"
 
 // Smartscape (preferred, verified 07/2026): dt.entity.synthetic_test maps to the BROWSER_MONITOR

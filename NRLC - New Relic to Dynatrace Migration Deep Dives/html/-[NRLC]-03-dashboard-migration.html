@@ -148,11 +148,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-03: Dashboard Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/31/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dashboards are the highest-volume migration artifact and the most user-visible. This deep dive covers the structural differences between NR dashboards and DT documents, the conversion behavior of the <code>DashboardTransformer</code>, the widget-level translation pipeline, the gaps you should plan for (variables, dynamic content), and the validation pattern.</p>
-<p><strong>Phase 19 widget parity</strong> — funnel composites (<code>countIf</code> per stage + <code>funnelEmulation: true</code>), native honeycomb for heatmap, event-feed table with canonical sort + <code>eventFeedMode</code>, cascading variables with <code>dependsOn</code>, dashboard permissions (public read / public read-write / private), and saved filter sets via <code>savedViews</code> all land automatically via <code>migrate.py --components dashboards</code>. <strong>Phase 24</strong> added <code>saved_filter_notebook_transformer</code> for NR Data Apps → DT <code>type=='notebook'</code> Documents (markdown + DQL cells).</p>
+<p><strong>Phase 19 widget parity</strong> — funnel composites (<code>countIf</code> per stage + <code>funnelEmulation: true</code>), native honeycomb for heatmap, event-feed table with canonical sort + <code>eventFeedMode</code>, cascading variables with <code>dependsOn</code>, dashboard permissions (public read / public read-write / private), and saved filter sets via <code>savedViews</code> all land automatically via <code>migrate.py migrate --components dashboards</code>. <strong>Phase 24</strong> added <code>saved_filter_notebook_transformer</code> for NR Data Apps → DT <code>type=='notebook'</code> Documents (markdown + DQL cells).</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -189,7 +189,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Tooling</strong></td>
-<td><code>Dynatrace-NewRelic</code> <code>DashboardTransformer</code> (Python) or <code>nrql-engine</code> <code>DashboardTransformer</code> (TypeScript)</td>
+<td><code>Dynatrace-NewRelic</code> <code>DashboardTransformer</code> (Python, emits Gen3 documents) or <code>nrql-engine</code> <code>DashboardTransformer</code> (TypeScript, emits classic dashboard JSON)</td>
 </tr>
 </tbody>
 </table>
@@ -219,10 +219,10 @@ SELECT count(*) FROM Transaction TIMESERIES 5 minutes
 SELECT percentage(count(*), WHERE httpResponseCode = 200) FROM Transaction
 </code></pre>
 <pre><code class="language-dql">fetch spans, from:-1h
-| filter isNotNull(endpoint.name) and isNotNull(http.response.status_code)
+| filter isNotNull(endpoint.name)
 | summarize success_pct = 100.0 * countIf(http.response.status_code == 200) / count()
 </code></pre>
-<p>Map NR <code>httpResponseCode</code> to <code>http.response.status_code</code>. <code>http.status_code</code> is not a Dynatrace span field; a widget built on it runs and shows a near-zero percentage.</p>
+<p>Map NR <code>httpResponseCode</code> to <code>http.response.status_code</code>. <code>http.status_code</code> is not a Dynatrace span field; a widget built on it runs and shows a near-zero percentage. Keep every request span in the denominator, as NR does for every <code>Transaction</code>: requests with no HTTP status count as not matching. Filtering them out first raises the result (70.2% to 88.8% on the validation tenant, 11/20/2026).</p>
 <h3>COMPARE WITH (week-over-week)</h3>
 <pre><code class="language-sql">-- NRQL
 SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
@@ -367,7 +367,7 @@ SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
 </table>
 <p><a id="transformer"></a></p>
 <h2>3. DashboardTransformer Behavior</h2>
-<p>The transformer (in both <code>Dynatrace-NewRelic/transformers/dashboard_transformer.py</code> and <code>nrql-engine/src/transformers/dashboard.ts</code>) handles the full conversion pipeline:</p>
+<p>The Python transformer (<code>Dynatrace-NewRelic/transformers/dashboard_transformer.py</code>) runs this pipeline and emits Gen3 documents. nrql-engine's <code>src/transformers/dashboard.transformer.ts</code> emits classic dashboard JSON (<code>dashboardMetadata</code>, a <code>tiles[]</code> array with <code>bounds</code>) instead:</p>
 <pre><code>NR Dashboard JSON
       ↓
   for each page:
@@ -378,14 +378,14 @@ SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
         [Translate NRQL → DQL via NRQLCompiler]
         [Map widget.visualization.id → DT visualization type]
         [Convert layout (row/col) → (x, y, w, h)]
-        [Convert thresholds, colors, axis settings]
+        [Thresholds, colors and axis settings are not converted — set them by hand]
       ↓
   Emit one DT Document per page
 </code></pre>
 <p><strong>Output:</strong> N documents per source dashboard (where N = number of NR pages). Each document has:</p>
 <ul>
-<li>A name like <code>&lt;dashboard-name&gt; — &lt;page-name&gt;</code> (avoids name collisions)</li>
-<li>A migration-metadata tile (optional) with the source GUID for traceability</li>
+<li>A name like <code>&lt;dashboard-name&gt; - &lt;page-name&gt;</code> (avoids name collisions); a single-page dashboard keeps its own name</li>
+<li>The source dashboard's or page's description, or <code>Migrated from New Relic dashboard '&lt;dashboard-name&gt;'.</code> when it has none. The source GUID is not stored</li>
 </ul>
 <p><a id="widgets"></a></p>
 <h2>4. Widget-Level Translation</h2>
@@ -445,8 +445,8 @@ SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
 </tr>
 <tr>
 <td><code>viz.json</code></td>
-<td><code>code</code> (DQL block)</td>
-<td>direct</td>
+<td><code>table</code></td>
+<td></td>
 </tr>
 <tr>
 <td><code>viz.event-feed</code></td>
@@ -465,9 +465,9 @@ SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
 </tr>
 </tbody>
 </table>
-<p>Each translation preserves the title; data thresholds (red/yellow/green) map to DT <code>visualizationSettings.thresholds</code>.</p>
-<p>Visualization-specific settings (axis labels, color overrides, sort order) are converted where DT has an equivalent. Some NR-specific settings (e.g., <code>nullValues: zero</code> semantics) emit a translation note rather than failing silently.</p>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5OUiDihpQgRHluYXRyYWNlIEVudGl0eSBNYXBwaW5nPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTMiPjExIGVudGl0eSBjbGFzc2VzIMK3IHRoZSBtaWdyYXRpb24gdHJhbnNsYXRpb24gc3VyZmFjZTwvdGV4dD4KCiAgPGRlZnM+CiAgICA8bWFya2VyIGlkPSJucjRhcnIiIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iMTAiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI2IiBtYXJrZXJIZWlnaHQ9IjYiIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4KICAgICAgPHBhdGggZD0iTSAwIDAgTCAxMCA1IEwgMCAxMCB6IiBmaWxsPSIjNjQ3NDhCIi8+CiAgICA8L21hcmtlcj4KICA8L2RlZnM+CgogIDwhLS0gTEVGVCBjb2x1bW46IE5SIGVudGl0aWVzIC0tPgogIDx0ZXh0IHg9IjE2MCIgeT0iOTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPk5ldyBSZWxpYzwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMSI+CiAgICA8cmVjdCB4PSI0MCIgeT0iMTEwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMwMEFDNjkiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSIxNjAiIHk9IjEzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyI+RGFzaGJvYXJkIChtdWx0aS1wYWdlKTwvdGV4dD4KCiAgICA8cmVjdCB4PSI0MCIgeT0iMTQ4IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMwMEFDNjkiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSIxNjAiIHk9IjE2OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyI+QWxlcnQgUG9saWN5ICsgTlJRTCBDb25kaXRpb248L3RleHQ+CgogICAgPHJlY3QgeD0iNDAiIHk9IjE4NiIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMDBBQzY5IiByeD0iNCIvPgogICAgPHRleHQgeD0iMTYwIiB5PSIyMDciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiPkFQTSBDb25kaXRpb24gKGJ1aWx0LWluKTwvdGV4dD4KCiAgICA8cmVjdCB4PSI0MCIgeT0iMjI0IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMwMEFDNjkiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSIxNjAiIHk9IjI0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyI+U3ludGhldGljIChQaW5nL0Jyb3dzZXIvQVBJL1N0ZXApPC90ZXh0PgoKICAgIDxyZWN0IHg9IjQwIiB5PSIyNjIiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzAwQUM2OSIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjE2MCIgeT0iMjgzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIj5TTE88L3RleHQ+CgogICAgPHJlY3QgeD0iNDAiIHk9IjMwMCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMDBBQzY5IiByeD0iNCIvPgogICAgPHRleHQgeD0iMTYwIiB5PSIzMjEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiPldvcmtsb2FkPC90ZXh0PgoKICAgIDxyZWN0IHg9IjQwIiB5PSIzMzgiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzAwQUM2OSIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjE2MCIgeT0iMzU5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIj5Ob3RpZmljYXRpb24gQ2hhbm5lbDwvdGV4dD4KCiAgICA8cmVjdCB4PSI0MCIgeT0iMzc2IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMwMEFDNjkiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSIxNjAiIHk9IjM5NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyI+RHJvcCBSdWxlPC90ZXh0PgoKICAgIDxyZWN0IHg9IjQwIiB5PSI0MTQiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzAwQUM2OSIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjE2MCIgeT0iNDM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIj5Mb2cgUGFyc2luZyBSdWxlIChHcm9rKTwvdGV4dD4KCiAgICA8cmVjdCB4PSI0MCIgeT0iNDUyIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMwMEFDNjkiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSIxNjAiIHk9IjQ3MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyI+VGFnIFJ1bGU8L3RleHQ+CiAgPC9nPgoKICA8IS0tIEFycm93cyAtLT4KICA8ZyBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBmaWxsPSJub25lIj4KICAgIDxsaW5lIHgxPSIyODUiIHkxPSIxMjYiIHgyPSIzODUiIHkyPSIxMjYiIG1hcmtlci1lbmQ9InVybCgjbnI0YXJyKSIvPgogICAgPGxpbmUgeDE9IjI4NSIgeTE9IjE2NCIgeDI9IjM4NSIgeTI9IjE2NCIgbWFya2VyLWVuZD0idXJsKCNucjRhcnIpIi8+CiAgICA8bGluZSB4MT0iMjg1IiB5MT0iMjAyIiB4Mj0iMzg1IiB5Mj0iMjAyIiBtYXJrZXItZW5kPSJ1cmwoI25yNGFycikiLz4KICAgIDxsaW5lIHgxPSIyODUiIHkxPSIyNDAiIHgyPSIzODUiIHkyPSIyNDAiIG1hcmtlci1lbmQ9InVybCgjbnI0YXJyKSIvPgogICAgPGxpbmUgeDE9IjI4NSIgeTE9IjI3OCIgeDI9IjM4NSIgeTI9IjI3OCIgbWFya2VyLWVuZD0idXJsKCNucjRhcnIpIi8+CiAgICA8bGluZSB4MT0iMjg1IiB5MT0iMzE2IiB4Mj0iMzg1IiB5Mj0iMzE2IiBtYXJrZXItZW5kPSJ1cmwoI25yNGFycikiLz4KICAgIDxsaW5lIHgxPSIyODUiIHkxPSIzNTQiIHgyPSIzODUiIHkyPSIzNTQiIG1hcmtlci1lbmQ9InVybCgjbnI0YXJyKSIvPgogICAgPGxpbmUgeDE9IjI4NSIgeTE9IjM5MiIgeDI9IjM4NSIgeTI9IjM5MiIgbWFya2VyLWVuZD0idXJsKCNucjRhcnIpIi8+CiAgICA8bGluZSB4MT0iMjg1IiB5MT0iNDMwIiB4Mj0iMzg1IiB5Mj0iNDMwIiBtYXJrZXItZW5kPSJ1cmwoI25yNGFycikiLz4KICAgIDxsaW5lIHgxPSIyODUiIHkxPSI0NjgiIHgyPSIzODUiIHkyPSI0NjgiIG1hcmtlci1lbmQ9InVybCgjbnI0YXJyKSIvPgogIDwvZz4KCiAgPCEtLSBSSUdIVCBjb2x1bW46IERUIGVudGl0aWVzIC0tPgogIDx0ZXh0IHg9IjU1NSIgeT0iOTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPkR5bmF0cmFjZTwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMSI+CiAgICA8cmVjdCB4PSIzOTAiIHk9IjExMCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iNCIvPgogICAgPHRleHQgeD0iNTEwIiB5PSIxMzEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiPkRvY3VtZW50IMOXIE4gKG9uZSBwZXIgcGFnZSk8L3RleHQ+CgogICAgPHJlY3QgeD0iMzkwIiB5PSIxNDgiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzE0OTZGRiIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjUxMCIgeT0iMTY5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIj5Xb3JrZmxvdyArIGFub21hbHkgZGV0ZWN0b3I8L3RleHQ+CgogICAgPHJlY3QgeD0iMzkwIiB5PSIxODYiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iI0ZGQjgwMCIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjUxMCIgeT0iMjA3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkVGM0M3Ij5EeW5hdHJhY2UgSW50ZWxsaWdlbmNlIEFkYXB0aXZlIEJhc2VsaW5lIChtYW51YWwpPC90ZXh0PgoKICAgIDxyZWN0IHg9IjM5MCIgeT0iMjI0IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSI1MTAiIHk9IjI0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSI+SFRUUCAvIEJyb3dzZXIgLyBNdWx0aS1zdGVwIE1vbi48L3RleHQ+CgogICAgPHJlY3QgeD0iMzkwIiB5PSIyNjIiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzE0OTZGRiIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjUxMCIgeT0iMjgzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIj5TTE8gKFNMTyBhcHApPC90ZXh0PgoKICAgIDxyZWN0IHg9IjM5MCIgeT0iMzAwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSI1MTAiIHk9IjMyMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSI+T3BlblBpcGVsaW5lIGVucmljaG1lbnQgKyBJQU08L3RleHQ+CgogICAgPHJlY3QgeD0iMzkwIiB5PSIzMzgiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzE0OTZGRiIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjUxMCIgeT0iMzU5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIj5Xb3JrZmxvdyB0YXNrIChjb25uZWN0b3IgLyBIVFRQKTwvdGV4dD4KCiAgICA8cmVjdCB4PSIzOTAiIHk9IjM3NiIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iNCIvPgogICAgPHRleHQgeD0iNTEwIiB5PSIzOTciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiPk9wZW5QaXBlbGluZSBEcm9wIHJlY29yZDwvdGV4dD4KCiAgICA8cmVjdCB4PSIzOTAiIHk9IjQxNCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iNCIvPgogICAgPHRleHQgeD0iNTEwIiB5PSI0MzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiPk9wZW5QaXBlbGluZSBEUEwgcGFyc2VyPC90ZXh0PgoKICAgIDxyZWN0IHg9IjM5MCIgeT0iNDUyIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSI1MTAiIHk9IjQ3MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSI+T3BlblBpcGVsaW5lIGVucmljaG1lbnQ8L3RleHQ+CiAgPC9nPgoKICA8IS0tIFJpZ2h0IHNpZGU6IGRlZXAgZGl2ZSByZWZlcmVuY2VzIC0tPgogIDx0ZXh0IHg9Ijc4MCIgeT0iOTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPkRlZXAgRGl2ZTwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMCI+CiAgICA8dGV4dCB4PSI3ODAiIHk9IjEzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyI+TlJMQy0wMzwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc4MCIgeT0iMTY5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQTVGM0ZDIj5OUkxDLTA0PC90ZXh0PgogICAgPHRleHQgeD0iNzgwIiB5PSIyMDciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiPk5STEMtMDQgKG1hbnVhbCk8L3RleHQ+CiAgICA8dGV4dCB4PSI3ODAiIHk9IjI0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyI+TlJMQy0wNTwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc4MCIgeT0iMjgzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQTVGM0ZDIj5OUkxDLTA2PC90ZXh0PgogICAgPHRleHQgeD0iNzgwIiB5PSIzMjEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNBNUYzRkMiPk5STEMtMDY8L3RleHQ+CiAgICA8dGV4dCB4PSI3ODAiIHk9IjM1OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyI+TlJMQy0wNDwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc4MCIgeT0iMzk3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQTVGM0ZDIj5OUkxDLTA3PC90ZXh0PgogICAgPHRleHQgeD0iNzgwIiB5PSI0MzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNBNUYzRkMiPk5STEMtMDc8L3RleHQ+CiAgICA8dGV4dCB4PSI3ODAiIHk9IjQ3MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyI+TlJMQy0wNzwvdGV4dD4KICA8L2c+Cjwvc3ZnPgo=" alt="NR ↔ Dynatrace Entity Mapping (overview)" /></p>
+<p>Each translation preserves the title. Each tile gets fixed <code>visualizationSettings</code> for its visualization type (for a standard data tile, only <code>chartSettings.legend.hidden: false</code>).</p>
+<p>New Relic thresholds (red/yellow/green), axis labels, color overrides and <code>nullValues</code> settings are not converted, and the tool emits no translation note for them. Set them by hand after import (§3; <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/dashboard_transformer.py">dashboard_transformer.py (migration utilities GitHub)</a>).</p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5OUiDihpQgRHluYXRyYWNlIEVudGl0eSBNYXBwaW5nPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTMiPjEwIGVudGl0eSBjbGFzc2VzIMK3IHRoZSBtaWdyYXRpb24gdHJhbnNsYXRpb24gc3VyZmFjZTwvdGV4dD4KCiAgPGRlZnM+CiAgICA8bWFya2VyIGlkPSJucjRhcnIiIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iMTAiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI2IiBtYXJrZXJIZWlnaHQ9IjYiIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4KICAgICAgPHBhdGggZD0iTSAwIDAgTCAxMCA1IEwgMCAxMCB6IiBmaWxsPSIjNjQ3NDhCIi8+CiAgICA8L21hcmtlcj4KICA8L2RlZnM+CgogIDwhLS0gTEVGVCBjb2x1bW46IE5SIGVudGl0aWVzIC0tPgogIDx0ZXh0IHg9IjE2MCIgeT0iOTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPk5ldyBSZWxpYzwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMSI+CiAgICA8cmVjdCB4PSI0MCIgeT0iMTEwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMwMEFDNjkiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSIxNjAiIHk9IjEzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyI+RGFzaGJvYXJkIChtdWx0aS1wYWdlKTwvdGV4dD4KCiAgICA8cmVjdCB4PSI0MCIgeT0iMTQ4IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMwMEFDNjkiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSIxNjAiIHk9IjE2OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyI+QWxlcnQgUG9saWN5ICsgTlJRTCBDb25kaXRpb248L3RleHQ+CgogICAgPHJlY3QgeD0iNDAiIHk9IjE4NiIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMDBBQzY5IiByeD0iNCIvPgogICAgPHRleHQgeD0iMTYwIiB5PSIyMDciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiPkFQTSBDb25kaXRpb24gKGJ1aWx0LWluKTwvdGV4dD4KCiAgICA8cmVjdCB4PSI0MCIgeT0iMjI0IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMwMEFDNjkiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSIxNjAiIHk9IjI0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyI+U3ludGhldGljIChQaW5nL0Jyb3dzZXIvQVBJL1N0ZXApPC90ZXh0PgoKICAgIDxyZWN0IHg9IjQwIiB5PSIyNjIiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzAwQUM2OSIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjE2MCIgeT0iMjgzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIj5TTE88L3RleHQ+CgogICAgPHJlY3QgeD0iNDAiIHk9IjMwMCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMDBBQzY5IiByeD0iNCIvPgogICAgPHRleHQgeD0iMTYwIiB5PSIzMjEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiPldvcmtsb2FkPC90ZXh0PgoKICAgIDxyZWN0IHg9IjQwIiB5PSIzMzgiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzAwQUM2OSIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjE2MCIgeT0iMzU5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIj5Ob3RpZmljYXRpb24gQ2hhbm5lbDwvdGV4dD4KCiAgICA8cmVjdCB4PSI0MCIgeT0iMzc2IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMwMEFDNjkiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSIxNjAiIHk9IjM5NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyI+RHJvcCBSdWxlPC90ZXh0PgoKICAgIDxyZWN0IHg9IjQwIiB5PSI0MTQiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzAwQUM2OSIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjE2MCIgeT0iNDM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIj5Mb2cgUGFyc2luZyBSdWxlIChHcm9rKTwvdGV4dD4KCiAgICA8cmVjdCB4PSI0MCIgeT0iNDUyIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMwMEFDNjkiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSIxNjAiIHk9IjQ3MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyI+VGFnIFJ1bGU8L3RleHQ+CiAgPC9nPgoKICA8IS0tIEFycm93cyAtLT4KICA8ZyBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBmaWxsPSJub25lIj4KICAgIDxsaW5lIHgxPSIyODUiIHkxPSIxMjYiIHgyPSIzODUiIHkyPSIxMjYiIG1hcmtlci1lbmQ9InVybCgjbnI0YXJyKSIvPgogICAgPGxpbmUgeDE9IjI4NSIgeTE9IjE2NCIgeDI9IjM4NSIgeTI9IjE2NCIgbWFya2VyLWVuZD0idXJsKCNucjRhcnIpIi8+CiAgICA8bGluZSB4MT0iMjg1IiB5MT0iMjAyIiB4Mj0iMzg1IiB5Mj0iMjAyIiBtYXJrZXItZW5kPSJ1cmwoI25yNGFycikiLz4KICAgIDxsaW5lIHgxPSIyODUiIHkxPSIyNDAiIHgyPSIzODUiIHkyPSIyNDAiIG1hcmtlci1lbmQ9InVybCgjbnI0YXJyKSIvPgogICAgPGxpbmUgeDE9IjI4NSIgeTE9IjI3OCIgeDI9IjM4NSIgeTI9IjI3OCIgbWFya2VyLWVuZD0idXJsKCNucjRhcnIpIi8+CiAgICA8bGluZSB4MT0iMjg1IiB5MT0iMzE2IiB4Mj0iMzg1IiB5Mj0iMzE2IiBtYXJrZXItZW5kPSJ1cmwoI25yNGFycikiLz4KICAgIDxsaW5lIHgxPSIyODUiIHkxPSIzNTQiIHgyPSIzODUiIHkyPSIzNTQiIG1hcmtlci1lbmQ9InVybCgjbnI0YXJyKSIvPgogICAgPGxpbmUgeDE9IjI4NSIgeTE9IjM5MiIgeDI9IjM4NSIgeTI9IjM5MiIgbWFya2VyLWVuZD0idXJsKCNucjRhcnIpIi8+CiAgICA8bGluZSB4MT0iMjg1IiB5MT0iNDMwIiB4Mj0iMzg1IiB5Mj0iNDMwIiBtYXJrZXItZW5kPSJ1cmwoI25yNGFycikiLz4KICAgIDxsaW5lIHgxPSIyODUiIHkxPSI0NjgiIHgyPSIzODUiIHkyPSI0NjgiIG1hcmtlci1lbmQ9InVybCgjbnI0YXJyKSIvPgogIDwvZz4KCiAgPCEtLSBSSUdIVCBjb2x1bW46IERUIGVudGl0aWVzIC0tPgogIDx0ZXh0IHg9IjU1NSIgeT0iOTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPkR5bmF0cmFjZTwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMSI+CiAgICA8cmVjdCB4PSIzOTAiIHk9IjExMCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iNCIvPgogICAgPHRleHQgeD0iNTEwIiB5PSIxMzEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiPkRvY3VtZW50IMOXIE4gKG9uZSBwZXIgcGFnZSk8L3RleHQ+CgogICAgPHJlY3QgeD0iMzkwIiB5PSIxNDgiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzE0OTZGRiIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjUxMCIgeT0iMTY5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIj5Xb3JrZmxvdyArIGFub21hbHkgZGV0ZWN0b3I8L3RleHQ+CgogICAgPHJlY3QgeD0iMzkwIiB5PSIxODYiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iI0ZGQjgwMCIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjUxMCIgeT0iMjA3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkVGM0M3Ij5EeW5hdHJhY2UgSW50ZWxsaWdlbmNlIEFkYXB0aXZlIEJhc2VsaW5lIChtYW51YWwpPC90ZXh0PgoKICAgIDxyZWN0IHg9IjM5MCIgeT0iMjI0IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSI1MTAiIHk9IjI0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSI+SFRUUCAvIEJyb3dzZXIgLyBNdWx0aS1zdGVwIE1vbi48L3RleHQ+CgogICAgPHJlY3QgeD0iMzkwIiB5PSIyNjIiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzE0OTZGRiIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjUxMCIgeT0iMjgzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIj5TTE8gKFNMTyBhcHApPC90ZXh0PgoKICAgIDxyZWN0IHg9IjM5MCIgeT0iMzAwIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSI1MTAiIHk9IjMyMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSI+T3BlblBpcGVsaW5lIGVucmljaG1lbnQgKyBJQU08L3RleHQ+CgogICAgPHJlY3QgeD0iMzkwIiB5PSIzMzgiIHdpZHRoPSIyNDAiIGhlaWdodD0iMzIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzE0OTZGRiIgcng9IjQiLz4KICAgIDx0ZXh0IHg9IjUxMCIgeT0iMzU5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIj5Xb3JrZmxvdyB0YXNrIChjb25uZWN0b3IgLyBIVFRQKTwvdGV4dD4KCiAgICA8cmVjdCB4PSIzOTAiIHk9IjM3NiIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iNCIvPgogICAgPHRleHQgeD0iNTEwIiB5PSIzOTciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiPk9wZW5QaXBlbGluZSBEcm9wIHJlY29yZDwvdGV4dD4KCiAgICA8cmVjdCB4PSIzOTAiIHk9IjQxNCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSIzMiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iNCIvPgogICAgPHRleHQgeD0iNTEwIiB5PSI0MzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiPk9wZW5QaXBlbGluZSBEUEwgcGFyc2VyPC90ZXh0PgoKICAgIDxyZWN0IHg9IjM5MCIgeT0iNDUyIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI0Ii8+CiAgICA8dGV4dCB4PSI1MTAiIHk9IjQ3MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSI+T3BlblBpcGVsaW5lIGVucmljaG1lbnQ8L3RleHQ+CiAgPC9nPgoKICA8IS0tIFJpZ2h0IHNpZGU6IGRlZXAgZGl2ZSByZWZlcmVuY2VzIC0tPgogIDx0ZXh0IHg9Ijc4MCIgeT0iOTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPkRlZXAgRGl2ZTwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMCI+CiAgICA8dGV4dCB4PSI3ODAiIHk9IjEzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyI+TlJMQy0wMzwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc4MCIgeT0iMTY5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQTVGM0ZDIj5OUkxDLTA0PC90ZXh0PgogICAgPHRleHQgeD0iNzgwIiB5PSIyMDciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiPk5STEMtMDQgKG1hbnVhbCk8L3RleHQ+CiAgICA8dGV4dCB4PSI3ODAiIHk9IjI0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyI+TlJMQy0wNTwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc4MCIgeT0iMjgzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQTVGM0ZDIj5OUkxDLTA2PC90ZXh0PgogICAgPHRleHQgeD0iNzgwIiB5PSIzMjEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNBNUYzRkMiPk5STEMtMDY8L3RleHQ+CiAgICA8dGV4dCB4PSI3ODAiIHk9IjM1OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyI+TlJMQy0wNDwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc4MCIgeT0iMzk3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQTVGM0ZDIj5OUkxDLTA3PC90ZXh0PgogICAgPHRleHQgeD0iNzgwIiB5PSI0MzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNBNUYzRkMiPk5STEMtMDc8L3RleHQ+CiAgICA8dGV4dCB4PSI3ODAiIHk9IjQ3MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyI+TlJMQy0wNzwvdGV4dD4KICA8L2c+Cjwvc3ZnPgo=" alt="NR ↔ Dynatrace Entity Mapping (overview)" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | NR | DT | Notes |
 |----|----|-------|
@@ -477,16 +477,19 @@ SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
 | Synthetic (4 types) | HTTP/Browser/Multi-step (3 types) | scripted browser is manual |
 | SLO | SLO (SLO app) | metric expression must match |
 | Workload | OpenPipeline enrichment + IAM policy condition on enriched attribute | rules-based |
+| Notification Channel | Workflow task (connector / HTTP) | **NRLC-04** |
 | Drop Rule | OpenPipeline Drop record processor | NRQL → DQL matching condition |
+| Log Parsing Rule (Grok) | OpenPipeline DPL parser | **NRLC-07** |
+| Tag Rule | OpenPipeline enrichment | **NRLC-07** |
 For environments where SVG doesn't render
 -->
 <p><a id="multi-page"></a></p>
 <h2>5. Multi-Page Dashboards</h2>
 <p>NR's multi-page dashboards become <strong>N separate DT documents</strong>. There's no native multi-page concept in DT Gen3 documents.</p>
-<p><strong>Naming pattern (default):</strong> <code>&lt;dashboard-name&gt; — &lt;page-name&gt;</code></p>
+<p><strong>Naming pattern (default):</strong> <code>&lt;dashboard-name&gt; - &lt;page-name&gt;</code></p>
 <p>The transformer does not tag the documents it creates with the source dashboard.</p>
 <h3>Cross-page links</h3>
-<p>If an NR widget linked to another page, the transformer emits a markdown tile in the target document with a hyperlink (<code>open in DT → &lt;document URL&gt;</code>). Cross-page link metadata is preserved.</p>
+<p>Cross-page links are not converted: neither transformer handles links, so the split pages arrive as unconnected documents. Rebuild navigation between them by hand after import.</p>
 <p><a id="variables"></a></p>
 <h2>6. Variables &amp; Dynamic Content</h2>
 <p>NR dashboards support <code>variables</code> (dropdowns, text inputs, query-driven lists). DT documents also support variables but with a different schema.</p>
@@ -507,11 +510,11 @@ For environments where SVG doesn't render
 <tr>
 <td><code>nrql</code> (query-driven)</td>
 <td><code>query</code> variable</td>
-<td>NRQL→DQL via translator</td>
+<td>the NRQL is carried over unchanged; translate it to DQL by hand</td>
 </tr>
 <tr>
 <td><code>string</code> (free text)</td>
-<td><code>text</code> variable</td>
+<td><code>csv</code> variable</td>
 <td>direct</td>
 </tr>
 <tr>
@@ -523,7 +526,7 @@ For environments where SVG doesn't render
 </table>
 <p><strong>Gotchas:</strong></p>
 <ul>
-<li><strong>Cascading variables</strong> (variable B depends on variable A) work in DT but the dependency chain must be re-declared explicitly.</li>
+<li><strong>Cascading variables</strong> (variable B depends on variable A) work in DT; the transformer emits <code>dependsOn</code> automatically from the <code>{{varName}}</code> references in each variable's query.</li>
 <li><strong>Multi-select variables</strong> translate, but the DQL must use <code>in()</code> filter syntax instead of NRQL's <code>IN</code>.</li>
 <li><strong>Variable interpolation in queries</strong> changes from <code>{{varName}}</code> (NRQL) to <code>$varName</code> or <code>$(varName)</code> (DT — schema-version dependent).</li>
 </ul>
@@ -531,15 +534,8 @@ For environments where SVG doesn't render
 <p><a id="layout"></a></p>
 <h2>7. Layout Preservation</h2>
 <p>NR uses a <strong>row-based</strong> layout (12-column grid implied). DT uses a <strong>free grid</strong> with explicit <code>x, y, w, h</code> per tile.</p>
-<p>The transformer's layout conversion:</p>
-<ol>
-<li>Walk NR widgets in display order</li>
-<li>Maintain a <code>currentX</code> cursor and <code>currentRowY</code></li>
-<li>For each widget: emit <code>{x: currentX, y: currentRowY, w: widget.column, h: widget.row}</code></li>
-<li>Advance <code>currentX += w</code>; wrap to next row when <code>currentX &gt;= 12</code></li>
-<li>Track tallest widget in row to advance <code>currentRowY</code> correctly</li>
-</ol>
-<p><strong>Result:</strong> visually equivalent in 90%+ of cases; the remainder needs manual touch-up (typically dashboards with nonstandard widget aspect ratios). Document this as a MEDIUM-effort review item per dashboard.</p>
+<p>The Python transformer's layout conversion: it scales each widget's New Relic position and size by 4 (<code>x = (column − 1) × 4</code>, <code>y = (row − 1) × 4</code>, <code>w = width × 4</code>, <code>h = height × 4</code>) and sets the document's grid to 24 columns. It does not reflow widgets.</p>
+<p><strong>Result:</strong> check each dashboard visually after import. Document this as a MEDIUM-effort review item per dashboard.</p>
 <p><a id="validation"></a></p>
 <h2>8. Validation Strategy</h2>
 <p>After migration, validate dashboards with a three-tier check:</p>
@@ -570,7 +566,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <p><strong>Tier 1 needs both checks, not just the API response.</strong> A document the API <em>accepts</em> can still fail dashboard validation at render time — API acceptance means the document was stored, not that it draws. For a bulk transformer run that distinction is the whole game: a systematic defect in the transformer produces the same malformed tile in every dashboard it touches, and if the only gate is the HTTP status code, N dashboards ship unusable with N successful <code>2xx</code> responses in the log. <strong>Sample-open imported dashboards even when every call returned 2xx</strong> — the failure mode is silent by construction.</p>
-<p>This got sharper with <strong>SaaS 1.344</strong> (published 07/27/2026, staged tenant rollout from 07/29/2026 — verify whether it has reached your tenant). Before 1.344, a dashboard failing validation still loaded and showed validation warnings, so a defect surfaced as a warning nobody read. Once 1.344 reaches your tenant it does not load at all, and Dynatrace names <strong>API- and AI-authored</strong> dashboards as the most affected population — which is exactly what a transformer emits. The tiered strategy below is unchanged; what changed is that a skipped Tier 1 open now produces a dead dashboard rather than a noisy one.</p>
+<p>This got sharper with <strong>SaaS 1.346</strong> (staged tenant rollout from 08/25/2026 — verify whether it has reached your tenant) (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>). Before 1.346, a dashboard failing validation still loaded and showed validation warnings, so a defect surfaced as a warning nobody read. Once 1.346 reaches your tenant it does not load at all, and Dynatrace names <strong>API- and AI-authored</strong> dashboards as the most affected population — which is exactly what a transformer emits. The tiered strategy below is unchanged; what changed is that a skipped Tier 1 open now produces a dead dashboard rather than a noisy one.</p>
 <p><strong>Recommended:</strong> run Tier 3 on a 10–20% sample of dashboards. Full visual review is rarely cost-justified; sampling catches systemic issues (transformer bugs) without exhaustive manual work. Tier 1's open-and-check is cheaper than Tier 3's side-by-side comparison, so sample it more aggressively — or exhaustively on the first transformer run against a new dashboard family.</p>
 <h2>Summary</h2>
 <p>Dashboard migration is mostly mechanical — the transformer handles widgets, layout, variables, and queries. The non-mechanical work is:</p>
@@ -588,7 +584,8 @@ For environments where SVG doesn't render
 python3 migrate.py migrate --export-only --components dashboards --output ./dashboards-run
 
 # 2. Translate widget queries, diff against existing DT dashboards (by name),
-#    and write a conversion report — nothing is imported
+#    and write a conversion report — nothing is imported.
+#    Dashboard matching needs DYNATRACE_OAUTH_TOKEN; with only an API token every dashboard shows CREATE
 python3 migrate.py migrate --dry-run --diff --report --components dashboards --output ./dashboards-run
 
 # 3a. Direct API import (export → transform → import); writes ./dashboards-run/rollback-manifest.json

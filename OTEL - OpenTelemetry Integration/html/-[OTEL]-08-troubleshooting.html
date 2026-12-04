@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-08: Troubleshooting OTel Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 10/28/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Debugging OpenTelemetry Data Flows</h2>
 <p>When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.</p>
@@ -295,7 +295,7 @@ curl http://localhost:55679/debug/tracez
 <tr>
 <td>Memory pressure</td>
 <td>OOM, restarts</td>
-<td>Increase memory_limiter limits</td>
+<td>Raise the container memory limit, then keep <code>memory_limiter</code> below it (see §6)</td>
 </tr>
 <tr>
 <td>Export failure</td>
@@ -465,10 +465,9 @@ processors:
 <p>Check filter processor configuration:</p>
 <pre><code class="language-yaml">processors:
   filter:
-    traces:
-      span:
-        # This filters OUT matching spans
-        - 'attributes[&quot;url.path&quot;] == &quot;/health&quot;'
+    trace_conditions:  # collector-contrib v0.146.0+ (older: traces: span:)
+      # This filters OUT matching spans
+      - 'span.attributes[&quot;url.path&quot;] == &quot;/health&quot;'
 </code></pre>
 <p><a id="performance-issues"></a></p>
 <h2>6. Performance Issues</h2>
@@ -479,11 +478,11 @@ processors:
 <li>Slow processing</li>
 <li>Data drops</li>
 </ul>
-<p><strong>Fixes:</strong></p>
+<p><strong>Fixes:</strong> <code>memory_limiter</code> is a guard, <em>&quot;not a replacement for properly sizing and configuring the collector.&quot;</em> Raising its limit without raising the container's memory limit lets the Collector grow closer to the OOM kill. Raise the container memory limit first, keep the limiter's hard limit below it (for containers, the processor's README recommends <code>limit_percentage</code>), and set <code>GOMEMLIMIT</code> to <em>&quot;80% of the hard memory limit of your collector.&quot;</em></p>
 <pre><code class="language-yaml">processors:
   memory_limiter:
     check_interval: 1s
-    limit_mib: 1500      # Increase limit
+    limit_mib: 1500      # Below the container memory limit (or use limit_percentage)
     spike_limit_mib: 500 # Allow spikes
 
   batch:
@@ -532,6 +531,9 @@ provider = TracerProvider(
     resource=resource
 )
 </code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/open-telemetry/opentelemetry-collector/blob/main/processor/memorylimiterprocessor/README.md">memory_limiter processor README (OpenTelemetry GitHub)</a> — <em>&quot;it is not a replacement for properly sizing and configuring the collector.&quot;</em>; <em>&quot;<code>GOMEMLIMIT</code> should be set to 80% of the hard memory limit of your collector.&quot;</em>; <em>&quot;For containerized environments or other similar environments that support setting memory restrictions on the Collector, <code>limit_percentage</code> should generally be used&quot;</em>. <strong>Derived:</strong> raising <code>limit_mib</code> without the container limit moves the limiter's ceiling toward the kill threshold.</sub></p>
+</blockquote>
 <p><a id="diagnostic-tools"></a></p>
 <h2>7. Diagnostic Tools</h2>
 <h3>Collector zpages</h3>
@@ -558,6 +560,9 @@ service:
 # {&quot;status&quot;:&quot;Server available&quot;}
 </code></pre>
 <h3>pprof Profiling</h3>
+<blockquote>
+<p><strong>Dynatrace OTel Collector:</strong> The <code>pprof</code> extension is not in the Dynatrace distribution (<a href="https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml">manifest (Dynatrace GitHub)</a>, v0.48.0 and v0.61.0). Use it only in a Contrib or custom build; Dynatrace support <em>&quot;covers only the components and their versions that are included in the Dynatrace OTel Collector.&quot;</em> (<a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector">OTel Collector (DT docs)</a>)</p>
+</blockquote>
 <pre><code class="language-yaml">extensions:
   pprof:
     endpoint: 0.0.0.0:1777
@@ -601,7 +606,7 @@ fetch spans, from:-1h
 </tr>
 <tr>
 <td>Collector OOM</td>
-<td>Increase memory_limiter, reduce batch size</td>
+<td>Raise the container memory limit, keep memory_limiter below it, reduce batch size</td>
 </tr>
 <tr>
 <td>High cardinality</td>
@@ -657,7 +662,9 @@ exporters:
 
 extensions:
   health_check:
+    endpoint: 0.0.0.0:13133   # the default, localhost:13133, is unreachable from probes and other pods
   zpages:
+    endpoint: 0.0.0.0:55679   # the default is localhost:55679
 
 service:
   extensions: [health_check, zpages]

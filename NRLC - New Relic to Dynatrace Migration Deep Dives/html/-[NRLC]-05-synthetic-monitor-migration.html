@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-05: Synthetic Monitor Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/31/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>New Relic has seven synthetic monitor types: Ping, Simple Browser, Step, Scripted Browser, Scripted API, Certificate Check, and Broken Links. Dynatrace offers HTTP, Browser, and Multi-step HTTP monitors. This deep dive maps the NR types to their DT equivalents, covers locations (the transformer does not map them), and flags the scripted-browser caveat that drives most of the manual migration effort.</p>
@@ -248,7 +248,7 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 </tr>
 </tbody>
 </table>
-<p>The transformer captures the <em>shape</em> of the auth (which header, which step) but emits placeholder values.</p>
+<p>The transformer does not capture authentication: the request it emits carries no headers, credentials or placeholders (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/synthetic_transformer.py">transformers/synthetic_transformer.py @ 78cbfce (tool repo, GitHub)</a>), so rebuild each monitor's authentication by hand from the New Relic monitor or script.</p>
 <p><a id="type-map"></a></p>
 <h2>1. Synthetic Type Mapping</h2>
 <table>
@@ -325,8 +325,8 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 <td><code>requests[0].url</code></td>
 </tr>
 <tr>
-<td><code>period</code> (1, 5, 10, 15, 30, 60 min)</td>
-<td><code>frequencyMin</code></td>
+<td><code>period</code> (NR: 1, 5, 10, 15, 30 min; 1, 6, 12, 24 h)</td>
+<td><code>frequencyMin</code> (classic HTTP monitor, the shape the migration tool emits): every 1, 2, 5, 10, 15, 30 or 60 min in the UI, while the API accepts 5, 10, 15, 30 and 60. The Synthetic app offers 5, 10, 15 and 30 min and 1, 2 and 4 h. Remap 6-hour, 12-hour and daily monitors by hand on either surface; a 1-minute monitor maps only to a classic monitor set in the UI</td>
 </tr>
 <tr>
 <td><code>locations[]</code></td>
@@ -334,15 +334,18 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 </tr>
 <tr>
 <td><code>verifyName</code>, <code>verifySSL</code></td>
-<td><code>requests[0].validation.rules</code></td>
+<td><code>requests[0].validation.rules</code>. <strong>Not migrated:</strong> the tool emits one status-code rule (<code>&gt;=200, &lt;400</code>) and <code>acceptAnyCertificate: false</code> on every monitor, so add a content-match rule for <code>verifyName</code> and set certificate handling by hand</td>
 </tr>
 <tr>
 <td><code>bypassHEADRequest</code></td>
-<td><code>requests[0].requestBody</code>/method config</td>
+<td><code>requests[0].requestBody</code>/method config. <strong>Not migrated:</strong> the tool always emits <code>method: GET</code></td>
 </tr>
 </tbody>
 </table>
 <p><strong>Output:</strong> a single-request HTTP monitor that runs from the locations you set on the mapped frequency.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/synthetics_monitor.html.markdown">newrelic_synthetics_monitor (New Relic GitHub)</a> — <em>&quot;Valid values are EVERY_MINUTE, EVERY_5_MINUTES, EVERY_10_MINUTES, EVERY_15_MINUTES, EVERY_30_MINUTES, EVERY_HOUR, EVERY_6_HOURS, EVERY_12_HOURS, or EVERY_DAY.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;You can choose a frequency of every 5, 10, 15, or 30 minutes; or 1, 2, or 4 hours.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/configure-http-monitors-classic">Configure HTTP monitors (DT docs, Classic)</a> — <em>&quot;every 1, 2, 5, 10, 15, 30, or 60 minutes&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic/synthetic-monitors/post-a-monitor">Create a synthetic monitor (DT docs, API)</a> — <em>&quot;You can use one of the following values: 5, 10, 15, 30, and 60.&quot;</em>; <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/synthetic_transformer.py">transformers/synthetic_transformer.py @ 78cbfce (tool repo, GitHub)</a></sub></p>
+</blockquote>
 <p><a id="browser"></a></p>
 <h2>3. Simple Browser → Browser Monitor</h2>
 <p>Same structure as Ping but <code>type: BROWSER</code>. The browser engine differences:</p>
@@ -431,7 +434,7 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 <li>Cookie values</li>
 <li>OAuth client secrets</li>
 </ul>
-<p>The transformer captures the <strong>shape</strong> of the auth (which header, which step) but emits placeholders. Engineers re-enter secrets in the DT credentials vault and reference them from the migrated monitor.</p>
+<p>The transformer does not capture authentication, so there are no placeholders to fill in. Engineers re-enter secrets in the DT credentials vault and reference them from the migrated monitor.</p>
 <p>Document every secret in the migration's secret-rotation runbook so nothing gets missed during cutover.</p>
 <p><a id="validation"></a></p>
 <h2>8. Validation Pattern</h2>
@@ -463,7 +466,7 @@ python3 migrate.py migrate --components synthetics --output ./synthetics-run
 <blockquote>
 <p><strong>Flags checked against <code>migrate.py</code> on the tool's <code>main</code> branch (10/05/2026).</strong> There is no <code>--transform-only</code>: <code>--dry-run</code> runs export and transform, writes <code>&lt;output&gt;/transformed/dynatrace_config.json</code>, and skips the import. <code>--diff</code> takes effect only on a full or dry run — with <code>--import-only</code> it is ignored, and without <code>--dry-run</code> it is computed <em>after</em> the import. <code>--import-only</code> needs <code>--input &lt;dir&gt;</code> and does not write a rollback manifest; a full run writes <code>&lt;output&gt;/rollback-manifest.json</code>. Run <code>python3 migrate.py migrate --help</code> against your checkout before relying on a flag.</p>
 </blockquote>
-<p><code>--diff</code> is left out here because it matches only dashboards and management zones by name — every monitor is reported as <code>CREATE</code>, so it cannot find synthetics that already exist. Check for them in the Synthetic app before step 3.</p>
+<p><code>--diff</code> is left out here because it matches only dashboards and management zones by name — synthetic tests are not listed in the diff at all, so it cannot find synthetics that already exist. Check for them in the Synthetic app before step 3.</p>
 <p><strong>Scripted browser monitors</strong> require manual rebuild as DT clickpaths — budget 30–60 min per script.</p>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources, including the open-source <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities">NewRelic-to-Dynatrace-Migration-Utilities</a>, <a href="https://github.com/timstewart-dynatrace/nrql-engine">nrql-engine</a> (planned future home: the <a href="https://github.com/dynatrace-dma"><code>dynatrace-dma</code></a> Dynatrace Migration Assistant organization), and <a href="https://github.com/timstewart-dynatrace/nrql-translator">nrql-translator</a> projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a> and <a href="https://docs.newrelic.com">New Relic documentation</a>.</em></sub></p>

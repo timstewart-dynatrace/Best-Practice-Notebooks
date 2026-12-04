@@ -1,6 +1,6 @@
 # K8S-99: Best Practice Summary
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 11/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -16,7 +16,7 @@ This notebook consolidates every actionable best practice for Dynatrace Kubernet
 
 > **Operator 1.11.0 (released 10/01/2026).** Removes the `v1beta4` DynaKube API from the CRD (*"Applying DynaKube resources that still use v1beta4 will fail"*), adds image-volume code-module injection, which *"replaces the CSI driver as the recommended approach"* (Kubernetes 1.35+ and containerd 2.2+ or CRI-O 1.33+ required; rule 7), adds `spec.kubernetesMonitoring` to size the Kubernetes-monitoring ActiveGate separately in one DynaKube, and accepts workload and pod labels and annotations as enrichment sources (rules 39–41). Minimum version for a direct upgrade: 1.6.0. Move the pin to 1.11.1, which adds the CVE-2026-111943 fix to 1.11.0, once you have validated it on a non-production cluster.
 
-> **Token currency note:** Platform Tokens (`dt0s16`) are the recommended choice for new tenants per Dynatrace SaaS sprint-1.337+; the Operator itself accepts platform tokens from **Operator 1.10.0** (July 15, 2026) — Classic API Tokens (`dt0c01`) continue to be accepted and remain the working path on earlier Operator versions. See K8S-02 §Prerequisites.
+> **Token currency note:** Platform Tokens (`dt0s16`) are what the Operator documentation now directs you to (*"For each Kubernetes cluster, Dynatrace Operator uses two platform tokens associated with a dedicated service user"*, [Tokens and permissions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions)); the Operator itself accepts platform tokens from **Operator 1.10.0** (July 15, 2026) — Classic API Tokens (`dt0c01`) continue to be accepted and remain the working path on earlier Operator versions. See K8S-02 §Prerequisites.
 
 > **Operator 1.10.0 upgrade notes (July 15, 2026):** the ActiveGate `TopologySpreadConstraint` default changed from `DoNotSchedule` to `ScheduleAnyway` — expect an **ActiveGate restart on upgrade** (an explicitly-set `whenUnsatisfiable` wins, so the recommended posture is to set it; see K8S-02 §8). DynaKube `v1beta3` was removed in Operator 1.9.0, and **`v1beta4` stopped being served in 1.10.0** (it was deprecated in 1.9.0) — so a `v1beta4` manifest fails to apply after this upgrade, not merely warns. `v1beta5` is still served but is itself flagged deprecated from 1.10.0. Target `v1beta6` for new DynaKubes. The `gke-autopilot.yaml` release artifact is removed — GKE Autopilot deploys via Helm. Two init containers were introduced — **`webhook-cert-generator`** and **`crd-storage-migrator`** — which is what an `Init:0/1` hang is waiting on (K8S-09 §2). 1.10.0 also adds a **CSI-to-ephemeral-volume migration mode**, which turns code-module delivery into a deliberate choice rather than a fixed default — see rule 7 and K8S-12 §2.
 
@@ -72,7 +72,7 @@ This notebook consolidates every actionable best practice for Dynatrace Kubernet
 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|-----------------|----------|----------|
-| 6 | Install operator via Helm OCI, always with an explicit `--version` | `helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator --version 1.10.4 --namespace dynatrace --create-namespace --install --atomic` | **Critical** | Installation |
+| 6 | Install operator via Helm OCI, always with an explicit `--version` | `helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator --version 1.10.4 --namespace dynatrace --create-namespace --install --atomic` (Helm 4.0+: replace `--atomic` with `--rollback-on-failure`) | **Critical** | Installation |
 | 7 | Choose a code-module delivery mode deliberately | Image volumes on Operator 1.11.0+ where nodes meet the requirements (Dynatrace's recommended approach); otherwise `csidriver.enabled: true`; ephemeral volumes when a privileged DaemonSet is ruled out (Operator 1.10.0+). To leave CSI, migrate first — never flip `csidriver.enabled: false` first | **Critical** *(making the choice)* | Installation |
 | 8 | Set platform explicitly | `platform: "kubernetes"` or `platform: "openshift"` | Recommended | Installation |
 | 9 | Create dedicated namespace | `kubectl create namespace dynatrace` | **Critical** | Installation |
@@ -88,7 +88,7 @@ This notebook consolidates every actionable best practice for Dynatrace Kubernet
 >
 > Migrating CSI → ephemeral (the documented direction) is a Helm-values change plus one workload-restart cycle, not an application change: enable `csidriver.migrationMode`, restart injected workloads, confirm no pod still mounts `csi.oneagent.dynatrace.com`, and only then set `csidriver.enabled: false` — pods still on CSI mounts stop working once the driver is disabled. Migration mode needs Operator 1.10.0 (released July 15, 2026), and estates adopt it on their own schedule. On 1.9.x and earlier you can still run without CSI, but there is no migration mode, so moving an existing cluster off CSI takes longer — the how-to measures migration mode as *"a single pod-restart cycle instead of two"*. Mechanics and trade-offs: K8S-12 §2–§3.
 >
-> <sub>**Sources:** [Operator Helm chart values, v1.11.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/v1.11.0/config/helm/chart/default/values.yaml) — `csidriver.enabled: true`; [Use image volumes for code modules injection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/use-image-volumes) — *"ephemeral volume injection needs no privileged access but is storage-inefficient"*; [Storage requirements (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/storage) — the per-pod figures; [Migrate from CSI driver to ephemeral volumes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/csi-to-ephemeral-volumes). The `kubernetes.yaml` / `kubernetes-csi.yaml` split is read from the [Operator release assets (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases), 10/02/2026.</sub>
+> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*; [Operator Helm chart values, v1.11.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/v1.11.0/config/helm/chart/default/values.yaml) — `csidriver.enabled: true`; [Use image volumes for code modules injection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/use-image-volumes) — *"ephemeral volume injection needs no privileged access but is storage-inefficient"*; [Storage requirements (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/storage) — the per-pod figures; [Migrate from CSI driver to ephemeral volumes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/csi-to-ephemeral-volumes). The `kubernetes.yaml` / `kubernetes-csi.yaml` split is read from the [Operator release assets (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases), 10/02/2026.</sub>
 
 ### Required Token Scopes
 
@@ -171,7 +171,7 @@ Starting points from community practice, not Dynatrace-published figures — mea
 | 25 | Apply consistent labels to all namespaces | `team`, `env`, `cost-center` labels | Recommended | Namespace |
 | 26 | Use `matchExpressions` to exclude system namespaces | `operator: NotIn, values: [kube-system, newrelic, datadog]` | Recommended | Injection |
 | 27 | Use pod annotation to disable injection for specific pods | `oneagent.dynatrace.com/inject: "false"` | Optional | Injection |
-| 28 | Limit injected technologies when needed | `oneagent.dynatrace.com/technologies: "java,nodejs"` — *"Ignored if the CSI volume is used or node image pull via ephemeral volume is used"* | Optional | Injection |
+| 28 | Limit injected technologies when needed | `oneagent.dynatrace.com/technologies: "java,nodejs"` — *"Ignored if the CSI volume is used."* (annotation section *"deprecated with Dynatrace Operator version 1.5.0"*) | Optional | Injection |
 | 29 | Set ResourceQuotas on every namespace | `requests.cpu`, `requests.memory`, `limits.cpu`, `limits.memory`, `pods` | Recommended | Namespace |
 | 30 | Set LimitRanges for default container limits | `default: {cpu: 500m, memory: 512Mi}`, `defaultRequest: {cpu: 100m, memory: 128Mi}` | Recommended | Namespace |
 
@@ -267,7 +267,7 @@ Starting points from community practice, not Dynatrace-published figures — mea
 | 65 | Never store API tokens in Git | Use External Secrets Operator, Sealed Secrets, or SOPS | **Critical** | Security |
 | 66 | Use External Secrets Operator for token management | `ExternalSecret` CR referencing Vault, AWS Secrets Manager, or GCP Secret Manager | Recommended | Security |
 | 67 | Apply NetworkPolicies allowing Dynatrace egress on port 443 | `egress: [{to: [{ipBlock: {cidr: 0.0.0.0/0}}], ports: [{protocol: TCP, port: 443}]}]` | Recommended | Security |
-| 68 | Configure proxy via DynaKube spec (not env vars) | `spec.proxy.value: https://proxy.example.com:8080` or `spec.proxy.valueFrom.secretKeyRef` | Recommended | Security |
+| 68 | Configure proxy via DynaKube spec (not env vars) | `spec.proxy.value: https://proxy.example.com:8080` or `spec.proxy.valueFrom: <secret-name>` (a Secret holding the URL under the key `proxy`) | Recommended | Security |
 | 69 | Mirror Kubernetes namespace RBAC in Dynatrace IAM | A namespace bound to `view`/`edit`/`admin` maps to a read policy with `WHERE storage:k8s.namespace.name = "<ns>"` (K8S-06 § 4) | Recommended | Security |
 
 <a id="gitops-and-lifecycle"></a>
@@ -290,7 +290,7 @@ Starting points from community practice, not Dynatrace-published figures — mea
 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|-----------------|----------|----------|
-| 79 | Alert on Node NotReady | Built-in *Detect node readiness issues*, or `dt.kubernetes.node.conditions` Ready = false for >5 min = Critical | **Critical** | Alerting |
+| 79 | Alert on Node NotReady | Built-in *Detect node readiness issues*, or `dt.kubernetes.node.conditions` Ready is false or Unknown for >5 min = Critical | **Critical** | Alerting |
 | 80 | Alert on high node CPU | CPU > 85% for 15 min = Warning | Recommended | Alerting |
 | 81 | Alert on high node memory | Memory > 90% for 10 min = Critical | **Critical** | Alerting |
 | 82 | Alert on disk pressure | DiskPressure condition true, or disk > 85% = Warning | Recommended | Alerting |
@@ -319,8 +319,8 @@ Starting points from community practice, not Dynatrace-published figures — mea
 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|-----------------|----------|----------|
-| 96 | Instrument NGINX Ingress via ConfigMap `main-snippet` | `load_module /opt/dynatrace/oneagent-paas/agent/bin/current/linux-musl-x86-64/liboneagentnginx.so;` | Recommended | NGINX |
-| 97 | NGINX instrumentation requires OneAgent 1.227+ and no ARM64 | Pod or container name must contain `ingress-nginx-` or `nginx-ingress-` | Recommended | NGINX |
+| 96 | Instrument NGINX Ingress via ConfigMap `main-snippet` | `load_module /opt/dynatrace/oneagent-paas/agent/bin/current/linux-musl-x86-64/liboneagentnginx.so;`, applied only once OneAgent is running and instruments the ingress-nginx containers; otherwise *"NGINX will fail to start"* (K8S-12 § 1) | Recommended | NGINX |
+| 97 | NGINX instrumentation requires a running OneAgent able to instrument the ingress-nginx containers, and no ARM64 | Pod or container name must contain `ingress-nginx-` or `nginx-ingress-` | Recommended | NGINX |
 | 98 | Enable Prometheus scraping for custom metrics | Annotate pods with `metrics.dynatrace.com/scrape: "true"`, `/port`, `/path` | Recommended | Prometheus |
 | 99 | Scrape Prometheus from inside the cluster — and prefer the OTel Collector for new setups | An external ActiveGate cannot scrape endpoints that require authentication; the ActiveGate integration has hard limits (1,000 exporter pods, 1,000 metrics per pod), and the docs recommend the OpenTelemetry Collector for new deployments | **Critical** | Prometheus |
 | 100 | Use Kpow + Prometheus scraping for Kafka consumer lag monitoring | `PROMETHEUS_EGRESS: "true"` in Kpow config; scrape annotations on Kpow pods | Optional | Kafka |
@@ -332,11 +332,11 @@ Starting points from community practice, not Dynatrace-published figures — mea
 |---|---------------|-----------------|----------|----------|
 | 101 | Check DynaKube status first | `kubectl -n dynatrace get dynakube` — expect `Running` phase | **Critical** | Troubleshooting |
 | 102 | Verify all Dynatrace pods are running | `kubectl -n dynatrace get pods` — no CrashLoopBackOff or Error | **Critical** | Troubleshooting |
-| 103 | Check OneAgent connectivity to tenant | `kubectl -n dynatrace exec <oneagent-pod> -c oneagent -- curl -v https://<tenant>.live.dynatrace.com/api/v1/time` | Recommended | Troubleshooting |
+| 103 | Check OneAgent connectivity to tenant | `kubectl -n dynatrace exec <oneagent-pod> -c dynatrace-oneagent -- curl -v https://<tenant>.live.dynatrace.com/api/v1/time` | Recommended | Troubleshooting |
 | 104 | Check namespace labels when injection fails | `kubectl get namespace <ns> -o jsonpath='{.metadata.labels}'` must match DynaKube `namespaceSelector` | Recommended | Troubleshooting |
 | 105 | Verify init container present for injected pods | `kubectl get pod <pod> -o jsonpath='{.spec.initContainers[*].name}'` | Recommended | Troubleshooting |
 | 106 | Check webhook registration | `kubectl get mutatingwebhookconfigurations` — Dynatrace webhook must exist | Recommended | Troubleshooting |
-| 107 | Collect a support archive for escalation | `kubectl exec -n dynatrace deployment/dynatrace-operator -- dynatrace-operator support-archive --stdout > operator-support-archive.zip` (K8S-09 § 8) | Optional | Troubleshooting |
+| 107 | Collect a support archive for escalation | Run `support-archive` from a standalone `kubectl run` pod with the operator's image and ServiceAccount (K8S-09 § 8); `kubectl exec` into the operator only as a last resort, since on large clusters it can OOM-kill the Operator | Optional | Troubleshooting |
 | 108 | Use DQL to detect Dynatrace component failures across fleet | `events` with `event.provider == "KUBERNETES_EVENT"` in the `dynatrace` namespace (`Failed`, `BackOff`, `FailedMount`), plus the `oom_kills` and `restarts` metrics | Recommended | Troubleshooting |
 | 109 | Detect metric data gaps from null buckets | `timeseries … = avg(dt.host.cpu.usage)` then compare `arraySize(arrayRemoveNulls(…))` to `arraySize(…)` — `arraySize` counts empty buckets and `arrayMin` skips them | Recommended | Troubleshooting |
 

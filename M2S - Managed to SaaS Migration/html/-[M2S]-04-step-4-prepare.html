@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-04: Step 4 — Prepare: Readiness and Pre-Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/17/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <p>With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.</p>
 <blockquote>
@@ -224,7 +224,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <hr />
 <blockquote>
 <p><strong>Order of Operations — You Are Here</strong></p>
-<p>This notebook covers operations <strong>1-3</strong> of the 11-step Order of Operations (see <strong>M2S-02: Step 2 — Strategize</strong>) defined in Step 2:</p>
+<p>This notebook covers operations <strong>2-3</strong> of the 11-step Order of Operations (see <strong>M2S-02: Step 2 — Strategize</strong>) defined in Step 2:</p>
 <table>
 <thead>
 <tr>
@@ -235,9 +235,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td><strong>1</strong></td>
-<td><strong>Assess — Inventory current environment</strong></td>
-<td><strong>This notebook</strong></td>
+<td>1</td>
+<td>Assess — Inventory current environment</td>
+<td>Step 1: Discover ✅</td>
 </tr>
 <tr>
 <td><strong>2</strong></td>
@@ -318,6 +318,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Existing Managed license remains active during migration</td>
 </tr>
 <tr>
+<td><strong>DPS for Hybrid</strong></td>
+<td>If the Managed account is on DPS, one DPS license can cover both accounts. The page lists <em>&quot;You want to migrate your Managed deployment to SaaS.&quot;</em> as a case it fits (<a href="https://docs.dynatrace.com/docs/license/dps-for-hybrid">DPS for Hybrid (DT docs)</a>)</td>
+</tr>
+<tr>
 <td><strong>Budget impact</strong></td>
 <td>Account for additional cost during overlap</td>
 </tr>
@@ -346,12 +350,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><strong>Billing unit</strong></td>
-<td>Host units (HU)</td>
+<td>Host units (HU), or DPS</td>
 <td>DPS credits</td>
 </tr>
 <tr>
 <td><strong>Consumption model</strong></td>
-<td>Fixed capacity</td>
+<td>Fixed capacity (HU), or consumption-based (DPS)</td>
 <td>Consumption-based</td>
 </tr>
 <tr>
@@ -459,6 +463,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Constraint:</strong> <em>&quot;The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment.&quot;</em></p>
+</blockquote>
 <h3>2.3 Initial Tenant Configuration</h3>
 <p>After the tenant is provisioned, configure these baseline settings:</p>
 <table>
@@ -487,8 +494,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Session timeout</strong></td>
-<td>Account Management &gt; Security</td>
-<td>Align with your organization's policy</td>
+<td>Not configurable</td>
+<td>SaaS user sessions end after 1 hour of inactivity and 12 hours at most (system-wide, non-adjustable); tell users before cutover</td>
 </tr>
 </tbody>
 </table>
@@ -525,10 +532,17 @@ curl -s &quot;https://{tenant-id}.live.dynatrace.com/api/v1/time&quot; \
 </code></pre>
 <h3>2.5 Request Feature Flags (if needed)</h3>
 <p>Some SaaS capabilities are gated behind <strong>feature flags</strong> that Dynatrace enables per tenant on request. If your target design depends on a feature that is not visible in the freshly provisioned tenant, raise a Dynatrace Support request during preparation so it is enabled before Step 5 (Execute) — do not wait until cutover to discover a gap.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/iam-limits">IAM limits (DT docs)</a> — <em>&quot;The following limits are system-wide and non-adjustable.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration">Azure Native Dynatrace Service (DT docs)</a> — <em>&quot;The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment.&quot;</em></sub></p>
+</blockquote>
 <hr />
 <p><a id="sso-and-identity-setup"></a></p>
 <h2>3. SSO and Identity Setup</h2>
 <p>Dynatrace documents SAML 2.0 federation for SaaS single sign-on. If your Managed environment uses LDAP, this is the point where you transition to SAML.</p>
+<blockquote>
+<p><strong>Before you turn on federation, create a fallback account.</strong> The documented SAML setup starts with it: a non-federated user (an email address on a different domain from the one you are federating) in a group that has <em>View and manage users and groups</em> permission. If sign-in breaks mid-migration, that account signs in and fixes or disables the configuration.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Your fallback account must be a non-federated user account belonging to a group that has View and manage users and groups permission and isn't covered by the federated sign-in.&quot;</em>; <em>&quot;If you experience trouble, use the fallback user account you created earlier to sign in and change the configuration or disable federation.&quot;</em></sub></p>
+</blockquote>
 <h3>3.1 SAML 2.0 Configuration Requirements</h3>
 <table>
 <thead>
@@ -642,11 +656,13 @@ curl -s &quot;https://{tenant-id}.live.dynatrace.com/api/v1/time&quot; \
 <p>Before proceeding, verify SSO works end-to-end:</p>
 <ol>
 <li>Open an incognito/private browser window</li>
-<li>Navigate to <code>https://{tenant-id}.apps.dynatrace.com</code></li>
-<li>Click &quot;Sign in with SSO&quot;</li>
+<li>Go to your tenant URL first (<code>https://{tenant-id}.apps.dynatrace.com</code>); that is how Dynatrace SSO gets the federation context and redirects you to your IdP</li>
 <li>Authenticate via your IdP</li>
 <li>Verify you land in the Dynatrace tenant with correct permissions</li>
 </ol>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;To test an Account or Environment federation, go to the tenant URL first, because that's how Dynatrace SSO gets the context&quot;</em>.</sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Tip:</strong> Test with at least one user from each IAM group to confirm group-based policy assignment works correctly.</p>
 </blockquote>
@@ -800,8 +816,8 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 // networkZone → dt.network_zone.id.
 // ActiveGate 1.343 (published 07/15/2026, staged tenant rollout from 07/28/2026) deprecates
 // GET /api/v2/activeGates, /api/v2/activeGates/{agId} and /api/v2/activeGates/groups in favour of
-// this same Smartscape node — the classic entity and the classic REST endpoints were retired as one
-// move. If you need a REST surface in the meantime, the classic Entities API v2 selector
+// this same Smartscape node — the classic REST endpoints are deprecated on SaaS, not
+// removed. If you need a REST surface in the meantime, the classic Entities API v2 selector
 // (GET /api/v2/entities?entitySelector=type(&quot;ENVIRONMENT_ACTIVE_GATE&quot;)) is a different surface and
 // may still respond; the DQL `fetch dt.entity.*` form does not.
 </code></pre>
@@ -1047,9 +1063,11 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tbody>
 </table>
 <h3>6.2 Create Zones in SaaS</h3>
-<p>Create any zone the archive did not carry. Use the Settings UI or API:</p>
-<p><strong>Via Settings UI:</strong></p>
-<p>Settings &gt; Network zones &gt; Add network zone</p>
+<p>Create any zone the archive did not carry.</p>
+<p><strong>Turn network zones on first:</strong> go to <strong>Settings &gt; Preferences &gt; Network zones</strong> and turn on <strong>Enable network zones in this environment</strong>. Then create zones with the Settings 2.0 API below, and review them under <strong>Deployment Status &gt; Network zones</strong>.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/network-zones-classic/network-zones-basic-info">Network zones basic information (DT docs)</a> — <em>&quot;To activate network zones Go to Settings and select Preferences &gt; Network zones. Turn on Enable network zones in this environment.&quot;</em>; <em>&quot;To get an overview of network zones, use the Settings API or go to Deployment Status and select Network zones.&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p><strong>API 1.339 deprecation (May 2026):</strong> the <code>/api/v2/networkZones</code> endpoints are deprecated in favor of the Settings 2.0 schema <code>builtin:networkzones.zones</code>. Prefer the Settings 2.0 form below for new automation; the legacy endpoint still works during the deprecation period.</p>
 </blockquote>
@@ -1146,7 +1164,8 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tbody>
 </table>
 <blockquote>
-<p><strong>Important:</strong> Every network zone must have at least 2 ActiveGates for high availability. Verify this before proceeding.</p>
+<p><strong>Important:</strong> Plan at least two ActiveGates per network zone for high availability. This is community practice; no Dynatrace page found states a minimum. With one, an outage of that ActiveGate leaves the zone to its alternative zones and fallback mode, and under fallback mode <em>None</em>: <em>&quot;If no ActiveGate in those zones is available, OneAgents don't send data to another zone.&quot;</em> Verify each zone's ActiveGate count and fallback mode before proceeding.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/network-zones/network-zones-basic-info">Network zones (DT docs)</a>.</sub></p>
 </blockquote>
 <hr />
 <p><a id="configuration-freeze"></a></p>
@@ -1450,6 +1469,10 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 </thead>
 <tbody>
 <tr>
+<td>Fallback non-federated account created in a group that can manage users and groups</td>
+<td>[ ]</td>
+</tr>
+<tr>
 <td>SAML SSO configured and tested</td>
 <td>[ ]</td>
 </tr>
@@ -1550,6 +1573,10 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>Network zones enabled in the SaaS tenant (Settings &gt; Preferences &gt; Network zones)</td>
+<td>[ ]</td>
+</tr>
 <tr>
 <td>All zones present in SaaS (imported by the Upgrade Assistant or created)</td>
 <td>[ ]</td>
@@ -1673,7 +1700,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 <li><a href="https://docs.dynatrace.com/docs/manage/network-zones-classic">Network Zones Configuration</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML SSO Setup</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management">IAM Documentation</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oa-requirements">OneAgent Communication</a></li>
+<li><a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oa-requirements">OneAgent requirements (CPU and memory)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration">Azure Native Dynatrace Service</a></li>
 </ul>
 <hr />

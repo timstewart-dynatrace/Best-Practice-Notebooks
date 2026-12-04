@@ -1,6 +1,6 @@
 # ADOPT-03: Success Metrics
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 3 of 6 | **Created:** March 2026 | **Last Updated:** 11/20/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 3 of 6 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ What gets measured gets improved. This notebook defines the key success metrics 
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | Dynatrace SaaS (Grail). The DQL does not apply to Dynatrace Managed, which has no Grail. |
-| **Permissions** | `storage:events:read` |
+| **Permissions** | `storage:events:read`, `storage:buckets:read` |
 | **Data** | At least 7 days of detected problem data for meaningful baselines; deployment events for § 6 |
 | **Audience** | SREs, engineering managers, VP of Engineering, CTO |
 
@@ -72,7 +72,9 @@ Dynatrace Intelligence problems have an `event.start` timestamp — the beginnin
 fetch events, from:-7d
 | filter event.kind == "DAVIS_PROBLEM"
 | filter event.status_transition == "CREATED"
-| filter dt.davis.is_duplicate == false
+// A problem is flagged duplicate after creation, so its CREATED record does not carry the flag:
+// take the duplicates from each problem's latest state instead.
+| filter not(event.id in [fetch dt.davis.problems, from:-7d | filter dt.davis.is_duplicate == true | fields event.id])
 | fieldsAdd detection_lag_minutes = (timestamp - event.start) / 1m
 | summarize {
     avg_mttd_minutes = avg(detection_lag_minutes),

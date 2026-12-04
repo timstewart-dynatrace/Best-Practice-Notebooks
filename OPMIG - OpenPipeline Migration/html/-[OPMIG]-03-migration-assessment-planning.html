@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-03: OpenPipeline Migration Guide: Part 3</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 10/30/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Migration Assessment &amp; Planning</h2>
 <hr />
@@ -343,8 +343,10 @@ fetch spans, from: now() - 7d
 <p>Understanding volume patterns helps you prioritize migration and plan for cost optimization.</p>
 <pre><code class="language-dql">// Daily log volume trend
 // Identify growth patterns and peak days
-fetch logs, from: now() - 30d
-| makeTimeseries {daily_count = count()}, interval: 24h
+// Reads OpenPipeline self-monitoring (log records routed per day), so no raw logs are scanned.
+// fetch logs over 30 days stops at the default 500 GB scan limit and leaves the oldest days empty.
+timeseries daily_records = sum(dt.sfm.openpipeline.routing.records, default: 0), from: now() - 30d, interval: 24h,
+  filter: { configuration == &quot;logs&quot; }
 </code></pre>
 <pre><code class="language-dql">// Hourly volume pattern (typical day)
 // Understand when peak ingestion occurs.
@@ -482,15 +484,20 @@ fetch logs, from: now() - 7d
 | fieldsAdd droppable_pct = round((toDouble(debug_logs + trace_logs) / toDouble(total)) * 100, decimals: 2)
 </code></pre>
 <pre><code class="language-dql">// Health check and metrics endpoint logs - often droppable
+// Match probe words, not fragments: bare &quot;ready&quot; and &quot;alive&quot; also match &quot;already&quot;
+// and &quot;keep-alive&quot;. Inspect sample lines before turning any term into a drop rule.
+// &quot;liveness&quot; also matches OneAgent log-analytics debug lines that name a container's
+// /liveness-probe/ log path, which are not probe traffic (27,113 of 44,389 &quot;liveness&quot;
+// lines in 24 h on the validation tenant, 12/03/2026); real probes hit paths like /_healthz.
 fetch logs, from: now() - 7d
 | summarize {
     total = count(),
     health_checks = countIf(contains(toString(content), &quot;health&quot;) OR contains(toString(content), &quot;healthz&quot;)),
-    readiness = countIf(contains(toString(content), &quot;ready&quot;) OR contains(toString(content), &quot;readiness&quot;)),
-    liveness = countIf(contains(toString(content), &quot;alive&quot;) OR contains(toString(content), &quot;liveness&quot;)),
+    readiness = countIf(contains(toString(content), &quot;readiness&quot;)),
+    liveness = countIf(contains(toString(content), &quot;liveness&quot;)),
     metrics = countIf(contains(toString(content), &quot;/metrics&quot;) OR contains(toString(content), &quot;/prometheus&quot;)),
     // one countIf, so a record matching two conditions is counted once
-    droppable = countIf(contains(toString(content), &quot;health&quot;) OR contains(toString(content), &quot;ready&quot;) OR contains(toString(content), &quot;readiness&quot;) OR contains(toString(content), &quot;alive&quot;) OR contains(toString(content), &quot;liveness&quot;) OR contains(toString(content), &quot;/metrics&quot;) OR contains(toString(content), &quot;/prometheus&quot;))
+    droppable = countIf(contains(toString(content), &quot;health&quot;) OR contains(toString(content), &quot;readiness&quot;) OR contains(toString(content), &quot;liveness&quot;) OR contains(toString(content), &quot;/metrics&quot;) OR contains(toString(content), &quot;/prometheus&quot;))
   }
 | fieldsAdd savings_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 2)
 </code></pre>
@@ -591,22 +598,22 @@ Range: 1.0 (lowest) to 5.0 (highest)
 </thead>
 <tbody>
 <tr>
-<td><strong>4.0 - 5.0</strong></td>
+<td><strong>≥ 4.0</strong></td>
 <td>🔴 Critical</td>
 <td>Wave 1 - Migrate immediately</td>
 </tr>
 <tr>
-<td><strong>3.0 - 3.9</strong></td>
+<td><strong>≥ 3.0 and &lt; 4.0</strong></td>
 <td>🟠 High</td>
 <td>Wave 2 - Migrate within 2 weeks</td>
 </tr>
 <tr>
-<td><strong>2.0 - 2.9</strong></td>
+<td><strong>≥ 2.0 and &lt; 3.0</strong></td>
 <td>🟡 Medium</td>
 <td>Wave 3 - Migrate within 1 month</td>
 </tr>
 <tr>
-<td><strong>1.0 - 1.9</strong></td>
+<td><strong>&lt; 2.0</strong></td>
 <td>🟢 Low</td>
 <td>Wave 4 - Migrate when convenient</td>
 </tr>
@@ -702,13 +709,13 @@ Range: 1.0 (lowest) to 5.0 (highest)
 <p>Organize your migration into manageable waves based on priority scores.</p>
 <p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMzAwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icGhhc2UxR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMzYjgyZjY7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzI1NjNlYjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InBoYXNlMkdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojOGI1Y2Y2O3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiM3YzNhZWQ7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwaGFzZTNHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6I2Y1OWUwYjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZDk3NzA2O3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icGhhc2U0R3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNlYzQ4OTk7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6I2RiMjc3NztzdG9wLW9wYWNpdHk6MSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InBoYXNlNUdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMjJjNTVlO3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMxNmEzNGE7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGZpbHRlciBpZD0ibXBTaGFkb3ciPgogICAgICA8ZmVEcm9wU2hhZG93IGR4PSIxIiBkeT0iMSIgc3RkRGV2aWF0aW9uPSIyIiBmbG9vZC1vcGFjaXR5PSIwLjE1Ii8+CiAgICA8L2ZpbHRlcj4KICAgIDxtYXJrZXIgaWQ9Im1wQXJyb3ciIG1hcmtlcldpZHRoPSIxMCIgbWFya2VySGVpZ2h0PSI3IiByZWZYPSI5IiByZWZZPSIzLjUiIG9yaWVudD0iYXV0byI+CiAgICAgIDxwb2x5Z29uIHBvaW50cz0iMCAwLCAxMCAzLjUsIDAgNyIgZmlsbD0iIzY0NzQ4YiIvPgogICAgPC9tYXJrZXI+CiAgPC9kZWZzPgoKICA8IS0tIEJhY2tncm91bmQgLS0+CiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiNmOGY5ZmEiIHJ4PSIxMCIvPgoKICA8IS0tIFRpdGxlIC0tPgogIDx0ZXh0IHg9IjQwMCIgeT0iMjgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMzMzMiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk9wZW5QaXBlbGluZSBNaWdyYXRpb24gUGhhc2VzPC90ZXh0PgoKICA8IS0tIFRpbWVsaW5lIC0tPgogIDxsaW5lIHgxPSI1MCIgeTE9IjgwIiB4Mj0iNzUwIiB5Mj0iODAiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIzIi8+CgogIDwhLS0gUGhhc2UgY2lyY2xlcyBhbmQgbWFya2VycyAtLT4KICA8Y2lyY2xlIGN4PSI5MCIgY3k9IjgwIiByPSIxMCIgZmlsbD0iIzNiODJmNiIvPgogIDxjaXJjbGUgY3g9IjIzMCIgY3k9IjgwIiByPSIxMCIgZmlsbD0iIzhiNWNmNiIvPgogIDxjaXJjbGUgY3g9IjM3MCIgY3k9IjgwIiByPSIxMCIgZmlsbD0iI2Y1OWUwYiIvPgogIDxjaXJjbGUgY3g9IjUxMCIgY3k9IjgwIiByPSIxMCIgZmlsbD0iI2VjNDg5OSIvPgogIDxjaXJjbGUgY3g9IjY1MCIgY3k9IjgwIiByPSIxMCIgZmlsbD0iIzIyYzU1ZSIvPgoKICA8IS0tIFBoYXNlIDEgLS0+CiAgPHJlY3QgeD0iMzAiIHk9IjEwMCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSI4IiBmaWxsPSJ1cmwoI3BoYXNlMUdyYWQpIiBmaWx0ZXI9InVybCgjbXBTaGFkb3cpIi8+CiAgPHRleHQgeD0iOTAiIHk9IjEyNSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBoYXNlIDE8L3RleHQ+CiAgPHRleHQgeD0iOTAiIHk9IjE0MiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFzc2Vzc21lbnQ8L3RleHQ+CiAgPHRleHQgeD0iOTAiIHk9IjE2NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOCkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKAoiBBdWRpdCBsb2cgc291cmNlczwvdGV4dD4KICA8dGV4dCB4PSI5MCIgeT0iMTgwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4oCiIElkZW50aWZ5IFBJSS9QSEk8L3RleHQ+CiAgPHRleHQgeD0iOTAiIHk9IjE5NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOCkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKAoiBNYXAgcmVxdWlyZW1lbnRzPC90ZXh0PgogIDx0ZXh0IHg9IjkwIiB5PSIyMTAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjgpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7igKIgRGVmaW5lIGJ1Y2tldHM8L3RleHQ+CgogIDwhLS0gQXJyb3cgLS0+CiAgPHBhdGggZD0iTTE1MCwxNjAgTDE3MCwxNjAiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI21wQXJyb3cpIi8+CgogIDwhLS0gUGhhc2UgMiAtLT4KICA8cmVjdCB4PSIxNzAiIHk9IjEwMCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSI4IiBmaWxsPSJ1cmwoI3BoYXNlMkdyYWQpIiBmaWx0ZXI9InVybCgjbXBTaGFkb3cpIi8+CiAgPHRleHQgeD0iMjMwIiB5PSIxMjUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QaGFzZSAyPC90ZXh0PgogIDx0ZXh0IHg9IjIzMCIgeT0iMTQyIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RGVzaWduPC90ZXh0PgogIDx0ZXh0IHg9IjIzMCIgeT0iMTY1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4oCiIFBpcGVsaW5lIHN0cnVjdHVyZTwvdGV4dD4KICA8dGV4dCB4PSIyMzAiIHk9IjE4MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOCkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKAoiBSb3V0aW5nIHJ1bGVzPC90ZXh0PgogIDx0ZXh0IHg9IjIzMCIgeT0iMTk1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4oCiIE1hc2tpbmcgcGF0dGVybnM8L3RleHQ+CiAgPHRleHQgeD0iMjMwIiB5PSIyMTAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjgpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7igKIgRFBMIHBhdHRlcm5zPC90ZXh0PgoKICA8cGF0aCBkPSJNMjkwLDE2MCBMMzEwLDE2MCIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjbXBBcnJvdykiLz4KCiAgPCEtLSBQaGFzZSAzIC0tPgogIDxyZWN0IHg9IjMxMCIgeT0iMTAwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjgiIGZpbGw9InVybCgjcGhhc2UzR3JhZCkiIGZpbHRlcj0idXJsKCNtcFNoYWRvdykiLz4KICA8dGV4dCB4PSIzNzAiIHk9IjEyNSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBoYXNlIDM8L3RleHQ+CiAgPHRleHQgeD0iMzcwIiB5PSIxNDIiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5CdWlsZDwvdGV4dD4KICA8dGV4dCB4PSIzNzAiIHk9IjE2NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOCkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKAoiBDcmVhdGUgcGlwZWxpbmVzPC90ZXh0PgogIDx0ZXh0IHg9IjM3MCIgeT0iMTgwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4oCiIEFkZCBwcm9jZXNzb3JzPC90ZXh0PgogIDx0ZXh0IHg9IjM3MCIgeT0iMTk1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4oCiIENvbmZpZ3VyZSBidWNrZXRzPC90ZXh0PgogIDx0ZXh0IHg9IjM3MCIgeT0iMjEwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4oCiIFNldCB1cCBleHRyYWN0aW9uPC90ZXh0PgoKICA8cGF0aCBkPSJNNDMwLDE2MCBMNDUwLDE2MCIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjbXBBcnJvdykiLz4KCiAgPCEtLSBQaGFzZSA0IC0tPgogIDxyZWN0IHg9IjQ1MCIgeT0iMTAwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjgiIGZpbGw9InVybCgjcGhhc2U0R3JhZCkiIGZpbHRlcj0idXJsKCNtcFNoYWRvdykiLz4KICA8dGV4dCB4PSI1MTAiIHk9IjEyNSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBoYXNlIDQ8L3RleHQ+CiAgPHRleHQgeD0iNTEwIiB5PSIxNDIiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5WYWxpZGF0ZTwvdGV4dD4KICA8dGV4dCB4PSI1MTAiIHk9IjE2NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOCkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKAoiBUZXN0IHBhcnNpbmc8L3RleHQ+CiAgPHRleHQgeD0iNTEwIiB5PSIxODAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjgpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7igKIgVmVyaWZ5IG1hc2tpbmc8L3RleHQ+CiAgPHRleHQgeD0iNTEwIiB5PSIxOTUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjgpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7igKIgQ2hlY2sgcm91dGluZzwvdGV4dD4KICA8dGV4dCB4PSI1MTAiIHk9IjIxMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOCkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKAoiBWYWxpZGF0ZSBtZXRyaWNzPC90ZXh0PgoKICA8cGF0aCBkPSJNNTcwLDE2MCBMNTkwLDE2MCIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjbXBBcnJvdykiLz4KCiAgPCEtLSBQaGFzZSA1IC0tPgogIDxyZWN0IHg9IjU5MCIgeT0iMTAwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcng9IjgiIGZpbGw9InVybCgjcGhhc2U1R3JhZCkiIGZpbHRlcj0idXJsKCNtcFNoYWRvdykiLz4KICA8dGV4dCB4PSI2NTAiIHk9IjEyNSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBoYXNlIDU8L3RleHQ+CiAgPHRleHQgeD0iNjUwIiB5PSIxNDIiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5PcGVyYXRlPC90ZXh0PgogIDx0ZXh0IHg9IjY1MCIgeT0iMTY1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4oCiIE1vbml0b3IgaGVhbHRoPC90ZXh0PgogIDx0ZXh0IHg9IjY1MCIgeT0iMTgwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4oCiIE9wdGltaXplIGNvc3RzPC90ZXh0PgogIDx0ZXh0IHg9IjY1MCIgeT0iMTk1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+4oCiIEFkZCBuZXcgc291cmNlczwvdGV4dD4KICA8dGV4dCB4PSI2NTAiIHk9IjIxMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOCkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKAoiBDb250aW51b3VzIHR1bmU8L3RleHQ+CgogIDwhLS0gUHJvZ3Jlc3MgYmFyIC0tPgogIDxyZWN0IHg9IjMwIiB5PSIyNDAiIHdpZHRoPSI3NDAiIGhlaWdodD0iNDUiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMSIvPgogIDx0ZXh0IHg9IjQwMCIgeT0iMjYwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzMzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5UaGlzIE5vdGVib29rIFNlcmllcyBDb3ZlcnMgQWxsIDUgUGhhc2VzPC90ZXh0PgogIDx0ZXh0IHg9IjQwMCIgeT0iMjc3IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk9QTUlHLTAxIOKGkiAwMzogQXNzZXNzbWVudC9EZXNpZ24gfCBPUE1JRy0wNCDihpIgMDg6IEJ1aWxkIHwgT1BNSUctMDk6IFZhbGlkYXRlL09wZXJhdGU8L3RleHQ+Cjwvc3ZnPgo=" alt="OpenPipeline Migration Phases" /></p>
 <!--MARKDOWN_TABLE_ALTERNATIVE
-| Phase | Focus | Notebooks |
-|-------|-------|-----------|
-| Phase 1 | Assessment | Audit sources, identify PII, map requirements |
-| Phase 2 | Design | Pipeline structure, routing, masking patterns |
-| Phase 3 | Build | Create pipelines, add processors, configure buckets |
-| Phase 4 | Validate | Test parsing, verify masking, check routing |
-| Phase 5 | Operate | Monitor health, optimize costs, continuous tuning |
+| Phase | Focus | Activities | Notebooks |
+|-------|-------|------------|-----------|
+| Phase 1 | Assessment | Audit sources, identify PII, map requirements | OPMIG-01 → 03 |
+| Phase 2 | Design | Pipeline structure, routing, masking patterns | OPMIG-01 → 03 |
+| Phase 3 | Build | Create pipelines, add processors, configure buckets | OPMIG-04 → 08 |
+| Phase 4 | Validate | Test parsing, verify masking, check routing | OPMIG-09 |
+| Phase 5 | Operate | Monitor health, optimize costs, continuous tuning | OPMIG-09 |
 -->
 <h3>Wave 1: Critical (Weeks 1-2)</h3>
 <p><strong>Criteria:</strong></p>
@@ -735,7 +742,7 @@ Range: 1.0 (lowest) to 5.0 (highest)
 <h3>Wave 2: High Priority (Weeks 3-4)</h3>
 <p><strong>Criteria:</strong></p>
 <ul>
-<li>Priority score 3.0 - 3.9</li>
+<li>Priority score ≥ 3.0 and &lt; 4.0</li>
 <li>High volume sources</li>
 <li>Significant cost savings potential</li>
 </ul>
@@ -756,7 +763,7 @@ Range: 1.0 (lowest) to 5.0 (highest)
 <h3>Wave 3: Medium Priority (Weeks 5-6)</h3>
 <p><strong>Criteria:</strong></p>
 <ul>
-<li>Priority score 2.0 - 2.9</li>
+<li>Priority score ≥ 2.0 and &lt; 3.0</li>
 <li>Moderate volume</li>
 <li>Standard processing requirements</li>
 </ul>
@@ -930,9 +937,10 @@ fetch logs, from: now() - 1h
 | limit 25
 </code></pre>
 <pre><code class="language-dql">// Look for IP addresses in logs (may need masking for GDPR)
-// DPL IPADDR matches IPv4 and IPv6 addresses anywhere in the content
+// DPL IPADDR matches IPv4 and IPv6 addresses anywhere in the content, including at the end of a line
+// Rough indicator: IPADDR also matches version strings such as 10.2.3.4 and a bare &quot;::&quot;
 fetch logs, from: now() - 1h
-| filter matchesPattern(content, &quot;LD IPADDR LD&quot;)
+| filter matchesPattern(content, &quot;DATA? IPADDR DATA?&quot;)
 | summarize {logs_with_ip = count()}, by: {log.source}
 | sort logs_with_ip desc
 | limit 20

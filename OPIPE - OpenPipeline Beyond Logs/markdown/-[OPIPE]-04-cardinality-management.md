@@ -1,6 +1,6 @@
 # OPIPE-04: Cardinality Management
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 10/26/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 11/30/2026
 
 ## Controlling Dimension Explosion Across All Scopes
 
@@ -33,7 +33,7 @@ For bucket-level cost controls, see **OPLOGS-04: Buckets & Data Governance**. Fo
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail |
-| **Permissions** | `storage:logs:read`, `storage:spans:read`, `storage:metrics:read` |
+| **Permissions** | `storage:buckets:read` (required in addition to a table permission), `storage:logs:read`, `storage:spans:read`, `storage:metrics:read` |
 | **Recommended** | **OPIPE-01** (multi-scope architecture) and **OPIPE-03** (metric extraction) |
 
 <a id="what-is-cardinality"></a>
@@ -84,7 +84,7 @@ That is far past the 1 million per-metric dimension limit Metrics Classic enforc
 | VERY HIGH | http.url, http.target, user_id, db.statement | user_id, client_ip, request URL | AVOID — normalize to template |
 | HIGH | span.name, db.collection, k8s.pod.name | k8s.pod.name, container_id, log.source (custom) | CAUTION — monitor over time |
 | MEDIUM | http.route, status_code, db.system | dt.entity.host, k8s.deployment.name | OK — good dimension |
-| LOW | dt.service.name, span.kind, deployment.environment | log.source (managed), k8s.namespace.name | IDEAL — always safe |
+| LOW | dt.service.name, span.kind, deployment.environment.name | log.source (managed), k8s.namespace.name | IDEAL — always safe |
 -->
 
 Different scopes have different cardinality offenders. Know which fields to watch:

@@ -1,6 +1,6 @@
 # IAM-97: IAM Permission Reference — What Each Permission Actually Does
 
-> **Series:** IAM — IAM Administration | **Reference:** 97 — IAM Permission Reference | **Created:** October 2026 | **Last Updated:** 11/11/2026
+> **Series:** IAM — IAM Administration | **Reference:** 97 — IAM Permission Reference | **Created:** October 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
@@ -343,7 +343,9 @@ These are **not** in the docs *Standard User* policy; a reader persona needs som
 | `storage:application.snapshots:read` | Only with Live Debugger, via the *Read Application Snapshots* default policy. | General Grail read policies. | `dynatrace.automations`, `dynatrace.dashboards`, `dynatrace.davis.anomalydetection`, `dynatrace.davis.copilot`, `dynatrace.davis.workflow.actions`, `dynatrace.dpl.architect`, +2 more | no published operation declares it |
 <a id="generated-group-grail-data-end"></a>
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Using =, STARTSWITH or IN when the field holds an array will always return false."*; [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies); [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> **Note:** The docs disagree on `storage:smartscape:read` in *Standard User*. The Synthetic access-control page says it *"is included in all default Dynatrace access policies, including Standard User"*; the *Standard User* policy text on the default-policies page does not list it, so this table follows that page. Check the *Standard User* policy in your account.
+
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Using =, STARTSWITH or IN when the field holds an array will always return false."*; [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies); [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements); [SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"The storage:smartscape:read permission now supports storage:type as a condition field"*; [Access control — Synthetic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-access-control) — *"is included in all default Dynatrace access policies, including Standard User"*.</sub>
 
 <a id="settings"></a>
 ## 8. Settings and app settings

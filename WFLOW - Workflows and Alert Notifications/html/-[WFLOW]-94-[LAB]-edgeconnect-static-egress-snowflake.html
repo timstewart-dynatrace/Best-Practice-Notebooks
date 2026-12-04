@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-94 LAB: Static Egress IP for Workflow Connectors — EdgeConnect on AWS ECS (Snowflake)</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Reference:</strong> 94 — EdgeConnect Static Egress LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Reference:</strong> 94 — EdgeConnect Static Egress LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Many SaaS and internal targets a Dynatrace Workflow needs to call are <strong>IP-allow-listed</strong>: the target rejects any client whose source address isn't on a short approved list. Workflow actions run in the Dynatrace AppEngine runtime and egress from Dynatrace's <strong>shared SaaS IP ranges</strong> — addresses you don't control and wouldn't want to allow-list wholesale.</p>
@@ -571,9 +571,9 @@ WHERE  updated_at &gt;= DATEADD('day', -1, CURRENT_TIMESTAMP())
 </li>
 </ol>
 <blockquote>
-<p><strong>Workflow-as-code note.</strong> The exact machine-readable action identifiers for the Snowflake actions are not published in the Dynatrace docs. Build the workflow in the editor first, then <strong>export its YAML</strong> — the export is the authoritative form if you want to manage it via AUTOM-04/Monaco patterns. Don't hand-author the action IDs from guesswork.</p>
+<p><strong>Workflow-as-code note.</strong> The exact machine-readable action identifiers for the Snowflake actions are not published in the Dynatrace docs. Build the workflow in the editor first, then <strong>export its YAML</strong> — the export is the authoritative form if you want to manage it via <strong>AUTOM-03</strong> (Monaco) or <strong>AUTOM-04</strong> (Terraform) patterns. Don't hand-author the action IDs from guesswork.</p>
 </blockquote>
-<p><strong>Actor permissions and bucket routing.</strong> The workflow's actor needs <code>storage:buckets:read</code> and <code>storage:events:write</code> to store bizevents (Prerequisites). Stored bizevents land in the default business-events bucket unless you route them; if this feeds long-lived reporting, review the connector's <em>Grail bucket permissions</em> guidance and the bucket strategy in ORGNZ-02 before the data volume grows.</p>
+<p><strong>Actor permissions and bucket routing.</strong> The workflow's actor needs <code>storage:buckets:read</code> and <code>storage:events:write</code> to store bizevents (Prerequisites). Stored bizevents land in the default business-events bucket unless you route them; if this feeds long-lived reporting, review the connector's <em>Grail bucket permissions</em> guidance and the bucket strategy in <strong>ORGNZ-03</strong> before the data volume grows.</p>
 <p><a id="validation"></a></p>
 <h2>10. Validation Checklist</h2>
 <p>Work these in order — each gate isolates a different layer.</p>
@@ -650,7 +650,7 @@ fetch bizevents, from:-24h
 <li><strong>WFLOW-02: Triggers</strong> — cron scheduling for the sync workflow.</li>
 <li><strong>WFLOW-08: JavaScript &amp; HTTP Actions</strong> — <code>fetch()</code> calls from <em>Run JavaScript</em> tasks route through EdgeConnect the same way; combine with this pattern for custom API integrations.</li>
 <li><strong>AUTOM-04 / AUTOM-09</strong> — managing the Terraform here (state, lifecycle protections like the EIP's <code>prevent_destroy</code>) and exporting the built workflow as code.</li>
-<li><strong>ORGNZ-02</strong> — bucket strategy if the stored bizevents feed long-lived reporting.</li>
+<li><strong>ORGNZ-03</strong> — bucket strategy if the stored bizevents feed long-lived reporting.</li>
 </ul>
 <blockquote>
 <p><strong>New (EdgeConnect 1.744.0, released 07/27/2026): Dynatrace domains are allowed in host patterns.</strong> Verbatim: <em>&quot;EdgeConnect now allows Dynatrace domains in host patterns. Requests to Dynatrace-owned domains are no longer rejected and can be routed through EdgeConnect. This feature requires Dynatrace version 1.345.&quot;</em></p>

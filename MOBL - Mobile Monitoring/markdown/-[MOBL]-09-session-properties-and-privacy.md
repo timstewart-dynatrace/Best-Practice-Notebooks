@@ -1,6 +1,6 @@
 # MOBL-09: Session Properties & Data Privacy
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 10/29/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -25,7 +25,7 @@ This notebook covers how to enrich mobile sessions with custom session propertie
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:user.sessions:read`, `storage:user.events:read`; `user.identifier` is in the sensitive fieldset `builtin-sensitive-user-events-and-sessions`, so reading user tags also needs a grant for that fieldset |
+| **Permissions** | `storage:user.sessions:read`, `storage:user.events:read`, `storage:buckets:read`; `user.identifier` is in the sensitive fieldset `builtin-sensitive-user-events-and-sessions`, so reading user tags also needs a grant for that fieldset |
 | **Mobile App** | At least one mobile app with Dynatrace SDK integrated |
 | **SDK Version** | iOS Agent 8.x+ or Android Agent 8.x+ |
 | **Prior Knowledge** | Basic understanding of GDPR/CCPA privacy regulations |
@@ -231,9 +231,11 @@ OneAgent **persists** these preferences and applies them again when the app rest
 | User tagging | No | No | Yes |
 | Session properties | No | No | Yes |
 | Session replay | No | No | Yes (if enabled) |
-| Device context | No | Yes | Yes |
+| Device context | Device metadata in a single event | Yes | Yes |
 
 > **Note:** Crash reporting has its own separate opt-in flag (`crashReportingOptedIn`) that works independently of the data collection level. A user can be at the "Performance" level with crash reporting enabled or disabled.
+
+> <sub>**Sources:** [Configure RUM privacy for mobile (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/additional-configuration/configure-rum-privacy-mobile) — Off: *"No personal data but device metadata is sent in a single event; all identifiers are randomized on every launch."*</sub>
 
 <a id="opt-in-mode"></a>
 
@@ -243,7 +245,7 @@ OneAgent **persists** these preferences and applies them again when the app rest
 
 ### How Opt-In Mode Works
 
-1. **Enable opt-in mode** -- Add the `DTXUserOptIn` key (set to `true`) to `Info.plist` on iOS, or set `userOptIn(true)` in the Dynatrace Android Gradle plugin configuration (MOBL-03 §3). OneAgent starts at the Off level and, until preferences are applied, sends only a single "Loading <App>" event with device metadata. If no data at all may be transmitted before consent, the docs say to *"turn off the OneAgent for Mobile auto-start and start it manually after consent is given"*.
+1. **Enable opt-in mode** -- In the mobile app's settings, select **General > Data privacy** and turn on **Enable user opt-in mode**. Then add the `DTXUserOptIn` key (set to `true`) to `Info.plist` on iOS, or set `userOptIn(true)` in the Dynatrace Android Gradle plugin configuration (MOBL-03 §3). OneAgent starts at the Off level and, until preferences are applied, sends only a single "Loading <App>" event with device metadata. If no data at all may be transmitted before consent, the docs say to *"turn off the OneAgent for Mobile auto-start and start it manually after consent is given"*.
 2. **Consent dialog shown** -- The app displays a privacy consent dialog explaining what data will be collected and why.
 3. **User grants consent** -- The app calls `applyUserPrivacyOptions` with the level the user agreed to.
 4. **User declines** -- The app does nothing (or applies `OFF` explicitly); the app functions normally without monitoring.
@@ -301,7 +303,7 @@ OneAgent **persists** the privacy preferences you apply and re-applies them on t
 
 > **Correction (09/28/2026).** Earlier revisions implemented opt-in by disabling auto-start and calling a startup method, created privacy options with `DTXUserPrivacyOptions()`, and said the SDK does not persist consent. The documented mechanism is the `DTXUserOptIn` key / `userOptIn` property plus `applyUserPrivacyOptions`, and OneAgent persists the preferences.
 
-> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios) — *"To activate the user opt-in mode, add the DTXUserOptIn configuration key to your app's Info.plist file"*, [Adjust OneAgent configuration (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/adjust-oneagent-configuration) — *"To activate the user opt-in mode (when you use the automatic OneAgent startup ), enable the userOptIn property."*, [Configure data privacy for mobile (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/additional-configuration/configure-rum-privacy-mobile) — *"Only a single monitoring event is sent"*, *"turn off the OneAgent for Mobile auto-start and start it manually after consent is given"*.</sub>
+> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios) — *"To activate the user opt-in mode, add the DTXUserOptIn configuration key to your app's Info.plist file"*, [Adjust OneAgent configuration (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/adjust-oneagent-configuration) — *"To activate the user opt-in mode (when you use the automatic OneAgent startup ), enable the userOptIn property."*, [Configure data privacy for mobile (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/additional-configuration/configure-rum-privacy-mobile) — *"From the application settings, select General > Data privacy. Turn on Enable user opt-in mode."*, *"Only a single monitoring event is sent"*, *"turn off the OneAgent for Mobile auto-start and start it manually after consent is given"*.</sub>
 
 <a id="privacy-compliance"></a>
 
@@ -314,12 +316,12 @@ When implementing mobile monitoring, you must comply with applicable privacy reg
 | Regulation | Requirement | Dynatrace Feature |
 |------------|-------------|-------------------|
 | GDPR | Consent before collection | Opt-in mode (`DTXUserOptIn` / `userOptIn`) |
-| GDPR | Right to erasure (Art. 17) | Sensitive Data Center deletion request / Grail record deletion |
+| GDPR | Right to erasure (Art. 17) | Grail record deletion for RUM data; Sensitive Data Center deletion request for personal data in logs |
 | GDPR | Data minimization (Art. 5) | Data collection levels (Off / Performance / User Behavior) |
 | GDPR | Purpose limitation | Configurable session properties (collect only what's needed) |
 | CCPA | Right to opt out | Privacy options API (`applyUserPrivacyOptions`) |
 | CCPA | Data disclosure | Session export via DQL and Grail APIs |
-| CCPA | Right to delete | Sensitive Data Center deletion request / Grail record deletion |
+| CCPA | Right to delete | Grail record deletion for RUM data; Sensitive Data Center deletion request for personal data in logs |
 
 ### GDPR Implementation Checklist
 
@@ -327,7 +329,7 @@ When implementing mobile monitoring, you must comply with applicable privacy reg
 2. **Display clear consent dialog** -- Explain what data is collected and why, using plain language
 3. **Provide granular consent options** -- Allow users to consent to performance monitoring separately from user behavior tracking
 4. **Support consent withdrawal** -- Users must be able to revoke consent at any time (set collection level to "Off")
-5. **Implement data deletion** -- Use a Sensitive Data Center deletion request (or Grail record deletion) when users exercise their right to erasure
+5. **Implement data deletion** -- Use Grail record deletion for RUM data (`user.events`, `user.sessions`, `user.replays`), and a Sensitive Data Center deletion request for personal data in logs, when users exercise their right to erasure
 6. **Document data processing** -- Maintain records of processing activities (Art. 30)
 7. **Avoid storing PII in session properties** -- Use opaque user IDs, not email addresses or names
 
@@ -336,14 +338,14 @@ When implementing mobile monitoring, you must comply with applicable privacy reg
 1. **Add "Do Not Sell" option** -- Provide a mechanism to opt out of data sharing
 2. **Disclose data collection in privacy policy** -- List categories of data collected by the mobile SDK
 3. **Support data access requests** -- Be able to export a user's session data via DQL
-4. **Support data deletion requests** -- Use a Sensitive Data Center deletion request (or Grail record deletion)
+4. **Support data deletion requests** -- Use Grail record deletion for RUM data, and a Sensitive Data Center deletion request for personal data in logs
 5. **Do not discriminate** -- Users who opt out should receive the same app experience
 
 ### Deleting a User's Data
 
 Dynatrace documents two routes for erasure requests:
 
-1. **Sensitive Data Center deletion request** (UI) -- the built-in deletion request workflow searches for, reviews and removes personal data associated with specific end users, tracks each request on the **Requests** tab, and keeps an audit trail of every step.
+1. **Sensitive Data Center deletion request** (UI) -- the built-in deletion request workflow searches for, reviews and removes personal data associated with specific users, tracks each request on the **Requests** tab, and keeps an audit trail of every step. Its documented procedure scopes the request to log buckets (the *Log bucket scope* step), so for RUM data in `user.events`, `user.sessions` and `user.replays` use route 2.
 2. **Grail record deletion** (API) -- deletes records selected by a DQL condition. It covers `user.events`, `user.sessions` and `user.replays` among other tables; Sensitive Data Center uses this API underneath.
 
 Identify the user's records first, for example by `user.identifier` (the user tag set with `identifyUser()`), then submit the request through one of the two routes.
@@ -352,7 +354,7 @@ Identify the user's records first, for example by `user.identifier` (the user ta
 
 > **Correction (09/28/2026).** Earlier revisions showed a `POST /api/v2/data-privacy/deletion` call with `dataTypes: ["RUM"]`. That endpoint is not documented, so an erasure procedure built on it would fail.
 
-> <sub>**Sources:** [Delete personal data in Sensitive Data Center (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/sensitive-data-center/delete-personal-data) — *"The built-in deletion request workflow makes it straightforward to search for, review, and remove personal data associated with specific end users."*, [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"Record deletion is final and can't be undone."*</sub>
+> <sub>**Sources:** [Delete personal data in Sensitive Data Center (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/sensitive-data-center/delete-personal-data) — *"The built-in deletion request workflow makes it straightforward to search for, review, and remove personal data associated with specific users."* and *"In the Log bucket scope step, select All log buckets, or select Selected log buckets and choose the buckets that contain the data."*, [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"Record deletion is final and can't be undone."* and *"Sensitive Data Center utilizes the record deletion API and provides a user-friendly interface on top of it."* **Derived:** route 2 for `user.*` tables combines the SDC log-bucket step with the record-deletion table list, which includes `user.events`, `user.sessions` and `user.replays`.</sub>
 
 <a id="querying-session-properties"></a>
 
@@ -436,7 +438,7 @@ A dedicated bucket applies only to data you can route, such as business events y
 | Consideration | Recommendation |
 |---------------|----------------|
 | **GDPR data minimization** | Set the shortest retention that meets business needs where retention is configurable (business events); for RUM data, minimize what the SDK captures |
-| **Right to erasure** | Use a Sensitive Data Center deletion request (or Grail record deletion) for individual user requests; do not rely solely on retention expiry |
+| **Right to erasure** | Use Grail record deletion for RUM data (and a Sensitive Data Center deletion request for personal data in logs) for individual user requests; do not rely solely on retention expiry |
 | **Regulatory audit** | Ensure retention periods are documented in your data processing records |
 | **Cross-border data** | Verify that Grail storage regions comply with data residency requirements |
 | **Session replay** | Replay retention is fixed at 35 days today, so limit what is captured instead — masking and replay sampling (MOBL-08) |

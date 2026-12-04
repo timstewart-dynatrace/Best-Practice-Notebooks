@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-11: Server Nodes and Processes</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 11 — Server Nodes and Processes | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 11/10/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 11 — Server Nodes and Processes | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -452,7 +452,7 @@ For environments where SVG doesn't render
 <li><strong>Everything else</strong>, one node at a time, once no server process is running: <code>sudo /opt/dynatrace-managed/launcher/dynatrace.sh stop</code></li>
 </ol>
 <blockquote>
-<p><strong>About the paths above.</strong> The docs print these commands as <code>./opt/dynatrace-managed/...</code>, a relative path that only works from <code>/</code>, and in one place as <code>../launcher/dynatrace.sh</code>. The commands above use the absolute path. The same scripts are called in the same order.</p>
+<p><strong>About the paths above.</strong> The docs print these commands as <code>./opt/dynatrace-managed/...</code>, a relative path that only works from <code>/</code>, and in one place as <code>../launcher/dynatrace.sh</code>. The commands above use the absolute path. The same scripts are called in the same order. The docs also prefix each command with <code>nohup</code> (for example <code>sudo nohup ./opt/dynatrace-managed/launcher/server.sh start</code>), which keeps it running if the SSH session drops; add it when you run the commands above.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/start-stop-restart-cluster">Start/stop/restart a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/start-stop-restart-node">Start/stop/restart a node (DT docs)</a>. <strong>Derived:</strong> the absolute-path form normalizes the docs' relative paths; the scripts and their order are unchanged.</sub></p>
@@ -492,7 +492,7 @@ For environments where SVG doesn't render
 <tbody>
 <tr>
 <td>OS patches</td>
-<td><em>&quot;Apply the node operating system update or patch to one node at a time.&quot;</em> After a reboot, the node restarts, <em>&quot;after which the Dynatrace services resume automatically unless explicitly stopped.&quot;</em></td>
+<td><em>&quot;Apply the node operating system update or patch to one node at a time.&quot;</em> After a reboot, the node restarts, <em>&quot;after which the Dynatrace services resume automatically unless explicitly stopped.&quot;</em> Then: <em>&quot;Before you install additional patches, stop the Dynatrace services again, because otherwise the Cluster node can accept observability data inconsistently, leading to data gaps and misleading alerts.&quot;</em></td>
 </tr>
 <tr>
 <td>Manual update</td>

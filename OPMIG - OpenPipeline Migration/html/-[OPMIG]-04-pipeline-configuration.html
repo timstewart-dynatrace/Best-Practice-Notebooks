@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-04: OpenPipeline Migration Guide: Part 4</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/16/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Pipeline Configuration Fundamentals</h2>
 <hr />
@@ -194,7 +194,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>settings:read</code> and <code>settings:write</code> (custom pipelines; built-in and ready-made pipelines are view-only with <code>settings:read</code>)</td>
+<td><code>settings:objects:read</code> and <code>settings:objects:write</code> (custom pipelines; built-in and ready-made pipelines are view-only with <code>settings:objects:read</code>)</td>
 </tr>
 <tr>
 <td><strong>API Access</strong></td>
@@ -220,35 +220,36 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <th>Legacy area</th>
 <th>Settings v2 schema</th>
-<th>Upgrade status</th>
+<th>Status in Latest Dynatrace</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Log custom attributes</td>
 <td><code>builtin:logmonitoring.log-custom-attributes</code></td>
-<td><strong>Blocked at upgrade</strong></td>
+<td><strong>Removed</strong></td>
 </tr>
 <tr>
 <td>Log storage configuration</td>
 <td><code>builtin:logmonitoring.log-storage-settings</code></td>
-<td>Carries forward</td>
+<td>Not on the removed-schemas list</td>
 </tr>
 <tr>
 <td>Log dpp rules</td>
 <td><code>builtin:logmonitoring.log-dpp-rules</code></td>
-<td><strong>Blocked at upgrade</strong></td>
+<td><strong>Replaced by OpenPipeline</strong></td>
 </tr>
 <tr>
 <td>Log timestamp configuration</td>
 <td><code>builtin:logmonitoring.timestamp-configuration</code></td>
-<td>Carries forward</td>
+<td>Not on the removed-schemas list</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>Settings v2 is the right destination for the API move, but not the end of the journey for these four schemas.</strong> The sprint-1.337 guidance above is about <em>which API surface</em> to call — and on that axis it stands. On the separate upgrade axis, two of these four schemas are flagged <strong>Blocked at upgrade</strong> (the other two carry forward) by the ready-made <em>Check your upgrade readiness</em> dashboard: they stop answering once the tenant moves to the latest Dynatrace. Their real successor is an OpenPipeline processor, which is what the rest of this series builds.</p>
-<p>So: if you are moving automation off the Configuration API <em>today</em>, Settings v2 is the correct target and this table is the mapping. If you are planning the Gen3 migration, do not stop here — retarget these four onto OpenPipeline rather than rebuilding them as Settings v2 objects you will migrate again. See AUTOM-02's catalog for status and OPMIG §5–§7 for the pipeline equivalents.</p>
+<p><strong>Settings v2 is the right destination for the API move, but not the end of the journey for two of these four schemas.</strong> The sprint-1.337 guidance above is about <em>which API surface</em> to call — and on that axis it stands. On the separate upgrade axis, Dynatrace's list of Settings schemas removed in Latest Dynatrace marks log processing (<code>log-dpp-rules</code>) <em>Replaced by OpenPipeline</em> and log custom attributes <em>Removed</em>, and <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em> The other two schemas are not on that list.</p>
+<p>So: if you are moving automation off the Configuration API <em>today</em>, Settings v2 is the correct target and this table is the mapping. If you are planning the Gen3 migration, do not stop here — retarget log processing onto OpenPipeline rather than rebuilding it as Settings v2 objects you will migrate again; the list names no replacement for log custom attributes. See OPMIG §5–§7 for the pipeline equivalents.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em></sub></p>
 </blockquote>
 <p>If your migration tooling reaches into the Configuration API for any of these, switch to the Settings v2 endpoints in Environment API v2 (see <strong>AUTOM-02 § Sprint 1.337</strong> for general patterns and <strong>AUTOM-04 (Terraform)</strong> for <code>dynatrace_settings</code> resource usage).</p>
 <h3>Starting from Your Classic Rules: Translate a Classic Pipeline (Early Access)</h3>
@@ -426,8 +427,10 @@ fieldsAdd environment = &quot;production&quot;
 | fieldsAdd service_type = &quot;web-server&quot;
 | fieldsAdd response_category = if(status_code &lt; 400, &quot;success&quot;, 
                                 else: if(status_code &lt; 500, &quot;client_error&quot;, 
-                                else: &quot;server_error&quot;))
+                                else: if(status_code &gt;= 500, &quot;server_error&quot;)))
+| fieldsAdd endpoint = replacePattern(path, &quot;'/' INT&quot;, replacement: &quot;/{id}&quot;)
 </code></pre>
+<p>The last branch tests <code>status_code</code> again, so a line the parse did not match gets no <code>response_category</code> instead of <code>server_error</code>.</p>
 <ol start="3">
 <li>Click <strong>[Save]</strong></li>
 </ol>
@@ -461,7 +464,7 @@ Value field: bytes
 
 Dimensions:
   - method
-  - path
+  - endpoint
 
 Matching condition:
 isNotNull(bytes)
@@ -566,7 +569,7 @@ Davis stage → <strong>Davis event</strong> processor:</p>
 <pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
 </code></pre>
 <p><strong>Processor 2: Mask CVV</strong></p>
-<pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;('cvv='|'cvc='|'CVV='|'CVC=') [0-9]{3,4}&quot;, replacement: &quot;cvv=[REDACTED]&quot;)
+<pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+&quot;, replacement: &quot;[REDACTED]&quot;)
 </code></pre>
 <p><strong>Processor 3: Parse Payment Data</strong></p>
 <pre><code class="language-dql">parse content, &quot;LD? 'orderId=' INT:order_id&quot;
@@ -590,7 +593,7 @@ Davis stage → <strong>Davis event</strong> processor:</p>
 <li><strong>Provider:</strong> <code>payment-service</code></li>
 <li><strong>Fields:</strong> order_id, amount, currency, payment_status</li>
 </ul>
-<p><strong>Storage:</strong> <code>financial_logs</code> (90 days - compliance requirement)</p>
+<p><strong>Storage:</strong> <code>financial_logs</code> (365+ days — PCI DSS Requirement 10.5.1: at least 12 months of audit log history)</p>
 <hr />
 <h3>Example 3: Kubernetes Logs with Pod Context</h3>
 <p><strong>Use Case:</strong> Container logs with K8s metadata</p>
@@ -681,7 +684,10 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — stage and processor table.</sub></p>
 </blockquote>
 <blockquote>
-<p><strong>Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).</strong> The <strong>Inline lookup</strong> processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving <code>dt.security_context</code>. Separately, any field named with the <strong><code>dt.temp</code></strong> prefix is available throughout processing but is <strong>not persisted to Grail</strong>, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Both apply across every scope with a Processing stage. Verify each has reached your tenant before designing against it.</p>
+<p><strong>Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).</strong> The <strong>Inline lookup</strong> processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving <code>dt.security_context</code>. Separately, any field named with the <strong><code>dt.temp</code></strong> prefix is available throughout processing but is <strong>not persisted to Grail</strong>, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Inline lookup is listed for logs, generic and SDLC events, security events, business events, spans, metrics, user events and user sessions, not for Davis events or Davis problems. Temporary fields are available to later processors in the same pipeline. Verify each has reached your tenant before designing against it.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — Inline lookup: <em>&quot;Maps a source field value to a new or updated value using an inline key-value table and writes the result to a target field. Logs, Events—Generic, Events—SDLC events, Security events (new) 1 , Business events, Spans 1 , Metrics, User events, User sessions&quot;</em>; <em>&quot;Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them.&quot;</em></sub></p>
 </blockquote>
 <h3>Processor Configuration Panel</h3>
 <p>When adding a processor, you configure:</p>
@@ -749,7 +755,7 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 | fieldsAdd application = &quot;web-frontend&quot;
 </code></pre>
 <h4>Add Conditional Fields</h4>
-<pre><code>fieldsAdd severity = if(loglevel == &quot;ERROR&quot;, &quot;critical&quot;, 
+<pre><code>fieldsAdd severity = if(in(loglevel, {&quot;ERROR&quot;, &quot;SEVERE&quot;, &quot;CRITICAL&quot;, &quot;ALERT&quot;, &quot;FATAL&quot;, &quot;EMERGENCY&quot;}), &quot;critical&quot;, 
                      else: if(loglevel == &quot;WARN&quot;, &quot;warning&quot;, 
                      else: &quot;normal&quot;))
 </code></pre>
@@ -778,11 +784,11 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 <td>Drop all debug logs</td>
 </tr>
 <tr>
-<td><code>matchesValue(content, &quot;*healthz*&quot;)</code></td>
+<td><code>matchesValue(content, &quot;*healthz*&quot;) AND NOT (status == &quot;ERROR&quot;)</code></td>
 <td>Drop health check logs</td>
 </tr>
 <tr>
-<td><code>matchesValue(content, &quot;*/metrics*&quot;)</code></td>
+<td><code>matchesValue(content, &quot;*/metrics*&quot;) AND NOT (status == &quot;ERROR&quot;)</code></td>
 <td>Drop Prometheus scrapes</td>
 </tr>
 <tr>
@@ -990,7 +996,7 @@ Key: Routes are evaluated in order. First match wins.
 </tr>
 <tr>
 <td>Assuming unmatched data is lost</td>
-<td>It is not — the default route still stores it, unprocessed (classic pipeline for logs and business events)</td>
+<td>It is not — the default route still stores it: through the classic pipeline with your classic processing rules applied (logs and business events, environments created before September 2026), otherwise through the default pipeline</td>
 <td>Watch default-route volume with the query below and add routes for what lands there</td>
 </tr>
 </tbody>
@@ -1059,14 +1065,14 @@ fetch logs, from: now() - 1h
 <li>
 <p><strong>Mask Credit Cards</strong> (Masking)</p>
 <ul>
-<li>Matching: <code>matchesPhrase(content, &quot;card&quot;)</code></li>
+<li>Matching: <code>true</code> — run the mask on every record. A <code>matchesPhrase(content, &quot;card&quot;)</code> matcher skips <code>cardNumber=…</code> and <code>creditcard: …</code> lines, because <em>&quot;If the query ends with a word character, the succeeding character must be a non-word character.&quot;</em> (<a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>)</li>
 <li>Definition: <code>fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;****-****-****-****&quot;)</code> — <code>replacePattern</code> takes a DPL pattern, not a regular expression. The <code>!&lt;&lt;</code> / <code>!&gt;&gt;</code> bounds stop <code>CREDITCARD</code> matching digit runs inside UUIDs, which it otherwise rewrites (OPMIG-08)</li>
 </ul>
 </li>
 <li>
 <p><strong>Drop Health Checks</strong> (Drop)</p>
 <ul>
-<li>Matching: <code>matchesValue(content, &quot;*/health*&quot;) OR matchesValue(content, &quot;*/ready*&quot;)</code></li>
+<li>Matching: <code>(matchesValue(content, &quot;*/health*&quot;) OR matchesValue(content, &quot;*/ready*&quot;)) AND NOT (status == &quot;ERROR&quot;)</code></li>
 </ul>
 </li>
 <li>
@@ -1092,7 +1098,7 @@ fetch logs, from: now() - 1h
 </ul>
 <p><strong>Storage:</strong></p>
 <ul>
-<li>Bucket: <code>financial_logs</code> (90-day retention)</li>
+<li>Bucket: <code>financial_logs</code> (365+ days retention — PCI DSS Requirement 10.5.1: at least 12 months)</li>
 </ul>
 <hr />
 <h2>Next Steps</h2>

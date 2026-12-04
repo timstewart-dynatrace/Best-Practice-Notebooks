@@ -1,6 +1,6 @@
 # OPIPE-03: Sampling-Aware Metrics
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 10/26/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 11/24/2026
 
 ## Extracting Accurate Metrics from Sampled Trace Data
 
@@ -31,7 +31,7 @@ For log-derived metrics (which are not affected by sampling), see **OPMIG-07: Me
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail and distributed tracing |
-| **Permissions** | `storage:spans:read`, `storage:metrics:read`; `settings:objects:write` on `builtin:openpipeline.spans.pipelines` to configure extraction (OpenPipeline configuration is stored as Settings objects) |
+| **Permissions** | `storage:buckets:read` (required in addition to a table permission), `storage:spans:read`, `storage:metrics:read`; `settings:objects:write` on `builtin:openpipeline.spans.pipelines` to configure extraction (OpenPipeline configuration is stored as Settings objects) |
 | **Data** | Active span data from instrumented services |
 | **Recommended** | **OPIPE-02** (span processing) and **SPANS-01** (fundamentals) |
 

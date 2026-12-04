@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-04: Session Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/31/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>User session analysis is the foundation of understanding how real users interact with your web applications. A session represents a complete visit — from the first page load to the last interaction before timeout. By analyzing sessions, you can identify user journey patterns, measure engagement, track conversions, calculate bounce rates, and understand how geographic location and device type impact the user experience.</p>
@@ -188,7 +188,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code></td>
+<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Previous Notebook</strong></td>
@@ -276,7 +276,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;The internet connection type. Only supported by OneAgent for Mobile.&quot;</em> <strong>Dictionary:</strong> model <code>rum.user_session</code> lists <code>start_time</code>, <code>end_time</code>, <code>duration</code>, <code>user_action_count</code>, <code>navigation_count</code>, <code>error.count</code>, <code>dt.rum.session.id</code>, <code>dt.rum.user_type</code>, <code>geo.country.iso_code</code>, <code>os.name</code>, <code>browser.name</code>, <code>browser.window.width</code> / <code>.height</code> and no <code>timestamp</code>, read 10/05/2026.</sub></p>
 </blockquote>
 <h3>Custom Session Properties</h3>
-<p>Define custom properties via <strong>Settings &gt; Web and mobile monitoring &gt; Session and user action properties</strong>. Common examples:</p>
+<p>On New RUM, report custom session properties from your code with <code>sendSessionPropertyEvent</code>, keys prefixed <code>session_properties.</code>. Add each key to the allow list first: <strong>Experience Vitals &gt; Overview &gt; Web</strong> &gt; your frontend &gt; <strong>Settings</strong> tab &gt; <strong>Capture properties</strong> &gt; <em>Allowed API-reported properties</em>. Properties that are not on the list are dropped at ingest. (RUM Classic applications define properties in the application settings under <strong>Capturing &gt; Session and action properties</strong>.) Common examples:</p>
 <ul>
 <li><code>session_properties.user_id</code> — Authenticated user identifier</li>
 <li><code>session_properties.plan_type</code> — Subscription tier (free, pro, enterprise)</li>
@@ -284,7 +284,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><code>session_properties.ab_variant</code> — A/B test variant</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions">User sessions — semantic dictionary (DT docs)</a> — <em>&quot;Contains the value for the session property named&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions">User sessions — semantic dictionary (DT docs)</a> — <em>&quot;Contains the value for the session property named&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/additional-configuration/event-and-session-properties">Event and session properties for web frontends (DT docs)</a> — <em>&quot;To prevent unconfigured properties from being dropped during ingest, you must add each property to the allow list.&quot;</em>, <em>&quot;In the Settings tab, select Capture properties.&quot;</em>, <em>&quot;When sending or adding a session property, always include the session_properties. prefix.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/additional-configuration/define-user-action-and-session-properties">Define user action and session properties, RUM Classic (DT docs)</a> — <em>&quot;From the application settings, select Capturing &gt; Session and action properties.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Session/performance field vocabulary corrected 08/12/2026 (New RUM). Classic camelCase RUM
 // names are null on New RUM data and fail silently. Verified against 3,261 user.sessions:
@@ -294,7 +294,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 //   browserFamily -&gt; browser.name     osFamily -&gt; os.name
 //   application -&gt; frontend.name (stable; an array on user.sessions, so expand it before grouping)
 //                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -&gt; geo.country.name / geo.city.name / geo.continent.name
+//   country/city/continent -&gt; geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
+//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
 //   screen.width|height -&gt; browser.window.width|height
 //   dom.interactive.time -&gt; performance.dom_interactive
 //   load.event.time -&gt; performance.load_event_end
@@ -362,6 +363,7 @@ fetch user.sessions, from:-24h
 // Top entry pages — where do users start their journey?
 fetch user.events, from:-24h
 | filter characteristics.has_page_summary == true
+| sort start_time asc   // takeFirst follows record order, and summarize does not sort (11/22/2026)
 | summarize first_action = takeFirst(page.detected_name), by:{dt.rum.session.id}
 | summarize entry_count = count(), by:{first_action}
 | sort entry_count desc
@@ -370,6 +372,7 @@ fetch user.events, from:-24h
 <pre><code class="language-dql">// Top exit pages — where do users leave?
 fetch user.events, from:-24h
 | filter characteristics.has_page_summary == true
+| sort start_time asc   // takeLast follows record order, and summarize does not sort (11/22/2026)
 | summarize last_action = takeLast(page.detected_name), by:{dt.rum.session.id}
 | summarize exit_count = count(), by:{last_action}
 | sort exit_count desc
@@ -412,8 +415,9 @@ fetch user.events, from:-24h
 <h2>5. Bounce Rate Analysis</h2>
 <p>A &quot;bounce&quot; is a session with only one user action — the user loaded one page and left. High bounce rates may indicate poor landing page relevance, slow performance, or broken functionality.</p>
 <p>Dynatrace's own definition: <em>&quot;A session with only one user action or navigation is tagged as bounced.&quot;</em> The queries in this series count a bounce as <code>user_action_count == 1</code>, the same rule in WEBRUM-04, -05, -08 and -09. Sessions with zero user actions are kept out of the bounce count and shown separately in the engagement query above. Dynatrace's definition also counts a session whose only activity is a single navigation, so compare the result with the <strong>Bounced Sessions</strong> filter in Users &amp; Sessions on your tenant before treating the two as identical.</p>
+<p>Semantic Dictionary 1.352 adds a session field for Dynatrace's rule, <code>characteristics.is_bounce</code> (<code>experimental</code>): when true, <em>&quot;the user session contains exactly one user action or standalone navigation&quot;</em>. It is <em>&quot;Not available for live sessions&quot;</em>. On the validation tenant on 12/03/2026 no session carried it (0 of 22,931 sessions over 7 days). Check that it is populated on your tenant before switching to it; until then, <code>user_action_count == 1</code> remains the working rule in this series.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-sessions-web">User sessions in web frontends (DT docs)</a> — <em>&quot;A session with only one user action or navigation is tagged as bounced.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-sessions-web">User sessions in web frontends (DT docs)</a> — <em>&quot;A session with only one user action or navigation is tagged as bounced.&quot;</em>, <a href="https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-352">Semantic Dictionary 1.352 (DT docs)</a> — <em>&quot;Added User session characteristics.is_bounce&quot;</em>, <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions">User sessions — semantic dictionary (DT docs)</a>. <strong>Tenant:</strong> <code>fetch user.sessions, from:-7d</code>, <code>countIf(isNotNull(characteristics.is_bounce))</code> = 0 of 22,931, run 12/03/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Bounce rate by application
 fetch user.sessions, from:-24h
@@ -435,6 +439,10 @@ fetch user.sessions, from:-7d
 <p><a id="geographic-analysis"></a></p>
 <h2>6. Geographic Analysis</h2>
 <p>RUM data includes geographic information derived from the user's IP address. This helps identify regional performance differences and target optimization efforts.</p>
+<blockquote>
+<p><strong>Geography fields need SaaS 1.348 (rollout from 10/12/2026, staged).</strong> <code>geo.country.name</code> and <code>geo.city.name</code> arrive with SaaS 1.348. Verify they have reached your tenant before relying on the queries below. Until then, <code>geo.country.iso_code</code> is the existing country field to group by.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;The following new attributes are available across all RUM events and sessions&quot;</em>, <em>&quot;along with the existing geo.country.iso_code and client.isp&quot;</em>; re-read 11/29/2026.</sub></p>
+</blockquote>
 <pre><code class="language-dql">// Sessions by country — top 15 countries by volume
 fetch user.sessions, from:-24h
 | filter dt.rum.user_type == &quot;real_user&quot;

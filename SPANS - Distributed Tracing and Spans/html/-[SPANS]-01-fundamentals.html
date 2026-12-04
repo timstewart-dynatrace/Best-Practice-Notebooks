@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-01: Spans &amp; Distributed Tracing Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 10/02/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Understanding the Building Blocks of Observability</h2>
 <p>This notebook introduces distributed tracing concepts and demonstrates how to query span data in Dynatrace using DQL. You'll learn what spans are, how they form traces, and how to explore your distributed systems.</p>
@@ -175,7 +175,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Before starting this notebook, ensure you have:</p>
 <ul>
 <li>✅ Access to a Dynatrace environment with span data</li>
-<li>✅ Permission to read spans (<code>storage:spans:read</code>)</li>
+<li>✅ Permission to read spans (<code>storage:spans:read</code>, plus <code>storage:buckets:read</code>)</li>
 <li>✅ Basic understanding of microservices architecture</li>
 </ul>
 <p><a id="what-is-distributed-tracing"></a></p>
@@ -329,7 +329,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><code>service.name</code></td>
 <td>string</td>
-<td>Logical service name set by OpenTelemetry SDKs — absent on OneAgent spans</td>
+<td>Logical service name set by OpenTelemetry SDKs — rare on OneAgent spans (0.3% over 7 days on the validation tenant, 12/02/2026)</td>
 </tr>
 <tr>
 <td><code>service.namespace</code></td>
@@ -339,7 +339,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>Which service field?</strong> On the validation tenant, <code>dt.service.name</code> was set on all 322,799 spans in an hour and <code>service.name</code> on 21,586 (6.7%) — the OpenTelemetry ones. Grouping by <code>service.name</code> puts every OneAgent span in one null row, so this series uses <code>dt.service.name</code>. Names are not unique, though: on the validation tenant <code>dt.service.name == &quot;frontend&quot;</code> covered <strong>4</strong> different services (and <code>image-provider</code> 2), from different applications. Where identity matters — error counts per service, dependency maps — group by <code>dt.smartscape.service</code>, or by both.</p>
+<p><strong>Which service field?</strong> On the validation tenant, <code>dt.service.name</code> was set on all 322,799 spans in an hour and <code>service.name</code> on 21,586 (6.7%) — mostly the OpenTelemetry ones. Grouping by <code>service.name</code> puts almost every OneAgent span in one null row, so this series uses <code>dt.service.name</code>. Names are not unique, though: on the validation tenant <code>dt.service.name == &quot;frontend&quot;</code> covered <strong>4</strong> different services (and <code>image-provider</code> 2), from different applications. Where identity matters — error counts per service, dependency maps — group by <code>dt.smartscape.service</code>, or by both.</p>
 </blockquote>
 <h3>Status Attributes</h3>
 <table>

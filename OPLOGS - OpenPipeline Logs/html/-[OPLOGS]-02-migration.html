@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-02: Migration to OpenPipeline</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/06/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Planning and Executing Your Log Migration</h2>
-<p>This notebook guides you through assessing your current log environment and planning migration to OpenPipeline v2.0.</p>
+<p>This notebook guides you through assessing your current log environment and planning migration to OpenPipeline.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -239,6 +239,16 @@ fetch logs, from: now() - 24h
 <p><em>&quot;Data that doesn't match is processed by the default route and continues to be processed by the classic pipeline until you turn off the rules.&quot;</em></p>
 </blockquote>
 <p>So the migration is: build pipelines, add routes for each data set, compare the output with the classic rules, then turn the classic rules off. Records the classic pipeline processed carry the pipeline id <code>logs:default</code> — the query below measures how much is still on it. <code>dt.openpipeline.source</code> and <code>dt.openpipeline.pipelines</code> are populated for classic records too, so an <code>isNotNull()</code> check on them proves nothing.</p>
+<p><strong>Before you reroute a data set</strong>, handle the documented breaking changes (<em>&quot;Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers&quot;</em>):</p>
+<ul>
+<li><strong>Field name casing:</strong> case-insensitive in the classic pipeline, case-sensitive in OpenPipeline. <em>&quot;Update DQL queries and downstream consumers to use OpenPipeline field casing before rerouting data.&quot;</em></li>
+<li><strong><code>event.type</code>:</strong> <em>&quot;In the classic logs pipeline, event.type was set automatically to LOG on every record. OpenPipeline does not set it and so the value is always null.&quot;</em> Filters on <code>event.type == &quot;LOG&quot;</code> stop matching.</li>
+<li><strong>Technology parsers:</strong> <em>&quot;Add a Technology bundle in the Processing stage for each relevant built-in technology rule of the classic pipeline.&quot;</em></li>
+<li><strong>Classic references:</strong> <em>&quot;Classic entities, classic metrics, and classic-entity fields aren't applicable to Latest Dynatrace.&quot;</em></li>
+</ul>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline">Upgrade from classic pipeline to OpenPipeline (DT docs)</a> — <em>&quot;Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers (DQL queries, dashboards, alerts, automations).&quot;</em></sub></p>
+</blockquote>
 <h3>Path A: OneAgent</h3>
 <ol>
 <li>Add dynamic routes for the OneAgent data sets (for example by <code>k8s.namespace.name</code> or <code>log.source</code>) to your pipelines</li>

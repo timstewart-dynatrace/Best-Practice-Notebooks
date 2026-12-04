@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-01: Introduction - Why Migrate from Management Zones</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 2 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/15/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 2 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces the migration from <strong>Management Zones (MZs)</strong> in classic Dynatrace to the modern <strong>Policies, Boundaries, and Segments</strong> framework. Understanding why this migration is necessary and what benefits it brings is essential for planning a successful transition.</p>
@@ -273,6 +273,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 | Prerequisite | Entity rules | primary_tags.* and dt.security_context on the data (MZ2POL-10) |
 For environments where SVG doesn't render
 -->
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic">tags-difference-classic (DT docs)</a> — <em>&quot;are not supported by any platform feature or Dynatrace app&quot;</em>, <em>&quot;have no effect on Smartscape on Grail&quot;</em>.</sub></p>
+</blockquote>
 <h3>Policies</h3>
 <p><strong>What they do</strong>: Define WHAT actions users can perform</p>
 <ul>
@@ -354,7 +357,7 @@ For environments where SVG doesn't render
 <p>You can query entity distribution across MZs using DQL:</p>
 <pre><code class="language-dql">// Count entities per Management Zone
 // Helps understand data distribution for Segment planning
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | expand mz = managementZones
 | summarize serviceCount = count(), by:{managementZone = mz}
 | sort serviceCount desc
@@ -571,7 +574,7 @@ For environments where SVG doesn't render
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles">Upgrade from RBAC to ABAC</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries">Segments Documentation</a></li>
 <li><a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide — alerting and notifications (DT docs)</a> — the authoritative old→new mapping, including where filtering goes in a workflow and the connector equivalence table</li>
-<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/alerting-profiles">Alerting profiles (DT docs)</a> — Dynatrace Classic surface; carries the &quot;we recommend using simple workflows&quot; steer</li>
+<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/alerting-profiles">Alerting profiles (DT docs)</a> — Dynatrace Classic surface; carries the steer <em>&quot;Use simple workflows instead of Problem notification in Latest Dynatrace&quot;</em></li>
 <li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection">Use segments in anomaly detection (DT docs)</a> — the one documented intersection of segments and alerting</li>
 </ul>
 <hr />

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-97 LAB: Monaco Configuration as Code</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 97 — Monaco Hands-On LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 97 — Monaco Hands-On LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab for installing Monaco CLI, downloading existing Dynatrace configuration, modifying it, validating, and deploying to a target environment. Includes CI/CD pipeline integration with GitHub Actions. Complete the lecture notebook <strong>AUTOM-03: Monaco Configuration-as-Code</strong> first, then work through these exercises step by step.</p>
@@ -206,7 +206,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p><a id="install-monaco-cli"></a></p>
 <h2>1. Install Monaco CLI</h2>
-<p>Monaco is a standalone binary with no runtime dependencies. Choose the release asset for your platform — Monaco is distributed only as GitHub release binaries (there is no Homebrew formula).</p>
+<p>Monaco is a standalone binary with no runtime dependencies. Choose the release asset for your platform — Monaco is distributed as GitHub release binaries and as a container image (<code>dynatrace/dynatrace-configuration-as-code</code>); there is no Homebrew formula. <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/installation/download-container-image">Download the Monaco container image (DT docs)</a> — <em>&quot;A container image of the Dynatrace Monaco CLI is available to simplify usage in CI/CD pipelines.&quot;</em></p>
 <h3>macOS (Apple silicon)</h3>
 <pre><code class="language-shellscript"># Download the latest Monaco binary for macOS (Apple silicon)
 curl -L https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/latest/download/monaco-darwin-arm64 -o monaco
@@ -836,7 +836,7 @@ monaco delete --manifest manifest.yaml --file delete.yaml --environment dev
 <tbody>
 <tr>
 <td><strong>Scope</strong></td>
-<td>A <code>project</code> + <code>id</code> entry matches only an object Monaco created or onboarded. An <code>objectId</code> entry names one object directly, and a classic-API <code>name</code> entry matches whichever object has that name — including objects created in the UI</td>
+<td>A <code>project</code> + <code>id</code> entry matches only an object Monaco created or onboarded — for documents, only ones Monaco created: it cannot delete onboarded documents. An <code>objectId</code> entry names one object directly, and a classic-API <code>name</code> entry matches whichever object has that name — including objects created in the UI</td>
 </tr>
 <tr>
 <td><strong>Not reversible</strong></td>
@@ -852,7 +852,7 @@ monaco delete --manifest manifest.yaml --file delete.yaml --environment dev
 <p><strong>Warning:</strong> The <code>delete</code> command is irreversible for the target environment, and it has <strong>no <code>--dry-run</code></strong>. Review <code>delete.yaml</code> in a pull request and run it against a non-production environment first (<code>--environment dev</code>).</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Monaco manifest and resources (DT docs)</a> — <em>&quot;Monaco can delete objects that are created by, and/or onboarded to, Monaco.&quot;</em>; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/delete/command.go">delete command (Dynatrace GitHub)</a> — flags <code>--manifest</code>, <code>--file</code>, <code>--group</code>, <code>--environment</code> only; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/resource/classic/delete.go">classic deleter (Dynatrace GitHub)</a> — resolves a <code>name</code> entry against every object the API returns.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Monaco manifest and resources (DT docs)</a> — <em>&quot;Monaco can delete objects that are created by, and/or onboarded to, Monaco.&quot;</em> and <em>&quot;When using an indirect reference entry, Monaco can only delete documents that it has originally created. Monaco cannot delete documents that have been onboarded.&quot;</em>; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/delete/command.go">delete command (Dynatrace GitHub)</a> — flags <code>--manifest</code>, <code>--file</code>, <code>--group</code>, <code>--environment</code> only; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/resource/classic/delete.go">classic deleter (Dynatrace GitHub)</a> — resolves a <code>name</code> entry against every object the API returns.</sub></p>
 </blockquote>
 <hr />
 <p><a id="multi-environment-promotion"></a></p>
@@ -948,7 +948,7 @@ monaco deploy manifest.yaml --environment prod
 <p><code>monaco deploy --dry-run</code> is the pre-deploy gate. Run it before every real deploy; it resolves the manifest and references and checks template JSON without contacting the tenant, so a broken reference or an unresolved <code>type: environment</code> parameter with no <code>default</code> surfaces before it reaches a tenant.</p>
 <p>For dashboard configs specifically, <code>--dry-run</code> is necessary but not sufficient: it validates the Monaco configuration around the template, not the dashboard document inside <code>template: &lt;file&gt;.json</code>. To Monaco that file is an opaque payload.</p>
 <blockquote>
-<p><strong>Forthcoming/rolling out (SaaS 1.344): a dashboard that fails validation will no longer load.</strong> Published 07/27/2026, staged tenant rollout from 07/29/2026 — verify whether it has reached your tenant. Before 1.344 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names <strong>API- and AI-authored</strong> dashboards as the most affected population — which is what a Monaco-templated dashboard is. So after a dry-run passes, deploy to a non-production environment and <strong>open the dashboard in the Dashboards app to confirm zero validation warnings</strong> before promoting to prod. Prefer exporting a working UI-authored dashboard as your template over hand-writing the tile map. Full gate: <strong>DASH-07 §5</strong>.</p>
+<p><strong>SaaS 1.346: a dashboard that fails validation will no longer load.</strong> Staged tenant rollout from 08/25/2026 (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>) — verify whether it has reached your tenant. Before 1.346 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names <strong>API- and AI-authored</strong> dashboards as the most affected population — which is what a Monaco-templated dashboard is. So after a dry-run passes, deploy to a non-production environment and <strong>open the dashboard in the Dashboards app to confirm zero validation warnings</strong> before promoting to prod. Prefer exporting a working UI-authored dashboard as your template over hand-writing the tile map. Full gate: <strong>DASH-07 §5</strong>.</p>
 </blockquote>
 <hr />
 <p><a id="github-actions-cicd-pipeline"></a></p>

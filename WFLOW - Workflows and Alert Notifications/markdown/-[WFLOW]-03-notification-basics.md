@@ -1,6 +1,6 @@
 # WFLOW-03: Alert Notification Basics
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Sending Notifications with Workflows
 The most common workflow use case is sending alert notifications to Slack, Microsoft Teams, and email. This notebook covers setting up connections, configuring notification tasks, and best practices for effective alerting.
@@ -108,7 +108,7 @@ The Slack connection takes a bot token from a Slack app you create: *"Your Dynat
 **Setup:**
 1. **Allow the host.** Settings > General > External requests: add a host pattern for `slack.com`.
 2. **Grant Workflows the connector permissions.** Workflows > Settings > Authorization settings: enable `app-settings:objects:read`, `app-settings:objects:write` and the `state:app-states:*` and `state:user-app-states:*` permissions the setup page lists.
-3. **Create the Slack app** at https://api.slack.com/apps, from an app manifest. To send messages to channels, the minimal bot scopes are `channels:read`, `groups:read` and `chat:write`. Add `chat:write.public` to post to public channels the bot has not joined. Approvals, reactions and file attachments need more scopes, listed on the setup page.
+3. **Create the Slack app** at https://api.slack.com/apps, from an app manifest. To send messages to channels, the minimal bot scopes are `channels:read`, `groups:read` and `chat:write`. Add `chat:write.public` to post to public channels the bot has not joined. Reactions and file attachments need more scopes, listed on the setup page. Approval requests use the same scopes as messages. To answer approvals in Slack rather than through a link, also complete the setup page's *Enable external approvals* step: *"When no Signing Secret is configured or Allow external approvals is disallowed, the Request Approval action sends an approval link via the Slack message."*
 4. **Install** the app to the workspace and copy the **Bot User OAuth Token**.
 5. **Create the connection.** Settings > Connections > Slack > **Connection**: name it and paste the token in **Bot token**.
 
@@ -345,7 +345,7 @@ input:
 | 3 (Minor) | `:large_yellow_circle:` | `Accent` |
 | 4 (Warning) | `:large_blue_circle:` | `Good` |
 
-Level names follow the Davis severity scale (see WFLOW-04 § 3); Warning and Informational events never open a problem, so a problem-triggered workflow sees levels 1–3.
+Level names follow the Davis severity scale (see WFLOW-04 § 3); Warning and Informational events never open a problem on their own, so a problem-triggered workflow normally sees levels 1–3; a Davis event processor that sets a default severity can put 4 or 5 on a problem (SaaS 1.350, WFLOW-04 § 3).
 
 ### Inline Severity Mapping
 
@@ -500,6 +500,7 @@ fetch dt.system.events, from:-24h
 fetch dt.system.events, from:-7d
 | filter event.kind == "WORKFLOW_EVENT"
 | filter event.type == "ACTION_EXECUTION"
+| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.servicenow"})
 | filter dt.automation_engine.state.is_final == true
 | summarize {total = count(), succeeded = countIf(dt.automation_engine.state == "SUCCESS")}, by:{dt.automation_engine.action.function}
 | fieldsAdd success_pct = round(succeeded * 100.0 / total, decimals: 1)
@@ -531,6 +532,7 @@ fetch dt.system.events, from:-7d
 fetch dt.system.events, from:-24h
 | filter event.kind == "WORKFLOW_EVENT"
 | filter event.type == "ACTION_EXECUTION"
+| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.servicenow"})
 | filter dt.automation_engine.state == "ERROR"
 | fields timestamp, dt.automation_engine.action.function, dt.automation_engine.task.name, dt.automation_engine.state_info
 | sort timestamp desc

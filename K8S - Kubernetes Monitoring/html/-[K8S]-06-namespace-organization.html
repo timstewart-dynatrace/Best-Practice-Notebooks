@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-06: Namespace Organization and Boundaries</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 6 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 10/13/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 6 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Organizing Kubernetes Monitoring with Namespaces</h2>
 <p>Namespaces provide logical boundaries in Kubernetes for resource isolation, access control, and organizational structure. This notebook covers namespace strategies and how to leverage them in Dynatrace for filtered views, access control, and cost allocation.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:metrics:read</code>, <code>storage:smartscape:read</code></td>
+<td><code>storage:metrics:read</code>, <code>storage:smartscape:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>
@@ -356,7 +356,7 @@ timeseries memBytes = sum(dt.kubernetes.container.memory_working_set, rollup: av
 | limit 15
 </code></pre>
 <h3>Per-Namespace Service Detection Scoping</h3>
-<p>Service detection settings — including <strong>Enhanced Endpoints for SDv1</strong> (Dynatrace v1.329+) — can be overridden per Kubernetes namespace, not just at the environment level. Useful when one namespace runs services that need different endpoint-naming behavior than the tenant default.</p>
+<p>Service detection settings — including <strong>Enhanced Endpoints for SDv1</strong> (Dynatrace 1.330+; from 1.333 for environments created in 1.329 or earlier) — can be overridden per Kubernetes namespace, not just at the environment level. Useful when one namespace runs services that need different endpoint-naming behavior than the tenant default.</p>
 <p><strong>Override path:</strong> <em>Kubernetes app → select cluster or namespace → Actions menu → Service detection settings → Process and contextualize → Services → Enhanced endpoints for SDv1</em></p>
 <p><strong>Scopes the setting can be set at</strong> — the docs list <em>&quot;the entire environment, a specific host group, or a Kubernetes namespace and cluster&quot;</em>:</p>
 <table>
@@ -544,7 +544,7 @@ ALLOW storage:buckets:read
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;ALLOW storage:events:read WHERE storage:k8s.namespace.name = &quot;production&quot;&quot;</em>, and <code>storage:buckets:read</code> <em>&quot;Required additionally to a table permission&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;storage:k8s.namespace.name - The name of the namespace.&quot;</em> (operators <code>=</code>, <code>IN</code>, <code>startsWith</code>, <code>MATCH</code>), and <code>storage:buckets:read</code> <em>&quot;Required additionally to a table permission&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="multi-tenant-clusters"></a></p>
 <h2>5. Multi-Tenant Clusters</h2>

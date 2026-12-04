@@ -1,6 +1,6 @@
 # SPANS-02: Querying Spans with DQL
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 11/11/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Mastering Span Queries in Dynatrace
 This notebook covers essential techniques for querying and filtering span data to find exactly what you need. You'll learn to filter by service, operation, and attributes to quickly locate relevant traces.
@@ -31,7 +31,7 @@ Before starting this notebook, ensure you have:
 
 - ✅ Completed **SPANS-01: Fundamentals**
 - ✅ Access to a Dynatrace environment with span data
-- ✅ Permission to read spans (`storage:spans:read`)
+- ✅ Permission to read spans (`storage:spans:read`, plus `storage:buckets:read`)
 
 <a id="dql-is-not-sql"></a>
 ## 1. DQL is NOT SQL!
@@ -186,13 +186,13 @@ fetch spans, from:-1h
 - On `span.name`, prefer `contains()` / `startsWith()` on the path stem over equality with a literal URL — span names differ by framework and instrumentation.
 - For services without the `http.route` span attribute (often Nginx, Apache, IIS in front of a backend), endpoints may collapse to `GET /*`. Use request-naming rules to recover named endpoints — see [Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1).
 
-> **Changed (SaaS 1.346 — staged rollout from 08/25/2026): fewer `/*` endpoints on SDv2.** Verbatim: *"SDv2 now derives a `http.route` in cases where OneAgent sent the fallback value of `/*`."* On services detected by **SDv2**, endpoints that previously collapsed to `GET /*` may now carry a real derived route — which is the outcome you want, and also a change in the data your saved queries match against. Two things to check once it reaches your tenant: queries or dashboards that **filter for `/*`** as a proxy for "unnamed endpoint" will match fewer rows (that population is shrinking by design, not disappearing), and any **request-naming rule you added purely to work around `/*`** may now be redundant or, worse, competing with a derived route. The `isNull(http.route)` diagnostic in §10 remains the right way to find genuinely missing routes. SDv1 services are unaffected.
+> **Changed (SaaS 1.346 — staged rollout from 08/25/2026): fewer `/*` endpoints on SDv2.** Verbatim: *"SDv2 now derives a `http.route` in cases where OneAgent sent the fallback value of `/*`."* On services detected by **SDv2**, endpoints that previously collapsed to `GET /*` may now carry a real derived route — which is the outcome you want, and also a change in the data your saved queries match against. Two things to check once it reaches your tenant: queries or dashboards that **filter for `/*`** as a proxy for "unnamed endpoint" will match fewer rows (that population is shrinking by design, not disappearing), and any **request-naming rule you added purely to work around `/*`** may now be redundant or, worse, competing with a derived route. The `isNull(http.route)` diagnostic in §9 finds routes that are missing entirely. A route that Dynatrace derived carries `supportability.is_http_route_derived == true` (the semantic dictionary: derived from `url.path` by Dynatrace rather than sent by instrumentation), so the §9 query checks both. SDv1 services are unaffected.
 
 > **Following on (SaaS 1.347 — staged rollout from 09/16/2026): those derived routes now participate in matching.** Calculated `http.route` values are included in URL path pattern-matching conditions, so a request-naming or service-detection rule written against a URL path can now match on a route that OneAgent never sent. Combined with the 1.346 derivation above, a rule that matched nothing while endpoints collapsed to `/*` can start matching without anyone editing it — review URL path pattern conditions for intended behaviour rather than assuming they are inert.
 
 **Services not affected:** external services, background activity, queue listeners, key-value stores — Enhanced Endpoints does not create endpoints for these.
 
-> <sub>**Dictionary:** `endpoint.name` (`stable`), read 10/02/2026. **Sources:** [Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — the derived `http.route` change quoted above; [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"URL path pattern matching conditions now also consider calculated HTTP.route values, correcting a previous inconsistency where these values were ignored."*</sub>
+> <sub>**Dictionary:** `endpoint.name` (`stable`), read 10/02/2026; `supportability.is_http_route_derived` (`experimental`), read 11/23/2026. **Sources:** [Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — the derived `http.route` change quoted above; [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"URL path pattern matching conditions now also consider calculated HTTP.route values, correcting a previous inconsistency where these values were ignored."*</sub>
 
 ---
 
@@ -333,7 +333,7 @@ fetch spans, from:-1h
 ```
 
 ```dql
-// Summarize HTTP status codes by route
+// Summarize HTTP status codes
 fetch spans, from:-1h
 | filter isNotNull(http.response.status_code)
 | summarize {status_count = count()}, by: {http.response.status_code}
@@ -366,7 +366,7 @@ Not every service-to-service call is an HTTP request. RPC frameworks — gRPC ab
 >
 > Use **`matchesValue(rpc.system, "grpc")`** instead: it is an exact match but **case-insensitive**, so it catches every capitalization without also matching unrelated frameworks the way `contains()` could. Before trusting any `rpc.system` filter in your own tenant, look at what is actually there:
 >
-> ```
+> ```dql
 > fetch spans, from:-1h
 > | filter isNotNull(rpc.system)
 > | summarize spans = count(), by:{rpc.system}
@@ -402,6 +402,8 @@ Until 1.343 reaches those hosts, .NET gRPC spans are **still captured** — you 
 
 The query below separates those two populations so you can see which is which.
 
+> <sub>**Sources:** [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — *"Rollout start on Jul 28, 2026"*; *"Support for .NET applications now includes the gRPC status code in traces."*</sub>
+
 ```dql
 // gRPC status-code coverage: populated vs. not-yet-instrumented.
 // A null rpc.grpc.status_code is NOT a healthy call — it means the gRPC-specific code
@@ -424,7 +426,7 @@ fetch spans, from:-1h
 
 **Python from OneAgent 1.347** (rollout from 09/30/2026): OneAgent adds OpenFeature flag monitoring for Python, for the OpenFeature SDK 0.8.0 and later. The same per-fleet rule applies — verify the OneAgent version on the Python hosts concerned.
 
-> <sub>**Sources:** [OneAgent 1.347 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347) — *"Rollout start on Sep 30, 2026"*; *"Added reporting OpenFeature flag monitoring for Python."*, [Technology support news (DT docs)](https://docs.dynatrace.com/docs/whats-new/technology) — under *1.347 OneAgent*: *"OpenFeature SDK 0.8.0+ (Python module)"*</sub>
+> <sub>**Sources:** [OneAgent 1.347 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347) — *"Rollout start on Sep 30, 2026"*; *"Added reporting OpenFeature flag monitoring for Python."*, [Technology support news (DT docs)](https://docs.dynatrace.com/docs/whats-new/technology) — under *1.347 OneAgent*: *"OpenFeature SDK 0.8.0+ (Python module)"*, [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — *"The OneAgent code module for Java now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK."*</sub>
 
 **The pre-1.343 working path is unchanged and stays valid:** set the flag variant yourself as a custom span attribute at instrumentation time (see **OTEL-04 § 5 — Span Attributes and Events**) and query it like any other business attribute. That approach is also the portable one — it works on any runtime and any agent version, and it is what you fall back to for languages the platform-native enrichment does not cover.
 
@@ -525,10 +527,10 @@ fetch spans, from:-1h
 ```
 
 ```dql
-// Find HTTP spans with missing route (potential instrumentation issue)
+// Find server HTTP spans whose route is missing or was derived by Dynatrace (potential instrumentation issue)
 fetch spans, from:-1h
-| filter isNotNull(http.request.method) and isNull(http.route)
-| fields dt.service.name, span.name, http.request.method, url.path
+| filter span.kind == "server" and isNotNull(http.request.method) and (isNull(http.route) or supportability.is_http_route_derived == true)
+| fields dt.service.name, span.name, http.request.method, http.route, supportability.is_http_route_derived, url.path
 | dedup dt.service.name, span.name
 | limit 20
 ```

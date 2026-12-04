@@ -1,6 +1,6 @@
 # OTEL-03: Collector Deployment Patterns
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 3 of 8 | **Created:** January 2026 | **Last Updated:** 10/29/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 3 of 8 | **Created:** January 2026 | **Last Updated:** 11/22/2026
 
 ## Deploying the OpenTelemetry Collector
 The OTel Collector can be deployed in various patterns depending on your infrastructure. This notebook covers deployment modes, Kubernetes configurations, and best practices for production.
@@ -128,9 +128,9 @@ spec:
         - containerPort: 4317
 ```
 
-> **Collector version currency (checked 10/28/2026):** the pins in this notebook (`otel/opentelemetry-collector-contrib:0.151.0`, Dynatrace distro `v0.48.0`) are the **validated baseline** for these examples. Newer Dynatrace-distro releases exist — up to **v0.59.0** (released 10/27/2026, wrapping upstream v0.163.0). Review the [release notes](https://github.com/Dynatrace/dynatrace-otel-collector/releases) for every version you cross before bumping; earlier examples of breaking changes include the `filter` processor's default `error_mode` changing to `ignore` (0.49), `span_metrics` rejecting duplicate dimension names at startup (0.50), and `memory_limiter` self-metrics being renamed to `otelcol_processor_memory_limiter_*` (0.51 — affects self-monitoring dashboards that chart those series). Upgrade deliberately per the always-pin guidance in this section, reviewing the [release notes](https://github.com/Dynatrace/dynatrace-otel-collector/releases) for each version you cross.
+> **Collector version currency (checked 11/22/2026):** the pins in this notebook (`otel/opentelemetry-collector-contrib:0.151.0`, Dynatrace distro `v0.48.0`) are the **validated baseline** for these examples. Newer Dynatrace-distro releases exist — up to **v0.61.0** (released 11/16/2026, wrapping upstream v0.165.0). Review the [release notes](https://github.com/Dynatrace/dynatrace-otel-collector/releases) for every version you cross before bumping; earlier examples of breaking changes include the `filter` processor's default `error_mode` changing to `ignore` (0.49), `span_metrics` rejecting duplicate dimension names at startup (0.50), and `memory_limiter` self-metrics being renamed to `otelcol_processor_memory_limiter_*` (0.51 — affects self-monitoring dashboards that chart those series). Upgrade deliberately per the always-pin guidance in this section, reviewing the [release notes](https://github.com/Dynatrace/dynatrace-otel-collector/releases) for each version you cross.
 
-> **Production image:** the DaemonSet, sidecar and gateway examples pin Contrib so the YAML runs anywhere. For production, swap in the pinned Dynatrace distribution (`ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:v0.48.0`) — Dynatrace *"recommends using the Contrib distribution only for testing purposes"*. OTEL-07 § 1 covers what Dynatrace Support covers.
+> **Production image:** the DaemonSet, sidecar and gateway examples pin Contrib so the YAML runs anywhere. For production, swap in the pinned Dynatrace distribution (`ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0`) — Dynatrace *"recommends using the Contrib distribution only for testing purposes"*. OTEL-07 § 1 covers what Dynatrace Support covers.
 
 <a id="gateway-mode"></a>
 ## 3. Gateway Mode

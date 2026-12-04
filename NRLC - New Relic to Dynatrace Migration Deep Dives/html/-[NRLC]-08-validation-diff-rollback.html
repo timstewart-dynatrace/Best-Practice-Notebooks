@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-08: Validation, Diff &amp; Rollback</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Validation is what separates a real migration from &quot;we hope this works.&quot; This deep dive covers DQL syntax validation, live tenant validation against the DT Environment Registry, diff against existing DT configuration, the rollback manifest pattern, and conversion-quality reports. These are the safety nets the migration runs through before each cutover gate.</p>
@@ -239,7 +239,7 @@ For environments where SVG doesn't render
 <p><a id="syntax"></a></p>
 <h2>2. DQL Syntax Validation</h2>
 <p>The <code>DQLSyntaxValidator</code> runs offline pattern checks: balanced parentheses and braces, a valid first command, known invalid patterns and anti-patterns. It makes no network call, so it cannot catch an unknown function or a field that does not exist.</p>
-<p>With a tenant, <code>DTEnvironmentRegistry.validate_dql_syntax</code> submits the query for execution:</p>
+<p>With a tenant and <code>DYNATRACE_OAUTH_TOKEN</code> set, <code>DTEnvironmentRegistry.validate_dql_syntax</code> submits the query for execution. Without the OAuth token it submits nothing and returns <em>&quot;No OAuth token -- live validation unavailable&quot;</em>:</p>
 <pre><code>POST /platform/storage/query/v1/query:execute
 </code></pre>
 <p>That catches parser errors, but not an unknown field: on the validation tenant, a filter on a nonexistent field returned 0 rows with an empty <code>notifications</code> array (10/31/2026). Tier 3 is what finds it.</p>
@@ -251,6 +251,9 @@ For environments where SVG doesn't render
 <li>If still failing, return failure with original DQL + attempted fix + error message</li>
 </ol>
 <p>Applied fixes are returned in <code>result.fixes[]</code> for transparency.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/registry/environment.py">registry/environment.py (migration utilities GitHub)</a>.</sub></p>
+</blockquote>
 <p><a id="tenant"></a></p>
 <h2>3. Live Tenant Validation (DTEnvironmentRegistry)</h2>
 <p>Syntax validation only confirms the DQL parses. Tenant validation confirms the DQL refers to things that exist in <em>your</em> tenant.</p>
@@ -404,7 +407,7 @@ python3 migrate.py migrate --dry-run --diff --components dashboards,alerts --out
 </tr>
 </tbody>
 </table>
-<p>The diff matches by name and only for <strong>dashboards and management zones</strong>; alerts (metric events, alerting profiles), SLOs and synthetic monitors are always reported as <code>CREATE</code>. It cannot detect drift inside a matching dashboard or an alert that a previous run already migrated — check those by hand.</p>
+<p>The diff matches by name only for <strong>dashboards</strong>, and only when <code>DYNATRACE_OAUTH_TOKEN</code> is set: it reads existing dashboards through the Document API, which the tool calls only with an OAuth bearer token (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/registry/environment.py">registry/environment.py (migration utilities GitHub)</a>). With <code>DYNATRACE_API_TOKEN</code> alone every dashboard shows as <code>CREATE</code> and none as <code>ORPHAN</code>, so the diff cannot warn about a duplicate. It also tries management zones, but calls a registry method (<code>find_management_zone</code>) that the tool does not define at commit <code>78cbfce</code>. SLOs are always reported as <code>CREATE</code>. The default (Gen3) run's alerts (workflows, anomaly detectors), synthetic tests and workload segments are not listed at all, so an empty diff does not mean nothing will be created. <code>ORPHAN</code> lists every tenant dashboard that is not in this run, so a run without <code>dashboards</code> marks every existing dashboard <code>ORPHAN</code>. It cannot detect drift inside a matching dashboard or an alert that a previous run already migrated — check those by hand.</p>
 <p>Always run <code>migrate --diff</code> with <code>--dry-run</code> before any full import. <code>--diff</code> is ignored with <code>--import-only</code>.</p>
 <p><a id="rollback"></a></p>
 <h2>6. Rollback Manifests</h2>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-12: Advanced Instrumentation &amp; Optimization</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers advanced mobile SDK techniques that go beyond automatic instrumentation. You will learn how to send custom business events, create manual and nested user actions, report errors and events programmatically, tag web requests for end-to-end tracing, instrument A/B tests and feature flags, tune SDK performance, and manage multi-app monitoring strategies. These techniques give you fine-grained control over what mobile telemetry reaches Grail and how it maps to your business logic.</p>
@@ -179,7 +179,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:bizevents:read</code> (custom business events), <code>storage:user.events:read</code>, <code>storage:user.sessions:read</code></td>
+<td><code>storage:bizevents:read</code> (custom business events), <code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Mobile App</strong></td>
@@ -313,6 +313,12 @@ uploadPhoto { result in
     }
 }
 </code></pre>
+<blockquote>
+<p><strong>Limit:</strong> <em>&quot;The maximum duration of a mobile custom action is 9 minutes.&quot;</em> <em>&quot;If a custom action takes longer than 9 minutes and is not closed, such an action is discarded.&quot;</em> Leave long-running actions before that limit.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">oneagent-sdk-for-ios (DT docs)</a> — <em>&quot;If a custom action takes longer than 9 minutes and is not closed, such an action is discarded.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android">oneagent-sdk-for-android (DT docs)</a> — <em>&quot;The maximum duration of a mobile custom action is 9 minutes.&quot;</em></sub></p>
+</blockquote>
 <h3>Action Properties</h3>
 <p>Attach custom properties to user actions for richer analysis:</p>
 <table>
@@ -413,6 +419,9 @@ fetch user.events, from:-24h
 <li>The Dynatrace server-side agent (OneAgent) reads the header and correlates the server-side span with the mobile user action</li>
 <li>The result is a single distributed trace spanning device to backend</li>
 </ol>
+<blockquote>
+<p><strong>New RUM experience:</strong> with a custom networking stack, propagate the W3C trace context instead. Call <code>Dynatrace.generateTraceContext(traceparent, tracestate)</code> (Android) or <code>Dynatrace.generateTraceContext(traceparent:tracestate:)</code> (Swift) and set the returned <code>traceparent</code> and <code>tracestate</code> headers. If the call returns null (nil), leave the request headers unchanged. The steps and samples below use the <code>x-dynatrace</code> request tag.</p>
+</blockquote>
 <h3>iOS Implementation</h3>
 <pre><code class="language-swift">// iOS -- tag an outgoing web request with a parent action
 let url = URL(string: &quot;https://api.myapp.com/checkout&quot;)!
@@ -446,7 +455,7 @@ webAction.leaveAction()
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions used <code>DTXAction.getRequestTag(for:)</code> (iOS) and <code>Dynatrace.getRequestTag(connection)</code> (Android). The documented calls are <code>action?.getTagFor(url)</code> / <code>Dynatrace.getRequestTagValue(for:)</code> on iOS and <code>action.getRequestTag()</code> / <code>Dynatrace.getRequestTag()</code> on Android, with the header name from <code>Dynatrace.getRequestTagHeader()</code>.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a> — <em>&quot;To track web requests, add the x-dynatrace HTTP header with a unique value to the web request.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a> — <em>&quot;To track web requests, add the x-dynatrace HTTP header with a unique value to the web request.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-06-web-request-performance">Web request performance — Android (DT docs)</a> — <em>&quot;Use Dynatrace.generateTraceContext(traceparent, tracestate)&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-06-web-request-performance">Web request performance — iOS (DT docs)</a> — <em>&quot;Use Dynatrace.generateTraceContext(traceparent:tracestate:) (Swift)&quot;</em>.</sub></p>
 </blockquote>
 <h3>When to Use Manual Tagging</h3>
 <table>

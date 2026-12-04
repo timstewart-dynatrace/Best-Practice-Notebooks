@@ -1,6 +1,6 @@
 # IAM-06: User Lifecycle and Provisioning
 
-> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 11/08/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Automating User Management at Scale
 Manual user management doesn't scale. This notebook covers user lifecycle automation including SCIM provisioning, JIT access, service accounts, token management, and inviting external users from other domains.
@@ -9,13 +9,14 @@ Manual user management doesn't scale. This notebook covers user lifecycle automa
 
 ## Table of Contents
 
-1. [SCIM Provisioning](#scim-provisioning)
-2. [Just-in-Time Provisioning](#just-in-time-provisioning)
-3. [User Onboarding Workflows](#user-onboarding-workflows)
-4. [User Offboarding](#user-offboarding)
-5. [Service Accounts and OAuth Clients](#service-accounts-and-oauth-clients)
-6. [API Token Management](#api-token-management)
-7. [External User and Cross-Domain Access](#external-user-and-cross-domain-access)
+1. [User Lifecycle Overview](#user-lifecycle-overview)
+2. [SCIM Provisioning](#scim-provisioning)
+3. [Just-in-Time Provisioning](#just-in-time-provisioning)
+4. [User Onboarding Workflows](#user-onboarding-workflows)
+5. [User Offboarding](#user-offboarding)
+6. [Service Accounts and OAuth Clients](#service-accounts-and-oauth-clients)
+7. [API Token Management](#api-token-management)
+8. [External User and Cross-Domain Access](#external-user-and-cross-domain-access)
 
 ---
 
@@ -27,6 +28,7 @@ Manual user management doesn't scale. This notebook covers user lifecycle automa
 | **Permissions** | `account-user-management` for user/token management |
 | **IdP** | Enterprise IdP (Okta, Azure AD, etc.) for SCIM |
 
+<a id="user-lifecycle-overview"></a>
 ## 1. User Lifecycle Overview
 
 Users have a lifecycle from creation to deactivation. Effective management requires automation at each stage.
@@ -52,7 +54,7 @@ Users have a lifecycle from creation to deactivation. Effective management requi
 | **Operate** | Normal access and usage | N/A |
 | **Review** | Periodic access review | Audit queries |
 | **Modify** | Change groups/access | SCIM update |
-| **Offboard** | Remove access | SCIM delete, JIT expiry |
+| **Offboard** | Remove access | SCIM delete; JIT and manual users removed by hand |
 
 ### Manual vs Automated
 
@@ -159,7 +161,7 @@ With SAML federation, Dynatrace creates users just in time: a federated user who
 | Aspect | JIT | SCIM |
 |--------|-----|------|
 | User created | On first login | Before login |
-| Deactivation | Manual or session-based | Automatic sync |
+| Deactivation | Manual (no JIT expiry is documented) | Automatic sync |
 | Group sync | At login only | Continuous |
 | Setup | Simple | More complex |
 | Control | Less | More |
@@ -192,7 +194,7 @@ SAML assertion includes groups, which are mapped to Dynatrace groups:
 | No pre-provisioning needed | Group sync only at login |
 | Self-service access | Harder to audit who has access |
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"During sign-in, a user that doesn't already exist in Dynatrace is created automatically."*; *"Upon a federated user's successful login, Dynatrace checks incoming group claims against SAML Group Attribute Values"*.</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"During sign-in, a user that doesn't already exist in Dynatrace is created automatically."*; *"Upon a federated user's successful login, Dynatrace checks incoming group claims against SAML Group Attribute Values"*; *"Federated users are created or updated on the fly after successful authentication"*. **Derived:** the page documents JIT creation and update but no expiry or deactivation, so a JIT user stays until removed.</sub>
 
 <a id="user-onboarding-workflows"></a>
 ## 4. User Onboarding Workflows
@@ -431,7 +433,10 @@ Use audit logs to track token activity.
 fetch dt.system.events, from:-7d
 | filter event.kind == "AUDIT_EVENT"
 | filter authentication.type == "TOKEN"
-| summarize calls = count(), by:{user.id, event.provider}
+// Calls made with a classic access token carry user.id "UNKNOWN" (about 48,000 of 55,000 TOKEN calls over
+// 7 days on the validation tenant, 12/03/2026), so group by authentication.token as well — the
+// dictionary's "public token identifier of authentication.type 'TOKEN'" (experimental, read 12/03/2026).
+| summarize calls = count(), by:{user.id, authentication.token, event.provider}
 | sort calls desc
 | limit 25
 ```
@@ -488,7 +493,7 @@ Not all users come from your corporate directory. Consultants, partners, vendors
 
 **Account Management UI:**
 
-1. Navigate to **Account Management** → **Identity & access management** → **People**
+1. Navigate to **Account Management** → **Identity & access management** → **User management**
 2. Click **Invite user**
 3. Enter the external user's email address (any domain — no allowlisting required)
 4. The user receives an email invitation to create a Dynatrace account or log in with existing credentials
@@ -561,7 +566,7 @@ The Account Management API supports programmatic user invitation:
 | **Token creation** | External users with appropriate permissions can create API tokens — monitor via audit logs |
 | **Offboarding** | External users must be explicitly removed; they are not deactivated by your corporate IdP offboarding flow |
 | **Regular access reviews** | Review external user access quarterly (or more frequently for privileged access) |
-| **Fallback admin** | Keep a non-federated user with Account manager permissions as the break-glass account, so an IdP or federation problem cannot lock you out |
+| **Fallback admin** | Keep a non-federated user (an email address on a domain that is not federated to your IdP) with Account manager permissions as the break-glass account, so an IdP or federation problem cannot lock you out |
 
 ### External User Offboarding Checklist
 
@@ -625,7 +630,7 @@ In this notebook, you learned:
 - [Add a user to groups (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/user-management-api/post-user-groups) — *"Adds a user to groups. Any existing group membership remains unaffected."*
 - [Remove a user from groups (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/user-management-api/delete-user-groups)
 - [Token concepts (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/token-concepts) — the IAM token types table lists *"Expiry configurable?"* as *"No"* for OAuth tokens
-- [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*; break-glass: *"we recommend that you invite a non-federated user to the environment with Account manager permissions"*
+- [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*; break-glass: *"we recommend that you invite a non-federated user to the environment with Account manager permissions"*; *"enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)"*
 
 ---
 

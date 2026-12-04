@@ -1,6 +1,6 @@
 # WEBRUM-07: Session Replay
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 7 of 10 | **Created:** March 2026 | **Last Updated:** 10/31/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 7 of 10 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -28,7 +28,7 @@ Session Replay allows you to visually replay a user's interaction with your web 
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Session Replay license |
 | **Session Replay Enabled** | Configured for at least one web application |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, Session Replay viewer permission |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:buckets:read`, Session Replay viewer permission |
 | **Previous Notebooks** | WEBRUM-01: RUM Fundamentals, WEBRUM-04: Session Analysis |
 
 <a id="how-it-works"></a>
@@ -70,7 +70,7 @@ Session Replay captures real user interactions, which may include sensitive data
 | Option | What is masked | When to use |
 |--------|----------------|-------------|
 | **Mask all** | All texts, user input, attribute values, and images | Testing Session Replay, or confirming that confidential data is not collected |
-| **Mask user input** | All user input, including options in list boxes. Default since Dynatrace 1.262 | Confidential information comes only from user input |
+| **Mask user input** | All user input, including options in list boxes. The default option | Confidential information comes only from user input |
 | **Allow list** | Everything in *Mask all*, except the elements you specify | The documented recommendation for most applications |
 | **Block list** | Only the elements you specify | You want to clear rules from the *Mask all* set, or add your own |
 
@@ -105,7 +105,7 @@ From the application settings, go to **General settings > Data privacy > Session
 > **Warning:** Always err on the side of over-masking. It is better to mask non-sensitive content than to accidentally capture PII. Conduct a privacy review before enabling Session Replay in production.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web) — *"Mask user input is the default masking option starting with Dynatrace version 1.262"*; *"you can use data-dt-mask instead of data-dtrum-mask"*; *"General settings > Data privacy > Session Replay"*</sub>
+> - <sub>[Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web) — *"Mask user input is the default masking option."*; *"you can use data-dt-mask instead of data-dtrum-mask"*; *"General settings > Data privacy > Session Replay"*</sub>
 > - <sub>[Session Replay for strong privacy requirements (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-web/session-replay-strong-privacy-req-web) — *"Each HTML element that contains only allowed content can be marked with the attribute data-dtrum-allow"*</sub>
 
 <a id="configuration"></a>
@@ -155,7 +155,8 @@ Use DQL to identify sessions that have replay data available, then navigate to t
 //   browserFamily -> browser.name     osFamily -> os.name
 //   application -> frontend.name (stable; an array on user.sessions, so expand it before grouping)
 //                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name
+//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
+//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
 //   screen.width|height -> browser.window.width|height
 //   dom.interactive.time -> performance.dom_interactive
 //   load.event.time -> performance.load_event_end
@@ -216,6 +217,8 @@ The queries above filter for `characteristics.has_replay == true`. A `false` —
 
 **Forthcoming — SaaS 1.344 (released 07/27/2026, staged tenant rollout from 07/29/2026): Session Replay reports the reason itself.** Users & Sessions gains specific information about why session recordings become unavailable, which collapses the elimination exercise below into a single read in the UI. Verify 1.344 has reached your tenant before relying on it; until then — and for any tenant still on an earlier sprint — the manual order below is the working path.
 
+**Semantic Dictionary 1.352 adds `replay.status` (`experimental`) to user sessions.** It is *"an array with one entry per frontend, each holding the frontend.name and the Session Replay status with the highest severity received for that frontend."* The statuses include `cost_control`, `view_excluded`, `unsupported_browser`, `disabled` and `no_license`, *"and the list can grow"*; the field is *"Omitted when no replay status was received."* Check that it is populated on your tenant before relying on it; until it is, the manual order below is the working path.
+
 **Eliminate in this order.** In community practice the sequence that pays off is cheapest and most likely first, so you rarely reach the bottom.
 
 1. **Sampling rate.** Compute actual replay coverage (the third query in this section) and compare it against the effective rate — RUM cost and traffic control × Session Replay cost and traffic control. If coverage ≈ that effective rate, **nothing is broken** — you are looking at sampling, and the fix is to raise the rate, not to debug.
@@ -229,6 +232,8 @@ That order also sorts by what you can act on — 1 and 2 are configuration you c
 > - <sub>[Dynatrace SaaS release notes 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — Session Replay unavailability details in Users & Sessions</sub>
 > - <sub>[Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web) — *"Actual percentage of sessions recorded with SR = cost and traffic control for RUM × cost and traffic control for Session Replay"*; *"If Session Replay is enabled and no URL exclusion rules are defined, all pages are recorded with Session Replay by default."*</sub>
 > - <sub>[Technical restrictions for Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-restrictions-web)</sub>
+> - <sub>[Semantic Dictionary 1.352 changelog (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-352) — *"Added User session replay.status"*</sub>
+> - <sub>[User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — `replay.status`: *"Omitted when no replay status was received."*</sub>
 
 <a id="correlating-data"></a>
 

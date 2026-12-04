@@ -1,6 +1,6 @@
 # ADOPT-02: Platform Health Assessment
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 2 of 6 | **Created:** March 2026 | **Last Updated:** 10/23/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 2 of 6 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ A healthy observability platform is the foundation for everything else — alert
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | Dynatrace SaaS (Grail) on the Dynatrace Platform Subscription (DPS) for § 1.2 and § 6. The DQL does not apply to Dynatrace Managed, which has no Grail. |
-| **Permissions** | `storage:entities:read`, `storage:smartscape:read`, `storage:metrics:read`, `storage:logs:read`, `storage:spans:read`, `storage:system:read` |
+| **Permissions** | `storage:entities:read`, `storage:smartscape:read`, `storage:metrics:read`, `storage:logs:read`, `storage:spans:read`, `storage:system:read`, `storage:buckets:read` |
 | **Data** | At least 24 hours of OneAgent data |
 | **Audience** | Platform engineers, Dynatrace administrators |
 
@@ -207,7 +207,7 @@ ActiveGates serve as routing, monitoring extension, and API endpoints. Their hea
 
 ```dql
 // List all ActiveGates with their properties
-smartscapeNodes "ACTIVEGATE"
+smartscapeNodes "ACTIVEGATE", from:-24h
 | fields name, version = dt.active_gate.version, group = dt.active_gate.group.name, zone = dt.network_zone.id, is_containerized, modules
 | sort name asc
 
@@ -312,7 +312,7 @@ Combine the results from the queries above into a regular health scorecard. Revi
 
 - Platform health assessment should be a regular practice, not a one-time exercise
 - OneAgent coverage and data ingestion stability are the two most critical health indicators
-- A simple scorecard with 8-10 metrics provides actionable visibility into platform health
+- A simple scorecard with eight metrics (§ 7) provides actionable visibility into platform health
 - Gaps discovered here directly inform your maturity roadmap from ADOPT-01
 
 ### Next Steps

@@ -1,8 +1,8 @@
 # M2S-99: Best Practice Summary
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 11/20/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
-A definitive, actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice specifies the exact setting or action, its priority, and its step. No hedging—follow these and your migration succeeds.
+An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice specifies the exact setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.
 
 ## The 9-Step Migration Framework
 
@@ -20,7 +20,7 @@ The M2S series follows a structured, step-based approach to Managed-to-SaaS migr
 | 8 | **Expand** | Adopt New SaaS Capabilities |
 | 9 | **Optimize** | Validate, Optimize, and Decommission |
 
-> **OneAgent Attribute Enrichment (1.333+):** OneAgent can enrich all telemetry (metrics, spans, logs, events) with primary fields (`dt.security_context`, `dt.cost.costcenter`) and primary tags (`primary_tags.environment`, `primary_tags.team`) at the source. More efficient than auto-tags — feeds directly into OpenPipeline routing, bucket assignment, and Grail permissions. Configure via `oneagentctl --set-host-tag` or `--set-host-tag` at install time. See [docs](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
+> **OneAgent Attribute Enrichment (1.333+):** OneAgent can enrich all telemetry (metrics, spans, logs, events) with primary fields (`dt.security_context`, `dt.cost.costcenter`) and primary tags (`primary_tags.environment`, `primary_tags.team`) at the source. Enriching at the source needs no additional configuration in Dynatrace, and primary tags and fields are the foundation for OpenPipeline routing, bucket assignment, and Grail permissions. Configure via the installer's `--set-host-tag` parameter at install time, or `oneagentctl --set-host-tag` on existing installations. See [docs](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
 
 ## The 11-Step Order of Operations (Upgrade Phase)
 
@@ -117,7 +117,7 @@ Within the upgrade phase, follow this precise execution order:
 | Practice | Recommended Setting/Value | Priority |
 |----------|--------------------------|----------|
 | Migrate configurations BEFORE redirecting OneAgents | Deploy foundational settings (management zones, tags, service detection rules) to SaaS before any agents start reporting. | Critical |
-| Follow the 4-wave deployment order | **Wave 1:** Management zones, auto-tagging rules, host groups. **Wave 2:** Service detection, request attributes, deep monitoring. **Wave 3:** Alerting profiles, anomaly detection, SLOs. **Wave 4:** Dashboards, remaining configs. | Critical |
+| Follow the 4-wave deployment order | **Wave 1:** Management zones, auto-tagging rules, host groups. **Wave 2:** Service detection, request attributes, deep monitoring, plus the settings on the documented manual-migration list (such as merged services and key requests), re-created by hand. **Wave 3:** Alerting profiles, anomaly detection, SLOs. **Wave 4:** Dashboards, remaining configs. | Critical |
 | Use `oneagentctl` to reconfigure (not reinstall) | Run one call: `oneagentctl --set-server="https://{tenant}.live.dynatrace.com:443/communication" --set-tenant={tenant} --set-tenant-token={token} --restart-service`. Omitting `--set-tenant` leaves the agent on its Managed environment ID. Preserves the installation and host metadata; entity IDs are re-minted. | Critical |
 | Restart application processes after migration | Full-stack monitoring requires process restarts—Java, .NET, Node.js, PHP all inject instrumentation at process startup. Without restart: host metrics flow but **no distributed tracing, no service detection, no code-level visibility**. | Critical |
 | Migrate non-production first, then production | Validate data flow on non-prod hosts before touching production. Apply lessons learned to each subsequent wave. | Critical |
@@ -174,10 +174,10 @@ Within the upgrade phase, follow this precise execution order:
 |----------|--------------------------|----------|
 | Allow for the baseline relearn window | In community practice: availability ~2–3 days, response time and error rate ~1–2 weeks, resource usage and traffic ~2–4 weeks. Measure each host's history depth with the FAQ-25 § 5 query instead of guessing. Do not disable alerting. | Critical |
 | Tune alert thresholds after the baseline period | Not during it — thresholds set against a half-learned baseline get baked in. Then: tune noisy detectors, set a Minimum duration on notifying workflows, and fix missing alerts. | Recommended |
-| Compare entity counts against inventory | Run `fetch dt.entity.host, from:-24h \| summarize count()` (and the same window for service, application, process_group, synthetic_test). Without `from:`, only entities seen in the last 2 hours are counted. Counts must match the planning-phase inventory. | Critical |
-| Verify metrics flow with no gaps >15 minutes | Run `timeseries avg(dt.host.cpu.usage), from:-1h, by:{dt.entity.host}` and check for nulls. Any host returning null has a data gap. | Critical |
-| Validate log ingestion is continuous | Run `fetch logs, from:-1h \| summarize count(), by:{bin(timestamp, 5m)}` and confirm no 5-minute buckets with zero count. | Critical |
-| Confirm distributed traces are flowing | Run `fetch spans, from:-1h \| summarize count(), by:{bin(start_time, 5m)}`. Zero spans after agent migration means application processes need restart. | Critical |
+| Compare entity counts against inventory | Run `fetch dt.entity.host, from:-24h \| summarize count()` (services and process groups the same way; applications via `smartscapeNodes "FRONTEND", from:-24h \| filter frontend.type == "web"`, synthetic monitors via `smartscapeNodes {"BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITOR"}, from:-24h`, as in M2S-09 § 1.1). Without `from:`, only entities seen in the last 2 hours are counted. Counts must match the planning-phase inventory. | Critical |
+| Verify metrics flow with no gaps >15 minutes | Run `timeseries avg(dt.host.cpu.usage), from:-1h, to:-5m, by:{dt.entity.host}` (`to:-5m` leaves out the minutes still being filled, which read as null on healthy hosts). Any host without a `paasVendorType` that is missing from the result, or has null buckets, has a data gap. PaaS hosts (for example AWS ECS Fargate) report no `dt.host.cpu.usage`, so they never appear in this query. | Critical |
+| Validate log ingestion is continuous | Run `fetch logs, from:-1h, to:-5m \| makeTimeseries c = count(default: 0), interval: 5m` and confirm no interval is 0 (a `summarize … by:{bin()}` result leaves empty intervals out, so it never shows a gap). | Critical |
+| Confirm distributed traces are flowing | Run `fetch spans, from:-1h, to:-5m \| makeTimeseries c = count(default: 0), interval: 5m, time: start_time` and check for 0 intervals. Zero spans after agent migration means application processes need restart. | Critical |
 | Get stakeholder sign-off | Obtain written approval from: Platform Team Lead, Security Team, Application Teams, Executive Sponsor. | Critical |
 | Keep Managed running 2–4 weeks post-migration | Maintain access for historical reference and comparison. Decommission only after full validation period. | Recommended |
 | Archive migration artifacts before decommission | Save SaaS Upgrade Assistant deploy result CSVs, entity inventory spreadsheets, and configuration mapping documents before decommissioning Managed. | Recommended |

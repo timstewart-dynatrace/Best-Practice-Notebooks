@@ -1,6 +1,6 @@
 # OPIPE-05: Business & Security Event Pipelines
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 11/27/2026
 
 ## Processing Business Transactions and Security Events at Ingestion
 
@@ -29,7 +29,7 @@ This notebook covers the Business Events and Security Events scopes in OpenPipel
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail and business events enabled |
-| **Permissions** | `storage:bizevents:read`, `storage:security.events:read`; `settings:objects:write` on the `builtin:openpipeline.bizevents.*` / `builtin:openpipeline.security.events.*` schemas to configure pipelines (OpenPipeline configuration is stored as Settings objects) |
+| **Permissions** | `storage:buckets:read` (required in addition to a table permission), `storage:bizevents:read`, `storage:security.events:read`; `settings:objects:write` on the `builtin:openpipeline.bizevents.*` / `builtin:openpipeline.security.events.*` schemas to configure pipelines (OpenPipeline configuration is stored as Settings objects) |
 | **Data** | Business events ingested via OneAgent capture rules, the RUM API, the business events API, or OpenPipeline extraction |
 | **Recommended** | **OPIPE-01** (multi-scope architecture), **BIZEV** series for business event analytics |
 
@@ -231,6 +231,10 @@ Extract operational KPIs from both business and security events for dashboards a
 | Attack attempts per hour | `DETECTION_FINDING` events | Counter metric; sum per hour at query time |
 | Open vulnerabilities | Vulnerability events | Not a metric-extraction job — metric processors count, sum and histogram; they do not count distinct values. Query `security.events` directly |
 | Failed auth attempts | Authentication events | Extract count where `status == "FAILED"` |
+
+> **Built-in security events need SaaS 1.353.** The security-events migration guide lists metric extraction among the changes that *"come with the new bucket"*: *"You can configure security events in OpenPipeline like any other data, including processing rules, metric extraction, dt.security_context for record-level access control, dt.cost.costcenter for cost allocation, and routing to custom buckets."* Until SaaS 1.353 reaches your tenant, these extraction rules see only security events ingested from third-party tools. Built-in events, such as Runtime Application Protection detections, are not processed by your pipelines until then (see *Today vs from SaaS 1.353* in §5).
+>
+> <sub>**Sources:** [Migrate to the new security.events bucket setup (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/migrate-security-events-storage), [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Built-in security events are usable in OpenPipeline. From Dynatrace version 1.353, you can configure them exactly as you configure events, logs, and traces"*.</sub>
 
 ```dql
 // Security event trend over 7 days

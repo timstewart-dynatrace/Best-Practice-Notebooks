@@ -1,6 +1,6 @@
 # SPANS-07: Grail Buckets & OpenPipeline
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 10/28/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Data Architecture and Processing for Distributed Traces
 This notebook covers Dynatrace Grail's bucket architecture for span storage, OpenPipeline configuration patterns, and data governance strategies.
@@ -109,7 +109,7 @@ Use the `bucket:` parameter to query from specific buckets for improved performa
 
 ```dql
 // Query spans from the default bucket
-// Run cell 6 first to see which buckets your spans are in, and use those names.
+// Run the § 3 Bucket Discovery query first to see which buckets your spans are in, and use those names.
 fetch spans, from:-1h, bucket: {"default_spans"}
 | filter span.kind == "server"
 | fields start_time, dt.service.name, span.name, duration
@@ -120,8 +120,8 @@ fetch spans, from:-1h, bucket: {"default_spans"}
 ```dql
 // Query from multiple buckets (if you have custom buckets)
 // Replace with your actual bucket names
-// Run cell 6 first to see which buckets your spans are in, and use those names.
-fetch spans, from:-1h, bucket: {"default_spans"}
+// Run the § 3 Bucket Discovery query first to see which buckets your spans are in, and use those names.
+fetch spans, from:-1h, bucket: {"default_spans", "your_custom_bucket"}
 | filter span.kind == "server"
 | summarize {span_count = count()}, by:{dt.service.name}
 | sort span_count desc
@@ -224,7 +224,7 @@ fetch spans, from:-1h
 fetch spans, from:-1h
 | summarize {
     count = count(),
-    error_count = countIf(span.status_code == "error")
+    error_count = countIf(span.status_code == "error" or http.response.status_code >= 500)
   }, by:{dt.service.name, span.name}
 | fieldsAdd error_rate = (error_count * 100.0) / count
 | filter count > 1000 and error_rate < 0.1
@@ -265,14 +265,14 @@ Two **Add fields** processors (static values):
 | `matchesValue(dt.service.name, "checkout*")` | `business.domain = "commerce"`, `business.criticality = "high"` |
 | `matchesValue(dt.service.name, "payment*")` | `business.domain = "finance"`, `business.criticality = "critical"` |
 
-`dt.service.name` is present on every span on the validation tenant; `service.name` only on OpenTelemetry spans — match on the field your spans carry, and confirm it in the pipeline's sample-data preview.
+`dt.service.name` is present on every span on the validation tenant; `service.name` on OpenTelemetry spans and only rarely on OneAgent spans — match on the field your spans carry, and confirm it in the pipeline's sample-data preview.
 
 ```dql
 // Example: Fields you might want to pre-compute
 fetch spans, from:-1h
 | fieldsAdd 
     duration_ms = duration / 1ms,
-    is_error = span.status_code == "error",
+    is_error = span.status_code == "error" or http.response.status_code >= 500,
     latency_bucket = if(
         duration < 100ms, "fast",
         else: if(duration < 1s, "normal",
@@ -305,8 +305,8 @@ A **route** sends a record to a **pipeline** (first match wins); the pipeline's 
 
 | Matching condition | Bucket |
 |--------------------|--------|
-| `deployment.environment == "production"` | `spans_production_90d` |
-| `deployment.environment == "staging"` | `spans_staging_7d` |
+| `deployment.environment.name == "production"` | `spans_production_90d` |
+| `deployment.environment.name == "staging"` | `spans_staging_10d` |
 | `true` (last) | `spans_default` |
 
 ### OpenPipeline Example: Route by Sensitivity (routes)
@@ -355,7 +355,7 @@ If you tail-sample in a Collector, compute service metrics **before** the sample
 fetch spans, from:-1h
 | summarize {
     total = count(),
-    errors = countIf(span.status_code == "error"),
+    errors = countIf(span.status_code == "error" or http.response.status_code >= 500),
     slow = countIf(duration > 1s)
   }, by:{dt.service.name}
 | fieldsAdd error_rate = (errors * 100.0) / total
@@ -367,18 +367,19 @@ fetch spans, from:-1h
 
 ```dql
 // Calculate potential savings from filtering
+// health_checks uses the Drop record condition from section 5, so it counts what that rule removes
 fetch spans, from:-1h
 | summarize {
     total = count(),
     health_checks = countIf(
-        contains(span.name, "health") or 
-        contains(span.name, "ready") or
-        contains(span.name, "alive")),
+        matchesValue(span.name, "*health*") or
+        matchesValue(span.name, "*/ready*") or
+        matchesValue(span.name, "*/alive*")),
     static_assets = countIf(
         endsWith(url.path, ".js") or
         endsWith(url.path, ".css") or
         endsWith(url.path, ".png")),
-    errors = countIf(span.status_code == "error"),
+    errors = countIf(span.status_code == "error" or http.response.status_code >= 500),
     slow = countIf(duration > 1s)
   }
 | fieldsAdd droppable = health_checks + static_assets
@@ -445,7 +446,7 @@ Use bucket-based queries to implement access control patterns.
 |-----------|---------------|-----------|
 | Team A (Frontend) | spans_frontend | 35 days |
 | Team B (Backend) | spans_backend | 35 days |
-| Platform/SRE | All buckets | 35 days |
+| Platform/SRE | spans_frontend, spans_backend, default_spans | 35 / 35 / 10 days |
 | Compliance | audit_spans | 1 year |
 -->
 
@@ -514,7 +515,7 @@ Continue to **SPANS-08: Cost-Efficient DQL Queries** to learn:
 - Optimizing DQL queries for cost efficiency
 - Query cost estimation techniques
 - Best practices for production queries
-- Indexed fields and performance strategies
+- Selective filters and data skipping (Grail has no field indexes)
 
 🆕 **New Addition (March 2026):** For configuring span processing pipelines (filtering, enrichment, sampling-aware metrics), see **OPIPE-02: Span Processing & Enrichment**.
 

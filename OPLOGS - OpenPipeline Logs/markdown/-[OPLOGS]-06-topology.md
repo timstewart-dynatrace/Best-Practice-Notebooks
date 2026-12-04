@@ -1,6 +1,6 @@
 # OPLOGS-06: Topology & Entity Context
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 11/06/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Leveraging Entity Relationships in Log Analysis
 This notebook explores how Dynatrace enriches logs with entity context (hosts, processes, services, Kubernetes) for topology-aware analysis.
@@ -175,7 +175,7 @@ fetch logs, from: now() - 1h
 
 <a id="kubernetes-topology"></a>
 ## 4. Kubernetes Topology
-OpenPipeline enriches container logs with rich Kubernetes context.
+Container logs carry Kubernetes context, such as `k8s.namespace.name` and `k8s.pod.name`, which the queries below group by.
 
 ```dql
 // Logs by Kubernetes namespace
@@ -310,6 +310,7 @@ fetch logs, from: now() - 1h
 // Trace correlation: Logs with trace context
 fetch logs, from: now() - 1h
 | filter isNotNull(trace_id) OR isNotNull(span_id)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {
     logs_with_trace = count(),
     unique_traces = countDistinct(trace_id)
@@ -343,6 +344,7 @@ fetch logs, from: now() - 1h
 // Discovery query to find entity IDs
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.entity.host)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {sample = takeFirst(dt.entity.host)}, by: {k8s.namespace.name}
 | limit 10
 ```
@@ -355,6 +357,7 @@ Use entity context to create meaningful alert conditions.
 // Alert pattern: Errors per namespace (for threshold alerting)
 fetch logs, from: now() - 15m
 | filter status == "ERROR"
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {error_count = count()}, by: {k8s.namespace.name}
 | filter error_count > 10
 | sort error_count desc

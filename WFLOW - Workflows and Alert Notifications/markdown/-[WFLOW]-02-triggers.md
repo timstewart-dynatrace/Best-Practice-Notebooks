@@ -1,6 +1,6 @@
 # WFLOW-02: Triggers & Event Types
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/01/2026
 
 ## Event-Driven Workflow Triggers
 Triggers determine when workflows execute. This notebook covers all trigger types, detected problem events, Davis events, schedules, and custom event triggers.
@@ -38,6 +38,8 @@ Triggers determine when workflows execute. This notebook covers all trigger type
 | **Schedule** | A fixed time, a time interval or a cron expression comes due | Reports, health checks, cleanup jobs |
 | **On-Demand** | Manual execution or API call | Testing, ad-hoc automation |
 | **Event** | Any event matching a DQL matcher in `events`, `bizevents`, `security.events` or `dt.system.events` | Business process automation |
+
+> **`dt.system.events` has a limit.** Per [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger): *"For dt.system.events, only system events ingested through OpenPipeline can trigger workflows."* and *"Most system event types are routed through OpenPipeline, but a few are not."*
 
 ![Trigger Types Overview](images/02-trigger-types-overview.png)
 
@@ -257,10 +259,10 @@ trigger:
 
 - **Stagger start times.** Dynatrace's guidance: *"stagger their start times by a few minutes, for example, 00:00 , 00:03 , and 00:07 ."* Pinning many workflows to :00 bursts load on the systems they call.
 - **Set the time zone explicitly.** For cron, *"The time zone defaults to your browser's locale."*
-- **Check the next runs.** Use **Next scheduled executions** in the trigger configuration before saving.
+- **Check the next runs.** Select **Show next 10 runs** in the trigger configuration before saving.
 - **Don't schedule more often than the work needs.** Each run costs Standard Function Calls, and DQL tasks consume query volume.
 
-> <sub>**Sources:** [Workflow schedule trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/schedules); [Automation client SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-automation/) — `Schedule` / `CronTrigger`.</sub>
+> <sub>**Sources:** [Workflow schedule trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/schedules) — *"For all schedule types, verify the schedule before saving by selecting Show next 10 runs in the trigger configuration."*; [Automation client SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-automation/) — `Schedule` / `CronTrigger`.</sub>
 
 <a id="on-demand-trigger"></a>
 ## 5. On-Demand Trigger
@@ -416,7 +418,7 @@ Templates written for Dynatrace Classic, and earlier revisions of this series, r
 | `event()["problem_id"]` | `event()["event.id"]` | `{PID}` |
 | `event()["severity"] == "CRITICAL"` | `event()["event.category"] == "AVAILABILITY"` (kind of problem), or `(event().get("event.severity") \| int(5)) <= 2` (1–5 scale) | `event.severity` is `stable` (semantic dictionary, read 11/11/2026); see WFLOW-04 §3 |
 
-> <sub>**Sources:** [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference) — the expression list (`event()`, `execution()`, `input()`, `problem_link()`). [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the placeholder-to-field mapping; `{ProblemURL}` → `{{ problem_link() }}`: *"Evaluates only in workflows with a Davis problem trigger"*. **Dictionary:** `event.name`, `event.status`, `event.category` (`stable`), `event.severity` (`experimental`), read 09/24/2026.</sub>
+> <sub>**Sources:** [Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/reference) — the expression list (`event()`, `execution()`, `input()`, `problem_link()`). [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the placeholder-to-field mapping; `{ProblemURL}` → `{{ problem_link() }}`: *"Evaluates only in workflows with a Davis problem trigger"*. **Dictionary:** `event.name`, `event.status`, `event.category` (`stable`), read 09/24/2026; `event.severity` (`stable`), read 11/23/2026.</sub>
 
 <a id="davis-problem-payload-reference"></a>
 ## 8. Davis Problem Event Payload Reference
@@ -455,7 +457,7 @@ Workflows on a Detected Problem trigger receive one `event` object: the `dt.davi
 
 There is no `problem_url` field. Use the `{{ problem_link() }}` expression.
 
-> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"To browse past occurrences, explore available fields, and test filter conditions before configuring the trigger, run this query in a notebook"*. [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the placeholder mapping and the deprecations: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities."* **Dictionary:** `event.name`, `event.status`, `event.category` (`stable`), `event.severity`, `event.status_transition` (`experimental`), read 09/24/2026. **Observed 09/24/2026:** the *Present* column records a 7-day field-presence count on a validation tenant — what one tenant's payloads carried, not a documented guarantee.</sub>
+> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"To browse past occurrences, explore available fields, and test filter conditions before configuring the trigger, run this query in a notebook"*. [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the placeholder mapping and the deprecations: *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities."* **Dictionary:** `event.name`, `event.status`, `event.category` (`stable`), read 09/24/2026; `event.severity` (`stable`) and `event.status_transition` (`experimental`), read 11/23/2026. **Observed 09/24/2026:** the *Present* column records a 7-day field-presence count on a validation tenant — what one tenant's payloads carried, not a documented guarantee.</sub>
 
 **Where the entity fields come from.** `affected_entity_ids`, `root_cause_entity_id`, and `smartscape.affected_entities` are populated from the Davis events Dynatrace grouped into this problem, and that grouping runs on `dt.smartscape_source.id` — the Smartscape entity ID an event carries when it is properly attributed (84.9% of Davis events on a validation tenant over 7 days, 08/11/2026). Events naming the same entity within the correlation window merge into the single problem this payload describes.
 
@@ -550,9 +552,9 @@ fetch dt.davis.problems, from:-7d
 ### 8.5. Cross-References
 
 - **WFLOW-04 §3 *Routing by Severity*** consumes `event.severity` and `event.category` from this payload to fan notifications out to team channels.
-- **WFLOW-04 §4 *Routing by Team/Service*** reads entity tags (custom tags like `team:checkout`) and `affected_entity_types`.
+- **WFLOW-04 §4 *Routing by Team/Service*** reads ownership tags (`owner:checkout`) from `entity_tags`.
 - **WFLOW-05 *Incident Management*** uses `display_id`, `{{ problem_link() }}`, `event.status`, and `event.start` to create and update tickets through the lifecycle.
-- **WFLOW-07 *Remediation*** branches on `root_cause_entity_id` and `event.name` to pick the right runbook task, and joins `event.id` to `dt.davis.problems` for richer context before acting.
+- **WFLOW-07 *Remediation*** branches on the root-cause entity (`root_cause.smartscape_entity`, falling back to `root_cause_entity_id`) and on `event.name` to pick the runbook task.
 
 ### 8.6. Caveats
 

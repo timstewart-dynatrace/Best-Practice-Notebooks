@@ -1,6 +1,6 @@
 # MOBL-03: Android SDK Setup (Kotlin & Jetpack Compose)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 11/13/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -62,9 +62,9 @@ While in the Dynatrace UI, review these settings:
 | **Session replay** | Enable if you need visual session data (increases data volume) |
 | **Data privacy** | Configure according to your organization's requirements |
 
-> **Upgrading a RUM Classic Android frontend?** Turn RUM on for it: **Experience Vitals > Overview > Mobile** → select the frontend → **Settings** → under **Enablement and cost control**, turn on **RUM**. For all mobile frontends at once: **Settings > Collect and capture > Real User Monitoring > Enablement and cost control > Mobile** → **RUM**. The `user.events` / `user.sessions` queries in this series read the data RUM sends to Grail.
+> **Upgrading a RUM Classic Android frontend?** Turn RUM on for it: **Experience Vitals > Overview > Mobile** → select the frontend → **Settings** → under **Enablement and cost control**, turn on **RUM**. For all mobile frontends at once: **Settings > Collect and capture > Real User Monitoring > Enablement and cost control > Mobile** → **RUM**. The `user.events` / `user.sessions` queries in this series read the data RUM sends to Grail. RUM requires OneAgent for Android 8.329+, and user actions require 8.343+: on an older agent, the user-action queries return no rows.
 
-> <sub>**Sources:** [Initial setup for Android frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup) — *"Select Frontend in the upper-right corner. Select the Mobile type of frontend."*; [Enable RUM for Android frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends) — *"If you already monitor your Android frontends with RUM Classic, upgrading to RUM requires only a configuration change."*, *"Under Enablement and cost control , turn on RUM ."*</sub>
+> <sub>**Sources:** [Initial setup for Android frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup) — *"Select Frontend in the upper-right corner. Select the Mobile type of frontend."*; [Enable RUM for Android frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends) — *"If you already monitor your Android frontends with RUM Classic, upgrading to RUM requires only a configuration change."*, *"Under Enablement and cost control , turn on RUM ."*, *"The OneAgent for Mobile version is OneAgent for Android version 8.329+."*, *"user actions require OneAgent for Android version 8.343+"*</sub>
 
 <a id="gradle-plugin"></a>
 ## 2. Gradle Plugin Setup
@@ -405,7 +405,7 @@ Finally, verify the full range of event types being captured:
 // Android app event-type inventory -- one count per event characteristic.
 // Select event types with the stable characteristics.has_* flags, not characteristics.classifier
 // (corrected 11/11/2026): the dictionary calls classifier "not intended for query usage" and
-// Semantic Dictionary 1.349 removes it from the user-event models. The flags can overlap
+// Semantic Dictionary 1.349 removes it from the user-event models (1.350 re-lists it under Basic). The flags can overlap
 // (a failed request is both a request and an error), so the columns need not add up to total_events.
 fetch user.events, from:-1h
 | filter in(dt.rum.agent.type, {"android", "ios"}) and os.name == "Android"

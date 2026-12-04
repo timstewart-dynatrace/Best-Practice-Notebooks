@@ -1,6 +1,6 @@
 # DTM-00: The Dynatrace Managed Journey
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 00 — The Dynatrace Managed Journey | **Created:** October 2026 | **Last Updated:** 10/29/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 00 — The Dynatrace Managed Journey | **Created:** October 2026 | **Last Updated:** 11/27/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -37,7 +37,7 @@ This series covers what is specific to running **Dynatrace Managed**, the self-h
 <a id="scope"></a>
 ## 1. Scope
 
-Every notebook in this series applies to **Dynatrace Managed only**. Managed has no Grail: Dynatrace describes Grail as *"available only in Dynatrace deployed as SaaS."* So the series contains no DQL and no importable notebook JSON. Every check is a Cluster Management Console (CMC) view, a cluster event, or a Cluster API call, and the series is published as markdown and PDF.
+Every notebook in this series applies to **Dynatrace Managed only**. Managed has no Grail: Dynatrace describes Grail as *"available only in Dynatrace deployed as SaaS."* So the series contains no DQL and no importable notebook JSON. Every check is a Cluster Management Console (CMC) view, a cluster event, or a Cluster API call, and the series is published as markdown, PDF and HTML.
 
 Advice written for SaaS elsewhere in this collection (Grail buckets, OpenPipeline, Workflows, segments) does not carry over to a Managed cluster.
 

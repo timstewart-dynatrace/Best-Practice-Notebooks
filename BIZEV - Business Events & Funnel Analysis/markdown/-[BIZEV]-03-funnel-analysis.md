@@ -1,6 +1,6 @@
 # BIZEV-03: Funnel Analysis
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 10/25/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ Conversion funnel analysis is one of the most powerful applications of business 
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:bizevents:read` |
+| **Permissions** | `storage:bizevents:read`, `storage:buckets:read` |
 | **Data** | Business events with sequential event types (e.g., browse, cart, checkout, purchase) |
 | **Knowledge** | BIZEV-01 fundamentals, DQL `summarize` and `countIf` |
 
@@ -79,7 +79,7 @@ fetch bizevents, from:-24h
 
 ```dql
 // Funnel with distinct user counts (more accurate for conversion)
-// Uses countDistinctApprox for performance on large datasets
+// countDistinctApprox (an alias of countDistinct) is an estimate; use countDistinctExact for exact user counts
 fetch bizevents, from:-24h
 | filter isNotNull(user_id)
 | summarize {step1_users = countDistinctApprox(if(event.type == "com.myapp.product.viewed", then: user_id)),
@@ -117,7 +117,7 @@ fetch bizevents, from:-24h
 Drop-off analysis highlights where users abandon the process. The step with the highest drop-off rate is your biggest optimization opportunity.
 
 ```dql
-// Visualize funnel steps as a bar chart to see drop-off
+// Visualize funnel steps as a categorical chart to see drop-off
 // Each row represents one funnel step
 fetch bizevents, from:-24h
 | filter in(event.type, {"com.myapp.product.viewed", "com.myapp.cart.updated", "com.myapp.checkout.started", "com.myapp.payment.processed", "com.myapp.order.completed"})

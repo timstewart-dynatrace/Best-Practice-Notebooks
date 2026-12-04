@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-02: Cluster Configuration Best Practices</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 02 — Cluster Configuration Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/10/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 02 — Cluster Configuration Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/28/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -284,7 +284,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p>Each remote-access user gets the <strong>Admin</strong>, <strong>User</strong> or <strong>Viewer</strong> role. Review what the role allows before granting it: the permissions include <em>&quot;Run diagnostic operations&quot;</em>, which <em>&quot;Allows the user to run diagnostic operations such as service restarts, run diagnostic scripts on Cluster node hosts, and access the database.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences">Configure Cluster preferences (DT docs)</a> — <em>&quot;All Managed Cluster preference settings are turned on by default.&quot;</em>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access">Configure Cluster remote access (DT docs)</a> — <em>&quot;Your cluster administrators receive email notifications about pending remote access requests.&quot;</em>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-remote-access-reference">Remote access reference (DT docs)</a></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences">Configure Cluster preferences (DT docs)</a> — <em>&quot;All Managed Cluster preference settings are turned on by default.&quot;</em>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access">Configure Cluster remote access (DT docs)</a> — <em>&quot;With the Approved scope, your Managed Cluster administrators receive email notifications about pending remote access requests.&quot;</em>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-remote-access-reference">Remote access reference (DT docs)</a></sub></p>
 </blockquote>
 <p><a id="internet-proxy"></a></p>
 <h2>5. The Internet Proxy</h2>
@@ -321,7 +321,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p><a id="node-roles"></a></p>
 <h2>8. Node Traffic Roles</h2>
-<p>Each node can serve web UI traffic, OneAgent traffic, or both. Splitting them is a documented option for larger clusters: <em>&quot;By configuring one or the other of these options, you can achieve higher stability, better cache behavior, and faster UI response times.&quot;</em> Large clusters already split by default: <em>&quot;starting with Dynatrace Managed 1.214, web UI traffic is by default turned off when installing the thirteenth and subsequent nodes (or the seventh and subsequent nodes in a data center for Premium High Availability).&quot;</em></p>
+<p>Each node can serve web UI traffic, OneAgent traffic, or both. Splitting them is a documented option for larger clusters: <em>&quot;By configuring one or the other of these options, you can achieve higher stability, better cache behavior, and faster UI response times.&quot;</em> Large clusters already split by default: <em>&quot;To improve DNS load-balancing performance, web UI traffic is by default turned off when installing the thirteenth and subsequent nodes (or the seventh and subsequent nodes in a data center for Premium High Availability).&quot;</em></p>
 <p>For a small cluster, leave every node serving both: a three-node cluster that dedicates a node to the UI has fewer nodes left to absorb a failure. In community practice, splitting roles starts to pay off only on larger clusters — verify against your own UI and ingest load. Disabling OneAgent traffic is also the first step before removing a node (DTM-11 §5).</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities">Configure Cluster capabilities (DT docs)</a> — <em>&quot;Certain deployments may require that specific nodes only serve UI traffic and not process OneAgent data.&quot;</em></sub></p>

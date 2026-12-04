@@ -1,6 +1,6 @@
 # MZ2POL-04: Policies and Boundaries
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 11/15/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -157,7 +157,7 @@ ALLOW storage:logs:read, storage:logs:write;
 | `automation` | `workflows` | `read`, `write`, `run` |
 | `document` | `documents`, `direct-shares`, `environment-shares` | `read`, `write`, `delete` on documents; sharing is the separate `document:direct-shares:*` and `document:environment-shares:*` permissions |
 
-> <sub>**Sources:** [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Grants permission to read records from Grail buckets. Required additionally to a table permission."*</sub>
+> <sub>**Sources:** [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Grants permission to read records from Grail buckets. Required additionally to a table permission."*, [Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"Such access control is only possible with buckets. This is because you can apply a DQL DENY statement to buckets, but not to record-level permissions."*</sub>
 
 ---
 
@@ -545,7 +545,7 @@ When migrating from Management Zones, leverage **Primary Grail Fields** for cons
 | **Names are immutable** | Bucket names CANNOT be changed after creation |
 | **No data migration** | Data CANNOT be moved between buckets |
 | **Naming rules** | 3-100 chars, lowercase alphanumeric, underscores, hyphens only; must start with a letter |
-| **Maximum buckets** | 250 custom buckets per environment by default from SaaS 1.346 (staged tenant rollout from 08/25/2026); 80 before it |
+| **Maximum buckets** | 250 custom buckets per environment by default from SaaS 1.346 (tenant rollout from 08/25/2026); 80 before it |
 | **Target ingest (logs)** | 1–3 TB/day per log bucket — *"Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day."* |
 | **Split point (other tables)** | Above 2 TB/day — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."* |
 | **Maximum ingest** | No hard per-bucket cap is documented — Dynatrace describes ingesting *"well over 15 TB per day into a single bucket"* when queries stay within narrow timeframes. A larger bucket costs queryable window per scan, and Dynatrace pages give different split points ([Partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data), [Logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy)) |
@@ -669,7 +669,7 @@ Auto-tagging rules do **not** set it on Grail data: they *"have no effect on Sma
 ```dql
 // List services with their security context
 // Identify services that need security context assignment
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | fields entity.name,
          dt.security_context,
          tags,
@@ -693,7 +693,7 @@ fetch dt.entity.service
 // dt.security_context is an array on classic entities too, so expand it first:
 // grouping on the whole array would give a service with two contexts its own
 // combined row. After expand, a service with N contexts counts N times.
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | expand dt.security_context
 | summarize count = count(), by:{dt.security_context}
 | sort count desc

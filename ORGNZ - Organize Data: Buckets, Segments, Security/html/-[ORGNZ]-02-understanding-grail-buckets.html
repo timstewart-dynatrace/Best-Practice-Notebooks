@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-02: Understanding Grail Buckets</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Buckets</strong> are logical storage containers in Dynatrace Grail where records are stored. Think of a bucket as a folder in a filesystem. Use buckets to group telemetry data that naturally belongs together, such as data from the same region, environment, or with the same sensitivity classification.</p>
@@ -167,7 +167,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:buckets:read</code>, <code>storage:logs:read</code></td>
+<td><code>storage:buckets:read</code>, <code>storage:logs:read</code>, <code>storage:system:read</code> (for the bucket audit query)</td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>
@@ -376,13 +376,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><code>dt_system_events</code></td>
 <td>dt.system.events</td>
-<td>~13 months (400 days on the validation tenant)</td>
+<td>1 year per the docs (400 days on the validation tenant, 11/29/2026; check <code>dt.system.buckets</code> on yours)</td>
 </tr>
 </tbody>
 </table>
 <p>The built-in set varies by tenant and grows as Dynatrace adds capabilities — the query above is authoritative for your environment. (Checked 09/24/2026: the validation tenant also carries <code>default_security_events</code>, <code>default_security</code> and several other <code>default_*</code> event buckets not listed here.)</p>
 <blockquote>
-<p><strong>Note:</strong> The <code>default_securityevents</code> table was recently migrated to a new Grail security events schema. If you use security events, follow the <a href="https://docs.dynatrace.com/docs/secure/threat-observability/concepts">Grail security table migration guide</a> to complete any required actions.</p>
+<p><strong>Note:</strong> If you use security events, the steps for the security-event bucket change are in <a href="https://docs.dynatrace.com/docs/secure/threat-observability/migrate-security-events-storage">Migrate security events storage (DT docs)</a>: <em>&quot;Starting with Dynatrace version 1.353, one bucket named default_security replaces both previous default buckets, and the default retention period becomes 35 days.&quot;</em> <em>&quot;A query that names a bucket explicitly returns no new events once Dynatrace writes to default_security instead.&quot;</em></p>
 </blockquote>
 <blockquote>
 <p><strong>Forthcoming — SaaS 1.353 (planned December 2026), announced in the SaaS 1.350 release notes:</strong> <em>&quot;With Dynatrace SaaS version 1.353, planned for December 2026, security events become fully configurable in OpenPipeline, and security event storage consolidates into a single Grail bucket with a new default retention period.&quot;</em> <em>&quot;All events will flow into the new default_security bucket automatically.&quot;</em> Act before it reaches your tenant if you query security events by bucket name — <em>&quot;Notebooks, dashboards, and workflows filtering on default_securityevents or default_securityevents_builtin need updating.&quot;</em> — or if <em>&quot;You rely on retention beyond 35 days.&quot;</em> Until SaaS 1.353 reaches your tenant, the security-event buckets and retention listed above remain current.</p>
@@ -425,7 +425,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p><a id="system-tables"></a></p>
 <h2>System Tables</h2>
-<p>In addition to regular data tables, Grail exposes <strong>system tables</strong> — virtual tables representing Grail metadata, not stored in any bucket:</p>
+<p>In addition to regular data tables, Grail exposes <strong>system tables</strong>. <code>dt.system.buckets</code>, <code>dt.system.data_objects</code> and <code>dt.system.files</code> represent information that is not stored in buckets; <code>dt.system.events</code> is stored in the <code>dt_system_events</code> bucket:</p>
 <table>
 <thead>
 <tr>

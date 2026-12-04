@@ -1,6 +1,6 @@
 # AUTOM-06: Dynatrace SDKs
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 10/02/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 Dynatrace publishes official TypeScript SDK clients (`@dynatrace-sdk/*`) for programmatic access to the platform, auto-generated from OpenAPI specifications. There is no official Python SDK package — Python automation calls the REST APIs directly.
 
@@ -25,7 +25,7 @@ Before starting this notebook, ensure you have:
 |-------------|-------------|
 | Node.js 18+ | For TypeScript SDK |
 | Python 3.9+ with `requests` | For the Python REST examples |
-| API Token | Token with required scopes |
+| Platform token | A platform token (or OAuth client) with the scopes each example lists |
 | Development Environment | VS Code or similar IDE |
 
 ---
@@ -68,10 +68,10 @@ By the end of this notebook, you will:
 | **`settingsObjectsClient`** (`client-classic-environment-v2`) | Manage Settings 2.0 objects |
 | **`monitoredEntitiesClient`** (`client-classic-environment-v2`) | Query entity topology |
 | **`metricsClient`** (`client-classic-environment-v2`) | Query and ingest metrics |
-| **`eventsClient`** (`client-classic-environment-v2`) | Query and create events |
+| **`eventsClient`** (`client-classic-environment-v2`) | Create (ingest) events. To query events, run DQL (`fetch events`) through `queryExecutionClient`: `getEvents` calls `GET /events`, deprecated in Dynatrace API 1.349 |
 | **`logsClient`** (`client-classic-environment-v2`) | Query and store logs |
 
-Names are the exports of `@dynatrace-sdk/client-query` 1.27.0 and `@dynatrace-sdk/client-classic-environment-v2` 9.1.0 ([client-query reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/), [client-classic-environment-v2 reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/)); a list call returns `nextPageKey` for the caller to follow.
+Names are the exports of `@dynatrace-sdk/client-query` 1.27.0 and `@dynatrace-sdk/client-classic-environment-v2` 9.1.0 ([client-query reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/), [client-classic-environment-v2 reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/)); a list call returns `nextPageKey` for the caller to follow. The API 1.349 changelog lists *"GET /events Deprecated"* ([Dynatrace API changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349), rollout from 10/27/2026), and `client-classic-environment-v2` 11.0.0 marks `getEvents` *"This endpoint is deprecated. Use the Grail Query API instead."*
 
 ---
 
@@ -84,7 +84,7 @@ npm install @dynatrace-sdk/client-query
 npm install @dynatrace-sdk/client-classic-environment-v2
 ```
 
-(`@dynatrace-sdk/client-core` and `@dynatrace-sdk/client-settings-v2` are not published on npm; Settings 2.0 objects are reached through `client-classic-environment-v2`.)
+(`@dynatrace-sdk/client-core` and `@dynatrace-sdk/client-settings-v2` are not published on npm; Settings 2.0 objects are reached through `client-classic-environment-v2`.) Inside a Dynatrace app, the platform Settings API has its own client: *"Building a Dynatrace app? Use the @dynatrace-sdk/client-settings SDK client instead of calling this API directly"* ([Settings API (platform) (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-settings-v1)).
 
 ### Configuration
 
@@ -181,7 +181,14 @@ async function getServices() {
 <a id="python-rest-api"></a>
 ## 3. Python: Calling the REST APIs
 
-Dynatrace does not publish a Python SDK: `pip install dt-sdk` fails because no such package exists on PyPI. Python automation calls the documented REST APIs directly. The examples below use the Settings 2.0 and Entities endpoints of the Environment API v2 with an access token (`Api-Token` header).
+Dynatrace does not publish a Python SDK: `pip install dt-sdk` fails because no such package exists on PyPI. Python automation calls the documented REST APIs directly. The examples below authenticate with a **platform token** in the `Authorization: Bearer` header: *"Platform tokens are directly usable with the APIs offered by the Dynatrace platform services."* They call two platform endpoints on `https://{environment-id}.apps.dynatrace.com`:
+
+| Task | Endpoint | Token scope |
+|------|----------|-------------|
+| Settings 2.0 objects | `/platform/classic/environment-api/v2/settings/objects` | `settings:objects:read` (`settings:objects:write` to create) |
+| DQL queries (hosts, entities, any Grail data) | `/platform/storage/query/v1/query:execute` and `query:poll` | `storage:*:read` for the data you query (`storage:smartscape:read` for Smartscape nodes, `storage:logs:read`, …) |
+
+**Use platform tokens for new automation.** Use a classic access token (`Api-Token` header on `https://{environment-id}.live.dynatrace.com/api/v2/...`) only for an endpoint that has no platform route, and mark that call in your script as classic-only.
 
 ### Setup
 
@@ -191,11 +198,34 @@ pip install requests
 
 ```python
 import os
+import time
 import requests
 
-BASE = os.environ['DT_TENANT_URL'].rstrip('/')          # https://{tenant}.live.dynatrace.com
+BASE = os.environ['DT_ENVIRONMENT_URL'].rstrip('/')    # https://{environment-id}.apps.dynatrace.com
 session = requests.Session()
-session.headers['Authorization'] = f"Api-Token {os.environ['DT_API_TOKEN']}"
+session.headers['Authorization'] = f"Bearer {os.environ['DT_PLATFORM_TOKEN']}"
+
+SETTINGS = f'{BASE}/platform/classic/environment-api/v2/settings/objects'
+QUERY = f'{BASE}/platform/storage/query/v1'
+
+
+def run_query(dql: str) -> list[dict]:
+    """Run a DQL query through the Grail Query API and return its records."""
+    r = session.post(f'{QUERY}/query:execute',
+                     json={'query': dql, 'requestTimeoutMilliseconds': 30000}, timeout=60)
+    r.raise_for_status()
+    body = r.json()
+    # A query that doesn't finish in time returns a requestToken to poll with
+    while body.get('state') in ('NOT_STARTED', 'RUNNING'):
+        time.sleep(1)
+        r = session.get(f'{QUERY}/query:poll',
+                        params={'request-token': body['requestToken'],
+                                'request-timeout-milliseconds': 30000}, timeout=60)
+        r.raise_for_status()
+        body = r.json()
+    if body.get('state') != 'SUCCEEDED':
+        raise RuntimeError(f"Query ended in state {body.get('state')}")
+    return body['result']['records']
 ```
 
 ---
@@ -208,7 +238,7 @@ def list_settings_objects(schema_id: str) -> list[dict]:
     items: list[dict] = []
     params = {'schemaIds': schema_id, 'pageSize': 100}
     while True:
-        r = session.get(f'{BASE}/api/v2/settings/objects', params=params, timeout=30)
+        r = session.get(SETTINGS, params=params, timeout=30)
         r.raise_for_status()
         body = r.json()
         items.extend(body.get('items', []))
@@ -219,7 +249,7 @@ def list_settings_objects(schema_id: str) -> list[dict]:
 
 
 def create_settings_object(schema_id: str, value: dict, scope: str = 'environment') -> list[dict]:
-    r = session.post(f'{BASE}/api/v2/settings/objects',
+    r = session.post(SETTINGS,
                      json=[{'schemaId': schema_id, 'scope': scope, 'value': value}], timeout=30)
     r.raise_for_status()
     return r.json()
@@ -227,22 +257,17 @@ def create_settings_object(schema_id: str, value: dict, scope: str = 'environmen
 
 Pick a schema that survives the upgrade to Latest Dynatrace for new automation (e.g. `builtin:davis.anomaly-detectors`); management zones and alerting profiles are on Dynatrace's removed-schemas list (AUTOM-02).
 
-### Pagination Handling
+### Host Inventory
+
+Hosts come from Smartscape through the Query API: one DQL query replaces paging through the classic Entities API. Give `smartscapeNodes` a window, or it returns only hosts seen in the last 2 hours.
 
 ```python
 def get_all_hosts() -> list[dict]:
-    """Iterate through all pages of hosts."""
-    hosts: list[dict] = []
-    params = {'entitySelector': 'type(HOST)', 'pageSize': 500}
-    while True:
-        r = session.get(f'{BASE}/api/v2/entities', params=params, timeout=30)
-        r.raise_for_status()
-        body = r.json()
-        hosts.extend(body.get('entities', []))
-        if not body.get('nextPageKey'):
-            return hosts
-        params = {'nextPageKey': body['nextPageKey']}
+    """Every host seen in the last 7 days (needs storage:smartscape:read)."""
+    return run_query('smartscapeNodes "HOST", from:-7d | fields id, name | sort name asc')
 ```
+
+> <sub>**Sources:** [platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens), [custom alerts via API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api) — *"An example Settings 2.0 endpoint URL can be seen below"*, [query:execute (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-storage-query-v1/query-execute-post), [query:poll (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-storage-query-v1/query-poll-get). [Smartscape on Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/smartscape-on-grail) — *"To query Smartscape on Grail, you need the storage:smartscape:read permission."*</sub>
 
 ---
 
@@ -324,8 +349,8 @@ def rate_limited(max_per_second: float):
     return decorator
 
 @rate_limited(10)  # Max 10 requests per second
-def api_call(entity_id: str) -> dict:
-    r = session.get(f'{BASE}/api/v2/entities/{entity_id}', timeout=30)
+def get_settings_object(object_id: str) -> dict:
+    r = session.get(f'{SETTINGS}/{object_id}', timeout=30)
     r.raise_for_status()
     return r.json()
 ```
@@ -359,25 +384,11 @@ import pandas as pd
 
 
 def generate_host_report() -> pd.DataFrame:
-    """Generate a host inventory report from the Entities API (uses session/BASE from §3)."""
-    rows = []
-    params = {'entitySelector': 'type(HOST)', 'fields': '+properties', 'pageSize': 500}
-    while True:
-        r = session.get(f'{BASE}/api/v2/entities', params=params, timeout=30)
-        r.raise_for_status()
-        body = r.json()
-        for e in body.get('entities', []):
-            props = e.get('properties', {})
-            rows.append({
-                'name': e.get('displayName'),
-                'osType': props.get('osType'),
-                'cpuCores': props.get('cpuCores'),
-                'physicalMemory': props.get('physicalMemory'),
-            })
-        if not body.get('nextPageKey'):
-            break
-        params = {'nextPageKey': body['nextPageKey']}
-
+    """Host inventory report from Smartscape (uses run_query from §3)."""
+    rows = run_query('''
+        smartscapeNodes "HOST", from:-7d
+        | fields name, os.type, cores, memory
+    ''')
     df = pd.DataFrame(rows).sort_values('name')
     df.to_csv('host_inventory.csv', index=False)
     return df

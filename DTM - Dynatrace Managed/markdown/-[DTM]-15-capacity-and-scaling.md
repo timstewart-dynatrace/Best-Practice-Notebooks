@@ -1,6 +1,6 @@
 # DTM-15: Capacity and Scaling
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 15 — Capacity and Scaling | **Created:** September 2026 | **Last Updated:** 11/11/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 15 — Capacity and Scaling | **Created:** September 2026 | **Last Updated:** 12/04/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -14,7 +14,7 @@ A Managed cluster can have every node up, every store healthy and every link ope
 - When to scale out, up, or just add disk
 - The headroom rule, and why it exists
 - Which capacity events can email you, and which can't
-- The environment-level settings that cap load, and the one to change after every hardware change
+- The environment-level settings that cap load, and the one to change after every hardware change when you use Log Monitoring
 
 ---
 
@@ -50,7 +50,7 @@ A Managed cluster can have every node up, every store healthy and every link ope
 - **Premium High Availability roughly halves per-node capacity**, so the same load needs about twice the nodes.
 - **Keep one-third headroom:** *"Plan for a processing capacity one-third higher than typical utilization."* When a node fails, its traffic moves to the others.
 - **Adaptive load reduction is the headline signal.** Occasional episodes are fine; *"consistent use for intervals of 15 minutes or longer"* costs data accuracy. It can email you; cluster traffic control and heap-memory pressure can't.
-- **Every hardware change needs a configuration change.** *"Update the Managed Cluster ingest limit via Cluster Management Console or REST API whenever hardware changes."*
+- **With Log Monitoring, every hardware change needs a configuration change.** The hardware guide's Log Monitoring recommendations add: *"Update the Managed Cluster ingest limit via Cluster Management Console or REST API whenever hardware changes."*
 
 > <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/adaptive-traffic-management-managed), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference).</sub>
 
@@ -89,7 +89,7 @@ The hardware guide names three dimensions:
 | Dimension | From the docs | What to watch |
 |-----------|---------------|---------------|
 | **Out** | *"Dynatrace Managed supports up to 42 Cluster nodes."* (from Managed 1.348; 30 before, and 21 / 15 per data center with Premium HA) | Every node must *"Have the same hardware configuration"* |
-| **Up** | *"Vertical scaling : Add more random access memory (RAM) or central processing unit (CPU) capacity per node."* | *"When adding CPUs or RAM, keep all nodes equally sized."* |
+| **Up** | *"Vertical scaling : Add more random access memory (RAM) or central processing unit (CPU) capacity per node."* | Every node of a multi-node cluster must *"Have the same hardware configuration"*; with Log Monitoring, *"When adding CPUs or RAM, keep all nodes equally sized."* |
 | **Storage** | *"Storage scaling: Use resizable disk volumes."* | *"Use resizable disk partitions, for example with Logical Volume Manager (LVM)."* and *"Use the same partition size on all Cluster nodes."* |
 
 **Which one?** The docs state a preference in one case. For Log Monitoring: *"Add more Cluster nodes rather than increasing hardware per node for a more resilient configuration."* Scaling out also spreads the three replicas (DTM-12 §2) and the Elasticsearch store across more machines. Storage growth alone suits a cluster whose stores are filling while CPU and memory are comfortable.
@@ -133,7 +133,7 @@ The same arithmetic applies to planning for two lost nodes on five or more (DTM-
 | Adaptive load reduction activated | Configurable | Scale out — add nodes, up to 42 from Managed 1.348 (30 before), same hardware |
 | Cluster traffic control | No | Scale up — more CPU / RAM, keep nodes equal |
 | Cluster node undersized / cluster should be scaled out | Configurable / Yes | Grow storage — resizable volumes, separate mounts |
-| Heap memory emergency / cleanup | No | Update the ingest limit after every hardware change |
+| Heap memory emergency / cleanup | No | With Log Monitoring, update the ingest limit after every hardware change |
 | Capacity indicator (Cluster health self-monitoring dashboard) | — dashboard | Shape the load — quotas, overload prevention, capture control |
 | Throughput drop (dsfm:server.*) | — metric | Reduce incoming traffic — OneAgent settings |
 Headroom rule: plan processing capacity one-third higher than typical utilization.
@@ -181,7 +181,7 @@ Capacity is also a matter of how much load you let in. Three sets of controls li
 
 **Cluster overload prevention.** Here you set the environment quota of *"Number of newly monitored entry point traces captured per process/minute"*. *"The default value is 1,000, however, the environment quota can be increased to 100,000."* Within that, each environment's **Adaptive capture control** (Settings > Server-side service monitoring > Deep monitoring) tunes how much of the incoming traffic is captured. Raising both has a price: *"Setting the environment quota and adaptive capture control values too high can cause resource shortages and increase hardware expenditures."*
 
-**The ingest limit, after every hardware change.** *"Update the Managed Cluster ingest limit via Cluster Management Console or REST API whenever hardware changes."* The hardware guide places it in the same section: *"Go to Environments, select your environment, and adjust the limit in Cluster overload prevention settings."* If the cluster scales out but its limits stay where they were, the new capacity sits unused.
+**The ingest limit, after every hardware change (Log Monitoring).** Under its Log Monitoring requirements, the hardware guide adds: *"Update the Managed Cluster ingest limit via Cluster Management Console or REST API whenever hardware changes."* The hardware guide places it in the same section: *"Go to Environments, select your environment, and adjust the limit in Cluster overload prevention settings."* If the cluster scales out but its limits stay where they were, the new capacity sits unused.
 
 > <sub>**Sources:** [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments), [Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/adaptive-traffic-management-managed), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console). **Derived:** "new capacity sits unused" follows from the instruction to update the limit whenever hardware changes.</sub>
 
@@ -200,7 +200,7 @@ DTM-11 §5 covers the operations and DTM-12 §7 what they do to Cassandra. From 
 
 - From the 13th node (or the 7th node in a data center, on Premium HA), *"web UI traffic is by default turned off"* (DTM-14 §4).
 - Update any load balancer: its target list: *"This list needs to be updated after node join or removal."*
-- Update the ingest limit (§6).
+- With Log Monitoring, update the ingest limit (§6).
 
 **Removing a node** puts its load on the survivors. Check the one-third headroom against the smaller cluster first, and remember *"Remove no more than one node at a time."* (DTM-11 §5).
 
@@ -229,13 +229,13 @@ DTM-11 §5 covers the operations and DTM-12 §7 what they do to Cassandra. From 
 3. **Treat repeated adaptive load reduction as a capacity finding**, not noise. Episodes of 15 minutes or more mean scaling or reducing load.
 4. **Read CMC Events for traffic control and heap-memory events.** Neither emails.
 5. **Watch the throughput metrics** (`dsfm:server.*`) for steady growth, and for drops.
-6. **Make every hardware change a two-part change:** the hardware, then the ingest limit, load balancer and DNS.
+6. **Make every hardware change a two-part change:** the hardware, then the load balancer and DNS — and, with Log Monitoring, the ingest limit.
 7. **Keep Premium HA sizing separate.** It needs roughly twice the nodes for the same load.
 
 <a id="summary"></a>
 ## 10. Summary and Next Steps
 
-Size a Managed cluster from host units and peak user actions per node, expect to grow, and prefer growing out to growing up. Keep one-third headroom so a node failure doesn't become an overload. Adaptive load reduction is the signal that matters most: brief episodes are tolerable, sustained ones cost accuracy. Traffic control and heap pressure never email you. Environment quotas and overload-prevention settings decide how much load reaches the cluster, and have to be revisited every time the hardware changes.
+Size a Managed cluster from host units and peak user actions per node, expect to grow, and prefer growing out to growing up. Keep one-third headroom so a node failure doesn't become an overload. Adaptive load reduction is the signal that matters most: brief episodes are tolerable, sustained ones cost accuracy. Traffic control and heap pressure never email you. Environment quotas and overload-prevention settings decide how much load reaches the cluster; with Log Monitoring, the ingest limit has to be updated every time the hardware changes.
 
 **Next in the series:**
 

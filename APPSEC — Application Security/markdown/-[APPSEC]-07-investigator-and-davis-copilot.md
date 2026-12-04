@@ -1,6 +1,6 @@
 # APPSEC-07: Investigations and Dynatrace Assist for Security
 
-> **Series:** APPSEC — Application Security | **Notebook:** 7 of 10 | **Created:** June 2026 | **Last Updated:** 10/02/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 7 of 10 | **Created:** June 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -22,11 +22,11 @@ This notebook covers when to reach for each, and the integration points back to 
 
 ## Table of Contents
 
-1. [1. Investigations Workflow](#investigator)
-2. [2. Dynatrace Assist for Security Questions](#copilot)
-3. [3. DQL Generated On Demand](#dql-export)
-4. [4. Investigation Log as Audit Artifact](#audit)
-5. [5. Next Steps](#next)
+1. [Investigations Workflow](#investigator)
+2. [Dynatrace Assist for Security Questions](#copilot)
+3. [DQL Generated On Demand](#dql-export)
+4. [Investigation Log as Audit Artifact](#audit)
+5. [Next Steps](#next)
 6. [References](#references)
 
 ---
@@ -111,6 +111,8 @@ This is more discipline than tooling. Both surfaces support it; the question is 
 2. Ask Dynatrace Assist one of the example prompts above. Review the generated DQL.
 3. Read **APPSEC-08** to wire the investigation outcome to a remediation ticket.
 4. Read **APPSEC-09** — Assist can only run queries against data the user has IAM access to; the policy model bounds the assistant's reach.
+
+> <sub>**Sources:** [Agentic and generative AI FAQ (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-faq) — *"Dynatrace Intelligence agentic and generative AI respects user privileges, and it may provide different responses to different users based on their access rights."* (re-read 11/30/2026).</sub>
 
 <a id="references"></a>
 ## References

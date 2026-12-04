@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-01: Getting Started: Your First Steps in Dynatrace</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/13/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Finding Your Way Around</h2>
 <p>Welcome to Dynatrace. This notebook helps you get oriented in your new environment—where to find things, how to navigate, and what to do first.</p>
@@ -167,6 +167,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li>Access credentials for your Dynatrace tenant</li>
 <li>A modern web browser (Chrome, Firefox, Edge, Safari)</li>
+<li>Grail read permissions for the queries: <code>storage:events:read</code> (problems), <code>storage:entities:read</code> (<code>dt.entity.*</code>), <code>storage:logs:read</code>, plus <code>storage:buckets:read</code> (required with every table permission)</li>
 </ul>
 <h3>2026 Defaults for New Customers</h3>
 <p>Three platform changes establish what &quot;new customer onboarding&quot; should default to in 2026:</p>
@@ -210,7 +211,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Note:</strong> If your organization is setting up SAML/SSO, see <strong>ONBRD-02: IAM and Authentication</strong> before inviting additional users.</p>
 </blockquote>
 <blockquote>
-<p><strong>New tenant or trial?</strong> QuickStart → <strong>Add data</strong> opens Auto Discovery — <em>&quot;We recommend Auto Discovery, the default when you select Add data&quot;</em> — where a CLI (<code>dtwiz</code>) <em>&quot;Recommends the optimal ingestion method for your environment (ranked suggestions)&quot;</em> and deploys it (<a href="https://docs.dynatrace.com/docs/discover-dynatrace/get-started/quickstart-guide">QuickStart guide (DT docs)</a>). For production rollouts, follow ONBRD-03 to ONBRD-05.</p>
+<p><strong>New tenant or trial?</strong> QuickStart → <strong>Add data</strong> opens the <strong>Automatic (CLI)</strong> tab — <em>&quot;We recommend Automatic (CLI) (the default)&quot;</em> — where a CLI (<code>dtwiz</code>) <em>&quot;Recommends the optimal ingestion method for your environment (ranked suggestions)&quot;</em> and deploys it (<a href="https://docs.dynatrace.com/docs/discover-dynatrace/get-started/quickstart-guide">QuickStart guide (DT docs)</a>). For production rollouts, follow ONBRD-03 to ONBRD-05.</p>
 </blockquote>
 <p><a id="understanding-the-navigation"></a></p>
 <h2>2. Understanding the Navigation</h2>
@@ -342,18 +343,18 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>5. Checking What's Already There</h2>
 <p>Before deploying OneAgent, check if any data is already flowing. Run these queries to see what exists in your environment.</p>
 <pre><code class="language-dql">// Count entities by type - see what's been discovered
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | summarize host_count = count()
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;HOST&quot;
+//   smartscapeNodes &quot;HOST&quot;, from:-7d
 //   | summarize host_count = count()
 // Caveat: Smartscape reflects CURRENT live topology and can report fewer entities
 // than the classic entity store; for a pre-migration discovery inventory keep the
 // classic query above.
 </code></pre>
 <pre><code class="language-dql">// List all discovered hosts
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, state
 | sort entity.name
 | limit 50
@@ -366,13 +367,13 @@ fetch dt.entity.host
 // Other fields do map: entity.name -&gt; name.
 </code></pre>
 <pre><code class="language-dql">// Check for any services
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | fields entity.name, serviceType
 | sort entity.name
 | limit 50
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;SERVICE&quot;
+//   smartscapeNodes &quot;SERVICE&quot;, from:-7d
 //   | fields name, dt.service_detection.version, dt.service.sdv1_type
 //   | sort name
 //   | limit 50

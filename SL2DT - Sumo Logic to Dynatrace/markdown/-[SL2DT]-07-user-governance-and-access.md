@@ -1,6 +1,6 @@
 # SL2DT-07: User Governance & Access
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 10/14/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -92,11 +92,13 @@ resource "dynatrace_iam_policy" "p_prod_readers" {
 resource "dynatrace_iam_policy_bindings_v2" "b_prod_readers" {
   group = dynatrace_iam_group.g_prod_readers.id
   environment = var.tenant_uuid
-  policy = [dynatrace_iam_policy.p_prod_readers.id]
+  policy {
+    id = dynatrace_iam_policy.p_prod_readers.id
+  }
 }
 ```
 
-> **Critical — `dynatrace_iam_policy_bindings_v2` re-assigns all policies bound to a group on every apply.** Per the [`dynatrace_iam_policy_bindings_v2` resource docs (Dynatrace provider docs)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_policy_bindings_v2) — also mirrored, JavaScript-free, at [the provider repo (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings_v2.md): *"This resource re-assigns all policies bound to a group, so every policy that should remain bound must be specified in the configuration; otherwise, it will be unbound."* The single-policy example above is illustrative — if `g_prod_readers` already has other policies bound (in Dynatrace itself or in a separate Terraform resource), applying this block with only `p_prod_readers` listed will **unbind those other policies**. List every policy that should remain bound to the group in the same `policy = [...]` array.
+> **Critical — `dynatrace_iam_policy_bindings_v2` re-assigns all policies bound to a group on every apply.** Per the [`dynatrace_iam_policy_bindings_v2` resource docs (Dynatrace provider docs)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_policy_bindings_v2) — also mirrored, JavaScript-free, at [the provider repo (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings_v2.md): *"This resource re-assigns all policies bound to a group, so every policy that should remain bound must be specified in the configuration; otherwise, it will be unbound."* The single-policy example above is illustrative — if `g_prod_readers` already has other policies bound (in Dynatrace itself or in a separate Terraform resource), applying this block with only `p_prod_readers` listed will **unbind those other policies**. Add one `policy { id = … }` block for every policy that should remain bound to the group.
 
 ### Policy Language
 
@@ -262,13 +264,15 @@ Set dashboard defaults during migration so new dashboards are readable by the te
 
 ### Content Folders
 
-Dynatrace Documents have a flat namespace with tags/shares, not folder hierarchy like Sumo. Map Sumo folders to tags:
+Dynatrace dashboards and notebooks have a flat namespace with labels and shares, not a folder hierarchy like Sumo. Map Sumo folders to labels:
 
-| Sumo Folder | Dynatrace Tag |
+| Sumo Folder | Dynatrace Label |
 |-------------|---------------|
 | `Payments/Prod` | `team:payments`, `env:prod` |
 | `Identity/Shared` | `team:identity` |
 | `Archive` | `status:archived` |
+
+> <sub>**Sources:** [dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — *"Labels let you organize and filter your dashboards."*, [notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks) — *"Labels let you organize and filter your notebooks."*</sub>
 
 <a id="audit"></a>
 ## 6. Audit Trail Parity

@@ -1,6 +1,6 @@
 # NRLC-05: Synthetic Monitor Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 5 of 9 | **Created:** April 2026 | **Last Updated:** 10/31/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 5 of 9 | **Created:** April 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -67,7 +67,7 @@ Every synthetic monitor that uses authentication needs its secrets re-entered in
 | OAuth client secret | Inline | DT credentials vault |
 | API key in header | Inline | DT credentials vault |
 
-The transformer captures the *shape* of the auth (which header, which step) but emits placeholder values.
+The transformer does not capture authentication: the request it emits carries no headers, credentials or placeholders ([transformers/synthetic_transformer.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/synthetic_transformer.py)), so rebuild each monitor's authentication by hand from the New Relic monitor or script.
 
 <a id="type-map"></a>
 ## 1. Synthetic Type Mapping
@@ -91,12 +91,14 @@ Ping, Simple Browser, Certificate Check and Broken Links auto-convert. For Scrip
 |----------|----------|
 | `name` | `name` |
 | `uri` | `requests[0].url` |
-| `period` (1, 5, 10, 15, 30, 60 min) | `frequencyMin` |
+| `period` (NR: 1, 5, 10, 15, 30 min; 1, 6, 12, 24 h) | `frequencyMin` (classic HTTP monitor, the shape the migration tool emits): every 1, 2, 5, 10, 15, 30 or 60 min in the UI, while the API accepts 5, 10, 15, 30 and 60. The Synthetic app offers 5, 10, 15 and 30 min and 1, 2 and 4 h. Remap 6-hour, 12-hour and daily monitors by hand on either surface; a 1-minute monitor maps only to a classic monitor set in the UI |
 | `locations[]` | `locations[]` (one default location; remap by hand, §6) |
-| `verifyName`, `verifySSL` | `requests[0].validation.rules` |
-| `bypassHEADRequest` | `requests[0].requestBody`/method config |
+| `verifyName`, `verifySSL` | `requests[0].validation.rules`. **Not migrated:** the tool emits one status-code rule (`>=200, <400`) and `acceptAnyCertificate: false` on every monitor, so add a content-match rule for `verifyName` and set certificate handling by hand |
+| `bypassHEADRequest` | `requests[0].requestBody`/method config. **Not migrated:** the tool always emits `method: GET` |
 
 **Output:** a single-request HTTP monitor that runs from the locations you set on the mapped frequency.
+
+> <sub>**Sources:** [newrelic_synthetics_monitor (New Relic GitHub)](https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/synthetics_monitor.html.markdown) — *"Valid values are EVERY_MINUTE, EVERY_5_MINUTES, EVERY_10_MINUTES, EVERY_15_MINUTES, EVERY_30_MINUTES, EVERY_HOUR, EVERY_6_HOURS, EVERY_12_HOURS, or EVERY_DAY."*; [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"You can choose a frequency of every 5, 10, 15, or 30 minutes; or 1, 2, or 4 hours."*; [Configure HTTP monitors (DT docs, Classic)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/configure-http-monitors-classic) — *"every 1, 2, 5, 10, 15, 30, or 60 minutes"*; [Create a synthetic monitor (DT docs, API)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic/synthetic-monitors/post-a-monitor) — *"You can use one of the following values: 5, 10, 15, 30, and 60."*; [transformers/synthetic_transformer.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/synthetic_transformer.py)</sub>
 
 <a id="browser"></a>
 ## 3. Simple Browser → Browser Monitor
@@ -172,7 +174,7 @@ Private locations require DT ActiveGate setup (see Dynatrace docs). Private loca
 - Cookie values
 - OAuth client secrets
 
-The transformer captures the **shape** of the auth (which header, which step) but emits placeholders. Engineers re-enter secrets in the DT credentials vault and reference them from the migrated monitor.
+The transformer does not capture authentication, so there are no placeholders to fill in. Engineers re-enter secrets in the DT credentials vault and reference them from the migrated monitor.
 
 Document every secret in the migration's secret-rotation runbook so nothing gets missed during cutover.
 
@@ -212,7 +214,7 @@ python3 migrate.py migrate --components synthetics --output ./synthetics-run
 
 > **Flags checked against `migrate.py` on the tool's `main` branch (10/05/2026).** There is no `--transform-only`: `--dry-run` runs export and transform, writes `<output>/transformed/dynatrace_config.json`, and skips the import. `--diff` takes effect only on a full or dry run — with `--import-only` it is ignored, and without `--dry-run` it is computed *after* the import. `--import-only` needs `--input <dir>` and does not write a rollback manifest; a full run writes `<output>/rollback-manifest.json`. Run `python3 migrate.py migrate --help` against your checkout before relying on a flag.
 
-`--diff` is left out here because it matches only dashboards and management zones by name — every monitor is reported as `CREATE`, so it cannot find synthetics that already exist. Check for them in the Synthetic app before step 3.
+`--diff` is left out here because it matches only dashboards and management zones by name — synthetic tests are not listed in the diff at all, so it cannot find synthetics that already exist. Check for them in the Synthetic app before step 3.
 
 **Scripted browser monitors** require manual rebuild as DT clickpaths — budget 30–60 min per script.
 

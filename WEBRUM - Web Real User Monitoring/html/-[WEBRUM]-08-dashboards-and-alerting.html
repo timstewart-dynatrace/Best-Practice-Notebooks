@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-08: Dashboards and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An effective RUM monitoring strategy requires both visibility (dashboards) and proactive detection (alerting). Dashboards provide at-a-glance health views for different audiences — executives care about business impact and Apdex trends, while operations teams need real-time error rates and performance breakdowns.</p>
@@ -184,7 +184,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:metrics:read</code>, dashboard create permissions</td>
+<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:metrics:read</code>, <code>storage:buckets:read</code>, dashboard create permissions</td>
 </tr>
 <tr>
 <td><strong>Previous Notebooks</strong></td>
@@ -244,7 +244,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 //   browserFamily -&gt; browser.name     osFamily -&gt; os.name
 //   application -&gt; frontend.name (stable; an array on user.sessions, so expand it before grouping)
 //                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -&gt; geo.country.name / geo.city.name / geo.continent.name
+//   country/city/continent -&gt; geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
+//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
 //   screen.width|height -&gt; browser.window.width|height
 //   dom.interactive.time -&gt; performance.dom_interactive
 //   load.event.time -&gt; performance.load_event_end
@@ -512,7 +513,7 @@ fetch user.events, from:-1h
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings.&quot;</em></sub></p>
 </blockquote>
-<p><strong>Legacy path — metric events:</strong> the classic surface below still works and is what most existing RUM alerting uses, but <code>builtin:anomaly-detection.metric-events</code> is flagged <strong>Blocked at upgrade</strong>, and the <code>builtin:apps.web.*</code> metric keys it alerts on are Metrics Classic keys that <strong>DQL cannot query</strong> (FAQ entry 11 §3.1). Both facts point the same way: do not author new RUM alerting here.</p>
+<p><strong>Legacy path — metric events:</strong> the classic surface below still works and is what most existing RUM alerting uses, but <code>builtin:anomaly-detection.metric-events</code> is flagged <strong>Blocked at upgrade</strong> by the <em>Check your upgrade readiness</em> dashboard (observed on a tenant 07/31/2026; check yours), and the <code>builtin:apps.web.*</code> metric keys it alerts on are Metrics Classic keys that <strong>DQL cannot query</strong> (<strong>FAQ-11</strong> § 3.1). Both facts point the same way: do not author new RUM alerting here.</p>
 <p>Configure the legacy path via:</p>
 <p><strong>Settings &gt; Anomaly detection &gt; Metric events &gt; Add metric event</strong></p>
 <table>
@@ -528,12 +529,12 @@ fetch user.events, from:-1h
 <td>RUM metric (e.g., <code>builtin:apps.web.action.apdex</code>)</td>
 </tr>
 <tr>
-<td><strong>Evaluation window</strong></td>
-<td>15 minutes (balances speed and noise)</td>
+<td><strong>Sliding window</strong></td>
+<td>15 one-minute samples (balances speed and noise)</td>
 </tr>
 <tr>
-<td><strong>Sliding window</strong></td>
-<td>5-minute intervals</td>
+<td><strong>Violating samples</strong></td>
+<td>for example 5 of the 15</td>
 </tr>
 <tr>
 <td><strong>Threshold type</strong></td>
@@ -541,6 +542,9 @@ fetch user.events, from:-1h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events/metric-key-events">Metric key events (DT docs)</a> — <em>&quot;Sliding window : The number of one-minute samples that form the sliding evaluation window.&quot;</em></sub></p>
+</blockquote>
 <p><a id="error-alerts"></a></p>
 <h2>5. Error Rate Alerts</h2>
 <p>The following queries provide the data foundation for error rate alerting. Use these patterns to detect when error rates exceed acceptable thresholds.</p>
@@ -716,6 +720,11 @@ fetch user.sessions, from:-24h
 <td><strong>08</strong></td>
 <td>Dashboards &amp; Alerting</td>
 <td>Apdex, KPI dashboards, alerting strategies</td>
+</tr>
+<tr>
+<td><strong>09</strong></td>
+<td>Migrating USQL to DQL</td>
+<td>Pick the target model first, then map grammar and fields</td>
 </tr>
 </tbody>
 </table>

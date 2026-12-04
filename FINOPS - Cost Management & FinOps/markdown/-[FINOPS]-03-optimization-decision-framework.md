@@ -1,6 +1,6 @@
 # FINOPS-03: DPS Consumption Optimization — When to Cut, Tune, or Filter
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | **Created:** May 2026 | **Last Updated:** 11/19/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | **Created:** May 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -219,7 +219,7 @@ Filter applies when the signal is useful overall but specific subsets are noise.
 
 ### Logs — severity-based filters
 
-DEBUG / TRACE logs in production. Dynatrace lists *debug-level logging left on in production* among the typical causes of an ingest spike, and in community practice it is the highest-impact filter. Logs can be filtered on ingest with OneAgent log ingest rules or OpenPipeline — sent to a different bucket or dropped outright — conditionally on app or environment.
+DEBUG / TRACE logs in production. In community practice, debug-level logging left on in production is a common cause of an ingest spike, and it is the highest-impact filter. Verify against your own data. Logs can be filtered on ingest with OneAgent log ingest rules or OpenPipeline — sent to a different bucket or dropped outright — conditionally on app or environment.
 
 Implementation: OpenPipeline pipeline with a drop processor whose matching condition combines `in(loglevel, {"DEBUG", "TRACE"})` with a predicate that scopes it to production sources (for example a host-group or Kubernetes-namespace field). Full syntax covered in OPLOGS.
 
@@ -281,7 +281,6 @@ In community practice, filters drift: a rule that was correct in 2024 may suppre
 Filters without owners become invisible cost optimization that no one can safely change.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Trace a cost spike to its root cause (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/investigate-a-spike) — typical ingest-spike causes include *"debug-level logging left on in production"*</sub>
 > - <sub>[Best practices for Log Management and Analytics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-best-practices) — filter logs on ingest with OneAgent or OpenPipeline</sub>
 > - <sub>[Best practices for optimizing metrics cost (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/best-practices-metrics) — *"High-cardinality dimensions, such as user IDs or request IDs, significantly increase metric storage requirements. Removing a high-cardinality dimension reduces the number of stored timeseries and can lower cost."*</sub>
 > - <sub>[OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline), OPLOGS series (OpenPipeline Logs) — full filter-syntax depth</sub>
@@ -407,7 +406,7 @@ Suppose the result shows DEBUG = 14M records, INFO = 800K, WARN = 50K, ERROR = 5
 
 - **Cut?** The payments service is in active use — its logs are load-bearing. Cut is not the right lever.
 - **Tune?** Retention is already 14 days. Lowering retention won't help the ingest spike.
-- **Filter?** DEBUG logs in production are the canonical Filter target — Dynatrace's own spike tutorial names debug logging left on in production as a typical ingest-spike cause. The application team may have left a feature-flag DEBUG enabled in a recent deploy, or DEBUG is on permanently and shouldn't be.
+- **Filter?** DEBUG logs in production are the canonical Filter target. The application team may have left a feature-flag DEBUG enabled in a recent deploy, or DEBUG is on permanently and shouldn't be.
 
 **Filter is the right lever.** Specifically, an OpenPipeline pipeline that drops `loglevel == "DEBUG"` records bound for the `payments-prod` bucket.
 
@@ -434,7 +433,7 @@ After deploying the filter, the FINOPS-02 daily burn-rate alert should show the 
 
 The diagnose → frame → coordinate → implement → verify loop is this entry's practice rather than a Dynatrace procedure — adapt it to your team's actual change-management process.
 
-> <sub>**Sources:** [OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline), [Trace a cost spike to its root cause (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/investigate-a-spike) — typical ingest-spike causes include *"debug-level logging left on in production"*.</sub>
+> <sub>**Sources:** [OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline).</sub>
 
 <a id="wx-metrics"></a>
 ## 9. Worked Example — High-Cardinality Metric

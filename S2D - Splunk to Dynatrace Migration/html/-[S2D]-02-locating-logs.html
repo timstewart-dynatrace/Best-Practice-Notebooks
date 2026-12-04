@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-02: Locating Logs in Dynatrace</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/14/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Before migrating Splunk objects such as dashboards, alerts, or reports, it is essential to verify that the log data referenced in these objects is available in Dynatrace.</p>
@@ -191,7 +191,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:logs:read</code>, <code>storage:buckets:read</code>, <code>settings:objects:read</code></td>
+<td><code>storage:logs:read</code>, <code>storage:buckets:read</code>, <code>settings:objects:read</code>, <code>storage:system:read</code> (log-source coverage query)</td>
 </tr>
 <tr>
 <td><strong>Splunk Access</strong></td>
@@ -301,7 +301,7 @@ fetch logs, from:-1h
 </blockquote>
 <pre><code class="language-dql">// Total log count for the last hour (compare with Splunk)
 fetch logs, from:now()-1h
-| filter matchesPhrase(host.name, &quot;your-host-name&quot;)
+| filter host.name == &quot;your-exact-host-name&quot;
 | summarize total_count = count()
 </code></pre>
 <p><a id="step-4-configuring-log-ingest"></a></p>
@@ -348,7 +348,7 @@ fetch logs, from:now()-1h
 <ul>
 <li>Host tag (key=value, set via <code>oneagentctl</code> or remote configuration). There is no host-name matcher.</li>
 <li>Log source (file name or path) and log source origin</li>
-<li>Kubernetes attributes (container, namespace, deployment, pod, workload)</li>
+<li>Kubernetes attributes: container name, namespace name and deployment name; with the OneAgent Log Module managed by Dynatrace Operator (or the <em>Collect all container logs</em> feature flag), also pod annotation, pod label, workload name and workload kind. There is no pod-name matcher, and the deployment-name matcher <em>&quot;is deprecated for the OneAgent Log Module managed by Dynatrace Operator or when the Collect all container logs feature flag is enabled.&quot;</em></li>
 <li>Log record level</li>
 <li>Process group</li>
 <li>Journald unit</li>
@@ -367,13 +367,13 @@ fetch logs, from:now()-1h
 </code></pre>
 <p>To enable it, run <code>oneagentctl --set-app-log-content-access=true</code>. The OneAgent CLI page says: <em>&quot;Use the --get-app-log-content-access parameter to check whether Log Monitoring is enabled&quot;</em> and <em>&quot;Set the --set-app-log-content-access parameter to true or false&quot;</em>.</p>
 <blockquote>
-<p><strong>Note:</strong> Host-level settings supersede environment configuration. If log monitoring is disabled on the OneAgent, environment-level rules will not apply.</p>
+<p><strong>Note:</strong> Check the host scope as well as the environment scope. The <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa">log ingestion page (DT docs)</a> says to <em>&quot;check if Dynatrace Log Monitoring is enabled at environment or host scope&quot;</em>. If log monitoring is disabled on the OneAgent, environment-level rules will not apply.</p>
 </blockquote>
 <h3>Timestamp and Splitting Issues</h3>
 <p>If logs appear but counts differ or content seems incorrect, you may need <a href="https://docs.dynatrace.com/docs/shortlink/lma-timestamp-configuration">Timestamp and Splitting Rules</a> to properly parse multi-line logs or custom timestamp formats.</p>
 <h3>Check what OneAgent discovered first</h3>
 <blockquote>
-<p><strong>Coverage vs. volume — the log-module self-monitoring events.</strong> Before assuming a missing Splunk log needs a custom source or a new ingest rule, check what OneAgent already discovered — the gap is often a source detected but not yet configured for ingest, not a discovery miss. The log module emits a <code>log_source.status</code> event per discovered source into <code>dt.system.events</code>, carrying <code>log.source.file_status</code> and <code>log.source.ingest_status</code> — so it reveals sources OneAgent <strong>detected but is not ingesting</strong>, which a <code>fetch logs</code> count cannot show (no stored records means nothing to count). It scans events, not raw logs, and needs only event-read.</p>
+<p><strong>Coverage vs. volume — the log-module self-monitoring events.</strong> Before assuming a missing Splunk log needs a custom source or a new ingest rule, check what OneAgent already discovered — the gap is often a source detected but not yet configured for ingest, not a discovery miss. The log module emits a <code>log_source.status</code> event per discovered source into <code>dt.system.events</code>, carrying <code>log.source.file_status</code> and <code>log.source.ingest_status</code> — so it reveals sources OneAgent <strong>detected but is not ingesting</strong>, which a <code>fetch logs</code> count cannot show (no stored records means nothing to count). It scans events, not raw logs, and needs <code>storage:system:read</code> (with <code>storage:buckets:read</code> on the <code>dt_system_events</code> bucket) rather than logs-table read.</p>
 <p>Log-module self-monitoring is enabled by default for Grail environments since SaaS 1.340 (<em>&quot;Log module self-monitoring enabled by default for Grail&quot;</em>), and it remains opt-in for Log Monitoring Classic. The built-in <em>Log ingest Overview</em> dashboard visualizes it. Verify the events are flowing in your tenant before relying on them. See <strong>FAQ-08</strong> (Recommended Approach) for the full file-status × ingest-status coverage matrix and the <code>fetch logs</code> fallback for tenants where the events are not available.</p>
 <p><strong>Quiet a warning you have already accepted, and only that one.</strong> A migration surfaces SFM warnings for sources you have investigated and decided to leave as they are. Suppression rules are set through the Settings API with the <code>builtin:logmonitoring.log-sfm-settings</code> schema, at tenant, host-group, Kubernetes-cluster or host scope. Keep each rule narrow, for example one event type on one log source, so the same warning still fires elsewhere. Rolling out in <strong>SaaS 1.351</strong> (released with a staged tenant rollout from 11/11/2026): a UI for the same rules under <strong>Settings &gt; Collect and capture &gt; Log monitoring &gt; Configure log module &gt; Advanced settings &gt; SFM Events</strong>. Until it reaches your tenant, the Settings API is the working path.</p>
 <p><sub><strong>Sources:</strong></sub></p>

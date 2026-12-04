@@ -1,6 +1,6 @@
 # NR2DT-05: Step 5 — Migrate Dashboards & Alerts
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 5 of 10 | **Created:** April 2026 | **Last Updated:** 11/03/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 5 of 10 | **Created:** April 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -57,6 +57,7 @@ Dashboards are low-risk because they're read-only — users can compare visualiz
 
 ```bash
 # Preview: export + transform + diff against the live tenant — imports NOTHING
+# Dashboard matching needs DYNATRACE_OAUTH_TOKEN; with only an API token every dashboard shows CREATE
 python3 migrate.py migrate --dry-run --diff --components dashboards --output ./run-dashboards
 
 # Import: the same command without --dry-run (and without --diff)

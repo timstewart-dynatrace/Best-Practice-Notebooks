@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-09: Terraform GitOps Setup Recipe</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 10/02/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <p>A practical, opinionated recipe for standing up a Terraform GitOps shop for Dynatrace from scratch. This notebook covers what AUTOM-04 (Terraform resources) and AUTOM-07 (CI/CD integration) deliberately don't — repo layout, state backend choices, multi-environment promotion, lifecycle protections, secrets handling end-to-end, team onboarding, and operational realities. Use it as the bootstrap reference; consult AUTOM-04 for resource-level patterns and AUTOM-07 for CI/CD pipeline specifics.</p>
 <blockquote>
@@ -1220,7 +1220,7 @@ resource &quot;dynatrace_automation_workflow&quot; &quot;payments_route&quot; {
 <p>Scenarios:</p>
 <ul>
 <li>State bucket accidentally deleted</li>
-<li><code>terraform state rm</code> removed a resource and the next apply destroyed it</li>
+<li><code>terraform state rm</code> removed a resource, and the next apply created a duplicate (or failed on a name conflict) because Terraform no longer tracked the original</li>
 <li>A refresh (<code>terraform apply -refresh-only</code>, or the refresh inside a normal plan) wrote bad state due to a provider bug</li>
 </ul>
 <p>Recovery sequence:</p>
@@ -1244,6 +1244,7 @@ resource &quot;dynatrace_automation_workflow&quot; &quot;payments_route&quot; {
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
+<li><sub><a href="https://developer.hashicorp.com/terraform/cli/commands/state/rm">terraform state rm (HashiCorp)</a> — <em>&quot;The terraform state rm command removes the binding to an existing remote object without first destroying it.&quot;</em></sub></li>
 <li><sub><a href="https://developer.hashicorp.com/terraform/cli/commands/force-unlock">Force-unlock state (HashiCorp)</a> — <code>terraform force-unlock</code> semantics and safety caveats.</sub></li>
 <li><sub><a href="https://developer.hashicorp.com/terraform/cli/commands/import">Terraform import (HashiCorp)</a> — bringing UI-created resources into Terraform state.</sub></li>
 <li><sub><a href="https://developer.hashicorp.com/terraform/cloud-docs/workspaces/settings">Workspace settings (HashiCorp)</a> — <em>&quot;Users with admin access to a workspace can force unlock a workspace even if another user has locked it.&quot;</em></sub></li>

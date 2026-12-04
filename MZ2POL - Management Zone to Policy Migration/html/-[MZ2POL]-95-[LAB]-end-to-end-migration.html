@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-95 LAB: Migrating a Sample Zone Estate End to End</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Reference:</strong> 95 — End-to-End Migration LAB | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 10/13/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Reference:</strong> 95 — End-to-End Migration LAB | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This LAB takes a small fictional estate — eight zones, three teams, one shared platform — through the whole migration the series describes: inventory, rule translation, enrichment, the readiness gate, IAM, segments, alerting, and the checks you then run on your own tenant.</p>
@@ -187,7 +187,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>None for Steps 1–7; <code>storage:logs:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code> for Step 8</td>
+<td>None for Steps 1–7; <code>storage:logs:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code> and <code>storage:buckets:read</code> for Step 8</td>
 </tr>
 <tr>
 <td><strong>Background reading</strong></td>
@@ -577,11 +577,11 @@ data record(host = &quot;pay-prod-01&quot;, `dt.host_group.id` = &quot;prod-pay&
 </tr>
 <tr>
 <td>Affected entities</td>
-<td>Include entities carrying the payments team tag — on Smartscape nodes it appears under the key <code>primary_tags.team</code>; pick the exact key in the trigger's tag selector</td>
+<td>Include all entities</td>
 </tr>
 <tr>
 <td>Custom filter query</td>
-<td>Optional DQL matcher on the problem record</td>
+<td><code>matchesValue(primary_tags.team, &quot;payments&quot;)</code> — routing on the problem record, where the field is explicit (MZ2POL-09 §2)</td>
 </tr>
 <tr>
 <td>Minimum duration</td>
@@ -595,7 +595,7 @@ data record(host = &quot;pay-prod-01&quot;, `dt.host_group.id` = &quot;prod-pay&
 </table>
 <p>Two estate-specific notes:</p>
 <ul>
-<li><strong>The routing tag comes from Step 3.</strong> The central rule on <code>prod-pay</code> enriches the hosts, and host-level enrichment is inherited by the processes on them. Confirm the tag on the affected entities of a real payments problem before switching the profile off.</li>
+<li><strong>The routing tag comes from Step 3.</strong> The central rule on <code>prod-pay</code> enriches the hosts, and host-level enrichment is inherited by the processes on them. Confirm that a real payments problem carries <code>primary_tags.team</code> before switching the profile off: the event-trigger page does not say which tag source the <em>Affected entities</em> filter reads (MZ2POL-09 §4).</li>
 <li><strong>Visibility is separate.</strong> Who may <em>see</em> payments problems is decided by the <code>team-payments</code> boundary on <code>dt.security_context</code> — with <code>MATCH</code>, because problem records hold it as an array (MZ2POL-09 §7).</li>
 </ul>
 <p><a id="step-8"></a></p>
@@ -674,7 +674,7 @@ fetch logs, from:-1h
 <hr />
 <h2>Summary</h2>
 <ol>
-<li><strong>Seven of eight zones translated without an explicit membership tag</strong> — built-in fields, one process tag, three central rules.</li>
+<li><strong>Six of the estate's seven zones translated without an explicit membership tag (the seventh is deleted)</strong> — built-in fields, one process tag, three central rules.</li>
 <li><strong>The gate caught three problems before anything was built</strong> — an unenriched host, an unenriched integration, and a mis-cased team value.</li>
 <li><strong><code>MATCH</code> mattered</strong>: <code>IN</code> would have hidden the payments team's own events.</li>
 <li><strong>Drift hid in the segment, not the boundary</strong> — test both layers.</li>

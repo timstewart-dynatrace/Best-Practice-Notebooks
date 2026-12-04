@@ -1,6 +1,6 @@
 # BIZEV-07: Gen2 vs Gen3 — Business Events Without (or Before) the Full Move
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 7 of 7 | **Created:** July 2026 | **Last Updated:** 10/25/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 7 of 7 | **Created:** July 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -36,7 +36,7 @@ Three situations, three answers:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Any deployment — Dynatrace Managed, classic-operated SaaS, or SaaS on the latest experience. This notebook maps what works on each. |
-| **Permissions** | For Path A validation queries: `storage:bizevents:read`. For classic mechanisms: settings-write access to server-side service monitoring, web application settings, and log monitoring settings. |
+| **Permissions** | For Path A validation queries: `storage:bizevents:read` and `storage:buckets:read` (plus `storage:metrics:read` for the extracted-metric `timeseries` query in Section 5). For classic mechanisms: settings-write access to server-side service monitoring, web application settings, and log monitoring settings. |
 | **Knowledge** | BIZEV-01 fundamentals (for the Grail-side concepts); familiarity with your organization's Dynatrace deployment model and license type (DPS vs classic/DDU) |
 
 <a id="short-answer"></a>
@@ -58,9 +58,9 @@ The most under-communicated fact for delaying customers: **a "move to new dashbo
 | Path | Tenant situation | Business events? | Approach |
 |------|------------------|------------------|----------|
 | B | Dynatrace Managed (no Grail) | Not available | Classic toolchain: request attributes + calculated service metrics, session/action properties + USQL FUNNEL + conversion goals, log metrics, custom metric ingest. Metrics and sessions, not raw events. Plan SaaS migration (M2S series). |
-| A | SaaS classic-operated, Grail available | Yes, today | Hybrid adoption: capture via OneAgent rules / RUM API / ingest API; report in new Dashboards + Notebooks only; everything else stays classic. Smallest Gen3 footprint: two apps + one IAM permission, plus OpenPipeline only if you need custom buckets or new bizevents.* metrics (the classic pipeline is not available to accounts created from September 2026). |
+| A | SaaS classic-operated, Grail available | Yes, today | Hybrid adoption: capture via OneAgent rules / RUM API / ingest API; report in new Dashboards + Notebooks only; everything else stays classic. Smallest Gen3 footprint: two apps + two IAM permissions, plus OpenPipeline only if you need custom buckets or new bizevents.* metrics (the classic pipeline is not available to accounts created from September 2026). |
 | Full | SaaS on latest Dynatrace | Yes, fully | Full series applies: DQL funnels (BIZEV-03), revenue impact (BIZEV-04), OpenPipeline metrics (BIZEV-05), Workflows (BIZEV-06), Business Flow app. |
-| Bridge | Paths A and Full | — | Business-event metric extraction produces bizevents.* metrics readable in Data Explorer, classic dashboards, and classic metric-event alerting. |
+| Bridge | Path A | — | Business-event metric extraction produces bizevents.* metrics readable in Data Explorer, classic dashboards, and classic metric-event alerting. |
 | Licensing | All | — | Classic DDU licensing covers business events (100 DDUs/GB ingest) — no DPS contract required; under DPS they bill via Events powered by Grail. |
 -->
 
@@ -115,10 +115,10 @@ If your SaaS tenant has Grail, you can run business events **without migrating a
 
 | Step | Where | Gen3 surface? |
 |------|-------|---------------|
-| 1. Capture | **OneAgent capture rules** — Settings > Collect and Capture > Business events (Incoming / Outgoing). Requires Full-Stack Monitoring mode on the capturing hosts; incoming HTTP capture from OneAgent 1.253+ for web servers, .NET and Java servlet containers (Node.js 1.259+, Go 1.263+; Tomcat 10 needs 1.263+, Netty 1.323+); outgoing capture is Java-only (1.297+). No application redeploy. | No — classic Settings UI |
+| 1. Capture | **OneAgent capture rules** — Settings > Collect and Capture > Business events (Incoming / Outgoing). Requires Full-Stack Monitoring mode on the capturing hosts; incoming HTTP capture from OneAgent 1.253+ for web servers, .NET and Java servlet containers (Node.js 1.259+, Go 1.263+; Tomcat 10 needs the Java Servlet 5.0 OneAgent feature, Netty 1.323+); outgoing capture is Java-only (1.297+). No application redeploy, but enable the OneAgent business events feature for the technology and restart the application process. | No — classic Settings UI |
 | 2. Capture (alternatives) | RUM JavaScript `dynatrace.sendBizEvent()` (monitored sessions only — see Section 11); mobile SDKs; the Business Events ingest API — classic endpoint `POST /api/v2/bizevents/ingest` with an access token holding the *Ingest bizevents* scope | No — code + API token |
 | 3. Storage | Events land in the `default_bizevents` bucket, 35-day default retention. Optional custom buckets (1 day to 10 years) are assigned in **OpenPipeline** (Business events pipeline → **Storage** → *Bucket Assignment* processor). The classic *Settings > Business Observability > Ingest pipeline > Bucket assignment* screen is not available to accounts created from September 2026 and will be deactivated in a future release. | Default bucket: nothing to do. Custom buckets: **Yes — OpenPipeline** |
-| 4. Read access | Grant report consumers `storage:bizevents:read` (plus `storage:buckets:read` for custom buckets) via IAM policy | IAM (account console) |
+| 4. Read access | Grant report consumers `storage:bizevents:read` plus `storage:buckets:read`, which is required alongside any table permission, via IAM policy | IAM (account console) |
 | 5. Reporting | **Notebooks and the new Dashboards app** — the only place raw business events can be queried (DQL). This is the one genuinely Gen3 surface in the path. | **Yes** |
 
 ### What does NOT have to change
@@ -157,7 +157,7 @@ fetch bizevents, from:-7d
 
 > **Tip — treat Path A as the default for SaaS.** If Grail is on the tenant, building *new* classic business analytics (request attributes + calculated service metrics for business KPIs) is building on a surface Dynatrace has already documented a successor for. New investment belongs on business events; the classic toolchain remains the right answer only where Grail genuinely isn't available.
 
-> <sub>**Sources:** [Capture with OneAgent (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-oneagent) — version gates and mandatory Full-Stack mode, [Capture from external sources (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources), [Capture with web and mobile RUM (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/web-and-mobile-rum), [Bucket assignment via classic pipeline (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-event-processing/bo-bucket-assignment) — "default retention period for a built-in business events bucket (default_bizevents) is 35 days", "For new accounts created from September 2026, classic pipeline is not available.", "Processing with the classic pipeline will be deactivated in a future release.", [Bucket assignment via OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-event-processing/bo-bucket-assignment-openpipeline) — "Business events bucket assignment is done with OpenPipeline", [Upgrade Dashboards Classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/get-apps-and-surfaces-working/upgrade-guide-dashboards), [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — policy grammar and `storage:bucket-name` condition key. **Derived:** the five-step minimal-footprint framing assembles the documented per-step requirements; Dynatrace does not publish a named "minimal adoption" pattern.</sub>
+> <sub>**Sources:** [Capture with OneAgent (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-oneagent) — version gates and mandatory Full-Stack mode, "Tomcat 10 support requires the Java Servlet 5.0 OneAgent feature", [OneAgent 1.323 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-323) — "We now support Business Events for incoming Netty web requests.", [Capture from external sources (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources), [Capture with web and mobile RUM (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/web-and-mobile-rum), [Bucket assignment via classic pipeline (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-event-processing/bo-bucket-assignment) — "default retention period for a built-in business events bucket (default_bizevents) is 35 days", "For new accounts created from September 2026, classic pipeline is not available.", "Processing with the classic pipeline will be deactivated in a future release.", [Bucket assignment via OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-event-processing/bo-bucket-assignment-openpipeline) — "Business events bucket assignment is done with OpenPipeline", [Upgrade Dashboards Classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/get-apps-and-surfaces-working/upgrade-guide-dashboards), [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — policy grammar, `storage:bucket-name` condition key, and `storage:buckets:read`: *"Required additionally to a table permission."* **Derived:** the five-step minimal-footprint framing assembles the documented per-step requirements; Dynatrace does not publish a named "minimal adoption" pattern.</sub>
 
 <a id="the-bridge-back-business-event-metrics-in-classic-surfaces"></a>
 ## 5. The Bridge Back: Business-Event Metrics in Classic Surfaces
@@ -196,7 +196,7 @@ On Dynatrace Managed (or a SaaS tenant that truly has no Grail), business outcom
 
 Two currency warnings baked into that table:
 
-- **Calculated service metrics are soft-superseded.** The docs state *"OpenPipeline metric extraction now replaces calculated service metrics"* — existing customers continue — *"If you're an existing customer, you can still use them until we deprecate them"* — but **new customers cannot create them**. No deprecation date is published (checked 09/18/2026). On Managed — where the OpenPipeline successor doesn't exist — they remain the working path; treat the supersession as a signal about where new SaaS-side investment should go, and verify what your environment allows before designing around them.
+- **Calculated service metrics are soft-superseded.** The docs state *"OpenPipeline metric extraction now replaces calculated service metrics"* — existing customers continue — *"If you're an existing customer, you can still use them until we deprecate them"* — but **new customers cannot create them**. No deprecation date is published (checked 11/27/2026). On Managed — where the OpenPipeline successor doesn't exist — they remain the working path; treat the supersession as a signal about where new SaaS-side investment should go, and verify what your environment allows before designing around them.
 - **Log Monitoring Classic has a dated SaaS end-of-life:** *"Starting with January 2027, Log Monitoring Classic will reach end of life. All Dynatrace SaaS environments with Log Monitoring Classic will be automatically upgraded to Log Management and Analytics powered by Grail"* — announced in the [SaaS 1.328 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-328), which also scopes the earlier wave: *"Starting with April 2026, Log Monitoring Classic will be automatically upgraded ... in environments that have not ingested logs in the prior 90 days. Environments actively ingesting data to Log Monitoring Classic are not impacted at this time."* (Re-verified at source 08/24/2026.) The announcement scopes itself to SaaS environments; on Managed, Log Monitoring Classic remains the log stack.
 
 ### 6.2 A classic funnel, for comparison
@@ -228,13 +228,13 @@ It approximates the same headline question with real constraints: *"FUNNEL does 
 > <sub>**Sources:**</sub>
 > - <sub>[Request attributes (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/request-attributes)</sub>
 > - <sub>[Calculated service metrics (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/calculated-service-metric) — "OpenPipeline metric extraction now replaces calculated service metrics"; new customers cannot create them</sub>
-> - <sub>[Calculated service metrics upgrade (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/metrics/calculated-service-metrics-upgrade) — "Currently, no deprecation date is set."</sub>
+> - <sub>[Calculated service metrics upgrade (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/metrics/calculated-service-metrics-upgrade)</sub>
 > - <sub>[Session and action properties (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/additional-configuration/define-user-action-and-session-properties)</sub>
 > - <sub>[USQL (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data)</sub>
 > - <sub>[Custom metrics from user sessions (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/additional-configuration/custom-metrics-from-user-sessions)</sub>
 > - <sub>[Conversion goals (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/analyze-and-use/define-conversion-goals)</sub>
-> - <sub>[Log metrics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/log-monitoring/analyze-log-data/log-metrics-classic)</sub>
-> - <sub>[Log Monitoring landing page (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/log-monitoring) — *"Log Monitoring Classic (SaaS) will reach end-of-life by 2027."*</sub>
+> - <sub>[Log metrics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/log-monitoring-classic/analyze-log-data/log-metrics-classic)</sub>
+> - <sub>[Log Monitoring Classic (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/log-monitoring-classic) — *"Log Monitoring Classic (SaaS) will reach end-of-life by 2027."*</sub>
 > - <sub>[Metric ingestion (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics)</sub>
 > - <sub>[Metric cost calculation (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units/metric-cost-calculation)</sub>
 > - <sub>**Derived:** the §6.3 gap table contrasts the cited classic limits with the bizevents capabilities documented across BIZEV-01…06; Dynatrace publishes no side-by-side comparison.</sub>
@@ -248,16 +248,16 @@ It approximates the same headline question with real constraints: *"FUNNEL does 
 | Ad-hoc DQL analysis / retroactive questions | ✗ | ✓ (Notebooks / new Dashboards) | ✓ |
 | Funnels | USQL `FUNNEL` (RUM sessions only, closed sessions, ≤10 steps) | DQL funnels over any event source (BIZEV-03) | DQL funnels + Business Flow app |
 | Server-side / API-only business steps | Request attributes → metrics only | ✓ (OneAgent capture, ingest API) | ✓ |
-| Business KPIs on classic dashboards | ✓ (calculated / USQL / log / custom metrics) | ✓ (`bizevents.*` extracted metrics — Section 5) | ✓ (both dashboard systems) |
-| Business KPI alerting | Metric events | Metric events on extracted metrics; Davis anomaly detection on metrics | + Workflows, Business Flow KPI alerting (BIZEV-06) |
+| Business KPIs on classic dashboards | ✓ (calculated / USQL / log / custom metrics) | ✓ (`bizevents.*` extracted metrics — Section 5) | ✗ after the move to Group 3 (Dashboards Classic and Data Explorer are removed); use the Dashboards app |
+| Business KPI alerting | Metric events | Metric events on extracted metrics; custom alerts in Settings on metrics | + Workflows, Business Flow KPI alerting |
 | Revenue ↔ problem correlation at record grain (BIZEV-04) | ✗ (charts side by side only) | ✓ | ✓ |
 | OpenPipeline processing / enrichment / routing | ✗ | ✓ | ✓ |
 | Configuration surface | Classic Settings only | Classic Settings + IAM policy + two Gen3 apps (+ OpenPipeline for custom buckets or new `bizevents.*` metrics) | Full Gen3 |
-| License model | Classic DDU (or DPS) | Classic DDU **or** DPS — both cover business events | Either |
+| License model | Classic DDU (or DPS) | Classic DDU **or** DPS — both cover business events | DPS — required to move an environment to Latest Dynatrace (Group 3) |
 
 The middle column is the point of this notebook: **the hybrid column is almost the full-Gen3 column**, at the cost of using two new apps for one workload — plus OpenPipeline if that workload needs custom buckets or new `bizevents.*` metrics.
 
-> <sub>**Sources:** consolidated from the per-section sources in Sections 3–6. **Derived:** the three-column rollup itself is this notebook's synthesis.</sub>
+> <sub>**Sources:** consolidated from the per-section sources in Sections 3–6; alerting row: [alert-from-business-events-or-flow (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/alert-from-business-events-or-flow). [How to upgrade your environment (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/plan-your-upgrade/how-to-upgrade-environment) — *"To move an environment to Latest Dynatrace (Group 3), you need: Dynatrace Platform Subscription (DPS)."*, [Upgrade groups reference (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-groups-reference) — *"When an environment moves to Group 3, 50 of the 54 Dynatrace Classic apps are removed."* **Derived:** the three-column rollup itself is this notebook's synthesis.</sub>
 
 <a id="licensing-classic-ddus-vs-dps"></a>
 ## 8. Licensing: Classic DDUs vs DPS
@@ -284,7 +284,7 @@ The classic toolchain is not free either: calculated service metrics, USQL custo
 
 > **Verify against your rate card.** Weights and inclusions above are the documented list-model values; enterprise contracts vary. Confirm with your account team before committing to a volume plan.
 
-> <sub>**Sources:** [DDUs for business events (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units/ddus-for-business-events) — weights, free tier, no-host-included note, retention options, [Events powered by Grail (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/events), [Metric cost calculation (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units/metric-cost-calculation) — 0.001 DDU/data point and included-allowance ineligibility.</sub>
+> <sub>**Sources:** [DDUs for business events (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units/ddus-for-business-events) — weights, free tier, no-host-included note, retention options, [Events powered by Grail (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-events), [Metric cost calculation (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units/metric-cost-calculation) — 0.001 DDU/data point and included-allowance ineligibility.</sub>
 
 <a id="what-carries-forward-at-migration-time"></a>
 ## 9. What Carries Forward at Migration Time
@@ -300,13 +300,13 @@ If you are on Path B today, build it so the eventual move is a translation, not 
 | **USQL funnels + conversion goals** | DQL funnels (BIZEV-03), Business Flow | Step definitions map to `event.type` sequences — which is why naming discipline matters *now* |
 | **Metric-event alerting on business KPIs** | Same, on `bizevents.*` extracted metrics; later Workflows | Thresholds and ownership carry over unchanged |
 
-> **What carries forward is the *design*, not the objects.** Every row's left column is a construct that stops working when the tenant upgrades to the latest Dynatrace — the classic bizevent processing schemas (`builtin:bizevents-processing-pipelines.rule` and its `-buckets` / `-metrics` / `-dql-processing` / `-security-context` siblings), `builtin:settings.calculated-service-metrics`, and `builtin:anomaly-detection.metric-events` are all flagged blocked by the ready-made *Check your upgrade readiness* dashboard. Metric-event alerting on `bizevents.*` metrics is the one to watch: the metrics carry forward, but the alerting mechanism does not, so those thresholds move to Davis anomaly detectors rather than transferring unchanged.
+> **What carries forward is the *design*, not the objects.** Every row's left column is a construct that stops working when the tenant upgrades to the latest Dynatrace — the classic bizevent processing schemas (`builtin:bizevents-processing-pipelines.rule`, `builtin:bizevents-processing-buckets.rule`, `builtin:bizevents-processing-metrics.rule`, `builtin:bizevents-dql-processing-rules` and `builtin:bizevents-security-context-rules`), `builtin:settings.calculated-service-metrics`, and `builtin:anomaly-detection.metric-events` are all listed on *Settings 2.0 schemas that are removed in Latest Dynatrace* (*"None of the schemas on this page are visible in Latest Dynatrace."*) and flagged blocked by the ready-made *Check your upgrade readiness* dashboard. Metric-event alerting on `bizevents.*` metrics is the one to watch: the metrics carry forward, but the alerting mechanism does not, so those thresholds move to custom alerts in Settings rather than transferring unchanged (*"Since Anomaly Detection is deprecated, we recommend configuring custom alerts in Settings instead"*).
 >
 > That is not an argument against Path B or against the bridge back in Section 5 — a Gen2-resident reporting audience is a real constraint, and these are the right constructs to use while it lasts. It is an argument for treating each one as **rented**: capture points, parse patterns, naming, and thresholds are the durable assets; the configuration objects holding them are not. Section 5's classic-pipeline extraction also depends on Data Explorer and classic dashboards, which are themselves on the removal list — so the bridge and the audience it serves expire together.
 
 **The one thing to standardize before you have Grail: naming.** Adopt the reverse-domain event-type convention from BIZEV-02 §5 (`com.<company>.<domain>.<action>`) in your request-attribute names, session-property keys, and log-metric keys today. Migration then becomes a mapping table instead of a redesign.
 
-> <sub>**Sources:** [Capture from logs and spans (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-logs-and-spans) — "Span-level request attributes are available and can be mapped as data fields", [Calculated service metrics (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/calculated-service-metric). **Derived:** the carry-forward table maps each cited classic mechanism to its documented Gen3 counterpart; Dynatrace publishes no consolidated migration mapping for business analytics.</sub>
+> <sub>**Sources:** [Capture from logs and spans (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-logs-and-spans) — "Span-level request attributes are available and can be mapped as data fields", [Calculated service metrics (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/calculated-service-metric), [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas), [alert-from-business-events-or-flow (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/alert-from-business-events-or-flow). **Derived:** the carry-forward table maps each cited classic mechanism to its documented Gen3 counterpart; Dynatrace publishes no consolidated migration mapping for business analytics.</sub>
 
 <a id="recommended-approach"></a>
 ## 10. Recommended Approach
@@ -341,7 +341,7 @@ If you are on Path B today, build it so the eventual move is a translation, not 
 <a id="summary-and-next-steps"></a>
 ## 12. Summary and Next Steps
 
-**The one-sentence version:** business events are hard-gated on Grail (SaaS-only, never Managed) — but a SaaS tenant that has Grail can adopt them *today* with a footprint of two new apps and one IAM permission (plus OpenPipeline only if it needs custom buckets or new `bizevents.*` metrics), bridge the resulting KPIs back onto classic dashboards via `bizevents.*` metric extraction, and leave every other part of the classic operation untouched; only Managed customers must approximate with the classic toolchain until they migrate.
+**The one-sentence version:** business events are hard-gated on Grail (SaaS-only, never Managed) — but a SaaS tenant that has Grail can adopt them *today* with a footprint of two new apps and two IAM permissions (plus OpenPipeline only if it needs custom buckets or new `bizevents.*` metrics), bridge the resulting KPIs back onto classic dashboards via `bizevents.*` metric extraction, and leave every other part of the classic operation untouched; only Managed customers must approximate with the classic toolchain until they migrate.
 
 Key takeaways:
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-09: Migrating Management Zone-Scoped Alerting and Notifications</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 10 of 17 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 10/26/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 10 of 17 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Management Zones do three jobs. Notebooks 02–04 and 06–08 cover the <strong>access-control</strong> job; notebook 05 covers the <strong>filtering</strong> job. This notebook covers the third: <strong>alerting</strong>.</p>
@@ -521,7 +521,7 @@ fetch dt.davis.problems, from:-7d
 <h3>Do not route on the management-zone payload field</h3>
 <p><code>event()[&quot;management_zones&quot;]</code> looks like a natural routing key, but on a Gen3 problem record it is not there to read. On the validation tenant, <strong>0 of 15,875</strong> problems over 30 days carried a <code>management_zones</code> field (10/05/2026) while management zones still existed, and the semantic dictionary has no such field. An expression built on it has nothing to match today — before any zone is deleted — so a workflow that depends on it either never notifies or fails at evaluation. Route on primary fields and <code>primary_tags.*</code> in the DQL matcher instead (§4–§5).</p>
 <blockquote>
-<p><sub><strong>Dictionary:</strong> no row for <code>management_zone</code> / <code>managementzone</code> under <code>filter contains(name, …)</code>, read 10/05/2026 (control: <code>dt.security_context</code> (<code>stable</code>) returned by the same query). Field-presence counts from <code>fetch dt.davis.problems, from:-30d</code> with <code>affected_entity_ids</code> as the positive control (15,875 of 15,875).</sub></p>
+<p><sub><strong>Dictionary:</strong> no <code>management_zone*</code> field on any Davis problem or event model, read 11/26/2026 (<code>filter contains(name, &quot;management_zone&quot;)</code> returns only <code>affected_entity.management_zones.*</code> on the entity-state and security entity-event models and <code>affected_entities.management_zones.*</code> on the vulnerability-state model; control: <code>dt.security_context</code> (<code>stable</code>)). Field-presence counts from <code>fetch dt.davis.problems, from:-30d</code> with <code>affected_entity_ids</code> as the positive control (15,875 of 15,875).</sub></p>
 </blockquote>
 <p>Silent alert loss is the worst failure mode available in this migration, and this is the easiest way to cause it. WFLOW-04 §4 documents the pattern as legacy for exactly this reason.</p>
 <h3>Manage as code</h3>

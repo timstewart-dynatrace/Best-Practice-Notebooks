@@ -1,6 +1,6 @@
 # OPLOGS-08: Security & Data Protection
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 10/14/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Sensitive Data Discovery, Masking, and Compliance
 This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.
@@ -76,6 +76,7 @@ fetch logs, from: now() - 1h
 | filter NOT contains(content, "@dynatrace")
 | filter NOT contains(content, "@example")
 | fieldsAdd content_preview = substring(content, from: 0, to: 150)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -90,6 +91,7 @@ fetch logs, from: now() - 1h
         OR contains(content, "apikey")
         OR contains(content, "secret")
 | fieldsAdd content_preview = substring(content, from: 0, to: 120)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -100,6 +102,7 @@ fetch logs, from: now() - 1h
 fetch logs, from: now() - 1h
 | filter contains(content, "eyJ")  // JWT typically starts with eyJ
 | fieldsAdd content_preview = substring(content, from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 15
@@ -110,6 +113,7 @@ fetch logs, from: now() - 1h
 // Grouped by source, not by content, so the card numbers are not echoed into the result table
 fetch logs, from: now() - 1h
 | filter replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", "") != content
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {k8s.namespace.name, log.source}
 | sort count desc
 | limit 15
@@ -122,6 +126,7 @@ fetch logs, from: now() - 1h
         OR contains(content, "passwd")
         OR contains(content, "pwd=")
 | fieldsAdd content_preview = substring(content, from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -173,11 +178,11 @@ Key benefits: masked at ingest · before any copy · before storage · never sto
 
 ```text
 fieldsAdd content = replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+", "[EMAIL-MASKED]")
-fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", "[CC-MASKED]")
-fieldsAdd content = replacePattern(content, "[0-9]{3} '-' [0-9]{2} '-' [0-9]{4}", "[SSN-MASKED]")
-fieldsAdd content = replacePattern(content, "<<(('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '=') [A-Za-z0-9_-]{20,}", "[KEY-MASKED]")
-fieldsAdd content = replacePattern(content, "<<('\"' ('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '\"' ' '* ':' ' '* '\"') [A-Za-z0-9_-]{20,}", "[KEY-MASKED]")
-fieldsAdd content = replacePattern(content, "IPADDR", "xxx.xxx.xxx.xxx")
+| fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", "[CC-MASKED]")
+| fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]", "[SSN-MASKED]")
+| fieldsAdd content = replacePattern(content, "<<(('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '=') [A-Za-z0-9_-]{20,}", "[KEY-MASKED]")
+| fieldsAdd content = replacePattern(content, "<<('\"' ('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '\"' ' '* ':' ' '* '\"') [A-Za-z0-9_-]{20,}", "[KEY-MASKED]")
+| fieldsAdd content = replacePattern(content, "IPADDR", "xxx.xxx.xxx.xxx")
 ```
 
 > DPL, not regex — see FAQ-15 §3. `CREDITCARD` validates the Luhn checksum. There is no `EMAIL` matcher; the character-class pattern above is the working form. Regex syntax (`\b`, `\d`, `(?:…)`, `$1`) is rejected when you save the processor. Test every statement with `data record(content="…") | fieldsAdd x = replacePattern(…)` before deploying — including against your real key formats. The key class includes `_` and `-`: with `[A-Za-z0-9]{20,}`, a key like `sk_live_51Hx…` (underscores) or a dash-separated key matched nothing and was **stored in clear** (verified 10/02/2026). Keys shorter than 20 characters are not matched by design; lower the bound if yours are shorter. DPL literals are case-sensitive and there is no case-insensitive flag — list each casing your applications emit (`Token=` is not covered above), and keep the separate statement for JSON-quoted keys (`"api_key": "…"`). Bound `CREDITCARD` with negative lookarounds: unbounded, it matches Luhn-valid digit runs inside UUIDs (`9cbcb510-8833-4981-87ab-…` → `9cbcb[CC-MASKED]ab-…`) and corrupts the IDs at ingest — on the validation tenant 1,525 lines in 15 minutes matched unbounded and 169 bounded (10/12/2026).
@@ -198,6 +203,8 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Check which pipelines are processing logs
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | summarize {count = count()}, by: {dt.openpipeline.pipelines}
 | sort count desc
@@ -215,6 +222,7 @@ fetch logs, from: now() - 1h
 | fieldsAdd ip_found = parseAll(content, "IPADDR:ip")
 | filter arraySize(ip_found) > 0
 | expand ip_found
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {ip_found, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -249,6 +257,7 @@ fetch logs, from: now() - 1h
         OR contains(content, "logout")
 // Group on a normalized signature (UUIDs, then digits collapsed); the raw prefix starts with a timestamp
 | fieldsAdd msg_sig = substring(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "[0-9]+", replacement: "#"), from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count(), sample = takeAny(substring(content, from: 0, to: 100))}, by: {msg_sig, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -260,6 +269,7 @@ fetch logs, from: now() - 1h
 | filter (contains(content, "failed") OR contains(content, "denied") OR contains(content, "unauthorized"))
         AND (contains(content, "login") OR contains(content, "auth") OR contains(content, "access"))
 | fieldsAdd content_preview = substring(content, from: 0, to: 120)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -283,6 +293,7 @@ fetch logs, from: now() - 24h
 fetch logs, from: now() - 24h
 | filter contains(content, "access") OR contains(content, "request")
 | fieldsAdd hour_bucket = bin(timestamp, 1h)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {access_count = count()}, by: {hour_bucket, k8s.namespace.name}
 | sort hour_bucket asc
 ```
@@ -303,6 +314,7 @@ fetch logs, from: now() - 24h
         OR contains(content, "config")
 // Group on a normalized signature (UUIDs, then digits collapsed); the raw prefix starts with a timestamp
 | fieldsAdd msg_sig = substring(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "[0-9]+", replacement: "#"), from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {
     count = count(),
     first_seen = min(timestamp),
@@ -324,6 +336,7 @@ fetch logs, from: now() - 24h
         OR contains(content, "reload")
 // Group on a normalized signature (UUIDs, then digits collapsed); the raw prefix starts with a timestamp
 | fieldsAdd msg_sig = substring(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "[0-9]+", replacement: "#"), from: 0, to: 120)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count(), sample = takeAny(substring(content, from: 0, to: 120))}, by: {msg_sig, k8s.namespace.name}
 | sort count desc
 | limit 15
@@ -337,6 +350,7 @@ fetch logs, from: now() - 24h
         OR contains(content, "privilege")
         OR contains(content, "rbac")
 | fieldsAdd content_preview = substring(content, from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 15
@@ -349,6 +363,7 @@ fetch logs, from: now() - 24h
 // Data access summary
 fetch logs, from: now() - 24h
 | filter contains(content, "access") OR contains(content, "read") OR contains(content, "view")
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {
     total_accesses = count(),
     unique_sources = countDistinct(dt.openpipeline.source)

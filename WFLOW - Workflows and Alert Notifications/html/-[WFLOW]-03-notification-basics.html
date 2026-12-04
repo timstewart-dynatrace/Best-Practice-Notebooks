@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-03: Alert Notification Basics</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Sending Notifications with Workflows</h2>
 <p>The most common workflow use case is sending alert notifications to Slack, Microsoft Teams, and email. This notebook covers setting up connections, configuring notification tasks, and best practices for effective alerting.</p>
@@ -339,7 +339,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ol>
 <li><strong>Allow the host.</strong> Settings &gt; General &gt; External requests: add a host pattern for <code>slack.com</code>.</li>
 <li><strong>Grant Workflows the connector permissions.</strong> Workflows &gt; Settings &gt; Authorization settings: enable <code>app-settings:objects:read</code>, <code>app-settings:objects:write</code> and the <code>state:app-states:*</code> and <code>state:user-app-states:*</code> permissions the setup page lists.</li>
-<li><strong>Create the Slack app</strong> at https://api.slack.com/apps, from an app manifest. To send messages to channels, the minimal bot scopes are <code>channels:read</code>, <code>groups:read</code> and <code>chat:write</code>. Add <code>chat:write.public</code> to post to public channels the bot has not joined. Approvals, reactions and file attachments need more scopes, listed on the setup page.</li>
+<li><strong>Create the Slack app</strong> at https://api.slack.com/apps, from an app manifest. To send messages to channels, the minimal bot scopes are <code>channels:read</code>, <code>groups:read</code> and <code>chat:write</code>. Add <code>chat:write.public</code> to post to public channels the bot has not joined. Reactions and file attachments need more scopes, listed on the setup page. Approval requests use the same scopes as messages. To answer approvals in Slack rather than through a link, also complete the setup page's <em>Enable external approvals</em> step: <em>&quot;When no Signing Secret is configured or Allow external approvals is disallowed, the Request Approval action sends an approval link via the Slack message.&quot;</em></li>
 <li><strong>Install</strong> the app to the workspace and copy the <strong>Bot User OAuth Token</strong>.</li>
 <li><strong>Create the connection.</strong> Settings &gt; Connections &gt; Slack &gt; <strong>Connection</strong>: name it and paste the token in <strong>Bot token</strong>.</li>
 </ol>
@@ -626,7 +626,7 @@ input:
 </tr>
 </tbody>
 </table>
-<p>Level names follow the Davis severity scale (see WFLOW-04 § 3); Warning and Informational events never open a problem, so a problem-triggered workflow sees levels 1–3.</p>
+<p>Level names follow the Davis severity scale (see WFLOW-04 § 3); Warning and Informational events never open a problem on their own, so a problem-triggered workflow normally sees levels 1–3; a Davis event processor that sets a default severity can put 4 or 5 on a problem (SaaS 1.350, WFLOW-04 § 3).</p>
 <h3>Inline Severity Mapping</h3>
 <pre><code class="language-jinja">{{ {1: &quot;:red_circle:&quot;, 2: &quot;:large_orange_circle:&quot;, 3: &quot;:large_yellow_circle:&quot;, 4: &quot;:large_blue_circle:&quot;}.get(event().get(&quot;event.severity&quot;) | int(5), &quot;:white_circle:&quot;) }}
 </code></pre>
@@ -766,6 +766,7 @@ fetch dt.system.events, from:-24h
 fetch dt.system.events, from:-7d
 | filter event.kind == &quot;WORKFLOW_EVENT&quot;
 | filter event.type == &quot;ACTION_EXECUTION&quot;
+| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.servicenow&quot;})
 | filter dt.automation_engine.state.is_final == true
 | summarize {total = count(), succeeded = countIf(dt.automation_engine.state == &quot;SUCCESS&quot;)}, by:{dt.automation_engine.action.function}
 | fieldsAdd success_pct = round(succeeded * 100.0 / total, decimals: 1)
@@ -795,6 +796,7 @@ fetch dt.system.events, from:-7d
 fetch dt.system.events, from:-24h
 | filter event.kind == &quot;WORKFLOW_EVENT&quot;
 | filter event.type == &quot;ACTION_EXECUTION&quot;
+| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.servicenow&quot;})
 | filter dt.automation_engine.state == &quot;ERROR&quot;
 | fields timestamp, dt.automation_engine.action.function, dt.automation_engine.task.name, dt.automation_engine.state_info
 | sort timestamp desc

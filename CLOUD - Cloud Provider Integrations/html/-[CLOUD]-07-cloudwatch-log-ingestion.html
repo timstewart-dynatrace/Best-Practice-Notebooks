@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-07: CloudWatch Log Ingestion</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/10/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers strategies for forwarding cloud provider logs into Dynatrace. While the focus is on AWS CloudWatch log forwarding (the most common pattern), the principles apply to Azure (Event Hub) and GCP (Pub/Sub) as well. You will learn about Amazon Data Firehose (the recommended approach), alternative methods, filtering strategies, OpenPipeline processing, and cost optimization.</p>
@@ -317,11 +317,11 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Buffering</strong></td>
-<td>Configurable buffer size (1-128 MB) and interval (60-900 seconds)</td>
+<td>Configurable buffer size (1-64 MiB) and interval (0-900 seconds) for HTTP endpoint destinations</td>
 </tr>
 <tr>
 <td><strong>Compression</strong></td>
-<td>Automatic GZIP compression reduces transfer costs</td>
+<td>Optional GZIP content encoding (enable it on the stream, step 5 below) reduces transfer costs</td>
 </tr>
 <tr>
 <td><strong>S3 backup</strong></td>
@@ -330,13 +330,15 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <h3>Setup via Clouds App</h3>
-<p>When you onboard an AWS account via the <strong>Clouds app</strong>, CloudWatch log forwarding via Firehose can be configured as part of the guided setup. The CloudFormation template creates:</p>
+<p>When you onboard an AWS account via the <strong>Clouds app</strong>, CloudWatch log forwarding via Firehose can be configured as part of the guided setup. When you use the recommended flow to create an AWS connection, <em>&quot;the CloudFormation stack creates a Firehose stream per enabled monitored AWS region&quot;</em>; log groups then subscribe to that Dynatrace-created stream. To change the regions, or to turn log forwarding on later, update the AWS connection's CloudFormation main stack.</p>
+<p>In each region enabled for log ingest, the stack deploys:</p>
 <ul>
-<li>Firehose delivery stream configured with Dynatrace endpoint</li>
-<li>IAM roles for Firehose to deliver to Dynatrace</li>
-<li>Secrets Manager entry for the Dynatrace API token</li>
-<li>Optional: CloudWatch subscription filters for selected log groups</li>
+<li>An Amazon Data Firehose delivery stream that forwards logs to Dynatrace</li>
+<li>An IAM role for Firehose delivery</li>
+<li>An S3 bucket for failed deliveries</li>
+<li>A Secrets Manager secret that stores the Dynatrace ingest token</li>
 </ul>
+<p>Subscribing log groups to the stream is a follow-up step (<em>&quot;Configure CloudWatch log group subscriptions&quot;</em>).</p>
 <h3>Manual Setup Steps</h3>
 <ol>
 <li>Create a <strong>Firehose delivery stream</strong> with HTTP endpoint destination</li>
@@ -346,6 +348,9 @@ For environments where SVG doesn't render
 <li>Enable GZIP compression</li>
 <li>Create <strong>CloudWatch Subscription Filters</strong> on target log groups pointing to the Firehose stream</li>
 </ol>
+<blockquote>
+<p><strong>Without an AWS connection:</strong> manual forwarding works, but Dynatrace notes that forwarding logs from an account with no AWS connection <em>&quot;will not support log records entity linking or signal/entity enrichment&quot;</em>, and recommends creating the connection first.</p>
+</blockquote>
 <h3>Subscription Filter Patterns</h3>
 <p>CloudWatch subscription filters support pattern matching to pre-filter logs before forwarding:</p>
 <table>
@@ -379,12 +384,12 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-logs-ingest/lma-stream-logs-with-firehose">Stream logs via Amazon Data Firehose (DT docs)</a> — <em>&quot;use the full URL: <code>https://&lt;your_environment_ID&gt;.live.dynatrace.com/api/v2/logs/ingest/aws_firehose</code>&quot;</em>; the same page gives the <strong>Ingest logs</strong> token permission and the 1 MiB / 60 s buffer hints used in steps 3–4.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/ingest-telemetry/aws-logs/cloudwatch-logs-via-firehose/firehose-overview">CloudWatch Logs via Amazon Data Firehose (DT docs)</a> — <em>&quot;the CloudFormation stack creates a Firehose stream per enabled monitored AWS region&quot;</em>, <em>&quot;will not support log records entity linking or signal/entity enrichment&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-settings-app">Create AWS connection via Settings (DT docs)</a> — <em>&quot;Deployed to each region in pDtLogsIngestRegions list&quot;</em>, <em>&quot;Kinesis Data Firehose delivery stream for log forwarding to Dynatrace&quot;</em>, <em>&quot;Configure CloudWatch log group subscriptions&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-logs-ingest/lma-stream-logs-with-firehose">Stream logs via Amazon Data Firehose (DT docs)</a> — <em>&quot;use the full URL: <code>https://&lt;your_environment_ID&gt;.live.dynatrace.com/api/v2/logs/ingest/aws_firehose</code>&quot;</em>; the same page gives the <strong>Ingest logs</strong> token permission and the 1 MiB / 60 s buffer hints used in steps 3–4; <a href="https://docs.aws.amazon.com/firehose/latest/APIReference/API_HttpEndpointBufferingHints.html">HttpEndpointBufferingHints (AWS API reference)</a> — <em>&quot;Minimum value of 1. Maximum value of 64.&quot;</em>, <em>&quot;Minimum value of 0. Maximum value of 900.&quot;</em>; <a href="https://docs.aws.amazon.com/firehose/latest/dev/create-destination.html">Create a Firehose stream (AWS docs)</a> — <em>&quot;Choose whether you want to enable content encoding&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="alternative-methods"></a></p>
 <h2>3. Alternative Ingestion Methods</h2>
 <h3>S3 Log Ingestion</h3>
-<p>For logs already stored in S3 (e.g., ALB access logs, CloudTrail, VPC Flow Logs). <strong>The table below describes the Dynatrace-maintained forwarder introduced in SaaS 1.344</strong> — read the rollout note beneath it for what to use until it reaches your tenant:</p>
+<p>For logs already stored in S3 (e.g., ALB access logs, CloudTrail, VPC Flow Logs). <strong>The table below describes the Dynatrace-maintained forwarder introduced in SaaS 1.344:</strong></p>
 <table>
 <thead>
 <tr>
@@ -420,7 +425,8 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><strong>Available from SaaS 1.344:</strong> the Dynatrace-maintained S3 forwarder, its CloudFormation blueprint, and Smartscape entity linking arrived with <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344"><strong>SaaS 1.344</strong></a> — <strong>staged tenant rollout</strong> from 07/29/2026. Verify the capability has reached your tenant before designing around it. Until it does, you do not have to build one: <strong><a href="https://github.com/dynatrace-oss/dynatrace-aws-s3-log-forwarder">dynatrace-aws-s3-log-forwarder (Dynatrace GitHub)</a></strong> is Dynatrace-published and actively maintained (verified not archived, 08/27/2026), with out-of-the-box parsing for ELB, CloudFront, CloudTrail, VPC Flow, WAF and MSK, plus cross-region and multi-account rules. ⚠️ <strong>Do not confuse it with <code>dynatrace-aws-log-forwarder</code></strong> — one token shorter, and <strong>archived</strong> (last commit 01/2025). The two names differ by <code>s3-</code>, and picking the wrong one lands you on a dead project. The parsing, multi-region and multi-account guidance above applies to <strong>both</strong>.</p>
+<p><strong>Available from SaaS 1.344:</strong> the Dynatrace-maintained S3 forwarder, its CloudFormation blueprint, and Smartscape entity linking arrived with <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344"><strong>SaaS 1.344</strong></a> — <strong>staged tenant rollout</strong> from 07/29/2026. Verify the capability has reached your tenant before designing around it. The Dynatrace page says <em>&quot;This feature is based on the Dynatrace AWS platform monitoring S3 log forwarder project&quot;</em> (<a href="https://github.com/Dynatrace/dynatrace-aws-platform-monitoring-s3-log-forwarder">dynatrace-aws-platform-monitoring-s3-log-forwarder (Dynatrace GitHub)</a>). The older <strong><a href="https://github.com/dynatrace-oss/dynatrace-aws-s3-log-forwarder">dynatrace-aws-s3-log-forwarder (Dynatrace GitHub)</a></strong> is for Classic AWS monitoring: <em>&quot;This project is intended for environments using Dynatrace Classic for cloud monitoring. For environments using the new Dynatrace AWS Cloud Platform Monitoring, please use dynatrace-aws-platform-monitoring-s3-log-forwarder&quot;</em>. Use it only where AWS is monitored through the classic integration. ⚠️ <strong>Do not confuse it with <code>dynatrace-aws-log-forwarder</code></strong> — one token shorter, and <strong>archived</strong> (last commit 01/2025). The two names differ by <code>s3-</code>, and picking the wrong one lands you on a dead project. The parsing, multi-region and multi-account guidance above applies to <strong>both</strong>.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/ingest-telemetry/aws-logs/amazon-s3-log-forwarder">Amazon S3 log forwarder (DT docs)</a> — <em>&quot;This feature is based on the Dynatrace AWS platform monitoring S3 log forwarder project&quot;</em>; <a href="https://github.com/dynatrace-oss/dynatrace-aws-s3-log-forwarder">dynatrace-aws-s3-log-forwarder README (Dynatrace GitHub)</a> — <em>&quot;This project is intended for environments using Dynatrace Classic for cloud monitoring. For environments using the new Dynatrace AWS Cloud Platform Monitoring, please use dynatrace-aws-platform-monitoring-s3-log-forwarder&quot;</em></sub></p>
 </blockquote>
 <h3>Lambda Log Collection</h3>
 <p>For AWS Lambda function logs specifically, Dynatrace offers direct log collection:</p>
@@ -442,7 +448,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Prerequisite</strong></td>
-<td>Dynatrace Lambda Layer already deployed for tracing</td>
+<td>An ActiveGate with the Log analytics collector module enabled. Python, Node.js and Java use the combined traces-and-logs layer; .NET uses a logs-only layer</td>
 </tr>
 <tr>
 <td><strong>Advantage</strong></td>
@@ -450,6 +456,9 @@ For environments where SVG doesn't render
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration/collector">Lambda log collection (DT docs)</a> — <em>&quot;Prerequisites An ActiveGate with the Log analytics collector module enabled.&quot;</em>; <em>&quot;For .NET, Dynatrace provides a standalone layer that collects only logs.&quot;</em></sub></p>
+</blockquote>
 <h3>Legacy: CloudWatch-Subscription Lambda Forwarder (Deprecated)</h3>
 <blockquote>
 <p><strong>Deprecated:</strong> The <code>dynatrace-aws-log-forwarder</code> Lambda function — the <strong>CloudWatch Subscription Filter → Lambda → Dynatrace API</strong> path — is deprecated and will not receive further updates. Migrate existing deployments to Amazon Data Firehose.</p>
@@ -571,11 +580,15 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td>ALB access logs</td>
-<td><code>[w1, w2, w3, w4, w5, w6, w7, status_code &gt;= 400, ...]</code></td>
-<td>Only 4xx/5xx responses</td>
+<td><code>[w1, w2, w3, w4, w5, w6, w7, w8, status_code &gt;= 400, ...]</code></td>
+<td>Only 4xx/5xx responses (<code>elb_status_code</code> is field 9)</td>
 </tr>
 </tbody>
 </table>
+<p>ALB writes access logs to an S3 bucket, not to CloudWatch Logs, so the ALB pattern applies only where those logs reach a CloudWatch log group; logs that stay in S3 take the S3 path in § 3.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html">Access logs for your Application Load Balancer (AWS docs)</a> — <em>&quot;elb_status_code&quot;</em> is field 9 in the access log entry syntax, and the load balancer <em>&quot;stores them in the Amazon S3 bucket that you specify&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="openpipeline"></a></p>
 <h2>5. OpenPipeline Processing</h2>
 <p>Once cloud logs reach Dynatrace, OpenPipeline processes them before storage in Grail.</p>
@@ -645,23 +658,29 @@ fetch logs, from:-1h
 | sort timestamp desc
 | limit 20
 </code></pre>
-<h3>Log Volume by Source</h3>
-<pre><code class="language-dql">// Log volume by source over the last 24 hours
+<h3>Log Volume by Log Group</h3>
+<pre><code class="language-dql">// CloudWatch log volume by log group over the last 24 hours
+// Scoped to AWS logs: an unscoped version read about 52 GB per run on the validation tenant.
+// CloudWatch-forwarded logs carry the log group in aws.log_group; on the validation tenant
+// log.source was empty for all of them (12/04/2026), so grouping by it returned one row.
 fetch logs, from:-24h
-| summarize log_count = count(), by:{log.source}
+| filter cloud.provider == &quot;aws&quot;
+| summarize log_count = count(), by:{aws.log_group}
 | sort log_count desc
 | limit 15
 </code></pre>
 <h3>Error Log Trend Over Time</h3>
-<pre><code class="language-dql">// Error logs per hour over the last 24 hours
+<pre><code class="language-dql">// AWS error logs per hour over the last 24 hours
 fetch logs, from:-24h
+| filter cloud.provider == &quot;aws&quot;
 // status == &quot;ERROR&quot; also counts SEVERE, CRITICAL and FATAL logs; loglevel == &quot;ERROR&quot; misses them
 | filter status == &quot;ERROR&quot;
 | makeTimeseries error_count = count(), interval:1h
 </code></pre>
 <h3>Top Error Messages</h3>
-<pre><code class="language-dql">// Most frequent error log messages in the last 6 hours
+<pre><code class="language-dql">// Most frequent AWS error log messages in the last 6 hours
 fetch logs, from:-6h
+| filter cloud.provider == &quot;aws&quot;
 // status == &quot;ERROR&quot; also counts SEVERE, CRITICAL and FATAL logs; loglevel == &quot;ERROR&quot; misses them
 | filter status == &quot;ERROR&quot;
 | summarize error_count = count(), by:{content}
@@ -749,6 +768,10 @@ fetch logs, from:-6h
 </tbody>
 </table>
 <p>How much each saves depends entirely on your log mix. In community practice, dropping debug and trace logs at the source is usually the largest single lever — measure your own split first (<code>fetch logs, from:-24h | filter cloud.provider == &quot;aws&quot; | summarize n = count(), by:{loglevel}</code>). OpenPipeline has no sampling processor for logs; anything you do not want stored is dropped, not sampled.</p>
+<p>The split needs a parsed <code>loglevel</code>: <em>&quot;Your AWS logs are ingested by default with loglevel and status set to NONE.&quot;</em> Until a parsing pipeline runs, every AWS log counts under <code>NONE</code>. <em>&quot;Dynatrace offers built-in technology bundles that you can set up in OpenPipeline to parse your logs as they're ingested and enrich these attributes accordingly.&quot;</em></p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/ingest-telemetry/aws-logs/cloudwatch-logs-via-firehose/advanced-aws-logs-use-cases">Advanced AWS logs use cases (DT docs)</a> — <em>&quot;Your AWS logs are ingested by default with loglevel and status set to NONE.&quot;</em> and <em>&quot;Dynatrace offers built-in technology bundles that you can set up in OpenPipeline to parse your logs as they're ingested and enrich these attributes accordingly.&quot;</em></sub></p>
+</blockquote>
 <h3>Monitoring Your Log Costs</h3>
 <pre><code class="language-dql">// CloudWatch log volume trend by hour over the last 7 days
 // Scoped to AWS logs, the subject of this notebook. A 7-day scan of the logs table is billed by

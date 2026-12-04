@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-06: Performance Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/31/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Web performance directly impacts user experience, conversion rates, and SEO rankings. While Core Web Vitals (covered in WEBRUM-03) provide high-level scoring, a deeper performance analysis requires understanding the full page load waterfall — from DNS lookup to load complete — and how performance varies across geographies, network conditions, and device types.</p>
@@ -184,7 +184,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code></td>
+<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Previous Notebooks</strong></td>
@@ -268,7 +268,7 @@ For environments where SVG doesn't render
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance">Monitor web performance with DQL (DT docs)</a> — <em>&quot;RUM captures page load timings from the W3C Navigation Timing API as built-in metrics and as fields on navigation events.&quot;</em>; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related">Navigation-related events — semantic dictionary (DT docs)</a> — <em>&quot;A page instance begins with each hard navigation and ends when the next document request starts or when the tab is closed.&quot;</em>; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/requests">Requests — semantic dictionary (DT docs)</a> — <em>&quot;The end time of the load event handler phase.&quot;</em> <strong>Dictionary:</strong> model <code>rum_page_summary</code> — <em>&quot;A page instance begins with each hard navigation and ends when the next document request starts or when the tab is closed.&quot;</em>, read 10/05/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Page load waterfall — average phase timings for the top 10 pages, all from navigation events.
-// The server phase is performance.response_start (TTFB); the previous `avg(ttfb.waiting_duration)`
+// TTFB is performance.response_start, measured from navigation start (so it includes DNS and connect); the previous `avg(ttfb.waiting_duration)`
 // column read the pre-request wait/redirect phase, and is empty on navigation events anyway.
 fetch user.events, from:-24h
 | filter characteristics.has_w3c_navigation_timings == true
@@ -285,7 +285,7 @@ fetch user.events, from:-24h
 </code></pre>
 <p><a id="ttfb"></a></p>
 <h2>2. Time to First Byte (TTFB)</h2>
-<p>TTFB measures the time from the browser sending the request to receiving the first byte of the response. It reflects:</p>
+<p>TTFB measures the time from the start of the navigation to the first byte of the response, so it includes redirect, DNS and connection time as well as server processing. It reflects:</p>
 <ul>
 <li><strong>Server processing time</strong> — How long the backend takes to generate the response</li>
 <li><strong>Network latency</strong> — Round-trip time between client and server</li>
@@ -294,7 +294,7 @@ fetch user.events, from:-24h
 <p>Google recommends a TTFB of <strong>≤ 800ms</strong> for a good user experience.</p>
 <p>In New RUM the TTFB value is <code>web_vitals.time_to_first_byte</code> (stable, a duration). Where it is not populated, <code>ttfb.value</code> (experimental, in milliseconds) carries <em>&quot;The responseStart value of the navigation timing&quot;</em> — the same measurement. The queries below read the stable field and fall back to the experimental one. They do <strong>not</strong> use <code>ttfb.waiting_duration</code>: that field is <em>&quot;The total time from when the user initiates loading to when the navigation request is handled&quot;</em> — the wait before the request, usually redirects — and reading it as TTFB under-reports by an order of magnitude.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related">Navigation-related events — semantic dictionary (DT docs)</a> — <em>&quot;The responseStart value of the navigation timing.&quot;</em>, <em>&quot;Long waiting durations are usually caused by HTTP redirects.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance">Monitor web performance with DQL (DT docs)</a> (computes TTFB from <code>web_vitals.time_to_first_byte</code>).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related">Navigation-related events — semantic dictionary (DT docs)</a> — <em>&quot;The responseStart value of the navigation timing.&quot;</em>, <em>&quot;Long waiting durations are usually caused by HTTP redirects.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance">Monitor web performance with DQL (DT docs)</a> (computes TTFB from <code>web_vitals.time_to_first_byte</code>); <a href="https://web.dev/articles/ttfb">TTFB (web.dev)</a> — <em>&quot;TTFB is a metric that measures the time between starting navigating to a page and when the first byte of a response begins to arrive.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// TTFB corrected 10/05/2026: coalesce(web_vitals.time_to_first_byte / 1ms, ttfb.value) — the
 // stable duration field where populated, else the experimental responseStart value (already ms).
@@ -346,6 +346,10 @@ fetch user.events, from:-24h
 <p><a id="perf-by-geo"></a></p>
 <h2>4. Performance by Geography</h2>
 <p>Performance varies significantly by user location due to network latency, CDN coverage, and server proximity.</p>
+<blockquote>
+<p><strong>Geography fields need SaaS 1.348 (rollout from 10/12/2026, staged).</strong> <code>geo.country.name</code> and <code>geo.continent.name</code> arrive with SaaS 1.348. Verify they have reached your tenant before relying on the queries below. Until then, <code>geo.country.iso_code</code> is the existing country field to group by.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;The following new attributes are available across all RUM events and sessions&quot;</em>, <em>&quot;along with the existing geo.country.iso_code and client.isp&quot;</em>; re-read 11/29/2026.</sub></p>
+</blockquote>
 <pre><code class="language-dql">// Page-load time corrected 10/05/2026: performance.load_event_end on navigation events
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Page load performance by country — identify slow regions (TTFB by region: next query)

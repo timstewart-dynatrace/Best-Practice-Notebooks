@@ -1,6 +1,6 @@
 # DBMON-04: Cache and Messaging Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 11/20/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ This notebook covers monitoring caches and message brokers with Dynatrace. Cache
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail (Managed has no Grail, so these DQL cells do not run there) |
 | **OneAgent** | Deployed on application hosts using Redis, Kafka, RabbitMQ, or Elasticsearch |
-| **Permissions** | `storage:spans:read`, `storage:metrics:read` |
+| **Permissions** | `storage:spans:read`, `storage:metrics:read`, `storage:buckets:read` |
 | **Data** | Application traffic generating cache/messaging calls |
 | **Prior Reading** | DBMON-01: Database Monitoring Fundamentals |
 
@@ -50,7 +50,7 @@ Caches and message brokers serve fundamentally different purposes from databases
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Layer | Producer span | Broker | Consumer span |
 |-------|---------------|--------|---------------|
-| Messaging (Kafka/RabbitMQ) | messaging.operation.type = publish | No span on broker; trace context flows via headers | messaging.operation.type = process; messaging.consumer.group.name |
+| Messaging (Kafka/RabbitMQ) | messaging.operation.type = publish | No span on broker; trace context flows via headers | messaging.operation.type = process; messaging.consumer.group.name (older OTel instrumentations: messaging.kafka.consumer.group) |
 | Cache (Redis/Memcached) | db.system = redis; span.kind = client; db.operation.name = GET/SET | Sub-millisecond responses; compare in microseconds; slow > 5ms | (request-response, no separate consumer) |
 Note: brokers are identified by messaging.system; the cells also accept db.system for instrumentations that set it
 For environments where SVG doesn't render
@@ -59,14 +59,16 @@ For environments where SVG doesn't render
 *In community practice the thresholds in this notebook are the values teams converge on as starting points — Dynatrace publishes none of them. Treat each as a first guess to tune against your own baseline, not a recommended setting.*
 
 ```dql
-// Discover active cache and messaging systems
+// Discover active cache and messaging systems: brokers carry messaging.system; caches and search engines carry db.system
 fetch spans, from:-1h
 | filter in(db.system, {"redis", "memcached", "kafka", "rabbitmq", "elasticsearch", "opensearch"})
+        or in(messaging.system, {"kafka", "rabbitmq"})
+| fieldsAdd system = coalesce(db.system, messaging.system)
 | summarize {
     call_count = count(),
     avg_us = avg(duration) / 1us,
     p95_us = percentile(duration, 95) / 1us
-}, by:{db.system, server.address}
+}, by:{system, server.address}
 | sort call_count desc
 ```
 
@@ -220,7 +222,7 @@ The span queries above need messaging spans. The latest Dynatrace also records m
 
 The query below gives per-topic throughput and failures. Alert on failures as a percentage of `process.count`. The upgrade guide also suggests an alert on the gap between `receive.count` and `process.count` as a processing-lag signal. That signal needs both counts on the consuming service: on the validation tenant (2 h, 11/11/2026) the Kafka topic `orders` reported 38 published and 38 processed messages but **no** received messages. A receive-minus-process lag check there would read negative rather than flag a backlog, so check that `receive.count` is populated for your consumers before you build the lag alert.
 
-> <sub>**Sources:** [Upgrade queue monitoring to service message processing (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/upgrade-queue-monitoring) — *"In the latest Dynatrace, message processing is measured directly on your services through the dt.service.messaging.* metrics."*, *"Both models can run side by side."*, *"An alert on failed messages becomes an alert on dt.service.messaging.process.failure_count, usually expressed as a percentage of dt.service.messaging.process.count."*; re-read 11/11/2026. Query executed 11/11/2026.</sub>
+> <sub>**Sources:** [Upgrade queue monitoring to service message processing (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/upgrade-queue-monitoring) — *"In latest Dynatrace, message processing is measured directly on your services through the dt.service.messaging.* metrics."*, *"During the upgrade, both classic and latest monitoring approaches run side by side."*, *"An alert on failed messages becomes an alert on dt.service.messaging.process.failure_count, usually expressed as a percentage of dt.service.messaging.process.count."*; re-read 11/24/2026. Query executed 11/11/2026.</sub>
 
 ```dql
 // Per-topic message throughput and failures from the service messaging metrics
@@ -338,7 +340,7 @@ In this notebook you learned:
 - **OTEL series** (9 notebooks) — OTel-instrumented Kafka/RabbitMQ producers and consumers, semantic-convention reference
 - **OPIPE series** (8 notebooks) — OpenPipeline-derived metrics from messaging spans (e.g., per-topic throughput as a metric)
 - **OPLOGS series** — When Elasticsearch is used as a log destination upstream of Dynatrace
-- **AIOPS series** — Davis anomaly detection on consumer-lag and broker-health metrics
+- **AIOPS series** — anomaly-detection mechanisms (static, auto-adaptive, seasonal) to apply to the cache and messaging queries above
 
 ---
 

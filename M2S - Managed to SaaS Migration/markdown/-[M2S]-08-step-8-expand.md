@@ -1,6 +1,6 @@
 # M2S-08: Step 8 — Expand: Adopt New SaaS Capabilities
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 With the migration complete and integrations reconnected, the real value of moving to SaaS begins. Dynatrace SaaS includes an entire generation of capabilities that were never available in Managed — Grail, Notebooks, OpenPipeline, Dynatrace Assist, AppEngine, and AutomationEngine. This notebook provides a structured approach to adopting each capability, with a recommended timeline that avoids overwhelming teams while ensuring steady progress.
 
@@ -186,7 +186,7 @@ Create these notebooks in the first two weeks to build team familiarity:
 5. Execute the query to see results inline
 6. Share the notebook with your team
 
-> **Tip:** Notebooks support version history. You can revert to any previous version, making them safe for experimentation.
+> **Tip:** Notebooks support version history. You can restore any of the 50 most recent versions, each kept for up to 30 days ([document versions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-version) — *"You can access the 50 most recent versions of your document. Each version is available for up to 30 days."*), which makes experimenting low-risk.
 
 ### Verify Notebook Availability
 
@@ -426,7 +426,7 @@ Moving to SaaS introduces new data protection capabilities that were not availab
 | **Session replay masking** | Application settings > Session Replay | Mask form fields, inputs, and sensitive page elements |
 | **IP anonymization** | Application settings > Data privacy | Anonymize end-user IP addresses |
 | **URL parameter exclusion** | Application settings > Data privacy | Strip sensitive query parameters from captured URLs |
-| **Log redaction rules** | Settings > OpenPipeline > Logs | Apply regex-based masking to log content |
+| **Log redaction rules** | Settings > OpenPipeline > Logs | Mask log content at ingest with DPL patterns (`replacePattern`; not regex — see § 4) |
 | **Do Not Track** | Application settings > Data privacy | Respect browser DNT headers |
 
 ### GDPR Considerations
@@ -445,10 +445,12 @@ If you use Session Replay (Digital Experience Monitoring), configure masking lev
 
 | Masking Level | What It Masks | When to Use |
 |-------------|-------------|-------------|
-| **Mask user input** | All text typed by users | Default — recommended minimum |
-| **Mask all text** | All visible text on the page | High-privacy environments |
-| **Block specific elements** | Targeted CSS selectors | Mask specific sensitive areas |
-| **Allow list** | Only capture explicitly allowed elements | Most restrictive — compliance-driven |
+| **Mask user input** | All user input, including options in list boxes | Default; fits when confidential data comes only from user input |
+| **Mask all** | All text, user input, attribute values and images | Most restrictive |
+| **Block list** | Only the elements you specify (CSS selectors) | Mask specific sensitive areas |
+| **Allow list** | Everything *Mask all* masks, except the elements you specify (CSS selectors) | Dynatrace's recommendation for most applications |
+
+> <sub>**Sources:** [Configure Session Replay Classic for web (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web) — *"Mask all All texts, user input, attributes values, and images"*; *"Allow list All elements in the Mask all option except for the elements that you've specified We recommend this option for most applications"*; *"Mask user input is the default masking option."*.</sub>
 
 <a id="feature-adoption-timeline"></a>
 
@@ -506,7 +508,7 @@ Do not proceed to Step 9 (Optimize) until the high-priority items are confirmed.
 - [DQL Documentation](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
 - [Notebooks Documentation](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks)
 - [OpenPipeline Documentation](https://docs.dynatrace.com/docs/platform/openpipeline)
-- [AutomationEngine (Workflows) Documentation](https://docs.dynatrace.com/docs/deliver)
+- [AutomationEngine (Workflows) Documentation](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
 - [Dynatrace Assist Documentation](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai)
 - [AppEngine Documentation](https://docs.dynatrace.com/docs/platform/appengine)
 - [Dynatrace Hub](https://docs.dynatrace.com/docs/manage/hub)

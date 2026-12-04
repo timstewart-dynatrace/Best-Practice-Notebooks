@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-01: Step 1 — Discover: Understand SaaS Differences</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <p>The first step in any Managed-to-SaaS migration is understanding what you are moving to and why. This notebook helps you document the benefits of Dynatrace SaaS for your organization, take inventory of your current Managed environment, and confirm your use cases and goals for the upgrade.</p>
 <blockquote>
@@ -228,6 +228,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><strong>Dashboards</strong></td>
 <td>All dashboards, their owners, and management zone filters</td>
 <td>SaaS Upgrade Assistant — it can update dashboard owners automatically</td>
+</tr>
+<tr>
+<td><strong>Process-group detection rules</strong></td>
+<td>Simple and advanced detection rules, declarative process grouping rules</td>
+<td>Manual, on Managed <strong>before</strong> the upgrade: <em>&quot;you need to migrate them to Process Grouping Rules before upgrading to SaaS&quot;</em> (<a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -476,14 +481,17 @@ smartscapeNodes &quot;FRONTEND&quot;
 // filtered on frontend.type == &quot;web&quot; (mobile apps are the same node with frontend.type ==
 // &quot;mobile&quot;). This corrects an earlier note here that claimed no Smartscape equivalent existed.
 // FRONTEND also carries id_classic holding the APPLICATION-* id, for joining migrated and
-// unmigrated queries. Unlike ActiveGate, `fetch dt.entity.application` does still work and remains
-// a genuine fallback — but it reads the classic entity store, which can retain entities Smartscape
+// unmigrated queries. The classic `fetch dt.entity.application` can return 0 even where
+// FRONTEND nodes exist (0 over 30 days on the validation tenant, 11/25/2026, beside 31 web frontends).
+// Use it only to cross-check, never as the count of record. It reads the classic entity store, which can retain entities Smartscape
 // (live topology) no longer lists, so cross-check if the two counts disagree.
 // Classic fallback: fetch dt.entity.application | summarize appCount = count()
 </code></pre>
 <h3>Synthetic Test Inventory</h3>
 <pre><code class="language-dql">// Count synthetic monitors by type (browser, HTTP, multi-protocol) — Step 9 repeats this count
-smartscapeNodes &quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NETWORK_AVAILABILITY_MONITOR&quot;
+// from:-7d (types in braces, which DQL asks for once from: is added): without a window only monitors seen in the last
+// 2 hours are listed (11 vs 149 on a validation tenant, 11/20/2026), and migrated monitors read as missing.
+smartscapeNodes {&quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NETWORK_AVAILABILITY_MONITOR&quot;}, from:-7d
 | summarize syntheticCount = count(), by:{type}
 | sort type asc
 
@@ -493,20 +501,21 @@ smartscapeNodes &quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NET
 // corrects an earlier note here that claimed no Smartscape equivalent existed. Unlike ActiveGate,
 // `fetch dt.entity.synthetic_test` does still work and remains a genuine fallback — it reads the
 // classic entity store, which can retain entities Smartscape (live topology) no longer lists.
-// Classic fallback (browser monitors only): fetch dt.entity.synthetic_test | summarize syntheticCount = count()
+// Classic fallback (browser monitors only): fetch dt.entity.synthetic_test, from:-7d | summarize syntheticCount = count()
 </code></pre>
 <pre><code class="language-dql">// Synthetic monitors by type (HTTP, browser, multi-protocol)
 // dt.entity.synthetic_test does not expose a 'type' field in Grail entity store;
 // use dt.synthetic.events to count distinct monitors by execution event type.
 fetch dt.synthetic.events, from:-1h
-| filter in(event.type, {&quot;http_monitor_execution&quot;, &quot;browser_monitor_execution&quot;, &quot;multiprotocol_monitor_execution&quot;})
+| filter in(event.type, {&quot;http_monitor_execution&quot;, &quot;browser_monitor_execution&quot;, &quot;network_availability_monitor_execution&quot;})
 | summarize testCount = countDistinct(dt.synthetic.monitor.id), by:{event.type}
 | sort testCount desc
 
 // Note: event.type values map to monitor types:
 //   http_monitor_execution      → HTTP monitor
 //   browser_monitor_execution   → Browser (clickpath) monitor
-//   multiprotocol_monitor_execution → Network availability (TCP/ICMP/DNS) monitor
+//   network_availability_monitor_execution → Network availability (TCP/ICMP/DNS) monitor
+// (event.type literal per the synthetic model in the semantic dictionary, docs.dynatrace.com/docs/semantic-dictionary/model/synthetic)
 </code></pre>
 <h3>OneAgent Version Assessment</h3>
 <p>Understanding your OneAgent version spread is important because SaaS supports a rolling 9-month (Standard) / 12-month (Enterprise) version window. Agents older than this window must be updated before or during migration.</p>
@@ -539,8 +548,8 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 // networkZone → dt.network_zone.id.
 // ActiveGate 1.343 (published 07/15/2026, staged tenant rollout from 07/28/2026) deprecates
 // GET /api/v2/activeGates, /api/v2/activeGates/{agId} and /api/v2/activeGates/groups in favour of
-// this same Smartscape node — the classic entity and the classic REST endpoints were retired as one
-// move. If you need a REST surface in the meantime, the classic Entities API v2 selector
+// this same Smartscape node — the classic REST endpoints are deprecated on SaaS, not
+// removed. If you need a REST surface in the meantime, the classic Entities API v2 selector
 // (GET /api/v2/entities?entitySelector=type(&quot;ENVIRONMENT_ACTIVE_GATE&quot;)) is a different surface and
 // may still respond; the DQL `fetch dt.entity.*` form does not.
 </code></pre>
@@ -907,8 +916,10 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tbody>
 </table>
 <p><strong>SQL bind-variable capture</strong> is off by default and is a <strong>self-service toggle</strong> — <em>Settings &gt; Server-side service monitoring &gt; Deep monitoring &gt; Database &gt; &quot;Capture SQL bind values&quot;</em> (global, with an optional process-group override), <strong>not</strong> a Support request. It is DPS-gated, consumes additional trace ingress volume (which can lower the overall OneAgent capture rate on SaaS), and literal values in batched statements are always masked. Inventory where it is enabled on Managed so you can reproduce it deliberately — and narrowly — on SaaS.</p>
+<p>This setting is on the documented manual-migration list: <em>&quot;Server-side service deep monitoring settings: Capture SQL bind variables&quot;</em> (<a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a>). The SaaS Upgrade Assistant does not carry it over, so re-apply it on SaaS yourself.</p>
 <p><strong>API rate limits</strong> — the Dynatrace API returns <strong>HTTP 429</strong> when request-rate limits are exceeded. Bulk automation during migration (token recreation, configuration import, entity queries) should use backoff/retry rather than tight loops.</p>
 <h3>Settings the SaaS Upgrade Assistant Does Not Carry Over</h3>
+<p>Dynatrace publishes the full list of environment settings to migrate by hand: <em>&quot;To ensure a complete configuration migration, you need to check and manually migrate the additional settings listed below&quot;</em> (<a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a>). Work through that list during discovery.</p>
 <p>Some cluster-level safeguards are <strong>not</strong> migrated by the SaaS Upgrade Assistant. Record their Managed values during discovery and re-apply them manually during Prepare/Execute:</p>
 <table>
 <thead>
@@ -952,7 +963,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 <tr>
 <td><strong>Outbound email (SMTP)</strong></td>
 <td>Custom SMTP server (CMC)</td>
-<td>Email is sent by Dynatrace; we found no documented custom-SMTP option for SaaS — verify for your contract</td>
+<td>SaaS sends email only through the Dynatrace email service (no custom SMTP)</td>
 <td>If you need your own mail path, route to an internal relay via a webhook or Workflow action.</td>
 </tr>
 <tr>
@@ -976,7 +987,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/adaptive-traffic-management-saas-classic">Adaptive Traffic Management — classic license (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/support-for-sql-bind-variables">Support for SQL bind variables (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/access-saml">SAML SSO (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/email-integration">Email workflow action (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/privacy-rights">Sensitive Data Center (DT docs)</a> — <em>&quot;Sensitive Data Center currently supports export, deletion, and cleanup of Grail logs. Other data types are not supported.&quot;</em>, <a href="https://docs.dynatrace.com/docs/shortlink/record-deletion-in-grail">Record deletion in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/ip-allowlist">IP allow-listing (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/data-security-controls">Data security controls (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/adaptive-traffic-management-saas-classic">Adaptive Traffic Management — classic license (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/support-for-sql-bind-variables">Support for SQL bind variables (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/access-saml">SAML SSO (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/email-integration">Email workflow action (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/privacy-rights">Sensitive Data Center (DT docs)</a> — <em>&quot;Sensitive Data Center currently supports export, deletion, and cleanup of Grail logs. Other data types are not supported.&quot;</em>, <a href="https://docs.dynatrace.com/docs/shortlink/record-deletion-in-grail">Record deletion in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/ip-allowlist">IP allow-listing (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/data-security-controls">Data security controls (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="step-completion-checklist"></a></p>
 <h2>7. Step Completion Checklist</h2>

@@ -1,6 +1,6 @@
 # K8S-01: Kubernetes Monitoring Fundamentals
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 1 of 14 | **Created:** January 2026 | **Last Updated:** 11/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 1 of 14 | **Created:** January 2026 | **Last Updated:** 12/01/2026
 
 ## Introduction to Kubernetes Observability with Dynatrace
 Kubernetes introduces unique observability challenges: ephemeral workloads, dynamic scaling, complex networking, and multi-layer abstractions. Dynatrace provides comprehensive Kubernetes monitoring through the DynaKube operator, which deploys and manages monitoring components automatically.
@@ -71,6 +71,8 @@ Dynatrace monitors Kubernetes through multiple components:
 | **classicFullStack** (legacy) | Traditional deployment — avoid for new deployments | Privileged DaemonSet | Loaded from host |
 | **applicationMonitoring** | App-only, no infra | None | Injected via webhook |
 | **hostMonitoring** | Infra-only | DaemonSet | None |
+
+> **classicFullStack and platform tokens:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters): *"Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments."*
 
 ### Data Flow
 

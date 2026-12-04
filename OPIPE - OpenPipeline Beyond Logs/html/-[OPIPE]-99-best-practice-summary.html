@@ -148,9 +148,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/26/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
-<p>Definitive best practice settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry specifies the exact configuration.</p>
+<p>Recommended starting settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -330,7 +330,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Drop synthetic/heartbeat spans</td>
-<td>Drop: <code>span.name</code> matches <code>&quot;*synthetic*&quot;</code> or <code>&quot;*heartbeat*&quot;</code></td>
+<td>Drop: <code>span.name</code> matches <code>&quot;*synthetic*&quot;</code>, or <code>span.kind == &quot;internal&quot;</code> AND <code>span.name</code> matches <code>&quot;*heartbeat*&quot;</code> (internal spans only, so a heartbeat API's server and client spans are kept)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -345,12 +345,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Add <code>business.domain</code> enrichment</td>
-<td><code>matchesValue(service.name, &quot;checkout*&quot;)</code> → <code>business.domain = &quot;commerce&quot;</code> (<code>service.name</code> is on OTel spans only — use <code>dt.service.name</code> where that is what your spans carry)</td>
+<td><code>matchesValue(service.name, &quot;checkout*&quot;)</code> → <code>business.domain = &quot;commerce&quot;</code> (<code>service.name</code> is on OTel spans and rare on OneAgent spans — use <code>dt.service.name</code> where that is what your spans carry)</td>
 <td>Recommended</td>
 </tr>
 <tr>
 <td>Add <code>environment</code> enrichment</td>
-<td><code>matchesValue(k8s.namespace.name, &quot;*prod*&quot;)</code> → <code>environment = &quot;production&quot;</code></td>
+<td><code>matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;, &quot;*-prod&quot;})</code> → <code>environment = &quot;production&quot;</code> (match your exact naming convention; <code>&quot;*prod*&quot;</code> also matches <code>non-production</code> and <code>preprod</code>)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -408,7 +408,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Errors (RED)</td>
-<td>Metric: <code>span.error_count</code>, Sampling aware counter, <code>span.kind == &quot;server&quot;</code> AND <code>isNotNull(endpoint.name)</code> AND <code>status_code &gt;= 500</code>, dims: <code>dt.service.name</code>, <code>http.route</code>, <code>status_code</code>, both sampling options enabled</td>
+<td>Metric: <code>span.error_count</code>, Sampling aware counter, <code>span.kind == &quot;server&quot;</code> AND <code>isNotNull(endpoint.name)</code> AND <code>http.response.status_code &gt;= 500</code>, dims: <code>dt.service.name</code>, <code>http.route</code>, <code>http.response.status_code</code>, both sampling options enabled</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -597,6 +597,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Built-in security events need SaaS 1.353.</strong> <em>&quot;Built-in security events are usable in OpenPipeline. From Dynatrace version 1.353, you can configure them exactly as you configure events, logs, and traces&quot;</em> (staged rollout; verify it has reached your tenant). Until it does, the security rows above apply to security events ingested from third-party tools; <strong>OPIPE-05</strong> §5 sets out what changes with 1.353.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a>. <strong>Derived:</strong> that the rows apply only to third-party security events before 1.353 follows from built-in events becoming configurable <em>&quot;From Dynatrace version 1.353&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="cross-scope-patterns"></a></p>
 <h2>8. Cross-Scope Patterns</h2>
 <table>

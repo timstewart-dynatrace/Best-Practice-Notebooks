@@ -1,6 +1,6 @@
 # SL2DT-03: Log Ingest Architecture
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 11/11/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -63,6 +63,7 @@ Platform Token (prefix `dt0s16.`) with these scopes, for runtime/query-time API 
 ```
 storage:buckets:read, storage:buckets:write
 storage:logs:read, storage:logs:write
+storage:entities:read   (entityName() host lookup in §5)
 settings:objects:read, settings:objects:write   (includes OpenPipeline pipelines, ingest sources, routing)
 ```
 
@@ -242,8 +243,8 @@ Every Sumo Installed Collector has a OneAgent equivalent. For hosts already runn
   --set-host-group=prod-web
 
 # Verify
-oneagentctl --get-host-tag
-oneagentctl --get-logmonitoring-enabled
+oneagentctl --get-host-tags
+oneagentctl --get-app-log-content-access
 ```
 
 ### AWS / Azure / GCP Hosts
@@ -277,9 +278,9 @@ spec:
         values: ["prod-payments", "prod-web", "preprod-payments"]
 ```
 
-`apiUrl` is the environment URL *"including the `/api` path at the end"* — on SaaS the `live.dynatrace.com` host, not the `apps.dynatrace.com` platform host. An `ingestRuleMatchers` entry has only `attribute` and `values` (there is no `operator`), and the documentation's examples list exact names — list each namespace rather than relying on wildcards. Plan the list up front: *"This field is immutable once set."*
+`apiUrl` is the environment URL *"including the `/api` path at the end"* — on SaaS the `live.dynatrace.com` host, not the `apps.dynatrace.com` platform host. An `ingestRuleMatchers` entry has only `attribute` and `values` (there is no `operator`), and the documentation's examples list exact names — list each namespace rather than relying on wildcards. Plan the list up front: *"This field is immutable. Once set, it will no longer be updated."*
 
-> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters).</sub>
+> <sub>**Sources:** [oneagentctl (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface), [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters).</sub>
 
 ### Capture host groupings
 
@@ -451,7 +452,7 @@ resource "dynatrace_openpipeline_v2_logs_pipelines" "pipeline_prod_api" {
 
 Redaction (for example, masking card numbers) belongs in a dedicated masking/DQL processor stage — see OPLOGS-03 and OPIPE for the current redaction processor shape rather than a standalone `"type": "redact"` block, which does not exist in the current API.
 
-Route-to-bucket is a separate concern from the pipeline's processors — it's handled by the pipeline's `storage` stage / bucket-assignment processor (`bucket_assignment_processor` in Terraform), not a top-level `targetBucket` field on the pipeline object.
+Route-to-bucket is a separate concern from the pipeline's processors — it's handled by the pipeline's `storage` stage / bucket-assignment processor (in Terraform, a `processor` with `type = "bucketAssignment"` and a nested `bucket_assignment { bucket_name = … }` block, inside `storage { processors { … } }`), not a top-level `targetBucket` field on the pipeline object.
 
 ### Validation Queries
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-04: Step 4 — Translate</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/31/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> convert every NRQL query in the inventory to DQL. Auto-translate HIGH; review MEDIUM; hand-translate LOW. Resolve every gap before any artifact migrates.</p>
@@ -255,7 +255,7 @@ python3 migrate.py batch --file inventory/all-nrql.csv --output translated-queri
 </tr>
 <tr>
 <td><code>SLIDE BY</code></td>
-<td>The compiler emits <code>rolling()</code>, which does not exist in DQL; rewrite by hand per NRLC-02</td>
+<td>The compiler emits <code>rolling()</code>, which does not exist in DQL, yet scores a query with no other issue <strong>HIGH</strong> (90), so it does not reach this list by score. Find SLIDE BY queries in the batch output and rewrite each by hand per NRLC-02</td>
 </tr>
 <tr>
 <td>Nested <code>if()</code> in <code>FACET CASES</code></td>
@@ -270,7 +270,7 @@ python3 migrate.py batch --file inventory/all-nrql.csv --output translated-queri
 <p><strong>Process:</strong> mark each MEDIUM as APPROVED or NEEDS-WORK in the CSV. NEEDS-WORK becomes a hand-translation.</p>
 <p><a id="low"></a></p>
 <h2>4. Hand-Translate LOW Confidence</h2>
-<p>LOW translations contain TODO markers or are missing entirely. Common causes:</p>
+<p>LOW translations compile, but their <code>warnings</code> column flags what to check by hand; queries that fail to compile show <code>FAILED</code>, with the error in the <code>dql</code> cell. Common causes:</p>
 <table>
 <thead>
 <tr>

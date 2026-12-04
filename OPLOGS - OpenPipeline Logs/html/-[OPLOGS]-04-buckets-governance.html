@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-04: Buckets &amp; Data Governance</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/06/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Strategic Storage Management for OpenPipeline Logs</h2>
 <p>This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.</p>
@@ -302,6 +302,7 @@ fetch logs, from: now() - 24h
         OR contains(content, &quot;logout&quot;)
         OR contains(content, &quot;permission&quot;)
         OR contains(content, &quot;access&quot;)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count()}, by: {k8s.namespace.name, loglevel}
 | sort count desc
 | limit 20
@@ -475,11 +476,12 @@ fetch logs, from: now() - 24h
 | sort default_pct desc
 </code></pre>
 <pre><code class="language-dql">// Namespace-based routing analysis
+// Unmatched namespaces stay in default_logs; extend the conditions with your own naming convention
 fetch logs, from: now() - 24h
 | filter isNotNull(k8s.namespace.name)
 | fieldsAdd suggested_bucket = if(contains(k8s.namespace.name, &quot;prod&quot;), &quot;prod_logs&quot;,
                                else: if(contains(k8s.namespace.name, &quot;staging&quot;), &quot;staging_logs&quot;,
-                               else: &quot;dev_logs&quot;))
+                               else: &quot;default_logs&quot;))
 | summarize {count = count()}, by: {k8s.namespace.name, suggested_bucket}
 | sort count desc
 | limit 20
@@ -538,6 +540,7 @@ fetch logs, from: now() - 24h
         OR contains(content, &quot;token&quot;)
         OR contains(content, &quot;api_key&quot;)
         OR contains(content, &quot;credential&quot;)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count()}, by: {dt.system.bucket, k8s.namespace.name}
 | sort count desc
 | limit 15
@@ -662,6 +665,7 @@ fetch logs, from: now() - 24h
 fetch logs, from: now() - 24h
 | filter loglevel == &quot;DEBUG&quot; OR loglevel == &quot;INFO&quot;
 | fieldsAdd content_bytes = stringLength(content)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {
     log_count = count(),
     total_mb = round(sum(content_bytes) / 1048576.0, decimals: 2)
@@ -700,6 +704,8 @@ fetch logs, from: now() - 7d
 | sort total_logs desc
 </code></pre>
 <pre><code class="language-dql">// Bucket routing effectiveness
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | summarize {count = count()}, by: {dt.system.bucket, dt.openpipeline.pipelines}
 | sort count desc

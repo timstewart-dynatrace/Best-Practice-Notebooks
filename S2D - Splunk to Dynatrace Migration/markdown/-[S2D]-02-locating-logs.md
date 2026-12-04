@@ -1,6 +1,6 @@
 # S2D-02: Locating Logs in Dynatrace
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 11/14/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -40,7 +40,7 @@ For environments where SVG doesn't render
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS or Managed with Grail |
-| **Permissions** | `storage:logs:read`, `storage:buckets:read`, `settings:objects:read` |
+| **Permissions** | `storage:logs:read`, `storage:buckets:read`, `settings:objects:read`, `storage:system:read` (log-source coverage query) |
 | **Splunk Access** | Ability to run queries against source indexes |
 | **Infrastructure Knowledge** | Understanding of application deployment topology |
 
@@ -147,7 +147,7 @@ Run equivalent time-bounded queries in both platforms to compare log volumes.
 ```dql
 // Total log count for the last hour (compare with Splunk)
 fetch logs, from:now()-1h
-| filter matchesPhrase(host.name, "your-host-name")
+| filter host.name == "your-exact-host-name"
 | summarize total_count = count()
 ```
 
@@ -173,7 +173,7 @@ The log ingest rules page states: *"Four hierarchy scopes are supported: host, K
 Rules can filter logs based on:
 - Host tag (key=value, set via `oneagentctl` or remote configuration). There is no host-name matcher.
 - Log source (file name or path) and log source origin
-- Kubernetes attributes (container, namespace, deployment, pod, workload)
+- Kubernetes attributes: container name, namespace name and deployment name; with the OneAgent Log Module managed by Dynatrace Operator (or the *Collect all container logs* feature flag), also pod annotation, pod label, workload name and workload kind. There is no pod-name matcher, and the deployment-name matcher *"is deprecated for the OneAgent Log Module managed by Dynatrace Operator or when the Collect all container logs feature flag is enabled."*
 - Log record level
 - Process group
 - Journald unit
@@ -201,7 +201,7 @@ oneagentctl --get-app-log-content-access
 
 To enable it, run `oneagentctl --set-app-log-content-access=true`. The OneAgent CLI page says: *"Use the --get-app-log-content-access parameter to check whether Log Monitoring is enabled"* and *"Set the --set-app-log-content-access parameter to true or false"*.
 
-> **Note:** Host-level settings supersede environment configuration. If log monitoring is disabled on the OneAgent, environment-level rules will not apply.
+> **Note:** Check the host scope as well as the environment scope. The [log ingestion page (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa) says to *"check if Dynatrace Log Monitoring is enabled at environment or host scope"*. If log monitoring is disabled on the OneAgent, environment-level rules will not apply.
 
 ### Timestamp and Splitting Issues
 
@@ -209,7 +209,7 @@ If logs appear but counts differ or content seems incorrect, you may need [Times
 
 ### Check what OneAgent discovered first
 
-> **Coverage vs. volume — the log-module self-monitoring events.** Before assuming a missing Splunk log needs a custom source or a new ingest rule, check what OneAgent already discovered — the gap is often a source detected but not yet configured for ingest, not a discovery miss. The log module emits a `log_source.status` event per discovered source into `dt.system.events`, carrying `log.source.file_status` and `log.source.ingest_status` — so it reveals sources OneAgent **detected but is not ingesting**, which a `fetch logs` count cannot show (no stored records means nothing to count). It scans events, not raw logs, and needs only event-read.
+> **Coverage vs. volume — the log-module self-monitoring events.** Before assuming a missing Splunk log needs a custom source or a new ingest rule, check what OneAgent already discovered — the gap is often a source detected but not yet configured for ingest, not a discovery miss. The log module emits a `log_source.status` event per discovered source into `dt.system.events`, carrying `log.source.file_status` and `log.source.ingest_status` — so it reveals sources OneAgent **detected but is not ingesting**, which a `fetch logs` count cannot show (no stored records means nothing to count). It scans events, not raw logs, and needs `storage:system:read` (with `storage:buckets:read` on the `dt_system_events` bucket) rather than logs-table read.
 >
 > Log-module self-monitoring is enabled by default for Grail environments since SaaS 1.340 (*"Log module self-monitoring enabled by default for Grail"*), and it remains opt-in for Log Monitoring Classic. The built-in *Log ingest Overview* dashboard visualizes it. Verify the events are flowing in your tenant before relying on them. See **FAQ-08** (Recommended Approach) for the full file-status × ingest-status coverage matrix and the `fetch logs` fallback for tenants where the events are not available.
 >

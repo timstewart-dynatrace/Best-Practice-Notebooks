@@ -1,6 +1,6 @@
 # APPSEC-04: Runtime Application Protection
 
-> **Series:** APPSEC — Application Security | **Notebook:** 4 of 10 | **Created:** June 2026 | **Last Updated:** 11/11/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 4 of 10 | **Created:** June 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -15,19 +15,19 @@ RAP is unique among the AppSec pillars in that it has a *real-time enforcement* 
 |-------|------|-------------|
 | Day 1-30 | Monitor | Dashboard noise |
 | Day 30-60 | Monitor + tune | Operator time |
-| Day 60+ | Promote to Block per custom rule, then per technology | Customer-visible 5xx |
+| Day 60+ | Promote to Block per custom rule, then per technology | Failed legitimate requests |
 -->
 
 ---
 
 ## Table of Contents
 
-1. [1. How RAP Works in the OneAgent](#how-it-works)
-2. [2. Attack Types Covered](#attack-types)
-3. [3. Detection vs Blocking Modes](#detect-vs-block)
-4. [4. DQL: RAP Detections](#dql-attacks)
-5. [5. Attacks Per Service](#dql-attacks-per-svc)
-6. [6. Next Steps](#next)
+1. [How RAP Works in the OneAgent](#how-it-works)
+2. [Attack Types Covered](#attack-types)
+3. [Detection vs Blocking Modes](#detect-vs-block)
+4. [DQL: RAP Detections](#dql-attacks)
+5. [Attacks Per Service](#dql-attacks-per-svc)
+6. [Next Steps](#next)
 7. [References](#references)
 
 ---
@@ -71,8 +71,8 @@ Other runtime attack classes — path traversal, for example — are **not** in 
 | Technology | Minimum OneAgent | SQL injection | Command injection | JNDI injection | SSRF |
 |---|---|---|---|---|---|
 | Java 8+ (Windows x86 and Linux x86 only) | 1.241 | ✓ | ✓ | ✓ | ✓ |
-| .NET (Framework 4.5, Core 3.0+, 64-bit) | 1.289 | ✓ | ✓ | — | — |
-| Go | 1.311 | ✓ | ✓ | — | — |
+| .NET (Framework 4.5, Core 3.0+, 64-bit; deep monitoring must be enabled manually per host) | 1.289 | ✓ | ✓ | — | — |
+| Go (deep monitoring must be enabled manually per host) | 1.311 | ✓ | ✓ | — | — |
 
 > **The Java floor is below what SaaS accepts.** From SaaS 1.347 (rollout start 09/16/2026): *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."* The 1.241 in the table is the documented RAP minimum, not a version a tenant on 1.347 or later still accepts. Run a supported OneAgent version.
 >
@@ -82,12 +82,12 @@ A .NET or Go service therefore has no JNDI or SSRF protection from RAP. The cata
 
 Setup has a OneAgent step that is easy to miss: enable *code-level attack evaluation* for each technology under **Settings > Collect and capture > General monitoring settings > OneAgent features**, then restart the processes. Detection findings are triaged in the **Threats & Exploits** app.
 
-> <sub>**Sources:** [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) — *"Detection of SQL injection, JNDI injection, command injection, and SSRF attacks"*, plus the page's *Supported technologies* table, which marks JNDI injection and SSRF for Java 8 or higher only (footnote: *"Only supported on Windows x86 and Linux x86 systems."*); *"Filter by code-level attack evaluation and enable the feature for the technologies you want to monitor. Select Save changes . Restart your processes."*; and *"Evaluate, triage, and investigate findings with Threats & Exploits"* (re-read 10/02/2026).</sub>
+> <sub>**Sources:** [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) — *"Detection of SQL injection, JNDI injection, command injection, and SSRF attacks"*, plus the page's *Supported technologies* table, which marks JNDI injection and SSRF for Java 8 or higher only (footnote: *"Only supported on Windows x86 and Linux x86 systems."*) and its .NET and Go footnote (*"For .NET and Go technologies, for which automatic deep monitoring is disabled, you need to manually enable deep monitoring on each host."*); *"Filter by code-level attack evaluation and enable the feature for the technologies you want to monitor. Select Save changes . Restart your processes."*; and *"Evaluate, triage, and investigate findings with Threats & Exploits"* (re-read 10/02/2026); [What's new in Dynatrace SaaS 1.310 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-310) — *"Detection of SSRF vulnerabilities and attacks on Java OneAgent version 1.309+"*.</sub>
 
 <a id="detect-vs-block"></a>
 ## 3. Detection vs Blocking Modes
 
-The transition from Monitor to Block is the most important operational decision in RAP. The cost asymmetry is large: false-positive in Monitor = noise in a dashboard; false-positive in Block = HTTP 5xx and customer-visible incident.
+The transition from Monitor to Block is the most important operational decision in RAP. The cost asymmetry is large: false-positive in Monitor = noise in a dashboard; false-positive in Block = the legitimate request's thread throws an exception and the request fails in front of the customer (what the user sees depends on how the application handles that exception).
 
 Recommended rollout pattern:
 
@@ -97,7 +97,7 @@ Recommended rollout pattern:
 
 Blocking is set per technology in the global attack control (**Off** / **Monitor** / **Block**) and can be overridden by custom monitoring rules scoped to process groups or vulnerability types. Promote through custom rules first — one process group at a time — and change the global control for a technology only once its custom rules have proven clean. Treat it as a release process, not a configuration change.
 
-> <sub>**Sources:** [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) — *"Block; incoming attacks detected and blocked."* and *"the custom rules override the global attack control for the selected technology"* (re-read 09/18/2026). **Softened:** the day-30/60/60+ phasing and the "release process not config change" guidance are community practice — verify the cadence against your traffic volume.</sub>
+> <sub>**Sources:** [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) — *"Block; incoming attacks detected and blocked."* and *"the custom rules override the global attack control for the selected technology"* (re-read 09/18/2026); [Application Security FAQ (DT docs)](https://docs.dynatrace.com/docs/secure/faq) — *"The request (thread) with the exploit throws an exception in the running code."* **Softened:** the day-30/60/60+ phasing and the "release process not config change" guidance are community practice — verify the cadence against your traffic volume.</sub>
 
 <a id="dql-attacks"></a>
 ## 4. DQL: RAP Detections
@@ -137,10 +137,10 @@ fetch security.events, from:-24h
 <a id="next"></a>
 ## 6. Next Steps
 
-1. Confirm RAP is producing `DETECTION_FINDING` records by running the queries above. Zero rows can mean no attacks in the window — widen it to `from:-30d` first; if it is still empty on a public-facing service, confirm RAP is enabled, *code-level attack evaluation* is on in OneAgent features for the technology, the attack control is not **Off**, deep monitoring is on for the process group, and the processes were restarted after each change. On .NET and Go, JNDI and SSRF findings never appear (§ 2).
+1. Confirm RAP is producing `DETECTION_FINDING` records by running the queries above. Zero rows can mean no attacks in the window — widen it to `from:-30d` first; if it is still empty on a public-facing service, confirm RAP is enabled, *code-level attack evaluation* is on in OneAgent features for the technology, the attack control is not **Off**, deep monitoring is on for the process group (for .NET and Go, enabled manually on each host), and the processes were restarted after each change. On .NET and Go, JNDI and SSRF findings never appear (§ 2).
 2. Build a per-class, per-process-group precision baseline before promoting anything to Block.
 3. Read **APPSEC-08** for the workflow patterns that route attack alerts to the SOC.
-4. Read **APPSEC-09** — `view-sensitive-request-data` controls whether attack payloads are visible; the SOC may need it, AppDev probably should not.
+4. Read **APPSEC-09** — `view-sensitive-request-data` (classic) *"Allows viewing of potentially personal data captured by Dynatrace"*; without it, *"the personal data is masked by asterisks."* The documentation doesn't say whether it also governs attack payload details, so check that in your tenant before you assign it. The SOC may need it; AppDev probably should not.
 
 <a id="references"></a>
 ## References
@@ -151,6 +151,7 @@ fetch security.events, from:-24h
 | [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) | Attack classes, supported technologies, global attack control and custom rules |
 | [Detection events (DT semantic dictionary)](https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/detection) | `DETECTION_FINDING` fields and the RAP example record |
 | [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) | view-sensitive-request-data scope |
+| [Role-based permissions (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/role-based-permissions) | What *View sensitive request data* allows |
 
 ---
 

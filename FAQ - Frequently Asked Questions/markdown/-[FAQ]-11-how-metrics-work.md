@@ -1,6 +1,6 @@
 # FAQ-11: How Do Metrics Work in Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 11/13/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -86,7 +86,7 @@ The **prefix carries meaning** — it tells you who produced the metric and whic
 
 | Prefix | Who writes it | Notes |
 |--------|---------------|-------|
-| `dt.*` | Dynatrace (Grail-native built-ins) | **Reserved** — custom keys starting with `dt.` are rejected at ingest |
+| `dt.*` | Dynatrace (Grail-native built-ins) | **Reserved** — custom data sent with a `dt.` prefix is dropped at ingest |
 | `builtin:*` | Dynatrace (Classic built-ins) | The Classic twin of `dt.*` keys; queryable via metric selectors, not DQL |
 | `ext:*` | Extensions (Classic naming) | Extension-framework metrics |
 | `calc:*` | Calculated metrics (Classic) | e.g., calculated service metrics; `calc:apps.*` RUM metrics are not supported on Grail |
@@ -223,7 +223,7 @@ myapp.request.duration,region="us-east-1" gauge,min=12.1,max=340.7,sum=1893.4,co
 
 ### 4.3 The local-host ingest family
 
-When code already runs on a OneAgent-monitored host, you can skip tokens entirely — once the local API is switched on. It ships with OneAgent but is enabled per environment or host: **Settings → Preferences → Extension Execution Controller**, turn on *Enable Extension Execution Controller* and *Enable local HTTP Metric, Log and Event Ingest API* (a host-level setting overrides the environment one). Until then, requests to port 14499 fail. The **local metric API** — `http://localhost:14499/metrics/ingest` (served by OneAgent's Extensions Execution Controller) — *"is available only to local clients and cannot be reached from remote hosts."* Payload cap: 1,000 lines. Its convenience feature is enrichment: *"the host ID and host name context are automatically added to each metric as dimensions."* The same channel backs three integrations:
+When code already runs on a OneAgent-monitored host, you can skip tokens entirely — once the local API is switched on. It ships with OneAgent but is enabled per environment or host: **Settings → Fleet management → Extension Execution Controller**, turn on *Enable Extension Execution Controller* and *Enable local HTTP Metric, Log and Event Ingest API* (a host-level setting overrides the environment one). Until then, requests to port 14499 fail. The **local metric API** — `http://localhost:14499/metrics/ingest` (served by OneAgent's Extensions Execution Controller) — *"is available only to local clients and cannot be reached from remote hosts."* Payload cap: 1,000 lines. Its convenience feature is enrichment: *"the host ID and host name context are automatically added to each metric as dimensions."* The same channel backs three integrations:
 
 - **`dynatrace_ingest`** — a CLI shipped in `<install>/agent/tools`; pipe protocol lines via stdin or pass one per invocation. Ideal for cron jobs and shell scripts.
 - **Telegraf** — the upstream Telegraf distribution includes a Dynatrace output plugin; point it at the local endpoint (or a cluster URL + token for remote).
@@ -269,7 +269,7 @@ Not every metric starts life as a measurement — many of the most valuable ones
 
 ### 5.1 OpenPipeline metric extraction (current mechanism)
 
-OpenPipeline's processing stage offers three extraction processors — a **counter metric** (*"Returns the number of occurrences of a metric, from the records that match the query."*), a **value metric** (*"Returns the aggregated values of a metric from the records that match the query."*, reading a numeric field), and a **histogram metric** (SaaS 1.343). Extraction is configurable on logs, generic events, SDLC events, security events (new), business events, system events, user events, and user sessions — and *"extracted metrics are sent to Grail only"* (with narrow exceptions for the security-event and span scopes).
+OpenPipeline's processing stage offers three extraction processors — a **counter metric** (*"Returns the number of occurrences of a metric, from the records that match the query."*), a **value metric** (*"Returns the aggregated values of a metric from the records that match the query."*, reading a numeric field), and a **histogram metric** (SaaS 1.343). Extraction is configurable on logs, generic events, SDLC events, security events (new), business events, system events, user events, and user sessions. For logs, the Log metrics page states where the result goes: *"Log metrics are stored in Grail and can be accessed and queried with Dynatrace Query Language"*.
 
 **Spans get special treatment.** Because spans can be sampled, the span scope offers *sampling-aware* counter, value, and histogram metric processors that extrapolate through the sampling ratio — leave the sampling options enabled so a 1-in-100 sampled trace stream still yields approximately correct request counts. Log- and event-derived metrics have no such caveat: those records are not sampled, so extracted metrics are exact. OPIPE-03 covers the span case in depth; OPLOGS-03 covers logs.
 
@@ -289,9 +289,9 @@ Calculated service metrics are the classic way to derive request-scoped metrics 
 > **Histogram extraction (SaaS 1.343, rollout from 07/14/2026):** *"You can now extract histogram metrics from logs or spans using OpenPipeline."* That gives percentile-capable series from record data without shipping raw histograms through OTLP. A tenant still on an earlier version has the counter and value processors only.
 
 > <sub>**Sources:**</sub>
-> - <sub>[OpenPipeline processing (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — counter/value/histogram processors, supported scopes, Grail-only routing</sub>
+> - <sub>[OpenPipeline processing (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — counter/value/histogram processors, supported scopes</sub>
 > - <sub>[Extract metrics from spans (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/tutorial-extract-metrics-from-spans)</sub>
-> - <sub>[Log metrics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-processing/lma-log-metrics) — counter/value/histogram log metrics, the `log.` prefix, and Grail storage (page updated 08/20/2026, read 10/02/2026)</sub>
+> - <sub>[Log metrics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-processing/lma-log-metrics) — counter/value/histogram log metrics, the `log.` prefix, and Grail storage (page updated 08/20/2026, read 10/02/2026; Grail-storage quote re-read 12/03/2026)</sub>
 > - <sub>[SaaS 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-343) — histogram metric extraction; *"Rollout start on Jul 14, 2026"*</sub>
 > - <sub>[Calculated metrics for services (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/calculated-service-metric) — replacement by OpenPipeline, existing vs new customers</sub>
 > - <sub>[Upgrade from calculated service metrics to Grail (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/metrics/calculated-service-metrics-upgrade) — cardinality-based conversion, billing, top-100 vs full cardinality</sub>
@@ -454,7 +454,7 @@ Scale intuition from the docs' own example: *"a gauge or counter timeseries that
 
 ### 9.2 What's included / non-billable
 
-- *"The following metric keys are non-billable: `dt.*`"* — but the exceptions are broad, and they run the other way. **All** `dt.cloud.aws.*`, `dt.cloud.azure.*` and `dt.osservice.*` metrics are billable apart from a short named list (for example `dt.cloud.aws.az.running` and the Azure `vms.*` counts); the NAM `dt.synthetic.multi_protocol.*` metrics are billable; and `dt.service.*` consume the included Full-Stack volume when the spans come from Full-Stack OneAgents and are charged as Metrics powered by Grail otherwise. In short: the host-monitoring catalog is generally free, cloud-integration and OS-service metrics are not; *"Built-in metrics are included for both Full-Stack and Infrastructure Monitoring."*
+- *"The following metric keys are non-billable: `dt.*`"* — but the exceptions are broad, and they run the other way. **All** `dt.cloud.aws.*`, `dt.cloud.azure.*` and `dt.osservice.*` metrics are billable apart from a short named list (for example `dt.cloud.aws.az.running` and the Azure `vms.*` counts); eight named NAM metrics are billable (`dt.synthetic.multi_protocol.request.availability`, `.request.executions`, the four `.icmp.*` success-rate, packet and round-trip metrics, `.tcp.connection_time` and `.dns.resolution_time`); and `dt.service.*` consume the included Full-Stack volume when the spans come from Full-Stack OneAgents, the included Container Application Monitoring volume when they come from opted-in containers (OneAgent or OpenTelemetry), and are billed as Metrics – Ingest & Process otherwise. In short: the host-monitoring catalog is generally free, cloud-integration and OS-service metrics are not; *"Built-in metrics are included for both Full-Stack and Infrastructure Monitoring."*
 - Three `legacy.*` families — `legacy.containers.*`, `legacy.dotnet.perform.*` and `legacy.tomcat.*` — and everything in the `dt_system_metrics` bucket are non-billable.
 - Custom metrics draw first on an included allotment that depends on the OneAgent mode: in Full-Stack, *"Dynatrace offers 900 included custom metric data points for each GiB of host memory, calculated at 15-minute intervals."* ([Full-Stack Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/full-stack-monitoring)); in Infrastructure Monitoring, *"Data points beyond the 1,500 per host per 15-minute interval are billed as Metrics powered by Grail"* ([Infrastructure Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/infrastructure-monitoring)).
 - During a licensing transition there is no double-billing: *"Only the consumption related to your active license applies, whether it's DDUs, DPS Custom Metrics Classic, or DPS Metrics powered by Grail."* ([Metrics FAQ (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/faq))
@@ -473,7 +473,7 @@ For querying your *own* tenant's metric consumption, FINOPS-01 documents the `dt
 1. **Inventory before you invent.** Run the `metrics` discovery command (§2.2) and check the `dt.*` catalog before creating any custom metric — host, process, service, container, and consumption metrics almost certainly already exist for your question.
 2. **Author everything new in DQL against `dt.*` keys.** Keep metric selectors only as the maintenance language for existing Data Explorer / Dashboards Classic assets, and migrate those with the built-in converter when you touch them.
 3. **Design dimensions before first ingest.** Bounded values only — never request/user/session/trace IDs or timestamps. Do the tuple cross-product math (§7) while it is still a design review, not an incident. Put per-request detail in logs and spans, where it belongs.
-4. **Namespace custom keys** with an org or app prefix (`acme.payments.*`). `dt.` is reserved and rejected. On Metrics Classic, count keys gain a `.count` suffix — expect it in metric selectors; Grail does not add it, so DQL queries use the key as sent.
+4. **Namespace custom keys** with an org or app prefix (`acme.payments.*`). `dt.` is reserved; data sent with it is dropped. On Metrics Classic, count keys gain a `.count` suffix — expect it in metric selectors; Grail does not add it, so DQL queries use the key as sent.
 5. **For OTLP, settle temporality at the source**: `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=DELTA` in SDKs, or `cumulativetodelta` (with `max_staleness`) in the Collector — and confirm your histogram shape survives the type mapping (§4.4) before promising percentiles — explicit-bucket histograms stay histograms only with **Advanced OTLP metric dimensions** enabled.
 6. **Attach metadata at ingest** (unit, display name, description — §2.4) so every downstream chart and Davis analysis renders meaningfully without tribal knowledge.
 7. **Derive recurring aggregates from records early** via OpenPipeline extraction (§5) — it is forward-only, so every week of delay is a week of history the metric will never have. Keep the raw records for forensics per the FAQ-09 rule.

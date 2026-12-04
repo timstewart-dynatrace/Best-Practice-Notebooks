@@ -1,10 +1,10 @@
 # WEBRUM-99: Best Practice Summary
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 10/31/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
-This notebook consolidates every actionable best practice from the WEBRUM series (notebooks 01-08) into a single definitive reference. Each practice specifies the exact setting, value, or action to take — no hedging, no "it depends." Practices are organized by category and prioritized as Critical, Recommended, or Optional.
+This notebook consolidates every actionable best practice from the WEBRUM series (notebooks 01-08) into a single reference of recommended starting settings. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment. Practices are organized by category and prioritized as Critical, Recommended, or Optional.
 
 ---
 
@@ -28,7 +28,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
 | **RUM Enabled** | At least one web application with RUM injection active |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:metrics:read`, `storage:entities:read` |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:metrics:read`, `storage:entities:read`, `storage:buckets:read` |
 | **Previous Notebooks** | WEBRUM-01 through WEBRUM-08 (for full context) |
 
 <a id="rum-agent-configuration"></a>
@@ -57,8 +57,8 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 | 10 | Configure user action naming rules for dynamic URLs | Replace dynamic segments: `/users/{id}` becomes `/users/{*}` via **Settings > Web and mobile monitoring > User action naming** | Critical | WEBRUM-02 |
 | 11 | Use `data-dtname` attribute on interactive elements | Add `data-dtname="Checkout"` to buttons/links for meaningful action names | Recommended | WEBRUM-02 |
 | 12 | Load RUM agent before the SPA router initializes | Place the RUM `<script>` tag in `<head>` before framework bootstrap scripts | Critical | WEBRUM-02 |
-| 13 | Use `dtrum.enterAction()` / `dtrum.leaveAction()` for custom actions | Wrap business-critical interactions in manual RUM actions when auto-detection is insufficient | Recommended | WEBRUM-02 |
-| 14 | Validate SPA instrumentation after setup | Query for `user_action.type == "soft_navigation"` (route changes) and `"same_view"` (XHR) actions — if an SPA shows only `hard_navigation`, SPA monitoring is misconfigured | Critical | WEBRUM-02 |
+| 13 | Use `dtrum.enterAction()` / `dtrum.leaveAction()` (RUM Classic) or `dynatrace.userActions.create()` / `.complete()` (New RUM, experimental) for custom actions | Wrap business-critical interactions in manual RUM actions when auto-detection is insufficient | Recommended | WEBRUM-02 |
+| 14 | Validate SPA instrumentation after setup | Query for `user_action.type == "soft_navigation"` (route changes a user interaction triggered) and `"same_view"` (XHR) actions — if an SPA shows only `hard_navigation`, SPA monitoring is misconfigured | Critical | WEBRUM-02 |
 | 15 | Separate mobile WebView and desktop into distinct RUM apps | Create two Dynatrace applications; use application detection rules based on User-Agent string | Recommended | WEBRUM-02 |
 | 16 | Add custom User-Agent suffix for WebView detection | Android: `setUserAgentString()` / iOS: `applicationNameForUserAgent` with app name + version | Recommended | WEBRUM-02 |
 | 17 | Enable hybrid WebView monitoring in mobile SDK | Android: `hybridWebView { enabled true; domains "your-domain.com" }` / iOS: `DTXHybridApplication = true` | Recommended | WEBRUM-02 |
@@ -95,7 +95,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 | 34 | Enable TLS 1.3 with OCSP stapling | Reduces SSL handshake time by one round trip | Recommended | WEBRUM-06 |
 | 35 | Defer non-critical JavaScript | Use `defer` or `async` attributes on `<script>` tags that are not needed for initial render | Critical | WEBRUM-06 |
 | 36 | Lazy-load below-the-fold images | Use `loading="lazy"` on `<img>` tags not visible in the initial viewport | Recommended | WEBRUM-06 |
-| 37 | Monitor the DOM Interactive to Load Event gap | A large gap indicates excessive sub-resource loading; target < 2 seconds | Recommended | WEBRUM-06 |
+| 37 | Monitor the DOM Interactive to Load Event gap | A large gap indicates excessive sub-resource loading; compare each page against your own baseline and reduce the gap with lazy loading and async scripts | Recommended | WEBRUM-06 |
 | 38 | Deploy CDN edge servers for high-TTFB regions | If TTFB is high for specific geographies, add CDN nodes closer to those users | Critical | WEBRUM-06 |
 | 39 | Prioritize slow pages by impact score | Calculate `impact_score = page_views * avg_load_ms` (from `performance.load_event_end` on navigation events) and fix highest-impact pages first | Recommended | WEBRUM-06 |
 | 40 | Set page load performance SLA at 3 seconds | Track `% of page loads with performance.load_event_end <= 3s` on navigation events as primary performance SLA — never page-summary `duration`, which is how long the page was open | Critical | WEBRUM-08 |
@@ -108,7 +108,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 |---|---|---|---|---|
 | 41 | Target error session rate below 2% | **% of sessions with error.count > 0 < 2%** | Critical | WEBRUM-05, WEBRUM-08 |
 | 42 | Rank errors by affected session count, not occurrence count | A retry loop in one session inflates occurrence count; `countDistinct(dt.rum.session.id)` is the true impact metric | Critical | WEBRUM-05 |
-| 43 | Monitor XHR/fetch errors separately from JS errors | Filter `characteristics.has_failed_request == true` (or `error.type == "request"`) to isolate backend API failures | Recommended | WEBRUM-05 |
+| 43 | Monitor XHR/fetch errors separately from JS errors | Filter `characteristics.has_failed_request == true` (or `error.type == "request"`), keeping `performance.initiator_type` in `fetch` / `xmlhttprequest`, to isolate backend API failures | Recommended | WEBRUM-05 |
 | 44 | Find frustrated users through replay, not a rage-click field | Rage clicks are a RUM Classic signal with no documented New RUM field; review error-impacted sessions in Session Replay | Recommended | WEBRUM-05, WEBRUM-07 |
 | 45 | Correlate errors with session outcomes | Compare bounce rate and avg actions for "With Errors" vs "No Errors" sessions to quantify error impact | Recommended | WEBRUM-05 |
 | 46 | Segment error rates by browser family | Query `error.count > 0` grouped by `browser.name` to identify browser-specific issues | Recommended | WEBRUM-05 |
@@ -121,7 +121,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
-| 49 | Set Session Replay default masking to "Mask user input" | **Settings > Session Replay > Data privacy > Default masking level**: **Mask user input** | Critical | WEBRUM-07 |
+| 49 | Set Session Replay default masking to "Mask user input" | Application settings → **General settings > Data privacy > Session Replay > Content masking preferences**: **Mask user input** | Critical | WEBRUM-07 |
 | 50 | Mask elements holding sensitive data with `data-dtrum-mask` | Add `data-dtrum-mask` to any element holding sensitive data (SSN, CC, health info) | Critical | WEBRUM-07 |
 | 51 | Add CSS masking rules for all form inputs with sensitive data | Application settings → **General settings > Data privacy > Session Replay > Content masking preferences**, *Allow list* or *Block list*: add selectors like `.credit-card-form input`, `[data-sensitive]` | Critical | WEBRUM-07 |
 | 52 | Set replay sampling rate based on traffic volume | High-traffic production: **1-5%**; internal apps: **10-25%**; pre-prod: **50-100%** | Recommended | WEBRUM-07 |
@@ -138,10 +138,10 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
-| 59 | Define custom session properties for business context | Configure **Settings > Web and mobile monitoring > Session and user action properties** with: `session_properties.user_id`, `session_properties.plan_type`, `session_properties.cart_value`, `session_properties.ab_variant` | Critical | WEBRUM-04 |
+| 59 | Define custom session properties for business context | Allow-list each key in the frontend's **Settings > Capture properties** (Experience Vitals; unlisted properties are dropped at ingest), then report: `session_properties.user_id`, `session_properties.plan_type`, `session_properties.cart_value`, `session_properties.ab_variant` | Critical | WEBRUM-04 |
 | 60 | Target bounce rate below 40% | **% of sessions with user_action_count == 1 < 40%** | Recommended | WEBRUM-04, WEBRUM-08 |
 | 61 | Segment sessions by engagement level | Bucket sessions: No actions (0), Bounce (1 action), Low (2-3), Medium (4-10), High (10+) | Recommended | WEBRUM-04 |
-| 62 | Track entry and exit pages | Use `takeFirst(page.detected_name)` and `takeLast(page.detected_name)` on page summaries grouped by `dt.rum.session.id` to map user journeys | Recommended | WEBRUM-04 |
+| 62 | Track entry and exit pages | Use `takeFirst(page.detected_name)` and `takeLast(page.detected_name)` on page summaries grouped by `dt.rum.session.id`, after `sort start_time asc` to map user journeys | Recommended | WEBRUM-04 |
 | 63 | Use session properties for conversion tracking, not URL pattern matching | Mark conversions via session properties instead of fragile `contains(page.detected_name, "confirmation")` patterns | Critical | WEBRUM-04 |
 | 64 | Analyze sessions by hour of day for capacity planning | Group sessions by `getHour(start_time)` over 7 days to identify peak traffic windows | Optional | WEBRUM-04 |
 | 65 | Segment by geography and device | Break down sessions by `geo.country.iso_code`, `browser.name` and `os.name` to find regional/device issues (web RUM has no connection-type field) | Recommended | WEBRUM-04, WEBRUM-06 |
@@ -162,7 +162,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 | 73 | Alert on performance degradation | Threshold: **p75 page load (`performance.load_event_end`) > 5 seconds** sustained for **15 minutes** | Critical | WEBRUM-08 |
 | 74 | Alert on traffic anomaly | Threshold: **session count < 50% of previous day's hourly average** | Recommended | WEBRUM-08 |
 | 75 | Alert on CWV regression | Threshold: **LCP p75 > 4 seconds** sustained for **30 minutes** | Recommended | WEBRUM-08 |
-| 76 | Use metric event evaluation window of 15 minutes | **Settings > Anomaly detection > Metric events**: evaluation window **15m**, sliding window **5m** | Recommended | WEBRUM-08 |
+| 76 | Use a metric event sliding window of 15 samples | **Settings > Anomaly detection > Metric events**: sliding window **15** one-minute samples, violating samples **5** | Recommended | WEBRUM-08 |
 | 77 | Prefer Dynatrace Intelligence anomaly detection over static thresholds in production | Dynatrace Intelligence automatically baselines normal behavior, reducing false positives from seasonal patterns | Recommended | WEBRUM-08 |
 | 78 | Combine RUM and synthetic in a single dashboard | Compare the two WEBRUM-08 § 7 queries side by side: RUM real-user metrics vs synthetic clean-room metrics | Recommended | WEBRUM-08 |
 | 79 | Track CWV pass rate as executive KPI | Target: **> 75% of page loads meeting all three CWV thresholds** | Recommended | WEBRUM-08 |

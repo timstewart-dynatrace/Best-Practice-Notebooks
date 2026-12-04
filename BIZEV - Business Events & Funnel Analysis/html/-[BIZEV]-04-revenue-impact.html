@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-04: Revenue Impact Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>When a Dynatrace detected problem fires, the immediate question from stakeholders is: &quot;What is the business impact?&quot; This notebook demonstrates how to correlate Dynatrace Intelligence problems with business event data to quantify revenue loss during incidents, measure SLA impact, compare incident periods against baselines, and filter analysis to business hours. The goal is to translate technical incidents into business language that executives and product owners understand.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:bizevents:read</code>, <code>storage:events:read</code></td>
+<td><code>storage:bizevents:read</code>, <code>storage:events:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -206,6 +206,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <pre><code class="language-dql">// Recent closed detected problems with duration
 fetch dt.davis.problems, from:-7d
 | filter event.status == &quot;CLOSED&quot;
+| filter dt.davis.is_duplicate == false
 | fieldsAdd duration_min = resolved_problem_duration / 1m
 | fieldsKeep display_id, event.name, event.start, event.end, duration_min, event.category
 | sort event.start desc
@@ -383,6 +384,7 @@ fetch bizevents, from:-7d
 </code></pre>
 <pre><code class="language-dql">// Concurrent open problems over time — overlay with order volume chart
 fetch dt.davis.problems, from:-7d
+| filter dt.davis.is_duplicate == false
 | makeTimeseries open_problems = count(),
     spread: timeframe(from: event.start, to: coalesce(event.end, now()))
 </code></pre>

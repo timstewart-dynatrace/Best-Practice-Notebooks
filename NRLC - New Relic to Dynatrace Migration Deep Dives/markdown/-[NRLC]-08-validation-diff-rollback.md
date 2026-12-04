@@ -1,6 +1,6 @@
 # NRLC-08: Validation, Diff & Rollback
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 11/11/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -60,7 +60,7 @@ For environments where SVG doesn't render
 
 The `DQLSyntaxValidator` runs offline pattern checks: balanced parentheses and braces, a valid first command, known invalid patterns and anti-patterns. It makes no network call, so it cannot catch an unknown function or a field that does not exist.
 
-With a tenant, `DTEnvironmentRegistry.validate_dql_syntax` submits the query for execution:
+With a tenant and `DYNATRACE_OAUTH_TOKEN` set, `DTEnvironmentRegistry.validate_dql_syntax` submits the query for execution. Without the OAuth token it submits nothing and returns *"No OAuth token -- live validation unavailable"*:
 
 ```
 POST /platform/storage/query/v1/query:execute
@@ -77,6 +77,8 @@ When syntax validation fails, the engine attempts safe corrections via `DQLFixer
 3. If still failing, return failure with original DQL + attempted fix + error message
 
 Applied fixes are returned in `result.fixes[]` for transparency.
+
+> <sub>**Sources:** [registry/environment.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/registry/environment.py).</sub>
 
 <a id="tenant"></a>
 ## 3. Live Tenant Validation (DTEnvironmentRegistry)
@@ -166,7 +168,7 @@ Output classifies each migrated entity (actions as defined in the tool's `migrat
 | `CONFLICT` | Counted in the summary, but the current diff logic never assigns it |
 | `ORPHAN` | Exists in DT but not in the NR export |
 
-The diff matches by name and only for **dashboards and management zones**; alerts (metric events, alerting profiles), SLOs and synthetic monitors are always reported as `CREATE`. It cannot detect drift inside a matching dashboard or an alert that a previous run already migrated — check those by hand.
+The diff matches by name only for **dashboards**, and only when `DYNATRACE_OAUTH_TOKEN` is set: it reads existing dashboards through the Document API, which the tool calls only with an OAuth bearer token ([registry/environment.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/registry/environment.py)). With `DYNATRACE_API_TOKEN` alone every dashboard shows as `CREATE` and none as `ORPHAN`, so the diff cannot warn about a duplicate. It also tries management zones, but calls a registry method (`find_management_zone`) that the tool does not define at commit `78cbfce`. SLOs are always reported as `CREATE`. The default (Gen3) run's alerts (workflows, anomaly detectors), synthetic tests and workload segments are not listed at all, so an empty diff does not mean nothing will be created. `ORPHAN` lists every tenant dashboard that is not in this run, so a run without `dashboards` marks every existing dashboard `ORPHAN`. It cannot detect drift inside a matching dashboard or an alert that a previous run already migrated — check those by hand.
 
 Always run `migrate --diff` with `--dry-run` before any full import. `--diff` is ignored with `--import-only`.
 

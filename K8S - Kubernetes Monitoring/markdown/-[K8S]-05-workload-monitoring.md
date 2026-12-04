@@ -1,6 +1,6 @@
 # K8S-05: Workload Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 5 of 14 | **Created:** January 2026 | **Last Updated:** 10/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 5 of 14 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 ## Application-Level Observability in Kubernetes
 Workload monitoring focuses on the application layer: deployments, pods, containers, and the services they provide. This notebook covers monitoring Kubernetes workloads from deployment health to service performance.
@@ -25,7 +25,7 @@ Workload monitoring focuses on the application layer: deployments, pods, contain
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Kubernetes monitoring |
 | **DynaKube** | cloudNativeFullStack or applicationMonitoring |
-| **Permissions** | `storage:metrics:read`, `storage:spans:read`, `storage:logs:read`, `storage:events:read`, `storage:smartscape:read` |
+| **Permissions** | `storage:metrics:read`, `storage:spans:read`, `storage:logs:read`, `storage:events:read`, `storage:smartscape:read`, `storage:buckets:read` |
 | **Knowledge** | K8S-01 Fundamentals, K8S-04 Cluster Monitoring |
 
 <a id="workload-types-and-monitoring"></a>
@@ -77,10 +77,12 @@ smartscapeNodes "K8S_DEPLOYMENT"
 
 | Metric | Description | Healthy State |
 |--------|-------------|---------------|
-| **Available Replicas** | Pods passing readiness | Equals desired |
-| **Ready Replicas** | Pods passing all probes | Equals desired |
+| **Available Replicas** | Pods Ready for at least `minReadySeconds` | Equals desired |
+| **Ready Replicas** | Pods with the Ready condition | Equals desired |
 | **Updated Replicas** | Pods with latest spec | Equals desired |
 | **Collision Count** | Hash collisions | Zero |
+
+> <sub>**Sources:** [Deployment v1 API (kubernetes.io)](https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/deployment-v1/) — `availableReplicas`: *"Total number of available non-terminating pods (ready for at least minReadySeconds) targeted by this deployment."*; `readyReplicas`: *"Total number of non-terminating pods targeted by this Deployment with a Ready Condition."*</sub>
 
 Dynatrace records the Deployment conditions as the metric `dt.kubernetes.workload.conditions` (dimensions `workload_condition`, boolean `condition_status`). A workload whose `Available` condition is false has fewer available replicas than its minimum — the query below lists them.
 
@@ -223,7 +225,7 @@ timeseries avgThrottled = avg(dt.containers.cpu.throttled_time), from:-1h, by:{d
 |--------|-----------------|---------------|
 | **Latency** | Response time distribution | Timeseries with percentiles |
 | **Traffic** | Request rate | Count over time |
-| **Errors** | Error rate, types | `countIf(span.status_code == "error")` |
+| **Errors** | Error rate, types | `countIf(span.status_code == "error" or http.response.status_code >= 500)` |
 | **Saturation** | Resource utilization | CPU, memory, connections |
 
 > **Span failure status: three traps, all silent.** Getting error rate right on spans depends on three facts, and each of them fails by returning a plausible number rather than an error.
@@ -254,11 +256,12 @@ fetch spans, from:-1h
 // The field is span.status_code (stable). otel.status_code does not exist.
 // Values are lowercase ("error"), and the field is NULL on successful spans —
 // so successes must be derived as total - errors, never counted directly.
+// An HTTP 5xx server span can carry no span status, so count 5xx as errors too.
 fetch spans, from:-1h
 | filter span.kind == "server"
 | summarize {
     total = count(),
-    errors = countIf(span.status_code == "error")
+    errors = countIf(span.status_code == "error" or http.response.status_code >= 500)
   }, by:{dt.entity.service}
 | fieldsAdd successes = total - errors
 | fieldsAdd errorRate = round(100.0 * errors / total, decimals: 2)
@@ -336,7 +339,7 @@ OneAgent collects container logs from:
 ```dql
 // Application error logs by namespace
 fetch logs, from:-1h
-| filter loglevel == "ERROR" or loglevel == "SEVERE"
+| filter status == "ERROR"
 | filter isNotNull(k8s.namespace.name)
 | summarize errorCount = count(), by:{k8s.namespace.name}
 | sort errorCount desc
@@ -426,7 +429,7 @@ In this notebook, you learned:
 
 - [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
 - [Full observability deployment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability)
-- [Application observability deployment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/application-observability)
+- [Application observability deployment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability)
 - [Kubernetes app — workloads view (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app)
 - [Container platform monitoring — Classic (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic)
 - [Service monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services)

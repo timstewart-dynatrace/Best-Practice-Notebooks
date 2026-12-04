@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-07: Step 7 — Expand: OpenPipeline, SLOs, and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With agents reporting to the target tenant (Step 5) and cloud integrations reconnected (Step 6), this step expands monitoring coverage to include data processing pipelines, service-level objectives, and alerting. OpenPipeline rules control how data is enriched, routed, and masked. SLOs define reliability targets. Alerting ensures the right people are notified when those targets are at risk. All three must be migrated in a coordinated sequence — buckets first, then pipelines, then SLOs and alerts that consume the processed data.</p>
@@ -200,7 +200,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Terraform</strong></td>
-<td>v1.5+ with Dynatrace provider (for IAM-gated SLO policies only)</td>
+<td>v1.5+ with Dynatrace provider (classic SLO export with <code>dynatrace_slo_v2</code>, modern SLO deploy with <code>dynatrace_platform_slo</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -444,11 +444,14 @@ fetch logs, from:-1h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Metric buckets (SaaS 1.349):</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 release notes (DT docs)</a> — <em>&quot;Metrics now supports custom buckets. By default, metrics are stored in the system default bucket (default_metrics) for 462 days. You can optionally route subsets of metrics into custom buckets using configuration rules.&quot;</em> If the source tenant routes metrics to custom buckets, add those buckets and their rules to this inventory and recreate them in the target, as for log and span buckets. Verify that SaaS 1.349 has reached both tenants before relying on it.</p>
+</blockquote>
 <h3>Inventory Target Tenant Buckets</h3>
 <p>After bucket deployment, verify all expected buckets exist with correct retention:</p>
 <pre><code class="language-dql">// List all Grail buckets with retention and estimated size
 fetch dt.system.buckets
-| fields display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
+| fields name, display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
 | fieldsAdd size_gb = round(estimated_uncompressed_bytes / 1073741824.0, decimals: 2)
 | sort size_gb desc
 </code></pre>
@@ -488,7 +491,7 @@ fetch logs, from:-1h
 </tr>
 </tbody>
 </table>
-<p>The two names that look alike are not the same thing: Monaco's <code>slo-v2</code> type is the <strong>modern</strong> Grail-based SLO, while the Terraform resource <code>dynatrace_slo_v2</code> is <strong>classic</strong>. Earlier versions of this step paired them as if they were one path. Classic SLOs in the source tenant should be <strong>rewritten</strong> onto the modern app in the target rather than copied — the readiness scan flags the classic surfaces as blocked at upgrade, and Dynatrace's own upgrade guidance expects a manual review of each SLO (SLO-05 §2). Whichever generation you are moving, hard-coded entity IDs inside the SLI are <strong>not portable</strong> and must be audited before migration.</p>
+<p>The two names that look alike are not the same thing: Monaco's <code>slo-v2</code> type is the <strong>modern</strong> Grail-based SLO, while the Terraform resource <code>dynatrace_slo_v2</code> is <strong>classic</strong>. Earlier versions of this step paired them as if they were one path. Classic SLOs in the source tenant should be <strong>rewritten</strong> onto the modern app in the target rather than copied — the readiness scan flags the classic surfaces as blocked at upgrade, and Dynatrace's own upgrade guidance expects a manual review of each SLO (<strong>SLO-05</strong> §2, <strong>SLO-07</strong> §1). Whichever generation you are moving, hard-coded entity IDs inside the SLI are <strong>not portable</strong> and must be audited before migration.</p>
 <h3>SLO Migration Workflow</h3>
 <table>
 <thead>
@@ -830,7 +833,7 @@ fetch dt.system.events, from:-7d
 <p>Run this query in both tenants to compare data volumes and confirm parity:</p>
 <pre><code class="language-dql">// Bucket size comparison — run in both source and target tenants
 fetch dt.system.buckets
-| fields display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
+| fields name, display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
 | fieldsAdd size_gb = round(estimated_uncompressed_bytes / 1073741824.0, decimals: 2)
 | fieldsAdd cost_tier = if(retention_days &gt; 365, then: &quot;Extended&quot;,
     else: if(retention_days &gt; 90, then: &quot;Standard&quot;, else: &quot;Short&quot;))

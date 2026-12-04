@@ -1,6 +1,6 @@
 # DBMON-06: Dashboards and Alerting
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 10/23/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ This notebook covers building database monitoring dashboards and configuring ale
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail (Managed has no Grail, so these DQL cells do not run there) |
 | **OneAgent** | Deployed on application hosts with database clients |
-| **Permissions** | `storage:spans:read`, `storage:metrics:read`, `storage:entities:read` |
+| **Permissions** | `storage:spans:read`, `storage:metrics:read`, `storage:entities:read`, `storage:buckets:read` |
 | **Data** | Active database traffic across monitored services |
 | **Prior Reading** | DBMON-01 through DBMON-05 for context on database monitoring techniques |
 
@@ -58,16 +58,18 @@ The health overview provides a single-pane summary of all database systems. Use 
 // Dashboard tile: Database health summary — one row per database system
 fetch spans, from:-1h
 | filter isNotNull(db.system)
+| fieldsAdd stmt_duration = if(not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"})), duration)  // latency over statements only (DBMON-01 § 4); counts keep every call
 | summarize {
     total_calls = count(),
-    avg_ms = avg(duration) / 1ms,
-    p95_ms = percentile(duration, 95) / 1ms,
+    avg_ms = avg(stmt_duration) / 1ms,
+    p95_ms = percentile(stmt_duration, 95) / 1ms,
     error_count = countIf(span.status_code == "error"),
-    slow_count = countIf(duration > 500ms),
+    statements = countIf(isNotNull(stmt_duration)),
+    slow_count = countIf(stmt_duration > 500ms),
     unique_databases = countDistinct(db.namespace)
 }, by:{db.system}
 | fieldsAdd error_rate_pct = round((toDouble(error_count) / toDouble(total_calls)) * 100, decimals:2)
-| fieldsAdd slow_rate_pct = round((toDouble(slow_count) / toDouble(total_calls)) * 100, decimals:2)
+| fieldsAdd slow_rate_pct = round((toDouble(slow_count) / toDouble(statements)) * 100, decimals:2)
 | sort total_calls desc
 ```
 
@@ -83,9 +85,10 @@ fetch spans, from:-1h
 // Dashboard tile: Database calls per service — identify heaviest consumers
 fetch spans, from:-1h
 | filter isNotNull(db.system)
+| fieldsAdd stmt_duration = if(not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"})), duration)  // latency over statements only (DBMON-01 § 4); counts keep every call
 | summarize {
     call_count = count(),
-    avg_ms = avg(duration) / 1ms,
+    avg_ms = avg(stmt_duration) / 1ms,
     error_count = countIf(span.status_code == "error")
 }, by:{dt.service.name}
 | sort call_count desc
@@ -120,11 +123,12 @@ fetch spans, from:-6h
 // Dashboard tile: Response time by database instance (server.address)
 fetch spans, from:-1h
 | filter isNotNull(db.system) and isNotNull(server.address)
+| fieldsAdd stmt_duration = if(not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"})), duration)  // latency over statements only (DBMON-01 § 4); counts keep every call
 | summarize {
     call_count = count(),
-    avg_ms = avg(duration) / 1ms,
-    p95_ms = percentile(duration, 95) / 1ms,
-    p99_ms = percentile(duration, 99) / 1ms
+    avg_ms = avg(stmt_duration) / 1ms,
+    p95_ms = percentile(stmt_duration, 95) / 1ms,
+    p99_ms = percentile(stmt_duration, 99) / 1ms
 }, by:{db.system, server.address, db.namespace}
 | sort p95_ms desc
 | limit 15
@@ -308,6 +312,7 @@ Slow query alerts detect when query performance degrades beyond acceptable thres
 // Alert query: Slow query count per 5-minute window (> 500ms threshold)
 fetch spans, from:-1h
 | filter isNotNull(db.system)
+| filter not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"}))  // statements only (DBMON-01 § 4)
 | filter duration > 500ms
 | makeTimeseries slow_count = count(), by:{db.system}, interval:5m
 ```
@@ -317,6 +322,7 @@ fetch spans, from:-1h
 // Alert query: Current slow query detail — for investigation
 fetch spans, from:-15m
 | filter isNotNull(db.system)
+| filter not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"}))  // statements only (DBMON-01 § 4)
 | filter duration > 500ms
 | fields start_time, db.system, db.namespace, db.operation.name,
         db.query.text, server.address,
@@ -431,7 +437,7 @@ For a complete database monitoring implementation:
 ### Where to Go Deeper
 
 - **AIOPS series** (8 notebooks) — Davis AI: anomaly detection mechanisms (static / auto-adaptive / seasonal / multi-dimensional baseline / novelty/forecast), Davis problems & RCA, Davis CoPilot
-- **WFLOW series** (12 notebooks) — Workflow-driven alert routing, AI tasks, MCP server integration
+- **WFLOW series** (12 notebooks) — Workflow-driven alert routing and notifications
 - **DASH series** (8 notebooks) — Dashboard strategy, executive reporting, tile-design patterns
 - **FAQ-02** — Tagging strategy for ownership routing in alerts
 

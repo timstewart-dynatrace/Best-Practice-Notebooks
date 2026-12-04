@@ -1,6 +1,6 @@
 # MOBL-01: Mobile Monitoring Fundamentals
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 11/13/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -67,7 +67,7 @@ Released 08/03/2026 with rollout from 08/11/2026. No Flutter, React Native, or C
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:smartscape:read` (app inventory; classic table: `storage:entities:read`), `storage:user.events:read`, `storage:user.sessions:read` |
+| **Permissions** | `storage:smartscape:read` (app inventory; classic table: `storage:entities:read`), `storage:user.events:read`, `storage:user.sessions:read`, `storage:buckets:read` |
 | **Mobile App** | At least one configured mobile application |
 
 <a id="what-is-mobile-rum"></a>
@@ -80,9 +80,11 @@ Dynatrace mobile RUM automatically captures:
 
 - **User actions** -- taps, swipes, screen loads, and custom actions
 - **Sessions** -- complete user journeys from app launch to background/close
-- **Crashes and ANRs** -- native crashes, unhandled exceptions, and Android Application Not Responding events
+- **Crashes and ANRs** -- native crashes, unhandled exceptions, and Application Not Responding (ANR) events (Android, and iOS on Latest Dynatrace)
 - **Network requests** -- all HTTP/HTTPS calls made by the app, including response times and errors
 - **Device context** -- OS version, device model, carrier, connection type, battery level
+
+> <sub>**Sources:** [Error and crash reporting for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-07-error-and-crash-reporting) — *"On iOS, ANRs are detected when the main thread is blocked for longer than the configured timeout interval (default: 2 seconds)."*</sub>
 
 ### Key Mobile Metrics
 
@@ -264,7 +266,7 @@ Understanding the differences between mobile and web RUM helps you choose the ri
 
 ### The Entity Model Converged (SaaS 1.344)
 
-On the classic surface mobile and web applications were two different entity types. On Smartscape they are **one node type**: `FRONTEND`. The distinguishing field is `frontend.type` (`"mobile"` / `"web"`) — not the node type. There is **no `dt.smartscape.mobile_application`** and no `dt.smartscape.application`; both classic types map onto the single model `dt.smartscape.frontend`, titled *Digital Experience Frontend*.
+On the classic surface mobile and web applications were two different entity types. On Smartscape they are **one node type**: `FRONTEND`. The distinguishing field is `frontend.type` (`"mobile"` / `"web"`) — not the node type. There is **no `dt.smartscape.mobile_application`** and no `dt.smartscape.application`; both classic types map onto the single model `dt.smartscape.frontend`, titled *Frontend*.
 
 SaaS 1.344 (released 07/27/2026 — **staged tenant rollout from 07/29/2026**) is what promotes this to the primary surface: the Digital Experience apps moved their queries and filters onto `dt.smartscape.*` entities. Verify 1.344 has reached your tenant before depending on that; the node type is already queryable regardless, and the classic entity tables keep working either way.
 
@@ -272,7 +274,7 @@ What this changes in practice:
 
 - **One inventory query covers both platforms.** `smartscapeNodes "FRONTEND" | summarize apps = count(), by:{frontend.type}` returns the mobile/web split in a single pass — no union of two entity tables.
 - **Filtering on `frontend.type` is mandatory in mobile-only queries.** Omit it and a "list my mobile apps" query silently includes every web application as well. There is no error to warn you.
-- **`frontend.type` is not listed in the model's own `fields` array**, yet it exists and filters correctly. The Semantic Dictionary field list is an index, not a completeness guarantee — do not conclude a field is missing because it isn't enumerated.
+- **`frontend.type` is listed in the model's own `fields` array** (Semantic Dictionary, read 11/30/2026), so a dictionary lookup confirms the discriminator before you filter on it.
 - **`id_classic` is the migration bridge.** Every `FRONTEND` node carries its classic id (`MOBILE_APPLICATION-*` or `APPLICATION-*`), so half-migrated query sets can be joined during the transition.
 
 ### Key Implications
@@ -289,7 +291,7 @@ Follow these steps to set up mobile monitoring for your application:
 
 1. **Create a mobile frontend** -- create the frontend in **Experience Vitals** with the Frontend creation wizard. A frontend already monitored with RUM Classic needs **RUM** turned on in its **Settings > Enablement and cost control**. The Grail `user.events` / `user.sessions` queries throughout this series read the data RUM sends; MOBL-02 / MOBL-03 have the step-by-step.
 
-2. **Integrate the SDK** -- Add the Dynatrace mobile SDK to your app's build system (CocoaPods/SPM for iOS, Gradle for Android, npm for React Native/Flutter). Follow the platform-specific setup guide.
+2. **Integrate the SDK** -- Add the Dynatrace mobile SDK to your app's build system (CocoaPods/SPM for iOS, Gradle for Android, npm for React Native, pub (`pubspec.yaml`) for Flutter). Follow the platform-specific setup guide.
 
 3. **Configure the app ID and beacon URL** -- Set the application ID and beacon endpoint URL provided by Dynatrace in your SDK configuration file.
 
@@ -305,7 +307,7 @@ Follow these steps to set up mobile monitoring for your application:
 
 9. **Define custom actions (optional)** -- Use the SDK API to report custom user actions and business events that are specific to your app's workflow.
 
-10. **Create dashboards and alerts** -- Build dashboards for crash rate, app launch time, and network errors. For alerting, use **Davis anomaly detectors** rather than classic alerting profiles: `builtin:alerting.profile` is flagged blocked at upgrade, so a checklist that ends there leaves you building something with an expiry. See ALERT-01 for the target architecture and MOBL-11 §5 for a mobile crash-rate detector.
+10. **Create dashboards and alerts** -- Build dashboards for crash rate, app launch time, and network errors. For alerting, use **Davis anomaly detectors** for detection and **Workflows** for notification routing, rather than classic alerting profiles. The [upgrade guide (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting) says: *"For each classic alerting profile, translate the filter logic (management zone filters, severity thresholds, and tag-based rules) into equivalent workflow trigger conditions."* See ALERT-01 for the target architecture and MOBL-11 §5 for a mobile crash-rate detector.
 
 ### Verify Your Mobile App Configuration
 

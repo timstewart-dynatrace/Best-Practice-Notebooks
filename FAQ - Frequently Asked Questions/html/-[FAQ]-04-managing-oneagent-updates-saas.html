@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-04: How to manage OneAgent updates on Dynatrace SaaS</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 04 — Managing OneAgent Updates (SaaS) | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 04 — Managing OneAgent Updates (SaaS) | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>OneAgent updates are one of the few estate-wide changes Dynatrace performs continuously — most tenants run them silently, on a default that was set at standup and rarely revisited. That default works for the majority of fleets. It does not work for every fleet.</p>
@@ -495,7 +495,7 @@ For environments where SVG doesn't render
 <p>For most fleets on <code>Automatic updates at earliest convenience</code>, post-update validation is implicit — the platform itself reports OneAgent health, version, and process injection status. The check usually doesn't need a separate workflow.</p>
 <p>For change-controlled fleets, in community practice the validation set looks like the list below — no Dynatrace page enumerates it, so adapt it to your own change process:</p>
 <ol>
-<li><strong>Version reported.</strong> Confirm the OneAgent is reporting the target version (Deployment status page; or DQL: <code>fetch dt.entity.host | fields entity.name, osVersion, installerVersion</code>).</li>
+<li><strong>Version reported.</strong> Confirm the OneAgent is reporting the target version (Deployment status page; or DQL: <code>fetch dt.entity.host, from:-7d | fields entity.name, osVersion, installerVersion</code>; without <code>from:</code> a host that stopped reporting after the update drops out of the list).</li>
 <li><strong>Deep monitoring re-injected.</strong> Process Groups and PGIs for the host show the new agent version. New process starts after the update inherit the new agent.</li>
 <li><strong>Smartscape topology intact.</strong> No unexpected gaps — services, processes, and hosts still link as before.</li>
 <li><strong>No new ingestion errors.</strong> Spans, logs, and metrics from the host continue to land; no spike in dropped events.</li>

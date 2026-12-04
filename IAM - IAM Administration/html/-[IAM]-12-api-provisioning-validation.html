@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-12: API Provisioning &amp; Validation Scripts</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/10/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook collects the shell scripts and DQL queries needed to <strong>provision</strong>, <strong>validate</strong>, and <strong>troubleshoot</strong> a persona-based IAM model via the Dynatrace Account Management API.</p>
@@ -457,7 +457,7 @@ CONFIG_POLICIES=(
 # --- Data Policies -----------------------------------------------------------
 # Templated policy: one template, bound per-team with ${bindParam:team}
 TPL_DATA_NAME=&quot;tpl-team-data-reader&quot;
-TPL_DATA_DESC=&quot;Parameterized: team-scoped read access to logs, spans, metrics, and events&quot;
+TPL_DATA_DESC=&quot;Parameterized: team-scoped logs and spans; metrics and events environment-wide&quot;
 TPL_DATA_STATEMENT='ALLOW storage:buckets:read; ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;; ALLOW storage:spans:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;; ALLOW storage:metrics:read; ALLOW storage:events:read;'
 
 # Admin data policy: unrestricted (no security context filter)
@@ -808,7 +808,7 @@ echo &quot;&quot;
 </tr>
 <tr>
 <td><code>TPL_DATA_STATEMENT</code></td>
-<td>Templated data policy with <code>${bindParam:team}</code></td>
+<td>Templated data policy with <code>${bindParam:team}</code>. Only the logs and spans lines carry the condition: <code>storage:metrics:read</code> and <code>storage:events:read</code> are unconditioned, so every bound team reads all metrics and events</td>
 <td><code>ALLOW storage:logs:read WHERE ...</code></td>
 </tr>
 <tr>
@@ -915,8 +915,6 @@ echo &quot;==============================================&quot;
 echo &quot;${ALL_POLICIES}&quot; | jq -c '(.policies // [])[]' 2&gt;/dev/null | while IFS= read -r policy; do
   PUUID=$(echo &quot;${policy}&quot; | jq -r '.uuid')
   PNAME=$(echo &quot;${policy}&quot; | jq -r '.name')
-  PSTMT=$(echo &quot;${policy}&quot; | jq -r '.statementQuery // &quot;(no statement)&quot;')
-  PTAGS=$(echo &quot;${policy}&quot; | jq -r '(.tags // []) | join(&quot;, &quot;)')
 
   # Apply filter if set
   if [[ -n &quot;${POLICY_FILTER}&quot; ]] &amp;&amp; [[ ! &quot;${PNAME}&quot; == ${POLICY_FILTER}* ]]; then
@@ -927,6 +925,13 @@ echo &quot;${ALL_POLICIES}&quot; | jq -c '(.policies // [])[]' 2&gt;/dev/null | 
   if echo &quot;${policy}&quot; | jq -e '.builtIn == true' &amp;&gt;/dev/null; then
     continue
   fi
+
+  # The list returns only uuid, name and description; statement and tags come from the policy itself
+  POLICY_DETAIL=$(curl -s -X GET \
+    &quot;${API_BASE}/iam/v1/repo/environment/${ENVIRONMENT_ID}/policies/${PUUID}&quot; \
+    -H &quot;Authorization: Bearer ${TOKEN}&quot;)
+  PSTMT=$(echo &quot;${POLICY_DETAIL}&quot; | jq -r '.statementQuery // &quot;(no statement)&quot;')
+  PTAGS=$(echo &quot;${POLICY_DETAIL}&quot; | jq -r '(.tags // []) | join(&quot;, &quot;)')
 
   IS_TEMPLATE=&quot;no&quot;
   if echo &quot;${PSTMT}&quot; | grep -q 'bindParam'; then
@@ -1181,8 +1186,8 @@ echo -e &quot;${GREEN}Cleanup complete.${NC}&quot;
 <h2>5. DQL Validation Queries</h2>
 <p>These DQL queries let you audit your IAM configuration directly from a Dynatrace Notebook — no shell scripts needed.</p>
 <blockquote>
-<p><strong>Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.</strong> <em>&quot;Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings&quot;</em> — <em>&quot;Administrators can view these logs in Account Management &gt; Settings &gt; Audit log&quot;</em>, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says <em>&quot;The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded.&quot;</em> <em>&quot;To view the <strong>Audit logs</strong> page, you need the <code>account-company-info</code> role&quot;</em>; API access needs an OAuth client with the <code>account-audit-logs-read</code> scope as well. The query below shows IAM API calls made <strong>through this environment</strong> — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled <code>/lookups/iam_*</code> file uploads are excluded by the query. Account-level group and policy changes are recorded in the account audit log.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account Management audit logs (DT docs)</a>.</sub></p>
+<p><strong>Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.</strong> <em>&quot;Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings&quot;</em> — <em>&quot;Administrators can view these logs in Account Management &gt; Settings &gt; Audit log&quot;</em>, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says <em>&quot;The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded.&quot;</em> <em>&quot;To view the <strong>Audit logs</strong> page, you need the <code>account-company-info</code> role&quot;</em>; API access needs an OAuth client with the <code>account-audit-logs-read</code> scope as well. The query below shows IAM API calls made <strong>through this environment</strong> — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled <code>/lookups/iam_*</code> file uploads and read-only user and group list calls (POST to <code>…/organizational-levels/…</code>, which the IAM API documents as <em>&quot;Get active users from organizational level Required scope: iam:users:read&quot;</em>) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account Management audit logs (DT docs)</a>, <a href="https://developer.dynatrace.com/develop/sdks/client-iam/">client-iam SDK (Dynatrace Developer)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// IAM API activity in this environment (last 7 days)
 // Data object corrected 08/12/2026. The Dynatrace audit trail is NOT in `logs`: this cell used
@@ -1200,6 +1205,8 @@ fetch dt.system.events, from:-7d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter in(event.type, {&quot;POST&quot;, &quot;PUT&quot;, &quot;PATCH&quot;, &quot;DELETE&quot;, &quot;CREATE&quot;, &quot;UPDATE&quot;}) and contains(resource, &quot;iam&quot;)
 | filter not startsWith(resource, &quot;/lookups/&quot;)
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == &quot;POST&quot; and contains(resource, &quot;/organizational-levels/&quot;))
 | fields timestamp, user.id, event.type, resource, event.outcome
 | sort timestamp desc
 | limit 25

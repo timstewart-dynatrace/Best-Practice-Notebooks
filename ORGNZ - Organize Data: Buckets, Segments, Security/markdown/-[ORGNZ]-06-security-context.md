@@ -1,6 +1,6 @@
 # ORGNZ-06: Security Context
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -11,7 +11,7 @@ If permissions on deployment-level attributes or bucket level are insufficient, 
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS environment with Grail enabled |
-| **Permissions** | `storage:logs:read`, OpenPipeline configuration access |
+| **Permissions** | `storage:buckets:read`, `storage:logs:read`, OpenPipeline configuration access |
 | **Knowledge** | Completed ORGNZ-05 (Bucket-Level Access Control) |
 | **Data** | Logs with `dt.security_context` field (or ability to configure) |
 
@@ -118,13 +118,15 @@ Use OpenPipeline only where the value has to be computed from several fields: *"
 
 Use existing namespace labels or annotations: *"Via the Kubernetes metadata enrichment feature, you can use already existing namespace labels and annotations as source for your security context."* Metadata enrichment must be enabled in Dynatrace Operator.
 
-A pod annotation is the fallback, not the default — *"Dedicated pod annotations are only intended for scenarios where namespace labels or annotations cannot be used as a source."* The documented annotation is:
+A pod or workload annotation is the fallback, not the default — *"Dedicated pod or workload annotations are only intended for scenarios where namespace labels or annotations cannot be used as a source."* The documented annotation is:
 
 ```yaml
 metadata:
   annotations:
     metadata.dynatrace.com/dt.security_context: "team-checkout"
 ```
+
+On a workload: *"Starting with Dynatrace Operator version 1.11.0+, you can set the same annotation on the workload instead of the pod, and Dynatrace Operator propagates it to every pod created by that workload."*
 
 It also enriches less: *"They do not enrich Kubernetes metrics, Kubernetes events, Kubernetes Smartscape entities, or Prometheus metrics."*
 

@@ -1,6 +1,6 @@
 # OPIPE-01: OpenPipeline as a Multi-Scope Platform
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 11/20/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Beyond Logs: Processing Spans, Metrics, and Events at Ingestion
 
@@ -33,7 +33,7 @@ OpenPipeline is often introduced as a log processing framework — and logs are 
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:logs:read`, `storage:spans:read`, `storage:metrics:read`, `storage:events:read`, `storage:bizevents:read` |
+| **Permissions** | `storage:buckets:read` (required in addition to a table permission), `storage:logs:read`, `storage:spans:read`, `storage:metrics:read`, `storage:events:read`, `storage:bizevents:read` |
 | **Recommended** | Familiarity with **OPLOGS-01** (log pipeline basics) |
 
 ### OneAgent 1.333+: Primary Fields/Tags as Routing Keys
@@ -48,7 +48,7 @@ From **OneAgent 1.333**, OneAgent can enrich telemetry at the source with standa
 | `dt.cost.costcenter` | Cost allocation tag; routes spend to org units |
 | `dt.cost.product` | Product-line attribution for cost rollups |
 
-**Primary tags** (customer-defined): set during OneAgent install via `oneagentctl --set-host-tag="primary_tags.<key>=<value>"` — the `primary_tags.` prefix must be written explicitly (it is never added automatically); e.g., `primary_tags.team`, `primary_tags.env`, `primary_tags.app`, `primary_tags.data_classification`. Land as `primary_tags.<key>` on every signal, up to 20 primary tags per host or process — beyond 20, *"OneAgent doesn't emit any warning and does not enrich data with the excess tags."*
+**Primary tags** (customer-defined): set during OneAgent install via `oneagentctl --set-host-tag="primary_tags.<key>=<value>"` — the `primary_tags.` prefix must be written explicitly (it is never added automatically); e.g., `primary_tags.team`, `primary_tags.env`, `primary_tags.app`, `primary_tags.data_classification`. Land as `primary_tags.<key>` on every signal, up to 20 primary tags per host or process — beyond 20, *"OneAgent doesn't emit a warning and doesn't enrich data with the excess tags."*
 
 **Pipeline implication for cross-scope design:**
 
@@ -65,11 +65,11 @@ From **OneAgent 1.333**, OneAgent can enrich telemetry at the source with standa
 
 3. **Non-OneAgent sources** (raw syslog, third-party log shippers, OTLP-via-collector) still need OpenPipeline `enrichment` processors to surface the same fields. Document this split in your standard.
 
-> **Update (June 2026) — primary tags are now formally documented.** Dynatrace published a dedicated [Primary tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) page that canonicalizes the model. Two points matter for pipeline design: (1) **OpenPipeline itself is a documented primary-tag source** — `primary_tags.*` values can be *"derived or transformed from any incoming field at ingest-processing time"*, which closes the non-OneAgent-sources gap in point 3 above: instead of generic enrichment processors producing ad-hoc fields, derive proper `primary_tags.<key>` values so downstream routing and bucket assignment treat agent and agentless data identically. (2) The other documented sources are OneAgent, Kubernetes annotations (`metadata.dynatrace.com/primary_tags.<key>`), cloud-provider tags, OpenTelemetry resource attributes, and host or process metadata. Primary tags are "available before data enters the processing pipeline," which is exactly what makes them usable in routing conditions like the examples above.
+> **Update (June 2026) — primary tags are now formally documented.** Dynatrace published a dedicated [Primary tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) page that canonicalizes the model. Two points matter for pipeline design: (1) **OpenPipeline itself is a documented primary-tag source** — `primary_tags.*` values can be *"derived or transformed from any incoming field at ingest-processing time, using OpenPipeline primary Grail tag rules"*. Those rules run *"before ingest source pre-processing and routing"*, so the tags they set are available as routing conditions. That closes the non-OneAgent-sources gap in point 3 above: instead of generic enrichment processors producing ad-hoc fields, derive proper `primary_tags.<key>` values so downstream routing and bucket assignment treat agent and agentless data identically. (2) The other documented sources are OneAgent, Kubernetes annotations (`metadata.dynatrace.com/primary_tags.<key>`), cloud-provider tags, OpenTelemetry resource attributes, and host or process metadata. Primary tags are "available before data enters the processing pipeline," which is exactly what makes them usable in routing conditions like the examples above.
 
 **SaaS 1.337 added recommended-field suggestions to extraction processors.** Per the release notes, extraction processors *"now supply a recommended set of fields to be extracted, which helps avoid misconfiguration and exposing sensitive data"*, and the recommendations cover permission- and cost-relevant fields, Smartscape identifiers, and Grail primary tags.
 
-> <sub>**Sources:** [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment), [SaaS 1.337 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337).</sub>
+> <sub>**Sources:** [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment), [tags-domain-oneagent (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent), [SaaS 1.337 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337), [OpenPipeline data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow).</sub>
 
 ---
 
@@ -99,6 +99,8 @@ The following queries show what data is flowing through each scope in your envir
 
 ```dql
 // Log pipelines: volume by pipeline and bucket
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from:-1h
 | summarize log_count = count(), by:{dt.openpipeline.pipelines, dt.system.bucket}
 | sort log_count desc
@@ -106,6 +108,8 @@ fetch logs, from:-1h
 
 ```dql
 // Span pipelines: volume by pipeline and bucket
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch spans, from:-1h
 | summarize span_count = count(), by:{dt.openpipeline.pipelines, dt.system.bucket}
 | sort span_count desc
@@ -158,13 +162,13 @@ Every scope follows the same **data flow** (Ingest → Routing → Processing �
 | Stage | Purpose | Logs Example | Spans Example |
 |-------|---------|-------------|---------------|
 | **1. Ingest** | Receive records from a built-in / ready-made / custom source | OneAgent log ingest | OTLP span ingest |
-| **2. Routing** | Direct data to the right pipeline (dynamic DQL match or static for custom sources) | Match by `log.source` or `k8s.namespace.name` | Match by `span.kind` or `service.name` |
+| **2. Routing** | Direct data to the right pipeline (dynamic DQL match, or static for ready-made and custom sources) | Match by `log.source` or `k8s.namespace.name` | Match by `span.kind` or `service.name` |
 | **3. Pipeline** | A fixed sequence of stages: **Processing** (DQL, add / remove / rename fields, drop record, GeoIP and inline lookup) → **Smartscape node** → **Smartscape edge** → **Permission** (security context) → **Product allocation** → **Cost allocation** → **Bucket assignment** → **Metric extraction** → **Davis** → **Data extraction** | Mask credit card numbers, drop debug, parse JSON (Processing); extract error-rate metrics (Metric extraction) | Mask PII, drop health-check spans (Processing); sampling-aware RED metrics (Metric extraction) |
 | **4. Storage** | Persist to the Grail bucket chosen in the Bucket assignment stage (or skip with No storage assignment) | Send to `app_logs` bucket | Send to `trace_data` bucket |
 
 > **Stage order is fixed.** Per *Processing in OpenPipeline*, *"The sequence of stages is fixed for all pipelines and cannot be modified."* Masking, parsing, and dropping happen in the first stage (Processing); Metric extraction, Davis, and Data extraction run **after** Bucket assignment. Within a stage, processors run in the order you list them, and each stage executes either all matching processors or only the first match.
 >
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage table, in execution order; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — per-scope, per-pipeline and record-size limits in the diagram.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage table, in execution order; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — per-scope, per-pipeline and record-size limits in the diagram; [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — ingest-source types table, *"Routing option Dynamic Dynamic, static Dynamic, static"* (built-in, ready-made, custom), re-read 11/30/2026.</sub>
 
 ### Sprint 1.346 (August 2026): `dt.bindplane.*` Is a Reserved Namespace
 
@@ -279,7 +283,7 @@ fetch logs, from:-1h
 | summarize pipeline_count = countDistinct(dt.openpipeline.pipelines),
     bucket_count = countDistinct(dt.system.bucket),
     source_count = countDistinct(dt.openpipeline.source)
-| fieldsAdd assessment = if(pipeline_count <= 1, then: "CRITICAL: Only default pipeline in use",
+| fieldsAdd assessment = if(pipeline_count <= 1, then: "CRITICAL: All logs go through one pipeline",
     else: if(pipeline_count < 3, then: "WARNING: Very few pipelines configured",
     else: "OK: Multiple pipelines configured"))
 ```
@@ -364,7 +368,7 @@ Pipeline routing rules are evaluated **in order — first match wins**: *"If no 
 
 ### Applying This to Spans
 
-The same principles apply to the spans scope. `service.name` is an OpenTelemetry attribute and is absent on OneAgent spans, which carry `dt.service.name` instead — match on whichever your spans actually have (OPIPE-02 §1):
+The same principles apply to the spans scope. `service.name` is an OpenTelemetry attribute and is rare on OneAgent spans, which carry `dt.service.name` instead — match on whichever your spans actually have (OPIPE-02 §1):
 
 | Pipeline | Routing Condition | Target Bucket |
 |----------|-------------------|---------------|

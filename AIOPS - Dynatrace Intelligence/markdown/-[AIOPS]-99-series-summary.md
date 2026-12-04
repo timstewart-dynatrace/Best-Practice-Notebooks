@@ -1,6 +1,6 @@
 # AIOPS-99: Series Summary
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 10/23/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -63,21 +63,20 @@ fetch dt.davis.problems, from:-7d
 ```
 
 **Problem severity rollup — 7 days:** a different axis from category, and the one AIOPS-03 § 5 treats as
-distinct. Note `event.severity` is being **promoted to `stable`** in Semantic Dictionary 1.348 (released
-08/25/2026), across Davis events, Davis event reports and Davis problems. It was `experimental`,
+distinct. Note `event.severity` is typed **`stable`** in the semantic dictionary
+across Davis events, Davis event reports and Davis problems (read 12/01/2026). It was `experimental`,
 which is why earlier revisions of this summary said to use it for triage but not to hard-code an
-integration against it — that caution is what the promotion lifts.
+integration against it.
 
-Confirm before you rely on it: the dictionary ships with the platform version, and a live tenant
-checked on 09/09/2026 still returned `experimental`, so 1.348 had not reached it. Until it does,
-the original caution stands.
+Confirm before you rely on it: the dictionary ships with the platform version. If your tenant
+still returns `experimental`, the original caution stands.
 
 SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout) also changes the value itself:
 *"Davis events and problems no longer default event.severity to 3."* Once that reaches your tenant,
 an unset severity is null — the query below tests for it first and labels it `not set`, rather than
 letting it fall through to `5 - informational`.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348), [Semantic Dictionary changelog 1.348 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-348), [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity) — *"If an event source doesn't set severity, the field is empty."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348), [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity) — *"If an event source doesn't set severity, the field is empty."* **Dictionary:** `event.severity` (`stable`), read 12/01/2026.</sub>
 
 ```dql
 fetch dt.davis.problems, from:-7d

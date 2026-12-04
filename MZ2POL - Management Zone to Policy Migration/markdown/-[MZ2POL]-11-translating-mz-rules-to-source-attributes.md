@@ -1,6 +1,6 @@
 # MZ2POL-11: Translating Management Zone Rules into Source Attributes
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 12 of 17 | **Created:** October 2026 | **Last Updated:** 11/16/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 12 of 17 | **Created:** October 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -42,7 +42,7 @@ The same value then feeds all three replacement jobs — the segment (MZ2POL-05)
 | **Dynatrace Environment** | SaaS on Latest Dynatrace; classic management zones still present for the parallel run |
 | **Zone inventory** | The rule export and classification from MZ2POL-00 and MZ2POL-03 |
 | **Foundation** | MZ2POL-10 read, tag keys and allowed values agreed |
-| **Permissions** | `settings.read` (or `settings:objects:read`) to export `builtin:management-zones`; `storage:entities:read` and `storage:logs:read` for §9 |
+| **Permissions** | `settings.read` (or `settings:objects:read`) to export `builtin:management-zones`; `storage:entities:read` and `storage:logs:read` (plus `storage:buckets:read`) for §9 |
 | **Related** | FAQ-16 (entity selectors → Smartscape), FAQ-26 (enrichment by producer), FAQ-15 (DPL) |
 
 <a id="rule-anatomy"></a>
@@ -352,7 +352,7 @@ Three checks, from cheapest to most specific. The first scans **zero bytes**; th
 // For each management zone: how many host groups do its hosts span,
 // and how many of its hosts have no host group at all?
 // Classic entity model on purpose — zone membership lives only there. Zero bytes scanned.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, managementZones, hostGroupName
 | expand managementZones
 | filter isNotNull(managementZones)

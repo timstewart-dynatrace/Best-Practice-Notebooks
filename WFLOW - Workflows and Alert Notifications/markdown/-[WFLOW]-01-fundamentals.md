@@ -1,6 +1,6 @@
 # WFLOW-01: Workflow Fundamentals
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 1 of 10 | **Created:** January 2026 | **Last Updated:** 10/15/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 1 of 10 | **Created:** January 2026 | **Last Updated:** 12/01/2026
 
 ## Introduction to Dynatrace Workflows
 Dynatrace Workflows is the automation engine that enables event-driven automation, scheduled tasks, and integration orchestration. This notebook introduces core concepts, components, and your first workflow.
@@ -86,6 +86,8 @@ What starts the workflow:
 | **On-Demand** | Manual execution or API call | Testing, ad-hoc runs |
 | **Event Trigger** | Any event matching a DQL matcher (`events`, `bizevents`, `security.events`, `dt.system.events`) | Business process automation |
 
+> **`dt.system.events` has a limit.** Per [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger): *"For dt.system.events, only system events ingested through OpenPipeline can trigger workflows."* and *"Most system event types are routed through OpenPipeline, but a few are not."*
+
 ### 3.2 Tasks
 
 Actions the workflow performs:
@@ -118,7 +120,7 @@ Dynamic values using Jinja2 syntax:
 ```
 {{ event()["event.name"] }}      # Access trigger data (problem title)
 {{ problem_link() }}             # Link to the problem (Problem trigger only)
-{{ result("task_name") }}        # Previous task result — shape depends on task type; see WFLOW-08 §6
+{{ result("task_name") }}        # Previous task result — shape depends on task type; see WFLOW-08 §7.2
 {{ input("environment") }}       # Workflow input
 ```
 
@@ -205,7 +207,7 @@ Two distinct timeouts apply to every workflow task — confusing them is one of 
 | Limit | Default | Maximum | Scope |
 |-------|---------|---------|-------|
 | **Task timeout** | 60 minutes | 7 days | Wall-clock budget for the whole task, including retries and loops. Configured per task via the `timeout` field (in seconds). |
-| **Dynatrace runtime timeout** | 120 seconds | — | Per-action execution budget inside the AutomationEngine runtime (applies to DQL queries and individual JavaScript/HTTP calls). Limits a single action and cannot be raised. A timed-out action fails; the task ends in `ERROR` unless **Retry on error** or a **Loop** runs further actions, and the task timeout bounds their total runtime. |
+| **Dynatrace runtime timeout** | 120 seconds | — | Per-action execution budget inside the AutomationEngine runtime (applies to DQL queries and individual JavaScript/HTTP calls). Limits a single action; the task's **Timeout this task (seconds)** setting can't increase it. A timed-out action fails; the task ends in `ERROR` unless **Retry on error** or a **Loop** runs further actions, and the task timeout bounds their total runtime. |
 | **DQL `requestTimeoutMilliseconds`** | No default documented | — | The JavaScript SDK's `queryExecute()` parameter — how long the call waits for the result before returning a `requestToken` instead, in milliseconds. It does not stop the query; poll with `queryPoll()` to collect the result (WFLOW-08 §2). |
 
 > **Why this matters.** Raising the task `timeout` does not help a DQL query that's hitting the 120-second runtime budget — you need to narrow the query window, pre-aggregate, or split the work. Conversely, an approval task waiting for a human pager-out doesn't need a runtime budget — it needs a long task timeout (`timeout: 1800` for 30 minutes, `timeout: 86400` for 24 hours).
@@ -214,7 +216,7 @@ Concrete handling: see **WFLOW-08 § Configuring Task Timeouts** for the YAML/JS
 
 **Other documented limits.**
 
-- **Event-triggered executions:** *"Each workflow is limited to 1,000 event-triggered executions per hour."* Beyond that, executions are throttled (HTTP 429) for up to one hour. The two Dynatrace pages disagree about repeated breaches: the event-trigger reference says *"If it's exceeded three times within seven days, the trigger is automatically deactivated."*, while the upgrade guide says *"The trigger is not automatically deactivated when the limit is reached repeatedly."* Check the Workflows overview for throttled or deactivated triggers rather than relying on either.
+- **Event-triggered executions:** *"Each workflow is limited to 1,000 event-triggered executions per hour."* Beyond that, executions are throttled (HTTP 429) for up to one hour. *"A warning is displayed in the Workflows overview when a workflow hits this limit"*, and *"The trigger is not automatically deactivated when the limit is reached repeatedly."*
 - **Trigger filter size:** the matching expression compiled from all trigger fields is limited to 1,000 characters (WFLOW-02 §2).
 - **Workflows per environment:** *"Environment limits are 10,000 workflows per customer environment and 100 per trial environment."*
 - **Concurrent executions:** *"There can be as many executions of a workflow running at any given time as requested (within system capacity)."*
@@ -233,6 +235,8 @@ Per-workflow task counts are not published. In community practice, keep workflow
 | `SKIPPED` / `DISCARDED` | Task level only — the task's conditions were not met |
 
 These are the values `dt.automation_engine.state` carries in `dt.system.events` (the queries in §7 read them); `FAILED`, `SUCCEEDED` and `TIMED_OUT` are not values.
+
+> <sub>**Sources:** [event-trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"If this limit is exceeded, executions are throttled (HTTP 429) for up to one hour."*; [upgrade-guide-alert-notification (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"The trigger is not automatically deactivated when the limit is reached repeatedly."*; [Build workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build) — *"The Dynatrace runtime timeout is 120 seconds by default."* and *"Dynatrace runtime timeout limits a single action. You can't increase the timeout in Timeout this task (seconds) setting."*</sub>
 
 <a id="your-first-workflow"></a>
 ## 6. Your First Workflow

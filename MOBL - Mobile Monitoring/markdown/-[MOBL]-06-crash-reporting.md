@@ -1,10 +1,12 @@
 # MOBL-06: Crash Reporting & ANR Detection
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 6 of 12 | **Created:** February 2026 | **Last Updated:** 11/11/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 6 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
-Mobile app crashes are the single most damaging event for user retention and app store ratings. Dynatrace automatically captures, symbolizes, and groups crashes across iOS and Android -- including Android Application Not Responding (ANR) events. This notebook explains how crash reporting works end-to-end, how to configure symbolication for readable stack traces, and how to query crash data with DQL to identify trends and prioritize fixes.
+Mobile app crashes are the single most damaging event for user retention and app store ratings. Dynatrace automatically captures, symbolizes, and groups crashes across iOS and Android -- including Application Not Responding (ANR) events on Android and iOS. This notebook explains how crash reporting works end-to-end, how to configure symbolication for readable stack traces, and how to query crash data with DQL to identify trends and prioritize fixes.
+
+> <sub>**Sources:** [Error and crash reporting for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-07-error-and-crash-reporting) — *"On iOS, ANRs are detected when the main thread is blocked for longer than the configured timeout interval (default: 2 seconds)."*</sub>
 
 ---
 
@@ -25,7 +27,7 @@ Mobile app crashes are the single most damaging event for user retention and app
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read` |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:buckets:read` |
 | **Mobile App** | At least one mobile application with crash reporting enabled |
 | **Symbolication** | dSYM files (iOS) or ProGuard/R8 mapping files (Android) uploaded |
 | **Prior Knowledge** | Familiarity with MOBL-01 through MOBL-05 recommended |
@@ -43,8 +45,8 @@ When a mobile app crashes, the Dynatrace SDK captures the crash details and send
 |------|-------|-------------|
 | 1 | App Crash | The app encounters an unhandled exception or fatal signal |
 | 2 | SDK Captures Stack Trace | The Dynatrace SDK's crash handler captures the full stack trace, thread state, and device context |
-| 3 | Beacon Sent | In general the crash details are sent immediately after the crash, so the user does not have to relaunch the app |
-| 4 | Fallback: Next Launch Within 10 Minutes | In some cases the app must be reopened within 10 minutes for the report to be sent; reports older than 10 minutes are not sent |
+| 3 | Beacon Sent | Android: in general the crash details are sent immediately after the crash, so the user does not have to relaunch the app. iOS: crash reports are sent only when the app is restarted after a crash |
+| 4 | Fallback: Next Launch Within 10 Minutes | Android: in some cases the app must be reopened within 10 minutes for the report to be sent; reports older than 10 minutes are not sent |
 | 5 | Server-Side Symbolication | The backend matches memory addresses against uploaded symbol files (dSYM/ProGuard) to produce human-readable stack traces |
 | 6 | Crash Appears in UI | The symbolicated crash is grouped, stored in Grail, and visible in the Dynatrace mobile crash analysis view |
 For environments where SVG doesn't render
@@ -56,16 +58,16 @@ It is important to understand the distinction between handled exceptions and unh
 
 | Type | Description | SDK Behavior |
 |------|-------------|-------------|
-| **Unhandled Crash** | The app terminates unexpectedly due to an unhandled exception (e.g., `NullPointerException`, `EXC_BAD_ACCESS`) or fatal signal | SDK crash handler fires and captures the stack trace. Usually sent immediately; otherwise on a relaunch within 10 minutes. |
+| **Unhandled Crash** | The app terminates unexpectedly due to an unhandled exception (e.g., `NullPointerException`, `EXC_BAD_ACCESS`) or fatal signal | SDK crash handler fires and captures the stack trace. Android: usually sent immediately, otherwise on a relaunch within 10 minutes. iOS: sent when the app restarts. |
 | **Handled Exception** | The developer catches an error in a try/catch block and explicitly reports it via the SDK API | SDK sends the error beacon immediately (app is still running). Does not terminate the app. |
 
-**Key difference:** Unhandled crashes terminate the app; their report is usually sent immediately, with a relaunch within 10 minutes as the fallback. Handled exceptions are reported while the app continues running.
+**Key difference:** Unhandled crashes terminate the app; on Android their report is usually sent immediately, with a relaunch within 10 minutes as the fallback; on iOS it is sent when the app restarts. Handled exceptions are reported while the app continues running.
 
-> **Note (Android-documented):** When the immediate send fails and the user does not reopen the app within 10 minutes, the crash report is never sent, because Dynatrace does not send crash reports older than 10 minutes. Crash counts can therefore under-represent severe crashes that make users abandon the app. The 10-minute window is documented for the Android Gradle plugin; confirm the iOS behavior on the OneAgent for iOS pages before relying on it there.
+> **Note (Android-documented):** When the immediate send fails and the user does not reopen the app within 10 minutes, the crash report is never sent, because Dynatrace does not send crash reports older than 10 minutes. Crash counts can therefore under-represent severe crashes that make users abandon the app. The 10-minute window is documented for Android. On iOS, *"Crash reports are sent only when the app is restarted after a crash"*, and *"Crash detection is automatically disabled when a debugger is attached"*, so a test crash under the Xcode debugger is never reported.
 
-> **Correction (09/28/2026).** Earlier revisions said crash beacons are always stored and sent "on the next launch". The documentation says they are generally sent immediately.
+> **Correction (09/28/2026).** Earlier revisions said crash beacons are always stored and sent "on the next launch". The Android documentation says they are generally sent immediately; on iOS they are sent when the app restarts.
 
-> <sub>**Sources:** [Configure monitoring capabilities (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities) — *"In general, the crash details are sent immediately after the crash, so the user doesn’t have to relaunch the application. However, in some cases, the application should be reopened within 10 minutes so that the crash report is sent."*</sub>
+> <sub>**Sources:** [Configure monitoring capabilities (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities) — *"In general, the crash details are sent immediately after the crash, so the user doesn’t have to relaunch the application. However, in some cases, the application should be reopened within 10 minutes so that the crash report is sent."*; [Error and crash reporting — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-07-error-and-crash-reporting) — *"Crash reports are sent only when the app is restarted after a crash."*; *"Crash detection is automatically disabled when a debugger is attached to avoid interference during development."*</sub>
 
 <a id="ios-symbolication"></a>
 
@@ -139,7 +141,11 @@ Android crash reporting covers three distinct types of failures, each with diffe
 |------|-------------|----------|
 | **Unhandled Exception** | `RuntimeException`, `NullPointerException`, `OutOfMemoryError`, etc. | Automatic -- SDK installs an `UncaughtExceptionHandler` |
 | **ANR (Application Not Responding)** | The system's ANR condition — for input events, no response within about 5 seconds | Reported by OneAgent for Android (`characteristics.has_anr` in Grail) |
-| **Native Crash** | Segfault or other fatal signal in NDK/C++ code (e.g., `SIGSEGV`, `SIGABRT`) | Reported with its signal in `exception.crash_signal_name`; NDK code itself is not instrumented. Check your agent version's crash-reporting settings |
+| **Native Crash** | Segfault or other fatal signal in NDK/C++ code (e.g., `SIGSEGV`, `SIGABRT`) | Reported with its signal in `exception.crash_signal_name`; NDK code itself is not instrumented. Android 11 and later only, and sent only if the app is restarted within 10 minutes. Check your agent version's crash-reporting settings |
+
+OneAgent for Android reports ANRs only on Android 11 and later, and sends an ANR only if the user restarts the app within 10 minutes, so Dynatrace ANR counts can be lower than the platform's own.
+
+> <sub>**Sources:** [Error and crash reporting — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-07-error-and-crash-reporting) — *"OneAgent only reports ANR errors on devices with Android 11 or higher. On older Android versions, the ANR Error event is not available."*; *"These events are sent only if the mobile app is restarted within a timeframe of 10 minutes by the user."* (stated for ANRs and for native crashes); *"OneAgent only reports native crashes on devices with Android 11 or higher."* **Derived:** lower counts follow from both limits.</sub>
 
 ### ANR Detection in Detail
 
@@ -327,7 +333,7 @@ Dynatrace.reportError("Payment Failed", Exception("Card declined"))
 
 In this notebook, you learned:
 
-- **How crash reporting works** -- from the moment the app crashes through SDK capture, transmission (usually immediate, otherwise on a relaunch within 10 minutes), server-side symbolication, and display in the UI
+- **How crash reporting works** -- from the moment the app crashes through SDK capture, transmission (on Android usually immediate, otherwise on a relaunch within 10 minutes; on iOS on the next launch), server-side symbolication, and display in the UI
 - **iOS symbolication** -- why dSYM files are essential, how to preprocess and upload them (DSSClient, REST API, Fastlane, web UI), and Bitcode considerations
 - **Android crash types** -- unhandled exceptions, ANRs (main thread blocked >5 seconds), and native NDK crashes, plus ProGuard/R8 mapping file upload
 - **Crash grouping** -- the `error.id` fingerprint that groups similar crashes so you can prioritize fixes by frequency

@@ -1,6 +1,6 @@
 # AUTOM-02: Settings API
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 11/13/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.
 
@@ -64,7 +64,7 @@ By the end of this notebook, you will:
 
 ### Sprint 1.337 (April 2026) Updates
 
-**Extensions credentials gained `EXTENSION_AUTHENTICATION` enum.** The Credentials API (both Environment and Config) now supports an `EXTENSION_AUTHENTICATION` scope value. This enables extension-based authentication scenarios — for example, granting a stored credential the ability to authenticate Extensions API calls without expanding its broader scope.
+**Extensions credentials gained `EXTENSION_AUTHENTICATION` enum.** The Credentials API (both Environment and Config) now supports an `EXTENSION_AUTHENTICATION` scope value. The Credential vault page describes that scope as user-and-password *"credentials used by extensions data sources to authenticate to a resource and retrieve data"*.
 
 **Extensions Action endpoint signature change.** `PUT /extensions/{extensionName}/monitoringConfigurations/{configurationId}/actions` now returns `agIds` (plural array) and deprecates the singular `agId` and `agName` properties. Update any code parsing the response to handle the array form.
 
@@ -72,8 +72,9 @@ By the end of this notebook, you will:
 
 > <sub>**Sources:**</sub>
 > - <sub>[Dynatrace API changelog 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337) — `/credentials` *"Added enum value: EXTENSION_AUTHENTICATION"*; `/extensions` *"Added properties: agIds"*</sub>
-> - <sub>[Access tokens — token prefixes (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens) — *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."*; *"dt0s01 This is an API token. It's used as an authorization method: a valid token allows the user to make changes within the Dynatrace account through SCIM."*</sub>
-> - <sub>[Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Replace Authorization: Api-Token <token> with Authorization: Bearer <platform-token> in every migrated integration."*</sub>
+> - <sub>[Credential vault (DT docs)](https://docs.dynatrace.com/docs/manage/credential-vault) — *"Credentials used by extensions data sources to authenticate to a resource and retrieve data"*</sub>
+> - <sub>[Dynatrace API authentication — token prefixes (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication) — *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."*; *"dt0s01 This is an API token. It's used as an authorization method: a valid token allows the user to make changes within the Dynatrace account through SCIM."*</sub>
+> - <sub>[Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Replace Authorization: Api-Token <your-classic-access-token> with Authorization: Bearer <your-platform-token> in every upgraded integration."*</sub>
 
 ---
 
@@ -163,7 +164,7 @@ A schema being **available today** and a schema **surviving your upgrade to the 
 
 The `Upgrade status` values below are read from that dashboard, observed **07/31/2026**, and cross-checked **09/18/2026** against the list Dynatrace now publishes: [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."* and *"If you use configuration-as-code or other automations that reference these schemas by ID, you need to update these automations before the schemas are removed from your environment."* The published page is the authoritative list; the readiness dashboard remains the tenant-specific check. Blocking is triggered by **your tenant's own upgrade** rather than a calendar date, so the timing is yours; the scope is not. Re-check against the dashboard in your tenant before planning around any single row.
 
-**This matters most for config-as-code.** Monaco resolves a schema before writing objects (`--settings-schema`), and the Terraform provider maps its resources onto the same schemas — so a `Blocked` row takes its Monaco config type and its Terraform resource with it. `/api/v2/settings/objects` itself is unaffected; it is the individual schema that goes away, not the endpoint.
+**This matters most for config-as-code.** Each Monaco settings config names its schema by ID (`type: settings: schema:`), and the Terraform provider maps its resources onto the same schemas — so a `Blocked` row takes its Monaco config type and its Terraform resource with it. `/api/v2/settings/objects` itself is unaffected; it is the individual schema that goes away, not the endpoint.
 
 | Domain | Schema ID | Configuration type | Upgrade status |
 |--------|-----------|--------------------|----------------|
@@ -197,6 +198,7 @@ The `Upgrade status` values below are read from that dashboard, observed **07/31
 > <sub>**Sources:**</sub>
 > - <sub>[Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."* Lists `builtin:issue-tracking.integration`, `builtin:cloud.azure` and `builtin:networkzones`; no entry for `builtin:networkzones.zones` (checked 11/11/2026)</sub>
 > - <sub>[Dynatrace API changelog 1.339 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-339) — *"The /networkZones endpoints are deprecated. Use the Settings API endpoint /api/v2/settings/objects with schema builtin:networkzones.zones to list network zones."*; [1.340 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-340) deprecates `PUT` / `DELETE /networkZones/{id}`</sub>
+> - <sub>[Monaco type fields (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields) — *"The Settings API are defined by their schema, scope, and an optional schemaVersion."*</sub>
 > - <sub>[Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1) — feature-availability table by environment creation version</sub>
 > - <sub>Deployment schemas (DT docs): [OneAgent updates](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-oneagent-updates), [ActiveGate updates](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-activegate-updates), [Update windows](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-management-update-windows), [OneAgent default mode](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-oneagent-default-mode)</sub>
 
@@ -235,7 +237,7 @@ Every settings object follows this structure:
 | Service | `SERVICE-{id}` | `SERVICE-DEF456ABC` |
 | Application | `APPLICATION-{id}` | `APPLICATION-123ABC` |
 
-> **SaaS 1.349 (staged tenant rollout from 10/27/2026):** host groups *"must be addressed by their string-based identifier"* (for example `mygroup`) instead of their `HOST_GROUP-…` entity ID, *"on both the environment API and in IAM policies"* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349)). Verify it has reached your tenant; until then the current guidance remains the working path.
+> **SaaS 1.349 (staged tenant rollout from 10/27/2026), Group 3 (Enhanced) environments only:** *"This update affects only environments belonging to Group 3 (Enhanced). Environments in Group 1 and Group 2 (Standard and New environment baseline, respectively) are not affected."* In Group 3, host groups *"must be addressed by their string-based identifier"* (for example `mygroup`) instead of their `HOST_GROUP-…` entity ID, *"on both the environment API and in IAM policies"* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349)). Verify it has reached your tenant; until then the current guidance remains the working path.
 
 ---
 

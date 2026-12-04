@@ -1,6 +1,6 @@
 # FAQ-27: How Do I Get Microsoft 365 Audit Logs Into Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 11/20/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -8,9 +8,9 @@ The request usually arrives as one line — "get the O365 audit logs into Dynatr
 
 - **There is a Microsoft 365 extension on the Dynatrace Hub, and it is not an audit feed.** It runs on an ActiveGate and produces service-health, usage and license metrics. Its documentation says it reads audit logs only to count users and that no change logs are recorded or exported. Installing it is worthwhile for those metrics; it does not answer the audit question.
 - **Microsoft Entra ID sign-ins already have a documented Dynatrace route.** Entra ID diagnostic settings stream to an Event Hub, Azure log forwarding sends them to Dynatrace, and OpenPipeline has a built-in bundle for them. Collecting the same sign-ins a second time through the Management Activity API is duplication, not coverage.
-- **The workload audit — Exchange, SharePoint and OneDrive, Teams and the rest, DLP — has no documented Dynatrace route.** A ready-made OpenTelemetry Collector receiver exists, but its current version misses rules this entry depends on (§ 8.1). Either way, you run and own a collector. It has to cope with a feed that Microsoft delivers late, out of order and with duplicates, against an ingest API that drops records stamped more than 24 hours in the past.
+- **The workload audit — Exchange, SharePoint and OneDrive, Teams and the rest, DLP — has no documented Dynatrace route.** A ready-made OpenTelemetry Collector receiver exists, but its current version misses rules this entry depends on (§ 8.1). Either way, you run and own a collector. It has to cope with a feed that Microsoft delivers late, out of order and with duplicates, against an ingest API that drops records older than its log age limit (24 hours on environments created before SaaS 1.348, 72 hours on newer ones).
 
-That last pairing is the expensive one. A collector that stamps each record with its event time works on the first day and then loses records quietly — after any outage longer than a day, and whenever Microsoft is late. Nothing errors: the ingest API answers `200` instead of `204`, and the records are gone.
+That last pairing is the expensive one. A collector that stamps each record with its event time works on the first day and then loses records quietly — after any outage longer than the log age limit, and whenever Microsoft is late. Nothing errors: the ingest API answers `200` instead of `204`, and the records are gone.
 
 This entry is the third **worked example of FAQ-19**, after Zscaler (**FAQ-20**) and Box (**FAQ-23**). The generic decisions — signal classes, route choice, extract-then-discard, bucket isolation — are made there; here they are made for Microsoft 365.
 
@@ -213,7 +213,7 @@ So the natural mapping — `timestamp = CreationTime` — loses data in exactly 
 `CreationTime` has no time-zone suffix (Microsoft's schema says it is UTC). Append `Z` before parsing, or a parser that assumes local time shifts every record by your UTC offset.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Log ingestion limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"The event is dropped if it contains a timestamp older than the configured log age limit."* *"For environments created in Dynatrace version 1.348+, the default log age limit is 72 hours."* *"For environments created in Dynatrace version 1.347 and earlier, the default log age limit is 24 hours."* *"The limit can be increased to 72 hours on request."*</sub>
+> - <sub>[Log ingestion limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"The event is dropped if it contains a timestamp older than the configured log age limit."* *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours."* *"The limit can be increased to 72 hours on request."*</sub>
 > - <sub>[POST ingest logs (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs) — *"Only a part of input events were ingested due to event invalidity."*</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"up to 72 hours in the past"*; rollout start 10/12/2026, re-read 10/27/2026</sub>
 > - <sub>[Troubleshooting the Management Activity API (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api) — *"Content is available to fetch via the API for 7 days after the notification of the content availability."*</sub>
@@ -1117,7 +1117,7 @@ Phase 6 is the one teams skip, and it is the only way to find out whether the co
 | # | Gotcha | Symptom | Fix |
 |---|---|---|---|
 | 1 | **Treating the Hub extension as the audit integration** | Metrics arrive; no audit events ever do | It counts users from audit logs and records no change logs. Build Route B (§ 2.1) |
-| 2 | **`timestamp = CreationTime` on every record** | Works for a day; records vanish after any outage over 24 h | Event time only under 23 h; always send `m365.creation_time` (§ 5) |
+| 2 | **`timestamp = CreationTime` on every record** | Works for a day; records vanish after any outage longer than the log age limit (24 or 72 h) | Event time only under 23 h; always send `m365.creation_time` (§ 5) |
 | 3 | **Treating ingest `200` as success** | Dropped records with no error | `200` is a partial ingest; stop and keep the checkpoint (§ 5) |
 | 4 | **Checkpoint on the newest `CreationTime`** | Records skipped or replayed at random | Checkpoint on `contentCreated` (§ 6.1) |
 | 5 | **Not following `NextPageUri`** | Fine on a quiet test tenant; gaps in production | Loop until the header is absent (§ 4) |

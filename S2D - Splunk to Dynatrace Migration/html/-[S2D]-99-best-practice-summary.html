@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/06/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the S2D (Splunk to Dynatrace) migration series into a single definitive reference. Each practice specifies the exact setting, value, or action to apply.</p>
@@ -252,7 +252,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>91</td>
 <td>Do not plan to migrate historical Splunk data</td>
-<td>Log ingest drops records older than the log age limit — 72 hours for environments created after SaaS 1.348, 24 hours for older ones unless raised on request. Keep Splunk or an archive readable for the required retention period, and run both platforms until Dynatrace holds the look-back your dashboards and alerts need (S2D-01)</td>
+<td>Log ingest drops records older than the log age limit — 72 hours for environments created in SaaS 1.348+, 24 hours for older ones unless raised on request. Keep Splunk or an archive readable for the required retention period, and run both platforms until Dynatrace holds the look-back your dashboards and alerts need (S2D-01)</td>
 <td>Critical</td>
 <td>Process</td>
 </tr>
@@ -280,22 +280,22 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>8</td>
-<td>Enable OneAgent log content access</td>
-<td><code>oneagentctl --set-app-log-content-access=true</code> on every monitored host</td>
+<td>Verify OneAgent log content access</td>
+<td><code>oneagentctl --get-app-log-content-access</code> (default <code>true</code>); run <code>oneagentctl --set-app-log-content-access=true</code> only on hosts where it was turned off</td>
 <td>Critical</td>
 <td>Configuration</td>
 </tr>
 <tr>
 <td>9</td>
 <td>Configure custom log sources for non-standard paths</td>
-<td>Settings &gt; Log Monitoring &gt; Custom log sources; specify the exact file path pattern</td>
+<td>Settings &gt; Collect and capture &gt; Log monitoring &gt; Configure log module &gt; Sources; specify the exact file path pattern</td>
 <td>Recommended</td>
 <td>Configuration</td>
 </tr>
 <tr>
 <td>10</td>
 <td>Configure timestamp and splitting rules for multi-line logs</td>
-<td>Settings &gt; Log Monitoring &gt; Timestamp and splitting; set the timestamp pattern and line separator</td>
+<td>Settings &gt; Collect and capture &gt; Log monitoring &gt; Configure log module &gt; Timestamp/splitting rules; set the timestamp pattern and line separator</td>
 <td>Recommended</td>
 <td>Configuration</td>
 </tr>
@@ -315,13 +315,16 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>13</td>
-<td>Remember: host-level OneAgent settings override environment settings</td>
+<td>Check log monitoring at host scope as well as environment scope</td>
 <td>If log monitoring is disabled on the OneAgent, environment-level ingest rules will not apply</td>
 <td>Critical</td>
 <td>Configuration</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/lma-custom-log-source">Custom log source (DT docs)</a> — row 9: <em>&quot;Settings &gt; Collect and capture &gt; Log monitoring &gt; Configure log module &gt; Sources&quot;</em>; <a href="https://docs.dynatrace.com/docs/shortlink/lma-timestamp-configuration">Timestamp/splitting configuration (DT docs)</a> — row 10: <em>&quot;Settings &gt; Collect and capture &gt; Log monitoring &gt; Configure log module &gt; Timestamp/splitting rules&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/installation-and-operation/linux/installation/customize-oneagent-installation-on-linux">Customize OneAgent installation on Linux (DT docs)</a> — row 8: <em>&quot;Log Monitoring Default value: true When set to true, allows OneAgent to access log files for the purpose of Log Monitoring&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="query-translation-spl-to-dql"></a></p>
 <h2>3. Query Translation (SPL to DQL)</h2>
 <table>
@@ -472,7 +475,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>31</td>
 <td>Apply the threshold translation formula</td>
-<td><code>Splunk Threshold = DT Threshold x DT Violating Samples</code></td>
+<td><code>Splunk Threshold = DT Threshold x DT Violating Samples</code>, as a floor: each violating sample must exceed the threshold on its own, so errors spread evenly across the window may never fire (<strong>S2D-04</strong>, Threshold Translation Formula)</td>
 <td>Critical</td>
 <td>Alerting</td>
 </tr>
@@ -514,7 +517,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>37</td>
 <td>Prefer Anomaly Detectors over Workflows when timeframe is 60 min or less</td>
-<td>Per-minute evaluation and Davis correlation; queries are billed, so use Delay to reduce executions</td>
+<td>Per-minute evaluation and Davis correlation; queries are billed, so use Delay to reduce executions, and alert on <code>dt.log.status_per_entity_count</code> instead of a log query where its dimensions fit (compare it with your logs for each target first; <strong>S2D-04</strong>, Migration Strategies)</td>
 <td>Critical</td>
 <td>Alerting</td>
 </tr>
@@ -599,14 +602,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>47</td>
 <td>Account for workflow license consumption</td>
-<td>Every standard workflow is billed per hour it exists, regardless of how often it runs; the DQL it executes is billed separately as query consumption</td>
+<td>Every standard workflow is billed per hour it exists, regardless of how often it runs; each execution also consumes Standard Function Calls, and the DQL it executes is billed separately as query consumption</td>
 <td>Recommended</td>
 <td>Licensing</td>
 </tr>
 <tr>
 <td>48</td>
 <td>For business-hours-only alerting, filter by hour in the Dynatrace Intelligence query instead of using a Workflow</td>
-<td><code>fieldsAdd hour = getHour(timestamp, timezone:&quot;America/New_York&quot;)</code> then <code>filter hour &gt;= 8 and hour &lt; 18</code> (queries run in UTC; set your time zone)</td>
+<td><code>fieldsAdd hour = getHour(timestamp, timezone:&quot;America/New_York&quot;)</code> then <code>filter hour &gt;= 8 and hour &lt; 18</code> (always set your time zone; without it <code>getHour</code> uses the query request's time zone)</td>
 <td>Recommended</td>
 <td>Alerting</td>
 </tr>
@@ -763,7 +766,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>64</td>
 <td>Use dashboard variables for interactive filtering</td>
-<td>Define <code>$cluster</code>, <code>$namespace</code>, <code>$deployment</code> variables with query-backed dropdowns</td>
+<td>Define <code>$k8s_cluster</code>, <code>$k8s_namespace</code>, <code>$k8s_deployment</code> variables with query-backed dropdowns</td>
 <td>Recommended</td>
 <td>Design</td>
 </tr>
@@ -791,7 +794,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>68</td>
 <td>Create Log Searcher dashboards for investigation</td>
-<td>VM version: variables for <code>host_name</code> and <code>log_source</code>. K8s version: variables for <code>cluster</code>, <code>namespace</code>, <code>deployment</code></td>
+<td>VM version: variables for <code>host_name</code> and <code>log_source</code>. K8s version: variables for <code>k8s_cluster</code>, <code>k8s_namespace</code>, <code>k8s_deployment</code></td>
 <td>Recommended</td>
 <td>Design</td>
 </tr>

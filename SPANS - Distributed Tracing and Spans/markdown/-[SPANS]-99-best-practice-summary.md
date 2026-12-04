@@ -1,8 +1,8 @@
 # SPANS-99: Best Practice Summary
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 10/28/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
-Definitive best practice settings for distributed tracing and span analysis. Each entry specifies the exact configuration.
+Recommended starting settings for distributed tracing and span analysis. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
 ---
 
@@ -33,7 +33,7 @@ Definitive best practice settings for distributed tracing and span analysis. Eac
 | `span.status_code` values | Lowercase `"error"` / `"ok"`; the field is **absent** when unset (most spans), so `!= "error"` does not count successes — use total minus errors | Critical |
 | String literals | Double quotes everywhere — never single quotes | Critical |
 | Grouping syntax | `summarize n = count(), by:{field}` with curly braces — never `GROUP BY` | Critical |
-| Service field | `dt.service.name` (every span) — not `service.name` (OpenTelemetry spans only; 6.7% on the validation tenant). Joins and identity: `dt.smartscape.service` (`dt.entity.service` is deprecated) — names can repeat across applications | Critical |
+| Service field | `dt.service.name` (every span) — not `service.name` (OpenTelemetry spans, rarely OneAgent ones; 6.7% on the validation tenant). Joins and identity: `dt.smartscape.service` (`dt.entity.service` is deprecated) — names can repeat across applications | Critical |
 | ID fields are `uid` | `trace.id == toUid("…")` — a plain string comparison is always false and returns zero rows | Critical |
 | Always alias aggregation results | `summarize error_count = count()` — required for `sort` and `fieldsAdd` | Critical |
 
@@ -76,11 +76,11 @@ Definitive best practice settings for distributed tracing and span analysis. Eac
 |----------|---------|----------|
 | Convert duration to a number | `duration / 1ms`, `duration / 1s` — never `/ 1000000` (still a duration) | Critical |
 | Use duration literals in filters | `filter duration > 100ms` — an integer literal never matches a duration | Critical |
-| Use `countIf()` for conditional counts | `summarize errors = countIf(span.status_code == "error"), total = count()` in single pass | Recommended |
+| Use `countIf()` for conditional counts | `summarize errors = countIf(span.status_code == "error" or http.response.status_code >= 500), total = count()` in single pass | Recommended |
 | Error rate calculation | `(error_count * 100.0) / total_requests` — use `100.0` (float) to avoid integer division | Recommended |
 | Percentile trends | `makeTimeseries p95_ms = percentile(duration / 1ms, 95), interval:10m` — conversion **inside** the aggregation; `percentile(duration, 95) / 1ms` is rejected | Critical |
-| Use `makeTimeseries` for dashboard charts | `makeTimeseries {requests = count(), errors = countIf(span.status_code == "error")}, interval:5m` | Recommended |
-| Server error rate | Count `span.status_code == "error" or http.response.status_code >= 500` — 7.7% of 5xx server spans carried no status on the validation tenant | Recommended |
+| Use `makeTimeseries` for dashboard charts | `makeTimeseries {requests = count(), errors = countIf(span.status_code == "error" or http.response.status_code >= 500)}, interval:5m` | Recommended |
+| Server error rate | Count `span.status_code == "error" or http.response.status_code >= 500` — 25 of 101 HTTP 5xx server spans in an hour carried no status on the validation tenant (11/23/2026) | Recommended |
 | Minimum sample size before ranking | `filter request_count > 10` before percentile/error rate rankings | Recommended |
 
 <a id="trace-analysis"></a>
@@ -113,7 +113,7 @@ Definitive best practice settings for distributed tracing and span analysis. Eac
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
-| Use `http.route` in dashboards, never `url.path` | `http.route` = pattern (no PII), `url.path` = actual values (may contain PII) | Critical |
+| Use `http.route` in dashboards, never `url.path` | `http.route` = pattern (a route derived from the path can still keep literal segments), `url.path` = actual values (may contain PII) | Critical |
 | Audit query strings where they live | Tokens sit in `url.query` / `url.full`, not `url.path` — check all three | Critical |
 | Mask card numbers as whole path segments | `replacePattern(url.path, "<<'/' CREDITCARD (>>'/' \| >>'?' \| EOF)", "[CARD-MASKED]")` — a bare `CREDITCARD` also matches digit runs inside hex IDs | Critical |
 | Weekly PII audit: emails in URLs | Leak check: `countIf(replacePattern(url.path, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+", "") != url.path)` — must be 0 | Critical |
@@ -137,19 +137,21 @@ Definitive best practice settings for distributed tracing and span analysis. Eac
 | Pre-compute `duration_ms` at ingestion | DQL processor: `fieldsAdd duration_ms = duration / 1ms` | Optional |
 | Route to environment buckets | Bucket assignment (first match): production → long-retention bucket, staging → short, `true` last | Recommended |
 | Route sensitive service spans to restricted buckets | Payment/auth services → `spans_sensitive` with restricted IAM | Recommended |
-| Bucket-level IAM for team isolation | Frontend team: `spans_frontend` only. SRE: all span buckets. Compliance: `audit_spans` | Recommended |
+| Bucket-level IAM for team isolation | Frontend team: `spans_frontend` only. SRE: frontend, backend and default span buckets. Compliance: `audit_spans` | Recommended |
 
 <a id="bucket-strategy-sampling"></a>
 ## 9. Bucket Strategy & Sampling
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
-| Retention by environment | Production: 90 days. Staging: 7 days. `default_spans` is built in (10 days on the validation tenant); Grail traces are *"Configurable, from 10 days to 10 years"* | Recommended |
+| Retention by environment | Production: 90 days. Staging: 10 days (the minimum for span buckets). `default_spans` is built in (10 days on the validation tenant); Grail traces are *"Configurable, from 10 days to 10 years"* | Recommended |
 | Sample at the source, not in OpenPipeline | OneAgent: Adaptive Traffic Management (head-based). OpenTelemetry: Collector `tail_sampling` — the only place "keep all errors" is possible. *"OpenPipeline processing cannot be used as an alternative to ATM configuration for controlling trace volume."* | Critical |
 | Compute metrics before tail sampling | `spanmetrics` connector ahead of `tail_sampling` in the Collector | Recommended |
 | Calculate savings before filtering | Count health checks + static assets (`url.path`) vs errors + slow to size droppable vs must-keep | Recommended |
 | Extract `dt.ingest.size` as metric | **Sampling aware value metric** (the value-metric variant on spans), key `span.ingest.size.by.app`, dim: app identifier | Recommended |
 | Verify bucket distribution monthly | `summarize n = count(), by:{dt.system.bucket}` — verify routing rules working | Recommended |
+
+> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods) — *"For span buckets, the available retention period ranges from 10 days to 10 years, with an additional week."*</sub>
 
 ---
 

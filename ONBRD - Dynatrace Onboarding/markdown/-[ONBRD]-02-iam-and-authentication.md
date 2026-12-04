@@ -1,6 +1,6 @@
 # ONBRD-02: IAM and Authentication
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 11/16/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
 
 ## Setting Up Secure Access
 Before inviting your team, configure authentication and permissions properly. This notebook covers SAML/SSO setup, API tokens, and the modern permission model.
@@ -24,6 +24,7 @@ Before inviting your team, configure authentication and permissions properly. Th
 - Account owner or admin access
 - Identity provider details (for SSO)
 - Understanding of your organization's access requirements
+- Grail read permissions for the queries: `storage:system:read` (`dt.system.events`), plus `storage:buckets:read` (required with every table permission)
 
 <a id="why-iam-first"></a>
 ## 1. Why IAM First?
@@ -66,10 +67,9 @@ Dynatrace manages users either in its own user database or through an IdP using 
 | Step | Description |
 |------|-------------|
 | 1. Login | User requests access to Dynatrace |
-| 2. Redirect | Dynatrace redirects to Identity Provider |
-| 3. Auth + MFA | User authenticates with IdP |
-| 4. SAML Response | IdP sends a signed SAML response (entire message signed; assertion **not** encrypted) |
-| 5. Access Granted | User is logged in |
+| 2. Redirect | Dynatrace redirects to the Identity Provider, where the user authenticates (with MFA) |
+| 3. Signed SAML response | IdP sends a signed SAML response (entire message signed; assertion **not** encrypted), and Dynatrace validates the signature |
+| 4. Access Granted | User is logged in |
 -->
 
 ### Common Identity Providers

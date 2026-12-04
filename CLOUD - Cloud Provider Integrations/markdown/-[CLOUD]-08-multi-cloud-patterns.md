@@ -1,6 +1,6 @@
 # CLOUD-08: Multi-Cloud Observability Patterns
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 8 of 8 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 8 of 8 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ This notebook covers strategies for building unified observability across multip
 | Requirement | Details |
 |---|---|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:metrics:read`, `storage:entities:read` + `storage:smartscape:read`, `storage:logs:read`, `storage:buckets:read` (Grail IAM permissions) |
+| **Permissions** | `storage:metrics:read`, `storage:entities:read` + `storage:smartscape:read`, `storage:logs:read`, `storage:events:read`, `storage:spans:read`, `storage:buckets:read` (Grail IAM permissions) |
 | **Cloud Integrations** | At least two cloud providers configured (AWS, Azure, or GCP) |
 | **Prior Knowledge** | CLOUD-01 through CLOUD-06 |
 
@@ -81,10 +81,10 @@ Some entities are provider-specific and require separate queries:
 | AWS | Azure | GCP |
 |---|---|---|
 | `dt.entity.ec2_instance` | `dt.entity.azure_vm` | `dt.entity.cloud:gcp:gce_instance` |
-| `dt.entity.aws_lambda_function` | `dt.entity.azure_web_app` | `dt.entity.cloud_application` |
+| `dt.entity.aws_lambda_function` | `dt.entity.azure_web_app` | `dt.entity.cloud:gcp:cloud_function` (Cloud Run: `dt.entity.cloud:gcp:cloud_run_revision`) |
 | `dt.entity.relational_database_service` | `dt.entity.azure_sql_database` | `dt.entity.cloud:gcp:cloudsql_database` |
 
-> <sub>**Sources:** [AWS integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services), [Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration), [Google Cloud integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform) — the provider-specific entity coverage behind both tables. Every entity type in this section was confirmed present in `dt.semantic_dictionary.models` on 08/27/2026 (the two GCP compute/database types re-checked 09/24/2026). **Dictionary:** note the grain distinction — `dt.entity.kubernetes_node` (worker nodes, 30 on the validation tenant) is **not** interchangeable with `dt.entity.cloud_application_instance` (pods, 2,611 over the same window); substituting one for the other over-counts by roughly 87×.</sub>
+> <sub>**Sources:** [AWS integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services), [Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration), [Google Cloud integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform) — the provider-specific entity coverage behind both tables. Every entity type in this section was confirmed present in `dt.semantic_dictionary.models` on 08/27/2026 (the two GCP compute/database types re-checked 09/24/2026; `dt.entity.cloud:gcp:cloud_function` and `…:cloud_run_revision` read 11/27/2026). `dt.entity.cloud_application` is not a GCP serverless type: its dictionary description reads *"Kubernetes workloads (e.g., Deployments, Statefulsets, Daemonsets, Jobs, Cronjobs, ...) are modeled as cloud applications."* **Dictionary:** note the grain distinction — `dt.entity.kubernetes_node` (worker nodes, 30 on the validation tenant) is **not** interchangeable with `dt.entity.cloud_application_instance` (pods, 2,611 over the same window); substituting one for the other over-counts by roughly 87×.</sub>
 
 <a id="cross-cloud-queries"></a>
 
@@ -98,9 +98,11 @@ Some entities are provider-specific and require separate queries:
 // window (the last 2 hours), which is the current inventory; from:-7d also counts instances that
 // were replaced in the week (85 vs 1,439 EC2 nodes on the validation tenant, 10/02/2026).
 smartscapeNodes {"AWS_EC2_INSTANCE", "AWS_LAMBDA_FUNCTION",
-                 "AZURE_MICROSOFT_COMPUTE_VIRTUALMACHINES", "AZURE_MICROSOFT_WEB_SITES"}
+                 "AZURE_MICROSOFT_COMPUTE_VIRTUALMACHINES", "AZURE_MICROSOFT_WEB_SITES",
+                 "GCP_COMPUTE_GOOGLEAPIS_COM_INSTANCE", "GCP_RUN_GOOGLEAPIS_COM_SERVICE"}
 | summarize {resource_count = count()}, by:{type}
-| fieldsAdd provider = if(startsWith(type, "AWS_"), then: "AWS", else: "Azure")
+| fieldsAdd provider = if(startsWith(type, "AWS_"), then: "AWS",
+                       else: if(startsWith(type, "AZURE_"), then: "Azure", else: "GCP"))
 | sort provider asc, resource_count desc
 
 // Classic alternative (dt.entity.* is deprecated but still functional): on Clouds-app connections
@@ -216,7 +218,7 @@ Build dashboards that show health across all providers in a single view.
 // Active problems grouped by category
 fetch dt.davis.problems, from:-24h
 | filter event.status == "ACTIVE"
-| summarize active_count = countDistinct(event.id), by:{event.category}
+| summarize active_count = countDistinctExact(event.id), by:{event.category}
 | sort active_count desc
 ```
 
@@ -233,9 +235,12 @@ fetch dt.davis.problems, from:-24h
 // Group by dt.service.name (corrected 09/24/2026): service.name is the OTel resource attribute and
 // was null on 75,781 of 82,406 server spans in one hour (09/24/2026), so grouping by it put most of
 // the estate in one null bucket. dt.service.name is the detected service and was set on all of them.
+//
+// Count HTTP 5xx too: some 5xx server spans carry no error status (SPANS-99 § 4). Over 24 h on
+// the validation tenant (12/02/2026) server-span errors went from 1,393 to 1,644 with the 5xx clause.
 fetch spans, from:-1h
 | filter span.kind == "server"
-| summarize {total = count(), errors = countIf(span.status_code == "error")}, by:{dt.service.name}
+| summarize {total = count(), errors = countIf(span.status_code == "error" or http.response.status_code >= 500)}, by:{dt.service.name}
 | fieldsAdd error_pct = errors * 100.0 / total
 | filter total > 10
 | sort error_pct desc
@@ -308,11 +313,13 @@ timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24
 
 | Governance Area | Dynatrace Implementation |
 |---|---|
-| **Access control** | Segments by cloud provider + environment; IAM policies per team |
+| **Access control** | IAM policies per team; segments by cloud provider + environment are views, not access restrictions |
 | **Tagging compliance** | Monitor for untagged entities; alert on non-compliance |
 | **Cost allocation** | Tag-based DPS/DDU cost attribution per team/application |
 | **Security posture** | Runtime vulnerability analysis across all monitored hosts |
 | **Change tracking** | detected events for configuration changes across providers |
+
+> <sub>**Sources:** [Segment visibility (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility) — *"Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission."*</sub>
 
 ### Tagging Compliance Check
 
@@ -342,7 +349,7 @@ fetch dt.entity.host, from:-7d
 // Note: entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
 ```
 
-### Vulnerability Overview
+### Problem Breakdown by Category and Status
 
 ```dql
 // Problem breakdown by category and status over the last 7 days
@@ -354,7 +361,7 @@ fetch dt.entity.host, from:-7d
 // never match". Application-security findings are NOT Davis problems: they live in the
 // security.events / vulnerability data objects and are covered by the APPSEC series.
 fetch dt.davis.problems, from:-7d
-| summarize problem_count = countDistinct(event.id), by:{event.category, event.status}
+| summarize problem_count = countDistinctExact(event.id), by:{event.category, event.status}
 | sort problem_count desc
 ```
 

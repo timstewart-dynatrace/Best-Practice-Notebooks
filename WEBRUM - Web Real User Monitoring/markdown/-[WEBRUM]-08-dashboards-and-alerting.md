@@ -1,6 +1,6 @@
 # WEBRUM-08: Dashboards and Alerting
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ An effective RUM monitoring strategy requires both visibility (dashboards) and p
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
 | **RUM Enabled** | Web applications with at least 7 days of data |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:metrics:read`, dashboard create permissions |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:metrics:read`, `storage:buckets:read`, dashboard create permissions |
 | **Previous Notebooks** | All prior WEBRUM notebooks (01-07) |
 
 <a id="executive-kpis"></a>
@@ -54,7 +54,8 @@ Executive dashboards should be simple, business-focused, and actionable. Key met
 //   browserFamily -> browser.name     osFamily -> os.name
 //   application -> frontend.name (stable; an array on user.sessions, so expand it before grouping)
 //                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name
+//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
+//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
 //   screen.width|height -> browser.window.width|height
 //   dom.interactive.time -> performance.dom_interactive
 //   load.event.time -> performance.load_event_end
@@ -260,7 +261,7 @@ Effective RUM alerting requires the right balance — too sensitive triggers ale
 
 > <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 
-**Legacy path — metric events:** the classic surface below still works and is what most existing RUM alerting uses, but `builtin:anomaly-detection.metric-events` is flagged **Blocked at upgrade**, and the `builtin:apps.web.*` metric keys it alerts on are Metrics Classic keys that **DQL cannot query** (FAQ entry 11 §3.1). Both facts point the same way: do not author new RUM alerting here.
+**Legacy path — metric events:** the classic surface below still works and is what most existing RUM alerting uses, but `builtin:anomaly-detection.metric-events` is flagged **Blocked at upgrade** by the *Check your upgrade readiness* dashboard (observed on a tenant 07/31/2026; check yours), and the `builtin:apps.web.*` metric keys it alerts on are Metrics Classic keys that **DQL cannot query** (**FAQ-11** § 3.1). Both facts point the same way: do not author new RUM alerting here.
 
 Configure the legacy path via:
 
@@ -269,9 +270,11 @@ Configure the legacy path via:
 | Setting | Recommended Value |
 |---------|-------------------|
 | **Metric** | RUM metric (e.g., `builtin:apps.web.action.apdex`) |
-| **Evaluation window** | 15 minutes (balances speed and noise) |
-| **Sliding window** | 5-minute intervals |
+| **Sliding window** | 15 one-minute samples (balances speed and noise) |
+| **Violating samples** | for example 5 of the 15 |
 | **Threshold type** | Static or auto-adaptive baseline |
+
+> <sub>**Sources:** [Metric key events (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events/metric-key-events) — *"Sliding window : The number of one-minute samples that form the sliding evaluation window."*</sub>
 
 <a id="error-alerts"></a>
 
@@ -407,6 +410,7 @@ In this notebook, we covered:
 | **06** | Performance Analysis | Waterfall, TTFB, slow pages, geographic performance |
 | **07** | Session Replay | Privacy, masking, finding and correlating replays |
 | **08** | Dashboards & Alerting | Apdex, KPI dashboards, alerting strategies |
+| **09** | Migrating USQL to DQL | Pick the target model first, then map grammar and fields |
 
 ### References
 

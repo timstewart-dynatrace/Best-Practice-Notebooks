@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-01: Step 1 — Discover: Migration Scenarios and Inventory</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/24/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <p>The first step in any SaaS-to-SaaS migration is understanding <em>why</em> you are migrating between tenants, inventorying what you have, and confirming what migrates automatically versus what requires manual effort. This notebook guides you through discovery, scenario identification, and tool selection.</p>
 <blockquote>
@@ -372,8 +372,8 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td>Workflows and automations</td>
-<td>Monaco (automations type), Terraform</td>
-<td>Requires OAuth client credentials</td>
+<td>Monaco (<code>automation</code> type), Terraform</td>
+<td>Requires a platform token or an OAuth client (not a classic API token)</td>
 </tr>
 <tr>
 <td>OpenPipeline rules</td>
@@ -492,6 +492,9 @@ For environments where SVG doesn't render
 <blockquote>
 <p><strong>Important:</strong> Historic data does <strong>not</strong> migrate. Plan for an overlap in which the source stays readable while the target accumulates its own history. A host's OneAgent reports to one tenant at a time, so the overlap is <strong>per wave</strong>, not a period in which both tenants receive the same agent data. Size it from measured history depth in the target (<strong>FAQ-25</strong> §5), not from a fixed number of weeks.</p>
 </blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> — <em>&quot;Dynatrace Monaco supports the following authentication options: Platform tokens OAuth clients&quot;</em>; <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">terraform-provider-dynatrace (Dynatrace GitHub)</a> — <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em>; <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields">Monaco YAML type fields (DT docs)</a> — <em>&quot;Since Dynatrace Monaco CLI version 2.6.0+, the automation type is supported.&quot;</em></sub></p>
+</blockquote>
 <p><a id="entity-inventory"></a></p>
 <h2>3. Entity Inventory</h2>
 <p>Run these DQL queries against the <strong>source</strong> tenant to understand the full monitoring footprint. This inventory identifies migration complexity and serves as the validation baseline after cutover.</p>
@@ -538,23 +541,27 @@ smartscapeNodes &quot;SERVICE&quot;, from:-7d
 smartscapeNodes &quot;FRONTEND&quot;
 | filter frontend.type == &quot;web&quot;
 | summarize app_count = count()
-| append [smartscapeNodes &quot;BROWSER_MONITOR&quot; | summarize browser_monitor_count = count()]
-| append [smartscapeNodes &quot;HTTP_MONITOR&quot; | summarize http_monitor_count = count()]
-| append [smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot; | summarize network_monitor_count = count()]
+| append [smartscapeNodes &quot;BROWSER_MONITOR&quot;, from: now() - 7d | summarize browser_monitor_count = count()]
+| append [smartscapeNodes &quot;HTTP_MONITOR&quot;, from: now() - 7d | summarize http_monitor_count = count()]
+| append [smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;, from: now() - 7d | summarize network_monitor_count = count()]
 
 // Smartscape (preferred, verified 07/2026): dt.entity.application maps to the FRONTEND node,
 // filtered on frontend.type == &quot;web&quot; (mobile apps are the same node with frontend.type ==
 // &quot;mobile&quot;). This corrects an earlier note here that claimed no Smartscape equivalent existed.
 // FRONTEND also carries id_classic holding the APPLICATION-* id, for joining migrated and
-// unmigrated queries. Unlike ActiveGate, `fetch dt.entity.application` does still work and remains
-// a genuine fallback — but it reads the classic entity store, which can retain entities Smartscape
+// unmigrated queries. The classic `fetch dt.entity.application` can return 0 even where
+// FRONTEND nodes exist (0 over 30 days on the validation tenant, 11/25/2026, beside 31 web frontends).
+// Use it only to cross-check, never as the count of record. It reads the classic entity store, which can retain entities Smartscape
 // (live topology) no longer lists, so cross-check if the two counts disagree.
+// id_classic is deprecated (semantic dictionary, read 11/30/2026): it &quot;is not generated for new
+// entities&quot;. It joins on the source tenant; in a new target tenant, match on id or on names.
 // Smartscape (preferred, verified 07/2026): dt.entity.synthetic_test maps to the BROWSER_MONITOR
 // node (individual steps are a separate BROWSER_MONITOR_STEP node). HTTP monitors are HTTP_MONITOR,
 // multi-protocol monitors NETWORK_AVAILABILITY_MONITOR, private locations SYNTHETIC_LOCATION. This
 // corrects an earlier note here that claimed no Smartscape equivalent existed. Unlike ActiveGate,
 // `fetch dt.entity.synthetic_test` does still work and remains a genuine fallback — it reads the
 // classic entity store, which can retain entities Smartscape (live topology) no longer lists.
+// Monitor counts read 7 days: the default 2 h window hides monitors that have not run recently.
 // Add the three monitor counts together for the &quot;Synthetic Tests&quot; row — browser monitors alone
 // undercount it.
 </code></pre>
@@ -576,8 +583,8 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 // wrong number. The ACTIVEGATE node makes the workaround unnecessary.
 // ActiveGate 1.343 (published 07/15/2026, staged tenant rollout from 07/28/2026) deprecates
 // GET /api/v2/activeGates, /api/v2/activeGates/{agId} and /api/v2/activeGates/groups in favour of
-// this same Smartscape node — the classic entity and the classic REST endpoints were retired as one
-// move. If you need a REST surface in the meantime, the classic Entities API v2 selector
+// this same Smartscape node — the classic REST endpoints are deprecated on SaaS, not
+// removed. If you need a REST surface in the meantime, the classic Entities API v2 selector
 // (GET /api/v2/entities?entitySelector=type(&quot;ENVIRONMENT_ACTIVE_GATE&quot;)) is a different surface and
 // may still respond; the DQL `fetch dt.entity.*` form does not.
 </code></pre>
@@ -732,7 +739,7 @@ fetch dt.system.events, from:-30d
 </tr>
 </tbody>
 </table>
-<p>¹ Classic only. <a href="https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/upgrade-guide-service-naming">Service naming upgrade guide (DT docs)</a>: <em>&quot;In Latest Dynatrace with Smartscape on Grail, service naming rules (builtin:naming.services) no longer apply.&quot;</em> Inventory them to migrate a Classic target; don't plan to recreate them on a Latest Dynatrace one.</p>
+<p>¹ Classic only. <a href="https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/upgrade-guide-service-naming">Service naming upgrade guide (DT docs)</a>: <em>&quot;In Latest Dynatrace with Smartscape on Grail, service naming rules (builtin:naming.services) no longer apply.&quot;</em> Inventory them to migrate a Classic target. On a Latest Dynatrace target, don't recreate them; plan a replacement instead, above all for SDv1 services, which without naming rules <em>&quot;fall back to their raw detected name&quot;</em>. The same guide lists the options: primary tags instead of renaming, an OpenPipeline rule that sets <code>dt.service.name</code>, or <code>service.name</code> set at the source.</p>
 <h3>Gen3 (Grail) Configuration</h3>
 <table>
 <thead>

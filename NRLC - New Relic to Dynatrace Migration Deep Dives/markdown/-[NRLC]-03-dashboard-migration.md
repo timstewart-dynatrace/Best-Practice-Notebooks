@@ -1,12 +1,12 @@
 # NRLC-03: Dashboard Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 10/31/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
 Dashboards are the highest-volume migration artifact and the most user-visible. This deep dive covers the structural differences between NR dashboards and DT documents, the conversion behavior of the `DashboardTransformer`, the widget-level translation pipeline, the gaps you should plan for (variables, dynamic content), and the validation pattern.
 
-**Phase 19 widget parity** — funnel composites (`countIf` per stage + `funnelEmulation: true`), native honeycomb for heatmap, event-feed table with canonical sort + `eventFeedMode`, cascading variables with `dependsOn`, dashboard permissions (public read / public read-write / private), and saved filter sets via `savedViews` all land automatically via `migrate.py --components dashboards`. **Phase 24** added `saved_filter_notebook_transformer` for NR Data Apps → DT `type=='notebook'` Documents (markdown + DQL cells).
+**Phase 19 widget parity** — funnel composites (`countIf` per stage + `funnelEmulation: true`), native honeycomb for heatmap, event-feed table with canonical sort + `eventFeedMode`, cascading variables with `dependsOn`, dashboard permissions (public read / public read-write / private), and saved filter sets via `savedViews` all land automatically via `migrate.py migrate --components dashboards`. **Phase 24** added `saved_filter_notebook_transformer` for NR Data Apps → DT `type=='notebook'` Documents (markdown + DQL cells).
 
 ---
 
@@ -30,7 +30,7 @@ Dashboards are the highest-volume migration artifact and the most user-visible. 
 | **Audience** | Engineers migrating dashboards; UX reviewers comparing NR ↔ DT visualizations |
 | **Standalone** | This notebook is self-contained for dashboard migration. No required prerequisite reading. |
 | **Optional depth** | NRLC-02 (full NRQL→DQL compiler), NRLC-08 (validation reference), NRLC-09 (toolchain reference) |
-| **Tooling** | `Dynatrace-NewRelic` `DashboardTransformer` (Python) or `nrql-engine` `DashboardTransformer` (TypeScript) |
+| **Tooling** | `Dynatrace-NewRelic` `DashboardTransformer` (Python, emits Gen3 documents) or `nrql-engine` `DashboardTransformer` (TypeScript, emits classic dashboard JSON) |
 
 <a id="translation-ctx"></a>
 ## Embedded Translation Context — Dashboard Query Patterns
@@ -72,11 +72,11 @@ SELECT percentage(count(*), WHERE httpResponseCode = 200) FROM Transaction
 
 ```dql
 fetch spans, from:-1h
-| filter isNotNull(endpoint.name) and isNotNull(http.response.status_code)
+| filter isNotNull(endpoint.name)
 | summarize success_pct = 100.0 * countIf(http.response.status_code == 200) / count()
 ```
 
-Map NR `httpResponseCode` to `http.response.status_code`. `http.status_code` is not a Dynatrace span field; a widget built on it runs and shows a near-zero percentage.
+Map NR `httpResponseCode` to `http.response.status_code`. `http.status_code` is not a Dynatrace span field; a widget built on it runs and shows a near-zero percentage. Keep every request span in the denominator, as NR does for every `Transaction`: requests with no HTTP status count as not matching. Filtering them out first raises the result (70.2% to 88.8% on the validation tenant, 11/20/2026).
 
 ### COMPARE WITH (week-over-week)
 ```sql
@@ -168,7 +168,7 @@ Critical structural differences from NR:
 <a id="transformer"></a>
 ## 3. DashboardTransformer Behavior
 
-The transformer (in both `Dynatrace-NewRelic/transformers/dashboard_transformer.py` and `nrql-engine/src/transformers/dashboard.ts`) handles the full conversion pipeline:
+The Python transformer (`Dynatrace-NewRelic/transformers/dashboard_transformer.py`) runs this pipeline and emits Gen3 documents. nrql-engine's `src/transformers/dashboard.transformer.ts` emits classic dashboard JSON (`dashboardMetadata`, a `tiles[]` array with `bounds`) instead:
 
 ```
 NR Dashboard JSON
@@ -181,14 +181,14 @@ NR Dashboard JSON
         [Translate NRQL → DQL via NRQLCompiler]
         [Map widget.visualization.id → DT visualization type]
         [Convert layout (row/col) → (x, y, w, h)]
-        [Convert thresholds, colors, axis settings]
+        [Thresholds, colors and axis settings are not converted — set them by hand]
       ↓
   Emit one DT Document per page
 ```
 
 **Output:** N documents per source dashboard (where N = number of NR pages). Each document has:
-- A name like `<dashboard-name> — <page-name>` (avoids name collisions)
-- A migration-metadata tile (optional) with the source GUID for traceability
+- A name like `<dashboard-name> - <page-name>` (avoids name collisions); a single-page dashboard keeps its own name
+- The source dashboard's or page's description, or `Migrated from New Relic dashboard '<dashboard-name>'.` when it has none. The source GUID is not stored
 
 <a id="widgets"></a>
 ## 4. Widget-Level Translation
@@ -204,14 +204,14 @@ NR Dashboard JSON
 | `viz.heatmap` | **`honeycomb` (native)** | Phase 19 — upgraded from table fallback |
 | `viz.histogram` | `histogram` | direct |
 | `viz.markdown` | `markdown` | direct (no query) |
-| `viz.json` | `code` (DQL block) | direct |
+| `viz.json` | `table` | |
 | `viz.event-feed` | **`table` with canonical timestamp sort + `eventFeedMode`** | Phase 19 — upgraded from table fallback |
 | `viz.funnel` | **`barChart` composite with `countIf` per stage + `funnelEmulation: true`** | Phase 19 — upgraded from markdown placeholder |
 | Custom Nerdpack widget | not portable | document in gap analysis / see the tool's [out-of-scope list (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/out-of-scope.md) |
 
-Each translation preserves the title; data thresholds (red/yellow/green) map to DT `visualizationSettings.thresholds`.
+Each translation preserves the title. Each tile gets fixed `visualizationSettings` for its visualization type (for a standard data tile, only `chartSettings.legend.hidden: false`).
 
-Visualization-specific settings (axis labels, color overrides, sort order) are converted where DT has an equivalent. Some NR-specific settings (e.g., `nullValues: zero` semantics) emit a translation note rather than failing silently.
+New Relic thresholds (red/yellow/green), axis labels, color overrides and `nullValues` settings are not converted, and the tool emits no translation note for them. Set them by hand after import (§3; [dashboard_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/dashboard_transformer.py)).
 
 
 ![NR ↔ Dynatrace Entity Mapping (overview)](images/03-entity-mapping_930x500.png)
@@ -225,7 +225,10 @@ Visualization-specific settings (axis labels, color overrides, sort order) are c
 | Synthetic (4 types) | HTTP/Browser/Multi-step (3 types) | scripted browser is manual |
 | SLO | SLO (SLO app) | metric expression must match |
 | Workload | OpenPipeline enrichment + IAM policy condition on enriched attribute | rules-based |
+| Notification Channel | Workflow task (connector / HTTP) | **NRLC-04** |
 | Drop Rule | OpenPipeline Drop record processor | NRQL → DQL matching condition |
+| Log Parsing Rule (Grok) | OpenPipeline DPL parser | **NRLC-07** |
+| Tag Rule | OpenPipeline enrichment | **NRLC-07** |
 For environments where SVG doesn't render
 -->
 
@@ -234,13 +237,13 @@ For environments where SVG doesn't render
 
 NR's multi-page dashboards become **N separate DT documents**. There's no native multi-page concept in DT Gen3 documents.
 
-**Naming pattern (default):** `<dashboard-name> — <page-name>`
+**Naming pattern (default):** `<dashboard-name> - <page-name>`
 
 The transformer does not tag the documents it creates with the source dashboard.
 
 ### Cross-page links
 
-If an NR widget linked to another page, the transformer emits a markdown tile in the target document with a hyperlink (`open in DT → <document URL>`). Cross-page link metadata is preserved.
+Cross-page links are not converted: neither transformer handles links, so the split pages arrive as unconnected documents. Rebuild navigation between them by hand after import.
 
 <a id="variables"></a>
 ## 6. Variables & Dynamic Content
@@ -250,13 +253,13 @@ NR dashboards support `variables` (dropdowns, text inputs, query-driven lists). 
 | NR Variable Type | DT Variable | Conversion |
 |------------------|-------------|------------|
 | `enum` (static list) | `csv` variable | direct |
-| `nrql` (query-driven) | `query` variable | NRQL→DQL via translator |
-| `string` (free text) | `text` variable | direct |
+| `nrql` (query-driven) | `query` variable | the NRQL is carried over unchanged; translate it to DQL by hand |
+| `string` (free text) | `csv` variable | direct |
 | `default value` | `defaultValue` field | direct |
 
 **Gotchas:**
 
-- **Cascading variables** (variable B depends on variable A) work in DT but the dependency chain must be re-declared explicitly.
+- **Cascading variables** (variable B depends on variable A) work in DT; the transformer emits `dependsOn` automatically from the `{{varName}}` references in each variable's query.
 - **Multi-select variables** translate, but the DQL must use `in()` filter syntax instead of NRQL's `IN`.
 - **Variable interpolation in queries** changes from `{{varName}}` (NRQL) to `$varName` or `$(varName)` (DT — schema-version dependent).
 
@@ -267,15 +270,9 @@ The transformer handles all three patterns; complex interpolation cases emit a M
 
 NR uses a **row-based** layout (12-column grid implied). DT uses a **free grid** with explicit `x, y, w, h` per tile.
 
-The transformer's layout conversion:
+The Python transformer's layout conversion: it scales each widget's New Relic position and size by 4 (`x = (column − 1) × 4`, `y = (row − 1) × 4`, `w = width × 4`, `h = height × 4`) and sets the document's grid to 24 columns. It does not reflow widgets.
 
-1. Walk NR widgets in display order
-2. Maintain a `currentX` cursor and `currentRowY`
-3. For each widget: emit `{x: currentX, y: currentRowY, w: widget.column, h: widget.row}`
-4. Advance `currentX += w`; wrap to next row when `currentX >= 12`
-5. Track tallest widget in row to advance `currentRowY` correctly
-
-**Result:** visually equivalent in 90%+ of cases; the remainder needs manual touch-up (typically dashboards with nonstandard widget aspect ratios). Document this as a MEDIUM-effort review item per dashboard.
+**Result:** check each dashboard visually after import. Document this as a MEDIUM-effort review item per dashboard.
 
 <a id="validation"></a>
 ## 8. Validation Strategy
@@ -290,7 +287,7 @@ After migration, validate dashboards with a three-tier check:
 
 **Tier 1 needs both checks, not just the API response.** A document the API *accepts* can still fail dashboard validation at render time — API acceptance means the document was stored, not that it draws. For a bulk transformer run that distinction is the whole game: a systematic defect in the transformer produces the same malformed tile in every dashboard it touches, and if the only gate is the HTTP status code, N dashboards ship unusable with N successful `2xx` responses in the log. **Sample-open imported dashboards even when every call returned 2xx** — the failure mode is silent by construction.
 
-This got sharper with **SaaS 1.344** (published 07/27/2026, staged tenant rollout from 07/29/2026 — verify whether it has reached your tenant). Before 1.344, a dashboard failing validation still loaded and showed validation warnings, so a defect surfaced as a warning nobody read. Once 1.344 reaches your tenant it does not load at all, and Dynatrace names **API- and AI-authored** dashboards as the most affected population — which is exactly what a transformer emits. The tiered strategy below is unchanged; what changed is that a skipped Tier 1 open now produces a dead dashboard rather than a noisy one.
+This got sharper with **SaaS 1.346** (staged tenant rollout from 08/25/2026 — verify whether it has reached your tenant) ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346)). Before 1.346, a dashboard failing validation still loaded and showed validation warnings, so a defect surfaced as a warning nobody read. Once 1.346 reaches your tenant it does not load at all, and Dynatrace names **API- and AI-authored** dashboards as the most affected population — which is exactly what a transformer emits. The tiered strategy below is unchanged; what changed is that a skipped Tier 1 open now produces a dead dashboard rather than a noisy one.
 
 **Recommended:** run Tier 3 on a 10–20% sample of dashboards. Full visual review is rarely cost-justified; sampling catches systemic issues (transformer bugs) without exhaustive manual work. Tier 1's open-and-check is cheaper than Tier 3's side-by-side comparison, so sample it more aggressively — or exhaustively on the first transformer run against a new dashboard family.
 
@@ -315,7 +312,8 @@ End-to-end commands for migrating only dashboards — no other components touche
 python3 migrate.py migrate --export-only --components dashboards --output ./dashboards-run
 
 # 2. Translate widget queries, diff against existing DT dashboards (by name),
-#    and write a conversion report — nothing is imported
+#    and write a conversion report — nothing is imported.
+#    Dashboard matching needs DYNATRACE_OAUTH_TOKEN; with only an API token every dashboard shows CREATE
 python3 migrate.py migrate --dry-run --diff --report --components dashboards --output ./dashboards-run
 
 # 3a. Direct API import (export → transform → import); writes ./dashboards-run/rollback-manifest.json

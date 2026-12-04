@@ -1,6 +1,6 @@
 # FAQ-19: How Do I Bring a Third-Party SaaS Platform's Telemetry Into Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 19 — Integrating Third-Party SaaS Telemetry | **Created:** July 2026 | **Last Updated:** 11/20/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 19 — Integrating Third-Party SaaS Telemetry | **Created:** July 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -36,6 +36,7 @@ This entry covers **the reusable pattern**: how to choose an ingestion route fro
 | **Dynatrace environment** | SaaS with **Grail** and **OpenPipeline**. The topology work in § 5 depends on Smartscape on Grail; the extract-then-discard pattern in § 4 depends on OpenPipeline stages |
 | **Vendor-side access** | Admin rights on the source platform to configure log streaming and to mint API credentials. In most organizations this is a different team — budget for the hand-off |
 | **Permissions** | Enough access to create OpenPipeline pipelines and routes, create Grail buckets, and assign bucket permissions |
+| **Query permissions** | To run the example queries: `storage:smartscape:read` (`smartscapeNodes`, § 5) and `storage:logs:read` (`fetch logs`, § 6), plus `storage:buckets:read` on the buckets they read — *"Ensure that you also have bucket permissions."* ([Assign permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)) |
 | **A security decision-maker** | § 4 and § 6 are retention and exposure decisions, not engineering ones. Identify who signs off before you build the pipeline, not after |
 | **Related series** | **OPIPE** and **OPLOGS** (OpenPipeline depth), **ORGNZ** (buckets, segments, retention), **FAQ-09** (metric-vs-log query economics), **FAQ-15** (DPL, for parsing non-JSON feeds), **FAQ-16** (Smartscape query patterns), **DASH** / **ALERT** / **SLO** (downstream consumption) |
 
@@ -99,13 +100,13 @@ For environments where SVG doesn't render
 |---|---|---|
 | **HTTPS POST** to an arbitrary URL with custom headers | **Direct** to the Dynatrace log ingest API | The only genuinely direct route. Requires the vendor to support a custom endpoint *and* a custom `Authorization` header. Where it cannot set the header, a collector must terminate the push — § 3.3 |
 | **Raw TCP / TLS** to a host and port | **Collector hop required** — an OpenTelemetry Collector with a TCP or log receiver, or an existing pipeline product. The ActiveGate syslog receiver applies only if the stream is RFC 3164 / 5424 syslog | The vendor cannot authenticate to a Dynatrace API over raw TCP. Something must terminate the stream and forward it |
-| **Syslog** (RFC 3164 / 5424) | **ActiveGate syslog ingestion** or an OTel Collector `syslog` receiver | Environment ActiveGate on Linux, 1.295+, using its embedded OTel Collector. Multi-environment ActiveGates do not support syslog ingestion |
+| **Syslog** (RFC 3164 / 5424) | **ActiveGate syslog ingestion** or an OTel Collector `syslog` receiver | Environment ActiveGate on Linux, using its embedded OTel Collector. Multi-environment ActiveGates do not support syslog ingestion |
 | **Nothing — pull only (REST API)** | **Scheduled poller** — a Dynatrace workflow, an extension, or a collector | Common for experience/score APIs. Watch for per-request time-window limits, which set your minimum poll frequency. A generic Collector poller exists — check it against § 3.3 first |
 | **Files written to object storage** — S3, Azure Blob Storage, Google Cloud Storage | **S3:** the Dynatrace **S3 log forwarder**, a Lambda function you deploy in your AWS account. **Azure Blob / GCS:** no documented Dynatrace route for files at rest | The S3 forwarder takes generic text logs and JSON streams, not only AWS service logs, and drops records older than 24 hours. Dynatrace's Azure and Google Cloud log forwarding read Event Hubs and Pub/Sub, not stored objects. For Blob and GCS, the Collector receivers in § 3.3 are an optional complement |
 | **Already flowing to a pipeline product** you run | **Multi-home** an additional output to Dynatrace | Usually the cleanest enterprise answer — see below |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Syslog ingestion with ActiveGate (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-syslog) — *"Environment ActiveGate version 1.295+ on Linux installed to monitor remote technologies"*, which *"uses an embedded Dynatrace OpenTelemetry Collector instance"*; note also *"Multi-environment ActiveGates do not support syslog ingestion."* The receiver is scoped to syslog: *"Use this configuration only for syslog ingestion."*</sub>
+> - <sub>[Syslog ingestion with ActiveGate (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-syslog) — *"Environment ActiveGate on Linux installed to monitor remote technologies"*, which *"uses an embedded Dynatrace OpenTelemetry Collector instance"*; note also *"Multi-environment ActiveGates do not support syslog ingestion."* The receiver is scoped to syslog: *"Use this configuration only for syslog ingestion."*</sub>
 > - <sub>[Ingest syslog data with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/syslog)</sub>
 > - <sub>[Cribl via HTTP (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/cribl-via-http/)</sub>
 > - <sub>[Cribl via OpenTelemetry (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/cribl-via-opentelemetry/)</sub>
@@ -183,7 +184,7 @@ For environments where SVG doesn't render
 > - <sub>[OpenTelemetry Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
 > - <sub>[restapireceiver README (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/receiver/restapireceiver/README.md), [httpreceiver README (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/receiver/httpreceiver/README.md) — *"Anything that is able to send logs to an endpoint using HTTP will be able to utilize this receiver."*</sub>
 > - <sub>[azureblobpollingreceiver README (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/receiver/azureblobpollingreceiver/README.md), [gcspubsubeventreceiver README (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/receiver/gcspubsubeventreceiver/README.md) — *"consumes GCS event notifications for object finalization events"*</sub>
-> - <sub>[Log ingestion limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"The event is dropped if it contains a timestamp older than the configured log age limit."* *"For environments created in Dynatrace version 1.348+, the default log age limit is 72 hours."* *"For environments created in Dynatrace version 1.347 and earlier, the default log age limit is 24 hours."* *"The limit can be increased to 72 hours on request."*</sub>
+> - <sub>[Log ingestion limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"The event is dropped if it contains a timestamp older than the configured log age limit."* *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours."* *"The limit can be increased to 72 hours on request."*</sub>
 > - <sub>[Exporter helper (OpenTelemetry GitHub)](https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/exporterhelper/README.md) — *"There is no in-memory queue when set."*; *"If the collector instance is killed while having some items in the persistent queue, on restart the items will be picked and the exporting is continued."*</sub>
 > - <sub>**Code read (10/29/2026):** at tag `v1.2.0`, each receiver's `metadata.yaml` gives the stability shown; `restapireceiver/logs.go` reads the record time from the first of `timestamp`, `time`, `created_at`, `createdAt`, `date`, `datetime`, `@timestamp`; `httpreceiver/logs.go` sets only the observed time and writes `200` after the pipeline accepts the records (`500` if it does not); `internal/blobconsume` sets only the observed time in its NDJSON, text, line and records-JSON consumers; `gcspubsubeventreceiver/internal/worker/worker.go` sets both times to the read time. Component lists: all four are in the full DBDOT manifest and none is in the slim DBDOT manifest or the Dynatrace OTel Collector manifest (0.59.0) (control: the full manifest lists `m365receiver`, which FAQ-27 reads the same way)</sub>
 > - <sub>**Derived:** the checklist generalizes the gaps found in FAQ-23 § 6.1 and FAQ-27 § 8.1; the queue row combines the exporter-helper sentence with a receiver forwarding records before it saves its cursor</sub>
@@ -211,8 +212,9 @@ Records traverse OpenPipeline stages in a fixed order — the one the docs list 
 | 6 | **Cost allocation** | Attribute consumption to a cost center |
 | 7 | **Bucket assignment** | Assign a bucket — or **No storage assignment** |
 | 8 | **Metric extraction** | Turn the record into a durable metric |
-| 9 | **Davis** | Emit Davis events |
-| 10 | **Data extraction** | Emit business events or SDLC events |
+| 9 | **Metric extraction** (sampling-aware) | The same, with the sampling-aware metric processors |
+| 10 | **Davis** | Emit Davis events |
+| 11 | **Data extraction** | Emit business events or SDLC events |
 
 Two processors both stop a record being retained, and they are **not** interchangeable:
 
@@ -230,9 +232,9 @@ Note that metric extraction runs **after** bucket assignment. That ordering is s
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Processor | Stage | Effect | Correct use |
 |---|---|---|---|
-| Drop record | 1 — Processing | Record is gone before stages 2–10 run: no topology, no metric, no event. Pipeline still reports healthy and the storage bill falls as predicted | Records you want gone entirely |
+| Drop record | 1 — Processing | Record is gone before stages 2–11 run: no topology, no metric, no event. Pipeline still reports healthy and the storage bill falls as predicted | Records you want gone entirely |
 | No storage assignment | 7 — Bucket assignment | Record continues through every remaining stage and is not stored at the end: topology yes, metric yes, event yes, storage no | The extract-then-discard pattern |
-Stage order: 1 Processing, 2-3 Smartscape node + edge, 4 Permission, 5-6 Product + cost allocation, 7 Bucket assignment, 8 Metric extraction, 9 Davis, 10 Data extraction.
+Stage order: 1 Processing, 2-3 Smartscape node + edge, 4 Permission, 5-6 Product + cost allocation, 7 Bucket assignment, 8-9 Metric extraction (standard, then sampling-aware), 10 Davis, 11 Data extraction.
 For environments where SVG doesn't render
 -->
 

@@ -1,6 +1,6 @@
 # ONBRD-08: Your First Queries
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 11/20/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/01/2026
 
 ## Learning DQL Fundamentals
 Dynatrace Query Language (DQL) is how you access data in Grail. This notebook introduces the core concepts and patterns you'll use daily.
@@ -25,7 +25,7 @@ Dynatrace Query Language (DQL) is how you access data in Grail. This notebook in
 ## Prerequisites
 
 - Dynatrace environment with data (ONBRD-05, ONBRD-06, ONBRD-07)
-- DQL query permissions
+- Grail read permissions for the queries: `storage:events:read` (problems), `storage:entities:read` (`dt.entity.*`), `storage:logs:read`, `storage:spans:read`, plus `storage:buckets:read` (required with every table permission)
 - Access to Notebooks or the DQL query interface
 
 <a id="dql-basics"></a>
@@ -309,7 +309,7 @@ fetch logs, from: now() - 1h
 fetch spans, from: now() - 1h
 | filter span.kind == "server"
 | summarize request_count = count(), by: {dt.service.name}
-| sort request_count desc
+| sort request_count desc, dt.service.name asc
 | limit 10
 ```
 
@@ -396,7 +396,7 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Host inventory with details
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields 
     name = entity.name,
     state,

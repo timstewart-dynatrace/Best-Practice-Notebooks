@@ -1,6 +1,6 @@
 # OTEL-01: OpenTelemetry Fundamentals
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 1 of 8 | **Created:** January 2026 | **Last Updated:** 10/28/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 1 of 8 | **Created:** January 2026 | **Last Updated:** 11/22/2026
 
 ## Introduction to OpenTelemetry and Dynatrace
 OpenTelemetry (OTel) is the industry-standard framework for collecting telemetry data. Dynatrace fully supports OpenTelemetry through native OTLP ingestion, allowing you to leverage OTel instrumentation while benefiting from Dynatrace's AI-powered analytics — on its own, or combined with OneAgent per workload.
@@ -204,7 +204,7 @@ Semantic conventions define standard attribute names for consistent telemetry.
 | `db.name` | `db.namespace` | Database name/namespace |
 | `db.statement` | `db.query.text` | Query statement |
 | `db.operation` | `db.operation.name` | Operation type |
-| `db.system` | `db.system` | Database type (unchanged) |
+| `db.system` | `db.system.name` | Database type (some values also renamed, e.g. `mssql` → `microsoft.sql_server`) |
 
 > **Tip:** Use `OTEL_SEMCONV_STABILITY_OPT_IN=database` for stable database names. See the [DB semconv migration guide](https://opentelemetry.io/docs/specs/semconv/non-normative/db-migration/).
 
@@ -275,9 +275,9 @@ OpenTelemetry data is billed exactly like any other ingested data under the Dyna
 | Metrics | per 100k data points | GiB-days (15 months @ 1-min granularity included) | included with Ingest & Process |
 | Logs | per GiB ingested | GiB-days | per GiB scanned |
 
-**Included volume follows the source, not the protocol:** Full-Stack Monitoring includes a defined trace volume *"for traces that are sent via the OneAgent Trace API or from a Full-Stack monitored host"*, and *"Metrics originating from Full-Stack-monitored hosts or containers include a defined amount of metric data points"* — you are charged only for data above the included amount. OTel telemetry from sources outside Full-Stack Monitoring (for example, a workload on a host with no OneAgent) has no included volume to draw on and bills on the rate card as ingested. Practical consequence: high-volume OTel traces/metrics from such sources are a direct cost line — size and (if needed) sample them deliberately (see OTEL-04 §7 and the FINOPS series).
+**Included volume follows the source, not the protocol:** Full-Stack Monitoring includes a defined trace volume *"for traces that are sent via the OneAgent Trace API or from a Full-Stack monitored host"*, and *"Metrics originating from Full-Stack-monitored hosts or containers include a defined amount of metric data points"* — you are charged only for data above the included amount. *"Trace data from containers opted in to Container Application Monitoring first draws on the trace volume included with each container-hour; only the excess is charged."* OTel telemetry covered by neither Full-Stack Monitoring nor Container Application Monitoring (for example, a workload on a host with no OneAgent) has no included volume to draw on and bills on the rate card as ingested. Practical consequence: high-volume OTel traces/metrics from such sources are a direct cost line — size and (if needed) sample them deliberately (see OTEL-04 §7 and the FINOPS series).
 
-> <sub>**Sources:** [OpenTelemetry licensing (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/opentelemetry-licensing) — *"With Dynatrace, OpenTelemetry data is treated like any other ingested data."* **Derived:** OTel data from sources outside Full-Stack Monitoring has no included volume, because the page scopes the allowance to trace and metric data from those sources.</sub>
+> <sub>**Sources:** [OpenTelemetry licensing (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/opentelemetry-licensing) — *"With Dynatrace, OpenTelemetry data is treated like any other ingested data."* **Derived:** OTel data covered by neither Full-Stack Monitoring nor Container Application Monitoring has no included volume, because the page scopes the allowances to data from those sources.</sub>
 
 ```dql
 // View OpenTelemetry traces that arrived over OTLP
@@ -323,7 +323,7 @@ fetch spans, from:-1h
 | **Infrastructure topology** | Hosts, processes and containers in Smartscape without running a Collector |
 | **PurePath** | Code-level transaction tracing |
 | **Application Security** | Runtime Vulnerability Analytics and Runtime Application Protection |
-| **Live Debugger** | Java and Node.js, OneAgent 1.309+ |
+| **Live Debugger** | Java and Node.js code modules |
 | **Real User Monitoring** | Automatic RUM JavaScript injection |
 | **Serverless (supported platforms)** | AWS Lambda layer; supported Azure Functions plans from OneAgent 1.343 |
 
@@ -371,7 +371,7 @@ In this notebook, you learned:
 - [Prometheus data source (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/develop-your-extensions/data-sources/prometheus-extensions) — *"For high-volume Prometheus scraping in Kubernetes, and for new deployments, consider the OpenTelemetry Collector"*
 - [Runtime Vulnerability Analytics (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/vulnerability-analytics) — *"Dynatrace OneAgent monitors loaded libraries, runtime components, and data flows in real time."*
 - [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) — *"Code-level visibility provided by OneAgent"*
-- [Live Debugger (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/live-debugger) — *"OneAgent version 1.309+ with Java Live-Debugger and Node.js Live-Debugger"*
+- [Live Debugger (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/live-debugger) — *"OneAgent with Java Live-Debugger and Node.js Live-Debugger OneAgent features enabled"*
 - [RUM JavaScript injection (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/initial-setup/rum-injection) — *"Once OneAgent is deployed in full-stack monitoring mode on a host, it by default automatically injects the RUM JavaScript"*
 - [AWS Lambda integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration) — *"using auto-instrumentation without code changes"*
 - [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — Azure Functions: Python on the Flex Consumption Plan for Linux; Java and Node.js on Consumption, Premium, and Dedicated plans for Windows

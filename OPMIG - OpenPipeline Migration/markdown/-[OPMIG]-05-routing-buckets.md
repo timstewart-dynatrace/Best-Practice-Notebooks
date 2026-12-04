@@ -1,6 +1,6 @@
 # OPMIG-05: Dynamic Routing & Bucket Management
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 10/30/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ---
 
@@ -40,7 +40,7 @@ By completing this notebook, you will:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and OpenPipeline access — Managed is not covered by this series |
-| **Permissions** | `settings:read`, `settings:write` (OpenPipeline configuration), `storage:buckets:read` |
+| **Permissions** | `settings:objects:read`, `settings:objects:write` (OpenPipeline configuration), `storage:buckets:read` |
 | **API Access** | `logs.read` token scope |
 | **Knowledge** | OPMIG-01 through OPMIG-04; understanding of pipeline configuration |
 
@@ -60,7 +60,7 @@ Dynamic routing is the mechanism that directs incoming data to specific pipeline
 | Route 1 | k8s.namespace.name == "production" | prod-logs |
 | Route 2 | log.source == "nginx" | nginx-logs |
 | Route 3 | matchesPhrase(content, "payment") | payment-logs |
-| Default route | (no match) | classic pipeline (logs, business events) / default pipeline |
+| Default route | (no match) | classic pipeline (logs, business events; environments created before September 2026) / default pipeline |
 -->
 
 ### Key Routing Concepts
@@ -70,7 +70,7 @@ Dynamic routing is the mechanism that directs incoming data to specific pipeline
 | **Matching Condition** | DQL expression that evaluates to true/false |
 | **Route Priority** | Routes are evaluated in order (top to bottom) — the **first matching route wins** |
 | **One route per record** | A record that matches several routes still goes to only the first one |
-| **Default route** | Catches all records not matching any route — for logs and business events, the classic pipeline |
+| **Default route** | Catches all records not matching any route — for logs and business events, the classic pipeline, which applies your classic processing rules (environments created before September 2026) |
 | **More than one pipeline** | Route to a member pipeline of a **pipeline group**; the group's base pipelines run with it |
 
 > <sub>**Sources:** [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — *"The route order is relevant—the position in the list establishes the order of execution."*; [Pipeline groups — multi-cloud ingest governance (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud) — *"Each record is routed to and processed by only one member pipeline, according to the first matching route."*</sub>
@@ -199,17 +199,14 @@ Each pipeline can route data to a specific bucket:
 
 ### Creating Custom Buckets
 
-Custom buckets are created via Grail settings:
+Custom buckets are created in **Storage Management**, for events, security events, business events, logs, spans or metrics. Specify:
 
-```
-Settings → Storage management → Bucket storage management → Bucket
-```
+- **Unique bucket name**: 3–100 characters, starting with a letter; lowercase letters, digits, underscores and hyphens only. It can't be changed later.
+- **Display name**: a description of the bucket
+- **Retention period**: 1–3,657 days
+- **Metric interval**: metrics buckets only
 
-Configure:
-- **Name**: Descriptive bucket name
-- **Table**: Data type (logs, spans, etc.)
-- **Retention**: Days to retain data
-- **Description**: Purpose of bucket
+> <sub>**Sources:** [Data storage management (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"With Storage Management, you can create custom buckets for events, security events, bizevents, logs, spans, and metrics."*, *"It has to be between 3-100 characters long and has to start with a letter."*, *"Retention period between 1-3657 days"*.</sub>
 
 ---
 
@@ -255,7 +252,9 @@ For logs needed only for metrics:
 
 Do not use a **Drop record** processor for this — it runs in the Processing stage, before Metric extraction, so nothing would be extracted.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Drop record: *"Drops a record. The record isn't processed further and isn't stored."*; No storage assignment: *"The record continues through all configured pipeline stages and isn't stored only at the end of the pipeline."*</sub>
+SaaS 1.349 (staged tenant rollout from 10/27/2026) adds custom buckets for metrics: *"You can optionally route subsets of metrics into custom buckets using configuration rules"* and *"Configure custom retention per bucket"*. Verify it has reached your tenant; until then, extracted metrics are kept in `default_metrics`.
+
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Drop record: *"Drops a record. The record isn't processed further and isn't stored."*; No storage assignment: *"The record continues through all configured pipeline stages and isn't stored only at the end of the pipeline."*, [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Rollout start on Oct 27, 2026"*.</sub>
 
 ---
 
@@ -665,7 +664,7 @@ Production SRE:
 
 ### What a bucket can and cannot enforce
 
-A Grail bucket is created *"with a specified name, table type (for example, logs, events, bizevents, or spans), and retention period"* — **one** retention period, 1 day to 10 years plus a week. Access is granted with IAM policies on the bucket. None of those is a minimum/maximum retention range, a write-once or immutability switch, or an encryption choice, so do not plan a compliance control around one. Requirements beyond retention and access (immutability, an access audit trail, encryption standards) are met at the platform or account level, or outside Dynatrace — confirm them with your Dynatrace account team and your compliance owner, not with a bucket setting.
+A Grail bucket is created *"with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period"* — **one** retention period, 1 day to 10 years plus a week. Access is granted with IAM policies on the bucket. None of those is a minimum/maximum retention range, a write-once or immutability switch, or an encryption choice, so do not plan a compliance control around one. Requirements beyond retention and access (immutability, an access audit trail, encryption standards) are met at the platform or account level, or outside Dynatrace — confirm them with your Dynatrace account team and your compliance owner, not with a bucket setting.
 
 | Bucket | Retention | Driven by |
 |--------|-----------|-----------|
@@ -741,7 +740,7 @@ Erasure:    Record deletion API, driven by your erasure-request process
 Residency:  Set by the tenant's hosting region — a bucket cannot change where data is stored
 ```
 
-> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"Creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, or spans), and retention period."*, *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*, *"Shortening the retention period on update requests will delete the data that is over the new period."*; [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."* PCI DSS v4.0.1 Requirement 10.5.1 and 45 CFR §164.316(b)(2) are cited from the standards themselves.</sub>
+> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"Creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period."*, *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*, *"Shortening the retention period on update requests will delete the data that is over the new period."*; [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."* PCI DSS v4.0.1 Requirement 10.5.1 and 45 CFR §164.316(b)(2) are cited from the standards themselves.</sub>
 
 ### Bucket Naming Conventions
 

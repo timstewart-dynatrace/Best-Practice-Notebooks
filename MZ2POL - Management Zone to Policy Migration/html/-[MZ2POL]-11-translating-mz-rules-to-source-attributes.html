@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-11: Translating Management Zone Rules into Source Attributes</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 12 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/16/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 12 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>MZ2POL-10 established the principle: every replacement for a management zone reads a field on the record, so the zone's logic has to become a value set at the source. This notebook is the <strong>working catalog</strong> for doing that one rule at a time.</p>
@@ -202,7 +202,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>settings.read</code> (or <code>settings:objects:read</code>) to export <code>builtin:management-zones</code>; <code>storage:entities:read</code> and <code>storage:logs:read</code> for §9</td>
+<td><code>settings.read</code> (or <code>settings:objects:read</code>) to export <code>builtin:management-zones</code>; <code>storage:entities:read</code> and <code>storage:logs:read</code> (plus <code>storage:buckets:read</code>) for §9</td>
 </tr>
 <tr>
 <td><strong>Related</strong></td>
@@ -779,7 +779,7 @@ For environments where SVG doesn't render
 <pre><code class="language-dql">// For each management zone: how many host groups do its hosts span,
 // and how many of its hosts have no host group at all?
 // Classic entity model on purpose — zone membership lives only there. Zero bytes scanned.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, managementZones, hostGroupName
 | expand managementZones
 | filter isNotNull(managementZones)

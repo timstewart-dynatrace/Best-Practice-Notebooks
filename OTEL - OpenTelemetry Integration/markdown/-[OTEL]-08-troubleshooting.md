@@ -1,6 +1,6 @@
 # OTEL-08: Troubleshooting OTel Pipelines
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 10/28/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 ## Debugging OpenTelemetry Data Flows
 When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.
@@ -95,7 +95,7 @@ curl http://localhost:55679/debug/tracez
 
 | Cause | Indicator | Fix |
 |-------|-----------|-----|
-| Memory pressure | OOM, restarts | Increase memory_limiter limits |
+| Memory pressure | OOM, restarts | Raise the container memory limit, then keep `memory_limiter` below it (see §6) |
 | Export failure | Retry logs | Check backend connectivity |
 | Queue full | Queue overflow logs | Increase queue size or consumers |
 
@@ -233,10 +233,9 @@ Check filter processor configuration:
 ```yaml
 processors:
   filter:
-    traces:
-      span:
-        # This filters OUT matching spans
-        - 'attributes["url.path"] == "/health"'
+    trace_conditions:  # collector-contrib v0.146.0+ (older: traces: span:)
+      # This filters OUT matching spans
+      - 'span.attributes["url.path"] == "/health"'
 ```
 
 <a id="performance-issues"></a>
@@ -248,12 +247,13 @@ processors:
 - Slow processing
 - Data drops
 
-**Fixes:**
+**Fixes:** `memory_limiter` is a guard, *"not a replacement for properly sizing and configuring the collector."* Raising its limit without raising the container's memory limit lets the Collector grow closer to the OOM kill. Raise the container memory limit first, keep the limiter's hard limit below it (for containers, the processor's README recommends `limit_percentage`), and set `GOMEMLIMIT` to *"80% of the hard memory limit of your collector."*
+
 ```yaml
 processors:
   memory_limiter:
     check_interval: 1s
-    limit_mib: 1500      # Increase limit
+    limit_mib: 1500      # Below the container memory limit (or use limit_percentage)
     spike_limit_mib: 500 # Allow spikes
 
   batch:
@@ -290,6 +290,8 @@ provider = TracerProvider(
 )
 ```
 
+> <sub>**Sources:** [memory_limiter processor README (OpenTelemetry GitHub)](https://github.com/open-telemetry/opentelemetry-collector/blob/main/processor/memorylimiterprocessor/README.md) — *"it is not a replacement for properly sizing and configuring the collector."*; *"`GOMEMLIMIT` should be set to 80% of the hard memory limit of your collector."*; *"For containerized environments or other similar environments that support setting memory restrictions on the Collector, `limit_percentage` should generally be used"*. **Derived:** raising `limit_mib` without the container limit moves the limiter's ceiling toward the kill threshold.</sub>
+
 <a id="diagnostic-tools"></a>
 ## 7. Diagnostic Tools
 ### Collector zpages
@@ -323,6 +325,8 @@ curl http://collector:13133/
 ```
 
 ### pprof Profiling
+
+> **Dynatrace OTel Collector:** The `pprof` extension is not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use it only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector))
 
 ```yaml
 extensions:
@@ -362,7 +366,7 @@ fetch spans, from:-1h
 |---------|-----|
 | No data at all | Check endpoint, auth token, network |
 | No service entity | Add service.name resource attribute |
-| Collector OOM | Increase memory_limiter, reduce batch size |
+| Collector OOM | Raise the container memory limit, keep memory_limiter below it, reduce batch size |
 | High cardinality | Remove dynamic attributes |
 | Context lost | Use context propagation in async |
 | Wrong time (file logs) | Set the location on the file_log time parser, not the container TZ (§ 5) |
@@ -407,7 +411,9 @@ exporters:
 
 extensions:
   health_check:
+    endpoint: 0.0.0.0:13133   # the default, localhost:13133, is unreachable from probes and other pods
   zpages:
+    endpoint: 0.0.0.0:55679   # the default is localhost:55679
 
 service:
   extensions: [health_check, zpages]

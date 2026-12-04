@@ -1,6 +1,6 @@
 # ORGNZ-09: Enterprise Data Organization Patterns
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 11/07/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -52,7 +52,7 @@ For comprehensive data governance, use all three mechanisms:
 
 ### Complete Architecture Example
 
-```
+```text
 Finance Team Requirements:
 
 Bucket: finance_logs_365d
@@ -85,7 +85,7 @@ For environments where SVG doesn't render
 ### Implementation
 
 **Step 1: Create buckets**
-```
+```text
 finance_logs_365d (logs, 365 days)
 finance_events_90d (events, 90 days)
 retail_logs_90d (logs, 90 days)
@@ -114,7 +114,7 @@ Set `lob:finance` / `lob:retail` at the source first — a `dt.security_context=
 > <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing), [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline).</sub>
 
 **Step 4: Create IAM policies**
-```
+```text
 // Finance policy
 ALLOW storage:buckets:read WHERE storage:bucket-name STARTSWITH "finance_";
 ALLOW storage:logs:read, storage:events:read WHERE storage:dt.security_context MATCH ("lob:finance");
@@ -128,21 +128,10 @@ ALLOW storage:logs:read, storage:events:read WHERE storage:dt.security_context M
 ## Enterprise Pattern 2: Environment-Based Tiering
 Different access levels for production vs non-production:
 
-```
-Production:
-├── Buckets: prod_logs, prod_events, prod_spans
-├── Security Context: env:production
-├── Policy: ALLOW WHERE storage:dt.security_context = 'env:production'
-├── Access: Restricted to production support team
-└── Audit: Full audit logging enabled
-
-Non-Production:
-├── Buckets: default_logs, default_metrics, default_spans
-├── Security Context: env:dev, env:staging, env:qa
-├── Policy: ALLOW WHERE storage:dt.security_context MATCH ('env:dev*', 'env:staging*')
-├── Access: Broader developer access
-└── Audit: Reduced audit requirements
-```
+| Tier | Buckets | Security Context | Policy | Access | Audit |
+|------|---------|------------------|--------|--------|-------|
+| **Production** | prod_logs, prod_events, prod_spans | `env:production` | `ALLOW WHERE storage:dt.security_context MATCH ('env:production')` | Restricted to production support team | Full audit logging enabled |
+| **Non-Production** | default_logs, default_metrics, default_spans | `env:dev`, `env:staging`, `env:qa` | `ALLOW WHERE storage:dt.security_context MATCH ('env:dev*', 'env:staging*')` | Broader developer access | Reduced audit requirements |
 
 ### Tiered Access Groups
 
@@ -157,41 +146,23 @@ Non-Production:
 ## Enterprise Pattern 3: Multi-Cloud Organization
 Organize by cloud provider and account:
 
-```
-AWS:
-├── Bucket: aws_logs_35d
-├── Security Context: cloud:aws/<account-id>
-└── Policy: ALLOW WHERE storage:aws.account.id = '123456789012'
-
-Azure:
-├── Bucket: azure_logs_35d
-├── Security Context: cloud:azure/<subscription>
-└── Policy: ALLOW WHERE storage:azure.subscription = 'sub-id'
-
-GCP:
-├── Bucket: gcp_logs_35d
-├── Security Context: cloud:gcp/<project>
-└── Policy: ALLOW WHERE storage:gcp.project.id = 'my-project'
-```
+| Cloud | Bucket | Security Context | Policy |
+|-------|--------|------------------|--------|
+| **AWS** | aws_logs_35d | `cloud:aws/<account-id>` | `ALLOW WHERE storage:aws.account.id = '123456789012'` |
+| **Azure** | azure_logs_35d | `cloud:azure/<subscription>` | `ALLOW WHERE storage:azure.subscription = 'sub-id'` |
+| **GCP** | gcp_logs_35d | `cloud:gcp/<project>` | `ALLOW WHERE storage:gcp.project.id = 'my-project'` |
 
 <a id="enterprise-pattern-4-kubernetes-native-organization"></a>
 ## Enterprise Pattern 4: Kubernetes-Native Organization
 Leverage Kubernetes constructs for organization:
 
-```
-Cluster: main-cluster
-├── Namespace: production
-|   ├── Security Context: k8s:main-cluster/production
-|   └── Policy: ALLOW WHERE storage:k8s.namespace.name = 'production'
-|
-├── Namespace: staging
-|   ├── Security Context: k8s:main-cluster/staging
-|   └── Policy: ALLOW WHERE storage:k8s.namespace.name = 'staging'
-|
-└── Namespace: development
-    ├── Security Context: k8s:main-cluster/development
-    └── Policy: ALLOW WHERE storage:k8s.namespace.name = 'development'
-```
+Cluster: `main-cluster`
+
+| Namespace | Security Context | Policy |
+|-----------|------------------|--------|
+| **production** | `k8s:main-cluster/production` | `ALLOW WHERE storage:k8s.namespace.name = 'production'` |
+| **staging** | `k8s:main-cluster/staging` | `ALLOW WHERE storage:k8s.namespace.name = 'staging'` |
+| **development** | `k8s:main-cluster/development` | `ALLOW WHERE storage:k8s.namespace.name = 'development'` |
 
 ### Cross-Namespace Segment
 
@@ -217,9 +188,10 @@ Use this framework to choose your organization strategy:
 | Need different retention? | Create custom BUCKETS |
 | Need cost attribution? | Set dt.cost.* fields (cost allocation) |
 | Need team isolation (simple)? | BUCKET-level IAM policies |
-| Need team isolation (complex)? | SECURITY CONTEXT + record-level policies |
 | Need dynamic data views? | Create SEGMENTS |
 | Need fine-grained access control? | Configure SECURITY CONTEXT |
+| Need team isolation (complex)? | SECURITY CONTEXT + record-level policies |
+| Need combined approach? | Use MULTIPLE mechanisms |
 For environments where SVG doesn't render
 -->
 

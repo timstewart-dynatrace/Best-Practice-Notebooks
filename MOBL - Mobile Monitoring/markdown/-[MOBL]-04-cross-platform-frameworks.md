@@ -1,10 +1,10 @@
 # MOBL-04: Cross-Platform Frameworks
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 11/11/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
-Cross-platform frameworks like Flutter and React Native let teams ship to iOS and Android from a single codebase. Dynatrace provides dedicated plugins for these frameworks that bridge into the native mobile SDKs, giving you auto-instrumentation, crash reporting, and custom action tracking without writing platform-specific monitoring code. (Session Replay is not available for cross-platform frameworks -- see MOBL-08.)
+Cross-platform frameworks like Flutter and React Native let teams ship to iOS and Android from a single codebase. Dynatrace provides dedicated plugins for these frameworks that bridge into the native mobile SDKs, giving you auto-instrumentation, crash reporting, and custom action tracking without writing platform-specific monitoring code. (Session Replay for Flutter and React Native is available as a preview on Latest Dynatrace with DPS licensing; it is not available for Cordova, Xamarin or .NET MAUI -- see MOBL-08.)
 
 This notebook walks through instrumenting **Flutter**, **React Native**, **Cordova**, **Xamarin**, and **.NET MAUI** apps with Dynatrace. You will learn how each plugin integrates, how configuration bridging works under the hood, and how to choose the right approach for your stack.
 
@@ -27,11 +27,13 @@ This notebook walks through instrumenting **Flutter**, **React Native**, **Cordo
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail, with each mobile frontend created in Experience Vitals (RUM Classic frontends: RUM turned on, MOBL-02 §1) — the `user.events` queries here return nothing without it |
-| **Permissions** | `Mobile app settings` write access; `storage:user.events:read`, `storage:user.sessions:read`, `storage:smartscape:read` for the queries |
+| **Permissions** | `Mobile app settings` write access; `storage:user.events:read`, `storage:user.sessions:read`, `storage:smartscape:read`, `storage:buckets:read` for the queries |
 | **Flutter** | Flutter 3.24.0+ with Dart 3.0.0+ (for Flutter sections) |
-| **React Native** | React Native 0.72+ with Node.js 18+ (for RN sections) |
+| **React Native** | React Native 0.62+ with Node.js 16+ (plugin README; for RN sections) |
 | **Mobile App** | At least one mobile application configured in Dynatrace |
 | **Previous Notebooks** | MOBL-01 through MOBL-03 recommended |
+
+> <sub>**Sources:** [react-native-plugin README (unpkg)](https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md) — *"React Native v0.62 or newer"*; *"NodeJS 16.0.0+ since our dependencies require NodeJS 16.0.0"*.</sub>
 
 <a id="sdk-comparison"></a>
 
@@ -44,28 +46,31 @@ Dynatrace offers dedicated plugins for the most popular cross-platform framework
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Framework | Auto-Instrumentation | Crash Reporting | Session Replay | Custom Actions | Maturity |
 |-----------|---------------------|-----------------|----------------|----------------|----------|
-| Flutter | Navigation, HTTP | Yes | Not available | Yes | High |
-| React Native | Navigation, Fetch/XHR | Yes | Not available | Yes | High |
+| Flutter | Navigation, HTTP | Yes | Preview (Latest Dynatrace + DPS) | Yes | High |
+| React Native | Navigation, Fetch/XHR | Yes | Preview (Latest Dynatrace + DPS) | Yes | High |
 | Cordova | WebView | Yes | Not available | Yes | Moderate |
 | Xamarin | Platform views | Yes | Not available | Yes | End of support (May 2025) |
+| .NET MAUI | User actions, lifecycle events, web requests | Yes | Not available | Yes | Supported; successor to Xamarin |
 For environments where SVG doesn't render
 -->
 
-| Feature | Flutter | React Native | Cordova | Xamarin |
-|---------|---------|-------------|---------|----------|
-| Auto-instrumentation | Navigation, HTTP | Navigation, Fetch/XHR | WebView | Platform views |
-| Crash reporting | Yes | Yes | Yes | Yes |
-| Session replay | Not available | Not available | Not available | Not available |
-| Custom actions | Yes | Yes | Yes | Yes |
-| Maturity | High | High | Moderate | End of support (May 2025); migrate to .NET MAUI |
+| Feature | Flutter | React Native | Cordova | Xamarin | .NET MAUI |
+|---------|---------|-------------|---------|----------|-----------|
+| Auto-instrumentation | Navigation, HTTP | Navigation, Fetch/XHR | WebView | Platform views | User actions, lifecycle events, web requests |
+| Crash reporting | Yes | Yes | Yes | Yes | Yes |
+| Session replay | Preview (Latest Dynatrace + DPS) | Preview (Latest Dynatrace + DPS) | Not available | Not available | Not available |
+| Custom actions | Yes | Yes | Yes | Yes | Yes |
+| Maturity | High | High | Moderate | End of support (May 2025); migrate to .NET MAUI | Supported; successor to Xamarin |
 
 > **Note:** Flutter and React Native are the most actively developed plugins with the broadest feature coverage. Cordova remains supported. **Xamarin is past end of support**: Dynatrace deprecated its Xamarin NuGet package in May 2024 and ended support in May 2025, and recommends the **.NET MAUI** NuGet package instead (§6).
+
+> <sub>**Sources:** [Session Replay for Flutter (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-flutter) — *"Session Replay for Flutter is available as a preview."*, *"The preview is available to customers with Latest Dynatrace and DPS licensing."*; [Session Replay for React Native (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-react-native) — *"Session Replay for React Native is available as a preview."*; [Session Replay Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic) — *"is not supported on Cordova, React Native, Flutter, Xamarin, and .NET MAUI"* (the Flutter and React Native preview pages above are newer); [.NET MAUI (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/cross-platform-frameworks/maui) — *"Supported features Auto-instrumentation User actions Lifecycle events Web requests Crashes Manual instrumentation Custom actions"*</sub>
 
 <a id="flutter-setup"></a>
 
 ## 2. Flutter Setup
 
-The Dynatrace Flutter plugin (`dynatrace_flutter_plugin`) integrates into your Flutter project via `pubspec.yaml` and auto-starts based on a configuration file at the project root.
+The Dynatrace Flutter plugin (`dynatrace_flutter_plugin`) integrates into your Flutter project via `pubspec.yaml`, is configured from `dynatrace.config.yaml` at the project root, and starts when you call `Dynatrace().start(...)` or `Dynatrace().startWithoutWidget()`.
 
 ### Step 1: Add the Dependency
 
@@ -116,9 +121,11 @@ MaterialApp(
 
 `Dynatrace().startWithoutWidget(); runApp(MyApp());` is the documented alternative when you cannot wrap the root widget.
 
+> **User opt-in is on by default.** *"By default, the user opt-in mode is activated in the configuration. This means that OneAgent only sends a limited number of actions until you change the privacy mode."* Set the privacy mode from your consent flow (**MOBL-09**) before you expect full data.
+
 > **Correction (09/28/2026).** Earlier revisions kept a plain `runApp()` ("SDK auto-starts based on dynatrace.config file") and showed a `dynatrace: configurations: android: applicationId:` YAML layout. Neither matches the plugin: the app must call `Dynatrace().start(...)`, and the config file holds per-platform `config:` strings.
 
-> <sub>**Sources:** [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin) — *"void main() => Dynatrace().start(MyApp());"*</sub>
+> <sub>**Sources:** [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin) — *"void main() => Dynatrace().start(MyApp());"*, *"The Flutter plugin starts only when you directly call it via start() or startWithoutWidget()."*, *"By default, the user opt-in mode is activated in the configuration."*</sub>
 
 > **Tip:** The instrumentation wizard of your frontend shows the Application ID and Beacon URL for each platform. Use exactly what it gives you for the Android and iOS sections.
 
@@ -135,7 +142,19 @@ npm install @dynatrace/react-native-plugin
 npx instrumentDynatrace
 ```
 
-The `instrumentDynatrace` command modifies your native project files (Gradle for Android, Podfile for iOS) to integrate the Dynatrace mobile agent.
+The `instrumentDynatrace` command modifies your native project files (`build.gradle` for Android, `*.plist` for iOS) to integrate the Dynatrace mobile agent. **iOS with CocoaPods:** after `npm install`, run `pod install` in your `ios` directory to add the Dynatrace dependency to your Xcode project.
+
+**Register the Babel plugin.** The plugin README's recommended way to add auto-instrumentation is the Dynatrace Babel plugin in `babel.config.js`, which handles the auto-instrumentation of your React Native code at build time:
+
+```javascript
+// babel.config.js
+module.exports = {
+  // ...your existing presets
+  plugins: [/* ...your existing plugins */ '@dynatrace/react-native-plugin/instrumentation/BabelPluginDynatrace'],
+};
+```
+
+With Metro 0.72 or newer, or Expo 44 or newer (babel-preset-expo 9.0.0 or newer), the README also requires the Dynatrace jsx-runtime in `babel.config.js`; copy that block from the README's *React automatic runtime* section.
 
 ### Step 2: Configuration File
 
@@ -179,12 +198,12 @@ module.exports = {
 |--------|-------------|---------|
 | `autoStart` | Start monitoring automatically on app launch | `true` |
 | `debug` | Enable verbose logging for troubleshooting | `false` |
-| `lifecycleUpdate` | Also report update cycles on lifecycle actions (creates many more actions) | `false` |
-| `userOptIn` | Privacy mode: user consent must be queried and set before data is collected | `false` |
+| `lifecycle.includeUpdate` (inside `react`; `lifecycleUpdate` in a manual startup) | Also report update cycles on lifecycle actions (creates many more actions) | `false` |
+| `userOptIn` (not in `react`: `userOptIn true` in the `android.config` block, `<key>DTXUserOptIn</key><true/>` in `ios.config`) | Privacy mode: user consent must be queried and set before data is collected | `false` |
 
-> <sub>**Sources:** [@dynatrace/react-native-plugin README (npm)](https://www.npmjs.com/package/@dynatrace/react-native-plugin) — *"lifecycleUpdate boolean false Decide if you want to see update cycles on lifecycle actions as well."*</sub>
+> <sub>**Sources:** [@dynatrace/react-native-plugin README (npm)](https://www.npmjs.com/package/@dynatrace/react-native-plugin) — *"lifecycleUpdate boolean false Decide if you want to see update cycles on lifecycle actions as well."*; [react-native-plugin README (unpkg)](https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md) — *"Here is a list of all the counterparts for the options that can be used with a manual startup."* That table maps `lifecycleUpdate` to React `lifecycle.includeUpdate`, and `userOptIn` to Android `userOptIn` and iOS `DTXUserOptIn` with no React key. Same README — *"If you use pods, you need to go into your ios directory and execute pod install to install the new Dynatrace dependency to your xCode project."*; *"This plugin handles the auto-instrumentation of your React Native code at build time."*; *"The code shown above is the new and recommended way to add our auto-instrumentation to your project by adding the babel plugin directly."*; *"Whenever you change your configuration in dynatrace.config.js please use react-native start --reset-cache option."*</sub>
 
-> **Important:** After changing `dynatrace.config.js`, re-run `npx instrumentDynatrace` to apply the updated configuration to native project files.
+> **Important:** After changing `dynatrace.config.js`, re-run `npx instrumentDynatrace` to apply the updated configuration to native project files, and start Metro with `react-native start --reset-cache` so cached files don't mix old and new configuration.
 
 <a id="config-bridging"></a>
 
@@ -262,9 +281,9 @@ Upload one source map per platform for every release you ship — a release with
 
 Check the volume of mobile events flowing into Dynatrace, grouped by application (`frontend.name`) in the Grail `user.events` store, with one count per event type taken from the `characteristics.has_*` flags. This helps confirm that your cross-platform instrumentation is actively reporting data. The flags can overlap (a failed request is both a request and an error), so the columns need not add up to the total.
 
-> **Correction (11/11/2026).** Earlier revisions grouped by `characteristics.classifier`, which the User events dictionary page describes as *"Used for internal optimization when storing the data and not intended for query usage."* **Semantic Dictionary 1.349** removes it from the user-event models; a tenant that has not reached the change still returns it, so a classifier query works until the change arrives and then silently matches nothing.
+> **Correction (11/11/2026).** Earlier revisions grouped by `characteristics.classifier`, which the User events dictionary page describes as *"Used for internal optimization when storing the data and not intended for query usage."* **Semantic Dictionary 1.349** removes it from the user-event models, and Semantic Dictionary 1.350 re-lists it under the Basic user-event model; the User events page still calls it not intended for query usage, so select with the `has_*` flags.
 
-> <sub>**Sources:** [User events (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*; [Semantic Dictionary changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-349). **Dictionary:** `characteristics.classifier` (`experimental`), `characteristics.has_*` (`stable`), read 11/11/2026.</sub>
+> <sub>**Sources:** [User events (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*; [Semantic Dictionary changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-349); [Semantic Dictionary changelog 1.350 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-350). **Dictionary:** `characteristics.classifier` (`experimental`), `characteristics.has_*` (`stable`), read 11/11/2026.</sub>
 
 ```dql
 // Event volume by application, one count per event characteristic
@@ -339,7 +358,7 @@ Use the following decision matrix to determine the best instrumentation path for
 |----------|---------|-------------|---------|----------------|
 | **New project (2025+)** | Recommended | Recommended | Not recommended | .NET MAUI only |
 | **Existing project** | If already Flutter | If already RN | If already Cordova | Xamarin: migrate to .NET MAUI |
-| **Session replay needed** | Not available | Not available | Not available | Not available -- Session Replay is native iOS/Android only (MOBL-08) |
+| **Session replay needed** | Preview (Latest Dynatrace + DPS) | Preview (Latest Dynatrace + DPS) | Not available | Not available (MOBL-08) |
 | **Team expertise** | Dart | JavaScript/TypeScript | Web technologies | C# / .NET |
 | **Plugin maturity** | Stable, active | Stable, active | Stable, less active | .NET MAUI supported; Xamarin end of support (May 2025) |
 | **Auto-instrumentation depth** | Deep | Deep | WebView only | Moderate |
@@ -357,7 +376,7 @@ In this notebook you learned:
 
 - **SDK landscape**: Flutter and React Native plugins are the most mature; Cordova remains supported; Xamarin is past end of support (migrate to .NET MAUI).
 - **Flutter integration**: Add the `dynatrace_flutter_plugin` dependency, apply `dynatrace.config.yaml` with `dart run dynatrace_flutter_plugin`, and start with `Dynatrace().start(MyApp())`.
-- **React Native integration**: Install `@dynatrace/react-native-plugin`, run `npx instrumentDynatrace`, and configure via `dynatrace.config.js`.
+- **React Native integration**: Install `@dynatrace/react-native-plugin` (then `pod install` on iOS), register the Dynatrace Babel plugin in `babel.config.js`, run `npx instrumentDynatrace`, and configure via `dynatrace.config.js`.
 - **Configuration bridging**: Cross-platform plugins delegate to native iOS/Android SDKs. Each platform needs its own Application ID.
 - **Symbolication**: React Native requires source map upload for readable crash stack traces.
 - **Other frameworks**: Cordova and .NET MAUI are supported; Xamarin reached end of support in May 2025.

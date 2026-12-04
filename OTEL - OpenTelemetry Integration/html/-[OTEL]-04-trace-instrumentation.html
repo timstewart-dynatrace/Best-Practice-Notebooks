@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-04: Trace Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Instrumenting Applications for Distributed Tracing</h2>
 <p>Traces provide visibility into request flows across services. This notebook covers automatic and manual instrumentation techniques for popular languages with OpenTelemetry.</p>
@@ -413,7 +413,7 @@ func ProcessOrder(ctx context.Context, orderID string) error {
 </tr>
 </tbody>
 </table>
-<p><strong><code>tracestate</code> is also how the browser session reaches the backend.</strong> Dynatrace's RUM JavaScript injects <code>traceparent</code> and <code>tracestate</code> on outbound requests, and the <code>tracestate</code> entry carries the RUM session identifier — <strong><code>dt.rum.session.id</code></strong> — alongside the trace and span IDs. Same propagation mechanism described above, used for a different join: it is what lets a backend span be attributed to the browser session that caused it, rather than only to its parent span.</p>
+<p><strong><code>tracestate</code> is also how the browser session reaches the backend.</strong> Dynatrace's RUM JavaScript injects <code>traceparent</code> and <code>tracestate</code> on outbound requests, and Dynatrace <em>&quot;always propagates <code>dt.rum.session.id</code> from the RUM JavaScript <code>tracestate</code> header to every backend span&quot;</em>. Same propagation mechanism described above, used for a different join: it is what lets a backend span be attributed to the browser session that caused it, rather than only to its parent span.</p>
 <p>On the span side that linkage surfaces as the <code>frontend.link</code> record (see <strong>SPANS-04 § Sprint 1.344</strong>). RUM-side configuration of it belongs to the <strong>WEBRUM</strong> series; the GenAI application — reconstructing a multi-turn LLM conversation from spans — is covered in <strong>AIOPS-06 § 1</strong>.</p>
 <h3>HTTP Propagation</h3>
 <p><strong>Python (requests):</strong></p>
@@ -449,6 +449,9 @@ context = extract(record.headers, getter=kafka_header_getter)
 with tracer.start_as_current_span(&quot;process_message&quot;, context=context):
     process(record)
 </code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability/sample-use-cases/conversation-and-session-tracking">Conversation and session tracking (DT docs)</a> — <em>&quot;Independently of getSessionId(), Dynatrace always propagates dt.rum.session.id from the RUM JavaScript tracestate header to every backend span.&quot;</em></sub></p>
+</blockquote>
 <p><a id="span-attributes-and-events"></a></p>
 <h2>5. Span Attributes and Events</h2>
 <h3>Adding Attributes</h3>
@@ -640,7 +643,7 @@ provider = TracerProvider(sampler=TraceIdRatioBased(0.1))
 <p>If OpenTelemetry traces are sampled, trace-derived metrics (request counts, error rates) are computed only from the sampled subset — a 20% sampler makes throughput look 5× lower than reality.</p>
 <p>Compute service metrics <strong>before</strong> sampling. The <code>span_metrics</code> connector (formerly <code>spanmetrics</code> — old name kept as a deprecated alias) reads the full, unsampled trace stream and emits RED metrics; <code>tail_sampling</code> then thins only the trace stream that gets stored:</p>
 <pre><code class="language-yaml">connectors:
-  span_metrics: {}
+  span_metrics: {aggregation_temporality: &quot;AGGREGATION_TEMPORALITY_DELTA&quot;}  # default is cumulative, which Dynatrace does not ingest
   forward/sampling: {}
 service:
   pipelines:
@@ -659,15 +662,17 @@ service:
 <h3>Guidance</h3>
 <ul>
 <li><strong>Do not mix sampling modes on one trace.</strong> Combining OTel sampling and OneAgent sampling on the same distributed trace yields inconsistent, partial traces — pick one owner per trace (see OTEL-07 §9 signal routing).</li>
-<li>Sampling is a <strong>cost lever, not a default</strong> — in community practice, teams start by keeping everything, measure ingest, and sample only if trace volume turns out to be the cost driver. OTel trace volume is billed as Traces – Ingest &amp; Process under DPS; only traces from a Full-Stack monitored host or the OneAgent Trace API draw on an included volume (see OTEL-01 §6 and the FINOPS series).</li>
+<li>Sampling is a <strong>cost lever, not a default</strong> — in community practice, teams start by keeping everything, measure ingest, and sample only if trace volume turns out to be the cost driver. OTel trace volume is billed as Traces – Ingest &amp; Process under DPS; only traces from a Full-Stack monitored host, the OneAgent Trace API or containers opted in to Container Application Monitoring draw on an included volume (see OTEL-01 §6 and the FINOPS series).</li>
 </ul>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/sampling">Sampling with the OTel Collector (DT docs)</a> — <code>tail_sampling</code> policies (<code>status_code</code>/<code>latency</code>/<code>probabilistic</code>, <code>decision_wait</code>), <code>span_metrics</code>-before-sampling to avoid metric bias, and the no-mixed-mode warning</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/sampling">Sampling with the OTel Collector (DT docs)</a> — <code>tail_sampling</code> policies (<code>status_code</code>/<code>latency</code>/<code>probabilistic</code>, <code>decision_wait</code>), <code>span_metrics</code>-before-sampling to avoid metric bias, and the no-mixed-mode warning; its connector sets <code>aggregation_temporality: &quot;AGGREGATION_TEMPORALITY_DELTA&quot;</code></sub></li>
+<li><sub><a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/connector/spanmetricsconnector/README.md">spanmetrics connector README (OpenTelemetry Collector Contrib GitHub)</a> — <em>&quot;<code>aggregation_temporality</code> (default: <code>AGGREGATION_TEMPORALITY_CUMULATIVE</code>)&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — <em>&quot;Cumulative histograms aren't ingested (similarly to cumulative counters).&quot;</em></sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor">Tail Sampling Processor (OpenTelemetry Collector Contrib GitHub)</a> — <em>&quot;All spans for a given trace MUST be received by the same collector instance for effective sampling decisions.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/exporter/loadbalancingexporter">Load Balancing Exporter (OpenTelemetry Collector Contrib GitHub)</a> — <em>&quot;If no <code>routing_key</code> is configured, the default routing mechanism is <code>traceID</code> for traces&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/opentelemetry-licensing">OpenTelemetry licensing (DT docs)</a> — <em>&quot;OpenTelemetry trace data is billed by the ingested volume.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/opentelemetry-licensing">OpenTelemetry licensing (DT docs)</a> — <em>&quot;OpenTelemetry trace data is charged by ingested volume as Traces – Ingest &amp; Process.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="best-practices"></a></p>

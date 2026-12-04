@@ -1,6 +1,6 @@
 # NRLC-06: SLO & Workload Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 10/31/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 11/22/2026
 
 ## Overview
 
@@ -111,9 +111,9 @@ The migration target is the Grail-based **Service-Level Objectives** app, reache
 
 Structurally similar; the math layer is what migrates.
 
-> **Not the classic SLO.** `builtin:monitoring.slo` (Terraform `dynatrace_slo_v2`, API token scopes `slo.read` / `slo.write`) is **SLO Classic**. Use it only to manage classic SLOs that already exist; author migrated SLOs in the modern app, which authenticates with platform permissions (`slo:slos:read` / `slo:slos:write`). SLO-05 covers both paths and the classic surface's upgrade status. Dynatrace's upgrade guidance for existing classic SLOs is to *"keep both SLOs running for one evaluation period and compare the values before you remove the Classic SLO."*
+> **Not the classic SLO.** `builtin:monitoring.slo` (Terraform `dynatrace_slo_v2`, API token scopes `slo.read`, `slo.write`, `settings.read`, `settings.write`) is **SLO Classic**. Use it only to manage classic SLOs that already exist; author migrated SLOs in the modern app, which authenticates with platform permissions (`slo:slos:read` / `slo:slos:write`). SLO-05 covers both paths and the classic surface's upgrade status. Dynatrace's upgrade guidance for existing classic SLOs is to *"keep both SLOs running for one evaluation period and compare the values before you remove the Classic SLO."*
 
-> <sub>**Sources:** [Create SLO (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/create-slo) — *"Your query must include an sli field that returns an array of double type values"*, [Upgrade from Service-Level Objectives Classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic), [dynatrace_platform_slo resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"an OAuth client including the following permissions: View SLOs (`slo:slos:read`) and Create and edit SLOs (`slo:slos:write`)"*, [dynatrace_slo_v2 resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md) — "schemaId: `builtin:monitoring.slo`".</sub>
+> <sub>**Sources:** [Create SLO (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/create-slo) — *"Your query must include an sli field that returns an array of double type values"*, [Upgrade from Service-Level Objectives Classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic), [dynatrace_platform_slo resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"an OAuth client including the following permissions: View SLOs (`slo:slos:read`) and Create and edit SLOs (`slo:slos:write`)"*, [dynatrace_slo_v2 resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md) — "schemaId: `builtin:monitoring.slo`"; *"This resource requires the API token scopes Read SLO (`slo.read`), Write SLO (`slo.write`), Read settings (`settings.read`) and Write settings (`settings.write`)"*.</sub>
 
 <a id="expressions"></a>
 ## 2. Metric Expression Migration
@@ -198,7 +198,9 @@ In **Dynatrace Gen3**, the equivalent is built on **OpenPipeline enrichment** �
 
 The `WorkloadTransformer` emits a segment and an IAM policy skeleton; OpenPipeline enrichment and bucket routing are yours to build. A bucket condition reads `storage:bucket-name = "workload_checkout_logs"`. Once enriched, the workload identifier is queryable in DQL (`filter workload.name == "checkout"`) and durable across dashboards, alerts, and SLOs without depending on Gen2 entity grouping.
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+The `migrate` import does not create either object. It reports segments as skipped (*"Grail segments live under a Gen3 Platform API not wired into this tool"*) and IAM policies as skipped (*"Gen3 IAM policies live under the Account Management API, not Settings 2.0; Gen3 IAM not supported by this tool"*), so create the segment and the IAM policy yourself. `export-terraform` writes them as `dynatrace_segment` and `dynatrace_iam_policy` resources.
+
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements), [migrate.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/migrate.py), [exporters/terraform.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/exporters/terraform.py).</sub>
 
 <a id="selectors"></a>
 ## 5. Entity Selector Translation
@@ -209,11 +211,13 @@ DT entity selectors are the language for entity rules. Common patterns:
 |-----------|---------------------|
 | All hosts in account | `type(HOST)` |
 | Hosts tagged `env:prod` | `type(HOST),tag("env:prod")` |
-| Specific service by name | `type(SERVICE),entityName("checkout-service")` |
+| Specific service by name | `type(SERVICE),entityName.equals("checkout-service")` (plain `entityName("…")` is a contains match) |
 | Services in a namespace | `type(SERVICE),fromRelationships.runsOn(type(KUBERNETES_NAMESPACE),entityName("prod"))` |
 | All entities in a workload | `tag("workload:<name>")` (Gen2 entity tag) **or** Gen3 DQL filter `filter workload.name == "<name>"` (attribute set by OpenPipeline enrichment) |
 
 **Recommendation:** prefer **entity selectors over GUIDs** in any migrated artifact (dashboards, alerts, SLOs). Selectors are portable across tenants; GUIDs are not.
+
+> <sub>**Sources:** [entity-selector (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/entity-v2/entity-selector) — *"Changes the value operator of the entity name criterion to equals."*</sub>
 
 <a id="validation"></a>
 ## 6. Validation — 7-Day SLI Delta

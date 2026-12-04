@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-05: Synthetic Network Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/15/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Network Availability, DNS, and ICMP Monitoring</h2>
 <p>This notebook covers Dynatrace Synthetic <strong>Network Availability Monitors</strong> (multi-protocol monitors), which test ICMP (ping), DNS, and TCP port reachability.</p>
@@ -175,7 +175,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li><strong>Entity (classic):</strong> <code>dt.entity.multiprotocol_monitor</code> — deprecated in DQL, supported for as long as Dynatrace Classic is supported</li>
 <li><strong>Entity (Smartscape, preferred):</strong> node type <strong><code>NETWORK_AVAILABILITY_MONITOR</code></strong> (model <code>dt.smartscape.network_availability_monitor</code>) — note the <strong>name changed</strong>; it is <em>not</em> <code>MULTIPROTOCOL_MONITOR</code></li>
-<li><strong>Events:</strong> <code>fetch dt.synthetic.events | filter event.type == &quot;multiprotocol_monitor_execution&quot;</code> — the literal is unverified: the validation tenant had no NAM executions and the Synthetic events reference does not list it. Run <code>fetch dt.synthetic.events, from:-24h | summarize count(), by:{event.type}</code> on a tenant with NAM monitors and adjust the filter</li>
+<li><strong>Events:</strong> <code>fetch dt.synthetic.events | filter event.type == &quot;network_availability_monitor_execution&quot;</code> — the literal the <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic">synthetic model (DT docs)</a> gives in its <em>&quot;Synthetic network availability monitor execution event&quot;</em> section. The validation tenant had no NAM executions, so it is not confirmed on live data: run <code>fetch dt.synthetic.events, from:-24h | summarize count(), by:{event.type}</code> on a tenant with NAM monitors to check</li>
 <li><strong>Metric:</strong> <code>dt.synthetic.multi_protocol.executions</code> (execution count, by <code>dt.entity.multiprotocol_monitor</code>)</li>
 <li><strong>Success/failure:</strong> <code>result.state</code> (<code>SUCCESS</code>/<code>FAIL</code>) / <code>result.status.code</code> — same as other monitor types</li>
 </ul>
@@ -256,7 +256,7 @@ smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;, from: now() - 30d  // 
 
 // To inspect execution fields, run separately:
 // fetch dt.synthetic.events, from: now() - 24h
-// | filter event.type == &quot;multiprotocol_monitor_execution&quot;
+// | filter event.type == &quot;network_availability_monitor_execution&quot;
 // | limit 5
 </code></pre>
 <p><a id="icmp-ping-monitors"></a></p>
@@ -305,6 +305,9 @@ smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;, from: now() - 30d  // 
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Custom-device targets on Latest Dynatrace:</strong> per <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-network-monitors">Replace custom-device targets in network monitors (DT docs)</a>, <em>&quot;Network availability monitors that use a custom device expression in targetFilter must be updated to use supported IP addresses or hostnames in targetList.&quot;</em> After that change, <em>&quot;New or changed devices are not added automatically.&quot;</em></p>
+</blockquote>
 <h3>Creating an ICMP Monitor</h3>
 <p><strong>Dynatrace menu → Synthetic → Create synthetic monitor → Create network availability monitor → ICMP</strong></p>
 <h3>Metrics Captured</h3>
@@ -327,7 +330,7 @@ smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;, from: now() - 30d  // 
 // deprecated (&quot;will be removed in the future&quot;) in favor of dt.smartscape.* — Synthetic events model, 09/21/2026.
 // Covers ICMP/DNS/TCP checks; result.state reflects overall execution success
 fetch dt.synthetic.events, from: now() - 24h
-| filter event.type == &quot;multiprotocol_monitor_execution&quot;
+| filter event.type == &quot;network_availability_monitor_execution&quot;
 | fields timestamp,
          monitor = monitor.name,
          location = getNodeName(dt.smartscape.synthetic_location),
@@ -341,7 +344,7 @@ fetch dt.synthetic.events, from: now() - 24h
 // duration is the execution time; for protocol-specific latency (e.g. ICMP RTT,
 // packet loss) add the field name found via the discovery query above.
 fetch dt.synthetic.events, from: now() - 24h
-| filter event.type == &quot;multiprotocol_monitor_execution&quot;
+| filter event.type == &quot;network_availability_monitor_execution&quot;
 | filter result.state == &quot;SUCCESS&quot;
 | summarize {
     avg_ms = avg(result.statistics.duration / 1ms),
@@ -435,7 +438,7 @@ timeseries executions = sum(dt.synthetic.multi_protocol.executions),
 // Smartscape fields: dt.entity.synthetic_location / dt.entity.synthetic_test on synthetic data are
 // deprecated (&quot;will be removed in the future&quot;) in favor of dt.smartscape.* — Synthetic events model, 09/21/2026.
 fetch dt.synthetic.events, from: now() - 24h
-| filter event.type == &quot;multiprotocol_monitor_execution&quot;
+| filter event.type == &quot;network_availability_monitor_execution&quot;
 | summarize {
     total = count(),
     successful = countIf(result.state == &quot;SUCCESS&quot;)
@@ -525,7 +528,7 @@ fetch dt.synthetic.events, from: now() - 24h
 </table>
 <pre><code class="language-dql">// Network monitor availability summary by monitor (events path)
 fetch dt.synthetic.events, from: now() - 24h
-| filter event.type == &quot;multiprotocol_monitor_execution&quot;
+| filter event.type == &quot;network_availability_monitor_execution&quot;
 | summarize {
     total = count(),
     successful = countIf(result.state == &quot;SUCCESS&quot;),
@@ -691,7 +694,7 @@ fetch dt.synthetic.events, from: now() - 24h
 <h2>7. Analyzing Network Results</h2>
 <pre><code class="language-dql">// Network monitor availability over time (last 7 days)
 fetch dt.synthetic.events, from: now() - 7d
-| filter event.type == &quot;multiprotocol_monitor_execution&quot;
+| filter event.type == &quot;network_availability_monitor_execution&quot;
 | makeTimeseries {
     success_count = countIf(result.state == &quot;SUCCESS&quot;),
     total_count = count()
@@ -700,7 +703,7 @@ fetch dt.synthetic.events, from: now() - 7d
 </code></pre>
 <pre><code class="language-dql">// Duration trend for network monitors (last 24h)
 fetch dt.synthetic.events, from: now() - 24h
-| filter event.type == &quot;multiprotocol_monitor_execution&quot;
+| filter event.type == &quot;network_availability_monitor_execution&quot;
 | filter result.state == &quot;SUCCESS&quot;
 | makeTimeseries {
     avg_ms = avg(result.statistics.duration / 1ms),
@@ -711,7 +714,7 @@ fetch dt.synthetic.events, from: now() - 24h
 // Smartscape fields: dt.entity.synthetic_location / dt.entity.synthetic_test on synthetic data are
 // deprecated (&quot;will be removed in the future&quot;) in favor of dt.smartscape.* — Synthetic events model, 09/21/2026.
 fetch dt.synthetic.events, from: now() - 24h
-| filter event.type == &quot;multiprotocol_monitor_execution&quot;
+| filter event.type == &quot;network_availability_monitor_execution&quot;
 | filter result.state == &quot;FAIL&quot;
 | fields timestamp,
          monitor = monitor.name,
@@ -723,7 +726,7 @@ fetch dt.synthetic.events, from: now() - 24h
 </code></pre>
 <pre><code class="language-dql">// Network health score by monitor
 fetch dt.synthetic.events, from: now() - 24h
-| filter event.type == &quot;multiprotocol_monitor_execution&quot;
+| filter event.type == &quot;network_availability_monitor_execution&quot;
 | summarize {
     total = count(),
     successful = countIf(result.state == &quot;SUCCESS&quot;),
@@ -741,7 +744,7 @@ fetch dt.synthetic.events, from: now() - 24h
 <h2>Summary</h2>
 <p>In this notebook, you learned:</p>
 <p>✅ <strong>Network availability monitors</strong> - ICMP, DNS and TCP, one type per monitor<br />
-✅ <strong>The data model</strong> - <code>event.type == &quot;multiprotocol_monitor_execution&quot;</code> on <code>dt.synthetic.events</code>; metric <code>dt.synthetic.multi_protocol.executions</code>; entity <code>dt.entity.multiprotocol_monitor</code> (classic) or Smartscape node <strong><code>NETWORK_AVAILABILITY_MONITOR</code></strong> (preferred)<br />
+✅ <strong>The data model</strong> - <code>event.type == &quot;network_availability_monitor_execution&quot;</code> on <code>dt.synthetic.events</code>; metric <code>dt.synthetic.multi_protocol.executions</code>; entity <code>dt.entity.multiprotocol_monitor</code> (classic) or Smartscape node <strong><code>NETWORK_AVAILABILITY_MONITOR</code></strong> (preferred)<br />
 ✅ <strong>The rename trap</strong> - the Smartscape node is <code>NETWORK_AVAILABILITY_MONITOR</code>, not <code>MULTIPROTOCOL_MONITOR</code>; a wrong node type returns zero rows, not an error<br />
 ✅ <strong>Discovery first</strong> - confirm protocol-specific <code>result.statistics.*</code> fields in your own tenant<br />
 ✅ <strong>Multi-protocol patterns</strong> - Comprehensive infrastructure monitoring<br />
@@ -753,6 +756,7 @@ fetch dt.synthetic.events, from: now() - 24h
 <h2>References</h2>
 <ul>
 <li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/network-availability-monitors/network-availability-monitoring">Network availability monitoring (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic">Synthetic model (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-metrics/nam-monitor-metrics-latest">NAM monitor metrics in Synthetic on Grail (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic">Synthetic on Grail (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app">Synthetic app (DT docs)</a></li>

@@ -1,6 +1,6 @@
 # OPLOGS-05: Querying & Parsing Logs
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 10/23/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/01/2026
 
 ## DQL Fundamentals and DPL Pattern Matching
 This notebook covers DQL query syntax, filtering, string matching, and DPL (Dynatrace Pattern Language) for extracting structured data from logs.
@@ -45,7 +45,9 @@ filter <condition>
 ↓
 fields <field1>, <field2>
 ↓
-sort <field> desc
+summarize n = count(), by:{<field1>}
+↓
+sort n desc
 ↓
 limit 100
 
@@ -105,9 +107,10 @@ fetch logs, from: now() - 24h, to: now() - 12h
 > Compare durations with duration literals — `5s`, `100ms` — never a bare number: `duration < 1000` compares an integer with a duration and silently matches nothing.
 
 ```dql
-// Filter by log level
+// Filter error logs: status == "ERROR" groups SEVERE, ERROR, CRITICAL, ALERT, FATAL, EMERGENCY
+// (loglevel == "ERROR" alone misses SEVERE and the rest)
 fetch logs, from: now() - 1h
-| filter loglevel == "ERROR"
+| filter status == "ERROR"
 | fields timestamp, content, dt.entity.host
 | limit 20
 ```
@@ -115,9 +118,9 @@ fetch logs, from: now() - 1h
 ```dql
 // Multiple conditions with AND/OR
 fetch logs, from: now() - 1h
-| filter (loglevel == "ERROR" OR loglevel == "WARN")
+| filter (status == "ERROR" OR status == "WARN")
         AND isNotNull(dt.entity.host)
-| summarize {count = count()}, by: {loglevel, dt.entity.host}
+| summarize {count = count()}, by: {status, dt.entity.host}
 | sort count desc
 | limit 15
 ```
@@ -302,7 +305,7 @@ fetch logs, from: now() - 1h
 fetch logs, from: now() - 1h
 // parseAll finds every IP anywhere in the line; parse would only match one at the very start
 // IPADDR also matches IPv4-shaped version strings (rv:1.9.2.20) and IPv6 fragments (::0000);
-// OPLOGS-08 §3 shows a bounded IPv4 pattern for classification
+// OPLOGS-08 §3 shows a bounded IPv4 pattern for classification (it still matches tokens after / or :)
 | fieldsAdd client_ip = parseAll(content, "IPADDR:ip")
 | filter arraySize(client_ip) > 0
 | expand client_ip

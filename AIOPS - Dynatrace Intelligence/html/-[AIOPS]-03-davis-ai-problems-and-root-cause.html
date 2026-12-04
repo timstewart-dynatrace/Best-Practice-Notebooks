@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-03: Davis AI — Problems and Root Cause Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Davis is the Causal AI engine. It watches the constant stream of anomaly signals (the raw <code>dt.davis.events</code>), groups related signals using Smartscape topology, and produces <strong>problems</strong> with a ranked root cause.</p>
@@ -174,7 +174,7 @@ For environments where SVG doesn't render
 <li><a href="#data-objects">The Two Data Objects: <code>dt.davis.problems</code> vs. <code>dt.davis.events</code></a></li>
 <li><a href="#active-feed">Active Problem Feed</a></li>
 <li><a href="#rollups">Problem Severity and Category Rollups</a></li>
-<li><a href="#mttr">MTTR by Category and Service</a></li>
+<li><a href="#mttr">MTTR by Category</a></li>
 <li><a href="#root-cause">Root Cause Entity Distribution</a></li>
 <li><a href="#no-root-cause-expected">When No Root Cause Is Expected</a></li>
 <li><a href="#cross">Cross-Series Pointers</a></li>
@@ -195,7 +195,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:events:read</code></td>
+<td><code>storage:events:read</code>, <code>storage:buckets:read</code>, <code>storage:smartscape:read</code></td>
 </tr>
 <tr>
 <td><strong>Apps</strong></td>
@@ -287,7 +287,7 @@ For environments where SVG doesn't render
 <h2>2. Problem Lifecycle and Fields</h2>
 <p><strong>Status values:</strong> <code>ACTIVE</code> and <code>CLOSED</code>. (Not <code>OPEN</code> / <code>RESOLVED</code> — common mistake.)</p>
 <p><strong>Categories:</strong> <code>ERROR</code>, <code>RESOURCE_CONTENTION</code>, <code>AVAILABILITY</code>, <code>SLOWDOWN</code>, <code>CUSTOM_ALERT</code>. Categories are stable; counts vary widely by environment.</p>
-<p><strong>Severity</strong> is a separate axis from category. The unified <code>event.severity</code> field is an integer 1–5 (ITIL-aligned) that propagates from the constituent alerts up to the parent problem — see the field table below. <strong>It is typed <code>experimental</code> in the semantic dictionary</strong> (verified 08/27/2026), while <code>event.category</code> and <code>event.kind</code> are <code>stable</code>: fine for triage and reporting, but do not hard-code an integration or an SLA contract against it without a fallback. Semantic Dictionary 1.348 (published 08/25/2026) promotes it to <code>stable</code> for Davis events and problems; a tenant checked 09/24/2026 still reported <code>experimental</code> — confirm on yours, and treat this caution as lifted once it reads <code>stable</code>.</p>
+<p><strong>Severity</strong> is a separate axis from category. The unified <code>event.severity</code> field is an integer 1–5 (ITIL-aligned) that propagates from the constituent alerts up to the parent problem — see the field table below. <strong>It is typed <code>stable</code> in the semantic dictionary</strong> for Davis events, event reports and problems (read 12/01/2026), like <code>event.category</code> and <code>event.kind</code>. Earlier dictionary versions typed it <code>experimental</code>: confirm on your tenant, and if it still reads <code>experimental</code> there, do not hard-code an integration or an SLA contract against it without a fallback.</p>
 <p><strong>Key fields on a problem record:</strong></p>
 <table>
 <thead>
@@ -345,7 +345,7 @@ For environments where SVG doesn't render
 </table>
 <blockquote>
 <p><strong>Deprecated root-cause and affected-entity fields.</strong> The alert-notification upgrade guide: <em>&quot;root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities. Build new payloads against the Smartscape fields.&quot;</em> The classic fields still exist and still work, but the two families do not cover the same problems. On the validation tenant over 7 days (11/11/2026), <code>smartscape.affected_entities</code> was set on 2,657 of 4,671 problems; the other 2,014 were environment-level alerts whose classic entity is <code>ENVIRONMENT-0000000000000001</code> (1,953) and process group instances (61). In the other direction, the classic field named only <code>ENVIRONMENT-0000000000000001</code> on 1,479 problems whose Smartscape field named the AWS EC2 instance. The root-cause fields were close over those 7 days (485 classic, 483 Smartscape), but over 30 days the classic field named a root cause on 163 non-duplicate problems where the Smartscape field was empty. The queries below therefore read the Smartscape field first and fall back to the classic one with <code>coalesce(...)</code>. Do not match one against the other: the ID spaces differ (one Kubernetes root cause read <code>CLOUD_APPLICATION-…</code> in the classic field and <code>K8S_DEPLOYMENT-…</code> in the Smartscape field).</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade from Classic problem notification to simple workflows (DT docs)</a>. <strong>Dictionary:</strong> <code>root_cause.smartscape_entity</code> (<code>stable</code>), <code>smartscape.affected_entities</code> (<code>stable</code>), <code>root_cause_entity_id</code> (<code>deprecated</code>), <code>root_cause_entity_name</code> (<code>deprecated</code>), <code>affected_entity_ids</code> (<code>deprecated</code>), read 11/11/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade from Classic problem notification to simple workflows (DT docs)</a>. <strong>Dictionary:</strong> <code>root_cause.smartscape_entity</code> (<code>stable</code>), <code>smartscape.affected_entities</code> (<code>stable</code>), <code>root_cause_entity_id</code> (<code>deprecated</code>), <code>root_cause_entity_name</code> (<code>deprecated</code>), <code>affected_entity_ids</code> (<code>deprecated</code>), read 11/11/2026; <code>event.severity</code> (<code>stable</code>), read 12/01/2026.</sub></p>
 </blockquote>
 <p>Custom string-typed fields can be propagated onto problems via Settings — useful for team / alerting-profile / service-tier attribution. Numeric custom fields are not supported.</p>
 <blockquote>
@@ -434,7 +434,7 @@ fetch dt.davis.problems, from:-2h
 <h2>5. Problem Severity and Category Rollups</h2>
 <p>Two different axes, both useful in weekly operational reviews and for trending detection volume month over month:</p>
 <ul>
-<li><strong>Severity</strong> (<code>event.severity</code>, integer 1–5) — <em>how bad</em> — for prioritization, SLA reporting, and routing. 1 = Critical, 2 = Major, 3 = Minor, 4 = Warning, 5 = Informational (ITIL-aligned). <strong><code>experimental</code> stability</strong> (until SD 1.348 reaches your tenant) — usable, but pin a fallback before routing on it. Expect a narrow spread unless your event sources set severity: on the validation tenant most days were 100% severity 3, and a 7-day window to 10/12/2026 held 3,557 severity-3 problems alongside 747 severity-1 and 788 severity-5 problems from a few sources that set their own. A one- or two-row rollup is a normal result, not a broken query.</li>
+<li><strong>Severity</strong> (<code>event.severity</code>, integer 1–5) — <em>how bad</em> — for prioritization, SLA reporting, and routing. 1 = Critical, 2 = Major, 3 = Minor, 4 = Warning, 5 = Informational (ITIL-aligned). <strong><code>stable</code></strong> in the semantic dictionary (read 12/01/2026); if your tenant still reports <code>experimental</code>, pin a fallback before routing on it. Expect a narrow spread unless your event sources set severity: on the validation tenant most days were 100% severity 3, and a 7-day window to 10/12/2026 held 3,557 severity-3 problems alongside 747 severity-1 and 788 severity-5 problems from a few sources that set their own. A one- or two-row rollup is a normal result, not a broken query.</li>
 <li><strong>Category</strong> (<code>event.category</code>) — <em>what kind</em> — for spotting which failure modes dominate.</li>
 </ul>
 <p>Start with the severity rollup, then break down by category.</p>
@@ -442,7 +442,7 @@ fetch dt.davis.problems, from:-2h
 <p><strong>Breaking change — SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout):</strong> <em>&quot;Davis events and problems no longer default event.severity to 3.&quot;</em> Once it reaches your tenant, a problem with no severity set carries a null rather than 3 — the rollup below labels those <em>Not set</em> instead of letting them fall through to <em>Informational</em>, and a workflow filtering on <code>event.severity == 3</code> stops matching them. Until then, every unset severity still defaults to 3.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-348">Semantic Dictionary changelog 1.348 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity">Standardized event severity (DT docs)</a> — <em>&quot;Dynatrace aligns with the ITIL framework standard for IT management systems when classifying event and alert severity.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity">Standardized event severity (DT docs)</a> — <em>&quot;Dynatrace aligns with the ITIL framework standard for IT management systems when classifying event and alert severity.&quot;</em> <strong>Dictionary:</strong> <code>event.severity</code> (<code>stable</code>), read 12/01/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Last 7 days — problem count by severity (1=Critical … 5=Informational)
 // Null is tested first: from SaaS 1.348 an unset severity is no longer defaulted to 3.
@@ -466,7 +466,7 @@ fetch dt.davis.problems, from:-30d
 | makeTimeseries problems_per_day = count(), interval:24h, by:{event.category}
 </code></pre>
 <p><a id="mttr"></a></p>
-<h2>6. MTTR by Category and Service</h2>
+<h2>6. MTTR by Category</h2>
 <p>Mean Time To Resolution — how long does Davis say a problem stayed <code>ACTIVE</code> before it transitioned to <code>CLOSED</code>. Compute it as <code>event.end - event.start</code> over closed problems.</p>
 <p>Reporting principle: prefer <strong>median</strong> and <strong>p95</strong> over arithmetic mean. A single long-running availability problem (a host that was forgotten on the network) skews the average wildly.</p>
 <pre><code class="language-dql">// MTTR by category over last 30 days

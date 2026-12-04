@@ -1,6 +1,6 @@
 # OPMIG-06: Processing, Parsing & Transformation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 10/30/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ---
 
@@ -41,7 +41,7 @@ By completing this notebook, you will:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and OpenPipeline access — Managed is not covered by this series |
-| **Permissions** | `settings:read` and `settings:write` (OpenPipeline configuration) |
+| **Permissions** | `settings:objects:read` and `settings:objects:write` (OpenPipeline configuration) |
 | **API Access** | `logs.read` token scope |
 | **DPL Architect** | Access to `https://{env}.apps.dynatrace.com/ui/apps/dynatrace.dpl.architect` |
 | **Knowledge** | OPMIG-01 through OPMIG-05; basic regex or pattern matching familiarity |
@@ -91,7 +91,8 @@ fieldsAdd environment = "production"
 
 #### Conditional Values (if/else)
 ```dql
-fieldsAdd severity = if(loglevel == "ERROR", "critical",
+// SEVERE, CRITICAL, ALERT, FATAL and EMERGENCY are error levels too; loglevel == "ERROR" alone misses them
+fieldsAdd severity = if(in(loglevel, {"ERROR", "SEVERE", "CRITICAL", "ALERT", "FATAL", "EMERGENCY"}), "critical",
                      else: if(loglevel == "WARN", "warning",
                      else: "info"))
 ```
@@ -100,7 +101,7 @@ fieldsAdd severity = if(loglevel == "ERROR", "critical",
 ```dql
 fieldsAdd message_length = stringLength(content)
 | fieldsAdd short_host = substring(host.name, from: 0, to: 15)
-| fieldsAdd is_error = loglevel == "ERROR"
+| fieldsAdd is_error = in(loglevel, {"ERROR", "SEVERE", "CRITICAL", "ALERT", "FATAL", "EMERGENCY"})
 ```
 
 #### String Operations
@@ -329,10 +330,11 @@ userId=12345, action=login, status=success, duration=150ms
 
 **DPL Patterns:**
 ```dql
-// Extract each key-value pair, wherever it sits in the line
+// Extract each key-value pair, wherever it sits in the line.
+// Parse status= into its own field: on a log record, status is the severity group.
 parse content, "LD? 'userId=' INT:user_id"
 | parse content, "LD? 'action=' LD:action ','"
-| parse content, "LD? 'status=' LD:status ','"
+| parse content, "LD? 'status=' LD:result ','"
 | parse content, "LD? 'duration=' INT:duration_ms 'ms'"
 ```
 
@@ -495,7 +497,7 @@ parse content, "DATA? 'File \"' LD:file '\", line ' INT:line ', in ' NSPACE:func
 Masking uses `replacePattern`, which takes a **DPL** pattern (not a regular expression — there is no `replaceAll` function). See OPMIG-08 for the full masking set.
 
 ```dql
-// Credit cards (4111-1111-1111-1111 → ****-****-****-****); bounded so IDs and UUIDs are left alone
+// Credit cards (4111-1111-1111-1111 → ****-****-****-****); bounded so UUIDs and IDs containing letters or hyphens are left alone; an all-digit ID of card length can still match (a 19-digit message ID was masked in testing)
 fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "****-****-****-****")
 
 // Email addresses
@@ -593,6 +595,7 @@ filter {
 **OpenPipeline:**
 1. Drop processor: `loglevel == "DEBUG"`
 2. DQL parse: `parse content, "TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts SPACE LD:level SPACE DATA:msg"`
+   This matches only timestamps with milliseconds: on `2024-12-12T10:30:45Z INFO started ok` every field parses to null. `ISO8601:ts` in place of the `TIMESTAMP(…)` matcher parses that form (and returns null on the millisecond form), so sources that emit both need one parse for each (validation tenant, 11/29/2026).
 3. DQL add: `fieldsAdd env = "production"`
 
 ---
@@ -644,11 +647,11 @@ Drop processors remove records from the pipeline before storage.
 |----------|--------------------|
 | Debug logs | `loglevel == "DEBUG"` |
 | Trace logs | `loglevel == "TRACE"` |
-| Health checks | `matchesValue(content, "*health*")` |
-| Readiness probes | `matchesValue(content, "*/ready*")` |
-| Metrics endpoints | `matchesValue(content, "*/metrics*")` |
-| Heartbeats | `matchesPhrase(content, "heartbeat")` |
-| Specific source | `log.source == "noisy-service"` |
+| Health checks | `matchesValue(content, "*health*") AND NOT (status == "ERROR")` |
+| Readiness probes | `matchesValue(content, "*/ready*") AND NOT (status == "ERROR")` |
+| Metrics endpoints | `matchesValue(content, "*/metrics*") AND NOT (status == "ERROR")` |
+| Heartbeats | `matchesPhrase(content, "heartbeat") AND NOT (status == "ERROR")` |
+| Specific source | `log.source == "noisy-service" AND NOT (status == "ERROR")` |
 
 > Matching conditions accept `matchesValue` (with `*` wildcards, any substring) and `matchesPhrase` (whole tokens); `contains()` is not enabled in a matcher.
 
@@ -663,11 +666,12 @@ Matching Condition: loglevel == "DEBUG"
 ### Combining Drop Conditions
 
 ```
-// Drop all non-essential logs
-loglevel == "DEBUG" 
+// Drop all non-essential logs; never drop error-level records (OPMIG-99)
+(loglevel == "DEBUG" 
   OR loglevel == "TRACE" 
   OR matchesValue(content, "*health*") 
-  OR matchesValue(content, "*/metrics*")
+  OR matchesValue(content, "*/metrics*"))
+  AND NOT (status == "ERROR")
 ```
 
 > ⚠️ **Important:** Dropped data is gone forever. Test drop conditions carefully before deploying.
@@ -717,13 +721,14 @@ parse content, "LD? JSON:embedded_json"
 fieldsAdd response_category = if(duration_ms < 100, "fast",
                               else: if(duration_ms < 500, "normal",
                               else: if(duration_ms < 1000, "slow",
-                              else: "very_slow")))
+                              else: if(duration_ms >= 1000, "very_slow"))))
+// The last branch tests duration_ms again: a record without it gets no category, not "very_slow"
 ```
 
 ### Pattern 5: Standardize Boolean Fields
 
 ```dql
-fieldsAdd is_success = if(status == "success" OR status == "ok" OR status == "200", true, else: false)
+fieldsAdd is_success = if(result == "success" OR result == "ok" OR result == "200", true, else: false)
 ```
 
 ### Pattern 6: Extract Service Name from Path
@@ -834,7 +839,7 @@ Dynatrace provides a **DPL Architect** tool for building and testing patterns:
 
 **Processor 1: Drop Debug (Drop)**
 ```
-Matching: loglevel == "DEBUG" OR matchesValue(content, "*[DEBUG]*")
+Matching: (loglevel == "DEBUG" OR matchesValue(content, "*[DEBUG]*")) AND NOT (status == "ERROR")
 ```
 
 **Processor 2: Parse Application Log (DQL)**

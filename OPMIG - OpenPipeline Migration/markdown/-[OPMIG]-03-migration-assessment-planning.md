@@ -1,6 +1,6 @@
 # OPMIG-03: OpenPipeline Migration Guide: Part 3
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 10/30/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
 
 ## Migration Assessment & Planning
 ---
@@ -165,8 +165,10 @@ Understanding volume patterns helps you prioritize migration and plan for cost o
 ```dql
 // Daily log volume trend
 // Identify growth patterns and peak days
-fetch logs, from: now() - 30d
-| makeTimeseries {daily_count = count()}, interval: 24h
+// Reads OpenPipeline self-monitoring (log records routed per day), so no raw logs are scanned.
+// fetch logs over 30 days stops at the default 500 GB scan limit and leaves the oldest days empty.
+timeseries daily_records = sum(dt.sfm.openpipeline.routing.records, default: 0), from: now() - 30d, interval: 24h,
+  filter: { configuration == "logs" }
 ```
 
 ```dql
@@ -340,15 +342,20 @@ fetch logs, from: now() - 7d
 
 ```dql
 // Health check and metrics endpoint logs - often droppable
+// Match probe words, not fragments: bare "ready" and "alive" also match "already"
+// and "keep-alive". Inspect sample lines before turning any term into a drop rule.
+// "liveness" also matches OneAgent log-analytics debug lines that name a container's
+// /liveness-probe/ log path, which are not probe traffic (27,113 of 44,389 "liveness"
+// lines in 24 h on the validation tenant, 12/03/2026); real probes hit paths like /_healthz.
 fetch logs, from: now() - 7d
 | summarize {
     total = count(),
     health_checks = countIf(contains(toString(content), "health") OR contains(toString(content), "healthz")),
-    readiness = countIf(contains(toString(content), "ready") OR contains(toString(content), "readiness")),
-    liveness = countIf(contains(toString(content), "alive") OR contains(toString(content), "liveness")),
+    readiness = countIf(contains(toString(content), "readiness")),
+    liveness = countIf(contains(toString(content), "liveness")),
     metrics = countIf(contains(toString(content), "/metrics") OR contains(toString(content), "/prometheus")),
     // one countIf, so a record matching two conditions is counted once
-    droppable = countIf(contains(toString(content), "health") OR contains(toString(content), "ready") OR contains(toString(content), "readiness") OR contains(toString(content), "alive") OR contains(toString(content), "liveness") OR contains(toString(content), "/metrics") OR contains(toString(content), "/prometheus"))
+    droppable = countIf(contains(toString(content), "health") OR contains(toString(content), "readiness") OR contains(toString(content), "liveness") OR contains(toString(content), "/metrics") OR contains(toString(content), "/prometheus"))
   }
 | fieldsAdd savings_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 2)
 ```
@@ -420,10 +427,10 @@ Range: 1.0 (lowest) to 5.0 (highest)
 
 | Score Range | Tier | Action |
 |-------------|------|--------|
-| **4.0 - 5.0** | 🔴 Critical | Wave 1 - Migrate immediately |
-| **3.0 - 3.9** | 🟠 High | Wave 2 - Migrate within 2 weeks |
-| **2.0 - 2.9** | 🟡 Medium | Wave 3 - Migrate within 1 month |
-| **1.0 - 1.9** | 🟢 Low | Wave 4 - Migrate when convenient |
+| **≥ 4.0** | 🔴 Critical | Wave 1 - Migrate immediately |
+| **≥ 3.0 and < 4.0** | 🟠 High | Wave 2 - Migrate within 2 weeks |
+| **≥ 2.0 and < 3.0** | 🟡 Medium | Wave 3 - Migrate within 1 month |
+| **< 2.0** | 🟢 Low | Wave 4 - Migrate when convenient |
 
 ### Example: E-Commerce Logs
 
@@ -472,13 +479,13 @@ Organize your migration into manageable waves based on priority scores.
 ![OpenPipeline Migration Phases](images/migration-phases.png)
 
 <!--MARKDOWN_TABLE_ALTERNATIVE
-| Phase | Focus | Notebooks |
-|-------|-------|-----------|
-| Phase 1 | Assessment | Audit sources, identify PII, map requirements |
-| Phase 2 | Design | Pipeline structure, routing, masking patterns |
-| Phase 3 | Build | Create pipelines, add processors, configure buckets |
-| Phase 4 | Validate | Test parsing, verify masking, check routing |
-| Phase 5 | Operate | Monitor health, optimize costs, continuous tuning |
+| Phase | Focus | Activities | Notebooks |
+|-------|-------|------------|-----------|
+| Phase 1 | Assessment | Audit sources, identify PII, map requirements | OPMIG-01 → 03 |
+| Phase 2 | Design | Pipeline structure, routing, masking patterns | OPMIG-01 → 03 |
+| Phase 3 | Build | Create pipelines, add processors, configure buckets | OPMIG-04 → 08 |
+| Phase 4 | Validate | Test parsing, verify masking, check routing | OPMIG-09 |
+| Phase 5 | Operate | Monitor health, optimize costs, continuous tuning | OPMIG-09 |
 -->
 
 ### Wave 1: Critical (Weeks 1-2)
@@ -504,7 +511,7 @@ Organize your migration into manageable waves based on priority scores.
 ### Wave 2: High Priority (Weeks 3-4)
 
 **Criteria:**
-- Priority score 3.0 - 3.9
+- Priority score ≥ 3.0 and < 4.0
 - High volume sources
 - Significant cost savings potential
 
@@ -523,7 +530,7 @@ Organize your migration into manageable waves based on priority scores.
 ### Wave 3: Medium Priority (Weeks 5-6)
 
 **Criteria:**
-- Priority score 2.0 - 2.9
+- Priority score ≥ 2.0 and < 3.0
 - Moderate volume
 - Standard processing requirements
 
@@ -660,9 +667,10 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Look for IP addresses in logs (may need masking for GDPR)
-// DPL IPADDR matches IPv4 and IPv6 addresses anywhere in the content
+// DPL IPADDR matches IPv4 and IPv6 addresses anywhere in the content, including at the end of a line
+// Rough indicator: IPADDR also matches version strings such as 10.2.3.4 and a bare "::"
 fetch logs, from: now() - 1h
-| filter matchesPattern(content, "LD IPADDR LD")
+| filter matchesPattern(content, "DATA? IPADDR DATA?")
 | summarize {logs_with_ip = count()}, by: {log.source}
 | sort logs_with_ip desc
 | limit 20

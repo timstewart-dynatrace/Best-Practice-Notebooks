@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/18/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the DASH series (DASH-01 through DASH-07) into a single definitive reference. Each practice specifies exactly what to set, with no ambiguity. Use this as a checklist when building, auditing, or reviewing Dynatrace dashboards.</p>
@@ -188,7 +188,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code>, <code>document:documents:write</code></td>
+<td><code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code>, <code>storage:buckets:read</code>, <code>document:documents:write</code></td>
 </tr>
 </tbody>
 </table>
@@ -307,7 +307,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>13</td>
 <td>Executive layout: headline-trend-detail</td>
-<td>Top row: 3 single-value KPIs. Middle row: trend line chart. Bottom row: detail table</td>
+<td>Top row: 3 single-value KPIs. Middle row: trend line chart. Bottom row: detail table. These rows are horizontal bands of tiles, not dashboard row containers, which open collapsed</td>
 <td>Recommended</td>
 <td>DASH-03</td>
 </tr>
@@ -336,7 +336,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>15</td>
 <td>Match tile type to data shape</td>
-<td>Single value: KPIs. Line chart: trends over time. Bar chart: categorical comparisons. Table: detailed data / top-N. Honeycomb: entity health grid</td>
+<td>Single value: KPIs. Line chart: trends over time. Categorical chart: comparisons across categories (Bar chart: categories over time). Table: detailed data / top-N. Honeycomb: entity health grid</td>
 <td>Recommended</td>
 <td>DASH-01</td>
 </tr>
@@ -478,7 +478,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>31</td>
 <td>Use 8-12 tiles with mixed chart types</td>
-<td>Line charts for trends, bar charts for comparisons, tables for top-N, single values for status</td>
+<td>Line charts for trends, categorical charts for comparisons, tables for top-N, single values for status</td>
 <td>Critical</td>
 <td>DASH-02, DASH-04</td>
 </tr>
@@ -534,7 +534,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>39</td>
 <td>Show concurrently open problems over time</td>
-<td>Use <code>spread:timeframe(from:event.start, to:coalesce(event.end, now()))</code> in makeTimeseries</td>
+<td>Filter <code>dt.davis.is_duplicate == false</code>, then use <code>spread:timeframe(from:event.start, to:coalesce(event.end, now()))</code> in makeTimeseries</td>
 <td>Recommended</td>
 <td>DASH-04</td>
 </tr>
@@ -662,7 +662,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>53</td>
 <td>Filter before aggregating</td>
-<td>Place <code>filter</code> immediately after <code>fetch</code>, never after <code>sort</code> or <code>summarize</code></td>
+<td>Filter raw fields immediately after <code>fetch</code>; filter on aggregated values only after <code>summarize</code></td>
 <td>Critical</td>
 <td>DASH-01</td>
 </tr>
@@ -954,7 +954,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>88</td>
-<td>Tag dashboards with tier, team, and service</td>
+<td>Label dashboards with tier, team, and service</td>
 <td>Enables filtering and discovery in the dashboard library</td>
 <td>Recommended</td>
 <td>DASH-07</td>
@@ -1062,7 +1062,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>99</td>
 <td>Validate every dashboard payload before merging it</td>
-<td>Deploy to a non-production tenant, open the dashboard in the Dashboards app, confirm <strong>zero</strong> validation warnings. API acceptance (<code>2xx</code>) is not render confirmation. Since SaaS 1.344 (stricter rules in SaaS 1.346) a dashboard that fails validation does not load at all — confirm which version your tenant runs — and API- or AI-authored dashboards are the named affected population</td>
+<td>Deploy to a non-production tenant, open the dashboard in the Dashboards app, confirm <strong>zero</strong> validation warnings. API acceptance (<code>2xx</code>) is not render confirmation. Since SaaS 1.346 a dashboard that fails validation does not load at all — confirm which version your tenant runs — and API- or AI-authored dashboards are the named affected population</td>
 <td>Critical</td>
 <td>DASH-07</td>
 </tr>

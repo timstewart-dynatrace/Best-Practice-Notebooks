@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-02: Understanding the New Access Control Model</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 3 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/15/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 3 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a deep dive into the <strong>ABAC (Attribute-Based Access Control)</strong> framework that replaces Management Zones for access control. You'll learn how Policies, Boundaries, and Segments work together to provide flexible, scalable access management.</p>
@@ -475,18 +475,24 @@ ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;team-a&quot;
 </tr>
 <tr>
 <td><strong>Maximum buckets</strong></td>
-<td>250 custom buckets per environment by default from SaaS 1.346 (staged tenant rollout from 08/25/2026); 80 before it</td>
+<td>250 custom buckets per environment by default from SaaS 1.346 (tenant rollout from 08/25/2026); 80 before it</td>
+</tr>
+<tr>
+<td><strong>Target ingest (logs)</strong></td>
+<td>1–3 TB/day per log bucket — <em>&quot;Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day.&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Split point (other tables)</strong></td>
+<td>Above 2 TB/day — <em>&quot;We recommend splitting up buckets that receive more than 2 TB of daily ingest.&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Maximum ingest</strong></td>
+<td>No hard per-bucket cap is documented — Dynatrace describes ingesting <em>&quot;well over 15 TB per day into a single bucket&quot;</em> when queries stay within narrow timeframes. A larger bucket costs queryable window per scan, and Dynatrace pages give different split points (<a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Partition data (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy">Logs bucket strategy (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">How to organize your data stored in Grail (DT docs)</a> — <em>&quot;It has to be between 3-100 characters long and has to start with a letter.&quot;</em></sub>
-| <strong>Target ingest (logs)</strong> | 1–3 TB/day per log bucket — <em>&quot;Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day.&quot;</em> |
-| <strong>Split point (other tables)</strong> | Above 2 TB/day — <em>&quot;We recommend splitting up buckets that receive more than 2 TB of daily ingest.&quot;</em> |
-| <strong>Maximum ingest</strong> | No hard per-bucket cap is documented — Dynatrace describes ingesting <em>&quot;well over 15 TB per day into a single bucket&quot;</em> when queries stay within narrow timeframes. A larger bucket costs queryable window per scan, and Dynatrace pages give different split points (<a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Partition data (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy">Logs bucket strategy (DT docs)</a>) |</p>
-</blockquote>
-<blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">How to organize your data stored in Grail (DT docs)</a> — <em>&quot;The default limit per environment is 250 custom buckets.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy">Logs bucket strategy best practices (DT docs)</a> — <em>&quot;Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Partition data (DT docs)</a> — <em>&quot;We recommend splitting up buckets that receive more than 2 TB of daily ingest.&quot;</em> The upgrade guide's logs-bucket and data-partitioning pages still state an 80-bucket default (read 10/25/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">How to organize your data stored in Grail (DT docs)</a> — <em>&quot;It has to be between 3-100 characters long and has to start with a letter.&quot;</em>, <em>&quot;The default limit per environment is 250 custom buckets.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy">Logs bucket strategy best practices (DT docs)</a> — <em>&quot;Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Partition data (DT docs)</a> — <em>&quot;We recommend splitting up buckets that receive more than 2 TB of daily ingest.&quot;</em> The upgrade guide's logs-bucket and data-partitioning pages still state an 80-bucket default (read 10/25/2026).</sub></p>
 </blockquote>
 <h3>Default Query Setting That Affects Bucket Sizing</h3>
 <table>
@@ -647,7 +653,7 @@ environment:management-zone IN (&quot;Frontend-Team&quot;);
 <p>Security Context is key for access control in the new model:</p>
 <pre><code class="language-dql">// List services and their security context
 // Security context is used for fine-grained access control
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | fields entity.name, 
          dt.security_context,
          managementZones
@@ -667,7 +673,7 @@ fetch dt.entity.service
 <p>Understanding entity attributes helps design effective segments:</p>
 <pre><code class="language-dql">// Analyze host entity attributes for segment planning
 // Tags and metadata are useful for segment conditions
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name,
          tags,
          managementZones
@@ -683,7 +689,7 @@ fetch dt.entity.host
 <p>K8s clusters often map to organizational boundaries:</p>
 <pre><code class="language-dql">// List Kubernetes clusters with their attributes
 // Clusters often align with team or environment boundaries
-fetch dt.entity.kubernetes_cluster
+fetch dt.entity.kubernetes_cluster, from:-7d
 | fields entity.name,
          tags,
          managementZones
@@ -737,7 +743,7 @@ fetch dt.entity.kubernetes_cluster
 </ul>
 <p><strong>New (Policies + Boundaries + Segments)</strong> — the MZ2POL-12 §6 shape:</p>
 <ol>
-<li><strong>Policies</strong>: <code>Standard User</code> + <code>Read Logs</code> / <code>Read Spans</code> / <code>Read Metrics</code> / <code>Read Events</code>. Standard User alone grants no table read — its Grail lines cover bucket and fieldset definitions and segments, not <code>storage:logs:read</code>.</li>
+<li><strong>Policies</strong>: <code>Standard User</code> + <code>Read Logs</code> / <code>Read Spans</code> / <code>Read Metrics</code> / <code>Read Events</code>. Standard User grants no log, span, metric, event or entity read — its Grail lines cover bucket and fieldset definitions, segments and (since 11/19/2026) AutomationEngine records in <code>dt.system.events</code>, not <code>storage:logs:read</code>.</li>
 <li><strong>Boundary</strong> <code>team-frontend</code>, the only boundary on the binding:<pre><code>storage:dt.security_context MATCH (&quot;frontend&quot;, &quot;shared&quot;);
 environment:management-zone IN (&quot;Team-Frontend&quot;);
 </code></pre>

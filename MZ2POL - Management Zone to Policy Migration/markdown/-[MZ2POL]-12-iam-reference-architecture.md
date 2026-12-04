@@ -1,6 +1,6 @@
 # MZ2POL-12: IAM Reference Architecture for a Former Management-Zone Estate
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 13 of 17 | **Created:** October 2026 | **Last Updated:** 10/27/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 13 of 17 | **Created:** October 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -86,6 +86,7 @@ Only some record fields can carry a permission, and each only on some tables. Fr
 | `storage:metric.key` | metrics |
 | `storage:frontend.name` | user.events, user.sessions, metrics, smartscape |
 | `storage:event.kind`, `storage:event.type`, `storage:event.provider` | events, security.events, bizevents, system |
+| `storage:type` | smartscape (SaaS 1.350; verify it has reached your tenant) |
 
 Two consequences shape the whole architecture:
 
@@ -94,6 +95,7 @@ Two consequences shape the whole architecture:
 
 > <sub>**Sources:**</sub>
 > - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Permissions can be assigned at the bucket, table, record, and field level. Without permissions, your users can't query data from Grail."*</sub>
+> - <sub>[SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"The storage:smartscape:read permission now supports storage:type as a condition field, letting administrators scope Smartscape node access by node type."*</sub>
 > - <sub>[Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Grail does not support management zones but uses the storage: fields for record level access control."*</sub>
 > - <sub>[Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"will not filter related metrics, logs, or traces."*</sub>
 > - <sub>[Policy templating (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating) — *"Parameterized policies can be managed only via REST API."*</sub>
@@ -222,7 +224,7 @@ Settings access is the third domain, and it is changing under the migration. Dyn
 
 - **Zone conditions stop matching.** *"Because management zones no longer exist, these conditions never match."* That includes `environment:management-zone` on settings statements and *"Security context conditions that are derived from management zones."*
 - **Both directions break.** *"ALLOW statements stop granting access."* and *"DENY statements stop blocking access. Restrictions that relied on these conditions no longer take effect, which can unintentionally widen access."*
-- **Host groups are addressed by name.** `settings:scope = "HOST_GROUP-…"` becomes `settings:scope = "dt.host_group.id:<name>"`; `settings:entity.hostGroup` keeps working. SaaS 1.349 (staged tenant rollout from 10/27/2026) names the version for this change: host groups *"must be addressed by their string-based identifier on both the environment API and in IAM policies."* Verify it has reached your tenant; until then the current guidance remains the working path.
+- **Host groups are addressed by name.** `settings:scope = "HOST_GROUP-…"` becomes `settings:scope = "dt.host_group.id:<name>"`; `settings:entity.hostGroup` keeps working. SaaS 1.349 (staged tenant rollout from 10/27/2026) names the version for this change, for Group 3 (Enhanced) environments only (*"Environments in Group 1 and Group 2 (Standard and New environment baseline, respectively) are not affected."*): host groups *"must be addressed by their string-based identifier on both the environment API and in IAM policies."* Verify it has reached your tenant; until then the current guidance remains the working path.
 - **Security context must be set at the edge.** *"if you want IAM conditions to match based on security context, security context must be set at the edge."* Enrichment for all Smartscape nodes is described as planned for a later phase.
 
 Treat this as rolling out: the guide asks you to review policies *"before this change reaches your environment."* Until it reaches yours, existing zone-scoped settings statements keep working; the migration should replace them anyway, because they have no future.
@@ -231,7 +233,7 @@ Treat this as rolling out: the guide asks you to review policies *"before this c
 
 > <sub>**Sources:**</sub>
 > - <sub>[Upgrade your security policies for scoped settings access (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-scoped-settings-objects) — *"Because management zones no longer exist, these conditions never match."*, *"DENY statements stop blocking access."* and *"if you want IAM conditions to match based on security context, security context must be set at the edge."*</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"must be addressed by their string-based identifier on both the environment API and in IAM policies."* (rollout from 10/27/2026, read 10/27/2026)</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"must be addressed by their string-based identifier on both the environment API and in IAM policies."* and *"This update affects only environments belonging to Group 3 (Enhanced)."* (rollout from 10/27/2026, read 10/27/2026)</sub>
 
 <a id="reference-architecture"></a>
 ## 6. Reference Architecture
@@ -403,7 +405,7 @@ On the validation tenant: spans and RUM user events 0%, **logs 45.6% and events 
 ```dql
 // Classic host entities whose security context equals one of their management-zone names.
 // Classic entity model on purpose — this is the mapping being retired. Zero bytes scanned.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, managementZones, dt.security_context
 | fieldsAdd sc_from_mz = arraySize(arrayRemoveNulls(iCollectArray(if(in(dt.security_context[], managementZones), dt.security_context[])))) > 0
 | summarize {hosts = count(),
@@ -413,11 +415,11 @@ fetch dt.entity.host
 
 On the validation tenant: 23 hosts, 23 with a security context, **23 matching a zone name**.
 
-**Check 4 — how much of the Smartscape topology carries an edge-set security context?** This bounds what `storage:smartscape:read` and scoped settings can reach today.
+**Check 4 — how much of the Smartscape topology carries an edge-set security context?** This bounds what `storage:smartscape:read` and scoped settings can reach today through the security context. From SaaS 1.350 (rollout start 11/04/2026; verify it has reached your tenant), `storage:smartscape:read` can also be scoped by node type with `storage:type` (§1).
 
 ```dql
 // Smartscape nodes with a security context, per node type. Zero bytes scanned.
-smartscapeNodes "*"
+smartscapeNodes "*", from:-7d
 | fieldsAdd has_sc = arraySize(dt.security_context) > 0
 | summarize {nodes = count(), with_sc = countIf(has_sc)}, by:{type}
 | fieldsAdd with_sc_pct = round(100.0 * with_sc / nodes, decimals: 1)

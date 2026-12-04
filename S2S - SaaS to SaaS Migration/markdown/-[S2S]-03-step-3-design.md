@@ -1,6 +1,6 @@
 # S2S-03: Step 3 — Design: Target Tenant Architecture
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 10/24/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -40,7 +40,7 @@ This notebook produces five deliverables: an IAM architecture, a Grail bucket an
 | **Step 2 Complete** | Migration strategy selected (consolidation, relocation, split, hosting-cloud change, or workload cloud change) |
 | **Source Tenant Access** | Admin access with `settings.read`, `ReadConfig` scopes |
 | **Target Tenant** | Provisioned Dynatrace SaaS environment |
-| **OAuth Client** | `account-idm-read`, `account-idm-write`, `iam-policies-management` scopes (for IAM design validation) |
+| **OAuth Client** | `account-idm-read`, `account-idm-write`, `iam-policies-management`, `account-env-read` scopes (for IAM design validation) |
 | **Stakeholder Alignment** | IAM owners, platform team, and security team available for design review |
 
 > The Terraform resources used below (`dynatrace_iam_group`, `dynatrace_iam_policy`, and for SLOs `dynatrace_platform_slo` — the classic `dynatrace_slo_v2` only where a tenant is still on classic SLOs) are documented with full worked examples in **AUTOM-04**'s consolidated resource catalog — this notebook shows the migration-specific design pattern, not the general resource shape.
@@ -165,7 +165,7 @@ Query the source tenant to catalog all custom buckets and their retention settin
 ```dql
 // List all Grail buckets with retention and estimated size
 fetch dt.system.buckets
-| fields display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
+| fields name, display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
 | fieldsAdd size_gb = estimated_uncompressed_bytes / 1073741824.0
 | sort size_gb desc
 ```
@@ -261,7 +261,7 @@ Document all active cloud integrations from the source tenant, and the target ac
 > <sub>**Sources:**</sub>
 > - <sub>[AWS Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding) — *"All AWS connection creation methods are powered by CloudFormation"*; *"Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis."*</sub>
 > - <sub>[Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-onboarding) — *"no need to deploy ActiveGate compute resources for metric polling within your Azure environment."*</sub>
-> - <sub>[Create your first Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-an-azure-connection) — *"Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads."*</sub>
+> - <sub>[Create your first Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection) — *"Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads."*</sub>
 
 ### Workload Cloud Change Scenarios
 
@@ -342,7 +342,7 @@ Before starting deployment, verify that the target tenant has the necessary foun
 ```dql
 // Target tenant: verify buckets exist before deploying OpenPipeline rules
 fetch dt.system.buckets
-| fields display_name, dt.system.table, retention_days
+| fields name, display_name, dt.system.table, retention_days
 | sort display_name asc
 ```
 
@@ -397,6 +397,8 @@ smartscapeNodes "SERVICE", from:-7d
 // id_classic carries the classic SERVICE-… identifier used by classic dashboards, SLOs and
 // selectors. It prints the same value as id, but the two have different types: compare with
 // toString(id) == id_classic, never id == id_classic (always false — see FAQ-25 §4).
+// id_classic is deprecated (semantic dictionary, read 11/30/2026): it "is not generated for new
+// entities". In a new target tenant, match on id or on names rather than on id_classic.
 // Classic fallback: fetch dt.entity.service | filter contains(entity.name, "checkout")
 ```
 

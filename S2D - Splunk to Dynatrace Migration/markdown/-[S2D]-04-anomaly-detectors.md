@@ -1,6 +1,6 @@
 # S2D-04: Alert Migration - Anomaly Detectors
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 11/02/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -37,7 +37,7 @@ For environments where SVG doesn't render
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:logs:read`, `storage:buckets:read`, `settings:objects:write` |
+| **Permissions** | `storage:logs:read`, `storage:buckets:read`, `storage:metrics:read`, `settings:objects:write` |
 | **Knowledge** | Understanding of source Splunk alert logic |
 
 ## Learning Objectives
@@ -252,10 +252,11 @@ This is a sustained-presence rule, not a total. 300 errors in one minute followe
 ```dql
 // Data-driven threshold: per-minute error distribution (detectors evaluate 1-minute samples)
 // Keep the window at 24h or less: over longer windows interval:1m is coarsened silently
+// default:0 counts minutes with no errors; without it arrayAvg and arrayPercentile skip them
 fetch logs, from:now()-24h
 | filter status == "ERROR"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
-| makeTimeseries count = count(), interval:1m
+| makeTimeseries count = count(default:0), interval:1m
 | fieldsAdd per_min_avg = arrayAvg(count), per_min_p95 = arrayPercentile(count, 95), per_min_max = arrayMax(count)
 ```
 

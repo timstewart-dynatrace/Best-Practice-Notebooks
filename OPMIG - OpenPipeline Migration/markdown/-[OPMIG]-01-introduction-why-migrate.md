@@ -1,8 +1,8 @@
 # OPMIG-01: OpenPipeline Migration Guide: Part 1
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 11/06/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
 
-## Introduction & Why Migrate from Classic to OpenPipeline v2.0
+## Introduction & Why Migrate from Classic to OpenPipeline
 
 > 🆕 **New Addition (March 2026)**
 >
@@ -18,7 +18,7 @@
 2. [Classic vs OpenPipeline: Key Differences](#classic-vs-openpipeline-key-differences)
 3. [Benefits of Migrating](#benefits-of-migrating)
 4. [OpenPipeline Configuration Scopes](#openpipeline-configuration-scopes)
-5. [API Migration: Classic → OpenPipeline v2.0](#api-migration-classic-openpipeline-v20)
+5. [API Migration: Classic → OpenPipeline](#api-migration-classic-openpipeline-v20)
 6. [Real-World Migration Scenarios](#real-world-migration-scenarios)
 7. [Understanding Your Current State](#understanding-your-current-state)
 8. [Migration Readiness Assessment](#migration-readiness-assessment)
@@ -32,7 +32,7 @@
 By the end of this notebook, you will:
 
 - ✅ Understand what OpenPipeline is and why it replaces Classic log ingestion
-- ✅ Learn the key architectural differences between Classic and OpenPipeline v2.0
+- ✅ Learn the key architectural differences between Classic and OpenPipeline
 - ✅ **Understand API endpoint compatibility and migration requirements**
 - ✅ **Know OpenPipeline limits and constraints**
 - ✅ Identify the benefits of migrating (cost, security, performance)
@@ -106,6 +106,11 @@ Understanding the fundamental differences helps you plan your migration effectiv
 
 Both pipelines process records **before** they are written to Grail. The move to OpenPipeline is not about *when* processing happens; it is about scope (every signal type, not just logs), language (DQL instead of rule commands), structure (routed pipelines with fixed stages instead of one rule list) and what you can extract.
 
+Two documented breaking changes affect existing queries when a data set moves (*"Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers"*):
+
+- **Field name casing:** case-insensitive in the classic pipeline, case-sensitive in OpenPipeline. *"Update DQL queries and downstream consumers to use OpenPipeline field casing before rerouting data."*
+- **`event.type`:** *"In the classic logs pipeline, event.type was set automatically to LOG on every record. OpenPipeline does not set it and so the value is always null."* Filters on `event.type == "LOG"` stop matching.
+
 > <sub>**Sources:** [Log processing with classic pipeline (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-classic-log-processing) — *"Log processing occurs as log data arrives in the Dynatrace SaaS environment and before it is written to disk (stored)."*; [Customize incoming log data with log processing rules (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-classic-log-processing/lma-log-processing-examples) — rule examples for *Drop a log event*, *Mask attributes* and log metrics; [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — classic pipeline per configuration scope, *Logs or Business events*.</sub>
 
 ### Processing Stage Comparison
@@ -115,7 +120,7 @@ Both pipelines process records **before** they are written to Grail. The move to
 <!--MARKDOWN_TABLE_ALTERNATIVE
 | Model | Flow | Key Difference |
 |-------|------|----------------|
-| **Classic pipeline** | Ingest → processing rules (PARSE, mask, drop, log metrics) → Store | Logs and business events only; one ordered rule list; rule commands + DPL, not DQL |
+| **Classic pipeline** | Ingest → processing rules (PARSE, mask, drop, log metrics) → Store | Logs and business events only; one ordered rule list; rule commands + DPL; matchers in LQL or DQL |
 | **OpenPipeline** | Ingest → Route → pipeline (fixed stage sequence: Processing … Bucket assignment → Metric extraction → Davis → Data extraction) → Store | All signal types; routing to many pipelines; DQL processors; extraction and bucket stages — see OPMIG-02 § Understanding Processing Order for the full stage table |
 -->
 
@@ -181,7 +186,11 @@ OpenPipeline supports multiple **configuration scopes** - each handling a differ
 | **Events** | Platform events | Generic events, detected events, SDLC events |
 | **Business Events** | Business analytics | User journeys, transactions, conversions |
 | **Security Events** | Security data | Vulnerability findings, compliance events |
-| **System Events** | Infrastructure | System-level events and alerts |
+| **System Events** (limited support) | Platform events | App lifecycle notifications, workflow execution events and extension (ECC) self-monitoring events only |
+| **User Events** | Real user monitoring | User events |
+| **User Sessions** | Real user monitoring | User sessions |
+
+> <sub>**Sources:** [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — Availability table lists *System events* as *Limited support*, and lists *User events* and *User sessions*; *"System events supported by OpenPipeline are limited to: App Lifecycle Notifications"*, followed by Workflow Execution events and ECC self-monitoring events.</sub>
 
 ### Ingest Sources per Scope
 
@@ -208,7 +217,7 @@ Each scope supports different ingest sources:
 ---
 
 <a id="api-migration-classic-openpipeline-v20"></a>
-## API Migration: Classic → OpenPipeline v2.0
+## API Migration: Classic → OpenPipeline
 ### API Endpoint Compatibility
 
 Good news: **The API endpoint remains the same!**
@@ -216,7 +225,7 @@ Good news: **The API endpoint remains the same!**
 | Endpoint | Classic | OpenPipeline | Notes |
 |----------|---------|--------------|-------|
 | **Logs** | `/api/v2/logs/ingest` | `/api/v2/logs/ingest` | ✅ No change required |
-| **OTLP Logs** | Not available | `/api/v2/otlp/v1/logs` | ✅ New endpoint |
+| **OTLP Logs** | `/api/v2/otlp/v1/logs` | `/api/v2/otlp/v1/logs` | ✅ No change required |
 | **Spans** | `/api/v2/otlp/v1/traces` | `/api/v2/otlp/v1/traces` | ✅ No change required |
 
 > 💡 **Migration Tip:** You don't need to update your API calls! OpenPipeline automatically receives data sent to `/api/v2/logs/ingest`. The difference is in **how** the data is processed after ingestion.
@@ -243,14 +252,14 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 |-------|---------|--------------|-------|
 | `logs.ingest` | ✅ Required | ✅ Required | Same permission |
 | `metrics.ingest` / `events.ingest` | N/A | Not needed for extraction | Metric and event extraction run as pipeline stages on records already ingested — add these scopes only if a client sends metrics or events to those APIs directly |
-| `settings:read` / `settings:write` | N/A | ✅ Required to configure | Permissions for creating and editing custom pipelines and routes (not a token scope for the log shipper) |
+| `settings:objects:read` / `settings:objects:write` | N/A | ✅ Required to configure | Permissions for creating and editing custom pipelines and routes (not a token scope for the log shipper) |
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Metric extraction: *"Extract metrics from the records that match the query."*; custom pipelines: *"OpenPipeline Permissions"* `settings:read`, `settings:write`. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Metric extraction: *"Extract metrics from the records that match the query."*; custom pipelines: *"Permissions settings:read, settings:write"*; [Migrate from the classic pipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Processing page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`.</sub>
 
 ### Migration Strategy for API Clients
 
-| Scenario | Action Required |
-|----------|------------------|
+| Scenario | Action Required | Notes |
+|----------|-----------------|-------|
 | **Using OneAgent** | ✅ No code changes | OpenPipeline handles automatically |
 | **Using `/api/v2/logs/ingest`** | ✅ No code changes | Same endpoint works |
 | **Using custom log shippers** | ⚠️ Optional | Add `log.source` field for routing |
@@ -484,8 +493,8 @@ Before migrating, understand these key limits:
 | **Max record size (after processing)** | 16 MB | Record is **dropped** |
 | **Working memory per record** | Limited — no figure published † | Record dropped once processing memory is exhausted |
 | **Log attribute size** | 32 KB (4,096 characters per attribute in an event template) | Attribute is **truncated** |
-| **Max field name length** | 255 characters † | Field creation fails |
-| **Max string field length** | 32 KB † | Content truncated |
+| **Attribute key length (logs)** | 100 bytes | Not stated on the LMA limits page |
+| **Attribute value length (logs)** | 32 kB | Not stated on the LMA limits page |
 
 ### Processing Limits
 
@@ -504,7 +513,8 @@ Before migrating, understand these key limits:
 |-----------|----------------|----------------------|
 | **Logs** | Ingest time minus the log age limit — **older records are dropped** before processing. The limit is 72 hours for environments created after **SaaS 1.348**, and 24 hours for older environments unless Dynatrace Support raises it to 72 on request | **Adjusted** to ingest time + 10 min |
 | **Spans** | 60 minutes past (end time) † | Not adjusted (the adjustment doesn't apply to spans) |
-| **Events** | Ingest time minus 24 hours — older records are dropped | **Adjusted** to ingest time + 10 min |
+| **Events, business events, system events** | Ingest time minus 24 hours — older records are dropped | **Adjusted** to ingest time + 10 min |
+| **Davis events, security events** | Ingest time minus 1 hour — older records are dropped | **Adjusted** to ingest time + 10 min |
 
 > ⚠️ **Important:** Always send data with recent timestamps. Historical data imports require special considerations.
 
@@ -512,7 +522,7 @@ Before migrating, understand these key limits:
 
 | Limit | Value | Notes |
 |-------|-------|-------|
-| **Max custom pipelines** | 100 | Per configuration scope (includes built-in and custom) |
+| **Max pipelines (all types)** | 100 | Per configuration scope; includes custom (standalone and member), built-in and base pipelines |
 | **Max dynamic routes** | 100 routes | Per configuration scope (per `/reference/limits`) |
 | **Max conditions per route** | 10 conditions † | Use AND/OR to combine |
 | **Processor matching condition length** | 4,096 characters | Settings API configurations; 1,500 for legacy configurations |
@@ -540,9 +550,9 @@ OPMIG-02 carries the full list. `dt.entity.host` and `dt.entity.process_group` a
 > 💡 **Design Tip:** The listed entity fields are NOT available during routing or processing. They're added automatically by Dynatrace after the Processing stage, so they can be used in the later stages — such as Bucket assignment and the extraction stages — but not in routing conditions or Processing-stage processors.
 
 > <sub>**Sources:**</sub>
-> - <sub>[OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"The following fields are added after the Processing stage when Dynatrace runs its entity detection."*; *Metric configuration scope*: *"Fields excluded from dynamic route matching conditions and in the Processing stage"* — `dt.entity.*`; *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"The maximum size of a record after processing is 16 MB."*; *"You can extract data on a single record in a maximum of five different pipelines"*</sub>
+> - <sub>[OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"Events, Business Events, System events The ingest time minus 24 hours"*; *"Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour"*; pipelines: *"For all pipeline types, including custom pipelines used as standalone or as member pipelines, built-in pipelines, and base pipelines."*; *"The following fields are added after the Processing stage when Dynatrace runs its entity detection."*; *Metric configuration scope*: *"Fields excluded from dynamic route matching conditions and in the Processing stage"* — `dt.entity.*`; *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"The maximum size of a record after processing is 16 MB."*; *"You can extract data on a single record in a maximum of five different pipelines"*</sub>
 > - <sub>[What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
-> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"For environments created after Dynatrace version 1.348 was released, the default log age limit is 72 hours."* *"For environments created before Dynatrace version 1.348 was released, the default log age limit is 24 hours. The limit can be increased to 72 hours on request."*</sub>
+> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours. The limit can be increased to 72 hours on request."*; *"Attribute key 100 bytes The key of an attribute value"*; *"Attribute value length 32 kB The maximum length of an attribute value"* (read 11/21/2026)</sub>
 
 ---
 

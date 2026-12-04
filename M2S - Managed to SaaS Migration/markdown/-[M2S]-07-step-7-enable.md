@@ -1,6 +1,6 @@
 # M2S-07: Step 7 — Enable: User Enablement and Communication
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 11/17/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/01/2026
 
 A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.
 
@@ -208,7 +208,7 @@ Which column applies depends on whether the tenant runs classic RUM on Grail or 
 Use these queries in training sessions to give users immediate hands-on experience with the SaaS platform:
 
 ```dql
-// Training query 1: Explore recent log data (replaces USQL session queries)
+// Training query 1: Explore recent log data
 fetch logs, from:-1h
 | summarize logCount = count(), by:{loglevel}
 | sort logCount desc
@@ -225,6 +225,7 @@ fetch dt.davis.problems, from:-24h
 
 ```dql
 // Training query 3: Host CPU overview (replaces Managed data explorer)
+// PaaS hosts (paasVendorType set, for example AWS_ECS_FARGATE) report no dt.host.cpu.usage and do not appear here
 timeseries avgCpu = avg(dt.host.cpu.usage), from:-1h, by:{dt.entity.host}
 | fieldsAdd avgCpuValue = arrayAvg(avgCpu)
 | sort avgCpuValue desc
@@ -508,7 +509,7 @@ Do not proceed to Step 8 (Expand) until all items are confirmed.
 - [Dynatrace Community](https://community.dynatrace.com/) — Peer support and shared best practices
 - [DQL Documentation](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language) — Full DQL reference
 - [Notebooks Documentation](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks) — Interactive data exploration
-- [Workflows Documentation](https://docs.dynatrace.com/docs/deliver) — AutomationEngine for alerting and remediation
+- [Workflows Documentation](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows) — AutomationEngine for alerting and remediation
 - [IAM Documentation](https://docs.dynatrace.com/docs/manage/identity-access-management) — User and access management in SaaS
 
 ---

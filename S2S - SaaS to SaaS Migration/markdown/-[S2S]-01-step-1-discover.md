@@ -1,6 +1,6 @@
 # S2S-01: Step 1 — Discover: Migration Scenarios and Inventory
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 10/24/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 The first step in any SaaS-to-SaaS migration is understanding *why* you are migrating between tenants, inventorying what you have, and confirming what migrates automatically versus what requires manual effort. This notebook guides you through discovery, scenario identification, and tool selection.
 
@@ -116,7 +116,7 @@ Understanding portability constraints upfront prevents surprises during executio
 |--------------------|------|-------|
 | Gen3 settings (Settings 2.0) | Monaco, Terraform | Bulk export/import via `monaco download` |
 | Dashboards and notebooks | Monaco (documents type), Terraform | Entity ID references must be updated in target |
-| Workflows and automations | Monaco (automations type), Terraform | Requires OAuth client credentials |
+| Workflows and automations | Monaco (`automation` type), Terraform | Requires a platform token or an OAuth client (not a classic API token) |
 | OpenPipeline rules | Monaco (`settings` type, `builtin:openpipeline.*` schemas — Monaco 2.31.0 removed the `openpipeline` type), Terraform | Bucket references must match target |
 | Grail bucket configuration | Monaco (bucket type), Terraform | Retention policies may differ |
 | SLO definitions | Monaco (`slo-v2` type — Grail/DQL SLOs, Monaco 2.22.0+), Terraform (`dynatrace_platform_slo`; classic SLOs: `dynatrace_slo_v2`) | DQL SLIs and classic entity-selector filters may hard-code entity IDs; classic SLOs are rewritten as DQL SLIs, not copied (S2S-07 §3) |
@@ -144,6 +144,8 @@ Understanding portability constraints upfront prevents surprises during executio
 | **Smartscape topology history** | Computed per-tenant | Rebuilds automatically in target |
 
 > **Important:** Historic data does **not** migrate. Plan for an overlap in which the source stays readable while the target accumulates its own history. A host's OneAgent reports to one tenant at a time, so the overlap is **per wave**, not a period in which both tenants receive the same agent data. Size it from measured history depth in the target (**FAQ-25** §5), not from a fixed number of weeks.
+
+> <sub>**Sources:** [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling) — *"Dynatrace Monaco supports the following authentication options: Platform tokens OAuth clients"*; [terraform-provider-dynatrace (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Platform tokens can't be used for IAM (Account Management) or classic resources."*; [Monaco YAML type fields (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields) — *"Since Dynatrace Monaco CLI version 2.6.0+, the automation type is supported."*</sub>
 
 <a id="entity-inventory"></a>
 
@@ -204,23 +206,27 @@ smartscapeNodes "SERVICE", from:-7d
 smartscapeNodes "FRONTEND"
 | filter frontend.type == "web"
 | summarize app_count = count()
-| append [smartscapeNodes "BROWSER_MONITOR" | summarize browser_monitor_count = count()]
-| append [smartscapeNodes "HTTP_MONITOR" | summarize http_monitor_count = count()]
-| append [smartscapeNodes "NETWORK_AVAILABILITY_MONITOR" | summarize network_monitor_count = count()]
+| append [smartscapeNodes "BROWSER_MONITOR", from: now() - 7d | summarize browser_monitor_count = count()]
+| append [smartscapeNodes "HTTP_MONITOR", from: now() - 7d | summarize http_monitor_count = count()]
+| append [smartscapeNodes "NETWORK_AVAILABILITY_MONITOR", from: now() - 7d | summarize network_monitor_count = count()]
 
 // Smartscape (preferred, verified 07/2026): dt.entity.application maps to the FRONTEND node,
 // filtered on frontend.type == "web" (mobile apps are the same node with frontend.type ==
 // "mobile"). This corrects an earlier note here that claimed no Smartscape equivalent existed.
 // FRONTEND also carries id_classic holding the APPLICATION-* id, for joining migrated and
-// unmigrated queries. Unlike ActiveGate, `fetch dt.entity.application` does still work and remains
-// a genuine fallback — but it reads the classic entity store, which can retain entities Smartscape
+// unmigrated queries. The classic `fetch dt.entity.application` can return 0 even where
+// FRONTEND nodes exist (0 over 30 days on the validation tenant, 11/25/2026, beside 31 web frontends).
+// Use it only to cross-check, never as the count of record. It reads the classic entity store, which can retain entities Smartscape
 // (live topology) no longer lists, so cross-check if the two counts disagree.
+// id_classic is deprecated (semantic dictionary, read 11/30/2026): it "is not generated for new
+// entities". It joins on the source tenant; in a new target tenant, match on id or on names.
 // Smartscape (preferred, verified 07/2026): dt.entity.synthetic_test maps to the BROWSER_MONITOR
 // node (individual steps are a separate BROWSER_MONITOR_STEP node). HTTP monitors are HTTP_MONITOR,
 // multi-protocol monitors NETWORK_AVAILABILITY_MONITOR, private locations SYNTHETIC_LOCATION. This
 // corrects an earlier note here that claimed no Smartscape equivalent existed. Unlike ActiveGate,
 // `fetch dt.entity.synthetic_test` does still work and remains a genuine fallback — it reads the
 // classic entity store, which can retain entities Smartscape (live topology) no longer lists.
+// Monitor counts read 7 days: the default 2 h window hides monitors that have not run recently.
 // Add the three monitor counts together for the "Synthetic Tests" row — browser monitors alone
 // undercount it.
 ```
@@ -245,8 +251,8 @@ smartscapeNodes "ACTIVEGATE"
 // wrong number. The ACTIVEGATE node makes the workaround unnecessary.
 // ActiveGate 1.343 (published 07/15/2026, staged tenant rollout from 07/28/2026) deprecates
 // GET /api/v2/activeGates, /api/v2/activeGates/{agId} and /api/v2/activeGates/groups in favour of
-// this same Smartscape node — the classic entity and the classic REST endpoints were retired as one
-// move. If you need a REST surface in the meantime, the classic Entities API v2 selector
+// this same Smartscape node — the classic REST endpoints are deprecated on SaaS, not
+// removed. If you need a REST surface in the meantime, the classic Entities API v2 selector
 // (GET /api/v2/entities?entitySelector=type("ENVIRONMENT_ACTIVE_GATE")) is a different surface and
 // may still respond; the DQL `fetch dt.entity.*` form does not.
 ```
@@ -307,7 +313,7 @@ Beyond entities, you need a count of configuration objects to estimate migration
 | Classic dashboards | Dashboard API v1 | ___ | 20–200 |
 | Credential vault entries | Environment API v2: `/credentials` (secrets are never returned) | ___ | 5–20 |
 
-¹ Classic only. [Service naming upgrade guide (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/upgrade-guide-service-naming): *"In Latest Dynatrace with Smartscape on Grail, service naming rules (builtin:naming.services) no longer apply."* Inventory them to migrate a Classic target; don't plan to recreate them on a Latest Dynatrace one.
+¹ Classic only. [Service naming upgrade guide (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/upgrade-guide-service-naming): *"In Latest Dynatrace with Smartscape on Grail, service naming rules (builtin:naming.services) no longer apply."* Inventory them to migrate a Classic target. On a Latest Dynatrace target, don't recreate them; plan a replacement instead, above all for SDv1 services, which without naming rules *"fall back to their raw detected name"*. The same guide lists the options: primary tags instead of renaming, an OpenPipeline rule that sets `dt.service.name`, or `service.name` set at the source.
 
 ### Gen3 (Grail) Configuration
 

@@ -1,6 +1,6 @@
 # DTM-02: Cluster Configuration Best Practices
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 02 — Cluster Configuration Best Practices | **Created:** October 2026 | **Last Updated:** 11/10/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 02 — Cluster Configuration Best Practices | **Created:** October 2026 | **Last Updated:** 11/28/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -100,7 +100,7 @@ Cluster event notifications are only as good as the mail path. Three delivery me
 
 Each remote-access user gets the **Admin**, **User** or **Viewer** role. Review what the role allows before granting it: the permissions include *"Run diagnostic operations"*, which *"Allows the user to run diagnostic operations such as service restarts, run diagnostic scripts on Cluster node hosts, and access the database."*
 
-> <sub>**Sources:** [Configure Cluster preferences (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences) — *"All Managed Cluster preference settings are turned on by default."*, [Configure Cluster remote access (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access) — *"Your cluster administrators receive email notifications about pending remote access requests."*, [Remote access reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-remote-access-reference)</sub>
+> <sub>**Sources:** [Configure Cluster preferences (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences) — *"All Managed Cluster preference settings are turned on by default."*, [Configure Cluster remote access (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access) — *"With the Approved scope, your Managed Cluster administrators receive email notifications about pending remote access requests."*, [Remote access reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-remote-access-reference)</sub>
 
 <a id="internet-proxy"></a>
 ## 5. The Internet Proxy
@@ -144,7 +144,7 @@ Maintenance needs root. The Dynatrace service user needs elevated permissions to
 <a id="node-roles"></a>
 ## 8. Node Traffic Roles
 
-Each node can serve web UI traffic, OneAgent traffic, or both. Splitting them is a documented option for larger clusters: *"By configuring one or the other of these options, you can achieve higher stability, better cache behavior, and faster UI response times."* Large clusters already split by default: *"starting with Dynatrace Managed 1.214, web UI traffic is by default turned off when installing the thirteenth and subsequent nodes (or the seventh and subsequent nodes in a data center for Premium High Availability)."*
+Each node can serve web UI traffic, OneAgent traffic, or both. Splitting them is a documented option for larger clusters: *"By configuring one or the other of these options, you can achieve higher stability, better cache behavior, and faster UI response times."* Large clusters already split by default: *"To improve DNS load-balancing performance, web UI traffic is by default turned off when installing the thirteenth and subsequent nodes (or the seventh and subsequent nodes in a data center for Premium High Availability)."*
 
 For a small cluster, leave every node serving both: a three-node cluster that dedicates a node to the UI has fewer nodes left to absorb a failure. In community practice, splitting roles starts to pay off only on larger clusters — verify against your own UI and ingest load. Disabling OneAgent traffic is also the first step before removing a node (DTM-11 §5).
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-12: Coming from Another Tool — How Partial Enablement Handicaps Your Dynatrace Coverage</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 12 — Coming from Another Tool: How Partial Enablement Handicaps Your Coverage | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 11/18/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 12 — Coming from Another Tool: How Partial Enablement Handicaps Your Coverage | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Teams arriving from another monitoring product bring more than their dashboards — they bring an <strong>operating model</strong>. The previous tool trained them: hand-pick which applications get the APM agent, keep logs in the log tool, alert on static thresholds, treat RUM and synthetic as separate products someone else owns, keep security in a different team's scanner. Every one of those habits was rational <em>in a modular tool stack, because the modules genuinely were separate products that didn't talk to each other</em>.</p>
@@ -186,7 +186,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>Environment settings access to review monitoring modes and process-group monitoring rules; <code>storage:*:read</code> scopes for the coverage-audit DQL in §5.</td>
+<td>Environment settings access to review monitoring modes and process-group monitoring rules; <code>storage:*:read</code> table scopes plus <code>storage:buckets:read</code> for the coverage-audit DQL in §5.</td>
 </tr>
 <tr>
 <td><strong>Audience</strong></td>
@@ -299,9 +299,15 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>✓</td>
 </tr>
 <tr>
-<td><strong>Tracing and profiling</strong></td>
+<td><strong>Tracing</strong></td>
 <td>—</td>
 <td>—</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><strong>Profiling</strong></td>
+<td>opt-in</td>
+<td>opt-in</td>
 <td>✓</td>
 </tr>
 <tr>
@@ -332,7 +338,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Log Management reads <em>opt-in</em> in every mode, yet the OneAgent log module is on by default.</strong> The modes page does not define the label. The log ingestion page says <em>&quot;Dynatrace log monitoring is enabled by default but only controls the OneAgent log module capability&quot;</em> and <em>&quot;The only required step after OneAgent installation is to review default ingest rules or create custom log ingest rules&quot;</em> — so the module discovers logs out of the box, and which of them are stored is what you opt into (FAQ-08).</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes">OneAgent monitoring modes (DT docs)</a> — capability matrix (<em>Process injection</em> is marked opt-out for Infrastructure and blank for Discovery; <em>Log Management</em> and <em>Application Security</em> opt-in in all three) and all quoted phrases; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa">Log ingestion via OneAgent (DT docs)</a> — the two log-module quotes; <a href="https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/enable-monitoring-modes">Enable OneAgent monitoring modes (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability">Application &amp; Infrastructure Observability overview — DPS (DT docs)</a> — Full-Stack / Infrastructure / Foundation &amp; Discovery billing split; <a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security (DT docs)</a> — the <em>Support overview</em> marks third-party and code-level vulnerability detection as limited in Infrastructure and Discovery. <strong>Derived:</strong> the Log Management reading combines the matrix label with the two log-module quotes.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes">OneAgent monitoring modes (DT docs)</a> — capability matrix (<em>Process injection</em> is marked opt-out for Infrastructure and blank for Discovery; <em>Profiling</em> opt-in for Infrastructure and Discovery; <em>Log Management</em> and <em>Application Security</em> opt-in in all three) and all quoted phrases; <a href="https://docs.dynatrace.com/docs/observe/application-observability/profiling">Profiling (DT docs)</a> — <em>&quot;Infrastructure or Discovery: Activate Observability for Developers&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa">Log ingestion via OneAgent (DT docs)</a> — the two log-module quotes; <a href="https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/enable-monitoring-modes">Enable OneAgent monitoring modes (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability">Application &amp; Infrastructure Observability overview — DPS (DT docs)</a> — Full-Stack / Infrastructure / Foundation &amp; Discovery billing split; <a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security (DT docs)</a> — the <em>Support overview</em> marks third-party and code-level vulnerability detection as limited in Infrastructure and Discovery. <strong>Derived:</strong> the Log Management reading combines the matrix label with the two log-module quotes.</sub></p>
 </blockquote>
 <p><a id="cascade"></a></p>
 <h2>3. The Dependency Cascade — Why Layers Multiply</h2>
@@ -364,7 +370,7 @@ For environments where SVG doesn't render
 <h2>4. Going Down the List — Habit, Gap, Handicap</h2>
 <p>Work down this list against your own estate. Each row: the operating habit the previous tool trained, what still works without the item, what stops working, and what degrades silently — the silent column is where migrations get judged a year later.</p>
 <h3>4.1 Full-Stack mode (vs. &quot;we hand-picked apps for the APM agent&quot;)</h3>
-<p>Legacy APM charged per instrumented app, so curating the list was cost discipline. In Dynatrace the mode ladder (§2) is the cost control — curating by <em>withholding Full-Stack</em> instead means: no tracing/profiling, no automatic service detection, no code-level visibility on the withheld hosts, <strong>and only limited Application Security detection</strong> on them (Runtime Application Protection still runs — §4.9). <strong>Silently degraded:</strong> Davis RCA and Smartscape wherever the un-covered hosts sit in a dependency chain — the gap spreads beyond the hosts themselves.</p>
+<p>Legacy APM charged per instrumented app, so curating the list was cost discipline. In Dynatrace the mode ladder (§2) is the cost control — curating by <em>withholding Full-Stack</em> instead means: no tracing, no profiling unless Observability for Developers is activated, no automatic service detection, no code-level visibility on the withheld hosts, <strong>and only limited Application Security detection</strong> on them (Runtime Application Protection still runs — §4.9). <strong>Silently degraded:</strong> Davis RCA and Smartscape wherever the un-covered hosts sit in a dependency chain — the gap spreads beyond the hosts themselves.</p>
 <h3>4.2 Deep monitoring per process group (vs. &quot;we disabled the agent on sensitive processes&quot;)</h3>
 <p>The old reflex was risk management against a third-party agent. Dynatrace's control surface is per-PG monitoring rules — but a blanket carry-over of old exclusion lists means Full-Stack hosts delivering Infrastructure value: <em>&quot;deep monitoring rules only affect service- and code-level monitoring&quot;</em>, so the excluded PG's requests vanish from traces, and downstream services show it as an opaque called-service. <strong>Audit the inherited exclusions</strong> (§5) — most were written for a different agent's behavior.</p>
 <h3>4.3 End-to-end tracing (vs. &quot;our old APM traced per-service, sampled&quot;)</h3>
@@ -382,7 +388,7 @@ For environments where SVG doesn't render
 <h3>4.9 Application Security (vs. &quot;security has their own scanner&quot;)</h3>
 <p>The scanner sees what <em>could</em> be vulnerable; RVA sees what is <strong>loaded and reachable in running processes</strong>, RAP blocks attacks in-flight. Application Security runs in every monitoring mode, but it <strong>degrades</strong> outside Full-Stack: third-party and code-level vulnerability detection are <em>limited</em>, and the risk context that comes from Full-Stack topology — public exposure, reachable data assets — is reduced, so the Dynatrace Security Score falls back to the CVSS base score rather than reflecting your environment (APPSEC-01 §3). Runtime Application Protection is available in all three modes. Decide AppSec depth <em>inside</em> the Full-Stack decision (§8), because a Full-Stack upgrade needs process restarts before the fuller detection applies.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/process-groups/configuration/pg-monitoring">Process deep monitoring (DT docs)</a> — quoted deep-monitoring scope; <a href="https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes">OneAgent monitoring modes (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security monitoring modes (DT docs)</a> — <em>Support overview</em>: third-party and code-level detection marked limited in Infrastructure and Discovery, Runtime Application Protection in all three; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">OpenPipeline processing (DT docs)</a> — <em>&quot;Sampling might be applied to trace data before it's processed, according to Adaptive Traffic Management for distributed tracing.&quot;</em> <strong>Derived:</strong> the habit framing and silent-degradation calls are synthesis over the documented per-capability prerequisites; mechanics defer to ALERT-02 / AIOPS-02</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/process-groups/configuration/pg-monitoring">Process deep monitoring (DT docs)</a> — quoted deep-monitoring scope; <a href="https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes">OneAgent monitoring modes (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/observe/application-observability/profiling">Profiling (DT docs)</a> — <em>&quot;Infrastructure or Discovery: Activate Observability for Developers&quot;</em>; <a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security monitoring modes (DT docs)</a> — <em>Support overview</em>: third-party and code-level detection marked limited in Infrastructure and Discovery, Runtime Application Protection in all three; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">OpenPipeline processing (DT docs)</a> — <em>&quot;Sampling might be applied to trace data before it's processed, according to Adaptive Traffic Management for distributed tracing.&quot;</em> <strong>Derived:</strong> the habit framing and silent-degradation calls are synthesis over the documented per-capability prerequisites; mechanics defer to ALERT-02 / AIOPS-02</sub></p>
 </blockquote>
 <p><a id="coverage-audit"></a></p>
 <h2>5. Auditing Your Current Coverage with DQL</h2>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-10: Tagging at Source — The Foundation Under Every MZ Replacement</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 11 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/15/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 11 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every replacement for a management zone reads a field on the data. A segment filters on it, an IAM boundary matches it, a workflow routes on it, and an OpenPipeline rule picks a bucket with it. None of them can see an auto-tag or a management zone. So the migration has one prerequisite that sits under all three of its jobs: <strong>the organizational context has to be on the records when they arrive.</strong></p>
@@ -196,7 +196,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:logs:read</code>, <code>storage:metrics:read</code> and <code>storage:entities:read</code> for the §9 queries; <code>settings:objects:write</code> to create central enrichment or OpenPipeline tag rules</td>
+<td><code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:entities:read</code> and <code>storage:smartscape:read</code> (plus <code>storage:buckets:read</code>) for the §9 queries; <code>settings:objects:write</code> to create central enrichment or OpenPipeline tag rules</td>
 </tr>
 <tr>
 <td><strong>Background reading</strong></td>
@@ -680,7 +680,7 @@ fetch dt.semantic_dictionary.fields
 <p><strong>Step 2 — which classic tag keys does the MZ estate rely on?</strong> Each key here is a candidate for a built-in field, a primary tag, a special field, or retirement (MZ2POL-11). Classic tags exist only on the classic entity model, so this step uses it deliberately.</p>
 <pre><code class="language-dql">// Inventory of classic tag keys on hosts — the vocabulary the zones were built from.
 // Classic entity model on purpose: auto-tags live only there. Zero bytes scanned.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, tags
 | expand tags
 | parse tags, &quot;LD:tag_key ':' LD&quot;
@@ -694,7 +694,7 @@ fetch dt.entity.host
 <pre><code class="language-dql">// Host-level readiness: standard tags vs primary tags vs security context.
 // On Smartscape nodes `tags` is a record holding both standard and primary_tags.* keys.
 // Zero bytes scanned.
-smartscapeNodes &quot;HOST&quot;
+smartscapeNodes &quot;HOST&quot;, from:-7d
 | fieldsAdd tag_text = toString(tags)
 | fieldsAdd has_any_tag = tag_text != &quot;{}&quot;,
     has_primary_tag = contains(tag_text, &quot;\&quot;primary_tags.&quot;),

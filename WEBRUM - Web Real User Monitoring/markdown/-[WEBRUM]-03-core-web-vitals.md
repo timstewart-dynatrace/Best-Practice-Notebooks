@@ -1,6 +1,6 @@
 # WEBRUM-03: Core Web Vitals
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 3 of 10 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 3 of 10 | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -27,9 +27,11 @@ Core Web Vitals (CWV) are Google's standardized metrics for measuring real-world
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
 | **RUM Enabled** | Web applications with Core Web Vitals capture enabled |
-| **Browser Support** | CWV are Chromium-based only (Chrome, Edge); Safari/Firefox have partial support |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:metrics:read` |
+| **Browser Support** | The browser APIs behind LCP and INP exist in Chromium browsers (Chrome, Edge), Firefox (LCP from 122, INP from 144) and Safari 26.2+. The Layout Instability API behind CLS exists only in Chromium browsers, so expect CLS values mainly from Chromium traffic. Check per browser in your own data before comparing CWV across browsers. |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:metrics:read`, `storage:buckets:read` |
 | **Previous Notebook** | WEBRUM-01: RUM Fundamentals |
+
+> <sub>**Sources:** [LargestContentfulPaint (MDN browser-compat-data GitHub)](https://github.com/mdn/browser-compat-data/blob/main/api/LargestContentfulPaint.json), [PerformanceEventTiming (MDN browser-compat-data GitHub)](https://github.com/mdn/browser-compat-data/blob/main/api/PerformanceEventTiming.json) (`interactionId`, used for INP), [LayoutShift (MDN browser-compat-data GitHub)](https://github.com/mdn/browser-compat-data/blob/main/api/LayoutShift.json); version data read 12/02/2026.</sub>
 
 <a id="understanding-cwv"></a>
 
@@ -43,7 +45,7 @@ Google defines three Core Web Vitals that reflect real user experience:
 | **INP** | Interaction to Next Paint | Interactivity responsiveness | ≤ 200ms | 200ms – 500ms | > 500ms |
 | **CLS** | Cumulative Layout Shift | Visual stability | ≤ 0.1 | 0.1 – 0.25 | > 0.25 |
 
-> **Note:** INP replaced FID (First Input Delay) as a Core Web Vital in March 2024. INP measures the latency of *all* interactions during a session, not just the first one.
+> **Note:** INP replaced FID (First Input Delay) as a Core Web Vital in March 2024. INP measures the latency of *all* interactions during a page visit, not just the first one.
 
 ### How Dynatrace Captures CWV
 
@@ -153,9 +155,9 @@ INP measures the time from when a user interacts (click, tap, keypress) to when 
 | Expensive event handlers | High processing time | Debounce, use web workers |
 | Forced layout/reflow | High presentation delay | Batch DOM reads/writes |
 
-> **Long Animation Frames (OneAgent 1.349, published 11/05/2026, staged rollout from 11/09/2026).** RUM JavaScript 1.349 captures Long Animation Frames (LoAF). Each one becomes its own event, flagged `characteristics.has_long_animation_frame`, and the frames are also aggregated on summaries. A long animation frame shows main-thread work that delays rendering, so it is the natural next step when INP is high but the slow handler is not obvious. On the validation tenant the semantic dictionary has no row for the flag yet (11/11/2026). Until 1.349 reaches your tenant and your RUM JavaScript, the bottleneck table above is the working path.
+> **Long Animation Frames (OneAgent 1.349, published 11/05/2026, staged rollout from 11/09/2026).** RUM JavaScript 1.349 captures Long Animation Frames (LoAF). Each one becomes its own event, flagged `characteristics.has_long_animation_frame`, and the frames are also aggregated on summaries. A long animation frame shows main-thread work that delays rendering, so it is the natural next step when INP is high but the slow handler is not obvious. The validation tenant's semantic dictionary lists the flag as `experimental` (read 11/22/2026). Check that your RUM JavaScript is on 1.349 and reports it before relying on it; until then, the bottleneck table above is the working path.
 >
-> <sub>**Sources:** [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"LoAFs are now sent as standalone events (characteristics.has_long_animation_frame) and aggregated on summaries."*; re-read 11/11/2026. **Dictionary:** no row for `characteristics.has_long_animation_frame`, read 11/11/2026 (control: `characteristics.has_user_action` returned `stable`).</sub>
+> <sub>**Sources:** [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"LoAFs are now sent as standalone events (characteristics.has_long_animation_frame) and aggregated on summaries."*; re-read 11/11/2026. **Dictionary:** `characteristics.has_long_animation_frame` (`experimental`), read 11/22/2026.</sub>
 
 ### How INP Appears in New RUM
 
@@ -175,8 +177,8 @@ INP lives on page summary events as two fields:
 // interaction, `reported` = a value was captured — NOT "slow". Score INP against Google's
 // 200 / 500 ms on the value, and count page summaries only (inp.status also sits on view summaries
 // and user actions, which counted each page about three times).
-// Schema-verified, not execution-verified: the validation tenant holds only synthetic-monitor
-// data, which never records an interaction, so the INP columns read null there.
+// Schema-verified, not execution-verified: on the validation tenant (synthetic-monitor data only)
+// every page summary carries inp.status == "below_threshold", so the numeric INP columns read null there.
 // INP by application — measured coverage, p75 and poor share
 fetch user.events, from:-24h
 | filter characteristics.has_page_summary == true
@@ -198,8 +200,8 @@ fetch user.events, from:-24h
 // interaction, `reported` = a value was captured — NOT "slow". Score INP against Google's
 // 200 / 500 ms on the value, and count page summaries only (inp.status also sits on view summaries
 // and user actions, which counted each page about three times).
-// Schema-verified, not execution-verified: the validation tenant holds only synthetic-monitor
-// data, which never records an interaction, so the INP columns read null there.
+// Schema-verified, not execution-verified: on the validation tenant (synthetic-monitor data only)
+// every page summary carries inp.status == "below_threshold", so the numeric INP columns read null there.
 // INP by page — worst p75 first
 fetch user.events, from:-24h
 | filter characteristics.has_page_summary == true

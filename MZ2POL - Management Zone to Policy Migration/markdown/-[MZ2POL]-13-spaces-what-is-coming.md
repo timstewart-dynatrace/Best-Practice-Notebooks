@@ -1,6 +1,6 @@
 # MZ2POL-13: Spaces — What Is Coming and How to Prepare
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 14 of 17 | **Created:** October 2026 | **Last Updated:** 11/11/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 14 of 17 | **Created:** October 2026 | **Last Updated:** 11/26/2026
 
 ## Overview
 
@@ -69,15 +69,15 @@ As of 10/13/2026, re-checked 11/11/2026:
 |---|---|---|
 | Is there a Spaces documentation page or how-to? | **No page found** | Dynatrace docs search |
 | Can an IAM policy condition on `dt.space`? | **Not listed** — the reference has no `storage:dt.space` condition on any Grail permission | IAM policy reference |
-| Is it in a release? | **Not in the SaaS 1.348 GA notes (rollout start 10/12/2026).** A pre-release version listed space-based access control on 09/24/2026; the GA notes do not. **Forthcoming (API 1.351, pre-release, rollout planned from 11/11/2026):** the API changelog adds a `spaceAware` property to the schema definitions returned by `GET /settings/schemas/{schemaId}` and `GET /extensions/{extensionName}/{extensionVersion}/schema` — with no description of what it means | What's new in SaaS 1.348 |
-| Is the field on a tenant? | **On the validation tenant since 11/11/2026 at the latest** — `dt.space` (`experimental`, tagged `permission` only) now returns from `dt.semantic_dictionary.fields`; on 10/13/2026 it did not. A dictionary row is not a feature: there is still no IAM condition or documentation for it | §5 query |
+| Is it in a release? | **Not in the SaaS 1.348 GA notes (rollout start 10/12/2026).** A pre-release version listed space-based access control on 09/24/2026; the GA notes do not. **API 1.351 (rollout start 11/11/2026, staged; verify it has reached your tenant):** the API changelog adds a `spaceAware` property to the schema definitions returned by `GET /settings/schemas/{schemaId}` and `GET /extensions/{extensionName}/{extensionVersion}/schema` — with no description of what it means | What's new in SaaS 1.348 |
+| Is the field on a tenant? | **On the validation tenant since 11/11/2026 at the latest** — `dt.space` (`experimental`, tagged `permission` and `primary-field`, read 11/22/2026) now returns from `dt.semantic_dictionary.fields`; on 10/13/2026 it did not. A dictionary row is not a feature: there is still no IAM condition or documentation for it | §5 query |
 | How does a record get a space? | Not documented | — |
 | How do spaces relate to `dt.security_context`, segments, buckets? | Not documented | — |
-| Do spaces own documents or configuration (alerts, SLOs, settings)? | Not documented — the field description's "delegation of monitoring responsibilities" is not a documented mechanism, and the forthcoming `spaceAware` schema property is undescribed | API changelog 1.351 |
+| Do spaces own documents or configuration (alerts, SLOs, settings)? | Not documented — the field description's "delegation of monitoring responsibilities" is not a documented mechanism, and API 1.351's `spaceAware` schema property is undescribed | API changelog 1.351 |
 
 **What this means for a migration plan:** none of the MZ2POL replacements may depend on Spaces. Access goes through `dt.security_context` and boundaries (MZ2POL-12), filtering through segments (MZ2POL-05), alerting through workflows (MZ2POL-09). Those are documented and available, and they do not need to be undone if Spaces arrive.
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — no `dt.space` condition, checked 10/13/2026. [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — read 09/24/2026 (pre-release) with a Spaces entry; 10/13/2026 and 10/23/2026 (GA, rollout start 10/12/2026) without one. **Dictionary:** no `dt.space` row under `filter contains(name, "space")`, read 10/13/2026 (control: `dt.security_context` returned, `stable`, tagged `permission`); `dt.space` (`experimental`, tagged `permission`) present, read 11/11/2026. [Dynatrace API changelog 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-351) — pre-release (*"Rollout start on Nov 11, 2026 (planned)"*), `spaceAware` listed under *Added property*.</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — no `dt.space` condition, checked 10/13/2026. [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — read 09/24/2026 (pre-release) with a Spaces entry; 10/13/2026 and 10/23/2026 (GA, rollout start 10/12/2026) without one. **Dictionary:** no `dt.space` row under `filter contains(name, "space")`, read 10/13/2026 (control: `dt.security_context` returned, `stable`, tagged `permission`); `dt.space` (`experimental`, tagged `permission`) present, read 11/11/2026. [Dynatrace API changelog 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-351) — *"Rollout start on Nov 11, 2026"*, `spaceAware` listed under *Added property*.</sub>
 
 <a id="where-it-would-sit"></a>
 ## 3. Where a Space Field Would Sit
@@ -161,14 +161,14 @@ This notebook will be revised when any of the following is published:
 | `dt.space` as an IAM condition | MZ2POL-12 gains a Spaces option in the reference architecture; boundaries may gain a line |
 | Spaces delegating configuration ownership | MZ2POL-03's inventory and MZ2POL-11's worksheet gain a "delegated to space" column |
 | `dt.space` moving to `stable` | The §5 check becomes a readiness check rather than a watch |
-| A description of the `spaceAware` schema property (added, undescribed, in the forthcoming API 1.351) | §3 gains which settings schemas a space can scope; MZ2POL-03's inventory may gain a column |
+| A description of the `spaceAware` schema property (added, undescribed, in API 1.351) | §3 gains which settings schemas a space can scope; MZ2POL-03's inventory may gain a column |
 
 ---
 
 ## Summary
 
 1. **One published entry:** `dt.space` is an `experimental` record field tagged `permission` and `primary-field`, described as enabling *"granular scoping and delegation of monitoring responsibilities."*
-2. **Everything else is undocumented** — no page, no IAM condition, no release entry that describes Spaces. The field reached the validation tenant's dictionary by 11/11/2026, still `experimental`, and the forthcoming API 1.351 adds an undescribed `spaceAware` schema property.
+2. **Everything else is undocumented** — no page, no IAM condition, no release entry that describes Spaces. The field reached the validation tenant's dictionary by 11/11/2026, still `experimental`, and API 1.351 (rollout from 11/11/2026) adds an undescribed `spaceAware` schema property.
 3. **Build the migration on documented mechanisms** — `dt.security_context` and boundaries, segments, workflows.
 4. **Prepare with no-regret steps** — team values on the record, one boundary per team, segments per dimension, ownership tags, and an inventory of delegated responsibility.
 5. **Check your tenant** with the §5 query, and re-check on each platform release.

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-03: Assessment and Migration Planning</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 4 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/15/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 4 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook guides you through a comprehensive assessment of your current Management Zone implementation and helps you create a detailed migration plan to the new Policies, Boundaries, and Segments model.</p>
@@ -197,7 +197,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p>The query below provides an approximation of entity distribution:</p>
 <pre><code class="language-dql">// Service distribution by Management Zone
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | expand mz = managementZones
 | summarize serviceCount = count(), by:{managementZone = mz}
 | sort serviceCount desc
@@ -322,7 +322,7 @@ fetch dt.entity.service
 <td>Need separate buckets for logs and spans (metrics: custom buckets only from SaaS 1.349, staged rollout from 10/27/2026)</td>
 </tr>
 <tr>
-<td>Maximum custom buckets per environment: 250 by default from SaaS 1.346 (staged tenant rollout from 08/25/2026); 80 before it</td>
+<td>Maximum custom buckets per environment: 250 by default from SaaS 1.346 (tenant rollout from 08/25/2026); 80 before it</td>
 <td>Plan for scale within your tenant's limit. <em>Organize data</em>, <em>Partition data</em> and the 1.346 release note state 250; the upgrade guide's <em>Data partitioning</em> and <em>Logs bucket strategy</em> pages (published 08/24/2026) still state 80 (read 10/25/2026) — check which default your tenant has before planning to either number</td>
 </tr>
 <tr>

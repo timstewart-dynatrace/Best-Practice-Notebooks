@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-08: Automation &amp; GitOps</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 8 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 8 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> automate the promotion path for dashboards, monitors, workflows, IAM, OpenPipeline, and bucket configs. Migration is only sustainable if post-cutover changes go through the same CI/CD discipline — not via UI clickops that drift out of source control.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Tools</strong></td>
-<td>Git, Terraform ≥1.6, Monaco ≥2.x, Python 3, cloud CLIs (AWS/GCP/Azure)</td>
+<td>Git, Terraform ≥1.6, Monaco 2.24.0+ (the <code>platformToken</code> auth in §4 needs it), Python 3, cloud CLIs (AWS/GCP/Azure)</td>
 </tr>
 <tr>
 <td><strong>Dynatrace access</strong></td>
@@ -425,13 +425,30 @@ on:
   push:
     branches: [main]
 
+env:                                       # every job reads its credentials from secrets
+  TF_VAR_dt_env_url: ${{ secrets.DT_ENV_URL }}              # the provider block's variables (§3)
+  TF_VAR_dt_platform_token: ${{ secrets.DT_PLATFORM_TOKEN }}
+  TF_VAR_dt_client_id: ${{ secrets.DT_CLIENT_ID }}
+  TF_VAR_dt_client_secret: ${{ secrets.DT_CLIENT_SECRET }}
+  TF_VAR_dt_account_id: ${{ secrets.DT_ACCOUNT_ID }}
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}       # the S3 state backend
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+  DT_PROD_URL: ${{ secrets.DT_PROD_URL }}                   # the Monaco manifest's variables (§4)
+  DT_PROD_API_TOKEN: ${{ secrets.DT_PROD_API_TOKEN }}
+  DT_PROD_PLATFORM_TOKEN: ${{ secrets.DT_PROD_PLATFORM_TOKEN }}
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/validate-dql.py terraform/
-      - run: monaco deploy monaco/manifest.yaml --dry-run   # structural check; no tenant contact
+      - name: Install Monaco
+        run: |
+          curl -L https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/latest/download/monaco-linux-amd64 -o monaco
+          chmod +x monaco
+          sudo mv monaco /usr/local/bin/
+      - run: monaco deploy monaco/manifest.yaml --dry-run   # no tenant contact, but the manifest's variables must be set
       - uses: hashicorp/setup-terraform@v3
       - run: |
           cd terraform/envs/prod
@@ -472,6 +489,11 @@ jobs:
           cd terraform/envs/prod
           terraform init
           terraform apply -auto-approve
+      - name: Install Monaco
+        run: |
+          curl -L https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/latest/download/monaco-linux-amd64 -o monaco
+          chmod +x monaco
+          sudo mv monaco /usr/local/bin/
       - run: monaco deploy monaco/manifest.yaml --group production
 </code></pre>
 <h3>Secrets Management</h3>
@@ -483,6 +505,16 @@ jobs:
 <li><strong>CircleCI:</strong> contexts</li>
 </ul>
 <p>Never commit tokens. Every <code>*.env</code> file goes in <code>.gitignore</code>.</p>
+<p>The workflow-level <code>env:</code> above hands each job what it needs. Terraform reads a <code>TF_VAR_&lt;name&gt;</code> environment variable as the value of the declared variable <code>&lt;name&gt;</code>, so the provider block in §3 gets its URL, platform token and OAuth client without a <code>.tfvars</code> file. The S3 backend reads <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code>. Monaco reads the variables the manifest in §4 names, even for a dry-run, which contacts no tenant but stops when one of them is missing. <code>ubuntu-latest</code> has no <code>monaco</code> binary, so each job that runs it installs it first.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://developer.hashicorp.com/terraform/language/values/variables">Input variables (HashiCorp)</a> — <em>&quot;You can set environment variables using the TF_VAR_ prefix to a variable name&quot;</em></sub></li>
+<li><sub><a href="https://developer.hashicorp.com/terraform/language/backend/s3">S3 backend (HashiCorp)</a> — <em>&quot;This can also be sourced from the AWS_ACCESS_KEY_ID environment variable&quot;</em></sub></li>
+<li><sub><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/pkg/manifest/loader/manifest_loader.go">manifest_loader.go, Monaco v2.31.0 (Dynatrace GitHub)</a> — <em>&quot;environment variable %q could not be found&quot;</em></sub></li>
+<li><sub><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/contexts">Contexts reference (GitHub Docs)</a></sub></li>
+</ul>
+</blockquote>
 <p><strong>Workload identity federation (SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout)).</strong> A CI job or other workload that already has its own identity — a GitHub Actions job, an Azure VM with a managed identity, a Kubernetes pod with a projected service account token — can call the Dynatrace API with a short-lived token from its own identity provider, which Dynatrace maps to a service user through a trust policy. That removes the stored Dynatrace secret altogether. The feature page carries a <em>Preview</em> label and says <em>&quot;Workload identity federation is an Early Access feature.&quot;</em> — access is requested through the Preview program. Check that 1.348 has reached your tenant and that your tenant has Early Access; until then, the CI secret stores above remain the working path.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a> — <em>&quot;so no Dynatrace client secret or platform token is ever stored alongside your workload, baked into an image, or saved in a CI secret.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation">Workload identity federation (DT docs)</a> — <em>&quot;Workload identity federation is an Early Access feature.&quot;</em></sub></p>
@@ -511,9 +543,12 @@ def sumo_get(path):
     r.raise_for_status()
     return r.json()
 
-def dt_post(path, body):
-    r = requests.post(f&quot;{DT_URL}{path}&quot;, json=body,
-                      headers={&quot;Authorization&quot;: f&quot;Bearer {DT_TOKEN}&quot;})
+def dt_create_document(name, doc_type, content):
+    # Documents API: name, type and content are required parts; content carries its own Content-Type
+    r = requests.post(f&quot;{DT_URL}/platform/document/v1/documents&quot;,
+                      headers={&quot;Authorization&quot;: f&quot;Bearer {DT_TOKEN}&quot;},
+                      files={&quot;name&quot;: (None, name), &quot;type&quot;: (None, doc_type),
+                             &quot;content&quot;: (&quot;dashboard.json&quot;, json.dumps(content), &quot;application/json&quot;)})
     r.raise_for_status()
     return r.json()
 
@@ -580,7 +615,7 @@ def main():
             continue             # never POST a document that failed preflight
 
         # Dry-run by default; --apply flag pushes to DT
-        # dt_post(&quot;/platform/document/v1/documents&quot;, dt_config)
+        # dt_create_document(dash.get(&quot;title&quot;) or dash[&quot;id&quot;], &quot;dashboard&quot;, dt_config)
 
     for dash_id, title, problems in skipped:
         print(f&quot;SKIPPED {dash_id} ({title}):&quot;)
@@ -646,7 +681,7 @@ def preflight():
 </table>
 <p><code>dt0s01.</code> is not an OAuth token: it is the account SCIM token — <em>&quot;This is an API token. It's used as an authorization method: a valid token allows the user to make changes within the Dynatrace account through SCIM.&quot;</em> The OAuth prefix is <code>dt0s02</code>: <em>&quot;OAuth2 Clients created by users through Account Management to be used with Dynatrace Apps and Account Management API.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication">Dynatrace API authentication (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication">Dynatrace API authentication (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post">Create a document (DT docs)</a> — <em>&quot;The binary content of this document. Its exact type is taken from the Content-Type header, which is thus mandatory.&quot;</em></sub></p>
 </blockquote>
 <p>Wrong scheme → <code>401 Unsupported authorization scheme</code>, even with every scope.</p>
 <h3>What the Local Gate Does and Does Not Cover</h3>
@@ -658,7 +693,7 @@ def preflight():
 </ul>
 <p>So keep the ladder: local preflight on every document → open a <strong>sample</strong> in the Dashboards app on a non-production tenant → then bulk-apply. The sample is what closes the gap, and on a bulk run it is the only thing that catches a systematic translator defect before it multiplies across the whole wave.</p>
 <blockquote>
-<p><strong>Forthcoming/rolling out (SaaS 1.344): a dashboard that fails validation will no longer load.</strong> Published 07/27/2026, staged tenant rollout from 07/29/2026 — verify whether it has reached your tenant. Before 1.344 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names <strong>API- and AI-authored</strong> dashboards as the most affected population — which is exactly what this pipeline emits. This raises the stakes on a bulk loop specifically: a translator defect that used to ship N dashboards with a warning banner now ships N dashboards that do not open. Treat the warning state as a grace period, not a supported state. Full gate: <strong>DASH-07 §5</strong>.</p>
+<p><strong>SaaS 1.346: a dashboard that fails validation will no longer load.</strong> Staged tenant rollout from 08/25/2026 (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>) — verify whether it has reached your tenant. Before 1.346 a failing dashboard still loaded and surfaced validation warnings; after, it does not load at all, and Dynatrace names <strong>API- and AI-authored</strong> dashboards as the most affected population — which is exactly what this pipeline emits. This raises the stakes on a bulk loop specifically: a translator defect that used to ship N dashboards with a warning banner now ships N dashboards that do not open. Treat the warning state as a grace period, not a supported state. Full gate: <strong>DASH-07 §5</strong>.</p>
 </blockquote>
 <p>Keep the dry-run default. <code>--apply</code> should be an explicit, deliberate act on a wave that has already passed preflight and had a sample opened.</p>
 <p><a id="cloud-integration"></a></p>
@@ -768,8 +803,13 @@ jobs:
       run:
         working-directory: terraform/envs/prod
     env:                                   # same credentials the deploy pipeline uses
-      DT_ENV_URL: ${{ secrets.DT_ENV_URL }}
-      DT_API_TOKEN: ${{ secrets.DT_API_TOKEN }}
+      TF_VAR_dt_env_url: ${{ secrets.DT_ENV_URL }}
+      TF_VAR_dt_platform_token: ${{ secrets.DT_PLATFORM_TOKEN }}
+      TF_VAR_dt_client_id: ${{ secrets.DT_CLIENT_ID }}
+      TF_VAR_dt_client_secret: ${{ secrets.DT_CLIENT_SECRET }}
+      TF_VAR_dt_account_id: ${{ secrets.DT_ACCOUNT_ID }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3

@@ -1,6 +1,6 @@
 # APPSEC-05: Security Posture Management
 
-> **Series:** APPSEC — Application Security | **Notebook:** 5 of 10 | **Created:** June 2026 | **Last Updated:** 10/02/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 5 of 10 | **Created:** June 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -22,11 +22,11 @@ Where RVA and RAP are *runtime* signals (what's executing right now), SPM is a *
 
 ## Table of Contents
 
-1. [1. SPM Scope](#scope)
-2. [2. Compliance Frameworks](#frameworks)
-3. [3. DQL: SPM Findings](#dql-spm)
-4. [4. Finding Lifecycle](#lifecycle)
-5. [5. Next Steps](#next)
+1. [SPM Scope](#scope)
+2. [Compliance Frameworks](#frameworks)
+3. [DQL: SPM Findings](#dql-spm)
+4. [Finding Lifecycle](#lifecycle)
+5. [Next Steps](#next)
 6. [References](#references)
 
 ---

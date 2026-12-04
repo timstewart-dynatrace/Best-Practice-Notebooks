@@ -1,6 +1,6 @@
 # ORGNZ-05: Bucket-Level Access Control
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 11/07/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -13,7 +13,7 @@ Bucket-level access control provides a straightforward way to isolate data by te
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS environment with Grail enabled |
-| **Permissions** | `storage:bucket-definitions:read`, `storage:logs:read` |
+| **Permissions** | `storage:bucket-definitions:read`, `storage:buckets:read`, `storage:logs:read` |
 | **Knowledge** | Completed ORGNZ-04 (Permissions in Grail) |
 | **Data** | At least 1 hour of log data |
 
@@ -66,7 +66,7 @@ ALLOW storage:logs:read;  // Then allow table access
 | Default | default_logs, default_events, default_spans | Granted |
 | Custom shared | logs_shared, events_shared, spans_shared | Granted |
 | Custom delivery/accounting | logs_delivery, logs_accounting, events_delivery, events_accounting, spans_delivery, spans_accounting | No Access |
-| Custom infra | logs_infra_cloud, logs_infra_esxi, events_infra, spans_infra | Granted |
+| Custom infra | logs_infra, events_infra, spans_infra | Granted |
 -->
 <a id="policy-examples"></a>
 ## Policy Examples
@@ -134,8 +134,8 @@ Use pattern matching for complex bucket names:
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Team | Policy | Bucket |
 |------|--------|--------|
-| Platform | bucket-name = 'team_platform_*' | team_platform_logs |
-| Checkout | bucket-name = 'team_checkout_*' | team_checkout_logs |
+| Platform | storage:bucket-name STARTSWITH "team_platform_" | team_platform_logs |
+| Checkout | storage:bucket-name STARTSWITH "team_checkout_" | team_checkout_logs |
 For environments where SVG doesn't render
 -->
 
@@ -183,7 +183,8 @@ For users who need access to all default buckets:
 ```
 ALLOW storage:buckets:read WHERE storage:bucket-name STARTSWITH "default_";
 ALLOW storage:events:read, storage:logs:read, storage:metrics:read, 
-      storage:entities:read, storage:bizevents:read, storage:spans:read;
+      storage:entities:read, storage:bizevents:read, storage:spans:read,
+      storage:smartscape:read;
 ```
 
 ### Default Plus Custom Buckets

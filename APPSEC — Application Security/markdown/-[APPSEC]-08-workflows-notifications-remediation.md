@@ -1,6 +1,6 @@
 # APPSEC-08: Workflows, Notifications and Remediation
 
-> **Series:** APPSEC — Application Security | **Notebook:** 8 of 10 | **Created:** June 2026 | **Last Updated:** 10/28/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 8 of 10 | **Created:** June 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -13,7 +13,7 @@ This notebook covers the trigger patterns, the routing decisions, the SLA + burn
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Destination | Content | Trigger |
 |-------------|---------|---------|
-| Jira | AppDev backlog | Risk level >= High, exposed |
+| Jira | AppDev backlog | New/reopened vulnerability, risk level >= High, owner-tag mapped |
 | ServiceNow | Platform changes | SPM findings (CIS/PCI) |
 | PagerDuty | SOC paging | RAP DETECTION_FINDING in prod |
 | Slack | Awareness | Critical or digest |
@@ -23,12 +23,12 @@ This notebook covers the trigger patterns, the routing decisions, the SLA + burn
 
 ## Table of Contents
 
-1. [1. Triggers on Security Events](#triggers)
-2. [2. Routing: Jira / ServiceNow / PagerDuty / Slack](#routing)
-3. [3. Ticket Linkage](#ack-loopback)
-4. [4. SLA and Burn-Rate Alerts](#sla-alerts)
-5. [5. DQL: Backlog Burn-Rate](#dql-sla)
-6. [6. Next Steps](#next)
+1. [Triggers on Security Events](#triggers)
+2. [Routing: Jira / ServiceNow / PagerDuty / Slack](#routing)
+3. [Ticket Linkage](#ack-loopback)
+4. [SLA and Burn-Rate Alerts](#sla-alerts)
+5. [DQL: Backlog Burn-Rate](#dql-sla)
+6. [Next Steps](#next)
 7. [References](#references)
 
 ---
@@ -53,9 +53,9 @@ Security routing uses the workflow **Event trigger** with event type `security.e
 | Event trigger on `security.events` | `event.type == "DETECTION_FINDING" and product.name == "Runtime Application Protection"` | RAP attack alerting |
 | Schedule | — | Digests and SLA sweeps |
 
-Do **not** use the **Problem trigger** for vulnerabilities. It fires on Davis problems — the correlated performance and availability problems — so a SOC workflow built on it never runs for a new vulnerability. Filter the vulnerability trigger to the vulnerability level (`event.level == "VULNERABILITY"`) so each vulnerability transition fires once, not once per affected entity; narrow further with `event.status_transition` (`NEW_OPEN`, `REOPEN`, `CLOSE`, `MUTE`, `UNMUTE` — an `experimental` field) and `vulnerability.risk.level` as needed. Without the `event.status_transition` filter the trigger also fires on mute / unmute and on risk-score changes — the change event is emitted *"whenever a vulnerability's overall status or risk assessment changes"*. Dynatrace's own mapping of the classic *Vulnerability (re)opened* condition filters on `event.level == "ENTITY"`, which fires once per affected entity; the vulnerability level above fires once per vulnerability. RAP detections are one record per observed attack, so that trigger needs a tight filter (production only, risk level) before it pages anyone — event triggers are limited to 1,000 executions per hour.
+Do **not** use the **Problem trigger** for vulnerabilities. It fires on Davis problems — the correlated performance and availability problems — so a SOC workflow built on it never runs for a new vulnerability. Filter the vulnerability trigger to the vulnerability level (`event.level == "VULNERABILITY"`) so each vulnerability transition fires once, not once per affected entity; narrow further with `event.status_transition` (`NEW_OPEN`, `REOPEN`, `CLOSE`, `MUTE`, `UNMUTE` — an `experimental` field) and `vulnerability.risk.level` as needed. Without the `event.status_transition` filter the trigger also fires on mute / unmute and on risk-score changes — the change event is emitted *"whenever a vulnerability's overall status or risk assessment changes"*. Dynatrace's own mapping of the classic *Vulnerability (re)opened* condition filters on `event.level == "ENTITY"`, which fires once per affected entity; the vulnerability level above fires once per vulnerability. RAP detections are one record per observed attack, so that trigger needs a tight filter (production only, risk level) before it pages anyone — event triggers are limited to 1,000 executions per hour. Above that limit, *"executions are throttled (HTTP 429) for up to one hour"*, so an unfiltered paging trigger can drop alerts for that hour.
 
-> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"The Problem trigger starts a workflow when a problem opens, changes, or resolves."*, with Davis problems as its event source, and for `security.events`: *"Use this type to automate remediation or ticketing when new vulnerabilities are detected."* and *"the 1,000 executions per hour limit and the 1,000-character filter expression limit"* (re-read 10/02/2026); [Vulnerability events (DT semantic dictionary)](https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/vulnerability) — *"A vulnerability change event is generated by Dynatrace Runtime Vulnerability Analytics (RVA) whenever a vulnerability's overall status or risk assessment changes"*, transition values `NEW_OPEN ; REOPEN ; CLOSE ; MUTE ; UNMUTE`; [Upgrade security notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting/upgrade-security-notifications) for the classic *Vulnerability (re)opened* mapping.</sub>
+> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"The Problem trigger starts a workflow when a problem opens, changes, or resolves."*, with Davis problems as its event source, and for `security.events`: *"Use this type to automate remediation or ticketing when new vulnerabilities are detected."* and *"the 1,000 executions per hour limit and the 1,000-character filter expression limit"* (re-read 10/02/2026) and *"If this limit is exceeded, executions are throttled (HTTP 429) for up to one hour."* (re-read 11/30/2026); [Vulnerability events (DT semantic dictionary)](https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/vulnerability) — *"A vulnerability change event is generated by Dynatrace Runtime Vulnerability Analytics (RVA) whenever a vulnerability's overall status or risk assessment changes"*, transition values `NEW_OPEN ; REOPEN ; CLOSE ; MUTE ; UNMUTE`; [Upgrade security notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting/upgrade-security-notifications) for the classic *Vulnerability (re)opened* mapping.</sub>
 
 <a id="routing"></a>
 ## 2. Routing: Jira / ServiceNow / PagerDuty / Slack
@@ -88,7 +88,7 @@ So the loop runs one way:
 
 For programmatic changes, the IAM scope is `vulnerability-service:vulnerabilities:write`, held by the service user the workflow runs as (APPSEC-09 § 7).
 
-> <sub>**Sources:** [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/docs/secure/vulnerabilities/concepts) — *"Resolved The vulnerability was closed automatically because the root cause is no longer present."* and *"Muted (Open) The vulnerability is active but all its affected entities were muted by request."*; [Address and track remediation (DT docs)](https://docs.dynatrace.com/docs/secure/vulnerabilities/address-remediation) — *"You can add links to tickets created in your issue tracking system for affected entities"* (re-read 10/02/2026); [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) for `vulnerability-service:vulnerabilities:write`. **Softened:** the one-way loop is community practice built on those documented features.</sub>
+> <sub>**Sources:** [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/docs/secure/vulnerabilities/concepts) — *"Resolved The vulnerability was closed automatically because the root cause is no longer present."* and *"Muted (Open) The vulnerability is active but all its affected entities were muted by request."*; [Address remediation (DT docs)](https://docs.dynatrace.com/docs/secure/vulnerabilities/address-remediation) — *"You can add links to tickets created in your issue tracking system for affected entities"* (re-read 10/02/2026); [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) for `vulnerability-service:vulnerabilities:write`; [Set tracking links for affected entities (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-vulnerabilities-v1/vulnerabilities-id-affected-entities-set-tracking-links-post) — *"To execute this request, you need a platform token or OAuth access token with vulnerability-service:vulnerabilities:write scope."* (re-read 11/30/2026). **Softened:** the one-way loop is community practice built on those documented features.</sub>
 
 <a id="sla-alerts"></a>
 ## 4. SLA and Burn-Rate Alerts

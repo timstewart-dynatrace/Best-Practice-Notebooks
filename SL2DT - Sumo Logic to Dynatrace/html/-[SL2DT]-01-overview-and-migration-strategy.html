@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-01: Overview &amp; Migration Strategy</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 1 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/14/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 1 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this notebook:</strong> establish the strategy, mental model, and vocabulary for migrating from Sumo Logic to Dynatrace. Every decision in the following nine notebooks ladders up to a choice made here.</p>
@@ -171,7 +171,6 @@ sub { font-size: .8em; vertical-align: baseline; }
 </li>
 </ol>
 <p>These changes reinforce — they don't change — the Gen3-first migration baseline documented in this series.</p>
-<hr />
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -451,7 +450,7 @@ For environments where SVG doesn't render
 <li><strong>App teams convert their own assets</strong> using the examples as templates. Each team delivers a PR for core-team review.</li>
 <li><strong>Core team reviews + approves</strong> — becomes the gate for decommissioning the Sumo-side asset.</li>
 </ol>
-<p>This pattern is proven in the NR2DT migrations (NRLC-01 through NRLC-09 apply the same model). Don't skip the review step — it is where best-practice violations get caught before they proliferate.</p>
+<p>Don't skip the review step — it is where best-practice violations get caught before they proliferate.</p>
 <h3>Why App Teams Resist (and How to Handle It)</h3>
 <p>Ownership matters. App teams see monitor conversion as &quot;more work without new value.&quot; Common patterns:</p>
 <ul>

@@ -1,6 +1,6 @@
 # AUTOM-09: Terraform GitOps Setup Recipe
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 9 of 9 | **Created:** May 2026 | **Last Updated:** 10/02/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 9 of 9 | **Created:** May 2026 | **Last Updated:** 11/29/2026
 
 A practical, opinionated recipe for standing up a Terraform GitOps shop for Dynatrace from scratch. This notebook covers what AUTOM-04 (Terraform resources) and AUTOM-07 (CI/CD integration) deliberately don't — repo layout, state backend choices, multi-environment promotion, lifecycle protections, secrets handling end-to-end, team onboarding, and operational realities. Use it as the bootstrap reference; consult AUTOM-04 for resource-level patterns and AUTOM-07 for CI/CD pipeline specifics.
 
@@ -857,7 +857,7 @@ The danger pattern: break-glass change happens, nobody backports it, two weeks l
 
 Scenarios:
 - State bucket accidentally deleted
-- `terraform state rm` removed a resource and the next apply destroyed it
+- `terraform state rm` removed a resource, and the next apply created a duplicate (or failed on a name conflict) because Terraform no longer tracked the original
 - A refresh (`terraform apply -refresh-only`, or the refresh inside a normal plan) wrote bad state due to a provider bug
 
 Recovery sequence:
@@ -882,6 +882,7 @@ Run a state-loss DR drill once a quarter against a non-production environment:
 The drill is not optional — discovering that your "documented" DR procedure has a missing step during an actual incident is the worst time to find out.
 
 > <sub>**Sources:**</sub>
+> - <sub>[terraform state rm (HashiCorp)](https://developer.hashicorp.com/terraform/cli/commands/state/rm) — *"The terraform state rm command removes the binding to an existing remote object without first destroying it."*</sub>
 > - <sub>[Force-unlock state (HashiCorp)](https://developer.hashicorp.com/terraform/cli/commands/force-unlock) — `terraform force-unlock` semantics and safety caveats.</sub>
 > - <sub>[Terraform import (HashiCorp)](https://developer.hashicorp.com/terraform/cli/commands/import) — bringing UI-created resources into Terraform state.</sub>
 > - <sub>[Workspace settings (HashiCorp)](https://developer.hashicorp.com/terraform/cloud-docs/workspaces/settings) — *"Users with admin access to a workspace can force unlock a workspace even if another user has locked it."*</sub>

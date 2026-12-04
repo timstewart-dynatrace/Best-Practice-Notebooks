@@ -1,6 +1,6 @@
 # SPANS-06: Security Analysis with Spans
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 10/28/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Protecting Distributed Traces and Ensuring Compliance
 This notebook demonstrates how to use span data for security analysis, audit for sensitive data exposure, and ensure compliance with regulations.
@@ -29,7 +29,7 @@ Before starting this notebook, ensure you have:
 
 - ✅ Completed previous SPANS notebooks (01-05)
 - ✅ Understanding of HTTP status codes and security concepts
-- ✅ Access to span data containing HTTP attributes (`storage:spans:read`)
+- ✅ Access to span data containing HTTP attributes (`storage:spans:read`, plus `storage:buckets:read`)
 - ✅ Familiarity with OpenPipeline basics
 
 <a id="understanding-sensitive-data-in-spans"></a>
@@ -47,7 +47,7 @@ Distributed traces can inadvertently capture sensitive information:
 | Errors | Stack traces with context | Truncate/filter |
 | Custom Attrs | Business data | Evaluate per case |
 
-PII audit query: fetch spans | filter contains(url.query, "email", caseSensitive: false) or contains(url.query, "password", caseSensitive: false) or contains(url.query, "token", caseSensitive: false)
+PII audit query: fetch spans, from:-1h | filter contains(url.query, "email", caseSensitive: false) or contains(url.query, "password", caseSensitive: false) or contains(url.query, "token", caseSensitive: false)
 -->
 
 ### Fields to Consider for Protection
@@ -197,7 +197,7 @@ HTTP status codes can reveal security-relevant patterns:
 | 429 | Too Many Requests | Rate limiting triggered |
 | 5xx | Server Error | Potential exploit attempts |
 
-Query: fetch spans | filter in(http.response.status_code, {401, 403, 429, 500}) | summarize n = count(), by:{http.response.status_code}
+Query: fetch spans, from:-1h | filter in(http.response.status_code, {401, 403, 429, 500}) | summarize n = count(), by:{http.response.status_code}
 -->
 
 ```dql
@@ -440,7 +440,7 @@ Routing chooses a **pipeline**; the pipeline's **Bucket assignment** stage choos
 | Route matcher (first match wins) | Target pipeline | Its Bucket assignment |
 |----------------------------------|-----------------|-----------------------|
 | `matchesValue(dt.service.name, "payment*") or matchesValue(dt.service.name, "auth*")` | `sensitive-spans` | `spans_sensitive` |
-| `matchesValue(deployment.environment, "production")` | `production-spans` | `spans_production` |
+| `matchesValue(deployment.environment.name, "production")` | `production-spans` | `spans_production` |
 | *(default route)* | default pipeline | `default_spans` |
 
 Spans OpenPipeline configuration is covered in **SPANS-07** and **OPIPE-02**.
@@ -472,7 +472,7 @@ fetch spans, from:-1h
 
 ### PCI DSS Compliance
 
-- **Do not let** full card numbers reach traces — PCI DSS calls for stored card numbers to be rendered unreadable; confirm the controls that apply to you with your compliance team
+- **Do not let** full card numbers reach traces — PCI DSS sets requirements for protecting stored card numbers; confirm the controls that apply to you with your compliance team
 - **Mask** cardholder data in all traces
 - **Mask** at ingestion rather than relying on storage encryption alone
 - **Audit** access to payment-related traces
@@ -495,7 +495,7 @@ fetch spans, from:-1h
 | summarize {
     request_count = count(),
     unique_routes = countDistinct(http.route),
-    error_count = countIf(span.status_code == "error")
+    error_count = countIf(span.status_code == "error" or http.response.status_code >= 500)
   }, by:{dt.service.name}
 | sort request_count desc
 ```
@@ -504,7 +504,7 @@ fetch spans, from:-1h
 
 ```dql
 // SECURE: Use http.route (pattern) instead of url.path (full URL)
-// http.route: /users/:id (pattern, no PII)
+// http.route: /users/:id (pattern; a route derived from the path can still keep literal segments)
 // url.path: /users/john.doe@email.com (actual value, potential PII)
 
 fetch spans, from:-1h

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-10: DQL for Mobile Analytics</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A comprehensive DQL reference for mobile analytics — querying the app inventory, user actions, crashes, app starts, device/OS segmentation, and geolocation from Grail <code>user.events</code> and <code>user.sessions</code>. This notebook is designed as a <strong>reusable query template library</strong> that SREs and platform engineers can copy, adapt, and integrate into dashboards, notebooks, and automation workflows.</p>
@@ -181,7 +181,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:smartscape:read</code> (or <code>storage:entities:read</code> for the classic table)</td>
+<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:buckets:read</code>, <code>storage:smartscape:read</code> (or <code>storage:entities:read</code> for the classic table)</td>
 </tr>
 <tr>
 <td><strong>Mobile App Data</strong></td>
@@ -298,14 +298,17 @@ smartscapeNodes &quot;FRONTEND&quot;
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
 // reached your tenant. The classic table below still works and remains a real fallback.
 // FALLBACK (classic surface -- still functional):
-// fetch dt.entity.mobile_application
+// fetch dt.entity.mobile_application, from:-30d   // classic tables need a window (default: last 2 h)
 // | fields entity.name, id, lifetime, tags
 // | sort entity.name asc
 // | limit 50
 </code></pre>
 <p><strong>Expected output:</strong> A table listing each mobile application entity with its display name, entity ID, lifetime (first seen to last seen), and any assigned tags.</p>
 <blockquote>
-<p><strong>Tip:</strong> Inventory queries (<code>smartscapeNodes</code>, or classic <code>dt.entity.*</code>) do not require a <code>from:</code> time range because they return the current state of the entity, not time-series data.</p>
+<p><strong>Tip:</strong> Smartscape inventory queries (<code>smartscapeNodes</code>) do not require a <code>from:</code> time range because they return the current state of the entity, not time-series data. Classic <code>dt.entity.*</code> tables do: they return only entities whose lifetime overlaps the query timeframe, and the default timeframe is the last 2 hours. Give the classic fallback an explicit window, such as <code>from:-30d</code>.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/querying-monitored-entities">Querying monitored entities (DT docs)</a> — <em>&quot;The lifetime of an entity needs to overlap with the query timeframe for the entity to be included in the query.&quot;</em>; <em>&quot;By default, DQL queries are executed for the last 2 hours&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="user-action-analytics"></a></p>
 <h2>3. User Action Analytics</h2>

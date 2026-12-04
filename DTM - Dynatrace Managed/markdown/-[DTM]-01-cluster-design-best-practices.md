@@ -1,6 +1,6 @@
 # DTM-01: Cluster Design Best Practices
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 01 — Cluster Design Best Practices | **Created:** October 2026 | **Last Updated:** 11/11/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 01 — Cluster Design Best Practices | **Created:** October 2026 | **Last Updated:** 12/04/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -53,7 +53,7 @@ The docs are blunt about up-front sizing: *"Exact sizing of a Managed Cluster is
 | Dimension | What it means | Limit or condition |
 |-----------|---------------|--------------------|
 | **Horizontal** | Add nodes | *"Dynatrace Managed supports up to 42 Cluster nodes."* — from **Managed 1.348**; a cluster on an earlier version is limited to 30 |
-| **Vertical** | More RAM or CPU per node | *"When adding CPUs or RAM, keep all nodes equally sized."* |
+| **Vertical** | More RAM or CPU per node | Every node of a multi-node cluster must *"Have the same hardware configuration"*; with Log Monitoring, *"When adding CPUs or RAM, keep all nodes equally sized."* |
 | **Storage** | Larger disks | *"Use resizable disk volumes."* (§5) |
 
 Two design consequences:

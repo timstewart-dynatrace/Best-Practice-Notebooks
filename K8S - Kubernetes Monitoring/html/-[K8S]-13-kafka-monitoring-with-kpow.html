@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-13: Kafka Monitoring with Kpow</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 13 of 14 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 13 of 14 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Kpow (by Factor House) is an all-in-one toolkit for managing, monitoring, and learning about Apache Kafka clusters. When deployed on Kubernetes alongside Dynatrace, you get deep Kafka observability by combining Kpow's calculated telemetry with Dynatrace's infrastructure monitoring and alerting capabilities.</p>
@@ -388,6 +388,9 @@ kubectl create secret generic kpow-license \
 <pre><code class="language-yaml"># kpow-values.yaml
 replicaCount: 1
 
+# Load LICENSE_ID and LICENSE_CODE from the Step 2 secret as environment variables
+envFromSecret: kpow-license
+
 env:
   # Kafka cluster connection
   BOOTSTRAP: &quot;kafka-broker-0.kafka:9092,kafka-broker-1.kafka:9092&quot;
@@ -430,6 +433,9 @@ kubectl get pods -n kpow
 kubectl port-forward svc/kpow 3000:3000 -n kpow
 curl http://localhost:3000/metrics/v1
 </code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/factorhouse/helm-charts/blob/main/charts/kpow/README.md">Kpow Helm chart README (Factor House GitHub)</a> — <em>&quot;This Helm Chart accepts the name of a secret containing sensitive parameters&quot;</em> (<code>--set envFromSecret=kpow-secrets</code>), <a href="https://github.com/factorhouse/helm-charts/blob/main/charts/kpow/templates/_helpers.tpl">Kpow chart helpers (Factor House GitHub)</a>.</sub></p>
+</blockquote>
 <h3>Resource Sizing Guidelines</h3>
 <table>
 <thead>
@@ -496,9 +502,9 @@ curl http://localhost:3000/metrics/v1
 </tr>
 <tr>
 <td><code>metrics.dynatrace.com/port</code></td>
-<td>No</td>
-<td>First TCP port</td>
-<td>Port where metrics are exposed</td>
+<td>Yes</td>
+<td>First exposed TCP port of the pod</td>
+<td>Port where metrics are exposed. The docs mark it <em>Required</em>: <em>&quot;By default, Prometheus metrics are available at the first exposed TCP port of the pod. Set metrics.dynatrace.com/port to the respective port.&quot;</em></td>
 </tr>
 <tr>
 <td><code>metrics.dynatrace.com/path</code></td>
@@ -531,7 +537,7 @@ curl http://localhost:3000/metrics/v1
 <pre><code class="language-bash">kubectl get pods -n kpow -o jsonpath='{.items[0].metadata.annotations}' | python3 -m json.tool
 </code></pre>
 <p>To add annotations to an existing Kpow deployment:</p>
-<pre><code class="language-bash">kubectl annotate pods -n kpow -l app=kpow \
+<pre><code class="language-bash">kubectl annotate pods -n kpow -l app.kubernetes.io/name=kpow \
   metrics.dynatrace.com/scrape=&quot;true&quot; \
   metrics.dynatrace.com/port=&quot;3000&quot; \
   metrics.dynatrace.com/path=&quot;/metrics/v1&quot;
@@ -551,7 +557,7 @@ metadata:
     metrics.dynatrace.com/path: &quot;/offsets/v1&quot;
 spec:
   selector:
-    app: kpow
+    app.kubernetes.io/name: kpow   # the label the Factor House chart puts on Kpow pods
   ports:
     - port: 3000
       targetPort: 3000
@@ -682,7 +688,7 @@ timeseries memUsage = sum(dt.kubernetes.container.memory_working_set, rollup: av
 <pre><code class="language-dql">// Kpow error logs
 fetch logs, from:-1h
 | filter k8s.namespace.name == &quot;kpow&quot;
-| filter loglevel == &quot;ERROR&quot; or loglevel == &quot;WARN&quot;
+| filter status == &quot;ERROR&quot; or status == &quot;WARN&quot;
 | fields timestamp, loglevel, content, k8s.pod.name
 | sort timestamp desc
 | limit 50
@@ -904,7 +910,7 @@ fetch events, from:-24h
 //   span.status_code is the real field (otel.status_code does not exist),
 //   its values are lowercase (&quot;error&quot;, never &quot;ERROR&quot;),
 //   and it is null on successful spans, so derive successes as total - errors.
-// Group by dt.service.name: service.name exists only on OpenTelemetry spans.
+// Group by dt.service.name: service.name is rare on OneAgent spans.
 //
 // If this returns nothing, check span.kind before assuming a healthy fleet:
 //   fetch spans, from:-1h | summarize c = count(), by:{span.kind}

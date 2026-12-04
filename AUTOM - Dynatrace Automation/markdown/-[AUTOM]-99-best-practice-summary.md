@@ -1,6 +1,6 @@
 # AUTOM-99: Best Practice Summary
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 10/02/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 This notebook consolidates every actionable best practice from the AUTOM series (notebooks 01-09) into a single reference. Each practice is definitive: it tells you exactly what to set, not what to consider.
 
@@ -39,15 +39,15 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|----------------|----------|
-| Use least-privilege scopes | Grant only `settings.read`, `settings.write`, `ReadConfig`, `WriteConfig` for config tools. Add `ExternalSyntheticIntegration` only when managing synthetics. | Critical |
-| Configure a platform credential **and** a classic API token | A Platform Token **or** an OAuth client covers Settings 2.0 and platform resources (Workflows, Documents, Segments); with the Terraform provider set `DYNATRACE_HTTP_OAUTH_PREFERENCE=true` when using a Platform Token for those. A classic API Token (`dt0c01.*`) is still required for Synthetics and `dynatrace_slo_v2`. Account IAM resources need an OAuth client (`client_id`, `client_secret`, `account_id`). In Monaco, reference them as `auth.token` plus `auth.platformToken` or `auth.oAuth` — access and platform tokens are not interchangeable. | Critical |
+| Use least-privilege scopes | For a Platform Token or OAuth client, grant `settings:objects:read` / `settings:objects:write` plus only the platform scopes each resource needs. For a classic API Token (classic and hybrid environments only), grant only `settings.read`, `settings.write`, `ReadConfig`, `WriteConfig` for config tools. Add `ExternalSyntheticIntegration` only when managing synthetics. | Critical |
+| Configure a platform credential **and** a classic API token | A Platform Token **or** an OAuth client covers Settings 2.0 and platform resources (Workflows, Documents, Segments); with the Terraform provider set `DYNATRACE_HTTP_OAUTH_PREFERENCE=true` when using a Platform Token for those. A classic API Token (`dt0c01.*`) is still required for Synthetics and `dynatrace_slo_v2` in classic and hybrid environments; in a Latest Dynatrace environment, *"Classic access tokens don't exist"*. Account IAM resources need an OAuth client (`client_id`, `client_secret`, `account_id`). In Monaco, reference them as `auth.token` plus `auth.platformToken` or `auth.oAuth` — access and platform tokens are not interchangeable. | Critical |
 | Never hardcode tokens | Store tokens in environment variables, HashiCorp Vault, AWS Secrets Manager, or equivalent secret store. | Critical |
 | Separate tokens per environment | Create distinct tokens for dev, staging, and production tenants. Never share tokens across environments. | Critical |
 | Rotate tokens on a schedule | Set a rotation cadence (e.g., 90 days). For short-lived tokens, retrieve from Vault at pipeline runtime. | Recommended |
 | Prefer Platform Tokens over classic Access Tokens | Platform Tokens scope to the user's existing permissions and simplify token management. | Recommended |
 | Authenticate pipelines as a service user | Issue a platform token for a service user (AUTOM-96), or create an OAuth client whose subject user is that service user — never a person's own credentials. Account IAM resources need an OAuth client: platform tokens can't be used for IAM (Account Management). | Recommended |
 
-> <sub>**Sources:** [OAuth clients (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients) — *"This needs to be an active user, and either a service user or any user with account-user-management permission."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"They can be assigned to the user creating them or to a service user that the creating user has access to."*; [Provider configuration (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Platform tokens can't be used for IAM (Account Management) or classic resources."*</sub>
+> <sub>**Sources:** [OAuth clients (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients) — *"This needs to be an active user, and either a service user or any user with account-user-management permission."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"They can be assigned to the user creating them or to a service user that the creating user has access to."*; [Settings API POST objects (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object) — *"you need an access token with settings.write scope"*, and for a platform token or OAuth client the required scope is `settings:objects:write`; [Upgrade from classic access tokens (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Latest environment Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*; [Provider configuration (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Platform tokens can't be used for IAM (Account Management) or classic resources."*</sub>
 
 ---
 
@@ -59,12 +59,12 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Use Settings 2.0 API for all new configuration | Endpoint: `/api/v2/settings/objects`. Do not use Classic Config API for new configs. | Critical |
 | Discover schemas before creating objects | Call `GET /api/v2/settings/schemas` to find the correct `schemaId`, then `GET /api/v2/settings/schemas/{schemaId}` for field requirements. | Critical |
 | Use bulk POST for multiple objects | Send an array of objects in a single `POST /api/v2/settings/objects` call instead of individual requests. | Recommended |
-| Check before create (idempotency) | Query for existing objects by `schemaIds` and `scopes` before creating. Use `PUT` for updates (idempotent), not `POST`. | Recommended |
+| Check before create (idempotency) | Query for existing objects by `schemaIds` and `scopes` before creating, or give each object a stable `externalId` so a re-run `POST` replaces it instead of creating a duplicate. Use `PUT` to update a known object. | Recommended |
 | Implement exponential backoff on 429 | Retry with increasing delay when rate-limited, and throttle bulk operations client-side. Dynatrace documents no fixed request rate: `429` means the environment's request thread pool and its queue are full, so the limit depends on load. | Recommended |
 | Track object IDs for lifecycle management | Store returned `objectId` values for subsequent update and delete operations. | Recommended |
 | Review existing objects as examples | Before writing new config, `GET /api/v2/settings/objects?schemaIds=<schema>` to see the structure of existing objects in your tenant. | Optional |
 
-> <sub>**Sources:** [Access limit (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/access-limit) — *"You reach the limit when both thread pool and its queue are full or the request times out in the queue (timeout is 10 seconds)."*</sub>
+> <sub>**Sources:** [Access limit (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/access-limit) — *"You reach the limit when both thread pool and its queue are full or the request times out in the queue (timeout is 10 seconds)."*; [Settings API key concepts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/key-concepts) — *"if an object with the given externalId already exists on the target scope, the request replaces it rather than creating a duplicate"*</sub>
 
 ---
 
@@ -119,7 +119,7 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Scope triggers narrowly | Filter triggers by entity tag (ownership), problem category, severity, and a custom DQL filter — management-zone scoping is classic. Do not trigger on all problems. | Critical |
 | Add retries on external calls | Set the task retry `count` (1–99) and `delay` in **seconds** (1–3600) on HTTP tasks and external integrations — e.g., count 3, delay 30. | Recommended |
 | Route errors to a handler task | Add a handler task whose condition is the upstream task's state (`states: {api_call: ERROR}` / Terraform `conditions { states = { api_call = "ERROR" } }`). Workflows have no `on_error` construct. | Recommended |
-| Validate entity type before remediation | Check `entity.type` in a JavaScript task before executing remediation (e.g., only restart `PROCESS_GROUP_INSTANCE`, not hosts). | Recommended |
+| Validate entity type before remediation | Check the root-cause type (`root_cause.smartscape_entity`) in a JavaScript task before executing remediation (e.g., only restart a `PROCESS`, not a `HOST`). `root_cause.smartscape_entity` carries Smartscape types (`PROCESS`, `HOST`), not classic ones such as `PROCESS_GROUP_INSTANCE`; the deprecated `root_cause_entity_id` still holds classic IDs. | Recommended |
 | Debounce flapping alerts | Add delays or deduplication checks for alerts that open/close rapidly. | Recommended |
 | Use manual triggers for testing | Test workflow logic with manual triggers before enabling detected-problem triggers. | Recommended |
 | Log all remediation actions | Ensure every auto-remediation action writes to the Dynatrace audit trail and comments on the originating problem. | Recommended |
@@ -157,10 +157,12 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Schedule drift detection | Run `terraform plan -detailed-exitcode` on a cron schedule (e.g., weekdays 6am UTC). Exit code `2` means drift. Auto-create GitHub Issue on drift. | Recommended |
 | Use Vault for runtime credentials | Retrieve tokens at pipeline runtime from HashiCorp Vault using OIDC/JWT auth instead of static CI/CD secrets. | Recommended |
 | Use reusable workflows for multi-repo orgs | Define a shared `workflow_call` workflow that all team repos invoke. Standardizes plan/apply across the organization. | Recommended |
-| Send deployment events to Dynatrace | `POST /api/v2/events/ingest` with `eventType: CUSTOM_DEPLOYMENT`, commit SHA, and branch name after every deploy. | Recommended |
+| Send deployment events to Dynatrace | After every config deploy, `POST /api/v2/events/ingest` with `eventType: CUSTOM_DEPLOYMENT`, commit SHA, and branch name. For application releases on Latest Dynatrace, send an SDLC deployment event to `/platform/ingest/v1/events.sdlc`, the event type the Release Monitoring dashboard reads (AUTOM-07 §14). | Recommended |
 | Use Kustomize overlays for Operator GitOps | Base DynaKube config + per-cluster patches via `patches:` (`patchesStrategicMerge` is deprecated in Kustomize). Use `apiVersion: dynatrace.com/v1beta6`. | Recommended |
 | Encrypt K8s secrets in Git | Use Sealed Secrets, SOPS, or External Secrets Operator. Never commit plaintext Dynatrace tokens to Git. | Critical |
 | Use a PR template for config changes | Include sections: Description, Type of Change, Environments Affected, Validation Checklist, Rollback Plan. | Optional |
+
+> <sub>**Sources:** [Version detection strategies (DT docs)](https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest) — *"This is the event type the Release Monitoring dashboard consumes."*; [SDLC events (DT docs)](https://docs.dynatrace.com/docs/deliver/pipeline-observability-sdlc-events/sdlc-events) — endpoint `/platform/ingest/v1/events.sdlc`.</sub>
 
 ---
 
@@ -179,8 +181,10 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Lock down Terraform state file access | Restrict HCP Terraform workspace permissions. State files can contain OAuth credentials and IAM binding details. | Recommended |
 | Use brokered self-service for Synthetic monitors | Teams submit declarative requests; a central pipeline owns the environment-wide API token and applies on their behalf. Teams never hold direct API credentials. | Recommended |
 | Use IAM policies for schema-level access | Manage `dynatrace_iam_policy` resources with `statement_query` restricting teams to specific `settings:objects:*` schemas. | Recommended |
-| Document v1 API limitations for auditors | Frame Synthetic v1 API scoping gap as an accepted platform constraint with compensating controls (brokered access, MZ fencing, Sentinel). | Optional |
+| Document v1 API limitations for auditors | First check whether IAM's `synthetic:monitors:write` with a `synthetic:dt.security_context` condition covers your pipeline's API path. Frame what remains of the classic-token scoping gap as an accepted constraint of the Terraform path, with compensating controls (brokered access, Sentinel/OPA guardrails, Vault). See AUTOM-07 §13. | Optional |
 | Use module allowlists in Sentinel | Restrict Terraform plans to only approved modules, preventing teams from using unapproved resource patterns. | Optional |
+
+> <sub>**Sources:** [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `synthetic:dt.security_context`: *"Restricts the permission to synthetic monitors assigned to the matching security context."*</sub>
 
 ---
 

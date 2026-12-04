@@ -148,9 +148,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
-<p>A definitive, actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice specifies the exact setting or action, its priority, and its step. No hedging—follow these and your migration succeeds.</p>
+<p>An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice specifies the exact setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.</p>
 <h2>The 9-Step Migration Framework</h2>
 <p>The M2S series follows a structured, step-based approach to Managed-to-SaaS migration:</p>
 <table>
@@ -210,7 +210,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>OneAgent Attribute Enrichment (1.333+):</strong> OneAgent can enrich all telemetry (metrics, spans, logs, events) with primary fields (<code>dt.security_context</code>, <code>dt.cost.costcenter</code>) and primary tags (<code>primary_tags.environment</code>, <code>primary_tags.team</code>) at the source. More efficient than auto-tags — feeds directly into OpenPipeline routing, bucket assignment, and Grail permissions. Configure via <code>oneagentctl --set-host-tag</code> or <code>--set-host-tag</code> at install time. See <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">docs</a>.</p>
+<p><strong>OneAgent Attribute Enrichment (1.333+):</strong> OneAgent can enrich all telemetry (metrics, spans, logs, events) with primary fields (<code>dt.security_context</code>, <code>dt.cost.costcenter</code>) and primary tags (<code>primary_tags.environment</code>, <code>primary_tags.team</code>) at the source. Enriching at the source needs no additional configuration in Dynatrace, and primary tags and fields are the foundation for OpenPipeline routing, bucket assignment, and Grail permissions. Configure via the installer's <code>--set-host-tag</code> parameter at install time, or <code>oneagentctl --set-host-tag</code> on existing installations. See <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">docs</a>.</p>
 </blockquote>
 <h2>The 11-Step Order of Operations (Upgrade Phase)</h2>
 <p>Within the upgrade phase, follow this precise execution order:</p>
@@ -512,7 +512,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Follow the 4-wave deployment order</td>
-<td><strong>Wave 1:</strong> Management zones, auto-tagging rules, host groups. <strong>Wave 2:</strong> Service detection, request attributes, deep monitoring. <strong>Wave 3:</strong> Alerting profiles, anomaly detection, SLOs. <strong>Wave 4:</strong> Dashboards, remaining configs.</td>
+<td><strong>Wave 1:</strong> Management zones, auto-tagging rules, host groups. <strong>Wave 2:</strong> Service detection, request attributes, deep monitoring, plus the settings on the documented manual-migration list (such as merged services and key requests), re-created by hand. <strong>Wave 3:</strong> Alerting profiles, anomaly detection, SLOs. <strong>Wave 4:</strong> Dashboards, remaining configs.</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -729,22 +729,22 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Compare entity counts against inventory</td>
-<td>Run <code>fetch dt.entity.host, from:-24h | summarize count()</code> (and the same window for service, application, process_group, synthetic_test). Without <code>from:</code>, only entities seen in the last 2 hours are counted. Counts must match the planning-phase inventory.</td>
+<td>Run <code>fetch dt.entity.host, from:-24h | summarize count()</code> (services and process groups the same way; applications via <code>smartscapeNodes &quot;FRONTEND&quot;, from:-24h | filter frontend.type == &quot;web&quot;</code>, synthetic monitors via <code>smartscapeNodes {&quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NETWORK_AVAILABILITY_MONITOR&quot;}, from:-24h</code>, as in M2S-09 § 1.1). Without <code>from:</code>, only entities seen in the last 2 hours are counted. Counts must match the planning-phase inventory.</td>
 <td>Critical</td>
 </tr>
 <tr>
 <td>Verify metrics flow with no gaps &gt;15 minutes</td>
-<td>Run <code>timeseries avg(dt.host.cpu.usage), from:-1h, by:{dt.entity.host}</code> and check for nulls. Any host returning null has a data gap.</td>
+<td>Run <code>timeseries avg(dt.host.cpu.usage), from:-1h, to:-5m, by:{dt.entity.host}</code> (<code>to:-5m</code> leaves out the minutes still being filled, which read as null on healthy hosts). Any host without a <code>paasVendorType</code> that is missing from the result, or has null buckets, has a data gap. PaaS hosts (for example AWS ECS Fargate) report no <code>dt.host.cpu.usage</code>, so they never appear in this query.</td>
 <td>Critical</td>
 </tr>
 <tr>
 <td>Validate log ingestion is continuous</td>
-<td>Run <code>fetch logs, from:-1h | summarize count(), by:{bin(timestamp, 5m)}</code> and confirm no 5-minute buckets with zero count.</td>
+<td>Run <code>fetch logs, from:-1h, to:-5m | makeTimeseries c = count(default: 0), interval: 5m</code> and confirm no interval is 0 (a <code>summarize … by:{bin()}</code> result leaves empty intervals out, so it never shows a gap).</td>
 <td>Critical</td>
 </tr>
 <tr>
 <td>Confirm distributed traces are flowing</td>
-<td>Run <code>fetch spans, from:-1h | summarize count(), by:{bin(start_time, 5m)}</code>. Zero spans after agent migration means application processes need restart.</td>
+<td>Run <code>fetch spans, from:-1h, to:-5m | makeTimeseries c = count(default: 0), interval: 5m, time: start_time</code> and check for 0 intervals. Zero spans after agent migration means application processes need restart.</td>
 <td>Critical</td>
 </tr>
 <tr>

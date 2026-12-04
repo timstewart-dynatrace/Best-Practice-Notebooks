@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-04: Cloud &amp; SaaS Integrations</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/16/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Extending Visibility Beyond OneAgent</h2>
 <p>While OneAgent provides deep application and infrastructure monitoring, many organizations need visibility into cloud services and SaaS platforms that can't run an agent. This notebook covers how to integrate AWS, Azure, GCP, and third-party SaaS tools into Dynatrace.</p>
@@ -172,6 +172,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>ActiveGate</strong> deployed where required — remote extensions and classic AWS / Azure polling run through an AG; AWS (Clouds app GA) and Azure (Clouds app, SaaS 1.337+) connections and the GCP integration on SaaS need none</li>
 <li>Cloud provider admin access (for AWS/Azure/GCP)</li>
 <li>API credentials for SaaS platforms</li>
+<li>Grail read permissions for the queries: <code>storage:metrics:read</code> (<code>timeseries</code>), <code>storage:smartscape:read</code> (<code>smartscapeNodes</code>), plus <code>storage:buckets:read</code> (required with every table permission)</li>
 </ul>
 <p><a id="integration-overview"></a></p>
 <h2>1. Integration Overview</h2>
@@ -597,7 +598,7 @@ For environments where SVG doesn't render
 <p>Each extension defines its own monitoring-configuration schema — the endpoint, credential and interval fields differ per extension — so there is no generic YAML to copy. Configure it from the extension's page in Hub, or through the Extensions 2.0 API: <code>POST /api/v2/extensions/{extensionName}/monitoringConfigurations</code> with a body of the documented shape, where <code>value</code> follows that extension's schema:</p>
 <pre><code class="language-json">[
   {
-    &quot;scope&quot;: &quot;HOST-D3A3C5A146830A79&quot;,
+    &quot;scope&quot;: &quot;HOST-&lt;host-id&gt;&quot;,
     &quot;value&quot;: { }
   }
 ]
@@ -614,6 +615,10 @@ For environments where SVG doesn't render
 <li>Write the polling logic</li>
 <li>Package and upload to Dynatrace</li>
 </ol>
+<blockquote>
+<p><strong>Python extensions (OneAgent and ActiveGate 1.349+):</strong> build them with a Python 3.14-compatible <code>dt-extensions-sdk</code>. The release note: <em>&quot;Update your Python-based extensions to a version built with a Python 3.14-compatible dt-extensions-sdk before you update OneAgent and ActiveGate to version 1.349. Extensions that are bundled with an older SDK might fail to start after the upgrade.&quot;</em></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349">ActiveGate 1.349 (DT docs)</a> — <em>&quot;Extensions that are bundled with an older SDK might fail to start after the upgrade.&quot;</em></sub></p>
+</blockquote>
 <p><strong>SDK Documentation:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/extensions">Extensions Development</a></p>
 <p><a id="dynatrace-hub"></a></p>
 <h2>6. Dynatrace Hub</h2>

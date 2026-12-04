@@ -1,6 +1,6 @@
 # IAM-99: Best Practice Summary
 
-> **Series:** IAM — IAM Administration | **Notebook:** Bonus Summary | **Created:** March 2026 | **Last Updated:** 11/08/2026
+> **Series:** IAM — IAM Administration | **Notebook:** Bonus Summary | **Created:** March 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -28,7 +28,7 @@ This notebook distills every actionable best practice from the IAM series (IAM-0
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Gen3 IAM enabled |
 | **Prior Reading** | Complete **IAM-01** through **IAM-12** or use this as a reference while working through the series |
-| **Permissions** | `account-viewer` or higher to audit existing IAM configuration |
+| **Permissions** | `account-company-info` to read the account audit log; the **View and manage users and groups** account permission to view IAM configuration |
 
 ## Priority Legend
 
@@ -52,7 +52,7 @@ This notebook distills every actionable best practice from the IAM series (IAM-0
 | 4 | Include groups attribute in SAML assertion | IdP attribute statement: name = `groups`, value = user group memberships | **Critical** | Auth |
 | 5 | Enforce MFA at the IdP level for all Dynatrace users | IdP sign-on policy: Require MFA for the Dynatrace SAML application | **Critical** | Auth |
 | 6 | Use phishing-resistant MFA factors | Factor priority: WebAuthn > TOTP > Push > SMS. Disable SMS if possible | **Recommended** | Auth |
-| 7 | Maintain at least one local admin account | Local Dynatrace account (not SSO-dependent) with `account-user-management`, stored in enterprise vault | **Critical** | Auth |
+| 7 | Maintain at least one local admin account | Local Dynatrace account (not SSO-dependent; email on a domain not federated to your IdP) with `account-user-management`, stored in enterprise vault | **Critical** | Auth |
 | 8 | Test both SP-initiated and IdP-initiated login | Verify: Dynatrace login redirects to IdP AND IdP portal tile lands in Dynatrace | **Recommended** | Auth |
 | 9 | Do not enable assertion encryption | Dynatrace's IdP requirements list *"No assertion encryption"* — protect the assertion with signing (#2) and TLS instead | **Recommended** | Auth |
 
@@ -153,7 +153,7 @@ This notebook distills every actionable best practice from the IAM series (IAM-0
 | 49 | Maintain a service account inventory | Document: owner, purpose, scopes, expiry date, rotation schedule for every OAuth client and API token. Review quarterly | **Recommended** | Tokens |
 | 50 | Use OAuth2 client credentials for new integrations | Prefer OAuth over API tokens for all new automation. API tokens only for legacy compatibility. Required in Phase 3 environments, where classic API token creation is disabled; the `/apiTokens` endpoints are deprecated in API 1.348 (rollout start 10/12/2026, staged tenant rollout) | **Recommended** | Tokens |
 
-> <sub>**Sources:** [OAuth clients (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients), [Token concepts (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/token-concepts).</sub>
+> <sub>**Sources:** [OAuth clients (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients), [Token concepts (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/token-concepts), [Dynatrace API 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348) — *"Rollout start on Oct 12, 2026"*, *"The following endpoints are deprecated"*, [Upgrade API endpoints (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-11-api-tokens/upgrade-api-endpoints) — *"For Phase 3 environments, classic API token creation is disabled"*.</sub>
 
 <a id="audit-and-compliance"></a>
 

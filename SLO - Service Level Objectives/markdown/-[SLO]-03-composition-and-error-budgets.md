@@ -1,6 +1,6 @@
 # SLO-03: Composition and Error Budgets
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 3 of 7 | **Created:** June 2026 | **Last Updated:** 11/19/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 3 of 7 | **Created:** June 2026 | **Last Updated:** 11/26/2026
 
 ## Overview
 
@@ -23,7 +23,7 @@ A single SLI rarely captures a service's health, and a raw SLI percentage is a w
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with Grail and the SLO app |
-| **Permissions** | `storage:metrics:read` |
+| **Permissions** | `storage:metrics:read`, `storage:buckets:read` |
 | **Prior reading** | SLO-01 (fundamentals), SLO-02 (SLIs) |
 
 <a id="budget"></a>

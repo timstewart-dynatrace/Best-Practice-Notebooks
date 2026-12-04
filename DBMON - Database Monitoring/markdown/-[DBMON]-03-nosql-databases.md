@@ -1,6 +1,6 @@
 # DBMON-03: NoSQL Database Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 10/02/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ This notebook covers monitoring NoSQL databases with Dynatrace, including docume
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail (Managed has no Grail, so these DQL cells do not run there) |
 | **OneAgent** | Deployed on application hosts with NoSQL database clients |
-| **Permissions** | `storage:spans:read`, `storage:entities:read` |
+| **Permissions** | `storage:spans:read`, `storage:entities:read`, `storage:buckets:read` |
 | **Data** | Application traffic generating NoSQL database calls |
 | **Prior Reading** | DBMON-01: Database Monitoring Fundamentals |
 
@@ -300,8 +300,8 @@ In this notebook you learned:
 
 ### Where to Go Deeper
 
-- **CLOUD series** (9 notebooks) — Cloud-DB integration for DynamoDB (CloudWatch RU/throttling), Cosmos DB (Azure native), Cloud SQL / Spanner / Bigtable / Firestore (GCP)
-- **AIOPS series** — Davis anomaly detection on NoSQL throughput, error rate, and per-collection latency
+- **CLOUD series** (9 notebooks) — Cloud-DB integration for DynamoDB (AWS), Cosmos DB (Azure native), Cloud SQL / Spanner / Bigtable / Firestore (GCP)
+- **AIOPS series** — anomaly-detection mechanisms (static, auto-adaptive, seasonal) to apply to the NoSQL queries above
 - **DBMON-05** — Query analysis patterns including N+1 detection across NoSQL
 
 ---

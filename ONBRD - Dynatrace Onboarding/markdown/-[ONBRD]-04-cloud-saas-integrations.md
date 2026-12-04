@@ -1,6 +1,6 @@
 # ONBRD-04: Cloud & SaaS Integrations
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 11/16/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/01/2026
 
 ## Extending Visibility Beyond OneAgent
 While OneAgent provides deep application and infrastructure monitoring, many organizations need visibility into cloud services and SaaS platforms that can't run an agent. This notebook covers how to integrate AWS, Azure, GCP, and third-party SaaS tools into Dynatrace.
@@ -27,6 +27,7 @@ While OneAgent provides deep application and infrastructure monitoring, many org
 - **ActiveGate** deployed where required — remote extensions and classic AWS / Azure polling run through an AG; AWS (Clouds app GA) and Azure (Clouds app, SaaS 1.337+) connections and the GCP integration on SaaS need none
 - Cloud provider admin access (for AWS/Azure/GCP)
 - API credentials for SaaS platforms
+- Grail read permissions for the queries: `storage:metrics:read` (`timeseries`), `storage:smartscape:read` (`smartscapeNodes`), plus `storage:buckets:read` (required with every table permission)
 
 <a id="integration-overview"></a>
 ## 1. Integration Overview
@@ -265,7 +266,7 @@ Each extension defines its own monitoring-configuration schema — the endpoint,
 ```json
 [
   {
-    "scope": "HOST-D3A3C5A146830A79",
+    "scope": "HOST-<host-id>",
     "value": { }
   }
 ]
@@ -283,6 +284,10 @@ For SaaS platforms without a pre-built extension, you can build a custom extensi
 2. Define metrics schema in YAML
 3. Write the polling logic
 4. Package and upload to Dynatrace
+
+> **Python extensions (OneAgent and ActiveGate 1.349+):** build them with a Python 3.14-compatible `dt-extensions-sdk`. The release note: *"Update your Python-based extensions to a version built with a Python 3.14-compatible dt-extensions-sdk before you update OneAgent and ActiveGate to version 1.349. Extensions that are bundled with an older SDK might fail to start after the upgrade."*
+>
+> <sub>**Sources:** [ActiveGate 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349) — *"Extensions that are bundled with an older SDK might fail to start after the upgrade."*</sub>
 
 **SDK Documentation:** [Extensions Development](https://docs.dynatrace.com/docs/ingest-from/extensions)
 

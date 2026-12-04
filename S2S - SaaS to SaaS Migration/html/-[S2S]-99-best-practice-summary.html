@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/18/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates <strong>112 actionable best practices</strong> from the S2S series into a single reference organized around the 9-step migration framework. Each practice is definitive: it tells you exactly what to set, when, and why. Use this as a pre-flight checklist and ongoing reference throughout your SaaS-to-SaaS migration.</p>
@@ -575,13 +575,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>33</td>
 <td>Validate export completeness</td>
-<td>Compare <code>ls projects/full-export/settings/ | wc -l</code> against Settings API <code>totalCount</code> per schema</td>
+<td>Compare the configurations the download wrote under <code>&lt;export-dir&gt;/project_&lt;tenant&gt;/</code> (one sub-folder per API or settings schema; Monaco appends the environment name to the project folder, <code>project_&lt;environment&gt;</code> by default, unless <code>--force</code> is passed) against Settings API <code>totalCount</code> per schema. A folder that does not exist also counts 0</td>
 <td><strong>Critical</strong></td>
 </tr>
 <tr>
 <td>34</td>
 <td>Validate export contains no secrets</td>
-<td>Run <code>grep -r &quot;dt0c01&quot; projects/</code> after export and confirm 0 matches</td>
+<td>Run <code>grep -r &quot;dt0c01&quot; &lt;export-dir&gt;/</code> on the folder the download wrote (its <code>--output-folder</code>) and confirm 0 matches. A path that does not exist also returns 0 matches</td>
 <td><strong>Critical</strong></td>
 </tr>
 <tr>
@@ -679,8 +679,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>48</td>
-<td>Deploy IAM via Terraform with <code>account-idm-read</code>, <code>account-idm-write</code>, and <code>iam-policies-management</code> scopes</td>
-<td>These three OAuth scopes are required to manage groups, policies, and bindings</td>
+<td>Deploy IAM via Terraform with <code>account-idm-read</code>, <code>account-idm-write</code>, <code>iam-policies-management</code> and <code>account-env-read</code> scopes</td>
+<td>Groups need the idm scopes; policies and bindings need <code>iam-policies-management</code> plus <code>account-env-read</code></td>
 <td><strong>Critical</strong></td>
 </tr>
 <tr>
@@ -914,7 +914,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>82</td>
 <td>Verify maintenance window timezone settings</td>
-<td>Cron expressions are timezone-sensitive; confirm schedules are correct after import</td>
+<td>Schedules are typed (once, daily, weekly or monthly), each with its own time zone; confirm schedules are correct after import</td>
 <td><strong>Recommended</strong></td>
 </tr>
 <tr>
@@ -959,7 +959,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>87</td>
 <td>Communicate to all personas</td>
-<td>Engineering teams: 4 weeks before cutover; SRE/on-call: 2 weeks before; executives: weekly status</td>
+<td>Application developers and external stakeholders: 2 weeks before cutover; service desk: 1 week before; SRE/platform team: throughout; executives: week 1, then weekly status</td>
 <td><strong>Critical</strong></td>
 </tr>
 <tr>
@@ -983,7 +983,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>91</td>
 <td>Configure SCIM provisioning for the target tenant</td>
-<td>Set new SCIM URL and token; users sync automatically on first login</td>
+<td>Set the Dynatrace SCIM base URL and secret token in your IdP; users and groups then sync automatically from the IdP (one-way), with no manual invitations</td>
 <td><strong>Recommended</strong></td>
 </tr>
 <tr>
@@ -1000,6 +1000,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-scim">access-scim (DT docs)</a> — row 91: <em>&quot;Users in your IdP will automatically be synchronized with Dynatrace, so there is no need to invite them manually&quot;</em>, <em>&quot;SCIM synchronization is one-way from the IdP to Dynatrace&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="step-9-optimize"></a></p>
 <h2>9. Step 9: Optimize — Cutover Validation and Decommission</h2>
 <p><em>Source: S2S-09</em></p>
@@ -1093,7 +1096,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>107</td>
-<td>Expand SLO timeframes to full duration by week 4</td>
+<td>Expand SLO timeframes to full duration after day 30</td>
 <td>Move <code>timeframe_from</code> from <code>now-7d</code> to the full window (e.g. <code>now-30d</code>) once 30 days of target data exist</td>
 <td><strong>Recommended</strong></td>
 </tr>

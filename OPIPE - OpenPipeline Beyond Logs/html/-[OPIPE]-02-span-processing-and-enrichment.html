@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-02: Span Processing &amp; Enrichment</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/26/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Filtering, Enriching, and Routing Distributed Traces at Ingestion</h2>
 <p>Span data from distributed tracing can be high-volume and noisy. Health check probes, readiness endpoints, and internal synthetic calls generate spans that consume storage but rarely provide troubleshooting value. OpenPipeline's <strong>Spans scope</strong> lets you filter, enrich, and route trace data before it reaches Grail — reducing cost and improving signal-to-noise ratio.</p>
@@ -182,7 +182,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:spans:read</code>; <code>settings:objects:write</code> on <code>builtin:openpipeline.spans.pipelines</code> (OpenPipeline configuration is stored as Settings objects). Routing changes need write on <code>builtin:openpipeline.spans.routing</code>, which covers every route in the scope (routing has no owner-based sharing).</td>
+<td><code>storage:buckets:read</code> (required in addition to a table permission), <code>storage:spans:read</code>, <code>storage:metrics:read</code> (self-monitoring metrics, §6); <code>settings:objects:write</code> on <code>builtin:openpipeline.spans.pipelines</code> (OpenPipeline configuration is stored as Settings objects). Routing changes need write on <code>builtin:openpipeline.spans.routing</code>, which covers every route in the scope (routing has no owner-based sharing).</td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -214,7 +214,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><code>service.name</code></td>
-<td>Logical service name set by the OpenTelemetry SDK — present on OTel spans only</td>
+<td>Logical service name set by the OpenTelemetry SDK — present on OTel spans, rare on OneAgent spans</td>
 <td>Route OTel spans by service</td>
 </tr>
 <tr>
@@ -260,7 +260,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>Which service field?</strong> On the validation tenant, <code>service.name</code> was set on 21,586 of 322,799 spans in an hour (6.7%, the OTel ones) while <code>dt.service.name</code> was set on all of them. A query grouped by <code>service.name</code> puts every OneAgent span in one null row, so the DQL cells in this series use <code>dt.service.name</code>. For a pipeline matcher, check in the pipeline's sample-data preview that the field you match on is present on the records at that point.</p>
+<p><strong>Which service field?</strong> On the validation tenant, <code>service.name</code> was set on 21,586 of 322,799 spans in an hour (6.7%, mostly the OTel ones) while <code>dt.service.name</code> was set on all of them. A query grouped by <code>service.name</code> puts almost every OneAgent span in one null row, so the DQL cells in this series use <code>dt.service.name</code>. For a pipeline matcher, check in the pipeline's sample-data preview that the field you match on is present on the records at that point.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Dictionary:</strong> <code>service.name</code> (<code>stable</code>), <code>dt.service.name</code> (<code>stable</code>), <code>dt.smartscape.service</code> (<code>stable</code>), <code>dt.entity.service</code> (<code>deprecated</code>), read 10/02/2026.</sub></p>
@@ -362,7 +362,7 @@ fetch spans, from:-1h
 <td>Business domain tagging</td>
 </tr>
 <tr>
-<td><code>matchesValue(k8s.namespace.name, &quot;*prod*&quot;)</code></td>
+<td><code>matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;, &quot;*-prod&quot;})</code> — your exact naming convention, not <code>&quot;*prod*&quot;</code>, which also matches <code>non-production</code> and <code>preprod</code></td>
 <td><code>environment</code></td>
 <td><code>&quot;production&quot;</code></td>
 <td>Environment classification</td>
@@ -533,6 +533,8 @@ fetch spans, from:-1h
 <h2>6. Monitoring Your Span Pipeline</h2>
 <p>After configuring span processing rules, monitor their effectiveness over time.</p>
 <pre><code class="language-dql">// Span volume trend by pipeline (are drop rules reducing volume?)
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch spans, from:-24h
 | makeTimeseries span_count = count(), by:{dt.openpipeline.pipelines}, interval:1h
 </code></pre>

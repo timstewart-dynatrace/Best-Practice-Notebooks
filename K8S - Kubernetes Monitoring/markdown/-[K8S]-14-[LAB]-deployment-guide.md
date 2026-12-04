@@ -1,6 +1,6 @@
 # K8S-14: Kubernetes Deployment Guide
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 11/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -98,12 +98,15 @@ export DATA_INGEST_TOKEN="<data-ingest-token>"
 ### Step 1: Install the Operator via Helm
 
 ```bash
+# Helm 4.0+: replace --atomic with --rollback-on-failure
 helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --version 1.10.4 \
   --create-namespace \
   --namespace dynatrace \
   --atomic
 ```
+
+> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*.</sub>
 
 The `--atomic` flag ensures the installation is rolled back automatically if any component fails to start.
 
@@ -127,9 +130,15 @@ Expected output:
 
 ```
 NAME                                  READY   STATUS    RESTARTS   AGE
+dynatrace-oneagent-csi-driver-xxxxx   4/4     Running   0          30s
 dynatrace-operator-xxxxxxxxxx-xxxxx   1/1     Running   0          30s
 dynatrace-webhook-xxxxxxxxxx-xxxxx    1/1     Running   0          30s
+dynatrace-webhook-xxxxxxxxxx-xxxxx    1/1     Running   0          30s
 ```
+
+With chart 1.10.4 defaults the webhook runs two replicas, and the CSI driver DaemonSet runs one `dynatrace-oneagent-csi-driver-…` pod per node (only when `csidriver.enabled`, the chart default).
+
+> <sub>**Sources:** [Dynatrace Operator chart 1.10.4 values.yaml (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/v1.10.4/config/helm/chart/default/values.yaml) — webhook `highAvailability: true`, `replicas: 2`; `csidriver.enabled: true`. [CSI driver DaemonSet template (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/v1.10.4/config/helm/chart/default/templates/Common/csi/daemonset.yaml) — containers `server`, `provisioner`, `registrar`, `liveness-probe`.</sub>
 
 > **Note:** The operator and webhook pods must both be `Running` before applying the DynaKube CR. If either pod is in `CrashLoopBackOff`, check the logs with `kubectl logs -n dynatrace <pod-name>`.
 

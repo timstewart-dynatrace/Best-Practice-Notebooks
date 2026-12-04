@@ -1,6 +1,6 @@
 # ONBRD-09: Setting Up Alerts
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 10/26/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 11/30/2026
 
 ## Getting Notified When Things Go Wrong
 Dynatrace's DAVIS AI automatically detects problems, but you need to configure where those alerts go. This notebook covers the Workflows app for modern alerting and notification routing.
@@ -21,7 +21,7 @@ Dynatrace's DAVIS AI automatically detects problems, but you need to configure w
 
 ## Prerequisites
 
-- IAM permissions for Workflows: `automation:workflows:read`, `automation:workflows:write` and `automation:workflows:run` (write can be limited to simple workflows with `automation:workflow-type = "SIMPLE"`), plus `storage:events:read` for the Problem trigger and the queries below
+- IAM permissions for Workflows: `automation:workflows:read`, `automation:workflows:write` and `automation:workflows:run` (write can be limited to simple workflows with `automation:workflow-type = "SIMPLE"`), plus `storage:events:read` for the Problem trigger and the queries below, `storage:system:read` for the `dt.system.events` query, and `storage:buckets:read` (required with every table permission)
 - Permission to create connections under **Settings → Connections** (each connector setup page lists its settings schema)
 - DQL fundamentals (ONBRD-08)
 - Access to notification target (email, Slack, PagerDuty, etc.)
@@ -126,7 +126,7 @@ maintenance.is_under_maintenance == false
 
 > **Select categories in Event category, not in the custom filter.** The two are combined: *"These are AND conditions, not alternatives."* A custom filter that names a category the Event category selection excludes produces *"zero executions, no error, a workflow that looks correctly configured, and never runs."* Keep the custom filter category-agnostic. Then select **Query past events** in the trigger: zero matches in every window in a busy environment almost always means the two contradict each other.
 
-To limit it to production, use the trigger's **Affected entities** tag filter (for example an `environment:production` tag). Do not match on entity IDs: an ID such as `CLOUD_APPLICATION-EADC52AF343668DE` carries no environment or application name — none of 3,210 problems on a validation tenant had `prod` in an affected-entity ID (09/24/2026).
+To limit it to production, use the trigger's **Affected entities** tag filter (for example an `environment:production` tag). Do not match on entity IDs: an ID such as `CLOUD_APPLICATION-<id>` carries no environment or application name — none of 3,210 problems on a validation tenant had `prod` in an affected-entity ID (09/24/2026).
 
 ### Step 4: Add the Action
 
@@ -389,7 +389,7 @@ With alerting configured:
 - **AIOPS series** (8 notebooks) — Davis AI in depth: Causal/Predictive/Generative, anomaly detection mechanisms (static / auto-adaptive / seasonal / multi-dimensional baseline / novelty/forecast), Davis problems & RCA, Davis CoPilot / Dynatrace Assist, AI models, integrations & agentic workflows
 - **WFLOW series** (12 notebooks) — Workflows depth: triggers, actions, AI tasks, scheduled workflows, MCP server integration
 - **ALERT series** (5 notebooks) — Alerting strategy and design: end-to-end architecture, choosing detection, routing and cost, ServiceNow integration
-- **SLO series** (6 notebooks) — Service level objectives and burn-rate alerting
+- **SLO series** (7 notebooks) — Service level objectives and burn-rate alerting
 
 ### Alerting Checklist
 

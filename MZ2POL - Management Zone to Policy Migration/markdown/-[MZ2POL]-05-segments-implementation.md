@@ -1,6 +1,6 @@
 # MZ2POL-05: Migrating Management Zone Filtering to Segments
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 11/07/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -33,7 +33,7 @@ The work is **manual**. There is no button that turns a Management Zone into a s
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail — segments are a Grail-only construct |
 | **Existing Management Zones** | An inventory of the zones you intend to migrate (see MZ2POL-00 and MZ2POL-03) |
-| **Permissions** | `storage:filter-segments:read` and `storage:filter-segments:write` to create segments; `storage:entities:read` and `storage:logs:read` to run the validation queries in §7 |
+| **Permissions** | `storage:filter-segments:read` and `storage:filter-segments:write` to create segments; `storage:smartscape:read`, `storage:logs:read` and `storage:events:read` (plus `storage:buckets:read`) to run the validation queries in §7 |
 | **Enrichment in place** | Host tags, host groups, or Kubernetes metadata must already reach Grail — see §4 for which scenario applies, and pass the MZ2POL-10 readiness gate first; MZ2POL-11 maps each MZ rule to its target field |
 | **Background reading** | ORGNZ-08 and ORGNZ-10 for segment mechanics; this notebook covers the migration, not the feature |
 
@@ -225,7 +225,7 @@ This is the cheapest scenario to migrate and a good first candidate for a pilot 
 // Segment variable definition — extract dimensions from systematic host-group naming.
 // Pattern: <CMDBID>-<AppName>-<component>-<deploymentEnvironment>
 // Live-verified 07/21/2026. smartscapeNodes scans 0 bytes — this costs nothing to run.
-smartscapeNodes "HOST"
+smartscapeNodes "HOST", from:-7d
 | filter isNotNull(dt.host_group.id)
 | parse dt.host_group.id, "LD:CMDBID '-' LD:app '-' LD:component '-' LD:stage"
 | filter isNotNull(CMDBID)
@@ -250,14 +250,14 @@ If your host groups are *not* systematically named, this scenario is unavailable
 
 That is enough for simple setups. For production the guide recommends a richer baseline: *"For most production environments, use Namespace annotations and labels as the baseline."* Map the namespace labels or annotations your teams already maintain through Kubernetes telemetry enrichment, and filter segments on those ([upgrade guide (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments)).
 
-> **Version gate.** The Kubernetes enrichment page is labelled *"Dynatrace Operator version 1.10+"*, *"OneAgent version 1.333+"* and *"ActiveGate version 1.343+"*; annotations on the workload object itself (`Deployment`, `StatefulSet`, `DaemonSet`) additionally carry *"Dynatrace Operator version 1.11+"* and *"ActiveGate version 1.347+"*. Operators, OneAgents and ActiveGates are upgraded cluster by cluster, so verify the versions in each cluster before relying on primary tags there. Until they are in place, the built-in `k8s.cluster.name` and `k8s.namespace.name` fields remain the working path, and namespace-level annotations are the level to use where workload-level ones are not yet supported.
+> **Version gate.** The Kubernetes enrichment page is labelled *"Dynatrace Operator version 1.10+"*, *"OneAgent version 1.333+"* and *"ActiveGate version 1.343+"*; annotations on the workload object itself (`Deployment`, `StatefulSet`, `DaemonSet`) additionally carry *"Dynatrace Operator version 1.11+"* and *"ActiveGate version 1.347+"*. A rule that writes to the **Primary tag** target needs more: *"The Primary tag target requires Dynatrace Operator version 1.10+ (1.11+ for workload and pod rule types), Dynatrace version 1.348+ , and ActiveGate version 1.345+ . In earlier versions, a rule can't write primary tags, so no primary_tags.<key> field appears on your telemetry."* Operators, OneAgents and ActiveGates are upgraded cluster by cluster, so verify the versions in each cluster before relying on primary tags there. Until they are in place, the built-in `k8s.cluster.name` and `k8s.namespace.name` fields remain the working path, and namespace-level annotations are the level to use where workload-level ones are not yet supported.
 >
 > <sub>**Sources:** [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s) — version labels as quoted; *"Annotations on the workload object itself"* apply *"to every pod created by that workload."*</sub>
 
 ```dql
 // Segment variable definition — Kubernetes namespaces.
 // Live-verified 07/21/2026: K8S_NAMESPACE is a real Smartscape node type; 0 bytes scanned.
-smartscapeNodes "K8S_NAMESPACE"
+smartscapeNodes "K8S_NAMESPACE", from:-7d
 | fields namespace = name
 | dedup namespace
 | sort namespace asc
@@ -286,7 +286,7 @@ A plain host tag does not reach signals (logs, spans, metrics, problems) either.
 // Segment variable definition — distinct values of a primary tag.
 // On Smartscape nodes `tags` is a RECORD: access keys with unquoted bracket notation.
 // Live-verified 07/21/2026; 0 bytes scanned.
-smartscapeNodes "HOST"
+smartscapeNodes "HOST", from:-7d
 | fieldsAdd app = tags[primary_tags.application]
 | filter isNotNull(app)
 | fields app
@@ -346,7 +346,7 @@ On Smartscape nodes `dt.security_context` is an **array**, so enumerating its di
 // Segment variable definition — enumerate distinct security-context values.
 // dt.security_context is an ARRAY on Smartscape nodes, hence the expand.
 // Live-verified 07/21/2026; 0 bytes scanned.
-smartscapeNodes "PROCESS"
+smartscapeNodes "PROCESS", from:-7d
 | fields dt.security_context
 | expand dt.security_context
 | filter isNotNull(dt.security_context)
@@ -481,7 +481,7 @@ The question each answers: *does this filter select the same entities the Manage
 ```dql
 // Validate a host-group mapping (scenario 4.2).
 // Compare this count against the host count in the Management Zone.
-smartscapeNodes "HOST"
+smartscapeNodes "HOST", from:-7d
 | filter dt.host_group.id == "PROD-PAYMENTS"
 | fields name, dt.host_group.id
 | sort name asc
@@ -491,7 +491,7 @@ smartscapeNodes "HOST"
 ```dql
 // Validate a prefix-wildcard host-group mapping.
 // Verify the prefix is selective enough before using it in a segment.
-smartscapeNodes "HOST"
+smartscapeNodes "HOST", from:-7d
 | filter startsWith(dt.host_group.id, "PROD-")
 | summarize hosts = count(), by:{dt.host_group.id}
 | sort hosts desc
@@ -501,7 +501,7 @@ smartscapeNodes "HOST"
 ```dql
 // Validate a tag-based mapping (scenarios 4.1, 4.5, 4.6).
 // `tags` is a RECORD on Smartscape nodes -- use unquoted bracket access, NOT matchesValue().
-smartscapeNodes "HOST"
+smartscapeNodes "HOST", from:-7d
 | fieldsAdd env = tags[primary_tags.environment]
 | filter env == "production"
 | fields name, env, dt.host_group.id
@@ -513,7 +513,7 @@ smartscapeNodes "HOST"
 // Coverage audit -- which hosts would the mapping MISS?
 // Any host without the tag falls outside the segment. Review this list before cutover:
 // these are the hosts that silently disappear from the filtered view.
-smartscapeNodes "HOST"
+smartscapeNodes "HOST", from:-7d
 | fieldsAdd env = tags[primary_tags.environment]
 | filter isNull(env)
 | fields name, dt.host_group.id

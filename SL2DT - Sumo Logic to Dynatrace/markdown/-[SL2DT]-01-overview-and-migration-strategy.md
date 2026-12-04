@@ -1,6 +1,6 @@
 # SL2DT-01: Overview & Migration Strategy
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 10/14/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -21,8 +21,6 @@ Three sprint-1.337 changes simplify the Sumo Logic → Dynatrace migration:
 3. **Configuration API → Settings v2 acceleration + Platform tokens.** New automation (SL2DT-08) should target Settings v2 paths and use Platform tokens (`dt0s16`, `Authorization: Bearer`). Classic `dt0c01` still works for legacy paths but is not the default for new pipelines.
 
 These changes reinforce — they don't change — the Gen3-first migration baseline documented in this series.
-
----
 
 ---
 
@@ -143,7 +141,7 @@ For engagements with 50+ teams and 100+ power users, direct delivery doesn't sca
 4. **App teams convert their own assets** using the examples as templates. Each team delivers a PR for core-team review.
 5. **Core team reviews + approves** — becomes the gate for decommissioning the Sumo-side asset.
 
-This pattern is proven in the NR2DT migrations (NRLC-01 through NRLC-09 apply the same model). Don't skip the review step — it is where best-practice violations get caught before they proliferate.
+Don't skip the review step — it is where best-practice violations get caught before they proliferate.
 
 ### Why App Teams Resist (and How to Handle It)
 

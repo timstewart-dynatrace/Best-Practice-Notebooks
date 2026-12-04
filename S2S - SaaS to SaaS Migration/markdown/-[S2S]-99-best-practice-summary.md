@@ -1,6 +1,6 @@
 # S2S-99: Best Practice Summary
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 11/18/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -129,8 +129,8 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 30 | Use the S2S-10 migration scripts for export | Automates Monaco download with a short-lived, auto-revoked read-only token and stages a timestamped folder for `monaco deploy`, with an optional SaaS Upgrade Assistant package; Bash and PowerShell versions provided | **Recommended** |
 | 31 | Plan on `monaco deploy`; treat the SaaS Upgrade Assistant as an optional, rehearsed path | The SUA is documented for a Managed source (*"imports your Dynatrace Managed environment configuration"*); importing a packaged Monaco export (S2S-10 §1) is a field practice — rehearse it on a non-production target and keep `monaco deploy` as the fallback | **Critical** |
 | 32 | Store exported configuration in Git | Commit the Monaco export directory to a Git repository immediately after download | **Critical** |
-| 33 | Validate export completeness | Compare `ls projects/full-export/settings/ \| wc -l` against Settings API `totalCount` per schema | **Critical** |
-| 34 | Validate export contains no secrets | Run `grep -r "dt0c01" projects/` after export and confirm 0 matches | **Critical** |
+| 33 | Validate export completeness | Compare the configurations the download wrote under `<export-dir>/project_<tenant>/` (one sub-folder per API or settings schema; Monaco appends the environment name to the project folder, `project_<environment>` by default, unless `--force` is passed) against Settings API `totalCount` per schema. A folder that does not exist also counts 0 | **Critical** |
+| 34 | Validate export contains no secrets | Run `grep -r "dt0c01" <export-dir>/` on the folder the download wrote (its `--output-folder`) and confirm 0 matches. A path that does not exist also returns 0 matches | **Critical** |
 | 35 | Run `monaco deploy manifest.yaml --environment <target> --dry-run` before any deploy | Checks manifest structure, references and template rendering; it does not contact the tenant, so a deploy can still fail with HTTP 400. Monaco has no `validate` command | **Critical** |
 | 36 | Provision target tenant and verify admin access | Choose the hosting cloud and region deliberately (Azure-hosted regions are *"Available on request"*; Azure Native Dynatrace Service creates a new account and environment); confirm SSO, API token creation, and environment admin role before proceeding | **Critical** |
 | 37 | Configure SSO with full SAML message signing | Create a new SAML application in your IdP for the target tenant — new Entity ID, new ACS URL; never reuse the source SAML app. Dynatrace returns `400` for assertion-only signatures, and Microsoft Entra signs only the assertion by default — set *Sign SAML response and assertion* | **Critical** |
@@ -152,7 +152,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 45 | Deploy IAM groups, policies, and bindings last | IAM `WHERE` clauses reference schemas, buckets, and security contexts that must already exist | **Critical** |
 | 46 | Use `monaco deploy manifest.yaml --environment target` for import | Monaco resolves dependencies automatically within a single run (except IAM) | **Critical** |
 | 47 | Read a clean dry-run as structure-only | Payload errors (HTTP 400) and missing permissions (HTTP 403) surface only at deploy time — deploy to a non-production target first | **Critical** |
-| 48 | Deploy IAM via Terraform with `account-idm-read`, `account-idm-write`, and `iam-policies-management` scopes | These three OAuth scopes are required to manage groups, policies, and bindings | **Critical** |
+| 48 | Deploy IAM via Terraform with `account-idm-read`, `account-idm-write`, `iam-policies-management` and `account-env-read` scopes | Groups need the idm scopes; policies and bindings need `iam-policies-management` plus `account-env-read` | **Critical** |
 | 49 | Reconfigure OneAgent with `oneagentctl` — do not reinstall | Run `oneagentctl --set-server=<target-url>/communication --set-tenant=<target-id> --set-tenant-token=<target-token> --restart-service`, then restart applications monitored with deep code modules | **Critical** |
 | 50 | Route firewall-restricted hosts through ActiveGates | Use `--set-server="https://<ag-host>:9999/communication"` for on-prem or DMZ hosts; semicolon-separate multiple AGs for failover | **Critical** |
 | 51 | Restart application processes after agent reconfiguration | Application processes must restart for the agent to report to the new tenant | **Critical** |
@@ -202,7 +202,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 79 | Shorten SLO timeframes while target history fills | The target tenant has no data from before cutover, so a 30-day SLO reads partial data for 30 days. Start with `timeframe_from = "now-7d"` on `dynatrace_platform_slo`, then move to the full window (S2S-07 §3) | **Critical** |
 | 80 | Align SLO cutover with calendar boundaries | If using calendar-based SLOs, switch at the start of a month or quarter to avoid partial evaluation | **Recommended** |
 | 81 | Port alerting profile severity and tag filters as-is | Ensure the referenced tags exist in the target tenant before deploying alerting profiles | **Critical** |
-| 82 | Verify maintenance window timezone settings | Cron expressions are timezone-sensitive; confirm schedules are correct after import | **Recommended** |
+| 82 | Verify maintenance window timezone settings | Schedules are typed (once, daily, weekly or monthly), each with its own time zone; confirm schedules are correct after import | **Recommended** |
 | 83 | Update maintenance window entity scopes | Source entity references in scope definitions must be remapped to target tenant entities | **Critical** |
 
 <a id="step-8-enable"></a>
@@ -215,13 +215,15 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 84 | Keep the source readable through every wave's overlap | Historical data does not migrate; size each wave's overlap from measured history depth in the target (FAQ-25 §5) | **Critical** |
 | 85 | Treat baseline timescales as estimates and measure them | In community practice: availability 2-3 days; response time and error rate 1-2 weeks; resource utilization 2-4 weeks — confirm per host with the FAQ-25 §5 history-depth query | **Critical** |
 | 86 | Use phased parallel model to control cost | Each host reports to one tenant (OneAgent cannot dual-report), so agent cost does not double; overlap cost comes from integrations, synthetics and forwarders you point at both tenants, plus the per-wave window | **Critical** |
-| 87 | Communicate to all personas | Engineering teams: 4 weeks before cutover; SRE/on-call: 2 weeks before; executives: weekly status | **Critical** |
+| 87 | Communicate to all personas | Application developers and external stakeholders: 2 weeks before cutover; service desk: 1 week before; SRE/platform team: throughout; executives: week 1, then weekly status | **Critical** |
 | 88 | Communicate the SLO baseline gap to stakeholders | SLOs start at 0% in the target and accumulate data over 7-30 days depending on evaluation window | **Critical** |
 | 89 | Warn about Dynatrace Intelligence false positives | Baselines relearn from the target's own data; expect noisier alerting for recently migrated hosts, and route it to a staging channel rather than disabling it | **Recommended** |
 | 90 | Negotiate dual licensing with Dynatrace | Contact your account team to discuss temporary parallel licensing to reduce cost | **Recommended** |
-| 91 | Configure SCIM provisioning for the target tenant | Set new SCIM URL and token; users sync automatically on first login | **Recommended** |
+| 91 | Configure SCIM provisioning for the target tenant | Set the Dynatrace SCIM base URL and secret token in your IdP; users and groups then sync automatically from the IdP (one-way), with no manual invitations | **Recommended** |
 | 92 | Export problem history before decommission | Problem history cannot migrate; export critical incidents as documentation for post-mortem reference | **Recommended** |
 | 93 | Keep a fallback local admin account | If SAML is misconfigured on day of cutover, local admin bypasses SSO | **Critical** |
+
+> <sub>**Sources:** [access-scim (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-scim) — row 91: *"Users in your IdP will automatically be synchronized with Dynatrace, so there is no need to invite them manually"*, *"SCIM synchronization is one-way from the IdP to Dynatrace"*.</sub>
 
 <a id="step-9-optimize"></a>
 ## 9. Step 9: Optimize — Cutover Validation and Decommission
@@ -243,7 +245,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 104 | Export final audit logs from source before decommission | Compliance requires audit trail retention; export before access is lost | **Critical** |
 | 105 | Update all documentation | Replace source tenant URLs, API endpoints, and dashboard links in runbooks, CI/CD pipelines, and architecture diagrams | **Critical** |
 | 106 | Tune Dynatrace Intelligence anomaly detection after the relearn window | Not during it — thresholds set against a half-learned baseline get baked in (FAQ-25 § 5). Route noise to a staging channel first, then tune what actually fired | **Critical** |
-| 107 | Expand SLO timeframes to full duration by week 4 | Move `timeframe_from` from `now-7d` to the full window (e.g. `now-30d`) once 30 days of target data exist | **Recommended** |
+| 107 | Expand SLO timeframes to full duration after day 30 | Move `timeframe_from` from `now-7d` to the full window (e.g. `now-30d`) once 30 days of target data exist | **Recommended** |
 | 108 | Consolidate redundant Synthetic monitors | If consolidating tenants, deduplicate monitors that tested the same endpoints from different tenants | **Optional** |
 | 109 | Replace all remaining entity ID references | Post-migration cleanup ensures configuration is fully portable for future migrations | **Recommended** |
 | 110 | Schedule credential rotation for cloud provider integrations | Rotate within 30 days of cutover for all AWS, Azure, and GCP integrations | **Recommended** |

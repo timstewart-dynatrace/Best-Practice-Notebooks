@@ -148,9 +148,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/06/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
-<p>Definitive best practice settings for OpenPipeline log processing. Each entry specifies the exact configuration — no hedging, no options.</p>
+<p>Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -304,12 +304,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Mask SSNs</td>
-<td>Pattern: <code>[0-9]{3} '-' [0-9]{2} '-' [0-9]{4}</code> in a DQL processor (<code>replacePattern</code>) → <code>[SSN-MASKED]</code></td>
+<td>Pattern: <code>!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]</code> (bounded — unbounded, it rewrites part of a longer digit run such as <code>9123-45-67890</code> or an agent build string) in a DQL processor (<code>replacePattern</code>) → <code>[SSN-MASKED]</code></td>
 <td>Critical</td>
 </tr>
 <tr>
 <td>Mask API keys and tokens</td>
-<td>Pattern: <code>&lt;&lt;(('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '=') [A-Za-z0-9_-]{20,}</code>, plus a second statement for JSON-quoted keys — DPL literals are case-sensitive, so list each casing; include <code>_</code> and <code>-</code>, or keys like <code>sk_live_…</code> stay in clear in a DQL processor (<code>replacePattern</code>) → <code>[KEY-MASKED]</code></td>
+<td>Pattern: <code>&lt;&lt;(('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '=') [A-Za-z0-9_-]{20,}</code> (key=value) → <code>[KEY-MASKED]</code> in a DQL processor (<code>replacePattern</code>). DPL literals are case-sensitive, so list each casing; include <code>_</code> and <code>-</code> in the value class, or keys like <code>sk_live_…</code> stay in clear. For JSON-quoted keys (<code>&quot;api_key&quot;: &quot;…&quot;</code>) add the second statement in OPLOGS-08 §2</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -381,7 +381,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Always alias aggregations</td>
-<td><code>summarize count = count()</code> then <code>sort count desc</code> — anonymous aggregations cannot be referenced</td>
+<td><code>summarize count = count()</code> then <code>sort count desc</code> — an unaliased aggregation's field is named <code>count()</code> and can only be referenced in backticks (<code>sort `count()` desc</code>); an alias is clearer</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -416,7 +416,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Bound one query's scan with <code>scanLimitGBytes</code></td>
-<td><code>fetch logs, scanLimitGBytes:100</code> — whole GB only. The query stops at the limit and may return partial results (<code>SCAN_LIMIT_GBYTES</code> warning); it is a safety stop, not a budget. Avoid <code>-1</code> (no limit)</td>
+<td><code>fetch logs, from:-1h, scanLimitGBytes:100</code> — whole GB only. The query stops at the limit and may return partial results (<code>SCAN_LIMIT_GBYTES</code> warning); it is a safety stop, not a budget. Avoid <code>-1</code> (no limit)</td>
 <td>Optional</td>
 </tr>
 </tbody>
@@ -510,7 +510,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Classify IPs as internal vs external</td>
-<td>Extract IPv4 with <code>parseAll(content, &quot;!&lt;&lt;[A-Za-z0-9.] IPV4ADDR:ip !&gt;&gt;[A-Za-z0-9.]&quot;)</code> — bare <code>IPADDR</code> also matches IPv6 fragments (<code>::0000</code>) and version strings (<code>rv:1.9.2.20</code>), which then read as external — classify with <code>ipIn(ip, {&quot;10.0.0.0/8&quot;, &quot;172.16.0.0/12&quot;, &quot;192.168.0.0/16&quot;})</code>, and list the top EXTERNAL values before trusting that count (OPLOGS-08 §3)</td>
+<td>Extract IPv4 with <code>parseAll(content, &quot;!&lt;&lt;[A-Za-z0-9.] IPV4ADDR:ip !&gt;&gt;[A-Za-z0-9.]&quot;)</code> — bare <code>IPADDR</code> also matches IPv6 fragments (<code>::0000</code>); the bounds skip those and IPv4 shapes glued to letters, digits or dots, but version tokens after <code>/</code> or <code>:</code> (<code>Chrome/133.0.0.0</code>, <code>rv:1.9.2.20</code>) still match and read as external — classify with <code>ipIn(ip, {&quot;10.0.0.0/8&quot;, &quot;172.16.0.0/12&quot;, &quot;192.168.0.0/16&quot;})</code>, and list the top EXTERNAL values before trusting that count (OPLOGS-08 §3)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -563,7 +563,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>9. DQL Cookbook</h2>
 <p>Reference queries consolidated from across the OPLOGS series — copy / paste into your tenant for dashboard tiles, monitoring widgets, or SLO calculations. These were previously embedded in OPLOGS-07 (Analytics &amp; Dashboards); they live here so the main analytics notebook stays focused on the <em>how</em> of building queries rather than serving as a query repository.</p>
 <h3>9.1 Dashboard-Ready Queries</h3>
-<p>Single-value, time-series, breakdown, and percentile queries optimized for dashboard tiles. Drop them directly into a Dashboard tile or Notebook visualization.</p>
+<p>Single-value, time-series, breakdown, table and heat-map queries optimized for dashboard tiles. Drop them directly into a Dashboard tile or Notebook visualization.</p>
 <pre><code class="language-dql">// Single Value: Total Logs (Last Hour)
 fetch logs, from: now() - 1h
 | summarize {total_logs = count()}
@@ -580,9 +580,10 @@ fetch logs, from: now() - 1h
 | summarize {count = count()}, by: {loglevel}
 | sort count desc
 </code></pre>
-<pre><code class="language-dql">// Bar Chart: Top Error Sources
+<pre><code class="language-dql">// Categorical chart: Top Error Sources
 fetch logs, from: now() - 1h
 | filter status == &quot;ERROR&quot;
+| filter isNotNull(k8s.namespace.name)
 | summarize {error_count = count()}, by: {k8s.namespace.name}
 | sort error_count desc
 | limit 10
@@ -599,6 +600,7 @@ fetch logs, from: now() - 6h
 fetch logs, from: now() - 1h
 | filter status == &quot;ERROR&quot;
 | fieldsAdd error_preview = substring(content, from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {
     occurrences = count(),
     first_seen = min(timestamp),
@@ -610,12 +612,13 @@ fetch logs, from: now() - 1h
 <pre><code class="language-dql">// Heat Map: Errors by Hour and Namespace
 fetch logs, from: now() - 24h
 | filter status == &quot;ERROR&quot;
+| filter isNotNull(k8s.namespace.name)
 | fieldsAdd hour_bucket = bin(timestamp, 1h)
 | summarize {error_count = count()}, by: {hour_bucket, k8s.namespace.name}
 | sort hour_bucket asc
 </code></pre>
 <h3>9.2 Operational Dashboard Queries</h3>
-<p>SLO and operational queries: error budgets, top-N services by log volume, per-host log distribution. Designed for an ops-on-call dashboard.</p>
+<p>Operational queries: an operations summary, a namespace health scorecard and an ingestion-pipeline summary. Designed for an ops-on-call dashboard.</p>
 <pre><code class="language-dql">// Operations Summary (last 1h)
 fetch logs, from: now() - 1h
 | summarize {

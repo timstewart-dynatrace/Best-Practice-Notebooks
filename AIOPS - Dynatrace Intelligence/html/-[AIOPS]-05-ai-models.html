@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-05: AI Models — Causal, Predictive, and Generative</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 10/31/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Behind every Dynatrace Intelligence surface there's a specific model doing specific work. This notebook names the models, explains what each one is responsible for, and answers the questions admins ask about them: where do they live, what do they cost, and what is (or is not) bring-your-own.</p>
@@ -320,12 +320,12 @@ timeseries cpu = avg(dt.host.cpu.usage),
 <li><strong>DQL2NL skill</strong> — translates DQL ↔ natural language</li>
 <li><strong>Problem summaries</strong> — narrative explanations in the Problems app</li>
 <li><strong>Dynatrace Assist</strong> — chat surface across the product</li>
-<li><strong>Agentic AI (SaaS 1.346)</strong> — Assist's embedded conversation starters <em>&quot;can reason over tools and your live environment data to investigate and analyze&quot;</em>, once Agentic AI is enabled in the environment settings (AIOPS-04 §1)</li>
+<li><strong>Agentic AI (SaaS 1.346)</strong> — Assist's embedded conversation starters <em>&quot;can reason over tools and your live environment data to investigate and analyze&quot;</em>, and once the agentic AI prerequisites are met the Assist chat runs in agentic mode by default too (AIOPS-04 §1)</li>
 </ol>
 <p><strong>What you don't get:</strong> model selection, fine-tuning on customer data, prompt-template customization. Dynatrace chooses the vendor models; the data-handling terms are the ones on the privacy page cited below — prompts go to LLMs hosted by enterprise vendors, and the DQL generation model is trained on internally generated data rather than customer data.</p>
 <p><strong>What you do get:</strong> vector-based grounding over Dynatrace docs and (via problem context) your own observability data when the assistant is invoked from a problem. AIOPS-04 §7 walks through what that page says about where prompts go and what is retained.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy">Agentic and generative AI data privacy and security (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy">Agentic and generative AI data privacy and security (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started">Get started with agentic and generative AI (DT docs)</a> — <em>&quot;both Dynatrace Assist and embedded conversation starters run in agentic AI mode&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="byo"></a></p>
 <h2>6. Bring Your Own Model — What's Possible</h2>

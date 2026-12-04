@@ -1,12 +1,12 @@
 # NRLC-09: Toolchain Reference & End-to-End Runbook
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 10/31/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
 The master reference for the open-source toolchain that powers every preceding notebook in this series. This deep dive covers how `Dynatrace-NewRelic`, `nrql-engine`, and `nrql-translator` fit together, how to operate the orchestrating CLI, the configuration surface, the export formats (Monaco v2 YAML, Terraform HCL), and a complete end-to-end runbook.
 
-**As of 2026-04-15** the Python orchestrator ships **40+ transformers** across 9 phase batches (Phase 11 foundation + Phases 16–24 expansion), **1,200+ unit tests**, and **292 NRQL translation patterns** pinned to the TypeScript `nrql-engine` via the Phase 19b regression suite. It emits **Gen3 Dynatrace by default** (Workflows, anomaly detectors, Segments, OpenPipeline, Document API); use `--legacy` only for the 8 Gen2-only capabilities or for tenants without Gen3 features.
+**As of 2026-04-15** the Python orchestrator ships **40+ transformers** across 9 phase batches (Phase 11 foundation + Phases 16–24 expansion), **1,200+ unit tests**, and **292 NRQL translation patterns**. The Phase 19b regression suite pins shorthand expansion, Kubernetes metric overrides and DQL-fixer coverage between the Python compiler and the TypeScript `nrql-engine`; it does not pin the translation patterns. It emits **Gen3 Dynatrace by default** (Workflows, anomaly detectors, Segments, OpenPipeline, Document API); use `--legacy` only for the 8 Gen2-only capabilities or for tenants without Gen3 features.
 
 ---
 
@@ -77,7 +77,7 @@ The master reference for the open-source toolchain that powers every preceding n
 | Tool | Form | Use Case |
 |------|------|----------|
 | Dynatrace-NewRelic | Python orchestrator | End-to-end migration via migrate.py (40+ transformers, 14 subcommands) |
-| nrql-engine | TS library | Embed translation (292 patterns; TS↔Python parity pinned via Phase 19b CI) |
+| nrql-engine | TS library | Embed translation (292 patterns; shorthand, K8s-override and DQL-fixer parity pinned via Phase 19b CI) |
 | nrql-translator | TS CLI | Single query, batch Excel, notebook gen |
 
 Outputs: direct API import, Monaco v2 YAML, Terraform HCL, DT notebook
@@ -137,11 +137,12 @@ NEW_RELIC_API_KEY=NRAK-...
 NEW_RELIC_ACCOUNT_ID=1234567
 NEW_RELIC_REGION=US           # or EU
 
-DYNATRACE_API_TOKEN=dt0c01.XXXX...
+DYNATRACE_API_TOKEN=dt0s16.XXXX...   # .env.example shows dt0c01.; a classic token only with --legacy
 DYNATRACE_ENVIRONMENT_URL=https://abc12345.live.dynatrace.com
 DYNATRACE_DETECTOR_ACTOR=     # service-user UUID; anomaly detectors fail to import without it
 
-# Optional
+# Optional. MIGRATION_DRY_RUN and MIGRATION_OUTPUT_DIR are in .env.example but `migrate` does not read them:
+# use the --dry-run flag and --output instead. Setting MIGRATION_DRY_RUN=true without --dry-run still imports.
 MIGRATION_DRY_RUN=false
 MIGRATION_OUTPUT_DIR=./output
 LOG_LEVEL=INFO
@@ -166,7 +167,7 @@ The `migrate.py` entry point registers **14 subcommands** (`main` branch, read 1
 | `compile` | Single NRQL → DQL compilation. Flags: `--interactive`, `--file`, `--validate`, `--output` |
 | `convert` | NRQL → DQL with post-processing + auto-fix (wraps `compile` + `DQLFixer`) |
 | `batch` | CSV / Excel batch compile (NRQL column) |
-| `reference` | Print NRQL → DQL reference table; `--mappings` for full mapping tables (230 metrics + 72 attributes + 90+ aggregations + 34 event types) |
+| `reference` | Print NRQL → DQL reference table; `--mappings` adds the aggregation, event-type and attribute mapping tables (the metric map is not printed) |
 | **`preflight`** | **Phase 14.** Probe target DT tenant for Gen3 API availability (Settings 2.0 / Document / Automation). Suggests `--legacy` if any surface is missing. |
 | **`agents`** | **Phase 16.** Per-language APM agent migration action plans (Java / .NET / Node.js / Python / Ruby / PHP / Go). Flags: `--language <lang>`, `--phase`, `--dry-run`. |
 | **`scan-instrumentation`** | **Phase 16.** Scan **one source file** (`--file`) for `newrelic.*()` SDK calls; print DT/OTel replacement suggestions as a diff (`--output` writes it to a file). Side-effect-free; manual apply. |
@@ -194,7 +195,7 @@ These are options of the `migrate` subcommand, not global flags. There is no `--
 | `--legacy` | Gen2 output path — emits Alerting Profiles / Management Zones / Auto-Tags / Config v1 dashboards instead of Gen3 equivalents. |
 | `--canary <pct>` | Phase 20. Two-wave import — import N% first, await approval, then import remainder |
 | `--canary-auto-proceed` | In canary mode, skip the interactive prompt and proceed automatically (CI / scripted use) |
-| `--report` | Emit enriched conversion report (confidence_score, warning_codes, runbook_url per entry) |
+| `--report` | Write `reports/conversion-report.{json,html}`: one entry per transform warning that mentions NRQL or confidence, each marked MEDIUM. The `confidence_score`, `warning_codes` and `runbook_url` fields are present but empty |
 
 ### Transformer coverage
 
@@ -237,7 +238,7 @@ Migrating one entity type at a time is the safe pattern. The `--components` flag
 | `tags` | NR tag rules → OpenPipeline enrichment (`builtin:openpipeline.*`) | `tag_transformer` (Phase 11, Gen3 default) |
 | `logs` | NR log forwarding configs → DT ingest or OneAgent log collection runbook | `log_parsing_transformer` + runbook (Phase 11) |
 | `drops` | NR drop rules → OpenPipeline filter processors | `drop_rule_transformer` (Phase 11) |
-| `parsing` | NR Grok parsing → OpenPipeline DPL `parse` processors | `log_parsing_transformer` (Phase 11) |
+| `parsing` | NR regex parsing rules → **enabled** OpenPipeline `parse` processors that carry the original regex text, which is not valid DPL ([log_parsing_transformer.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/log_parsing_transformer.py)), so rewrite each in DPL by hand; Grok rules → disabled placeholder processors, converted to DPL by hand (NRLC-07 §3) | `log_parsing_transformer` (Phase 11) |
 | `log_obfuscation` | NR PII / PAN masking → OpenPipeline `mask` processors (7 presets + regex) | `log_obfuscation_transformer` (Phase 17) |
 | `log_archive` | NR Log Live Archive → Grail bucket + OpenPipeline egress (S3/GCS/Azure Blob) | `log_archive_transformer` (Phase 24) |
 | `notifications` | NR Notification Channels → Workflow action tasks (email/slack/pagerduty/webhook first-class; Jira/ServiceNow/OpsGenie/xMatters/VictorOps/Teams via `http-function` fallback or `--legacy` typed shapes) | folded into `alert_transformer` (Phase 11 + 17) |
@@ -281,7 +282,7 @@ Output: a Monaco v2 project (`manifest.yaml` + per-config-type directories with 
 python3 migrate.py export-terraform --input ./output --output ./terraform-project
 ```
 
-Output: HCL files using the `dynatrace-oss/dynatrace` provider, plus a `provider.tf` that declares the credential variables (`dynatrace_env_url`, `dynatrace_api_token`, `dynatrace_oauth_client_id`, `dynatrace_oauth_client_secret`). Resources: `dynatrace_document` (dashboards), `dynatrace_automation_workflow`, `dynatrace_segment`, `dynatrace_iam_policy`, `dynatrace_platform_slo` (SLOs), and `dynatrace_generic_setting` for anomaly detectors (`builtin:davis.anomaly-detectors`), synthetic tests and OpenPipeline processors (exporter on the `main` branch, read 10/14/2026). `--legacy` emits classic (Gen2) resource names instead.
+Output: HCL files using the `dynatrace-oss/dynatrace` provider, plus a `provider.tf` that declares the credential variables (`dynatrace_env_url`, `dynatrace_api_token`, `dynatrace_oauth_client_id`, `dynatrace_oauth_client_secret`) and `detector_actor`, the service-user UUID every exported anomaly detector runs as (`executionSettings.actor`). Leave it empty and the detectors fail to import. Resources: `dynatrace_document` (dashboards), `dynatrace_automation_workflow`, `dynatrace_segment`, `dynatrace_iam_policy`, `dynatrace_platform_slo` (SLOs), and `dynatrace_generic_setting` for anomaly detectors (`builtin:davis.anomaly-detectors`), synthetic tests and OpenPipeline processors (exporter on the `main` branch, read 10/14/2026). `--legacy` emits classic (Gen2) resource names instead.
 
 ### Why both formats
 
@@ -320,7 +321,7 @@ python3 migrate.py migrate --export-only --output ./inventory
 python3 migrate.py migrate --dry-run --report --output ./inventory
 ```
 
-Do not run `migrate --report` without `--dry-run`: with neither `--export-only` nor `--import-only`, `migrate` runs export, transform **and import**. Review `inventory/exports/newrelic_export.json`, enriched conversion-quality report (`confidence_score`, `warning_codes`, `runbook_url` per entry), and gap analysis. Stakeholder sign-off on wave plan.
+Do not run `migrate --report` without `--dry-run`: with neither `--export-only` nor `--import-only`, `migrate` runs export, transform **and import**. Review `inventory/exports/newrelic_export.json`, the conversion report (one MEDIUM entry per NRQL or confidence warning; its score, warning-code and runbook fields are empty), and gap analysis. Stakeholder sign-off on wave plan.
 
 **Pre-decommission archive (Phase 17):**
 
@@ -364,6 +365,7 @@ python3 migrate.py migrate --dry-run --diff --components workloads --output ./wa
 python3 migrate.py migrate --components workloads --canary 10 --canary-auto-proceed --output ./wave0
 
 # Wave 1 (dashboards — read-only impact)
+# --diff matches dashboards only when DYNATRACE_OAUTH_TOKEN is set; with only an API token every dashboard shows CREATE
 python3 migrate.py migrate --dry-run --diff --components dashboards --output ./wave1
 python3 migrate.py migrate --components dashboards --output ./wave1
 
@@ -421,6 +423,7 @@ jobs:
       TF_VAR_dynatrace_api_token: ${{ secrets.DT_API_TOKEN }}
       TF_VAR_dynatrace_oauth_client_id: ${{ secrets.DT_CLIENT_ID }}
       TF_VAR_dynatrace_oauth_client_secret: ${{ secrets.DT_CLIENT_SECRET }}
+      TF_VAR_detector_actor: ${{ secrets.DT_DETECTOR_ACTOR }}
       # dynatrace_platform_slo reads its OAuth client from these
       DT_CLIENT_ID: ${{ secrets.DT_CLIENT_ID }}
       DT_CLIENT_SECRET: ${{ secrets.DT_CLIENT_SECRET }}

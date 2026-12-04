@@ -1,6 +1,6 @@
 # MZ2POL-01: Introduction - Why Migrate from Management Zones
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 11/15/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -108,6 +108,8 @@ The modern Dynatrace access control framework is based on **ABAC (Attribute-Base
 For environments where SVG doesn't render
 -->
 
+> <sub>**Sources:** [tags-difference-classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"are not supported by any platform feature or Dynatrace app"*, *"have no effect on Smartscape on Grail"*.</sub>
+
 ### Policies
 
 **What they do**: Define WHAT actions users can perform
@@ -164,7 +166,7 @@ You can query entity distribution across MZs using DQL:
 ```dql
 // Count entities per Management Zone
 // Helps understand data distribution for Segment planning
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | expand mz = managementZones
 | summarize serviceCount = count(), by:{managementZone = mz}
 | sort serviceCount desc
@@ -315,7 +317,7 @@ For the alerting side of the migration specifically, see **WFLOW-02** (problem-t
 - [Upgrade from RBAC to ABAC](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles)
 - [Segments Documentation](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries)
 - [Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the authoritative old→new mapping, including where filtering goes in a workflow and the connector equivalence table
-- [Alerting profiles (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/alerting-profiles) — Dynatrace Classic surface; carries the "we recommend using simple workflows" steer
+- [Alerting profiles (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/alerting-profiles) — Dynatrace Classic surface; carries the steer *"Use simple workflows instead of Problem notification in Latest Dynatrace"*
 - [Use segments in anomaly detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection) — the one documented intersection of segments and alerting
 
 ---

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-16: Migrating the Rest of Zone-Scoped Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 17 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/19/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 17 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Purpose:</strong> MZ2POL-09 moves zone-scoped alerting profiles and problem notifications onto problem-triggered workflows. A zone also scopes metric events, maintenance windows and classic SLOs, and notification payloads may have printed it. Each of these has its own successor, its own upgrade guide and its own trap. This notebook migrates them, then proves the result per problem before anything classic is switched off.</p>
@@ -194,7 +194,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions (DQL cells)</strong></td>
-<td><code>storage:events:read</code> for <code>dt.davis.events</code>, <code>dt.davis.problems</code> and <code>dt.maintenance.windows</code>; <code>storage:system:read</code> for workflow execution events in <code>dt_system_events</code></td>
+<td><code>storage:events:read</code> for <code>dt.davis.events</code>, <code>dt.davis.problems</code> and <code>dt.maintenance.windows</code>; <code>storage:system:read</code> for workflow execution events in <code>dt_system_events</code>; <code>storage:buckets:read</code> with both</td>
 </tr>
 <tr>
 <td><strong>Permissions (configuration)</strong></td>
@@ -474,7 +474,7 @@ fetch dt.davis.events, from:-24h
 <ul>
 <li><strong>On problems the flag was always set</strong> (0 absent here, and 0 of 5,290 over 7 days in a wider run the same day), so <code>== false</code> and <code>!= true</code> matched the same problems. The problem trigger is the documented place for this filter.</li>
 <li><strong>On Davis events the flag was absent on about 1% of records</strong> — all 332 from the <code>ROOT_CAUSE_ANALYSIS</code> provider. In DQL both documented forms drop those records; <code>coalesce(…, false) == false</code> keeps them. Whether the trigger's matcher evaluates an absent field the same way is not documented. If you filter a <strong>Davis event trigger</strong> on the flag, prefer its built-in <em>Maintenance window</em> option, or test the matcher against a record without the field.</li>
-<li><code>maintenance.is_under_maintenance</code> has no row in the semantic dictionary; <code>dt.maintenance_window_ids</code> is <code>experimental</code>.</li>
+<li><code>maintenance.is_under_maintenance</code> is <code>stable</code> in the semantic dictionary; <code>dt.maintenance_window_ids</code> is <code>experimental</code>.</li>
 </ul>
 <h3>Which model set the flag?</h3>
 <p>The lifecycle page documents the new model's enrichment: Davis events get <em>&quot;maintenance.is_under_maintenance=true , dt.maintenance_window_ids&quot;</em>, and start and end events are <em>&quot;aggregated into the dt.maintenance.windows view for querying.&quot;</em> It does not say whether classic windows set the same flag. The next two cells show what one tenant does.</p>
@@ -521,7 +521,7 @@ fetch dt.davis.problems, from:-14d
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-341">SaaS 1.341 release notes (DT docs)</a> — <em>&quot;Maintenance windows are available in Early Access.&quot;</em>; <em>&quot;Problem suppression, synthetic disabling, and SLO time exclusions are planned for upcoming releases.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-343">SaaS 1.343 release notes (DT docs)</a> — <em>&quot;Infrastructure &amp; Operations now supports maintenance-window-aware availability reporting for hosts and process group instances (PGIs).&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a> — <em>&quot;Support for maintenance windows defined in Settings&quot;</em></sub></li>
-<li><sub><strong>Dictionary:</strong> no row for <code>maintenance.is_under_maintenance</code> under <code>filter contains(name, &quot;under_maintenance&quot;)</code>, read 10/14/2026 (control: the same query matched 4 <code>dt.automation_engine.workflow.*</code> rows); <code>dt.maintenance_window_ids</code> (<code>experimental</code>). <strong>Derived:</strong> the AND-within / OR-across translation combines the two classic schema quotes.</sub></li>
+<li><sub><strong>Dictionary:</strong> <code>maintenance.is_under_maintenance</code> (<code>stable</code>), <code>dt.maintenance_window_ids</code> (<code>experimental</code>), read 11/26/2026. <strong>Derived:</strong> the AND-within / OR-across translation combines the two classic schema quotes.</sub></li>
 </ul>
 </blockquote>
 <hr />
@@ -613,7 +613,7 @@ fetch dt.davis.problems, from:-7d
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-problem-notifications">Problem notifications settings schema (DT docs)</a> — <em>&quot;Problem as json object following the structure from the Dynatrace Problems V2 API&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/problems-v2/problems/get-problem-details">Problems API v2 - GET problem details (DT docs)</a> — <code>managementZones</code>: <em>&quot;A list of all management zones that the problem belongs to.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade from Classic problem notification to simple workflows (DT docs)</a> — <em>&quot;ProblemDetailsJSON and ProblemDetailsJSONv2 can't be reproduced from a workflow.&quot;</em>; <em>&quot;entity_tags still exists but is deprecated (Dynatrace Classic)&quot;</em>; <em>&quot;Access-scoping context propagated from the affected entities&quot;</em>; <em>&quot;If two affected services carry primary_tags.team with different values, the problem holds both. There is no way to determine which value came from which entity.&quot;</em></sub></li>
-<li><sub><strong>Dictionary:</strong> <code>dt.security_context</code> (<code>stable</code>), <code>dt.cost.costcenter</code> (<code>stable</code>), no row for <code>entity_tags</code> or <code>smartscape.affected_entities</code> under <code>filter in(name, …)</code>, read 10/14/2026 (control: <code>event.id</code> → <code>stable</code> in the same query). <strong>Derived:</strong> that a receiver may have read zone names from <code>{ProblemDetailsJSONv2}</code> combines the schema and Problems API quotes.</sub></li>
+<li><sub><strong>Dictionary:</strong> <code>dt.security_context</code> (<code>stable</code>), <code>dt.cost.costcenter</code> (<code>stable</code>), <code>entity_tags</code> (<code>deprecated</code>), <code>smartscape.affected_entities</code> (<code>stable</code>), read 11/26/2026. <strong>Derived:</strong> that a receiver may have read zone names from <code>{ProblemDetailsJSONv2}</code> combines the schema and Problems API quotes.</sub></li>
 </ul>
 </blockquote>
 <hr />
@@ -717,7 +717,7 @@ fetch dt.davis.problems, from:-7d
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade from Classic problem notification to simple workflows (DT docs)</a> — <em>&quot;Leave the Dynatrace Classic notification enabled for one full business cycle and compare volumes on both sides.&quot;</em>; <em>&quot;Disable the Dynatrace Classic pair only once the counts match.&quot;</em>; <em>&quot;It reports how many events would have matched over the last hour, day, and seven days.&quot;</em>; <em>&quot;almost always means your default category selection and your custom filter contradict each other.&quot;</em>; <em>&quot;Classic notification failures were not recorded.&quot;</em>; <em>&quot;The labels.alerting_profile field on the problem record is deprecated.&quot;</em>; <em>&quot;Test against a low-impact source first.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Event triggers for workflows (DT docs)</a> — <em>&quot;Each distinct combination of selected field values triggers the workflow at most once&quot;</em></sub></li>
-<li><sub><strong>Dictionary:</strong> <code>dt.automation_engine.state</code> (<code>experimental</code>), <code>dt.automation_engine.state.is_final</code> (<code>experimental</code>), <code>dt.automation_engine.workflow_execution.id</code> (<code>experimental</code>), <code>dt.automation_engine.workflow_execution.trigger.event.id</code> (<code>experimental</code>), <code>dt.automation_engine.workflow_execution.trigger.type</code> (<code>experimental</code>), <code>dt.automation_engine.workflow.title</code> (<code>experimental</code>); no row for <code>labels.alerting_profile</code> under <code>filter contains(name, &quot;alerting_profile&quot;)</code>, read 10/14/2026 (control: the same query returned 4 <code>dt.automation_engine.workflow.*</code> rows).</sub></li>
+<li><sub><strong>Dictionary:</strong> <code>dt.automation_engine.state</code> (<code>experimental</code>), <code>dt.automation_engine.state.is_final</code> (<code>experimental</code>), <code>dt.automation_engine.workflow_execution.id</code> (<code>experimental</code>), <code>dt.automation_engine.workflow_execution.trigger.event.id</code> (<code>experimental</code>), <code>dt.automation_engine.workflow_execution.trigger.type</code> (<code>experimental</code>), <code>dt.automation_engine.workflow.title</code> (<code>experimental</code>); <code>labels.alerting_profile</code> (<code>deprecated</code>), read 11/26/2026.</sub></li>
 </ul>
 </blockquote>
 <hr />

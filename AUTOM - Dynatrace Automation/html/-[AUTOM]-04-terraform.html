@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-04: Terraform Provider</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <p>The Dynatrace Terraform provider enables infrastructure-as-code management of Dynatrace configurations. It integrates with Terraform's ecosystem for state management, planning, and CI/CD integration.</p>
 <hr />
@@ -311,11 +311,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Dependencies</td>
-<td>Explicit</td>
-<td>Implicit</td>
+<td>Inferred from references between resources (<code>depends_on</code> only for hidden ones)</td>
+<td>Declared with reference parameters</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://developer.hashicorp.com/terraform/language/meta-arguments/depends_on">depends_on (HashiCorp docs)</a> — use it for <em>&quot;hidden resource or module dependencies that Terraform cannot automatically infer&quot;</em>; <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas">Monaco YAML configuration (DT docs)</a> — <em>&quot;Monaco provides a specific reference parameter to support such configuration references.&quot;</em></sub></p>
+</blockquote>
 <hr />
 <p><a id="getting-started"></a></p>
 <h2>2. Getting Started</h2>
@@ -921,7 +924,7 @@ export DYNATRACE_API_TOKEN=&quot;dt0c01.xxxx.yyyy&quot;
 <p>The Dynatrace Terraform provider has <strong>no resource for minting Platform Tokens</strong> (verified against provider source 2026-05-22; <strong>re-verified at v1.100.0 on 2026-07-08</strong> — the <code>dynatrace/api/iam/</code> directory contains <code>bindings</code>, <code>boundaries</code>, <code>groups</code>, <code>permissions</code>, <code>policies</code>, <code>serviceusers</code>, <code>users</code>, and <code>v2bindings</code>, still with no token subdirectory). The provider's v1.88.1 release notes describe Platform Token <strong>consumption</strong> by other resources (<code>dynatrace_davis_anomaly_detectors</code>, <code>dynatrace_generic_setting</code>, <code>dynatrace_site_reliability_guardian</code>, <code>dynatrace_slack_notification</code>), not Platform Token creation.</p>
 <p>Platform Tokens are minted <strong>out-of-band</strong> via either:</p>
 <ul>
-<li>The DT UI (Account Management → Identity &amp; access management → Service users → <em>Generate token</em>), or</li>
+<li>The DT UI: <strong>My platform tokens</strong> (<code>myaccount.dynatrace.com/platformTokens</code>) → <strong>Platform token</strong>, then choose the service user the token is for, or</li>
 <li><code>POST https://api.dynatrace.com/iam/v1/accounts/{accountUuid}/platform-tokens</code> (<a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/platform-tokens-api/post-platform-token">endpoint docs</a>), called by an OAuth client whose scope catalog includes Platform Token minting.</li>
 </ul>
 <p>The minted token is then delivered to CI/Terraform via a secret manager or env var. The token value never enters Terraform state (in contrast to <code>dynatrace_api_token</code>, which by design persists the minted classic API Token as a plain-text attribute in state — see <em>Operational Safety</em> subsection below). For the composed <em>OAuth client → mints ephemeral Platform Token on behalf of a Service User → Terraform applies</em> CI/CD pattern, see <strong>AUTOM-07 §11</strong>.</p>
@@ -1349,7 +1352,7 @@ terraform fmt
 <td><code>dynatrace_http_monitor</code>, <code>dynatrace_browser_monitor</code></td>
 <td>Classic API token (<code>ExternalSyntheticIntegration</code>)</td>
 <td>Carries forward</td>
-<td>Below. Third-party synthetic monitors are a separate, blocked surface — see SYNTH</td>
+<td>Below. Third-party synthetic monitors are a separate, blocked surface; results from external runners go to <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/external-synthetic-tests">External synthetic tests (DT docs)</a></td>
 </tr>
 <tr>
 <td><em>Classic</em> — config</td>
@@ -1383,7 +1386,7 @@ terraform fmt
 <blockquote>
 <p><strong>The OAuth-client-only resources above are a distinct category, not a version nuance.</strong> Unlike most Gen3 resources (which accept either a Platform Token or an OAuth client), IAM objects and <code>dynatrace_platform_slo</code> only work with <code>DT_CLIENT_ID</code>/<code>DT_CLIENT_SECRET</code>/<code>DT_ACCOUNT_ID</code> OAuth client credentials. The provider's configuration reference states <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em>, and <code>slo</code> is not among the services the platform-tokens page lists as covered.</p>
 <p><strong>Grail buckets are not in that category.</strong> The <code>platform_bucket</code> resource page asks for an OAuth client in the same words the <code>document</code> page uses, and the provider builds both on the same platform client — which uses a Platform Token in preference to the OAuth client when one is configured. <code>storage</code> is a platform-token service. A Platform Token for buckets is therefore supported by the provider's code path rather than stated on the resource page: confirm it in a non-production tenant before relying on it.</p>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Provider configuration reference (Dynatrace GitHub)</a> — <em>&quot;When specified, it is used in preference to <code>client_id</code>, <code>client_secret</code>&quot;</em> (the <code>platform_token</code> attribute); <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;The following services are covered by platform tokens&quot;</em> (lists <code>storage</code>, not <code>slo</code>); <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_bucket.md"><code>platform_bucket</code> (Dynatrace GitHub)</a>; <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/dynatrace/api/platform/buckets/service.go"><code>buckets/service.go</code> (Dynatrace GitHub)</a> — <code>clientSet.PlatformClient()</code>, read 10/02/2026 at v1.105.0.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Provider configuration reference (Dynatrace GitHub)</a> — <em>&quot;When specified, it is used in preference to <code>client_id</code>, <code>client_secret</code>&quot;</em> (the <code>platform_token</code> attribute); <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;The following services are covered by platform tokens&quot;</em> (lists <code>storage</code>, not <code>slo</code>); <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_bucket.md"><code>platform_bucket</code> (Dynatrace GitHub)</a>; <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/dynatrace/api/platform/buckets/service.go"><code>buckets/service.go</code> (Dynatrace GitHub)</a> — <code>clientSet.PlatformClient()</code>, read 10/02/2026 at v1.105.0; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/external-synthetic-tests">External synthetic tests (DT docs)</a> — <em>&quot;A dedicated ingest endpoint ( /platform/ingest/custom/events/external.tests ) that accepts JSON events from external runners.&quot;</em></sub></p>
 </blockquote>
 <h3>Gen3 Platform Resources — start here</h3>
 <p>Most Gen3 resources (Workflow, Document, Segment, Davis anomaly detector, Grail bucket, Maintenance below) accept <strong>either</strong> a Platform Token <strong>or</strong> OAuth Client Credentials. <strong>Two categories below are the exception and require OAuth Client Credentials only:</strong> <code>dynatrace_platform_slo</code> (<code>slo</code> is not a platform-token service) and the IAM resources (the provider states <em>&quot;Platform tokens can't be used for IAM (Account Management)&quot;</em>). Grail buckets sit in between — see the note above the examples.</p>
@@ -1567,14 +1570,16 @@ resource &quot;dynatrace_iam_service_user&quot; &quot;detectors&quot; {
 </code></pre>
 <p><strong>A data tile needs <code>visualization</code> and <code>visualizationSettings</code>, not just <code>query</code>.</strong> A tile carrying only <code>type</code>/<code>title</code>/<code>query</code> is incomplete — nothing states how the result should be drawn. The full <code>visualizationSettings</code> block is large and differs per visualization type, so the reliable way to get its exact shape is to build the tile in the UI and export the document; do not hand-write it from memory. The canonical document shape is in <strong>NRLC-03 §2</strong>.</p>
 <blockquote>
-<p><strong>Forthcoming/rolling out (SaaS 1.344) — a dashboard that fails validation will no longer load.</strong> SaaS 1.344 was published 07/27/2026 with a <strong>staged tenant rollout from 07/29/2026</strong>; verify whether it has reached your tenant before relying on the new behavior. Before 1.344, a dashboard whose payload failed validation still loaded and surfaced validation warnings. Once 1.344 reaches your tenant, it does not load at all. Dynatrace names dashboards <strong>created externally via API or by AI tooling</strong> as the most affected population — which is exactly what a <code>dynatrace_document</code> dashboard payload is. Treat the warning state as a grace period, not a supported state.</p>
+<p><strong>SaaS 1.346 — a dashboard that fails validation will no longer load.</strong> SaaS 1.346 has a <strong>staged tenant rollout from 08/25/2026</strong> (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>); verify whether it has reached your tenant before relying on the new behavior. Before 1.346, a dashboard whose payload failed validation still loaded and surfaced validation warnings. Once 1.346 reaches your tenant, it does not load at all. Dynatrace names dashboards <strong>created externally via API or by AI tooling</strong> as the most affected population — which is exactly what a <code>dynatrace_document</code> dashboard payload is. Treat the warning state as a grace period, not a supported state.</p>
 <p><strong>Gate every payload before you merge it:</strong></p>
 <ol>
 <li>Apply it against a <strong>non-production tenant</strong> and open the dashboard in the Dashboards app.</li>
 <li>Confirm <strong>zero validation warnings</strong> — not &quot;warnings we have decided to live with.&quot;</li>
 <li>Prefer <strong>exporting a working UI-authored dashboard</strong> as your template over hand-writing the <code>tiles</code> / <code>layouts</code> map. The UI only emits shapes it can render.</li>
 </ol>
-<p><code>terraform plan</code> and provider-side schema checks validate the <em>HCL</em>, not the dashboard document inside <code>jsonencode(...)</code> — to Terraform that payload is an opaque string. The export → modify → review → deploy workflow remains the working path; 1.344 raises the cost of skipping its validation step, it does not replace the workflow. Full gate: <strong>DASH-07 §5</strong>.</p>
+<p><code>terraform plan</code> and provider-side schema checks validate the <em>HCL</em>, not the dashboard document inside <code>jsonencode(...)</code> — to Terraform that payload is an opaque string. The export → modify → review → deploy workflow remains the working path; 1.346 raises the cost of skipping its validation step, it does not replace the workflow. Full gate: <strong>DASH-07 §5</strong>.</p>
+<p><strong>SaaS 1.350 (rollout start 11/04/2026, staged tenant rollout): invalid tile options are removed.</strong> <em>&quot;Dashboard tiles that contain invalid data in the querySettings or davis configuration in their JSON will see those settings removed.&quot;</em> A <code>dynatrace_document</code> dashboard payload is such JSON. Verify that 1.350 has reached your tenant; the gate above applies before and after it.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.350, Dynatrace applies stricter rules to dashboards and will remove these options if they don't pass validation&quot;</em></sub></p>
 </blockquote>
 <h4>Grail Notebook (Document)</h4>
 <pre><code class="language-hcl">resource &quot;dynatrace_document&quot; &quot;runbook&quot; {
@@ -1733,7 +1738,7 @@ resource &quot;dynatrace_iam_policy_bindings_v2&quot; &quot;binding&quot; {
 <blockquote>
 <p><strong><code>dynatrace_iam_policy_bindings_v2</code> re-assigns all policies bound to a group</strong> — every policy that should remain bound must be specified in the configuration; otherwise, it will be unbound (verbatim from the provider docs). This is the single most common Terraform-IAM footgun in this repo's own history.</p>
 </blockquote>
-<p>IAM resources require an OAuth client with <code>account-idm-read</code>/<code>account-idm-write</code> and <code>iam-policies-management</code> scopes — never a Platform Token. Full hands-on walkthrough (DSL discovery, bulk export, import, gotchas table) is in <strong>AUTOM-95 LAB</strong>, not repeated here.</p>
+<p>IAM resources require an OAuth client — never a Platform Token. Groups need <code>account-idm-read</code>/<code>account-idm-write</code>; policies and policy bindings need <code>iam-policies-management</code> plus <code>account-env-read</code>. Full hands-on walkthrough (DSL discovery, bulk export, import, gotchas table) is in <strong>AUTOM-95 LAB</strong>, not repeated here.</p>
 <hr />
 <h3>HTTP Monitor (Synthetic)</h3>
 <pre><code class="language-hcl">resource &quot;dynatrace_http_monitor&quot; &quot;homepage&quot; {
@@ -2504,7 +2509,7 @@ terraform-provider-dynatrace.exe -export [options] [resourcename[=id]]
 <li><code>DYNATRACE_TARGET_FOLDER</code> (optional) — output directory; defaults to <code>./configuration</code></li>
 <li><strong>IAM resources</strong> additionally need an OAuth client and <code>DT_ACCOUNT_ID</code>.</li>
 </ul>
-<p>The provider's export check fails only when none is set — <em>&quot;No API Token, Platform Token, or OAuth has been specified for export&quot;</em> (<a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/provider/config/config.go"><code>provider/config/config.go</code> (Dynatrace GitHub)</a>, read 10/02/2026).</p>
+<p>The provider's export check fails only when none is set. From provider v1.109.0 its message also names Workload Identity Federation — <em>&quot;No API Token, Platform Token, Workload Identity Federation, or OAuth has been specified for export&quot;</em> (<a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/provider/config/config.go"><code>provider/config/config.go</code> (Dynatrace GitHub)</a>, read 11/21/2026); earlier releases omit <em>Workload Identity Federation</em>.</p>
 <p><strong>Output structure:</strong></p>
 <ul>
 <li>Default: module structure (one directory per resource family)</li>

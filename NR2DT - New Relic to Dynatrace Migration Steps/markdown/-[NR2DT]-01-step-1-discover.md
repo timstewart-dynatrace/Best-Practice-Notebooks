@@ -1,6 +1,6 @@
 # NR2DT-01: Step 1 — Discover
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 1 of 10 | **Created:** April 2026 | **Last Updated:** 11/03/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 1 of 10 | **Created:** April 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -272,7 +272,7 @@ cat effort-estimate.md
 
 5b writes `effort-estimate.md` directly; with 5a, summarize the report into `effort-estimate.md`. Either satisfies the S1 exit criterion. Use 5a when DT access is ready; use 5b during early discovery.
 
-Estimating heuristic per component class:
+Estimating heuristic per component class. Each cell is a count of objects of that class; the column heading gives the effort that count implies:
 
 | Class | Light (hrs) | Moderate (days) | Heavy (weeks) |
 |-------|-------------|-----------------|---------------|

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-05: OneAgent Deployment on Managed</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 05 — OneAgent Deployment on Managed | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/10/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 05 — OneAgent Deployment on Managed | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -192,7 +192,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Access</strong></td>
-<td>Environment <em>Download &amp; install OneAgent</em> permission (DTM-03 §6); <em>Change monitoring settings</em> for update settings</td>
+<td>Environment <em>Download &amp; install OneAgent</em> permission; <em>Change monitoring settings</em> for update settings</td>
 </tr>
 <tr>
 <td><strong>Query language</strong></td>
@@ -221,7 +221,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Three things are set on the installation command line and are disruptive to change later.</p>
 <p><strong>Host group — decide it first.</strong> It does more than group hosts. <em>&quot;When the same process is running in two different host groups, Dynatrace will create one process group for each host group.&quot;</em> Services follow: <em>&quot;Consequently, services are also grouped per host group.&quot;</em> Moving hosts between groups later changes how their processes and services are grouped, and <em>&quot;OneAgent will automatically restart after the changes are applied.&quot;</em> Set it with <code>--set-host-group</code>. The rules: alphanumerics, hyphens, underscores and periods; <em>&quot;Must not start with dt.&quot;</em>; <em>&quot;Maximum length is 100 characters.&quot;</em>; <em>&quot;Each host belongs to at most one host group&quot;</em>. FAQ-01 discusses naming strategies (written for SaaS; the host-group mechanics are the same).</p>
 <p><strong>Network zone</strong> — set at installation alongside the host group, so the first connection is already local (§4, DTM-04 §5).</p>
-<p><strong>Privileges.</strong> <em>&quot;You only need root rights to start OneAgent installation.&quot;</em> OneAgent then runs in non-privileged mode where the system supports it; the documented opt-out is the <code>NON_ROOT_MODE=0</code> parameter. Installers are downloaded with a PaaS token, and the installing user needs the environment's <em>Download &amp; install OneAgent</em> permission (DTM-03 §6).</p>
+<p><strong>Privileges.</strong> <em>&quot;You only need root rights to start OneAgent installation.&quot;</em> OneAgent then runs in non-privileged mode where the system supports it; the documented opt-out is the <code>NON_ROOT_MODE=0</code> parameter. Installers are downloaded with a PaaS token, and the installing user needs the environment's <em>Download &amp; install OneAgent</em> permission.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/observe/infrastructure-observability/hosts/configuration/organize-your-environment-using-host-groups">Organize your environment using host groups (DT docs)</a> — <em>&quot;You can define alerting thresholds and OneAgent update settings on a per-host-group basis.&quot;</em>, <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/installation-and-operation/linux/installation/install-oneagent-on-linux">Install OneAgent on Linux (DT docs)</a> — <em>&quot;You need Download/install OneAgent permissions to download and install OneAgent.&quot;</em></sub></p>
 </blockquote>
@@ -265,17 +265,18 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Turning automatic updates off is silent.</strong> <em>&quot;OneAgent doesn't update on its own. You aren't notified when instances are outdated.&quot;</em> If you choose it, watch the update statuses in <strong>Settings &gt; Deployment &gt; OneAgent updates</strong>.</li>
 <li><strong>Windows are shared with ActiveGates.</strong> <em>&quot;The same windows govern Environment ActiveGate updates&quot;</em>, so plan one calendar for both (DTM-04 §7).</li>
 <li><strong>New hosts wait.</strong> <em>&quot;By default, Dynatrace waits 45 minutes before updating hosts (both EC2 and non-EC2).&quot;</em> <em>Update now</em> skips the wait.</li>
+<li><strong>Very old OneAgents are cut off (Managed 1.348+).</strong> <em>&quot;Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier.&quot;</em> Managed 1.348 began rolling out on 10/27/2026. If you hold hosts on <em>No automatic updates</em>, find any agent at 1.241 or earlier before your cluster reaches 1.348.</li>
 <li><strong>Installers are verified.</strong> <em>&quot;OneAgent installers are signed and the signature is verified for each downloaded installer package.&quot;</em></li>
 </ul>
 <p><strong>Best practice:</strong> use host groups as update rings. In community practice, a small non-production group updates at earliest convenience and production follows in update windows a few days later — verify the gap against your own change process.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/oneagent-update">OneAgent update (DT docs)</a> — <em>&quot;By default, global automatic OneAgent updates are turned on, but this is configurable at the global, host group, and host level.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/oneagent-update">OneAgent update (DT docs)</a> — <em>&quot;By default, global automatic OneAgent updates are turned on, but this is configurable at the global, host group, and host level.&quot;</em>, <a href="https://docs.dynatrace.com/managed/whats-new/managed/sprint-348">Managed 1.348 release notes (DT docs)</a></sub></p>
 </blockquote>
 <p><a id="cpu-baseline"></a></p>
 <h2>6. Check the CPU Baseline</h2>
 <p>OneAgent on x86-64 requires a minimum CPU level: <em>&quot;Minimum Supported Microarchitecture Level: x86-64-v2&quot;</em>. Enforcement starts with OneAgent 1.357: <em>&quot;With OneAgent version 1.357+ , OneAgent checks your CPU at startup. If the CPU doesn't support x86-64-v2, OneAgent stops and doesn't monitor the host or the applications running on it.&quot;</em> <em>&quot;Systems not meeting the x86-64-v2 baseline will not be able to run the Dynatrace OneAgent.&quot;</em> New OneAgent versions reach a Managed cluster and its hosts in stages and through your update policy, so verify which OneAgent version each host runs before you rely on either behavior.</p>
 <p>The docs name the first generations that qualify: <em>&quot;Intel Nehalem was the first Intel architecture to fully support the x86-64-v2 baseline.&quot;</em> and <em>&quot;AMD Bulldozer and its successors support the x86-64-v2 baseline.&quot;</em> For virtual machines: <em>&quot;Virtualized environments should ensure CPU feature passthrough is enabled to meet the microarchitecture requirements.&quot;</em></p>
-<p><strong>Best practice:</strong> find hosts and VM templates below x86-64-v2 now, before OneAgent 1.357 reaches them. On-premises estates that run Managed are more likely than cloud estates to have old hardware or VMs with restricted CPU features. For a host you cannot move in time, the page's own advice: <em>&quot;If a host's CPU doesn't support the x86-64-v2 microarchitecture level, prevent OneAgent from updating to OneAgent version 1.357+ so monitoring continues.&quot;</em></p>
+<p><strong>Best practice:</strong> find hosts and VM templates below x86-64-v2 now, before OneAgent 1.357 reaches them. On-premises estates that run Managed are more likely than cloud estates to have old hardware or VMs with restricted CPU features. For a host you cannot move in time, the page's own advice: <em>&quot;If a host's CPU doesn't support the x86-64-v2 microarchitecture level, prevent OneAgent from updating to OneAgent version 1.357+ so monitoring continues.&quot;</em> That works only while older versions stay installable: <em>&quot;If your environment no longer offers OneAgent version 1.356 or lower for installation, hosts with unsupported CPUs can't be monitored.&quot;</em></p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/oa-requirements">OneAgent requirements (DT docs)</a> — <em>&quot;x86-64-v2 is a baseline that includes support for SSE3, SSSE3, SSE4.1, SSE4.2, POPCNT, and CMPXCHG16B instructions.&quot;</em>. <strong>Derived:</strong> &quot;more likely to have old hardware&quot; is the notebook's reasoning about on-premises estates, not a documented statement.</sub></p>
 </blockquote>

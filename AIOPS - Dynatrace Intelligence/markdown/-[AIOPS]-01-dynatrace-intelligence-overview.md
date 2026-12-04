@@ -1,6 +1,6 @@
 # AIOPS-01: Dynatrace Intelligence Overview
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 1 of 8 | **Created:** May 2026 | **Last Updated:** 11/11/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 1 of 8 | **Created:** May 2026 | **Last Updated:** 11/26/2026
 
 ## Overview
 
@@ -41,7 +41,7 @@ For environments where SVG doesn't render
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail (Dynatrace Platform / Gen3) |
-| **Permissions** | `storage:events:read` for problem queries; `davis:analyzers:execute` for analyzer notebooks (introduced later in series) |
+| **Permissions** | `storage:events:read`, `storage:buckets:read` for problem queries; `davis:analyzers:execute` for analyzer notebooks (introduced later in series) |
 | **Apps** | Problems app, Anomaly Detection app (custom alerts are created in **Settings** from SaaS 1.344 — § 2), Notebooks app |
 | **Optional** | Dynatrace Assist enabled (most modern tenants); MCP server for AIOPS-06 |
 

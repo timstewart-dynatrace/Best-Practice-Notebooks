@@ -1,6 +1,6 @@
 # WEBRUM-05: Error Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 5 of 10 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 5 of 10 | **Created:** March 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ JavaScript errors are among the most impactful issues affecting web application 
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
 | **RUM Enabled** | Web applications with error capture active |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read` |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:buckets:read` |
 | **Previous Notebook** | WEBRUM-01: RUM Fundamentals |
 
 <a id="error-types"></a>
@@ -85,7 +85,8 @@ The classic names `error.message`, `action.name` and `sessionId` read null on Ne
 //   browserFamily -> browser.name     osFamily -> os.name
 //   application -> frontend.name (stable; an array on user.sessions, so expand it before grouping)
 //                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name
+//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
+//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
 //   screen.width|height -> browser.window.width|height
 //   dom.interactive.time -> performance.dom_interactive
 //   load.event.time -> performance.load_event_end
@@ -232,6 +233,7 @@ XHR/fetch errors indicate backend API failures impacting the frontend. These are
 fetch user.events, from:-24h
 | filter characteristics.has_error == true
 | filter error.type == "request"
+| filter in(performance.initiator_type, {"fetch", "xmlhttprequest"})   // XHR and fetch only (corrected 11/22/2026)
 | summarize {error_count = count(),
     affected_sessions = countDistinct(dt.rum.session.id)},
     by:{error.reason, page.detected_name}
@@ -244,6 +246,7 @@ fetch user.events, from:-24h
 fetch user.events, from:-24h
 | filter characteristics.has_error == true
 | filter error.type == "request"
+| filter in(performance.initiator_type, {"fetch", "xmlhttprequest"})   // XHR and fetch only (corrected 11/22/2026)
 | makeTimeseries error_count = count(), interval:1h
 ```
 

@@ -1,6 +1,6 @@
 # OPIPE-02: Span Processing & Enrichment
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 10/26/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Filtering, Enriching, and Routing Distributed Traces at Ingestion
 
@@ -29,7 +29,7 @@ This notebook covers the span-specific capabilities of OpenPipeline. For general
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail and distributed tracing enabled |
-| **Permissions** | `storage:spans:read`; `settings:objects:write` on `builtin:openpipeline.spans.pipelines` (OpenPipeline configuration is stored as Settings objects). Routing changes need write on `builtin:openpipeline.spans.routing`, which covers every route in the scope (routing has no owner-based sharing). |
+| **Permissions** | `storage:buckets:read` (required in addition to a table permission), `storage:spans:read`, `storage:metrics:read` (self-monitoring metrics, §6); `settings:objects:write` on `builtin:openpipeline.spans.pipelines` (OpenPipeline configuration is stored as Settings objects). Routing changes need write on `builtin:openpipeline.spans.routing`, which covers every route in the scope (routing has no owner-based sharing). |
 | **Data** | At least 1 hour of span data from instrumented services |
 | **Recommended** | **OPIPE-01** (multi-scope architecture) and **SPANS-01** (span fundamentals) |
 
@@ -43,7 +43,7 @@ Before configuring span processing, you need to understand what fields are avail
 | Field | Description | Pipeline Use |
 |-------|-------------|-------------|
 | `span.kind` | `server`, `client`, `internal`, `producer`, `consumer` | Route by span type |
-| `service.name` | Logical service name set by the OpenTelemetry SDK — present on OTel spans only | Route OTel spans by service |
+| `service.name` | Logical service name set by the OpenTelemetry SDK — present on OTel spans, rare on OneAgent spans | Route OTel spans by service |
 | `dt.service.name` | Dynatrace service name from service detection, *"equal to the Smartscape service node name"* — present on every span | Group and filter by service in DQL |
 | `span.name` | The operation name (e.g., `GET /health`) | Filter noise |
 | `http.route` | The HTTP route pattern | Filter health checks |
@@ -53,7 +53,7 @@ Before configuring span processing, you need to understand what fields are avail
 | `k8s.namespace.name` | Kubernetes namespace | Route by environment |
 | `dt.smartscape.service` | Dynatrace service ID (`stable`; `dt.entity.service` is `deprecated` in the semantic dictionary) | Route by service entity |
 
-> **Which service field?** On the validation tenant, `service.name` was set on 21,586 of 322,799 spans in an hour (6.7%, the OTel ones) while `dt.service.name` was set on all of them. A query grouped by `service.name` puts every OneAgent span in one null row, so the DQL cells in this series use `dt.service.name`. For a pipeline matcher, check in the pipeline's sample-data preview that the field you match on is present on the records at that point.
+> **Which service field?** On the validation tenant, `service.name` was set on 21,586 of 322,799 spans in an hour (6.7%, mostly the OTel ones) while `dt.service.name` was set on all of them. A query grouped by `service.name` puts almost every OneAgent span in one null row, so the DQL cells in this series use `dt.service.name`. For a pipeline matcher, check in the pipeline's sample-data preview that the field you match on is present on the records at that point.
 
 > <sub>**Dictionary:** `service.name` (`stable`), `dt.service.name` (`stable`), `dt.smartscape.service` (`stable`), `dt.entity.service` (`deprecated`), read 10/02/2026.</sub>
 
@@ -130,7 +130,7 @@ Add business-meaningful attributes based on technical fields:
 | Condition | Enrichment Field | Value | Purpose |
 |-----------|-----------------|-------|--------|
 | `dt.service.name` starts with `"checkout"` | `business.domain` | `"commerce"` | Business domain tagging |
-| `matchesValue(k8s.namespace.name, "*prod*")` | `environment` | `"production"` | Environment classification |
+| `matchesValue(k8s.namespace.name, {"prod", "prod-*", "*-prod"})` — your exact naming convention, not `"*prod*"`, which also matches `non-production` and `preprod` | `environment` | `"production"` | Environment classification |
 | `http.response.status_code` >= 500 | `incident.severity` | `"high"` | Severity pre-classification |
 | `db.system` is not null | `span.category` | `"database"` | Span categorization |
 
@@ -227,6 +227,8 @@ After configuring span processing rules, monitor their effectiveness over time.
 
 ```dql
 // Span volume trend by pipeline (are drop rules reducing volume?)
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch spans, from:-24h
 | makeTimeseries span_count = count(), by:{dt.openpipeline.pipelines}, interval:1h
 ```

@@ -1,6 +1,6 @@
 # IAM-07: Audit Logging and Compliance
 
-> **Series:** IAM — IAM Administration | **Notebook:** 7 of 12 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 7 of 12 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Meeting Regulatory and Security Requirements
 Audit logging is essential for compliance (SOC2, SOX, HIPAA, PCI-DSS) and security operations. This notebook covers querying audit logs, building compliance reports, and conducting access reviews.
@@ -30,7 +30,7 @@ Audit logging is essential for compliance (SOC2, SOX, HIPAA, PCI-DSS) and securi
 
 <a id="audit-log-fundamentals"></a>
 ## 1. Audit Log Fundamentals
-Dynatrace audit logs capture all security-relevant events in your environment.
+Dynatrace audit logs record activity in your environment — sign-ins, API calls, settings and token changes. They do not record everything: account-level IAM changes go to a separate account audit log, and some actions inside platform services are not recorded yet (see the note below the field table).
 
 ### What Gets Logged
 
@@ -38,9 +38,9 @@ Dynatrace audit logs capture all security-relevant events in your environment.
 |----------|--------|
 | **Authentication** | Sign-ins (`event.type == "LOGIN"`), including SSO sign-ins — MFA itself happens in your IdP |
 | **Authorization** | Access attempts, permission checks |
-| **User Management** | User creation, modification, deletion |
-| **Group Management** | Group changes, membership updates |
-| **Policy Changes** | Policy creation, modification, deletion |
+| **User Management** | Not an environment audit event (see §4): user creation, modification and deletion are account-level changes |
+| **Group Management** | Account audit log, not `dt.system.events`: group permissions, membership updates |
+| **Policy Changes** | Account audit log, not `dt.system.events`: policy and boundary changes |
 | **Token Operations** | Token creation, revocation, usage |
 | **Configuration** | Settings changes, API calls |
 
@@ -64,7 +64,7 @@ Dynatrace audit logs capture all security-relevant events in your environment.
 >
 > **Not every action is recorded yet.** Dynatrace states that audit events from inside platform services are not recorded yet — its examples are an app installed by AppEngine and a document being shared. An evidence report that needs those actions cannot be built from `dt.system.events` today; say so in the report rather than presenting an empty result as "no activity".
 >
-> <sub>**Sources:** [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail) — *"Grail-based audit logging is active by default in all Dynatrace environments."*; *"Audit events from within platform services, such as an app being installed by AppEngine or a document being shared, aren't recorded yet."*; *"Audit events are stored as dt.system.events in the dt_system_events bucket, retained for one year"*; the page lists `ALLOW iam:users:read;` for looking up user details from the user ID. [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"*.</sub>
+> <sub>**Sources:** [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail) — *"Grail-based audit logging is active by default in all Dynatrace environments."*; *"Audit events from within platform services, such as an app being installed by AppEngine or a document being shared, aren't recorded yet."*; *"Audit events are stored as dt.system.events in the dt_system_events bucket, retained for one year"*; the page lists `ALLOW iam:users:read;` for looking up user details from the user ID. [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"*; [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail) — *"Account-level changes, such as group permissions, policies, and boundaries, are recorded in a separate audit log."*</sub>
 
 ### Retention Requirements
 
@@ -188,9 +188,9 @@ fetch dt.system.events, from:-7d
 ## 3. Authorization and Access Events
 Track permission checks and access attempts to sensitive resources.
 
-> **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
+> **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads and read-only user and group list calls (POST to `…/organizational-levels/…`, which the IAM API documents as *"Get active users from organizational level Required scope: iam:users:read"*) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
 >
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs).</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
 
 ```dql
 // Access denied events - indicates permission issues or attacks
@@ -230,6 +230,8 @@ fetch dt.system.events, from:-30d
 | filter event.kind == "AUDIT_EVENT"
 | filter in(event.type, {"POST", "PUT", "PATCH", "DELETE", "CREATE", "UPDATE"}) and contains(resource, "iam")
 | filter not startsWith(resource, "/lookups/")
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | summarize changes = count(), by:{user.id, event.type}
 | sort changes desc
 ```
@@ -248,13 +250,13 @@ fetch dt.system.events, from:-30d
 ## 4. Configuration Change Tracking
 Track changes recorded in this environment. Account-level IAM changes (groups, policies, boundaries, bindings) are in the account audit log — see the note in Section 3.
 
-**User accounts are not in these records.** Users are created, invited and removed at account level, so an environment `AUDIT_EVENT` never describes a user lifecycle change; the `CREATE` / `DELETE` events below are settings objects, tokens and lookup files. For joiner-and-leaver evidence, use the account audit log, which covers *"Group memberships"*, together with your IdP's provisioning log when users arrive by SCIM (IAM-06).
+**User accounts are not in these records.** Users are created, invited and removed at account level, so an environment `AUDIT_EVENT` never describes a user lifecycle change; the `CREATE` / `DELETE` events below are environment objects: settings objects, tokens, lookup files, and platform objects deleted through the API gateway (documents, workflows, SLOs, apps). For joiner-and-leaver evidence, use the account audit log, which covers *"Group memberships"*, together with your IdP's provisioning log when users arrive by SCIM (IAM-06).
 
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings."*</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings."*; [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail) — *"Audit events cover changes to the settings of your environment and requests that reach the Dynatrace API gateway, including logins and logouts."*</sub>
 
 ```dql
-// Create / delete activity in this environment — settings objects, API and ActiveGate tokens,
-// lookup files. NOT user accounts: users are account-level, so no AUDIT_EVENT here records a user
+// Create / delete activity in this environment — settings objects, tokens, lookup files and
+// platform objects deleted through the API gateway. NOT user accounts: users are account-level, so no AUDIT_EVENT here records a user
 // being created or deleted (retitled 10/14/2026; on the validation tenant 30 d of CREATE/DELETE was
 // 11,080 SETTINGS, 390 lookup-file, 102 token, 25 API_GATEWAY, 3 CLASSIC_API and 1 SLO events).
 // event.provider says which kind of object each row is.
@@ -294,6 +296,8 @@ fetch dt.system.events, from:-30d
 | filter event.kind == "AUDIT_EVENT"
 | filter in(event.type, {"POST", "PUT", "PATCH", "DELETE", "CREATE", "UPDATE"}) and contains(resource, "iam")
 | filter not startsWith(resource, "/lookups/")
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource
 | sort timestamp desc
 | limit 50
@@ -316,6 +320,8 @@ fetch dt.system.events, from:-30d
 | filter event.kind == "AUDIT_EVENT"
 | filter in(event.type, {"POST", "PUT", "PATCH", "DELETE", "CREATE", "UPDATE"}) and contains(resource, "iam")
 | filter not startsWith(resource, "/lookups/")
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | summarize iam_api_calls = count(), by:{user.id}
 | sort iam_api_calls desc
 ```
@@ -400,7 +406,8 @@ fetch dt.system.events, from:-90d
              or endsWith(resource, "/lookup") or contains(resource, "/verify")
              or contains(resource, "/autocomplete") or contains(resource, "filter-preview")
              or endsWith(resource, "/run") or startsWith(resource, "/platform/state/v1/user-app-states/")
-             or contains(resource, "lookup:upload") or startsWith(resource, "/lookups/"))
+             or contains(resource, "lookup:upload") or startsWith(resource, "/lookups/")
+             or (event.type == "POST" and contains(resource, "/organizational-levels/")))
 | fields timestamp, user.id, user.organization, event.type, resource, event.outcome
 | sort timestamp desc
 | limit 100
@@ -435,7 +442,8 @@ fetch dt.system.events, from:-30d
              or endsWith(resource, "/lookup") or contains(resource, "/verify")
              or contains(resource, "/autocomplete") or contains(resource, "filter-preview")
              or endsWith(resource, "/run") or startsWith(resource, "/platform/state/v1/user-app-states/")
-             or contains(resource, "lookup:upload") or startsWith(resource, "/lookups/"))
+             or contains(resource, "lookup:upload") or startsWith(resource, "/lookups/")
+             or (event.type == "POST" and contains(resource, "/organizational-levels/")))
 | summarize privileged_actions = count(), by:{user.id, event.type}
 | sort privileged_actions desc
 | limit 25
@@ -581,7 +589,8 @@ Periodic access reviews are required by most compliance frameworks.
 | 5 | Document review completion | IAM Admin |
 
 ```dql
-// Access review: most and least active users in the window
+// Access review: users by last audit activity, stalest first (the next cell lists the most active).
+// Users with no audit event in the window have no row: compare with the account user list.
 // Data object corrected 08/12/2026. The Dynatrace audit trail is NOT in `logs`: this cell used
 // `fetch logs | filter matchesPhrase(log.source, "audit")`, and no log.source on a Grail tenant
 // contains "audit" — the filter matched nothing, silently, forever. Platform audit records live in
@@ -704,7 +713,8 @@ fetch dt.system.events, from:-7d
              or endsWith(resource, "/lookup") or contains(resource, "/verify")
              or contains(resource, "/autocomplete") or contains(resource, "filter-preview")
              or endsWith(resource, "/run") or startsWith(resource, "/platform/state/v1/user-app-states/")
-             or contains(resource, "lookup:upload") or startsWith(resource, "/lookups/"))
+             or contains(resource, "lookup:upload") or startsWith(resource, "/lookups/")
+             or (event.type == "POST" and contains(resource, "/organizational-levels/")))
 | fields timestamp, user.id, event.type, resource, event.outcome
 | sort timestamp desc
 | limit 25

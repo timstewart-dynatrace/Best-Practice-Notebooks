@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-01: Cloud Integration Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces how Dynatrace integrates with major cloud providers (AWS, Azure, GCP) to deliver full-stack observability across cloud environments. You will learn the difference between ActiveGate-based polling and API-based ingestion, how the Dynatrace entity model maps cloud resources, and how to plan a multi-cloud monitoring strategy.</p>
@@ -235,7 +235,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>Open the <strong>Clouds app</strong> in your Dynatrace environment.</li>
 <li>Select the cloud provider (AWS, Azure, or GCP) and follow the guided onboarding flow.</li>
 <li>For <strong>AWS</strong>: Dynatrace deploys a CloudFormation stack in your account that creates IAM roles, Secrets Manager entries, and optional log forwarding resources.</li>
-<li>For <strong>Azure</strong>: Create an Azure connection in the Clouds app (Entra ID app registration with a federated identity credential and the Monitoring Reader role), or use the Azure Native Dynatrace Service from the Azure Marketplace.</li>
+<li>For <strong>Azure</strong>: Create an Azure connection in the Clouds app (Entra ID app registration with a federated identity credential and the Monitoring Reader role), or use the Azure Native Dynatrace Service from the Azure Marketplace. The Native service is not a way to connect an environment you already have: <em>&quot;The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment.&quot;</em></li>
 <li>For <strong>GCP</strong>: Create a GCP connection in the Clouds app (generally available — verify it has reached your tenant; keyless service account impersonation), or deploy <code>dynatrace-gcp-monitor</code> on GKE (maintenance mode; keeps working until you move), which polls Cloud Monitoring for metrics and pulls logs from Pub/Sub.</li>
 <li>Dynatrace connects directly to cloud APIs — <strong>no ActiveGate required</strong> for SaaS deployments.</li>
 <li>Discovered resources are mapped to the Dynatrace entity model, enriched with cloud-native metadata (tags, account IDs, regions).</li>
@@ -275,7 +275,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Azure</strong></td>
 <td>Available</td>
-<td>Azure Native Dynatrace Service or Entra ID app</td>
+<td>Entra ID app; Azure Native Dynatrace Service (creates a new environment)</td>
 </tr>
 <tr>
 <td><strong>GCP</strong></td>
@@ -335,7 +335,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services">AWS integration (DT docs)</a> — CloudFormation onboarding and the connection model, <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration">Azure Native Dynatrace Service (DT docs)</a> — the Azure onboarding path, <a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform">Google Cloud integration (DT docs)</a> — the Helm/Pub-Sub deployment. <strong>Derived:</strong> the Clouds-app-vs-classic advantages list is this entry's comparison; no page frames them as a trade-off table. <em>(The AWS row previously read &quot;Generally Available&quot; — no source applies that lifecycle term, so it now reads &quot;Available&quot;, matching CLOUD-05 § 4 and DBMON-01 § 7.)</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services">AWS integration (DT docs)</a> — CloudFormation onboarding and the connection model, <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration">Azure Native Dynatrace Service (DT docs)</a> — the Azure onboarding path, <a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform">Google Cloud integration (DT docs)</a> — GCP connection onboarding. <strong>Derived:</strong> the Clouds-app-vs-classic advantages list is this entry's comparison; no page frames them as a trade-off table. <em>(The AWS row previously read &quot;Generally Available&quot; — no source applies that lifecycle term, so it now reads &quot;Available&quot;, matching CLOUD-05 § 4 and DBMON-01 § 7.)</em></sub></p>
 </blockquote>
 <h3>Two Directions of Authentication</h3>
 <p>A cloud connection is <em>Dynatrace reading your cloud</em>: AWS role assumption, an Azure service principal, or GCP service-account impersonation. <strong>Workload identity federation</strong> is the opposite direction — <em>&quot;Workload identity federation (WIF) lets an external workload call the Dynatrace API with a token issued by its own identity provider.&quot;</em> It suits CI jobs, Azure and GCP workloads and Kubernetes pods that call Dynatrace APIs, and it is configured through the Account Management API. It is Preview: <em>&quot;Workload identity federation is an Early Access feature.&quot;</em></p>
@@ -373,7 +373,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>GCP metric keys</strong></td>
 <td><code>ext:cloud.gcp.*</code></td>
-<td><code>cloud.gcp.&lt;service&gt;.&lt;Metric&gt;</code>, dimension <code>dt.da.source == &quot;gcp-cloud-monitoring&quot;</code></td>
+<td><code>cloud.gcp.&lt;resource_type&gt;.&lt;metric&gt;</code>, dimension <code>dt.da.source == &quot;gcp-cloud-monitoring&quot;</code></td>
 </tr>
 </tbody>
 </table>
@@ -396,8 +396,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections">Upgrade from classic to new cloud connections (DT docs)</a> — <em>&quot;Existing connections are not automatically upgraded or removed.&quot;</em>, <em>&quot;Classic entity IDs and classic entity types do not carry over to new Smartscape nodes.&quot;</em>, <em>&quot;Metric keys are unified to cloud.azure.<namespace>.<Metric> with a metric dimension dt.da.source == &quot;azure-metric-poller&quot; when using the new Azure connection.&quot;</em>, <em>&quot;Keep it disabled (not deleted) for one to two weeks as a rollback buffer.&quot;</em>, <em>&quot;Not yet supported by new AWS connections.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections/metric-and-entity-mapping-aws">AWS metric and entity mapping (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections/metric-and-entity-mapping-azure">Azure metric and entity mapping (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections">Upgrade from classic to new cloud connections (DT docs)</a> — <em>&quot;Existing connections are not automatically upgraded or removed.&quot;</em>, <em>&quot;Classic entity IDs and classic entity types do not carry over to new Smartscape nodes.&quot;</em>, <em>&quot;Metric keys are unified to cloud.azure.<namespace>.<Metric> with a metric dimension dt.da.source == &quot;azure-metric-poller&quot; when using the new Azure connection.&quot;</em>, <em>&quot;Keep it disabled (not deleted) for one to two weeks as a rollback buffer.&quot;</em>, <em>&quot;Not yet supported by new AWS connections.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/ingest-telemetry/gcp-cloud-monitoring-metrics">GCP Cloud Monitoring metrics (DT docs)</a> — <em>&quot;cloud.gcp.&lt;resource_type&gt;.&lt;metric_domain_dots_as_underscores&gt;.&lt;metric_path_slashes_as_dots&gt;&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections/metric-and-entity-mapping-aws">AWS metric and entity mapping (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections/metric-and-entity-mapping-azure">Azure metric and entity mapping (DT docs)</a></sub></li>
 <li><sub>Key-scheme query executed on the validation tenant 11/11/2026: 93 <code>cloud.aws.*</code> keys with <code>aws-metric-poller</code>, 62 <code>cloud.azure.*</code> keys with <code>azure-metric-poller</code>, and, with no <code>dt.da.source</code>, 6 <code>dt.cloud.*</code> keys plus 2 lowercase classic cloud-service keys (<code>cloud.azure.microsoft_storage.storageaccounts.transactions</code>, <code>…usedcapacity</code>) over 9 days.</sub></li>
 </ul>
 </blockquote>

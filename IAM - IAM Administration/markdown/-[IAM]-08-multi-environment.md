@@ -1,6 +1,6 @@
 # IAM-08: Multi-Environment IAM
 
-> **Series:** IAM — IAM Administration | **Notebook:** 8 of 12 | **Created:** January 2026 | **Last Updated:** 10/13/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 8 of 12 | **Created:** January 2026 | **Last Updated:** 12/01/2026
 
 ## Scaling IAM Across Multiple Environments
 Enterprise organizations typically have multiple Dynatrace environments (development, staging, production). This notebook covers strategies for managing IAM consistently across environments while maintaining security boundaries.
@@ -100,7 +100,7 @@ Where a policy is **bound** decides how far it reaches, independent of what the 
 
 So a read-only policy bound at account level grants read in production too. For per-environment access (the matrix below), bind each group's policies at the environment level. Dynatrace suggests defining one policy at the account level and binding it to environment levels rather than creating identical environment-level policies — the policy text is shared, the reach is set per binding.
 
-> <sub>**Sources:** [Manage IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt) — account-level policies *"apply to all environments under that account (customer)"*; environment-level policies *"apply only to a single customer environment"*; *"defining one policy on the account level and binding it to environment levels"*.</sub>
+> <sub>**Sources:** [Manage IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt) — *"You can apply a built-in policy by assigning it to a group for the whole account or to any environment"*; *"defining one policy on the account level and binding it to environment levels"*.</sub>
 
 ### Permission Assignment Matrix
 
@@ -231,7 +231,7 @@ Emergency access mechanism for critical incidents when:
 ### Break-Glass Setup
 
 1. **Create emergency account**
-   - A **non-federated** user (not SSO-dependent), invited to the environment
+   - A **non-federated** user (not SSO-dependent; an email address on a domain that is not federated to your IdP), invited to the environment
    - Long, randomly generated password held only in the vault
    - Dynatrace does not configure MFA itself — MFA is enforced in your IdP — so a non-federated account relies on the vault, split knowledge and use alerts below as its compensating controls
 
@@ -406,7 +406,8 @@ fetch dt.system.events, from:-30d
              or endsWith(resource, "/lookup") or contains(resource, "/verify")
              or contains(resource, "/autocomplete") or contains(resource, "filter-preview")
              or endsWith(resource, "/run") or startsWith(resource, "/platform/state/v1/user-app-states/")
-             or contains(resource, "lookup:upload") or startsWith(resource, "/lookups/"))
+             or contains(resource, "lookup:upload") or startsWith(resource, "/lookups/")
+             or (event.type == "POST" and contains(resource, "/organizational-levels/")))
 | summarize actions = count(), by:{user.organization, event.type}
 | sort actions desc
 ```
@@ -473,7 +474,7 @@ In this notebook, you learned:
 - [Dynatrace Terraform Provider](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs)
 - [Manage IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt)
 - [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*
-- [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*; for emergency access, *"we recommend that you invite a non-federated user to the environment with Account manager permissions"*
+- [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*; for emergency access, *"we recommend that you invite a non-federated user to the environment with Account manager permissions"*; *"enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)"*
 
 ---
 

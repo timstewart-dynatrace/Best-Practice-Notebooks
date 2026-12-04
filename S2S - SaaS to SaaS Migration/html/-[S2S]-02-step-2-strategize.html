@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-02: Step 2 — Strategize: Define Your Migration Approach</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 2 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Strategize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/24/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 2 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Strategize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <p>With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.</p>
 <blockquote>
@@ -284,6 +284,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>Time Investment by Phase</h3>
+<p>In community practice, the phases take roughly these durations — planning estimates, not documented figures. Verify them against your own estate.</p>
 <table>
 <thead>
 <tr>
@@ -315,7 +316,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p><a id="migration-approach-selection"></a></p>
 <h2>2. Migration Approach Selection</h2>
-<p>The single most consequential decision in your migration is the approach. Choose based on environment size, risk tolerance, and operational constraints.</p>
+<p>The single most consequential decision in your migration is the approach. Choose based on environment size, risk tolerance, and operational constraints. The host-count bands and typical durations in this section are community-practice rules of thumb, not documented thresholds — verify them against your own estate.</p>
 <h3>Three Approaches</h3>
 <table>
 <thead>
@@ -599,7 +600,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>1</td>
 <td><strong>Assess</strong> — Inventory source tenant</td>
 <td>Cannot plan what you don't know</td>
-<td>Step 4: Prepare</td>
+<td>Step 1: Discover</td>
 </tr>
 <tr>
 <td>2</td>
@@ -799,7 +800,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Cloud integrations</strong></td>
-<td>Each environment needs its own connection and credentials. For Azure, do <strong>not</strong> leave the same subscription on two connections: <em>&quot;Do not onboard Azure subscriptions already monitored by the classic Azure integration, and avoid monitoring the same subscription across multiple Azure connections—both increase the risk of API throttling and service interruptions.&quot;</em> (<a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-an-azure-connection">Create your first Azure connection (DT docs)</a>) — plan a switch per subscription, not a long overlap</td>
+<td>Each environment needs its own connection and credentials. For Azure, do <strong>not</strong> leave the same subscription on two connections: <em>&quot;Do not onboard Azure subscriptions already monitored by the classic Azure integration, and avoid monitoring the same subscription across multiple Azure connections—both increase the risk of API throttling and service interruptions.&quot;</em> (<a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection">Create your first Azure connection (DT docs)</a>) — plan a switch per subscription, not a long overlap</td>
 </tr>
 </tbody>
 </table>
@@ -1070,6 +1071,7 @@ fetch dt.davis.problems, from:-24h
 <h2>7. Timeline Planning</h2>
 <p>Build your timeline working backward from the desired source tenant decommission date.</p>
 <h3>Milestone Durations</h3>
+<p>In community practice, the milestones take roughly these durations — planning estimates, not documented figures. Re-plan from your own measurements after the first wave.</p>
 <table>
 <thead>
 <tr>
@@ -1244,7 +1246,7 @@ fetch dt.davis.problems, from:-24h
 </tr>
 <tr>
 <td>SLO definitions</td>
-<td>Monaco (settings type)</td>
+<td>Monaco (<code>slo-v2</code> type, Monaco 2.22.0+)</td>
 </tr>
 <tr>
 <td>Notification rules</td>
@@ -1252,7 +1254,7 @@ fetch dt.davis.problems, from:-24h
 </tr>
 <tr>
 <td>Workflows and automations</td>
-<td>Monaco (automations type)</td>
+<td>Monaco (<code>automation</code> type)</td>
 </tr>
 <tr>
 <td>OpenPipeline processing rules</td>

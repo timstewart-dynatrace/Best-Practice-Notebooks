@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-07: Analytics &amp; Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/06/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Aggregation, Time Series, and Visualization Queries</h2>
 <p>This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.</p>
@@ -175,14 +175,15 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p><a id="aggregation-functions"></a></p>
 <h2>1. Aggregation Functions</h2>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMzIwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY291bnRpbmdHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzNiODJmNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMjU2M2ViO3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic3RhdHNHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzEwYjk4MTtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMDU5NjY5O3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY29sbGVjdGlvbkdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojOGI1Y2Y2O3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiM3YzNhZWQ7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ0aW1lR3JhZEFnZyIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmNTllMGI7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6I2Q5NzcwNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJhZ2dTaGFkb3ciPgogICAgICA8ZmVEcm9wU2hhZG93IGR4PSIxIiBkeT0iMSIgc3RkRGV2aWF0aW9uPSIyIiBmbG9vZC1vcGFjaXR5PSIwLjE1Ii8+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CgogIDwhLS0gQmFja2dyb3VuZCAtLT4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjMyMCIgZmlsbD0iI2Y4ZjlmYSIgcng9IjEwIi8+CgogIDwhLS0gVGl0bGUgLS0+CiAgPHRleHQgeD0iNDAwIiB5PSIyOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzMzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RFFMIEFnZ3JlZ2F0aW9uIEZ1bmN0aW9ucyBSZWZlcmVuY2U8L3RleHQ+CiAgPHRleHQgeD0iNDAwIiB5PSI0OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Vc2Ugd2l0aCBzdW1tYXJpemUgY29tbWFuZDogc3VtbWFyaXplIHtyZXN1bHQgPSBmdW5jdGlvbigpfSwgYnk6e2ZpZWxkfTwvdGV4dD4KCiAgPCEtLSBDb3VudGluZyBGdW5jdGlvbnMgLS0+CiAgPHJlY3QgeD0iMzAiIHk9IjcwIiB3aWR0aD0iMTc1IiBoZWlnaHQ9IjIzMCIgcng9IjEwIiBmaWxsPSIjZmZmIiBzdHJva2U9IiMzYjgyZjYiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxyZWN0IHg9IjMwIiB5PSI3MCIgd2lkdGg9IjE3NSIgaGVpZ2h0PSIzNSIgcng9IjEwIiBmaWxsPSJ1cmwoI2NvdW50aW5nR3JhZCkiLz4KICA8dGV4dCB4PSIxMTciIHk9Ijk1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Q291bnRpbmc8L3RleHQ+CgogIDx0ZXh0IHg9IjUwIiB5PSIxMjUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMjU2M2ViIj5jb3VudCgpPC90ZXh0PgogIDx0ZXh0IHg9IjUwIiB5PSIxNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+VG90YWwgcmVjb3JkczwvdGV4dD4KCiAgPHRleHQgeD0iNTAiIHk9IjE2NSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMyNTYzZWIiPmNvdW50SWYoY29uZCk8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjE4MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5Db3VudCB3aGVyZSBjb25kaXRpb248L3RleHQ+CgogIDx0ZXh0IHg9IjUwIiB5PSIyMDUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMjU2M2ViIj5jb3VudERpc3RpbmN0KGYpPC90ZXh0PgogIDx0ZXh0IHg9IjUwIiB5PSIyMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+VW5pcXVlIHZhbHVlczwvdGV4dD4KCiAgPHRleHQgeD0iNTAiIHk9IjI0NSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMyNTYzZWIiPmNvdW50RGlzdGluY3QoaWYo4oCmKSk8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjI2MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5VbmlxdWUgd2hlcmUgY29uZDwvdGV4dD4KCiAgPHJlY3QgeD0iNTAiIHk9IjI3NSIgd2lkdGg9IjEzNSIgaGVpZ2h0PSIxOCIgcng9IjQiIGZpbGw9IiNkYmVhZmUiLz4KICA8dGV4dCB4PSIxMTciIHk9IjI4OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMWU0MGFmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5SZXR1cm5zOiBsb25nPC90ZXh0PgoKICA8IS0tIFN0YXRpc3RpY2FsIEZ1bmN0aW9ucyAtLT4KICA8cmVjdCB4PSIyMjAiIHk9IjcwIiB3aWR0aD0iMTc1IiBoZWlnaHQ9IjIzMCIgcng9IjEwIiBmaWxsPSIjZmZmIiBzdHJva2U9IiMxMGI5ODEiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxyZWN0IHg9IjIyMCIgeT0iNzAiIHdpZHRoPSIxNzUiIGhlaWdodD0iMzUiIHJ4PSIxMCIgZmlsbD0idXJsKCNzdGF0c0dyYWQpIi8+CiAgPHRleHQgeD0iMzA3IiB5PSI5NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlN0YXRpc3RpY2FsPC90ZXh0PgoKICA8dGV4dCB4PSIyNDAiIHk9IjEyNSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMwNTk2NjkiPnN1bShmaWVsZCk8L3RleHQ+CiAgPHRleHQgeD0iMjQwIiB5PSIxNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+VG90YWwgb2YgdmFsdWVzPC90ZXh0PgoKICA8dGV4dCB4PSIyNDAiIHk9IjE2NSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMwNTk2NjkiPmF2ZyhmaWVsZCk8L3RleHQ+CiAgPHRleHQgeD0iMjQwIiB5PSIxODAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+QXZlcmFnZSB2YWx1ZTwvdGV4dD4KCiAgPHRleHQgeD0iMjQwIiB5PSIyMDUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMDU5NjY5Ij5taW4oZmllbGQpPC90ZXh0PgogIDx0ZXh0IHg9IjI0MCIgeT0iMjIwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPk1pbmltdW0gdmFsdWU8L3RleHQ+CgogIDx0ZXh0IHg9IjI0MCIgeT0iMjQ1IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzA1OTY2OSI+bWF4KGZpZWxkKTwvdGV4dD4KICA8dGV4dCB4PSIyNDAiIHk9IjI2MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5NYXhpbXVtIHZhbHVlPC90ZXh0PgoKICA8cmVjdCB4PSIyNDAiIHk9IjI3NSIgd2lkdGg9IjEzNSIgaGVpZ2h0PSIxOCIgcng9IjQiIGZpbGw9IiNkMWZhZTUiLz4KICA8dGV4dCB4PSIzMDciIHk9IjI4OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMDQ3ODU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5SZXR1cm5zOiBudW1iZXIgLyBpbnB1dCB0eXBlPC90ZXh0PgoKICA8IS0tIENvbGxlY3Rpb24gRnVuY3Rpb25zIC0tPgogIDxyZWN0IHg9IjQxMCIgeT0iNzAiIHdpZHRoPSIxNzUiIGhlaWdodD0iMjMwIiByeD0iMTAiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzhiNWNmNiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHJlY3QgeD0iNDEwIiB5PSI3MCIgd2lkdGg9IjE3NSIgaGVpZ2h0PSIzNSIgcng9IjEwIiBmaWxsPSJ1cmwoI2NvbGxlY3Rpb25HcmFkKSIvPgogIDx0ZXh0IHg9IjQ5NyIgeT0iOTUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Db2xsZWN0aW9uPC90ZXh0PgoKICA8dGV4dCB4PSI0MzAiIHk9IjEyNSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM3YzNhZWQiPmNvbGxlY3RBcnJheShmKTwvdGV4dD4KICA8dGV4dCB4PSI0MzAiIHk9IjE0MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5BbGwgdmFsdWVzIGFzIGFycmF5PC90ZXh0PgoKICA8dGV4dCB4PSI0MzAiIHk9IjE2NSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM3YzNhZWQiPmNvbGxlY3REaXN0aW5jdChmKTwvdGV4dD4KICA8dGV4dCB4PSI0MzAiIHk9IjE4MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5VbmlxdWUgdmFsdWVzIGFycmF5PC90ZXh0PgoKICA8dGV4dCB4PSI0MzAiIHk9IjIwNSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM3YzNhZWQiPnRha2VGaXJzdChmKTwvdGV4dD4KICA8dGV4dCB4PSI0MzAiIHk9IjIyMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5GaXJzdCB2YWx1ZSBpbiBncm91cDwvdGV4dD4KCiAgPHRleHQgeD0iNDMwIiB5PSIyNDUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjN2MzYWVkIj50YWtlTGFzdChmKTwvdGV4dD4KICA8dGV4dCB4PSI0MzAiIHk9IjI2MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5MYXN0IHZhbHVlIGluIGdyb3VwPC90ZXh0PgoKICA8cmVjdCB4PSI0MzAiIHk9IjI3NSIgd2lkdGg9IjEzNSIgaGVpZ2h0PSIxOCIgcng9IjQiIGZpbGw9IiNlZGU5ZmUiLz4KICA8dGV4dCB4PSI0OTciIHk9IjI4OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNmQyOGQ5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5jb2xsZWN0KjogYXJyYXkgwrcgdGFrZSo6IHZhbHVlPC90ZXh0PgoKICA8IS0tIFRpbWUgRnVuY3Rpb25zIC0tPgogIDxyZWN0IHg9IjYwMCIgeT0iNzAiIHdpZHRoPSIxNzAiIGhlaWdodD0iMjMwIiByeD0iMTAiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2Y1OWUwYiIgc3Ryb2tlLXdpZHRoPSIyIi8+CiAgPHJlY3QgeD0iNjAwIiB5PSI3MCIgd2lkdGg9IjE3MCIgaGVpZ2h0PSIzNSIgcng9IjEwIiBmaWxsPSJ1cmwoI3RpbWVHcmFkQWdnKSIvPgogIDx0ZXh0IHg9IjY4NSIgeT0iOTUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QZXJjZW50aWxlPC90ZXh0PgoKICA8dGV4dCB4PSI2MjAiIHk9IjEyNSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNkOTc3MDYiPnBlcmNlbnRpbGUoZiw1MCk8L3RleHQ+CiAgPHRleHQgeD0iNjIwIiB5PSIxNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+TWVkaWFuIChwNTApPC90ZXh0PgoKICA8dGV4dCB4PSI2MjAiIHk9IjE2NSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNkOTc3MDYiPnBlcmNlbnRpbGUoZiw5NSk8L3RleHQ+CiAgPHRleHQgeD0iNjIwIiB5PSIxODAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+OTV0aCBwZXJjZW50aWxlPC90ZXh0PgoKICA8dGV4dCB4PSI2MjAiIHk9IjIwNSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNkOTc3MDYiPnBlcmNlbnRpbGUoZiw5OSk8L3RleHQ+CiAgPHRleHQgeD0iNjIwIiB5PSIyMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+OTl0aCBwZXJjZW50aWxlPC90ZXh0PgoKICA8dGV4dCB4PSI2MjAiIHk9IjI0NSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNkOTc3MDYiPnN0ZGRldihmaWVsZCk8L3RleHQ+CiAgPHRleHQgeD0iNjIwIiB5PSIyNjAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+U3RhbmRhcmQgZGV2aWF0aW9uPC90ZXh0PgoKICA8cmVjdCB4PSI2MjAiIHk9IjI3NSIgd2lkdGg9IjEzMCIgaGVpZ2h0PSIxOCIgcng9IjQiIGZpbGw9IiNmZWYzYzciLz4KICA8dGV4dCB4PSI2ODUiIHk9IjI4OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjOTI0MDBlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5SZXR1cm5zOiBkb3VibGU8L3RleHQ+Cjwvc3ZnPgo=" alt="Aggregation Functions" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMzIwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY291bnRpbmdHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzNiODJmNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMjU2M2ViO3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic3RhdHNHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzEwYjk4MTtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMDU5NjY5O3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY29sbGVjdGlvbkdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojOGI1Y2Y2O3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiM3YzNhZWQ7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJ0aW1lR3JhZEFnZyIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmNTllMGI7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6I2Q5NzcwNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJhZ2dTaGFkb3ciPgogICAgICA8ZmVEcm9wU2hhZG93IGR4PSIxIiBkeT0iMSIgc3RkRGV2aWF0aW9uPSIyIiBmbG9vZC1vcGFjaXR5PSIwLjE1Ii8+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CgogIDwhLS0gQmFja2dyb3VuZCAtLT4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjMyMCIgZmlsbD0iI2Y4ZjlmYSIgcng9IjEwIi8+CgogIDwhLS0gVGl0bGUgLS0+CiAgPHRleHQgeD0iNDAwIiB5PSIyOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzMzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RFFMIEFnZ3JlZ2F0aW9uIEZ1bmN0aW9ucyBSZWZlcmVuY2U8L3RleHQ+CiAgPHRleHQgeD0iNDAwIiB5PSI0OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Vc2Ugd2l0aCBzdW1tYXJpemUgY29tbWFuZDogc3VtbWFyaXplIHtyZXN1bHQgPSBmdW5jdGlvbigpfSwgYnk6e2ZpZWxkfTwvdGV4dD4KCiAgPCEtLSBDb3VudGluZyBGdW5jdGlvbnMgLS0+CiAgPHJlY3QgeD0iMzAiIHk9IjcwIiB3aWR0aD0iMTc1IiBoZWlnaHQ9IjIzMCIgcng9IjEwIiBmaWxsPSIjZmZmIiBzdHJva2U9IiMzYjgyZjYiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxyZWN0IHg9IjMwIiB5PSI3MCIgd2lkdGg9IjE3NSIgaGVpZ2h0PSIzNSIgcng9IjEwIiBmaWxsPSJ1cmwoI2NvdW50aW5nR3JhZCkiLz4KICA8dGV4dCB4PSIxMTciIHk9Ijk1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Q291bnRpbmc8L3RleHQ+CgogIDx0ZXh0IHg9IjUwIiB5PSIxMjUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMjU2M2ViIj5jb3VudCgpPC90ZXh0PgogIDx0ZXh0IHg9IjUwIiB5PSIxNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+VG90YWwgcmVjb3JkczwvdGV4dD4KCiAgPHRleHQgeD0iNTAiIHk9IjE2NSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMyNTYzZWIiPmNvdW50SWYoY29uZCk8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjE4MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5Db3VudCB3aGVyZSBjb25kaXRpb248L3RleHQ+CgogIDx0ZXh0IHg9IjUwIiB5PSIyMDUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMjU2M2ViIj5jb3VudERpc3RpbmN0KGYpPC90ZXh0PgogIDx0ZXh0IHg9IjUwIiB5PSIyMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+QXBwcm94LiB1bmlxdWUgY291bnQ8L3RleHQ+CgogIDx0ZXh0IHg9IjUwIiB5PSIyNDUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMjU2M2ViIj5jb3VudERpc3RpbmN0KGlmKOKApikpPC90ZXh0PgogIDx0ZXh0IHg9IjUwIiB5PSIyNjAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+VW5pcXVlIHdoZXJlIGNvbmQ8L3RleHQ+CgogIDxyZWN0IHg9IjUwIiB5PSIyNzUiIHdpZHRoPSIxMzUiIGhlaWdodD0iMTgiIHJ4PSI0IiBmaWxsPSIjZGJlYWZlIi8+CiAgPHRleHQgeD0iMTE3IiB5PSIyODgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzFlNDBhZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UmV0dXJuczogbG9uZzwvdGV4dD4KCiAgPCEtLSBTdGF0aXN0aWNhbCBGdW5jdGlvbnMgLS0+CiAgPHJlY3QgeD0iMjIwIiB5PSI3MCIgd2lkdGg9IjE3NSIgaGVpZ2h0PSIyMzAiIHJ4PSIxMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMTBiOTgxIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cmVjdCB4PSIyMjAiIHk9IjcwIiB3aWR0aD0iMTc1IiBoZWlnaHQ9IjM1IiByeD0iMTAiIGZpbGw9InVybCgjc3RhdHNHcmFkKSIvPgogIDx0ZXh0IHg9IjMwNyIgeT0iOTUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TdGF0aXN0aWNhbDwvdGV4dD4KCiAgPHRleHQgeD0iMjQwIiB5PSIxMjUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMDU5NjY5Ij5zdW0oZmllbGQpPC90ZXh0PgogIDx0ZXh0IHg9IjI0MCIgeT0iMTQwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPlRvdGFsIG9mIHZhbHVlczwvdGV4dD4KCiAgPHRleHQgeD0iMjQwIiB5PSIxNjUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMDU5NjY5Ij5hdmcoZmllbGQpPC90ZXh0PgogIDx0ZXh0IHg9IjI0MCIgeT0iMTgwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPkF2ZXJhZ2UgdmFsdWU8L3RleHQ+CgogIDx0ZXh0IHg9IjI0MCIgeT0iMjA1IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzA1OTY2OSI+bWluKGZpZWxkKTwvdGV4dD4KICA8dGV4dCB4PSIyNDAiIHk9IjIyMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5NaW5pbXVtIHZhbHVlPC90ZXh0PgoKICA8dGV4dCB4PSIyNDAiIHk9IjI0NSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMwNTk2NjkiPm1heChmaWVsZCk8L3RleHQ+CiAgPHRleHQgeD0iMjQwIiB5PSIyNjAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+TWF4aW11bSB2YWx1ZTwvdGV4dD4KCiAgPHJlY3QgeD0iMjQwIiB5PSIyNzUiIHdpZHRoPSIxMzUiIGhlaWdodD0iMTgiIHJ4PSI0IiBmaWxsPSIjZDFmYWU1Ii8+CiAgPHRleHQgeD0iMzA3IiB5PSIyODgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzA0Nzg1NyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UmV0dXJuczogbnVtYmVyIC8gaW5wdXQgdHlwZTwvdGV4dD4KCiAgPCEtLSBDb2xsZWN0aW9uIEZ1bmN0aW9ucyAtLT4KICA8cmVjdCB4PSI0MTAiIHk9IjcwIiB3aWR0aD0iMTc1IiBoZWlnaHQ9IjIzMCIgcng9IjEwIiBmaWxsPSIjZmZmIiBzdHJva2U9IiM4YjVjZjYiIHN0cm9rZS13aWR0aD0iMiIvPgogIDxyZWN0IHg9IjQxMCIgeT0iNzAiIHdpZHRoPSIxNzUiIGhlaWdodD0iMzUiIHJ4PSIxMCIgZmlsbD0idXJsKCNjb2xsZWN0aW9uR3JhZCkiLz4KICA8dGV4dCB4PSI0OTciIHk9Ijk1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Q29sbGVjdGlvbjwvdGV4dD4KCiAgPHRleHQgeD0iNDMwIiB5PSIxMjUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjN2MzYWVkIj5jb2xsZWN0QXJyYXkoZik8L3RleHQ+CiAgPHRleHQgeD0iNDMwIiB5PSIxNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+QWxsIHZhbHVlcyBhcyBhcnJheTwvdGV4dD4KCiAgPHRleHQgeD0iNDMwIiB5PSIxNjUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjN2MzYWVkIj5jb2xsZWN0RGlzdGluY3QoZik8L3RleHQ+CiAgPHRleHQgeD0iNDMwIiB5PSIxODAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+VW5pcXVlIHZhbHVlcyBhcnJheTwvdGV4dD4KCiAgPHRleHQgeD0iNDMwIiB5PSIyMDUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjN2MzYWVkIj50YWtlRmlyc3QoZik8L3RleHQ+CiAgPHRleHQgeD0iNDMwIiB5PSIyMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+Rmlyc3Qgbm9uLW51bGwsIHJlY29yZCBvcmRlcjwvdGV4dD4KCiAgPHRleHQgeD0iNDMwIiB5PSIyNDUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjN2MzYWVkIj50YWtlTGFzdChmKTwvdGV4dD4KICA8dGV4dCB4PSI0MzAiIHk9IjI2MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5MYXN0IG5vbi1udWxsLCByZWNvcmQgb3JkZXI8L3RleHQ+CgogIDxyZWN0IHg9IjQzMCIgeT0iMjc1IiB3aWR0aD0iMTM1IiBoZWlnaHQ9IjE4IiByeD0iNCIgZmlsbD0iI2VkZTlmZSIvPgogIDx0ZXh0IHg9IjQ5NyIgeT0iMjg4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2ZDI4ZDkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmNvbGxlY3QqOiBhcnJheSDCtyB0YWtlKjogdmFsdWU8L3RleHQ+CgogIDwhLS0gVGltZSBGdW5jdGlvbnMgLS0+CiAgPHJlY3QgeD0iNjAwIiB5PSI3MCIgd2lkdGg9IjE3MCIgaGVpZ2h0PSIyMzAiIHJ4PSIxMCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZjU5ZTBiIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8cmVjdCB4PSI2MDAiIHk9IjcwIiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjM1IiByeD0iMTAiIGZpbGw9InVybCgjdGltZUdyYWRBZ2cpIi8+CiAgPHRleHQgeD0iNjg1IiB5PSI5NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBlcmNlbnRpbGU8L3RleHQ+CgogIDx0ZXh0IHg9IjYyMCIgeT0iMTI1IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2Q5NzcwNiI+cGVyY2VudGlsZShmLDUwKTwvdGV4dD4KICA8dGV4dCB4PSI2MjAiIHk9IjE0MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5NZWRpYW4gKHA1MCk8L3RleHQ+CgogIDx0ZXh0IHg9IjYyMCIgeT0iMTY1IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2Q5NzcwNiI+cGVyY2VudGlsZShmLDk1KTwvdGV4dD4KICA8dGV4dCB4PSI2MjAiIHk9IjE4MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj45NXRoIHBlcmNlbnRpbGU8L3RleHQ+CgogIDx0ZXh0IHg9IjYyMCIgeT0iMjA1IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2Q5NzcwNiI+cGVyY2VudGlsZShmLDk5KTwvdGV4dD4KICA8dGV4dCB4PSI2MjAiIHk9IjIyMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj45OXRoIHBlcmNlbnRpbGU8L3RleHQ+CgogIDx0ZXh0IHg9IjYyMCIgeT0iMjQ1IiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2Q5NzcwNiI+c3RkZGV2KGZpZWxkKTwvdGV4dD4KICA8dGV4dCB4PSI2MjAiIHk9IjI2MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5TdGFuZGFyZCBkZXZpYXRpb248L3RleHQ+CgogIDxyZWN0IHg9IjYyMCIgeT0iMjc1IiB3aWR0aD0iMTMwIiBoZWlnaHQ9IjE4IiByeD0iNCIgZmlsbD0iI2ZlZjNjNyIvPgogIDx0ZXh0IHg9IjY4NSIgeT0iMjg4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM5MjQwMGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlJldHVybnM6IGRvdWJsZTwvdGV4dD4KPC9zdmc+Cg==" alt="Aggregation Functions" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 Aggregation Functions Reference:
 
 Counting Functions:
 - count() - Count all records
 - countIf(condition) - Conditional count
-- countDistinct(field) - Count unique values
+- countDistinct(field) - Approximate unique count (alias of countDistinctApprox)
+- countDistinct(if(condition, field)) - Unique count where condition
 
 Numeric Functions:
 - sum(field) - Sum values
@@ -191,9 +192,16 @@ Numeric Functions:
 - max(field) - Maximum value
 
 Collection Functions:
-- takeFirst(field) - First value
-- takeLast(field) - Last value
+- collectArray(field) - All values as array
+- takeFirst(field) - First non-null value in record order
+- takeLast(field) - Last non-null value in record order
 - collectDistinct(field) - Array of unique values
+
+Percentile Functions:
+- percentile(field, 50) - Median (p50)
+- percentile(field, 95) - 95th percentile
+- percentile(field, 99) - 99th percentile
+- stddev(field) - Standard deviation
 
 All aggregations must use named aliases for downstream operations.
 -->
@@ -215,11 +223,11 @@ All aggregations must use named aliases for downstream operations.
 <tr>
 <td><code>countIf(condition)</code></td>
 <td>Conditional count</td>
-<td><code>countIf(loglevel == &quot;ERROR&quot;)</code></td>
+<td><code>countIf(status == &quot;ERROR&quot;)</code></td>
 </tr>
 <tr>
 <td><code>countDistinct(field)</code></td>
-<td>Unique values</td>
+<td>Approximate unique count (alias of <code>countDistinctApprox</code>); <code>countDistinctExact</code> for an exact count</td>
 <td><code>countDistinct(k8s.pod.name)</code></td>
 </tr>
 <tr>
@@ -244,12 +252,12 @@ All aggregations must use named aliases for downstream operations.
 </tr>
 <tr>
 <td><code>takeFirst(field)</code></td>
-<td>First value</td>
+<td>First non-null value in record order — <code>sort</code> before <code>summarize</code> for a consistent result</td>
 <td><code>takeFirst(content)</code></td>
 </tr>
 <tr>
 <td><code>takeLast(field)</code></td>
-<td>Last value</td>
+<td>Last non-null value in record order — <code>sort</code> before <code>summarize</code> for a consistent result</td>
 <td><code>takeLast(content)</code></td>
 </tr>
 <tr>
@@ -281,6 +289,7 @@ fetch logs, from: now() - 1h
 // status == &quot;ERROR&quot; covers every error-class level (ERROR, SEVERE, CRITICAL, FATAL, …);
 // loglevel == &quot;ERROR&quot; alone misses SEVERE and the rest
 fetch logs, from: now() - 1h
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {
     total = count(),
     errors = countIf(status == &quot;ERROR&quot;),
@@ -292,6 +301,7 @@ fetch logs, from: now() - 1h
 </code></pre>
 <pre><code class="language-dql">// Error rate calculation
 fetch logs, from: now() - 1h
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {
     total = count(),
     errors = countIf(status == &quot;ERROR&quot;)
@@ -349,6 +359,7 @@ fetch logs, from: now() - 24h
 <pre><code class="language-dql">// Content-length statistics, including the 95th percentile
 fetch logs, from: now() - 1h
 | fieldsAdd content_length = stringLength(content)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {
     avg_length = avg(content_length),
     p95_length = percentile(content_length, 95),
@@ -377,10 +388,13 @@ fetch logs, from: now() - 7d
 <p><a id="dashboard-ready-queries"></a></p>
 <h2>4. Dashboard-Ready Queries</h2>
 <blockquote>
-<p>📊 <strong>Reference queries moved to OPLOGS-99.</strong> See <strong>OPLOGS-99 § 9.1 Dashboard-Ready Queries</strong> for single-value, time-series, breakdown, and percentile queries optimized for dashboard tiles. The teaching content for <em>how</em> dashboard queries are constructed lives in OPLOGS-05 (querying-parsing).</p>
+<p>📊 <strong>Reference queries moved to OPLOGS-99.</strong> See <strong>OPLOGS-99 § 9.1 Dashboard-Ready Queries</strong> for single-value, time-series, breakdown, table and heat-map queries optimized for dashboard tiles. The DQL building blocks these queries use (filtering, string matching, field selection and parsing) are taught in OPLOGS-05 (querying-parsing).</p>
 </blockquote>
 <blockquote>
-<p>💰 <strong>Cost-aware design — prefer a metric for queries that run on a schedule.</strong> Dashboard tiles and alerts re-run their query on every render and evaluation. A <code>fetch logs … | summarize</code> behind a recurring tile pays the Grail <strong>log Query</strong> cost every time, whereas the same answer sourced from a metric does not — the Metrics powered by Grail <strong>Query</strong> dimension is always included at no additional charge, so metric reads never appear on the bill. For any recurring aggregate, check for an out-of-the-box metric first, and otherwise extract one from the log stream at ingest (OpenPipeline metric extraction — see OPLOGS-03 §3). Reserve <code>fetch logs</code> for one-shot investigation. <strong>FAQ-09</strong> covers the full decision and the DPS query economics.</p>
+<p>💰 <strong>Cost-aware design — prefer a metric for queries that run on a schedule.</strong> Dashboard tiles and alerts re-run their query on every render and evaluation. A <code>fetch logs … | summarize</code> behind a recurring tile pays the Grail <strong>log Query</strong> cost every time under the usage-based model (with the Retain with Included Queries bucket option, <em>&quot;Customers who select the Retain with Included Queries option in the bucket configuration are not charged for those queries executed within the scope of the Included Queries retention period.&quot;</em>), whereas the same answer sourced from a metric does not — the Metrics powered by Grail <strong>Query</strong> dimension is always included at no additional charge, so metric reads never appear on the bill. For any recurring aggregate, check for an out-of-the-box metric first, and otherwise extract one from the log stream at ingest (OpenPipeline metric extraction — see OPLOGS-03 §3). Reserve <code>fetch logs</code> for one-shot investigation. <strong>FAQ-09</strong> covers the full decision and the DPS query economics.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics">Log Analytics (DT docs)</a> — <em>&quot;Customers who select the Retain with Included Queries option in the bucket configuration are not charged for those queries executed within the scope of the Included Queries retention period.&quot;</em></sub></p>
 </blockquote>
 <p><a id="trend-analysis"></a></p>
 <h2>5. Trend Analysis</h2>
@@ -398,6 +412,7 @@ fetch logs, from: now() - 24h
 // leaves a UUID's hex letters, so every request ID becomes its own &quot;new&quot; pattern
 // (validation tenant, 24h of errors: 30,852 digit-only signatures vs 223 with UUIDs collapsed, 10/12/2026)
 | fieldsAdd error_sig = substring(replacePattern(replacePattern(content, &quot;[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}&quot;, replacement: &quot;&lt;id&gt;&quot;), &quot;[0-9]+&quot;, replacement: &quot;#&quot;), from: 0, to: 80)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {
     count = count(),
     first_seen = min(timestamp)
@@ -409,9 +424,10 @@ fetch logs, from: now() - 24h
 <pre><code class="language-dql">// Volume anomaly: latest complete 15-minute bucket vs the 6-hour average, per namespace
 // The window is aligned to bucket boundaries with bin(now(), 15m); otherwise the last
 // bucket is still filling and every namespace looks like a drop.
+// default:0 counts empty buckets as 0; without it arrayAvg skips them and latest can be null
 fetch logs, from: bin(now(), 15m) - 6h, to: bin(now(), 15m)
 | filter isNotNull(k8s.namespace.name)
-| makeTimeseries {log_count = count()}, by: {k8s.namespace.name}, interval: 15m
+| makeTimeseries {log_count = count(default:0)}, by: {k8s.namespace.name}, interval: 15m
 | fieldsAdd baseline = arrayAvg(log_count), latest = arrayLast(log_count)
 | filter baseline &gt; 0
 | fieldsAdd ratio = round(toDouble(latest) / baseline, decimals: 2)
@@ -421,6 +437,10 @@ fetch logs, from: bin(now(), 15m) - 6h, to: bin(now(), 15m)
 </code></pre>
 <p><a id="log-pattern-analysis"></a></p>
 <h2>6. Log Pattern Analysis</h2>
+<blockquote>
+<p><strong>SaaS 1.349 (Preview; rollout started Oct 27, 2026):</strong> <em>&quot;Pattern analytics in Logs is now available as a preview feature in all Dynatrace environments.&quot;</em> <em>&quot;Pattern analytics lets you aggregate your query results into patterns of data that show similar logs clustered together&quot;</em>, and you can <em>&quot;Reuse the generated DPL for the log pattern for other queries or in OpenPipeline&quot;</em>. Verify it has reached your tenant before relying on it; until then, the DQL pattern queries below remain the working path.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 release notes (DT docs)</a>.</sub></p>
+</blockquote>
 <pre><code class="language-dql">// Top log patterns (by content prefix)
 fetch logs, from: now() - 1h
 // UUIDs → &quot;&lt;id&gt;&quot;, then digits → &quot;#&quot;, so timestamps and IDs do not make every line its own pattern
@@ -440,6 +460,7 @@ fetch logs, from: now() - 1h
 <pre><code class="language-dql">// Log diversity score (unique patterns per namespace)
 fetch logs, from: now() - 1h
 | fieldsAdd pattern = substring(replacePattern(replacePattern(content, &quot;[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}&quot;, replacement: &quot;&lt;id&gt;&quot;), &quot;[0-9]+&quot;, replacement: &quot;#&quot;), from: 0, to: 50)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {
     total_logs = count(),
     unique_patterns = countDistinct(pattern)
@@ -451,7 +472,7 @@ fetch logs, from: now() - 1h
 <p><a id="operational-dashboard-queries"></a></p>
 <h2>7. Operational Dashboard Queries</h2>
 <blockquote>
-<p>🚦 <strong>Reference queries moved to OPLOGS-99.</strong> See <strong>OPLOGS-99 § 9.2 Operational Dashboard Queries</strong> for SLO-style queries: error budgets, top-N services by volume, per-host log distribution.</p>
+<p>🚦 <strong>Reference queries moved to OPLOGS-99.</strong> See <strong>OPLOGS-99 § 9.2 Operational Dashboard Queries</strong> for operational queries: an operations summary, a namespace health scorecard and an ingestion-pipeline summary.</p>
 </blockquote>
 <hr />
 <p><a id="summary"></a></p>

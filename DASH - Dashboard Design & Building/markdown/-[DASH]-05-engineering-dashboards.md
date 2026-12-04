@@ -1,6 +1,6 @@
 # DASH-05: Engineering Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 10/26/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -25,7 +25,7 @@ Engineering dashboards are the deepest tier in the dashboard hierarchy. They ser
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail — the Dashboards app and DQL are not available on Dynatrace Managed, which keeps classic dashboards |
-| **Permissions** | `storage:spans:read`, `storage:logs:read`, `storage:metrics:read` |
+| **Permissions** | `storage:spans:read`, `storage:logs:read`, `storage:metrics:read`, `storage:buckets:read` |
 | **Data** | Distributed trace data (spans), database spans, deployment events |
 | **Prior Reading** | DASH-01 through DASH-04 |
 
@@ -37,9 +37,11 @@ Engineering dashboards rely heavily on span data. Spans provide the most granula
 
 Every query in this section selects a transaction kind by hand, with `filter span.kind == "server"`. That is how you write the *tile* query, and it does not change. What changed is the exploratory pass that comes before it.
 
-> **Forthcoming/rolling out (SaaS 1.344): the Services app filters by transaction kind and technology stack.** Published 07/27/2026, staged tenant rollout from 07/29/2026 — verify whether it has reached your tenant. The Services app gains filtering by **transaction kind** (HTTP, RPC, Messaging, Database) and by technology stack, plus support for primary Grail fields and tags as filter dimensions.
+> **Forthcoming/rolling out (SaaS 1.344): the Services app's new Explorer view (Early Access) filters by transaction kind and technology stack.** Published 07/27/2026, staged tenant rollout from 07/29/2026 — verify whether it has reached your tenant. The Explorer view gains filtering by **transaction kind** (HTTP, RPC, Messaging, Database) and by technology stack, plus support for primary Grail fields and tags as filter dimensions.
 >
 > The practical effect is on the scoping round-trip, not on the tile. Narrowing to "the messaging services in this stack" used to mean writing a query, reading it, adjusting the filter, and re-running — before you knew which services you were even building a tile for. Now that pass happens in the app: scope there interactively, confirm the shape of the result, then carry the confirmed filter into the tile query. `span.kind` remains how the tile expresses it either way, so nothing below needs rewriting — and if 1.344 has not reached your tenant, the DQL-first exploratory loop is unchanged and still works.
+>
+> <sub>**Sources:** [SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — *"Finding the services you care about in the new Explorer (Early Access) view for Services just got easier"*; *"Transaction kind: HTTP, RPC, Messaging, or Database queries"*; *"The new Explorer (Early Access) view in Services now filters and segments by primary Grail fields and primary Grail tags"*.</sub>
 
 ### Service Throughput and Latency
 
@@ -47,7 +49,7 @@ Every query in this section selects a transaction kind by hand, with `filter spa
 // Service throughput and latency — engineering overview
 fetch spans, from:-1h
 | filter span.kind == "server"
-| summarize {request_count = count(), avg_ms = avg(duration) / 1ms, p50_ms = percentile(duration, 50) / 1ms, p95_ms = percentile(duration, 95) / 1ms, p99_ms = percentile(duration, 99) / 1ms, error_count = countIf(span.status_code == "error")}, by:{dt.entity.service}
+| summarize {request_count = count(), avg_ms = avg(duration) / 1ms, p50_ms = percentile(duration, 50) / 1ms, p95_ms = percentile(duration, 95) / 1ms, p99_ms = percentile(duration, 99) / 1ms, error_count = countIf(span.status_code == "error" or http.response.status_code >= 500)}, by:{dt.entity.service}
 | fieldsAdd error_rate_pct = round(100.0 * error_count / request_count, decimals: 2)
 | sort p95_ms desc
 ```
@@ -59,7 +61,7 @@ When investigating errors, engineers need the actual span attributes — status 
 ```dql
 // Recent error spans with details — engineering investigation table
 fetch spans, from:-1h
-| filter span.kind == "server" and span.status_code == "error"
+| filter span.kind == "server" and (span.status_code == "error" or http.response.status_code >= 500)
 | fieldsKeep start_time, trace.id, dt.entity.service, http.route, http.response.status_code, span.status_message, duration
 | fieldsAdd duration_ms = duration / 1ms
 | fieldsRemove duration
@@ -132,7 +134,7 @@ fetch spans, from:-1h
 // (`percentile(duration, 50) / 1ms`) fails with "the parameter has to be an expression-based
 // timeseries aggregation". Aggregate first, convert afterwards in `fieldsAdd`. Note the unit
 // conversion also changes: makeTimeseries yields a numeric array in NANOSECONDS, not a duration,
-// so `/ 1ms` silently yields null on the array — divide by 1000000.0 instead.
+// so `/ 1ms` yields null on the array (Grail only raises a DATATYPE_MISMATCH warning) — divide by 1000000.0 instead.
 fetch spans, from:-2h
 | filter span.kind == "client" and isNotNull(db.system)
 // Connection opens, commits and driver phases are DB spans but not queries
@@ -154,7 +156,7 @@ Endpoint-level analysis lets engineers identify which specific API routes are pr
 // Endpoint performance breakdown — engineering detail table
 fetch spans, from:-1h
 | filter span.kind == "server" and isNotNull(http.route)
-| summarize {requests = count(), avg_ms = avg(duration) / 1ms, p95_ms = percentile(duration, 95) / 1ms, errors = countIf(span.status_code == "error")}, by:{http.route, http.request.method}
+| summarize {requests = count(), avg_ms = avg(duration) / 1ms, p95_ms = percentile(duration, 95) / 1ms, errors = countIf(span.status_code == "error" or http.response.status_code >= 500)}, by:{http.route, http.request.method}
 | fieldsAdd error_rate = round(100.0 * errors / requests, decimals: 2)
 | sort p95_ms desc
 | limit 20
@@ -169,7 +171,7 @@ fetch spans, from:-1h
 // (`percentile(duration, 50) / 1ms`) fails with "the parameter has to be an expression-based
 // timeseries aggregation". Aggregate first, convert afterwards in `fieldsAdd`. Note the unit
 // conversion also changes: makeTimeseries yields a numeric array in NANOSECONDS, not a duration,
-// so `/ 1ms` silently yields null on the array — divide by 1000000.0 instead.
+// so `/ 1ms` yields null on the array (Grail only raises a DATATYPE_MISMATCH warning) — divide by 1000000.0 instead.
 fetch spans, from:-2h
 | filter span.kind == "server" and isNotNull(http.route)
 | makeTimeseries p95 = percentile(duration, 95), interval:5m, by:{http.route}
@@ -198,11 +200,11 @@ This pattern uses `append` to compare two windows. As written it compares the la
 // Before/after deployment comparison — last 2 hours vs preceding 2 hours
 fetch spans, from:-2h
 | filter span.kind == "server"
-| summarize after_avg_ms = avg(duration) / 1ms, after_p95_ms = percentile(duration, 95) / 1ms, after_error_rate = 100.0 * countIf(span.status_code == "error") / count()
+| summarize after_avg_ms = avg(duration) / 1ms, after_p95_ms = percentile(duration, 95) / 1ms, after_error_rate = 100.0 * countIf(span.status_code == "error" or http.response.status_code >= 500) / count()
 | append [
     fetch spans, from:-4h, to:-2h
     | filter span.kind == "server"
-    | summarize before_avg_ms = avg(duration) / 1ms, before_p95_ms = percentile(duration, 95) / 1ms, before_error_rate = 100.0 * countIf(span.status_code == "error") / count()
+    | summarize before_avg_ms = avg(duration) / 1ms, before_p95_ms = percentile(duration, 95) / 1ms, before_error_rate = 100.0 * countIf(span.status_code == "error" or http.response.status_code >= 500) / count()
   ]
 ```
 
@@ -248,11 +250,13 @@ fetch spans, from:-1h
 
 ### Engineering Dashboard Best Practices
 
-- **Use variables extensively** — service, namespace, and time range selectors let engineers focus on their area
+- **Use variables extensively** — service and namespace variables (DQL or List) let engineers focus on their area; time comes from the dashboard timeframe selector
 - **Include trace links** — table tiles with `trace.id` let engineers click through to the full distributed trace
 - **Short time ranges** — 15m to 1h for investigation; longer ranges hide the signal in noise
 - **Table tiles over charts** — engineers often need exact values, not visual trends
 - **Document queries** — add markdown tiles explaining what each section shows and how to interpret it
+
+> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable) — *"How you edit a variable depends on the Type . For details and examples, see: DQL variable List variable Code variable Free Text variable"*; *"Filters stay in place when you change the timeframe or segments"*</sub>
 
 <a id="summary-and-next-steps"></a>
 

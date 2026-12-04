@@ -1,6 +1,6 @@
 # WFLOW-06: Custom Notification Templates
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Rich Message Formatting
 Create professional, informative notifications with dynamic content, formatting, and data enrichment. This notebook covers Jinja templating, Slack Block Kit, Teams Adaptive Cards, and data enrichment patterns.
@@ -24,7 +24,7 @@ Create professional, informative notifications with dynamic content, formatting,
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Platform subscription |
-| **Permissions** | `automation:workflows:write` |
+| **Permissions** | `automation:workflows:write`. To run this notebook's queries: `storage:system:read` and `storage:buckets:read` |
 | **Prior Knowledge** | **WFLOW-01** through **WFLOW-05** |
 | **Slack** | A Slack connection (Dynatrace Slack app) for the Slack templates |
 | **Microsoft Teams** | A Power Automate *Send webhook alerts to a channel* webhook URL as the Teams connection, and its host (for example `*.api.powerplatform.com`) under **Settings > General > External requests** |
@@ -60,7 +60,7 @@ Create professional, informative notifications with dynamic content, formatting,
 | 3 (Minor) | :large_yellow_circle: | Yellow header | Yellow banner |
 | 4 (Warning) | :large_blue_circle: | Blue header | Blue banner |
 
-The problem record carries severity as `event.severity` on a 1–5 scale (`stable` in the semantic dictionary, read 11/11/2026), not as `CRITICAL`/`HIGH` strings. Dynatrace names the levels Critical, Major, Minor, Warning and Informational, and problems carry only the first three: *"Warning and Informational events appear in the event list and can be grouped into a problem by problem correlation, but they don't raise problems on their own."* The Warning row matters only for templates that also serve Davis events. The templates below convert it with `| int(5)`, so a missing severity renders as the lowest tier; from SaaS 1.348 severity is no longer defaulted (WFLOW-04 §3). WFLOW-02 §7 maps the other old field names.
+The problem record carries severity as `event.severity` on a 1–5 scale (`stable` in the semantic dictionary, read 11/11/2026), not as `CRITICAL`/`HIGH` strings. Dynatrace names the levels Critical, Major, Minor, Warning and Informational, and problems normally carry only the first three: *"Warning and Informational events appear in the event list and can be grouped into a problem by problem correlation, but they don't raise problems on their own."* A Davis event processor that sets a default severity can still put 4 or 5 on a problem (SaaS 1.350, WFLOW-04 §3). The Warning row matters only for templates that also serve Davis events. The templates below convert it with `| int(5)`, so a missing severity renders as the lowest tier; from SaaS 1.348 severity is no longer defaulted (WFLOW-04 §3). WFLOW-02 §7 maps the other old field names.
 
 > <sub>**Sources:** [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity).</sub>
 
@@ -475,6 +475,7 @@ Use https://app.slack.com/block-kit-builder to preview your block templates befo
 fetch dt.system.events, from:-7d
 | filter event.kind == "WORKFLOW_EVENT"
 | filter event.type == "ACTION_EXECUTION"
+| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.servicenow"})
 | filter dt.automation_engine.state.is_final == true
 | summarize {executions = count(), avg_ms = avg(duration) / 1ms, p95_ms = percentile(duration, 95) / 1ms}, by:{dt.automation_engine.action.function}
 | sort p95_ms desc

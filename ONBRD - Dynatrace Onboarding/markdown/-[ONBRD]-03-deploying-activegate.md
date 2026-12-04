@@ -1,6 +1,6 @@
 # ONBRD-03: Deploying ActiveGate
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 11/16/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
 
 ## Your Network Gateway to Dynatrace
 ActiveGate is a lightweight component that routes traffic between your infrastructure and Dynatrace. This notebook covers when you need ActiveGate, how many to deploy, where to place them, and installation steps - including comprehensive Kubernetes deployment options.
@@ -28,6 +28,7 @@ ActiveGate is a lightweight component that routes traffic between your infrastru
 - Network architecture diagram (know your zones)
 - Server for ActiveGate (Linux, Windows, or Kubernetes cluster)
 - Outbound HTTPS (443) to Dynatrace SaaS
+- Grail read permissions for the queries: `storage:smartscape:read` (`smartscapeNodes`), plus `storage:buckets:read` (required with every table permission)
 
 <a id="what-is-activegate"></a>
 ## 1. What is ActiveGate?
@@ -63,7 +64,7 @@ ActiveGate is a proxy and routing component that connects your environment to Dy
 
 > **Synthetic ActiveGates do nothing else.** *"A clean ActiveGate installation for the purpose of synthetic monitoring disables all other ActiveGate features, including communication with OneAgents."* Plan private synthetic locations on their own ActiveGates, installed from the **Install ActiveGate** wizard in **Discovery & Coverage** with **Purpose → Synthetic**, and never count them toward routing capacity. ([Install a Synthetic-enabled ActiveGate (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/active-gate-for-private-locations-install))
 
-> **OneAgent Attribute Enrichment (OneAgent 1.333+):** OneAgent can enrich all telemetry (metrics, spans, logs, events) with primary fields (`dt.security_context`, `dt.cost.costcenter`) and primary tags (`primary_tags.environment`, `primary_tags.team`) at the source. More efficient than auto-tags — feeds directly into OpenPipeline routing, bucket assignment, and Grail permissions. Configure via the installer's `--set-host-tag` at install time, or `oneagentctl --set-host-tag … --restart-service` afterwards (set parameters apply only after a OneAgent restart). See [docs](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
+> **OneAgent Attribute Enrichment (OneAgent 1.333+):** OneAgent can enrich all telemetry (metrics, spans, logs, events) with primary fields (`dt.security_context`, `dt.cost.costcenter`) and primary tags (`primary_tags.environment`, `primary_tags.team`) at the source. Enriching at the source needs no additional configuration in Dynatrace, and primary tags and fields are the foundation for OpenPipeline routing, bucket assignment, and Grail permissions. Configure via the installer's `--set-host-tag` at install time, or `oneagentctl --set-host-tag … --restart-service` afterwards (set parameters apply only after a OneAgent restart). See [docs](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
 
 ### Dynatrace Version Support Policy
 
@@ -135,7 +136,7 @@ When every host can already reach your SaaS environment, routing OneAgent traffi
 | **Locality and failover** | Network zones keep OneAgents on nearby ActiveGates, and *"You can still use ActiveGates in other zones as a backup option in case primary ActiveGates becomes unavailable"*. See the fallback table below. | No zone design. Resilience is the host's own path to your environment. |
 | **Installer cache** | The requirements page budgets 4 GB for *"ActiveGate and OneAgent cached installers and container images—if such will need to be stored."* | Hosts download installers from the environment. |
 | **Reuse** | A routing/monitoring ActiveGate you already run for remote extensions, Kubernetes monitoring or classic cloud polling can also route OneAgent traffic. A Synthetic-enabled ActiveGate cannot: a clean Synthetic installation *"disables all other ActiveGate features, including communication with OneAgents"* (§ 1). | No reuse needed. |
-| **Memory dumps** | OneAgent uploads Java, .NET and Node.js memory dumps to the ActiveGate, which stores them for download. Dynatrace *"doesn't allow you to upload dumps to the Dynatrace cluster in the cloud."* | No central store. Dumps stay on the monitored host only for a limited time: *"when OneAgent periodically empties the directory, the file size could be 0 bytes."* Copy a dump off the host before it ages out. |
+| **Memory dumps** | OneAgent uploads Java, .NET and Node.js memory dumps to the ActiveGate, which stores them for download. Dynatrace says *"To access persisted memory dumps via Dynatrace web UI, configure an ActiveGate to store memory dumps in a centralized location."* | No central store. Dumps stay on the monitored host only for a limited time: *"when OneAgent periodically empties the directory, the file size could be 0 bytes."* Copy a dump off the host before it ages out. |
 | **z/OS** | The zRemote module *"routes that data, compressed and encrypted, via its local ActiveGate to Dynatrace."* | Not possible: z/OS monitoring always goes through an ActiveGate. |
 
 **Recommended approach:** route through ActiveGates when hosts cannot or should not have direct egress, when your security team wants monitoring traffic to leave through a few known hosts, or when a large fleet shares one NAT or firewall egress (see the note below). Go direct when hosts already have outbound access, the fleet behind each egress is small, and nothing else requires an ActiveGate (central memory dump storage and z/OS monitoring both do). Choose per network zone: a sealed data center can route through ActiveGates while cloud workloads with egress go direct.
@@ -180,11 +181,11 @@ On SaaS, the connectivity scheme says OneAgent connects to the SaaS cluster *"di
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Question | Yes → | No → |
 |----------|-------|------|
-| Can all hosts reach Dynatrace directly? | AG optional | AG required |
+| Can all hosts reach Dynatrace directly? | Continue | AG required (network proxy) |
 | Need private synthetic monitoring? | AG required | Continue |
 | Using remote extensions (DB / SNMP / API)? | AG required (local extensions run on OneAgent) | Continue |
-| Monitoring AWS (Clouds app GA)? | AG optional | AG required |
-| Monitoring Azure (Clouds app, SaaS 1.337+)? | AG optional | AG required |
+| Monitoring AWS (Clouds app GA)? | AG optional | Continue |
+| Monitoring Azure (Clouds app, SaaS 1.337+)? | AG optional | Continue |
 | Monitoring GCP? | No AG on SaaS — the classic collector runs on GKE; the Clouds connection (GA) needs none | Continue |
 | Many hosts behind one shared NAT / firewall egress? | Route via AG (see the egress note above) | Continue |
 | Want OneAgent egress through a few ActiveGates instead of every host? | Route via AG (see the trade-offs above) | Direct is fine |
@@ -259,22 +260,24 @@ Currently listed for routing/monitoring ActiveGates (verified 11/11/2026 against
 | **Rocky Linux** | 8.10, 9.7, 9.8, 10.1, 10.2 |
 | **Ubuntu** | 18.04, 20.04, 22.04, 24.04, 26.04 (x86-64); 20.04, 22.04, 24.04, 26.04 (ARM64 / s390) |
 | **Amazon Linux** | 2, 2023 |
-| **SUSE Linux Enterprise Server** | 15.7 |
+| **SUSE Linux Enterprise Server** | 15.7, 16.0 (16.0 from ActiveGate 1.351) |
 | **Windows Server** | 2016, 2019, 2022, 2025 (x86-64 only) |
 
 **Added in ActiveGate 1.343:** Oracle Linux 9.8 and 10.2, Rocky Linux 9.8 and 10.2. ActiveGate 1.343 was published 07/15/2026 with a staged fleet rollout from 07/28/2026 — the ActiveGates already running in your environment carry whatever version they last updated to, so check the version of the specific ActiveGate before assuming a newly added OS is installable on it.
+
+**Added in ActiveGate 1.351:** SUSE Linux Enterprise Server 16.0. The Linux requirements page already lists it, but the [ActiveGate 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351) (published 11/17/2026) list *"Rollout start on Dec 01, 2026"* for a staged rollout: *"Added support for SUSE Enterprise Linux 16.0."* Until your ActiveGate runs 1.351, SUSE 15.7 remains the working choice.
 
 > **On CentOS and Debian:** neither CentOS Linux, CentOS Stream, nor Debian appears on the current routing/monitoring ActiveGate matrix (verified 07/30/2026). Earlier revisions of this notebook combined "RHEL/CentOS" into a single row, which reads as an endorsement of CentOS that the requirements page does not make — and CentOS Linux is end-of-life upstream regardless of what Dynatrace supports. If you are planning ActiveGates on CentOS Stream or Debian, check the requirements page directly before provisioning rather than inferring support from the RHEL row.
 
 #### Support Ending — Do Not Provision New ActiveGates on These
 
-Dynatrace de-supports an OS version *"at least 6 months after its end of life (EOL), to give you enough time to upgrade your environment."* The announced removals below all fall inside the next six months:
+Dynatrace de-supports an OS version *"at least 6 months after its end of life (EOL), to give you enough time to upgrade your environment."* The announced removals below have either ended (the ActiveGate 1.349 release notes: *"no longer supported since 01 December 2026"*) or fall inside the next six months:
 
 | OS version | ActiveGate support ends |
 |------------|------------------------|
-| Red Hat Enterprise Linux 9.7, 10.1 | **12/01/2026** |
-| Oracle Linux 9.7, 10.1 x86-64 | **12/01/2026** |
-| Rocky Linux 9.7, 10.1 x86-64 | **12/01/2026** |
+| Red Hat Enterprise Linux 9.7, 10.1 | **12/01/2026** (ended) |
+| Oracle Linux 9.7, 10.1 x86-64 | **12/01/2026** (ended) |
+| Rocky Linux 9.7, 10.1 x86-64 | **12/01/2026** (ended) |
 | Amazon Linux 2 x86-64, ARM64 (AArch64) | **01/01/2027** |
 
 **Already ended (11/01/2026):** Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 — no longer supported for ActiveGate since that date.
@@ -602,6 +605,7 @@ kubectl -n dynatrace create secret generic dynakube \
   --from-literal=apiToken=<your-api-token>
 
 # Install Dynatrace Operator from the OCI registry, pinned to the version you validated
+# Helm 4.0+: replace --atomic with --rollback-on-failure
 helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --version 1.10.4 \
   --namespace dynatrace \
@@ -611,6 +615,8 @@ helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
 # Apply DynaKube configuration
 kubectl apply -f dynakube-activegates.yaml
 ```
+
+> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*.</sub>
 
 > **Install from the OCI registry.** The Operator 1.11.0 release notes direct Helm installs to `oci://public.ecr.aws/dynatrace/dynatrace-operator`: the legacy `dynatrace/helm-charts` repository is archived, and *"If you can't use OCI, point your Helm repository to dynatrace/dynatrace-operator instead"* (`helm repo add dynatrace https://raw.githubusercontent.com/Dynatrace/dynatrace-operator/main/config/helm/repos/stable`). `1.10.4` ([released 10/22/2026](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4); it adds the CSI driver cleanup fix from 1.10.3 and fixes CVE-2026-111943) is the version validated across these notebooks — it is *"released only on GitHub (Helm and manifests)"*, so OperatorHub and marketplace installs take 1.11.1; Operator **1.11.1** ([released 10/22/2026](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1)) is the newest — validate it on a non-production cluster before moving the pin.
 >
@@ -776,7 +782,9 @@ smartscapeNodes "ACTIVEGATE"
 // ActiveGate version spread - find the laggards before an update window.
 // More than one row means the fleet is not uniform; sort ascending puts the
 // oldest version first. Cross-check the OS end-of-support table in section 3
-// against the os.version values from the inventory query above.
+// against the os.version values from the inventory query above. That applies
+// to host-based ActiveGates only: a containerized ActiveGate reports its image
+// OS, so check its Kubernetes or OpenShift version against Technology support.
 // ids is listed because names can repeat: two ActiveGate pods in different
 // clusters can share a pod name (e.g. dynakube-activegate-0).
 smartscapeNodes "ACTIVEGATE"
@@ -932,7 +940,7 @@ In this notebook, you learned:
 - [DynaKube parameters — ActiveGate configuration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters)
 - [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters)
 - [ActiveGate container image (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/activegate-in-container)
-- [Tokens and permissions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions)
+- [Tokens and permissions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions)
 - [Size Dynatrace ActiveGates in Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/resource-management/ag-resource-limits)
 - [Helm Chart Repository](https://github.com/Dynatrace/dynatrace-operator/tree/main/config/helm)
 

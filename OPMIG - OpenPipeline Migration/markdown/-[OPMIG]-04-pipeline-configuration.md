@@ -1,6 +1,6 @@
 # OPMIG-04: OpenPipeline Migration Guide: Part 4
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 11/16/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Pipeline Configuration Fundamentals
 ---
@@ -40,7 +40,7 @@ By the end of this notebook, you will:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and OpenPipeline access — Managed is not covered by this series |
-| **Permissions** | `settings:read` and `settings:write` (custom pipelines; built-in and ready-made pipelines are view-only with `settings:read`) |
+| **Permissions** | `settings:objects:read` and `settings:objects:write` (custom pipelines; built-in and ready-made pipelines are view-only with `settings:objects:read`) |
 | **API Access** | `logs.read` and `logs.ingest` token scopes |
 | **Knowledge** | OPMIG-01 through OPMIG-03; basic understanding of log ingestion |
 
@@ -54,16 +54,18 @@ SaaS 1.337 deprecated certain Configuration API endpoints: *"Many Configuration 
 
 **Migration impact for OpenPipeline / log-monitoring config:**
 
-| Legacy area | Settings v2 schema | Upgrade status |
+| Legacy area | Settings v2 schema | Status in Latest Dynatrace |
 |---|---|---|
-| Log custom attributes | `builtin:logmonitoring.log-custom-attributes` | **Blocked at upgrade** |
-| Log storage configuration | `builtin:logmonitoring.log-storage-settings` | Carries forward |
-| Log dpp rules | `builtin:logmonitoring.log-dpp-rules` | **Blocked at upgrade** |
-| Log timestamp configuration | `builtin:logmonitoring.timestamp-configuration` | Carries forward |
+| Log custom attributes | `builtin:logmonitoring.log-custom-attributes` | **Removed** |
+| Log storage configuration | `builtin:logmonitoring.log-storage-settings` | Not on the removed-schemas list |
+| Log dpp rules | `builtin:logmonitoring.log-dpp-rules` | **Replaced by OpenPipeline** |
+| Log timestamp configuration | `builtin:logmonitoring.timestamp-configuration` | Not on the removed-schemas list |
 
-> **Settings v2 is the right destination for the API move, but not the end of the journey for these four schemas.** The sprint-1.337 guidance above is about *which API surface* to call — and on that axis it stands. On the separate upgrade axis, two of these four schemas are flagged **Blocked at upgrade** (the other two carry forward) by the ready-made *Check your upgrade readiness* dashboard: they stop answering once the tenant moves to the latest Dynatrace. Their real successor is an OpenPipeline processor, which is what the rest of this series builds.
+> **Settings v2 is the right destination for the API move, but not the end of the journey for two of these four schemas.** The sprint-1.337 guidance above is about *which API surface* to call — and on that axis it stands. On the separate upgrade axis, Dynatrace's list of Settings schemas removed in Latest Dynatrace marks log processing (`log-dpp-rules`) *Replaced by OpenPipeline* and log custom attributes *Removed*, and *"None of the schemas on this page are visible in Latest Dynatrace."* The other two schemas are not on that list.
 >
-> So: if you are moving automation off the Configuration API *today*, Settings v2 is the correct target and this table is the mapping. If you are planning the Gen3 migration, do not stop here — retarget these four onto OpenPipeline rather than rebuilding them as Settings v2 objects you will migrate again. See AUTOM-02's catalog for status and OPMIG §5–§7 for the pipeline equivalents.
+> So: if you are moving automation off the Configuration API *today*, Settings v2 is the correct target and this table is the mapping. If you are planning the Gen3 migration, do not stop here — retarget log processing onto OpenPipeline rather than rebuilding it as Settings v2 objects you will migrate again; the list names no replacement for log custom attributes. See OPMIG §5–§7 for the pipeline equivalents.
+>
+> <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
 
 If your migration tooling reaches into the Configuration API for any of these, switch to the Settings v2 endpoints in Environment API v2 (see **AUTOM-02 § Sprint 1.337** for general patterns and **AUTOM-04 (Terraform)** for `dynatrace_settings` resource usage).
 
@@ -230,8 +232,11 @@ fieldsAdd environment = "production"
 | fieldsAdd service_type = "web-server"
 | fieldsAdd response_category = if(status_code < 400, "success", 
                                 else: if(status_code < 500, "client_error", 
-                                else: "server_error"))
+                                else: if(status_code >= 500, "server_error")))
+| fieldsAdd endpoint = replacePattern(path, "'/' INT", replacement: "/{id}")
 ```
+
+The last branch tests `status_code` again, so a line the parse did not match gets no `response_category` instead of `server_error`.
 
 3. Click **[Save]**
 
@@ -268,7 +273,7 @@ Value field: bytes
 
 Dimensions:
   - method
-  - path
+  - endpoint
 
 Matching condition:
 isNotNull(bytes)
@@ -401,7 +406,7 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A
 
 **Processor 2: Mask CVV**
 ```dql
-fieldsAdd content = replacePattern(content, "('cvv='|'cvc='|'CVV='|'CVC=') [0-9]{3,4}", replacement: "cvv=[REDACTED]")
+fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+", replacement: "[REDACTED]")
 ```
 
 **Processor 3: Parse Payment Data**
@@ -428,7 +433,7 @@ fieldsAdd service = "payment"
 - **Provider:** `payment-service`
 - **Fields:** order_id, amount, currency, payment_status
 
-**Storage:** `financial_logs` (90 days - compliance requirement)
+**Storage:** `financial_logs` (365+ days — PCI DSS Requirement 10.5.1: at least 12 months of audit log history)
 
 ---
 
@@ -492,7 +497,9 @@ The stage order is fixed; only the processor order *within* a stage is yours (se
 
 > <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage and processor table.</sub>
 
-> **Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).** The **Inline lookup** processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving `dt.security_context`. Separately, any field named with the **`dt.temp`** prefix is available throughout processing but is **not persisted to Grail**, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Both apply across every scope with a Processing stage. Verify each has reached your tenant before designing against it.
+> **Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).** The **Inline lookup** processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving `dt.security_context`. Separately, any field named with the **`dt.temp`** prefix is available throughout processing but is **not persisted to Grail**, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Inline lookup is listed for logs, generic and SDLC events, security events, business events, spans, metrics, user events and user sessions, not for Davis events or Davis problems. Temporary fields are available to later processors in the same pipeline. Verify each has reached your tenant before designing against it.
+
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Inline lookup: *"Maps a source field value to a new or updated value using an inline key-value table and writes the result to a target field. Logs, Events—Generic, Events—SDLC events, Security events (new) 1 , Business events, Spans 1 , Metrics, User events, User sessions"*; *"Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them."*</sub>
 
 ### Processor Configuration Panel
 
@@ -571,7 +578,7 @@ fieldsAdd environment = "production"
 
 #### Add Conditional Fields
 ```
-fieldsAdd severity = if(loglevel == "ERROR", "critical", 
+fieldsAdd severity = if(in(loglevel, {"ERROR", "SEVERE", "CRITICAL", "ALERT", "FATAL", "EMERGENCY"}), "critical", 
                      else: if(loglevel == "WARN", "warning", 
                      else: "normal"))
 ```
@@ -600,8 +607,8 @@ Drop processors remove records matching conditions:
 | Matching Condition | Effect |
 |---------------------|--------|
 | `loglevel == "DEBUG"` | Drop all debug logs |
-| `matchesValue(content, "*healthz*")` | Drop health check logs |
-| `matchesValue(content, "*/metrics*")` | Drop Prometheus scrapes |
+| `matchesValue(content, "*healthz*") AND NOT (status == "ERROR")` | Drop health check logs |
+| `matchesValue(content, "*/metrics*") AND NOT (status == "ERROR")` | Drop Prometheus scrapes |
 | `loglevel == "TRACE"` | Drop trace-level logs |
 
 > Matchers accept `matchesValue` (with `*` wildcards, any substring) and `matchesPhrase` (whole tokens); `contains()` is not enabled in a matching condition.
@@ -735,7 +742,7 @@ Everything else — Smartscape, permission, cost allocation, bucket assignment, 
 | No masking | Sensitive data stored | Add masking before processing |
 | Complex conditions | Hard to maintain | Break into multiple pipelines |
 | Untested patterns | Parsing fails on real data | Always test with samples |
-| Assuming unmatched data is lost | It is not — the default route still stores it, unprocessed (classic pipeline for logs and business events) | Watch default-route volume with the query below and add routes for what lands there |
+| Assuming unmatched data is lost | It is not — the default route still stores it: through the classic pipeline with your classic processing rules applied (logs and business events, environments created before September 2026), otherwise through the default pipeline | Watch default-route volume with the query below and add routes for what lands there |
 
 ---
 
@@ -820,11 +827,11 @@ k8s.namespace.name == "payments" OR log.source == "payment-service"
 **Processors (in order):**
 
 1. **Mask Credit Cards** (Masking)
-   - Matching: `matchesPhrase(content, "card")`
+   - Matching: `true` — run the mask on every record. A `matchesPhrase(content, "card")` matcher skips `cardNumber=…` and `creditcard: …` lines, because *"If the query ends with a word character, the succeeding character must be a non-word character."* ([DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql-matcher-in-openpipeline))
    - Definition: `fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "****-****-****-****")` — `replacePattern` takes a DPL pattern, not a regular expression. The `!<<` / `!>>` bounds stop `CREDITCARD` matching digit runs inside UUIDs, which it otherwise rewrites (OPMIG-08)
 
 2. **Drop Health Checks** (Drop)
-   - Matching: `matchesValue(content, "*/health*") OR matchesValue(content, "*/ready*")`
+   - Matching: `(matchesValue(content, "*/health*") OR matchesValue(content, "*/ready*")) AND NOT (status == "ERROR")`
 
 3. **Parse Payment Logs** (DQL)
    - Matching: `matchesValue(content, "*transaction*")`
@@ -840,7 +847,7 @@ k8s.namespace.name == "payments" OR log.source == "payment-service"
 - Dimensions: `payment_status`
 
 **Storage:**
-- Bucket: `financial_logs` (90-day retention)
+- Bucket: `financial_logs` (365+ days retention — PCI DSS Requirement 10.5.1: at least 12 months)
 
 ---
 

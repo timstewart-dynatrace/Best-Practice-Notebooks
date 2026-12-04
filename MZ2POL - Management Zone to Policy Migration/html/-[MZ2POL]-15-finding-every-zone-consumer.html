@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-15: Finding Every Zone Consumer</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 16 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 16 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Purpose:</strong> Before a zone can be deleted, everything that still uses it has to be found. A zone has no &quot;used by&quot; view, consumers store it in three different identifier formats, and some consumers reach it only through another object. This notebook finds them — in tenant settings, in classic configuration, in the account, and in code outside Dynatrace — and turns the result into the dependency matrix that gates deletion.</p>
@@ -198,7 +198,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions (notebook cells)</strong></td>
-<td><code>settings:objects:read</code> for the TypeScript cells in §2, §3 and §5 (the SLO API accepts it too); for the DQL cells in §8, <code>storage:system:read</code> on <code>AUDIT_EVENT</code> records and <code>storage:buckets:read</code> on <code>dt_system_events</code></td>
+<td><code>settings:objects:read</code> for the TypeScript cells in §2, §3 and §5 (the SLO API accepts it too), plus <code>settings:schemas:read</code> for the §3 schema check; for the DQL cells in §8, <code>storage:system:read</code> on <code>AUDIT_EVENT</code> records and <code>storage:buckets:read</code> on <code>dt_system_events</code></td>
 </tr>
 <tr>
 <td><strong>Classic access token (§4 script)</strong></td>

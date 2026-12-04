@@ -1,6 +1,6 @@
 # SYNTH-99: Best Practice Summary
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 10/25/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -94,7 +94,7 @@ Verify 1.344 has reached your tenant before relying on the combined form; until 
 | Avoid XPath selectors unless DOM structure requires it | Use CSS first; XPath only for complex structures | Recommended |
 | Add content validation on every clickpath step | Validate expected text/element exists after each action | Critical |
 | Record clickpaths with the Dynatrace Synthetic Recorder Chrome extension | Recorder captures reliable events and selectors | Recommended |
-| Enable automatic screenshots on success and failure | Screenshots: enabled (default) | Critical |
+| Enable automatic screenshots on success and failure | Screenshots: enable on success and failure (check each monitor's setting; no Dynatrace page found states the default) | Critical |
 | Keep clickpath steps minimal (only critical path) | Fewer steps = faster execution and fewer false positives | Recommended |
 | Do NOT rely on session persistence between executions | Cookies are maintained within a single execution only | Critical |
 
@@ -196,8 +196,10 @@ Set definitive thresholds for synthetic response time.
 | DNS resolution time target | Good: **< 50ms**, Warning: **50-200ms**, Critical: **> 200ms** | Recommended |
 | TCP connect time target | Good: **< 100ms**, Warning: **100-300ms**, Critical: **> 300ms** | Recommended |
 | Time to First Byte (TTFB) target | Good: **< 500ms**, Warning: **500ms-1s**, Critical: **> 1s** | Critical |
-| Take Web Vitals targets (LCP, FCP, CLS) from RUM, not synthetic | Synthetic browser monitors expose availability and step/total duration, not Web Vitals keys — see SYNTH-02 and the WEBRUM series | Recommended |
+| Take Web Vitals targets (LCP, FCP, CLS) from RUM, not synthetic | Synthetic browser monitors expose availability and step/total duration, not Web Vitals keys — until SaaS 1.352 (staged tenant rollout from 12/01/2026; verify it has reached your tenant) adds Core Web Vitals keys for browser monitors on the new JS agent. See SYNTH-02 and the WEBRUM series | Recommended |
 | Flag performance anomalies when max response time > **2x** the average | Deviation factor threshold: **2.0** | Recommended |
+
+> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail"*.</sub>
 
 <a id="alerting-configuration"></a>
 ## 11. Alerting Configuration
@@ -234,13 +236,15 @@ Set definitive thresholds for synthetic response time.
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
-| Build a synthetic dashboard with these 6 tiles: Overall Availability (single value), Availability Trend (line chart), P95 Response Time by Monitor (bar chart), Location Map, Failures Table, SLO Status (gauge) | Dashboard layout: KPI row + trend row + detail row + table row | Recommended |
-| Show overall availability as a single-value tile | Tile: `countIf(available) * 100 / count()` over 24h | Recommended |
+| Build a synthetic dashboard with these 6 tiles: Overall Availability (single value), Availability Trend (line chart), P95 Response Time by Monitor (categorical chart), Location Map, Failures Table, SLO Status (gauge) | Dashboard layout: KPI row + trend row + detail row + table row | Recommended |
+| Show overall availability as a single-value tile | Tile: `countIf(result.state == "SUCCESS") * 100 / count()` over 24h, one result per scheduled run (retried failures filtered out, as in **SYNTH-06** § 7) | Recommended |
 | Show hourly availability trend as a line chart over 24 hours | Tile: availability_pct by 1h buckets | Recommended |
-| Show P95 response time by monitor as a bar chart, sorted descending | Tile: `percentile(response_time, 95)` by monitor, top 10 | Recommended |
+| Show P95 response time by monitor as a categorical chart, sorted descending | Tile: `percentile(result.statistics.duration / 1ms, 95)` by monitor, top 10 | Recommended |
 | Show recent failures table with timestamp, monitor, location, error | Tile: last 20 failures, sorted by timestamp desc | Recommended |
 | Include a week-over-week performance comparison | Query: this week avg/P95 vs last week avg/P95 | Optional |
 | Generate a daily availability report for the last 30 days | Query: daily availability_pct, sorted by day | Recommended |
+
+> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*, [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
 
 <a id="operational-hygiene"></a>
 ## 14. Operational Hygiene

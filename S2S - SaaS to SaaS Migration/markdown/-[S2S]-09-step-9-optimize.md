@@ -1,6 +1,6 @@
 # S2S-09: Step 9 — Optimize: Cutover Validation and Decommission
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 10/01/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -137,7 +137,8 @@ smartscapeNodes "HOST", from:-24h
 | summarize hosts = count(), by:{provider}
 | sort hosts desc
 
-// Compare with the Step 4 baseline taken with the same Smartscape query. Classic fallback:
+// Compare with the Step 4 baseline taken with the same Smartscape query and the same window
+// (the Step 4 baseline reads 7 days; this reads 24 hours). Classic fallback:
 // fetch dt.entity.host | summarize hosts = count() — its cloud-tag fields (awsNameTag /
 // azureResourceGroupName) are not on the Smartscape node, so the old tag-presence if-chain
 // does not port.
@@ -149,6 +150,9 @@ smartscapeNodes "HOST", from:-24h
 // Post-cutover: service count (Smartscape)
 smartscapeNodes "SERVICE", from:-24h
 | summarize services = count()
+
+// The Step 4 baseline reads 7 days; a 24-hour window omits services idle for a day. Compare
+// against a source count taken over the same window.
 
 // Technology breakdown: the SERVICE node carries no populated service-type field (on the
 // validation tenant dt.service.sdv1_type was null for all 38 services, 09/28/2026). Classic
@@ -256,7 +260,7 @@ After a successful cutover and monitoring buffer period, the source tenant can b
 | **Week 0** | Cutover complete — ingest into source stopped (agents and integrations redirected, ingest tokens revoked) | No new data ingested; existing data stays queryable for its bucket retention |
 | **Week 1–2** | Active monitoring buffer — source available for historical queries | Keep source accessible |
 | **Week 3–4** | Export any remaining artifacts (problem reports, session replay screenshots) | Document what was exported |
-| **Week 5–6** | Disable source tenant monitoring agents (remove OneAgents, delete DynaKube CRs) | Confirm no data flowing to source |
+| **Week 5–6** | Confirm no OneAgent, ActiveGate or integration still reports to the source; remove only leftover source-tenant components (unused source DynaKube CRs, source-only ActiveGates). Do not uninstall OneAgents or delete DynaKube CRs that were redirected at cutover: they now report to the target | Confirm no data flowing to source |
 | **Week 7** | Revoke all API tokens and OAuth clients in source tenant | Security cleanup |
 | **Week 8** | Request tenant deprovisioning from Dynatrace account team | Final step |
 

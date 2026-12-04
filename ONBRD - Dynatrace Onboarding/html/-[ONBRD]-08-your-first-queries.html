@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-08: Your First Queries</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Learning DQL Fundamentals</h2>
 <p>Dynatrace Query Language (DQL) is how you access data in Grail. This notebook introduces the core concepts and patterns you'll use daily.</p>
@@ -170,7 +170,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Prerequisites</h2>
 <ul>
 <li>Dynatrace environment with data (ONBRD-05, ONBRD-06, ONBRD-07)</li>
-<li>DQL query permissions</li>
+<li>Grail read permissions for the queries: <code>storage:events:read</code> (problems), <code>storage:entities:read</code> (<code>dt.entity.*</code>), <code>storage:logs:read</code>, <code>storage:spans:read</code>, plus <code>storage:buckets:read</code> (required with every table permission)</li>
 <li>Access to Notebooks or the DQL query interface</li>
 </ul>
 <p><a id="dql-basics"></a></p>
@@ -550,7 +550,7 @@ fetch logs, from: now() - 1h
 fetch spans, from: now() - 1h
 | filter span.kind == &quot;server&quot;
 | summarize request_count = count(), by: {dt.service.name}
-| sort request_count desc
+| sort request_count desc, dt.service.name asc
 | limit 10
 </code></pre>
 <pre><code class="language-dql">// Find slowest spans
@@ -638,7 +638,7 @@ fetch logs, from: now() - 1h
 </code></pre>
 <h3>Entity Inventory</h3>
 <pre><code class="language-dql">// Host inventory with details
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields 
     name = entity.name,
     state,

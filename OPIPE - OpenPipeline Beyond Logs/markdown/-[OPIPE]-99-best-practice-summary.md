@@ -1,8 +1,8 @@
 # OPIPE-99: Best Practice Summary
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 10/26/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
-Definitive best practice settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry specifies the exact configuration.
+Recommended starting settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
 ---
 
@@ -63,11 +63,11 @@ Definitive best practice settings for OpenPipeline beyond logs — spans, metric
 | Drop health check spans | Drop: `url.path` matches `"*health*"` OR `"/ready*"` OR `"/livez*"`, or `span.name` matches `"grpc.health.v1.Health/*"` — HTTP span names often carry only the method, so match on the path | Critical |
 | Drop metrics scraping spans | Drop: `url.path` matches `"/metrics*"` OR `"/actuator/*"` | Critical |
 | Drop OPTIONS preflight spans | Drop: `http.request.method == "OPTIONS"` | Recommended |
-| Drop synthetic/heartbeat spans | Drop: `span.name` matches `"*synthetic*"` or `"*heartbeat*"` | Recommended |
+| Drop synthetic/heartbeat spans | Drop: `span.name` matches `"*synthetic*"`, or `span.kind == "internal"` AND `span.name` matches `"*heartbeat*"` (internal spans only, so a heartbeat API's server and client spans are kept) | Recommended |
 | Quantify noise before configuring drops | Count health checks, scrapes, OPTIONS as % of total — measure your own share | Recommended |
 | Route spans to purpose buckets | Frontend: `frontend_spans` 14d. API: `api_spans` 35d. DB: `db_spans` 14d. Default: built-in retention | Recommended |
-| Add `business.domain` enrichment | `matchesValue(service.name, "checkout*")` → `business.domain = "commerce"` (`service.name` is on OTel spans only — use `dt.service.name` where that is what your spans carry) | Recommended |
-| Add `environment` enrichment | `matchesValue(k8s.namespace.name, "*prod*")` → `environment = "production"` | Recommended |
+| Add `business.domain` enrichment | `matchesValue(service.name, "checkout*")` → `business.domain = "commerce"` (`service.name` is on OTel spans and rare on OneAgent spans — use `dt.service.name` where that is what your spans carry) | Recommended |
+| Add `environment` enrichment | `matchesValue(k8s.namespace.name, {"prod", "prod-*", "*-prod"})` → `environment = "production"` (match your exact naming convention; `"*prod*"` also matches `non-production` and `preprod`) | Recommended |
 | Pre-classify severity | `http.response.status_code >= 500` → `incident.severity = "high"` | Optional |
 | Prefer metric extraction over event generation | Extraction: 1 data point/interval (low cost). Generation: 1 record/span (high cost) | Critical |
 
@@ -82,7 +82,7 @@ Definitive best practice settings for OpenPipeline beyond logs — spans, metric
 | Check OTel spans for sampling metadata | OpenTelemetry spans usually carry no sampling-rate metadata, so extrapolation is less effective on them | Recommended |
 | Error rate ratios tolerate uniform sampling only | Accurate when every request had the same chance of being kept; biased under tail sampling or when ATM samples request types at different rates | Recommended |
 | Rate (RED) | Metric: `span.request_count`, Sampling aware counter, `span.kind == "server"` AND `isNotNull(endpoint.name)` (request roots — one request can produce several server spans), dims: `dt.service.name`, `http.route`, both sampling options enabled | Critical |
-| Errors (RED) | Metric: `span.error_count`, Sampling aware counter, `span.kind == "server"` AND `isNotNull(endpoint.name)` AND `status_code >= 500`, dims: `dt.service.name`, `http.route`, `status_code`, both sampling options enabled | Critical |
+| Errors (RED) | Metric: `span.error_count`, Sampling aware counter, `span.kind == "server"` AND `isNotNull(endpoint.name)` AND `http.response.status_code >= 500`, dims: `dt.service.name`, `http.route`, `http.response.status_code`, both sampling options enabled | Critical |
 | Duration (RED) | Metric: `span.duration`, Sampling aware histogram (Measurement: Duration), `span.kind == "server"` AND `isNotNull(endpoint.name)`, dims: `dt.service.name`, `http.route`, sampling-aware: Yes | Critical |
 | Validate against built-in metrics | Compare `span.request_count` vs `dt.service.request.count` — significant divergence = misconfiguration. Service metrics are themselves *"based on captured traces"*, so low-frequency requests can differ in both | Critical |
 
@@ -130,6 +130,10 @@ Definitive best practice settings for OpenPipeline beyond logs — spans, metric
 | Security event retention | Vulnerability and detection findings: 365 days. Compliance: 2555 days (7 years). Platform `AUDIT_EVENT`s are in `dt.system.events`, not here | Critical |
 | Align to compliance frameworks | Confirm with your compliance team. Commonly cited: PCI-DSS one year (three months immediately available); SOC 2 no fixed period; HIPAA six years for required documentation; GDPR no longer than necessary | Critical |
 | Security context on all security pipelines | `dt.security_context = "security-team"` | Critical |
+
+> **Built-in security events need SaaS 1.353.** *"Built-in security events are usable in OpenPipeline. From Dynatrace version 1.353, you can configure them exactly as you configure events, logs, and traces"* (staged rollout; verify it has reached your tenant). Until it does, the security rows above apply to security events ingested from third-party tools; **OPIPE-05** §5 sets out what changes with 1.353.
+
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350). **Derived:** that the rows apply only to third-party security events before 1.353 follows from built-in events becoming configurable *"From Dynatrace version 1.353"*.</sub>
 
 <a id="cross-scope-patterns"></a>
 ## 8. Cross-Scope Patterns

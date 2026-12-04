@@ -1,6 +1,6 @@
 # ONBRD-07: Understanding Your Data
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 11/16/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/01/2026
 
 ## Exploring What Dynatrace Discovered
 With OneAgent deployed, Dynatrace has automatically discovered your infrastructure, processes, and services. This notebook helps you understand what's been found and how to explore your data.
@@ -23,7 +23,7 @@ With OneAgent deployed, Dynatrace has automatically discovered your infrastructu
 - OneAgent deployed on at least one host (ONBRD-05)
 - Environment organized with tags (ONBRD-06)
 - 15-30 minutes elapsed since deployment for full discovery
-- DQL query permissions
+- Grail read permissions for the queries: `storage:events:read` (problems), `storage:entities:read` (`dt.entity.*`), `storage:system:read` (`dt.system.events`), `storage:logs:read`, `storage:spans:read`, plus `storage:buckets:read` (required with every table permission)
 
 <a id="the-dynatrace-data-model"></a>
 ## 1. The Dynatrace Data Model
@@ -201,7 +201,7 @@ fetch dt.entity.host, from:-7d | summarize hosts = count()
 
 ```dql
 // List all hosts with key details
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, 
          state, 
          osType,
@@ -220,17 +220,16 @@ fetch dt.entity.host
 
 ```dql
 // Group hosts by OS type
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | summarize count = count(), by: {osType}
 | sort count desc
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "HOST"
+//   smartscapeNodes "HOST", from:-7d
 //   | summarize count = count(), by: {os.type}
 //   | sort count desc
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: osType -> os.type (LINUX -> OS_TYPE_LINUX).
 ```
 
@@ -238,19 +237,18 @@ fetch dt.entity.host
 
 ```dql
 // List all discovered services
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | fields entity.name, serviceType
 | sort entity.name
 | limit 100
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "SERVICE"
+//   smartscapeNodes "SERVICE", from:-7d
 //   | fields name, dt.service.sdv1_type
 //   | sort name
 //   | limit 100
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: serviceType -> dt.service.sdv1_type (SDv1 services only - null when
 // dt.service_detection.version == 2; group by dt.service_detection.version to see
 // which model applies); entity.name -> name.
@@ -258,17 +256,16 @@ fetch dt.entity.service
 
 ```dql
 // Group services by type
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | summarize count = count(), by: {serviceType}
 | sort count desc
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "SERVICE"
+//   smartscapeNodes "SERVICE", from:-7d
 //   | summarize count = count(), by: {dt.service.sdv1_type}
 //   | sort count desc
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: serviceType -> dt.service.sdv1_type (SDv1 services only - null when
 // dt.service_detection.version == 2; group by dt.service_detection.version to see
 // which model applies).
@@ -288,7 +285,7 @@ fetch spans, from: now() - 1h
 
 ```dql
 // List process groups
-fetch dt.entity.process_group
+fetch dt.entity.process_group, from:-7d
 | fields entity.name
 | sort entity.name
 | limit 50
@@ -301,7 +298,7 @@ fetch dt.entity.process_group
 
 ```dql
 // Count process groups
-fetch dt.entity.process_group
+fetch dt.entity.process_group, from:-7d
 | summarize count = count()
 
 // Smartscape note (dt.entity.* is deprecated but still functional): Smartscape models
@@ -364,54 +361,51 @@ fetch logs, from: now() - 15m
 
 ```dql
 // List Kubernetes clusters
-fetch dt.entity.kubernetes_cluster
+fetch dt.entity.kubernetes_cluster, from:-7d
 | fields entity.name
 | sort entity.name
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "K8S_CLUSTER"
+//   smartscapeNodes "K8S_CLUSTER", from:-7d
 //   | fields name
 //   | sort name
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: entity.name -> name.
 ```
 
 ```dql
 // List namespaces
-fetch dt.entity.cloud_application_namespace
+fetch dt.entity.cloud_application_namespace, from:-7d
 | fields entity.name
 | sort entity.name
 | limit 50
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "K8S_NAMESPACE"
+//   smartscapeNodes "K8S_NAMESPACE", from:-7d
 //   | fields name
 //   | sort name
 //   | limit 50
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: entity.name -> name.
 ```
 
 ```dql
 // List workloads (deployments, etc.)
-fetch dt.entity.cloud_application
+fetch dt.entity.cloud_application, from:-7d
 | fields entity.name
 | sort entity.name
 | limit 50
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes {"K8S_DEPLOYMENT", "K8S_DAEMONSET", "K8S_STATEFULSET", "K8S_CRONJOB"}
+//   smartscapeNodes {"K8S_DEPLOYMENT", "K8S_DAEMONSET", "K8S_STATEFULSET", "K8S_CRONJOB"}, from:-7d
 //   | fields name, type
 //   | sort name
 //   | limit 50
 // (classic cloud_application spans all of these kinds; add "K8S_JOB" to include Jobs)
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: entity.name -> name.
 ```
 

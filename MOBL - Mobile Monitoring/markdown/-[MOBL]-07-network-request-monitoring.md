@@ -1,6 +1,6 @@
 # MOBL-07: Network Request Monitoring
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 11/11/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -35,7 +35,7 @@ This notebook explains how Dynatrace captures network requests across platforms,
 | **Dynatrace Environment** | SaaS with Grail |
 | **Mobile App Instrumented** | Dynatrace Mobile SDK deployed (iOS, Android, Flutter, or React Native) |
 | **Network Requests** | Mobile app actively making HTTP(S) requests being captured by the SDK |
-| **Permissions** | `storage:user.events:read`, `storage:spans:read` |
+| **Permissions** | `storage:user.events:read`, `storage:spans:read`, `storage:buckets:read` |
 | **Distributed Tracing** | Backend services instrumented with OneAgent, OpenTelemetry, or both for correlation |
 
 <a id="automatic-http-capture"></a>
@@ -165,7 +165,7 @@ For environments where SVG doesn't render
 ### How It Works
 
 1. **Request Initiation** -- The mobile app makes an HTTP(S) request using a standard networking library.
-2. **Header Injection** -- The Dynatrace Mobile SDK adds the `x-dynatrace` header to the outgoing request (RUM Classic), and from OneAgent for Mobile 8.333 also injects the W3C Trace Context headers `traceparent` and `tracestate`. Custom networking stacks must add the headers manually (for `x-dynatrace`, via `Dynatrace.getRequestTagHeader()` and a request tag -- see MOBL-12 §4).
+2. **Header Injection** -- The Dynatrace Mobile SDK adds the `x-dynatrace` header to the outgoing request (RUM Classic), and from OneAgent for Mobile 8.333 also injects the W3C Trace Context headers `traceparent` and `tracestate`. Custom networking stacks must add the headers manually. On the new RUM experience, propagate the W3C trace context with `Dynatrace.generateTraceContext(...)`: RUM sets `trace.id` on the request event only when that context is set. For `x-dynatrace` in RUM Classic, use `Dynatrace.getRequestTagHeader()` and a request tag -- see MOBL-12 §4.
 3. **Backend Processing** -- The backend service (instrumented with OneAgent, OpenTelemetry, or both) reads the trace context and creates a server-side span that is linked to the mobile request.
 4. **Trace Stitching** -- Dynatrace automatically stitches the mobile user action and the backend service call into a unified distributed trace.
 
@@ -182,7 +182,7 @@ For environments where SVG doesn't render
 
 > **Correction (09/28/2026).** Earlier revisions named the mobile correlation header `x-dtc`. That is the web RUM JavaScript header; the mobile SDK uses `x-dynatrace` and, from 8.333, W3C trace context. OneAgent for Mobile 8.333 was released 02/23/2026 with rollout from 02/24/2026; mobile agent versions reach users with app releases, so older builds in the field still send only `x-dynatrace`.
 
-> <sub>**Sources:** [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"To track web requests, add the x-dynatrace HTTP header with a unique value to the web request."*, [What's new in OneAgent for Mobile 8.333 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-333) — *"OneAgent for Mobile now injects W3C Trace Context headers ( traceparent and tracestate ) into outbound requests"*, [Frontend-backend linking (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/concepts/frontend-backend-linking).</sub>
+> <sub>**Sources:** [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"To track web requests, add the x-dynatrace HTTP header with a unique value to the web request."*, [What's new in OneAgent for Mobile 8.333 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-333) — *"OneAgent for Mobile now injects W3C Trace Context headers ( traceparent and tracestate ) into outbound requests"*, [Frontend-backend linking (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/concepts/frontend-backend-linking) — *"If you use a custom networking stack on your mobile frontend, you need to propagate the trace context manually."*; *"When the trace context is set successfully, RUM populates the trace.id and span.id fields on the corresponding request event"*, [Web request performance — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent, tracestate)"*, [Web request performance — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-06-web-request-performance) — *"Use Dynatrace.generateTraceContext(traceparent:tracestate:) (Swift)"*.</sub>
 
 <a id="querying-network-requests"></a>
 

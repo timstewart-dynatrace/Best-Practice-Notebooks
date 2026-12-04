@@ -1,6 +1,6 @@
 # DTM-99: Best Practice Summary and Health-Check Checklist
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 99 — Best Practice Summary and Health-Check Checklist | **Created:** September 2026 | **Last Updated:** 11/11/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 99 — Best Practice Summary and Health-Check Checklist | **Created:** September 2026 | **Last Updated:** 12/04/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -77,7 +77,7 @@ Across all five, the most important habit is reading CMC **Events**. Many of the
 |-------|-----|---------|
 | Headroom | Your load vs. the sizing table | *"Plan for a processing capacity one-third higher than typical utilization."* |
 | Load reduction | CMC Events | Brief only. *"consistent use for intervals of 15 minutes or longer can impact the accuracy of your monitoring data"* |
-| Ingest limits | CMC → Environments → Cluster overload prevention | Updated after the last hardware change |
+| Ingest limits (Log Monitoring) | CMC → Environments → Cluster overload prevention | Updated after the last hardware change |
 
 ### Layer 4 — Connectivity (DTM-14)
 
@@ -85,7 +85,7 @@ Across all five, the most important habit is reading CMC **Events**. Many of the
 |-------|-----|---------|
 | Mission Control link | CMC → *Check Mission Control connection* | Connected. Under classic licensing a lost link starts the clock: *"If a connection outage to Mission Control lasts longer than 14 days (seven days for free trial accounts), the Managed Cluster disallows the ability to exceed the license limit (overages)."* Under DPS, usage is sent once the connection returns |
 | Load balancer | Its health checks | Every node checked at `/rest/health`; targets match the current nodes |
-| Cluster ActiveGates | CMC → Deployment Status → ActiveGates | None *Unknown*; none flagged as behind by more than five versions |
+| Cluster ActiveGates | CMC → Deployment Status → ActiveGates | None *Unknown*, apart from ActiveGates removed in the last seven days; none flagged as behind by more than five versions |
 | Certificates | Your certificate inventory | Expiry tracked outside the cluster |
 
 ### Layer 5 — Lifecycle (DTM-16)
@@ -139,23 +139,37 @@ Cluster events appear in the CMC **Events** list, and the docs' event table give
 |-------|------------------------------|----------|
 | 1 | *"<component name> is down."* | SEVERE |
 | 1 | *"Heap memory: Server %d started memory emergency mode."* | SEVERE |
+| 1 | *"Heap memory: Server %d triggered a hard memory cleanup action."* | SEVERE |
+| 1 | *"Heap memory: Server %d triggered a soft memory cleanup action."* | WARNING |
+| 1 | *"Dynatrace Managed has stopped collecting monitored data…"* | SEVERE |
+| 1 | *"Could not detect %s activity on %s%s."* | SEVERE |
+| 1 | *"The node with id %s is not properly configured."* | SEVERE |
 | 1 | *"Insufficient system privileges on %s."* | SEVERE |
 | 1 | *"Node cannot read and write to directory: '%s'."* | WARNING |
+| 1 | *"Disabling OneAgent traffic at …"* / *"Enabling OneAgent traffic at …"* | WARNING / INFO |
+| 1 | *"Heap memory: Server %d ended memory emergency mode."* | INFO |
+| 1 | *"Server %d shutdown initiated."* / *"Server %d startup completed. (Version: %s)."* | INFO |
+| 1 | *"Server %d joined cluster '%s' ('%s') %d times last hour."* / *"Server %d left cluster '%s' ('%s') %d times last hour."* | INFO |
 | 1 | *"Server time of server %d is out of sync. Time difference %d milliseconds. Please enable NTP on all cluster nodes."* | not shown |
 | 2 | *"Long-term Metrics Store size exceeds recommended 2 TB on %s."* | WARNING |
 | 2 | *"Cassandra node connection lost ( %d times in the last hour)."* | WARNING |
+| 2 | *"Internal: Cassandra has old files."* | INFO |
 | 2 | *"Elasticsearch storage service on your Dynatrace Managed cluster might be overloaded!"* | INFO |
+| 2 | *"ElasticSearch update transient settings failed."* | WARNING |
+| 2 | *"Ingested log data is trimmed."* / *"Log ingest queue is full."* | WARNING |
 | 2 | *"Elasticsearch log queue is full."* / *"Elasticsearch log storing failed."* | WARNING |
 | 3 | *"Cluster traffic control: OneAgent monitoring was disabled on recently connected hosts to avoid cluster overload."* | SEVERE |
 | 4 | *"A cluster node can't receive OneAgent traffic."* | SEVERE |
 | 4 | *"SSL certificate expired."* / *"Your SSL certificate will expire soon."* | SEVERE / WARNING |
+| 4 | *"SSL certificate (%s) refresh failed."* / *"Let's Encrypt SSL certificate fetching failure."* | WARNING |
 | 4 | *"ActiveGate (host=…) lost connection to cluster."* | INFO |
+| 4 | *"ActiveGate (host=…) unregistered on cluster."* | INFO |
 | 5 | *"Cassandra backup problem."* / *"ElasticSearch backup problem."* | SEVERE / WARNING or SEVERE |
 | 5 | *"Dynatrace update %s download failed."* / *"Post-Update data migration failed"* … / the cluster *update failed* event | SEVERE / SEVERE / WARNING or SEVERE |
 
 For contrast, these **do** email: *"Node is down - %s."* (*"if happened outside of the upgrade procedure"*), *"Host is down."*, and *"There is lack of connection to Dynatrace Mission Control."*. So does *"Your Dynatrace Managed cluster should be scaled-out!"*, and *"Backup has been disabled because the configuration is no longer supported."* The *Configurable* ones are insufficient disk space, an undersized node (*"Your Dynatrace Managed cluster node {0} is undersized!"*), the 4 TB metrics ceiling, retention truncation and adaptive load reduction. Whether they email by default is contradicted on the events page itself: its default example sets truncation and adaptive load reduction to `sendEmail: false`. Set all of them explicitly (DTM-10 §6.2).
 
-> <sub>**Sources:** [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference) — Email notification column, read 11/10/2026.</sub>
+> <sub>**Sources:** [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference) — Email notification column, read 11/30/2026.</sub>
 
 <a id="cadence"></a>
 ## 5. A Review Cadence
@@ -167,7 +181,7 @@ The documentation sets no review schedule. This is the series' suggestion for tu
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Daily | Weekly | Monthly | After every change |
 |-------|--------|---------|--------------------|
-| Read the alert mailbox | dynatrace.sh status / check on every node | Installed vs supported version | Hardware: ingest limit, load balancer, DNS |
+| Read the alert mailbox | dynatrace.sh status / check on every node | Installed vs supported version | Hardware: ingest limit (Log Monitoring), load balancer, DNS |
 | CMC Events: SEVERE items that never email (backups, certificates, traffic control, heap emergency) | nodetool status and _cluster/health | Load vs one-third headroom | Node added: cleanup after the last one; web UI role |
 | External node poll (operationState), continuous | du per store vs its ceiling | Retention audit (sessions, custom log retention) | Node removed: 24 h gap, headroom re-checked |
 | | CMC Home: Last backup | Certificate expiry dates | Upgrade: 24 h waits; same buildVersion on every node |
@@ -208,14 +222,14 @@ The "after every change" column is the one teams most often skip. Each item in i
 | Anti-pattern | What the docs say happens |
 |--------------|---------------------------|
 | **Trusting the mailbox alone** | Backup failures, certificate expiry, traffic control and heap emergencies never email (§4) |
-| **Nodes of different sizes** | Every node must *"Have the same hardware configuration"*; *"When adding CPUs or RAM, keep all nodes equally sized."* |
+| **Nodes of different sizes** | Every node must *"Have the same hardware configuration"*; with Log Monitoring, *"When adding CPUs or RAM, keep all nodes equally sized."* |
 | **Network file systems for live data** | *"High-latency remote volumes such as NFS or CIFS are not supported for primary storage; NFS is sufficient for backups only."* |
 | **A backup mount that isn't persistent** | *"If the shared file system mount point isn't available on system boot, Dynatrace won't start on that node."* |
 | **Restarting a 3+ node cluster with `dynatrace.sh`** | *"For Managed Clusters with three or more nodes, go to Start/stop/restart a Managed Cluster."* |
 | **More than one node out at once** | *"The loss of two or more nodes might affect Managed Cluster performance and availability"* |
 | **Running at capacity** | With no headroom, a node failure moves its traffic onto nodes that can't absorb it: *"If a node fails, the NGINX load balancer automatically redirects all OneAgent traffic to the remaining working nodes."* |
 | **Exposing the cluster directly** | *"Exposing the Managed Cluster directly to external networks is not recommended for security reasons."* |
-| **Forgetting the change follow-ups** | *"Update the Managed Cluster ingest limit via Cluster Management Console or REST API whenever hardware changes."*; for a load balancer, *"This list needs to be updated after node join or removal."* |
+| **Forgetting the change follow-ups** | With Log Monitoring, *"Update the Managed Cluster ingest limit via Cluster Management Console or REST API whenever hardware changes."*; for a load balancer, *"This list needs to be updated after node join or removal."* |
 | **Assuming a backup is a full copy** | *"Transaction storage data is not backed up, so after a restore you might see gaps in deep monitoring data"* |
 
 > <sub>**Sources:**</sub>
@@ -261,7 +275,7 @@ The Managed documentation is the primary source for this series. These are the m
 
 | Resource | Type | Useful for |
 |----------|------|-----------|
-| [ActiveGate self-monitoring metrics](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-sfm-metrics) | Dynatrace docs | The 70 `dsfm:active_gate.*` keys (DTM-14) |
+| [ActiveGate self-monitoring metrics](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-sfm-metrics) | Dynatrace docs | The 80 `dsfm:active_gate.*` keys (DTM-14) |
 | [Proactive self-monitoring for Dynatrace Managed](https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/) | Dynatrace blog | Reading the capacity indicator (DTM-15) |
 | [Premium High Availability and turnkey disaster recovery](https://www.dynatrace.com/news/blog/premium-high-availability-and-turnkey-disaster-recovery-for-dynatrace-managed-early-adopter/) | Dynatrace blog | Node-loss tolerance by cluster size (DTM-10) |
 | [Managed 1.348 release notes](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) | Dynatrace docs | The built-in self-monitoring dashboard that replaced the end-of-life Self-Monitoring (Managed) Hub extension (DTM-15) |

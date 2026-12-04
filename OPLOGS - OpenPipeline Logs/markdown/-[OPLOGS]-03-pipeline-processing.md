@@ -1,6 +1,6 @@
 # OPLOGS-03: OpenPipeline Processing
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 11/06/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Configuring Pipeline Stages for Log Transformation
 This notebook covers OpenPipeline processing stages: parsing, enrichment, metric extraction, event generation, bucket routing, and filtering.
@@ -73,7 +73,7 @@ Time / Date:
 - TIMESTAMP: Date/time (default yyyy-MM-dd HH:mm:ss) - 2024-01-15 14:30:00
 - ISO8601: ISO 8601 timestamp - 2024-01-15T14:30:00Z
 - TIME: Time, e.g. TIME('HH:mm:ss') - 14:30:00
-- DURATION: Time duration (unit set by its configuration — `2h30m` is NOT parsed as two and a half hours; test with `data record(...)`)
+- DURATION: Time duration (takes no unit argument — `2h30m` is NOT parsed as two and a half hours; test with `data record(...)`)
 
 Syntax: MATCHER:fieldname (e.g., INT:status_code) or MATCHER (no capture). Full catalog: FAQ-15 section 4.
 -->
@@ -86,7 +86,7 @@ Syntax: MATCHER:fieldname (e.g., INT:status_code) or MATCHER (no capture). Full 
 | `IPADDR` | IP address | `192.168.1.1` |
 | `WORD` | Word characters | `hello123` |
 | `TIMESTAMP` | Date/time | Various formats |
-| `JSON` | JSON object/array | `{"key": "value"}` |
+| `JSON` | JSON object (use `JSON_ARRAY` for arrays, `JSON_VALUE` for either) | `{"key": "value"}` |
 
 ### OpenPipeline Parse Processor
 
@@ -181,11 +181,11 @@ When you configure an extraction processor (metric, Davis event, business event 
 
 ```dql
 // Identify logs with numeric values for metric extraction
+// (no bare "ms" term: as a substring it matches words such as "items" and "systems")
 fetch logs, from: now() - 1h
 | filter contains(content, "duration") 
         OR contains(content, "latency") 
         OR contains(content, "time=")
-        OR contains(content, "ms")
 | fieldsAdd content_preview = substring(content, from: 0, to: 120)
 | summarize {count = count()}, by: {content_preview}
 | sort count desc
@@ -232,7 +232,7 @@ Enrichment that previously needed a DQL `if()` ladder — or an external system 
 | Identifier → ownership | App ID to business unit or cost centre |
 | Attribute → security context | Existing attribute to a `dt.security_context` value |
 
-It is available in the **Processing** stage of the logs, events, generic events, Davis events, SDLC events, security events, business events, spans, metrics, user events and user sessions scopes — not logs alone, though system events is not among them (Processing in OpenPipeline, stage table). SaaS 1.345 released 08/11/2026 with a **staged tenant rollout**; verify the processor is present in your pipeline editor before designing against it. The `if()`-ladder pattern shown below remains correct and keeps working, and is still the better fit when the mapping is computed rather than enumerated.
+It is available in the **Processing** stage of the logs, generic events, SDLC events, security events, business events, spans, metrics, user events and user sessions scopes — not Davis events or system events (Processing in OpenPipeline, processor table). SaaS 1.345 released 08/11/2026 with a **staged tenant rollout**; verify the processor is present in your pipeline editor before designing against it. The `if()`-ladder pattern shown below remains correct and keeps working, and is still the better fit when the mapping is computed rather than enumerated.
 
 Add **computed attributes** to logs for enhanced analysis and filtering.
 
@@ -366,6 +366,7 @@ fetch bizevents, from: now() - 24h
 // would_become_events = 0 means none of your error logs contain the word; change the keyword to one your logs use.
 fetch logs, from: now() - 1h
 | filter status == "ERROR"
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {error_records = count(), would_become_events = countIf(matchesValue(content, "*critical*"))}, by: {k8s.namespace.name}
 | sort would_become_events desc, error_records desc
 | limit 20
@@ -456,7 +457,8 @@ fetch logs, from: now() - 1h
 | filter contains(content, "health")
         OR contains(content, "heartbeat")
         OR contains(content, "alive")
-        OR contains(content, "ready")
+        OR matchesPhrase(content, "ready")
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {k8s.namespace.name, loglevel}
 | sort count desc
 | limit 15
@@ -516,6 +518,8 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Pipeline processing summary
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | summarize {count = count()}, by: {dt.openpipeline.pipelines, dt.system.bucket}
 | sort count desc

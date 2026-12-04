@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-02: Assessment &amp; Inventory</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 2 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/27/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 2 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> produce a complete inventory of the source Sumo Logic account and a cut-scope decision artifact before any migration work begins. The cut-scope decision is the single biggest cost driver — get it right here and the rest of the migration is proportional to actual business value.</p>
@@ -184,7 +184,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Format</strong></td>
-<td>Procedural — produce six artifacts checked into migration repo</td>
+<td>Procedural — produce ten artifacts checked into migration repo</td>
 </tr>
 <tr>
 <td><strong>Sumo access</strong></td>
@@ -271,7 +271,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>In Sumo Admin → Security → Access Keys, create a pair with admin scope (for inventory + audit log). Do <strong>not</strong> reuse user credentials.</p>
 <pre><code class="language-bash">export SUMO_ACCESS_ID=&quot;...&quot;
 export SUMO_ACCESS_KEY=&quot;...&quot;
-export SUMO_REGION=&quot;us2&quot;   # or us1, eu, au, jp, in, de, ca, fed
+export SUMO_REGION=&quot;us2&quot;   # or us1, au, ca, ch, de, esc, eu, fed, jp, kr
 </code></pre>
 <p>Region maps to the API base URL:</p>
 <table>
@@ -329,7 +329,7 @@ echo &quot;.env&quot; &gt; .gitignore
 <h3>3.1 Dashboards</h3>
 <pre><code class="language-bash"># List dashboards (paginated)
 curl -u &quot;$SUMO_ACCESS_ID:$SUMO_ACCESS_KEY&quot; \
-  &quot;$SUMO_API/api/v2/dashboards?limit=200&quot; \
+  &quot;$SUMO_API/api/v2/dashboards?limit=100&quot; \
   &gt; inventory/dashboards-list.json
 
 # For each, fetch full definition (requires dashboard ID)
@@ -748,7 +748,7 @@ For environments where SVG doesn't render
 <p><strong>G2 — Inventory + Cut-Scope Complete</strong></p>
 <p>All must be true:</p>
 <ul>
-<li>[ ] All 6 inventory JSON files written + committed</li>
+<li>[ ] All 7 inventory JSON files written + committed</li>
 <li>[ ] <code>audit-usage.csv</code> pulled for last 90 days</li>
 <li>[ ] <code>taxonomy-map.md</code> populated with top-100 <code>_sourceCategory</code> → target bucket mappings</li>
 <li>[ ] <code>cut-scope.md</code> signed off by every team owner</li>

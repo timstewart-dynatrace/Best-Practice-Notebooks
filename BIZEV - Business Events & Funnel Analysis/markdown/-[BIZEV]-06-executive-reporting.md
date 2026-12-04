@@ -1,6 +1,6 @@
 # BIZEV-06: Executive Reporting
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 10/25/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -25,7 +25,7 @@ Executive stakeholders need a clear, business-focused view of platform health �
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:bizevents:read`, `storage:events:read`, `storage:metrics:read` |
+| **Permissions** | `storage:bizevents:read`, `storage:events:read`, `storage:metrics:read`, `storage:buckets:read` |
 | **Data** | Business events with transaction and revenue data; detected problems |
 | **Knowledge** | BIZEV-01 through BIZEV-05 |
 
@@ -140,7 +140,8 @@ fetch bizevents, from:-7d
            failed = countIf(event.type == "com.myapp.payment.failed")}
 | fieldsAdd success_rate = round(toDouble(successful) / toDouble(total) * 100, decimals: 3),
            slo_target = 99.5,
-           slo_met = if(toDouble(successful) / toDouble(total) * 100 >= 99.5, then: "YES", else: "NO")
+           slo_met = if(total == 0, then: "NO DATA",
+                     else: if(toDouble(successful) / toDouble(total) * 100 >= 99.5, then: "YES", else: "NO"))
 ```
 
 ```dql
@@ -255,7 +256,7 @@ fetch dt.davis.problems, from:-7d
 | filter dt.davis.is_duplicate == false
 | summarize {active = countIf(event.status == "ACTIVE"),
            closed_today = countIf(event.status == "CLOSED" and event.end > bin(now(), 24h)),
-           total_week = count()}
+           total_week = countIf(event.start >= now() - 7d)}   // records are selected by last update; count problems that opened this week
 ```
 
 <a id="weekly-business-review-queries"></a>

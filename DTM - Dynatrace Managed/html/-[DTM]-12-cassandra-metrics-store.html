@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-12: Cassandra Metrics Store Health</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 12 — Cassandra Metrics Store Health | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 12 — Cassandra Metrics Store Health | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -243,12 +243,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="size-ceilings"></a></p>
 <h2>3. Size Ceilings</h2>
 <p><em>&quot;Keep the Long-term Metrics Store data below 2 TB per node.&quot;</em> and <em>&quot;Dynatrace Managed raises a warning cluster event when the data on a node exceeds 2 TB, and a severe cluster event when it exceeds 4 TB.&quot;</em> Growing past them has a cost beyond disk space: <em>&quot;Persistent storage growth degrades Managed Cluster performance, resilience, and availability, and causes issues when adding nodes.&quot;</em></p>
-<p>The planned Long-term Metrics Store per node, by node size:</p>
+<p>Long-term Metrics Store disk to provision per node, by node size (<em>&quot;The storage columns show the disk space to provision&quot;</em>):</p>
 <table>
 <thead>
 <tr>
 <th>Node size</th>
-<th>Metrics store per node</th>
+<th>Disk per node</th>
 </tr>
 </thead>
 <tbody>
@@ -274,7 +274,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p>An XLarge node is sized at the supported ceiling from day one, so it has no headroom above it.</p>
+<p>These sizes are disk to provision, not data: they <em>&quot;include free space that Cassandra needs for compaction&quot;</em>. The 2 TB limit applies to the data: keep it below 2 TB per node, whatever the node size.</p>
 <p><strong>The two events, and who hears them:</strong></p>
 <table>
 <thead>

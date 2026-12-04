@@ -1,6 +1,6 @@
 # DASH-04: Operations Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 10/25/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ Operations dashboards serve as the real-time control panel for SREs, platform en
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail — the Dashboards app and DQL are not available on Dynatrace Managed, which keeps classic dashboards |
-| **Permissions** | `storage:logs:read`, `storage:metrics:read`, `storage:events:read`, `storage:spans:read` |
+| **Permissions** | `storage:logs:read`, `storage:metrics:read`, `storage:events:read`, `storage:spans:read`, `storage:buckets:read` |
 | **Data** | Active services with span data, log ingestion, host metrics |
 | **Prior Reading** | DASH-01, DASH-02 |
 
@@ -45,7 +45,7 @@ Response time is the most watched metric on an operations dashboard. Show it as 
 // (`percentile(duration, 50) / 1ms`) fails with "the parameter has to be an expression-based
 // timeseries aggregation". Aggregate first, convert afterwards in `fieldsAdd`. Note the unit
 // conversion also changes: makeTimeseries yields a numeric array in NANOSECONDS, not a duration,
-// so `/ 1ms` silently yields null on the array — divide by 1000000.0 instead.
+// so `/ 1ms` yields null on the array (Grail only raises a DATATYPE_MISMATCH warning) — divide by 1000000.0 instead.
 fetch spans, from:-2h
 | filter span.kind == "server"
 | makeTimeseries {p50 = percentile(duration, 50), p90 = percentile(duration, 90), p95 = percentile(duration, 95)}, interval:5m
@@ -68,15 +68,17 @@ fetch spans, from:-1h
 
 ## 2. Error Rate by Service
 
-Error rate as a percentage shows which services are degraded. Display as a bar chart sorted by error rate descending.
+Error rate as a percentage shows which services are degraded. Display as a categorical chart sorted by error rate descending.
+
+> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
 
 ### Current Error Rate Table
 
 ```dql
-// Error rate by service — operations bar chart
+// Error rate by service — operations categorical chart
 fetch spans, from:-1h
 | filter span.kind == "server"
-| summarize {total = count(), errors = countIf(span.status_code == "error")}, by:{dt.entity.service}
+| summarize {total = count(), errors = countIf(span.status_code == "error" or http.response.status_code >= 500)}, by:{dt.entity.service}
 | fieldsAdd error_rate_pct = round(100.0 * errors / total, decimals: 2)
 | sort error_rate_pct desc
 | limit 15
@@ -91,7 +93,7 @@ fetch spans, from:-1h
 // coalesce() turns buckets with no errors (null) into 0 instead of a gap.
 fetch spans, from:-2h
 | filter span.kind == "server"
-| makeTimeseries {total = count(), errors = countIf(span.status_code == "error")}, interval:5m
+| makeTimeseries {total = count(), errors = countIf(span.status_code == "error" or http.response.status_code >= 500)}, interval:5m
 | fieldsAdd error_rate = 100.0 * coalesce(errors[], 0) / total[]
 | fieldsKeep timeframe, interval, error_rate
 ```
@@ -118,6 +120,8 @@ fetch logs, from:-2h
 fetch logs, from:-1h
 // status == "ERROR" also counts SEVERE, CRITICAL and FATAL logs; loglevel == "ERROR" misses them
 | filter status == "ERROR"
+// Not every log record sets log.source; name the unattributed bucket instead of showing a blank row
+| fieldsAdd log.source = coalesce(log.source, "(no log.source)")
 | summarize error_count = count(), by:{log.source}
 | sort error_count desc
 | limit 10
@@ -160,6 +164,7 @@ fetch dt.davis.problems, from:-24h
 ```dql
 // Concurrently open problems over time — area chart
 fetch dt.davis.problems, from:-24h
+| filter dt.davis.is_duplicate == false
 | makeTimeseries concurrent = count(), spread:timeframe(from:event.start, to:coalesce(event.end, now()))
 ```
 
@@ -237,7 +242,7 @@ For environments where SVG doesn't render
 | Section | Tiles | Chart Type |
 |---------|-------|------------|
 | **Status Bar** (top) | Active problems count, overall error rate, log error count | Single values |
-| **Service Health** | Response time trend, error rate by service | Line chart, bar chart |
+| **Service Health** | Response time trend, error rate by service | Line chart, categorical chart |
 | **Log Intelligence** | Log volume by level, top error sources | Stacked area, table |
 | **Infrastructure** | CPU by host, memory by host | Line charts |
 | **Change Context** | Recent deployments | Table |

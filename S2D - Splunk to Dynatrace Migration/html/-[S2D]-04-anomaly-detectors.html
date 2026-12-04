@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-04: Alert Migration - Anomaly Detectors</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/02/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook explains how to translate Splunk alert conditions into Dynatrace Anomaly Detectors. Understanding the fundamental differences between scheduled queries and continuous monitoring is essential for successful alert migration.</p>
@@ -189,7 +189,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:logs:read</code>, <code>storage:buckets:read</code>, <code>settings:objects:write</code></td>
+<td><code>storage:logs:read</code>, <code>storage:buckets:read</code>, <code>storage:metrics:read</code>, <code>settings:objects:write</code></td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>
@@ -445,10 +445,11 @@ fetch logs, from:-24h
 </ul>
 <pre><code class="language-dql">// Data-driven threshold: per-minute error distribution (detectors evaluate 1-minute samples)
 // Keep the window at 24h or less: over longer windows interval:1m is coarsened silently
+// default:0 counts minutes with no errors; without it arrayAvg and arrayPercentile skip them
 fetch logs, from:now()-24h
 | filter status == &quot;ERROR&quot;
 | filter matchesPhrase(k8s.deployment.name, &quot;checkout-service&quot;)
-| makeTimeseries count = count(), interval:1m
+| makeTimeseries count = count(default:0), interval:1m
 | fieldsAdd per_min_avg = arrayAvg(count), per_min_p95 = arrayPercentile(count, 95), per_min_max = arrayMax(count)
 </code></pre>
 <p><a id="concept-mapping"></a></p>
