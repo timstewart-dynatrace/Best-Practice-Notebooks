@@ -1,6 +1,6 @@
 # WEBRUM-06: Performance Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 6 of 10 | **Created:** March 2026 | **Last Updated:** 10/31/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 6 of 10 | **Created:** March 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ Web performance directly impacts user experience, conversion rates, and SEO rank
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
 | **RUM Enabled** | Web applications with detailed timing capture |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read` |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:buckets:read` |
 | **Previous Notebooks** | WEBRUM-01: RUM Fundamentals, WEBRUM-03: Core Web Vitals |
 
 <a id="page-load-waterfall"></a>
@@ -75,7 +75,7 @@ Do **not** measure page load with `duration` on a page summary. A page summary c
 
 ```dql
 // Page load waterfall — average phase timings for the top 10 pages, all from navigation events.
-// The server phase is performance.response_start (TTFB); the previous `avg(ttfb.waiting_duration)`
+// TTFB is performance.response_start, measured from navigation start (so it includes DNS and connect); the previous `avg(ttfb.waiting_duration)`
 // column read the pre-request wait/redirect phase, and is empty on navigation events anyway.
 fetch user.events, from:-24h
 | filter characteristics.has_w3c_navigation_timings == true
@@ -95,7 +95,7 @@ fetch user.events, from:-24h
 
 ## 2. Time to First Byte (TTFB)
 
-TTFB measures the time from the browser sending the request to receiving the first byte of the response. It reflects:
+TTFB measures the time from the start of the navigation to the first byte of the response, so it includes redirect, DNS and connection time as well as server processing. It reflects:
 
 - **Server processing time** — How long the backend takes to generate the response
 - **Network latency** — Round-trip time between client and server
@@ -105,7 +105,7 @@ Google recommends a TTFB of **≤ 800ms** for a good user experience.
 
 In New RUM the TTFB value is `web_vitals.time_to_first_byte` (stable, a duration). Where it is not populated, `ttfb.value` (experimental, in milliseconds) carries *"The responseStart value of the navigation timing"* — the same measurement. The queries below read the stable field and fall back to the experimental one. They do **not** use `ttfb.waiting_duration`: that field is *"The total time from when the user initiates loading to when the navigation request is handled"* — the wait before the request, usually redirects — and reading it as TTFB under-reports by an order of magnitude.
 
-> <sub>**Sources:** [Navigation-related events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related) — *"The responseStart value of the navigation timing."*, *"Long waiting durations are usually caused by HTTP redirects."*; [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance) (computes TTFB from `web_vitals.time_to_first_byte`).</sub>
+> <sub>**Sources:** [Navigation-related events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related) — *"The responseStart value of the navigation timing."*, *"Long waiting durations are usually caused by HTTP redirects."*; [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance) (computes TTFB from `web_vitals.time_to_first_byte`); [TTFB (web.dev)](https://web.dev/articles/ttfb) — *"TTFB is a metric that measures the time between starting navigating to a page and when the first byte of a response begins to arrive."*</sub>
 
 ```dql
 // TTFB corrected 10/05/2026: coalesce(web_vitals.time_to_first_byte / 1ms, ttfb.value) — the
@@ -170,6 +170,10 @@ A large gap between DOM Interactive and Load Event suggests the page has many su
 ## 4. Performance by Geography
 
 Performance varies significantly by user location due to network latency, CDN coverage, and server proximity.
+
+> **Geography fields need SaaS 1.348 (rollout from 10/12/2026, staged).** `geo.country.name` and `geo.continent.name` arrive with SaaS 1.348. Verify they have reached your tenant before relying on the queries below. Until then, `geo.country.iso_code` is the existing country field to group by.
+>
+> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The following new attributes are available across all RUM events and sessions"*, *"along with the existing geo.country.iso_code and client.isp"*; re-read 11/29/2026.</sub>
 
 ```dql
 // Page-load time corrected 10/05/2026: performance.load_event_end on navigation events

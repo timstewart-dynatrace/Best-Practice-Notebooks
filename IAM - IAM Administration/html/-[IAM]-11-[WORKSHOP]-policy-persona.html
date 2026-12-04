@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-11: Policy Persona Workshop</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> Bonus Workshop | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 11/10/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> Bonus Workshop | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every enterprise has distinct roles — application developers, SREs, platform engineers, security teams — each needing different levels of access to Dynatrace. A <strong>persona-based permissions model</strong> maps these roles to standardized policies across three domains: UI visibility, data access, and configuration control.</p>
@@ -1281,6 +1281,8 @@ fetch dt.system.events, from:-7d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter in(event.type, {&quot;POST&quot;, &quot;PUT&quot;, &quot;PATCH&quot;, &quot;DELETE&quot;, &quot;CREATE&quot;, &quot;UPDATE&quot;}) and contains(resource, &quot;iam&quot;)
 | filter not startsWith(resource, &quot;/lookups/&quot;)
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == &quot;POST&quot; and contains(resource, &quot;/organizational-levels/&quot;))
 | fields timestamp, user.id, event.type, resource
 | sort timestamp desc
 | limit 25
@@ -1345,17 +1347,17 @@ fetch dt.system.events, from:-7d
 </tr>
 <tr>
 <td><code>builtin-sensitive-spans</code></td>
-<td><code>client.ip</code>, <code>db.connection_string</code>, <code>http.request.header.referer</code>, <code>url.full</code>, <code>url.query</code>, <code>db.bind.parameter</code></td>
+<td><code>client.ip</code>, <code>db.connection_string</code>, <code>db.query.parameters</code>, <code>graphql.document</code>, every <code>http.request.header.*</code>, <code>request_attribute.*</code>, <code>url.full</code>, <code>url.query</code></td>
 </tr>
 <tr>
 <td><code>builtin-sensitive-user-events-and-sessions</code></td>
-<td>Sensitive fields in <code>user.events</code> and <code>user.sessions</code>: <code>client.ip</code>, <code>dt.rum.user_tag</code>, <code>geo.location.latitude</code>, <code>geo.location.longitude</code></td>
+<td>Sensitive fields in <code>user.events</code> and <code>user.sessions</code>: <code>client.ip</code>, <code>geo.location.latitude</code>, <code>geo.location.longitude</code>, <code>user.identifier</code>, and the deprecated <code>dt.rum.user_tag</code></td>
 </tr>
 </tbody>
 </table>
 <p>The RUM fieldset is in no default policy — grant it explicitly: <code>ALLOW storage:fieldsets:read WHERE storage:fieldset-name = &quot;builtin-sensitive-user-events-and-sessions&quot;;</code></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;The three predefined fieldsets are:&quot;</em>; <em>&quot;You can use the field permissions with smartscape, but not with entities.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-04-observability-data-settings/rum-data-access-controls">RUM data access controls best practices (DT docs)</a> — <em>&quot;This permission is not included in any policy by default and must be assigned explicitly&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;The three predefined fieldsets are:&quot;</em>; <em>&quot;You can use the field permissions with smartscape, but not with entities.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-04-observability-data-settings/rum-data-access-controls">RUM data access controls best practices (DT docs)</a> — <em>&quot;This permission is not included in any policy by default and must be assigned explicitly&quot;</em>; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/tags/sensitive-spans">Sensitive spans fields (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/semantic-dictionary/tags/sensitive-user-events">Sensitive user events fields (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/permissions">RUM permissions (DT docs)</a> — <em>&quot;as well as the deprecated field dt.rum.user_tag&quot;</em>.</sub></p>
 </blockquote>
 <h3>Fieldset Permissions</h3>
 <p>To read sensitive fieldsets, a user needs an explicit <code>storage:fieldsets:read</code> permission. Without it, the query still runs (no 403), but <em>&quot;sensitive fields won't be shown in the result.&quot;</em></p>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-14: Cluster ActiveGates and Mission Control Connectivity</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 14 — Cluster ActiveGates and Mission Control Connectivity | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 14 — Cluster ActiveGates and Mission Control Connectivity | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -215,7 +215,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>1. Short Answer</h2>
 <ul>
 <li><strong>Keep the cluster internal.</strong> The docs recommend Cluster ActiveGates as the entry point for anything outside your network, not an exposed cluster.</li>
-<li><strong>Data only flows up the hierarchy:</strong> Environment ActiveGate → Cluster ActiveGate → the ActiveGate embedded in each node. OneAgent falls back down that list, and connects directly to the cluster if nothing else is reachable.</li>
+<li><strong>Data only flows up the hierarchy:</strong> Environment ActiveGate → Cluster ActiveGate → the ActiveGate embedded in each node. That is the hierarchy, not a required hop: <em>&quot;Environment ActiveGates, by default, connect directly to the Dynatrace Cluster&quot;</em> unless custom network zones are used. OneAgent falls back down that list, and connects directly to the cluster if nothing else is reachable.</li>
 <li><strong>A load balancer in front of the cluster is optional for OneAgent traffic</strong> and useful for web UI and beacon traffic. It must forward to port 443 unaltered and health-check <code>/rest/health</code>.</li>
 <li><strong>Certificate expiry is not emailed.</strong> The expired, expiring and refresh-failed events go only to Mission Control and the CMC Events list.</li>
 <li><strong>The Mission Control link is outbound only</strong>, over 443. When it drops, monitoring continues, but after 14 days a cluster on classic licensing can no longer exceed its license limit. That drop <em>is</em> emailed.</li>
@@ -448,6 +448,11 @@ For environments where SVG doesn't render
 <h3>7.2 Offline clusters</h3>
 <p>An offline cluster makes the outage permanent by design. It uses an offline license: <em>&quot;The offline license turns off all features that need an internet connection, such as license reporting and health checks through Mission Control and automatic Managed Cluster updates.&quot;</em> Its certificates are self-signed by default, and license and update changes become manual work.</p>
 <p><strong>Converting to online (Managed 1.338+).</strong> The conversion requires <em>&quot;Dynatrace Managed version 1.338+&quot;</em> and <em>&quot;Cluster connectivity to Mission Control (the conversion script verifies this)&quot;</em>:</p>
+<ul>
+<li>A <em>&quot;Cluster API token with the Service Provider API scope&quot;</em>.</li>
+<li>An online license key: <em>&quot;Contact your Dynatrace sales representative and request a Dynatrace Managed license in online mode with automatic updates turned off. You receive an online license key, which you need to run the conversion script.&quot;</em></li>
+</ul>
+<p><em>&quot;Run the script on each Cluster node sequentially to convert it from offline to online mode&quot;</em>:</p>
 <pre><code class="language-bash">/bin/sh /opt/dynatrace-managed/installer/convert-to-online.sh --api-token &lt;api-token-value&gt; --online-license &lt;online-license-key&gt;
 </code></pre>
 <blockquote>
@@ -471,9 +476,9 @@ For environments where SVG doesn't render
 <p>CMC <strong>Home</strong> shows the ActiveGate count and links to <strong>Deployment Status &gt; ActiveGates</strong>, which lists each one. Two states matter:</p>
 <ul>
 <li><strong>Out of date.</strong> <em>&quot;The yellow warning icon indicates that your ActiveGate is behind by more than five versions.&quot;</em></li>
-<li><strong>Lost.</strong> Status <em>Unknown</em>: <em>&quot;The connection to this ActiveGate has been lost and no status can be determined.&quot;</em> <em>&quot;The availability check is performed at 30-minute intervals.&quot;</em>, so a lost ActiveGate can take up to half an hour to show.</li>
+<li><strong>Lost.</strong> Status <em>Unknown</em>: <em>&quot;The connection to this ActiveGate has been lost and no status can be determined.&quot;</em> The same entry adds: <em>&quot;This status can also be displayed if an ActiveGate was successfully removed; in this case, the uninstalled ActiveGate continues to appear with update status Unknown for seven days.&quot;</em></li>
 </ul>
-<p>The ActiveGate update page was published in 2020 and carries no later update date. Treat its screens as indicative.</p>
+<p>The ActiveGate update page was published in 2020 and last updated 10/22/2026. Treat its screens as indicative.</p>
 <h3>9.2 Events</h3>
 <table>
 <thead>
@@ -519,7 +524,7 @@ For environments where SVG doesn't render
 <p>The last two are what connectivity trouble looks like from the cluster's side. One node refusing agent traffic, or the cluster turning off monitoring on new hosts to protect itself, is the point where layer 4 meets layer 3 (capacity, DTM-15).</p>
 <p><strong>Tenant token rotation (Managed 1.346).</strong> <em>&quot;The tenant token is used by OneAgents and ActiveGates to report data to Dynatrace.&quot;</em> Rotating it means putting the new token on every ActiveGate and OneAgent, then finishing the rotation, which <em>&quot;renders the old token invalid.&quot;</em> Until then, <em>&quot;both old and new tokens are valid during the rotation process.&quot;</em> Managed 1.346 made an unfinished rotation visible: <em>&quot;You can now query the current status of a tenant token rotation in your Dynatrace Managed environment using the new api/v2/tenantTokenRotation/status endpoint. While a rotation is in progress, a severe Cluster event is raised daily for the duration of the rotation&quot;</em>. The reason it matters: <em>&quot;An incomplete rotation persisted undetected and directly affected monitoring continuity.&quot;</em> The event reference (read 11/11/2026) doesn't list this event, so whether it emails is not documented; on a cluster before 1.346, track rotations yourself.</p>
 <h3>9.3 Self-monitoring metrics</h3>
-<p>ActiveGates report self-monitoring metrics under <code>dsfm:active_gate.*</code>. The Managed docs list 70 of them, with descriptions. Four worth charting for Cluster ActiveGates:</p>
+<p>ActiveGates report self-monitoring metrics under <code>dsfm:active_gate.*</code>. The Managed docs list 80 of them, with descriptions. Four worth charting for Cluster ActiveGates:</p>
 <table>
 <thead>
 <tr>
@@ -613,7 +618,7 @@ For environments where SVG doesn't render
 <li><strong>Route the Mission Control events to a watched mailbox.</strong> Lost and restored are both emailed. Treat a lost link as a 14-day clock if you're on classic licensing.</li>
 <li><strong>Test the Mission Control link after every proxy or firewall change</strong> with <em>Check Mission Control connection</em>. On 1.318+, include cipher support in the test.</li>
 <li><strong>Review the remote-access scope</strong> and choose it deliberately.</li>
-<li><strong>Check CMC Deployment Status &gt; ActiveGates weekly</strong> for <em>Unknown</em> and out-of-date ActiveGates. Losing an ActiveGate is not emailed.</li>
+<li><strong>Check CMC Deployment Status &gt; ActiveGates weekly</strong> for <em>Unknown</em> (apart from ActiveGates removed in the last seven days) and out-of-date ActiveGates. Losing an ActiveGate is not emailed.</li>
 </ol>
 <p><a id="summary"></a></p>
 <h2>12. Summary and Next Steps</h2>

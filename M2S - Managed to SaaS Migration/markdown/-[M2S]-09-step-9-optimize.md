@@ -1,6 +1,6 @@
 # M2S-09: Step 9 — Optimize: Validate, Optimize, and Decommission
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 11/17/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 The migration is functionally complete. Agents are reporting, configurations are applied, integrations are reconnected, SaaS-exclusive features are adopted, and users are trained. This final step closes the loop: validate that every success criterion is met, optimize the SaaS environment for long-term performance, obtain stakeholder sign-off, and decommission the Managed cluster.
 
@@ -70,7 +70,7 @@ Review and update operational procedures now that you're on SaaS:
 >
 > | # | Operation | Status |
 > |---|-----------|--------|
-> | 1 | Assess — Inventory current environment | Step 4: Prepare ✅ |
+> | 1 | Assess — Inventory current environment | Step 1: Discover ✅ |
 > | 2 | Provision — SaaS tenant and access (SSO) | Step 4: Prepare ✅ |
 > | 3 | Install — New ActiveGates in parallel | Step 4: Prepare ✅ |
 > | 4 | Migrate — Configuration and integrations | Step 5: Execute ✅ |
@@ -139,7 +139,9 @@ fetch dt.entity.process_group, from:-24h
 
 ```dql
 // Synthetic monitor count by type — compare to Step 1 inventory
-smartscapeNodes "BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITOR"
+// from:-7d (types in braces, which DQL asks for once from: is added): without a window only monitors seen in the last
+// 2 hours are listed (11 vs 149 on a validation tenant, 11/20/2026), and migrated monitors read as missing.
+smartscapeNodes {"BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITOR"}, from:-7d
 | summarize syntheticCount = count(), by:{type}
 | sort type asc
 
@@ -149,7 +151,7 @@ smartscapeNodes "BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITOR
 // corrects an earlier note here that claimed no Smartscape equivalent existed. Unlike ActiveGate,
 // `fetch dt.entity.synthetic_test` does still work and remains a genuine fallback — it reads the
 // classic entity store, which can retain entities Smartscape (live topology) no longer lists.
-// Classic fallback (browser monitors only): fetch dt.entity.synthetic_test | summarize syntheticCount = count()
+// Classic fallback (browser monitors only): fetch dt.entity.synthetic_test, from:-7d | summarize syntheticCount = count()
 ```
 
 ### Entity Coverage Comparison
@@ -173,6 +175,8 @@ Verify that all three pillars of observability — metrics, logs, and traces —
 
 ```dql
 // Metric continuity — count hosts with active CPU data
+// PaaS hosts (paasVendorType set, for example AWS_ECS_FARGATE) report no dt.host.cpu.usage, so they are
+// absent here. Compare against hosts without paasVendorType, not the full host inventory
 timeseries avgCpu = avg(dt.host.cpu.usage), from:-1h, by:{dt.entity.host}
 | fieldsAdd hasData = arrayAvg(avgCpu)
 | filter isNotNull(hasData)
@@ -181,18 +185,19 @@ timeseries avgCpu = avg(dt.host.cpu.usage), from:-1h, by:{dt.entity.host}
 
 ```dql
 // Log ingestion continuity — volume per 5-minute bucket
-fetch logs, from:-1h
-| summarize logCount = count(), by:{time_bucket = bin(timestamp, 5m)}
-| sort time_bucket desc
-| limit 24
+// makeTimeseries returns empty intervals as 0; summarize by bin() leaves them out, so it never shows a gap.
+// to:-5m leaves out the last minutes, so ingest delay does not read as a gap.
+fetch logs, from:-1h, to:-5m
+| makeTimeseries logCount = count(default: 0), interval: 5m
+| fieldsAdd emptyIntervals = arraySize(arrayRemoveNulls(iCollectArray(if(logCount[] == 0, 1))))
 ```
 
 ```dql
 // Trace/span continuity — volume per 5-minute bucket
-fetch spans, from:-1h
-| summarize spanCount = count(), by:{time_bucket = bin(start_time, 5m)}
-| sort time_bucket desc
-| limit 12
+// Same gap check as above, on span start time.
+fetch spans, from:-1h, to:-5m
+| makeTimeseries spanCount = count(default: 0), interval: 5m, time: start_time
+| fieldsAdd emptyIntervals = arraySize(arrayRemoveNulls(iCollectArray(if(spanCount[] == 0, 1))))
 ```
 
 ```dql
@@ -209,6 +214,7 @@ Gaps in data flow indicate agents that lost connectivity during migration or mis
 
 ```dql
 // Count reporting hosts per 5-minute bucket — drops indicate gaps
+// PaaS hosts (paasVendorType set, for example AWS_ECS_FARGATE) report no dt.host.cpu.usage and are never counted
 // to:-5m leaves out the bucket still being filled, which would otherwise always read as a drop
 timeseries c = count(dt.host.cpu.usage), from:-6h, to:-5m, interval:5m, by:{dt.entity.host}
 | fieldsAdd reporting = iCollectArray(if(isNotNull(c[]), 1, else: 0))

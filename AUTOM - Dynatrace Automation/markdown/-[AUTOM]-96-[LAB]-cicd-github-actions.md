@@ -1,6 +1,6 @@
 # AUTOM-96 LAB: GitHub Actions CI/CD for Dynatrace Terraform
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 96 — GitHub Actions CI/CD LAB | **Created:** May 2026 | **Last Updated:** 10/29/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 96 — GitHub Actions CI/CD LAB | **Created:** May 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -210,12 +210,14 @@ This step happens **once**, in the Dynatrace UI, by a human admin. It is deliber
 1. Sign in to `https://<your-tenant>.apps.dynatrace.com` as an account administrator.
 2. Open the **Account Management** console (the user-icon menu in the top right) -> **Identity & access management** -> **Service users**.
 3. Create or select the service user that will own this token (e.g. `svc-terraform-lab`).
-4. Confirm the service user is in a group with the IAM permissions needed for Settings 2.0 management — at minimum the equivalent of **"Change monitoring settings"** (`environment:roles:manage-settings`) on the tenant.
-5. Switch to **Platform tokens** (myaccount.dynatrace.com -> Platform tokens) and click **Generate new token**.
+4. Confirm the service user is in a group whose IAM policy grants the permissions that match the token scopes in step 7 — `settings:objects:read` and `settings:objects:write` (plus `settings:schemas:read` if you add that scope). For a platform token the Settings API requires the scope `settings:objects:write` ([Create an object (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object)), and *"a selected scope is only granting access if that user has the respective permissions"* ([Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens)).
+5. Switch to **Platform tokens** (myaccount.dynatrace.com -> Platform tokens) and select **Platform token**.
 6. **On behalf of:** select the `svc-terraform-lab` service user.
 7. **Scopes:** select `settings:objects:read` and `settings:objects:write`. (Add `settings:schemas:read` if your tenant requires it for schema discovery.)
 8. Set an **expiration** appropriate to your rotation policy (the LAB recommendation is 90 days — short enough to force you through the rotation flow at least once during the LAB lifetime).
-9. Copy the token value (`dt0s16....`). It is shown **once**.
+9. Select **Generate**, then copy the token value (`dt0s16....`). It is shown **once**.
+
+> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"Select Platform token and specify"*, *"Select Generate to generate the platform token."* and *"The created token will only be shown once"*.</sub>
 
 ### Deposit the token into Vault
 
@@ -331,6 +333,8 @@ aws iam put-role-policy \
     ]
   }'
 ```
+
+> **If the bucket encrypts with an SSE-KMS customer-managed key** (the hardening suggested under `backend.tf`), add a third statement to this policy that allows `kms:GenerateDataKey` and `kms:Decrypt` on that key's ARN. AWS: *"To successfully make a PutObject request to encrypt an object with an AWS KMS key to Amazon S3, you need kms:GenerateDataKey permissions on the key. To download an object encrypted with an AWS KMS key, you need kms:Decrypt permissions for the key."* ([Using SSE-KMS (AWS docs)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html))
 
 ### 5.3 — Configure Vault to trust GitHub OIDC
 
@@ -611,7 +615,7 @@ gh pr merge --squash --delete-branch
 
 ### Manual approval is the load-bearing safety net
 
-Because `apply` is `-auto-approve`, the GitHub Environment gate is the **only** human checkpoint — and it exists only where your plan provides required reviewers for this repository (Step 4). Without it, a merge applies unattended. Treat the required-reviewers list with the same care as production deploy access for any other system. Two-person rule (author cannot self-approve) is the standard configuration in **Settings -> Environments -> production -> *Prevent self-review***.
+Because `apply` is `-auto-approve`, the GitHub Environment gate is the **only** human checkpoint — and it exists only where your plan provides required reviewers for this repository (Step 4). Without it, a merge applies unattended. Treat the required-reviewers list with the same care as production deploy access for any other system. Turn on **Settings -> Environments -> production -> *Prevent self-review***, but know what it blocks: the user who triggered the run. GitHub: *"Optionally, to prevent users from approving workflows runs that they triggered, select Prevent self-review."* ([Managing environments for deployment (GitHub Docs)](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)). Here the apply run is triggered by the push to `main` from the merge, so the blocked user is whoever merged the PR, who is not necessarily its author.
 
 ---
 
@@ -630,7 +634,7 @@ Three places to check, in order:
 ### 9.2 — GitHub
 
 1. **Actions** tab -> the merge-commit run -> confirm both jobs are green.
-2. **Settings -> Environments -> production -> Deployment history** — confirm one deployment, with the approver's name.
+2. Repository home page -> **Deployments** (right-hand sidebar) -> **production** in the *Environments* list — confirm one deployment, with the approver's name. GitHub: *"In the right-hand sidebar of the home page of your repository, click Deployments."* ([Viewing deployment history (GitHub Docs)](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/view-deployment-history))
 3. The closed PR shows the *Terraform Plan* comment from the plan run.
 
 ### 9.3 — Vault audit log
@@ -663,7 +667,7 @@ If all three places show what you expect, the pipeline is wired correctly end-to
 | 3 | `Not authorized to perform sts:AssumeRoleWithWebIdentity` at the *Configure AWS credentials* step (`terraform init` never runs) | The trust policy's `sub` (or `aud`) condition does not match the token — commonly the old `repo:<org>/<repo>:*` form on a repo that issues the immutable `repo:<org>@<id>/<repo>@<id>:…` format, or a `:ref:refs/heads/main` condition on the apply job, which presents `:environment:production` | Print the token's claims once with `github/actions-oidc-debugger` and match the condition to the `sub` it shows (Step 3 table) |
 | 4 | `permission denied: cannot retrieve credential from Vault` | Workflow lacks `id-token: write` permission, the Vault role's `bound_audiences` does not match `jwtGithubAudience`, or its `bound_claims` `sub` glob uses the wrong `sub` format (Step 3 table) | Add `id-token: write` to the workflow's `permissions:` block; align the audience strings exactly — Vault is whitespace and case sensitive on this field |
 | 5 | Plan posts the Dynatrace token in cleartext into the PR comment | `terraform plan` rendered an attribute that contains the token (e.g. an output, or a debug `local`) | Mark any `output` referencing the token as `sensitive = true` and, more importantly, **never echo `TF_VAR_*` or `DYNATRACE_PLATFORM_TOKEN` from a `run:` step** — `vault-action`'s masking only catches values it injected, not values you re-stringify |
-| 6 | `Error: 403 Forbidden` from the Dynatrace API on apply | Three-things-align failure: service user IAM permissions, creator's `iam:service-users:use` at mint time, or scope selection | Re-read AUTOM-04 §3 *Service User Credentials*; the most common variant is the service user lacking the **Change monitoring settings** permission |
+| 6 | `Error: 403 Forbidden` from the Dynatrace API on apply | Three-things-align failure: service user IAM permissions, creator's `iam:service-users:use` at mint time, or scope selection | Re-read AUTOM-04 §3 *Service User Credentials*; the most common variant is the service user lacking the `settings:objects:write` IAM permission |
 | 7 | Plan on PR succeeds; same plan on merge-to-main fails | Drift between PR-time and merge-time tenant state, or the apply role can read state but the plan role cannot (or vice versa) | If you split the IAM roles per environment, both must permit S3 state access on the same prefix; for this LAB they share a role, so look for tenant drift first |
 | 8 | `AccessDenied` on `s3:GetObject` / `s3:PutObject` during `terraform init` | The role was assumed, but its **permission** policy does not cover the bucket, the `dynatrace/lab/` prefix or the `.tflock` lock object | Fix the resource ARNs in the role's `terraform-state-access` policy (Step 3.2) |
 
@@ -674,7 +678,7 @@ If all three places show what you expect, the pipeline is wired correctly end-to
 
 | Topic | Notebook |
 |-------|----------|
-| Other CI platforms (GitLab, Bitbucket, Bamboo, Azure DevOps) following the same OIDC + Vault shape | **AUTOM-07** §4–§7 |
+| Other CI platforms (GitLab, Bitbucket, Bamboo, Azure DevOps), using each platform's own secret store | **AUTOM-07** §4–§7 |
 | State backend hardening — KMS keys, IAM scopes per environment, multi-account state, audit logging | **AUTOM-09** §3 |
 | Multi-environment promotion — `envs/dev/`, `envs/staging/`, `envs/prod/` directories vs Terraform workspaces | **AUTOM-09** §6 |
 | Lifecycle protections — `prevent_destroy`, `ignore_changes`, `replace_triggered_by` for critical resources | **AUTOM-09** §9 |
@@ -704,7 +708,7 @@ Tick off each item to confirm a working LAB:
 - [ ] `production` GitHub Environment created; required reviewers configured (public repo or GitHub Enterprise); deployment branches restricted to `main`
 - [ ] Merge-to-main run shows `apply` job waiting on approval; approval triggers apply
 - [ ] Validation: DT tenant shows the new ownership team; modified-by = service user
-- [ ] Validation: GitHub Environments page shows the deployment with approver's name
+- [ ] Validation: GitHub Deployments page (production) shows the deployment with approver's name
 - [ ] Validation: Vault audit log (device enabled before the run) shows two reads from the workflow's OIDC identity
 
 ---

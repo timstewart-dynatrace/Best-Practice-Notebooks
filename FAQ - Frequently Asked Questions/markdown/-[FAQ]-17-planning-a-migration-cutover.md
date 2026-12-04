@@ -1,6 +1,6 @@
 # FAQ-17: How Do I Plan a Migration Cutover?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 17 — Planning a Migration Cutover | **Created:** July 2026 | **Last Updated:** 11/20/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 17 — Planning a Migration Cutover | **Created:** July 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -44,7 +44,7 @@ This entry names those parts and points at the series that documents each one be
 |-------------|---------|
 | **Applies to** | Any migration that ends in a cutover — tool replacement, deployment change, or in-place surface migration |
 | **Prior reading** | The procedural series for your specific migration — this entry assumes it, it does not replace it |
-| **Permissions** | Read on the tables you intend to validate; `storage:smartscape:read` for the entity-parity queries in section 6 |
+| **Permissions** | Read on the tables you intend to validate, plus `storage:buckets:read`; `storage:smartscape:read` for the entity-parity queries in section 6 |
 
 > **Validation status.** The entity-parity queries in [section 6](#entity-level-parity-checks) were executed against a live Dynatrace tenant on 07/23/2026, and re-executed on 09/28/2026 and 10/02/2026 after the staleness checks gained an explicit `from:`. The rest of this entry is structural guidance and cross-references rather than DQL.
 
@@ -224,7 +224,7 @@ Three things to settle before the old system goes away:
 SL2DT-09 breaks the stabilization window into weeks — stabilize, tune, hand off, retro — with metrics to track through it. That structure generalizes; the metrics will not.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"The event is dropped if it contains a timestamp older than the configured log age limit."* *"For environments created in Dynatrace version 1.348+, the default log age limit is 72 hours."* *"For environments created in Dynatrace version 1.347 and earlier, the default log age limit is 24 hours."* *"The limit can be increased to 72 hours on request."*</sub>
+> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"The event is dropped if it contains a timestamp older than the configured log age limit."* *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours."* *"The limit can be increased to 72 hours on request."*</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past,"* and *"Rollout start on Oct 12, 2026"*</sub>
 > - <sub>**Code read (10/29/2026):** [`internal/blobconsume/consumer.go`](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/internal/blobconsume/consumer.go) at tag `v1.2.0`, used by the S3, Azure Blob and Google Cloud Storage rehydration receivers, unmarshals each stored OTLP payload and passes it on unchanged (lines 105–114), so replayed records keep their original timestamps</sub>
 

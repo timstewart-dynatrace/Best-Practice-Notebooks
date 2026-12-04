@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-23: How Do I Monitor Box With Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 23 — Monitoring Box With Dynatrace | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 23 — Monitoring Box With Dynatrace | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Box holds the documents. That is the whole reason this integration comes up: the audit trail of who opened, downloaded, shared, and deleted them is a compliance artifact, and it lives in a system nobody in the observability team administers. The request usually arrives phrased as a logging problem — &quot;we need Box logs in Dynatrace&quot; — and is answered as though the only open question were which ingestion endpoint to point at.</p>
@@ -899,10 +899,13 @@ export default async function () {
 
   // --- 4. Ingest in batches ----------------------------------------------
   for (let i = 0; i &lt; records.length; i += INGEST_BATCH) {
-    await logsClient.storeLog({
+    const result = await logsClient.storeLog({
       type: &quot;application/json; charset=utf-8&quot;,
       body: records.slice(i, i + INGEST_BATCH),
     });
+    // storeLog resolves empty on 204 and returns a body on 200, which is a
+    // PARTIAL ingest — some records were dropped. Fail before the cursor moves.
+    if (result) throw new Error(`Dynatrace partial ingest: ${JSON.stringify(result)}`);
   }
 
   // --- 5. Persist the cursor LAST ----------------------------------------
@@ -964,6 +967,7 @@ export default async function () {
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow">Create a simple workflow (DT docs)</a> — <em>&quot;You can use all available actions to create a simple workflow except Run JavaScript&quot;</em></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">Credential vault client (Dynatrace Developer)</a></sub></li>
 <li><sub><a href="https://developer.box.com/guides/authentication/client-credentials">Client Credentials Grant (Box Dev Docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs">Log ingest API (DT docs)</a> — <em>&quot;Only a part of input events were ingested due to event invalidity. For details, check the response body.&quot;</em></sub></li>
 <li><sub><a href="https://developer.box.com/reference/get-events">List user and enterprise events (Box Dev Docs)</a></sub></li>
 <li><sub><strong>Derived:</strong> § 7.3's write-cursor-last rule combines the documented two-week streaming retention with the collector resuming from its stored cursor — events behind an advanced cursor are reachable again only through an <code>admin_logs</code> backfill (§ 13.3)</sub></li>
 </ul>
@@ -1355,7 +1359,7 @@ if __name__ == &quot;__main__&quot;:
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/shortlink/lma-limits">Log ingestion limits (DT docs)</a> — <em>&quot;The event is dropped if it contains a timestamp older than the configured log age limit.&quot;</em> <em>&quot;For environments created in Dynatrace version 1.348+, the default log age limit is 72 hours.&quot;</em> <em>&quot;For environments created in Dynatrace version 1.347 and earlier, the default log age limit is 24 hours.&quot;</em> <em>&quot;The limit can be increased to 72 hours on request.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/shortlink/lma-limits">Log ingestion limits (DT docs)</a> — <em>&quot;The event is dropped if it contains a timestamp older than the configured log age limit.&quot;</em> <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em> <em>&quot;For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours.&quot;</em> <em>&quot;The limit can be increased to 72 hours on request.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a> — <em>&quot;Log ingestion now accepts log data up to 72 hours old&quot;</em>; GA, rollout start 10/12/2026; re-read 10/23/2026</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-bucket-assignment">Configure data storage and retention for logs (DT docs)</a> — <em>&quot;This means you can extract metrics and generate alerts from records that you won't store.&quot;</em></sub></li>
@@ -1583,9 +1587,10 @@ fetch logs, from:-24h
 <p>Confirm reality matches the § 5 budget. A sustained overshoot is the earliest warning that retention posture needs revisiting.</p>
 <pre><code class="language-dql">// Daily Box event volume vs. a 1M/day planning assumption.
 // Use interval:24h — interval:1d raises a calendar-duration warning.
+// default:0 counts days with no events; without it arrayAvg skips them
 fetch logs, from:-7d
 | filter log.source == &quot;box.events&quot;
-| makeTimeseries events = count(), interval:24h
+| makeTimeseries events = count(default:0), interval:24h
 | fieldsAdd daily_avg = arrayAvg(events)
 | fieldsAdd pct_of_1m_budget = round(100.0 * arrayAvg(events) / 1000000, decimals: 1)
 </code></pre>
@@ -1904,6 +1909,7 @@ fetch logs, from:-24h
 </ul>
 <p><strong>Dynatrace side</strong></p>
 <ul>
+<li>[ ] The workflow fails on a partial ingest (<code>storeLog</code> returning a body on <code>200</code>) instead of moving the cursor</li>
 <li>[ ] <code>client_id</code> / <code>client_secret</code> in the <strong>Credential Vault</strong> — not in workflow code — with <strong>AppEngine</strong> scope, <strong>Allow access without app context</strong> on, and the workflow actor granted access</li>
 <li>[ ] <strong><code>api.box.com</code> under Settings &gt; General &gt; External requests</strong> (Workflow path only; add <code>status.box.com</code> too if you poll it)</li>
 <li>[ ] Cursor store verified from a workflow: <code>setAppState</code> in one task, <code>getAppState</code> in the next (§ 7.1)</li>

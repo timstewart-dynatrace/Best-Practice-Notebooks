@@ -1,6 +1,6 @@
 # SL2DT-09: Cutover, Validation & Decommission
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 10/05/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -155,9 +155,11 @@ Each migration wave (SL2DT-01 §3) had entry/exit criteria. Validate them cumula
 
 ### Source-level ingest coverage (Wave 1 parity)
 
-> **Coverage vs. volume — the log-module self-monitoring events.** For Wave 1 ingest parity, verify coverage at the *source* level, not just bucket volume — a source detected but not ingesting is a silent parity gap that volume checks miss. The log module emits a `log_source.status` event per discovered source into `dt.system.events`, carrying `log.source.file_status` and `log.source.ingest_status` — so it reveals sources OneAgent **detected but is not ingesting**, which a `fetch logs` count cannot show (no stored records means nothing to count). It scans events, not raw logs, and needs only event-read.
+> **Coverage vs. volume — the log-module self-monitoring events.** For Wave 1 ingest parity, verify coverage at the *source* level, not just bucket volume — a source detected but not ingesting is a silent parity gap that volume checks miss. The log module emits a `log_source.status` event per discovered source into `dt.system.events`, carrying `log.source.file_status` and `log.source.ingest_status` — so it reveals sources OneAgent **detected but is not ingesting**, which a `fetch logs` count cannot show (no stored records means nothing to count). It scans events, not raw logs, and needs `storage:system:read` (with `storage:buckets:read` on the `dt_system_events` bucket) rather than logs-table read.
 >
-> This event stream is **Early Access** and requires **opt-in** (the OneAgent log module must be enabled to send self-monitoring events; its content folds into the built-in *Log ingest Overview* dashboard for Dynatrace **1.339+** — verify it is flowing in your tenant before relying on it). See **FAQ-08** (Recommended Approach) for the full file-status × ingest-status coverage matrix and the `fetch logs` fallback for tenants without the opt-in.
+> This event stream is **generally available and on by default** for Grail environments (OneAgent 1.339+, SaaS 1.340+) and **opt-in** only for Log Monitoring Classic (the OneAgent log module must be enabled to send self-monitoring events; its content folds into the built-in *Log ingest Overview* dashboard for Dynatrace **1.339+** — verify it is flowing in your tenant before relying on it). See **FAQ-08** (Recommended Approach) for the full file-status × ingest-status coverage matrix and the `fetch logs` fallback for tenants where it is not flowing.
+>
+> <sub>**Sources:** [Monitor log source health with SFM events (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-agent-sfm) — *"The functionality is generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+."*; [OneAgent 1.339 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-339) — *"Enabled by default for Grail; available as opt-in for Log Monitoring Classic (LMv2)."*</sub>
 
 ```dql
 // Log-source coverage from the OneAgent log-module self-monitoring events.

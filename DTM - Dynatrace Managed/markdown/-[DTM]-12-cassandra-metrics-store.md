@@ -1,6 +1,6 @@
 # DTM-12: Cassandra Metrics Store Health
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 12 — Cassandra Metrics Store Health | **Created:** September 2026 | **Last Updated:** 11/11/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 12 — Cassandra Metrics Store Health | **Created:** September 2026 | **Last Updated:** 11/29/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -82,9 +82,9 @@ Some pages call it *"Cassandra-based Hypercube storage"*. That is the same store
 
 *"Keep the Long-term Metrics Store data below 2 TB per node."* and *"Dynatrace Managed raises a warning cluster event when the data on a node exceeds 2 TB, and a severe cluster event when it exceeds 4 TB."* Growing past them has a cost beyond disk space: *"Persistent storage growth degrades Managed Cluster performance, resilience, and availability, and causes issues when adding nodes."*
 
-The planned Long-term Metrics Store per node, by node size:
+Long-term Metrics Store disk to provision per node, by node size (*"The storage columns show the disk space to provision"*):
 
-| Node size | Metrics store per node |
+| Node size | Disk per node |
 |-----------|------------------------|
 | Micro | 100 GB |
 | Small | 500 GB |
@@ -92,7 +92,7 @@ The planned Long-term Metrics Store per node, by node size:
 | Large | 2 TB |
 | XLarge | 4 TB |
 
-An XLarge node is sized at the supported ceiling from day one, so it has no headroom above it.
+These sizes are disk to provision, not data: they *"include free space that Cassandra needs for compaction"*. The 2 TB limit applies to the data: keep it below 2 TB per node, whatever the node size.
 
 **The two events, and who hears them:**
 

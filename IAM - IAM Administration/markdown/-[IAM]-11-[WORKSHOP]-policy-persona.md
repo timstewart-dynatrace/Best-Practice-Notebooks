@@ -1,6 +1,6 @@
 # IAM-11: Policy Persona Workshop
 
-> **Series:** IAM — IAM Administration | **Notebook:** Bonus Workshop | **Created:** February 2026 | **Last Updated:** 11/10/2026
+> **Series:** IAM — IAM Administration | **Notebook:** Bonus Workshop | **Created:** February 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -638,6 +638,8 @@ fetch dt.system.events, from:-7d
 | filter event.kind == "AUDIT_EVENT"
 | filter in(event.type, {"POST", "PUT", "PATCH", "DELETE", "CREATE", "UPDATE"}) and contains(resource, "iam")
 | filter not startsWith(resource, "/lookups/")
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource
 | sort timestamp desc
 | limit 25
@@ -675,12 +677,12 @@ Dynatrace ships three predefined fieldsets — two for spans and one for `user.e
 | Fieldset | Contents |
 |----------|----------|
 | `builtin-request-attributes-spans` | Dynamically generated from Request Attributes |
-| `builtin-sensitive-spans` | `client.ip`, `db.connection_string`, `http.request.header.referer`, `url.full`, `url.query`, `db.bind.parameter` |
-| `builtin-sensitive-user-events-and-sessions` | Sensitive fields in `user.events` and `user.sessions`: `client.ip`, `dt.rum.user_tag`, `geo.location.latitude`, `geo.location.longitude` |
+| `builtin-sensitive-spans` | `client.ip`, `db.connection_string`, `db.query.parameters`, `graphql.document`, every `http.request.header.*`, `request_attribute.*`, `url.full`, `url.query` |
+| `builtin-sensitive-user-events-and-sessions` | Sensitive fields in `user.events` and `user.sessions`: `client.ip`, `geo.location.latitude`, `geo.location.longitude`, `user.identifier`, and the deprecated `dt.rum.user_tag` |
 
 The RUM fieldset is in no default policy — grant it explicitly: `ALLOW storage:fieldsets:read WHERE storage:fieldset-name = "builtin-sensitive-user-events-and-sessions";`
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"The three predefined fieldsets are:"*; *"You can use the field permissions with smartscape, but not with entities."*; [RUM data access controls best practices (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-04-observability-data-settings/rum-data-access-controls) — *"This permission is not included in any policy by default and must be assigned explicitly"*.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"The three predefined fieldsets are:"*; *"You can use the field permissions with smartscape, but not with entities."*; [RUM data access controls best practices (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-04-observability-data-settings/rum-data-access-controls) — *"This permission is not included in any policy by default and must be assigned explicitly"*; [Sensitive spans fields (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/tags/sensitive-spans) and [Sensitive user events fields (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/tags/sensitive-user-events); [RUM permissions (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/permissions) — *"as well as the deprecated field dt.rum.user_tag"*.</sub>
 
 ### Fieldset Permissions
 

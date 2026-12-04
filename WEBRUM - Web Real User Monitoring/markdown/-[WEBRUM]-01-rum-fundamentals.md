@@ -1,6 +1,6 @@
 # WEBRUM-01: Web RUM Fundamentals
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -38,7 +38,7 @@ Practical impact for WEBRUM authors:
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
 | **RUM Enabled** | At least one web application with RUM injection active |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:smartscape:read`, `storage:entities:read` |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:smartscape:read`, `storage:entities:read`, `storage:buckets:read` |
 | **Data** | At least 24 hours of RUM session data |
 
 <a id="how-dynatrace-rum-works"></a>
@@ -113,7 +113,7 @@ For environments where SVG doesn't render
 
 ### The Application Entity: `FRONTEND`
 
-Everything else in the table above is *session and action data*. The last row is the **entity** — the configured application those sessions belong to. On the classic surface that was `dt.entity.application`; on Smartscape it is the `FRONTEND` node type (model `dt.smartscape.frontend`, titled *Digital Experience Frontend*), which holds web **and** mobile applications, discriminated by `frontend.type`.
+Everything else in the table above is *session and action data*. The last row is the **entity** — the configured application those sessions belong to. On the classic surface that was `dt.entity.application`; on Smartscape it is the `FRONTEND` node type (model `dt.smartscape.frontend`, titled *Frontend*), which holds web **and** mobile applications, discriminated by `frontend.type`.
 
 ```dql
 smartscapeNodes "FRONTEND"
@@ -128,7 +128,7 @@ Three details worth knowing before you use the node:
 
 - **`name` vs `frontend.name`.** `name` is the display name (`Beta - Elevate`); `frontend.name` is the normalized form determined at ingest (`Beta_-_Elevate`). Use `name` for reporting, `frontend.name` when matching against ingest-side configuration.
 - **`id_classic` is the join key.** It holds the `APPLICATION-*` id (or `MOBILE_APPLICATION-*` for a mobile app), so dashboards and saved queries still written against `dt.entity.application` can be reconciled with migrated ones.
-- **`frontend.type` filters correctly but is absent from the model's own `fields` array.** The Semantic Dictionary's field list is an index, not a completeness guarantee — do not conclude the field is missing because it is not enumerated.
+- **`frontend.type` is listed in the model's own `fields` array** (Semantic Dictionary, read 11/30/2026), so a dictionary lookup confirms the discriminator before you filter on it.
 
 > **This is orthogonal to the vocabulary question in WEBRUM-09 — read them as answering different questions.** WEBRUM-09 asks which **session-field** vocabulary your tenant serves: classic RUM on Grail (`userActionCount`, `totalErrorCount`, `browserFamily`) or New RUM (`user_action_count`, `error.count`, `browser.name`). That answer governs every session and action query in the rest of this series. `FRONTEND` is a change to the **entity** vocabulary and is independent of it — it is how you enumerate and identify applications whichever session model your tenant serves. Answer WEBRUM-09's question for your session queries; use `FRONTEND` for your entity queries. Neither decision constrains the other.
 
@@ -141,11 +141,11 @@ Two 1.344 changes connect this RUM data to the backend side of the platform:
 
 The Semantic Dictionary exposes the linkage itself as **`frontend.link`** — *"a frontend-backend tracing link that connects a span to a frontend user event and/or user session"*, explicitly distinct from a span link, which references other spans. Two cautions before building on it: the field is `frontend.link` (dotted), and its declared stability is **`experimental`** — not yet a foundation for a production dashboard or alert.
 
-**Until 1.344 reaches your tenant**, the working correlation path is unchanged — and it keeps working afterwards. For **same-origin** web requests, linking a user action to its distributed trace works out of the box: the browser sends the RUM cookies, which OneAgent on a supported first tier evaluates. **Cross-origin** XHR actions are not linked automatically; the fix is either cookies on cross-origin calls or the optional `x-dtc` header, which the RUM JavaScript adds only once you enable it, because the receiving endpoints must first be configured to accept it (WEBRUM-02 covers the SPA instrumentation side). Session-level joins on the application and session identifiers supplement both.
+**Until 1.344 reaches your tenant**, the working correlation path is unchanged — and it keeps working afterwards. On **New RUM**, *"the W3C trace context links XHR and Fetch requests to distributed traces captured on backends instrumented with OneAgent or OpenTelemetry"*: it is added to **same-origin** XHR and fetch requests by default. For **cross-origin** requests, enter a **Cross-origin URL pattern** under the frontend's **Frontend-backend linking** settings, and first make the receiving endpoints accept the `traceparent` and `tracestate` headers in CORS, or those requests fail with CORS errors. On **RUM Classic** applications, same-origin linking works out of the box: the browser sends the RUM cookies, which OneAgent on a supported first tier evaluates. Classic **cross-origin** XHR actions are not linked automatically; the fix is either cookies on cross-origin calls or the optional `x-dtc` header, which the RUM JavaScript adds only once you enable it, because the receiving endpoints must first be configured to accept it (WEBRUM-02 covers the SPA instrumentation side). Session-level joins on the application and session identifiers supplement both.
 
 > **The topology side belongs to the tracing series.** SPANS-04 is the better home for the service-dependency-graph and trace-exploration mechanics; this note exists so a reader arriving from RUM knows the linkage exists and what it is called.
 
-> <sub>**Sources:** [Dynatrace SaaS release notes 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344), [Link cross-origin XHR user actions and their distributed traces (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/initial-setup/link-cross-origin-xhrs) — *"Its addition needs to be explicitly enabled because the endpoints that handle the cross-origin requests need to be configured to accept the header."* **Dictionary:** `frontend.link` (`experimental`, type `record`), read 09/28/2026.</sub>
+> <sub>**Sources:** [Dynatrace SaaS release notes 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344), [Configure frontend-backend linking for web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/additional-configuration/configure-frontend-backend-linking-web) — *"By default, the W3C trace context is added to same-origin XHR and Fetch requests. Optionally, you can also configure its addition for cross-origin requests."* and *"If the endpoints aren't prepared to accept the traceparent and tracestate headers, the affected requests will fail with CORS errors"*, [Link cross-origin XHR user actions and their distributed traces (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/initial-setup/link-cross-origin-xhrs) — *"Its addition needs to be explicitly enabled because the endpoints that handle the cross-origin requests need to be configured to accept the header."* **Dictionary:** `frontend.link` (`experimental`, type `record`), read 09/28/2026.</sub>
 
 ### Session Types
 
@@ -188,7 +188,8 @@ Let's start by examining what a user session looks like in Grail. A session repr
 //   browserFamily -> browser.name     osFamily -> os.name
 //   application -> frontend.name (stable; an array on user.sessions, so expand it before grouping)
 //                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name
+//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
+//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
 //   screen.width|height -> browser.window.width|height
 //   dom.interactive.time -> performance.dom_interactive
 //   load.event.time -> performance.load_event_end
@@ -243,20 +244,20 @@ User actions represent individual interactions within a session. In New RUM each
 
 > **How user actions changed in OneAgent 1.347 and 1.349 (RUM JavaScript, updated 11/11/2026).** OneAgent 1.347 (rollout from 09/30/2026) lists *Improved user actions* as a **breaking change**: user actions now always start from an interaction, and any soft navigations that follow are folded into that same action. The same release adds triggers beyond clicks (drop, input change, Enter) and records on a `hard_navigation` action the interaction, element and view that caused it. The `user_action.type` values in the table above are unchanged. What shifts is how many actions a session produces and the mix between types, on pages whose RUM JavaScript has picked up 1.347. Compare a period before the update with one after it before you read a change in action counts as a regression.
 >
-> OneAgent 1.349 (published 11/05/2026, **staged rollout from 11/09/2026**) adds `interaction.is_user_action_trigger` to the interaction event that created the action. On the validation tenant the semantic dictionary has no row for that field yet (11/11/2026), so check your own tenant before you filter on it.
+> OneAgent 1.349 (published 11/05/2026, **staged rollout from 11/09/2026**) adds `interaction.is_user_action_trigger` to the interaction event that created the action. On the validation tenant the semantic dictionary has no row for that field yet (11/11/2026), so check your own tenant before you filter on it. The public Semantic Dictionary documents the field from version 1.352, on the User interactions model, as `experimental`.
 
-> <sub>**Sources:** [What's new in OneAgent 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347) — *"User actions are always triggered by a user via an interaction, and if (soft) navigations occur, they are now part of the same user action, even when multiple navigations happen in quick succession."*, *"RUM JavaScript now creates user actions for drop events, input changes, and Enter keypresses, expanding user action generation beyond click interactions."*; [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"RUM JavaScript now sets a new field interaction.is_user_action_trigger on the interaction event that caused the user action to be created."*; re-read 11/11/2026. **Dictionary:** no row for `interaction.is_user_action_trigger`, read 11/11/2026 (control: `characteristics.has_user_action` returned `stable`). **Derived:** the shift in action counts and type mix follows from the 1.347 change to what one action contains.</sub>
+> <sub>**Sources:** [What's new in OneAgent 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347) — *"User actions are always triggered by a user via an interaction, and if (soft) navigations occur, they are now part of the same user action, even when multiple navigations happen in quick succession."*, *"RUM JavaScript now creates user actions for drop events, input changes, and Enter keypresses, expanding user action generation beyond click interactions."*; [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"RUM JavaScript now sets a new field interaction.is_user_action_trigger on the interaction event that caused the user action to be created."*; re-read 11/11/2026; [Semantic Dictionary 1.352 changelog (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-352) — *"Added User interaction interaction.is_user_action_trigger"*; [User interactions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-interactions) — *"interaction.is_user_action_trigger boolean experimental"*. **Dictionary:** no row for `interaction.is_user_action_trigger`, read 11/11/2026 (control: `characteristics.has_user_action` returned `stable`). **Derived:** the shift in action counts and type mix follows from the 1.347 change to what one action contains.</sub>
 
 Let's explore the most common user actions:
 
 > **`dt.rum.application.id` is being deprecated (Semantic Dictionary 1.348, released 08/25/2026).** It moves from `stable` to `deprecated`. This series used to group by it; the per-application queries now group and filter by `frontend.name`, the stable primary field *"present on every user event and user session"* (corrected 10/14/2026). The change is still worth knowing if your own queries use the ID.
 >
-> **Deprecated is not removed.** Every query in this series keeps working; a deprecated field is a signal about where to point *new* work, not a break. Read 10/31/2026 on the validation tenant: its dictionary still returns `stable` for this field and has no row for the successor, so nothing has changed there yet.
+> **Deprecated is not removed.** Every query in this series keeps working; a deprecated field is a signal about where to point *new* work, not a break. Read 11/22/2026 on the validation tenant: its dictionary now returns `deprecated` for this field and lists the successor `dt.rum.instrumentation.id` as `experimental`.
 >
 > The User events page names the successor, `dt.rum.instrumentation.id`. Check the dictionary on your own tenant:
 > `fetch dt.semantic_dictionary.fields | filter name == "dt.rum.application.id" | fields name, stability, description`
 
-> <sub>**Sources:** [Enrich RUM telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-rum) — *"This primary field is present on every user event and user session; its value comes from the frontend nodes defined in Dynatrace."* [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — `dt.rum.application.id` *"deprecated Replaced with dt.rum.instrumentation.id"*. **Dictionary:** `frontend.name` (`stable`), `dt.rum.application.id` (`stable`), no row for `dt.rum.instrumentation.id`, read 10/31/2026.</sub>
+> <sub>**Sources:** [Enrich RUM telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-rum) — *"This primary field is present on every user event and user session; its value comes from the frontend nodes defined in Dynatrace."* [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — `dt.rum.application.id` *"deprecated Replaced with dt.rum.instrumentation.id"*. **Dictionary:** `frontend.name` (`stable`), `dt.rum.application.id` (`deprecated`), `dt.rum.instrumentation.id` (`experimental`), read 11/22/2026.</sub>
 
 ```dql
 // Field vocabulary corrected 08/12/2026 — this series targets **New RUM**, but was written
@@ -291,7 +292,7 @@ fetch user.events, from:-1h
 
 For load-type actions, Dynatrace captures detailed timing milestones:
 
-> **Select `user.events` with the `characteristics.has_*` flags, not `characteristics.classifier`.** The User events semantic-dictionary page describes `characteristics.classifier` as the single characteristic picked by priority when an event has several, and says it is *"Used for internal optimization when storing the data and not intended for query usage."* **Semantic Dictionary 1.349** (published 09/04/2026) removes it from the user-event models, with a **staged tenant rollout** — a tenant that has not reached 1.349 still returns the field, so a classifier filter keeps working until the change arrives and then silently matches nothing. The stable flags (`has_page_summary`, `has_navigation`, `has_error`, `has_request`, …) are the documented selectors and work on both sides of the change. **Semantic Dictionary 1.350** (published 09/21/2026) re-lists `characteristics.classifier` under the Basic user-event model, still `experimental`, and the User events page still calls it *"not intended for query usage"* — so the flags above remain the selectors.
+> **Select `user.events` with the `characteristics.has_*` flags, not `characteristics.classifier`.** The User events semantic-dictionary page describes `characteristics.classifier` as the single characteristic picked by priority when an event has several, and says it is *"Used for internal optimization when storing the data and not intended for query usage."* **Semantic Dictionary 1.349** (published 09/04/2026) removes it from the individual user-event models. The stable flags (`has_page_summary`, `has_navigation`, `has_error`, `has_request`, …) are the documented selectors. **Semantic Dictionary 1.350** (published 09/21/2026) re-lists `characteristics.classifier` under the Basic user-event model, still `experimental`, and the User events page still calls it *"not intended for query usage"* — so the flags above remain the selectors.
 >
 > The flags can **overlap** where the classifier picked one winner. A navigation that also carried an error was classified `error`, so `classifier == "navigation"` silently dropped it; `characteristics.has_navigation == true` keeps it. On the validation tenant (24 h, 09/28/2026) that is **7,387** navigations against **6,235** — the 1,152 recovered page loads have full navigation timing. For page summaries the two filters select the same 7,268 events.
 

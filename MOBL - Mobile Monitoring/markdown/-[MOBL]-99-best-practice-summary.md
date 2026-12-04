@@ -1,6 +1,6 @@
 # MOBL-99: Best Practice Summary
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -29,7 +29,7 @@ This notebook consolidates every actionable best practice from the MOBL series (
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:smartscape:read`; `storage:bizevents:read` for custom business events |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:smartscape:read`, `storage:buckets:read`; `storage:bizevents:read` for custom business events |
 | **Mobile App** | At least one mobile application with Dynatrace SDK integrated |
 | **Prior Knowledge** | Familiarity with MOBL-01 through MOBL-12 recommended |
 
@@ -52,7 +52,7 @@ Best practices for installing and configuring the Dynatrace mobile SDK across iO
 | 8 | Enable hybrid monitoring for WebView apps | iOS: `DTXHybridApplication = true`; Android: `hybridWebView { enabled(true) }` | **Recommended** | MOBL-02, MOBL-03 |
 | 9 | For Flutter: use the downloaded `dynatrace.config.yaml` at project root | Apply it with `dart run dynatrace_flutter_plugin`, and start with `Dynatrace().start(MyApp())` | **Critical** | MOBL-04 |
 | 10 | For React Native: re-run `npx instrumentDynatrace` after config changes | Changing `dynatrace.config.js` does not auto-apply; the instrument command must re-run | **Critical** | MOBL-04 |
-| 11 | Verify both platforms report for cross-platform apps | Group `user.sessions` by `os.name` and confirm both Android and iOS sessions appear; list frontends with `smartscapeNodes "FRONTEND" \| filter frontend.type == "mobile"`. Classic equivalent: `fetch dt.entity.mobile_application` -- **not** `dt.entity.device_application`, which does not exist and returns zero rows | **Critical** | MOBL-04 |
+| 11 | Verify both platforms report for cross-platform apps | Group `user.sessions` by `os.name` and confirm both Android and iOS sessions appear; list frontends with `smartscapeNodes "FRONTEND" \| filter frontend.type == "mobile"`. Classic equivalent: `fetch dt.entity.mobile_application, from:-30d` -- **not** `dt.entity.device_application`, which does not exist and returns zero rows | **Critical** | MOBL-04 |
 
 <a id="crash-reporting-symbolication"></a>
 
@@ -103,7 +103,7 @@ Best practices for HTTP monitoring, backend correlation, and network performance
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
 | 1 | Instrument backend services with OneAgent, OpenTelemetry, or both | Required for `x-dynatrace` / W3C trace-context correlation (W3C from OneAgent for Mobile 8.333); enables end-to-end distributed tracing from device to database | **Critical** | MOBL-07 |
-| 2 | Use manual web request tagging for non-standard transports | Add the header named by `Dynatrace.getRequestTagHeader()` (`x-dynatrace`) with a tag from `action?.getTagFor(url)` (iOS) or `action.getRequestTag()` / `Dynatrace.getRequestTag()` (Android) for WebSocket, gRPC, or custom HTTP clients | **Recommended** | MOBL-12 |
+| 2 | Use manual web request tagging for non-standard transports | New RUM experience: propagate the W3C trace context with `Dynatrace.generateTraceContext(...)`. RUM Classic: add the header named by `Dynatrace.getRequestTagHeader()` (`x-dynatrace`) with a tag from `action?.getTagFor(url)` (iOS) or `action.getRequestTag()` / `Dynatrace.getRequestTag()` (Android) for WebSocket, gRPC, or custom HTTP clients | **Recommended** | MOBL-12 |
 | 3 | Enable gzip/brotli compression on API responses | Substantially smaller text payloads | **Recommended** | MOBL-07 |
 | 4 | Implement response pagination | Avoid loading entire datasets in a single request | **Recommended** | MOBL-07 |
 | 5 | Use HTTP/2 or HTTP/3 for multiplexing | Reduces connection overhead and round trips | **Recommended** | MOBL-07 |
@@ -121,9 +121,9 @@ Best practices for configuring mobile session replay with appropriate privacy co
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
-| 1 | Enable session replay on crash | App settings > General > Enablement and cost control > **Enable Session Replay on crashes** (no client-side key) | **Critical** | MOBL-08 |
+| 1 | Enable session replay on crash | App settings > General > Enablement and cost control > **Enable Session Replay on crashes**; on Latest Dynatrace, frontend Settings > Enablement and cost control > **Session Replay for crashes** (no client-side key) | **Critical** | MOBL-08 |
 | 2 | Choose the masking level deliberately | Safest is the default; to use Safe, set `MaskingConfiguration(maskingLevelType: .safe)` (iOS) or `MaskingConfiguration.Safe()` (Android) in code | **Critical** | MOBL-08 |
-| 3 | Set the production Full Session Replay percentage to 5-10% | App settings > General > Enablement and cost control; there is no SDK sample rate | **Critical** | MOBL-08 |
+| 3 | Set the production Full Session Replay percentage to 5-10% | App settings > General > Enablement and cost control (Latest Dynatrace: **Capture rate of session replay**); there is no SDK sample rate | **Critical** | MOBL-08 |
 | 4 | Set staging/QA sample rate to 100% | Full coverage for pre-release testing and bug verification | **Recommended** | MOBL-08 |
 | 5 | Use Safest masking for financial/healthcare apps | Replays show layout and navigation but no readable content | **Critical** | MOBL-08 |
 | 6 | Only use Custom masking when you need to unmask specific elements | Start with Safest or Safe, move to Custom only for targeted debugging; mask views via `MaskingConfiguration` (`addMaskedView` / `addMaskedIds`), `Modifier.dtMask()` in Compose, or the `data-dtrum-mask` tag | **Recommended** | MOBL-08 |
@@ -156,11 +156,11 @@ Best practices for GDPR, CCPA, and general data privacy compliance.
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
-| 1 | Implement opt-in mode for GDPR compliance | `DTXUserOptIn = true` (iOS) or `userOptIn(true)` (Android); call `applyUserPrivacyOptions` after user consent | **Critical** | MOBL-09 |
+| 1 | Implement opt-in mode for GDPR compliance | Turn on **Enable user opt-in mode** (app settings > General > Data privacy), then `DTXUserOptIn = true` (iOS) or `userOptIn(true)` (Android); call `applyUserPrivacyOptions` after user consent | **Critical** | MOBL-09 |
 | 2 | Collect nothing until the user chooses | In opt-in mode OneAgent sends only a single "Loading <App>" event (device metadata) until `applyUserPrivacyOptions` is called -- turn off auto-start and start manually after consent if nothing may be sent; `PERFORMANCE` is the anonymous level a user can choose, `USER_BEHAVIOR` the full one | **Critical** | MOBL-09 |
 | 3 | Rely on OneAgent to persist the applied preferences | OneAgent persists privacy preferences and re-applies them on restart; the app only needs to ask when no choice exists yet | **Critical** | MOBL-09 |
 | 4 | Provide a way to withdraw consent in app settings | Set data collection level to `Off` when user revokes consent | **Critical** | MOBL-09 |
-| 5 | Handle right-to-erasure requests with the documented deletion routes | Sensitive Data Center deletion request (UI) or Grail record deletion (API, covers `user.events`, `user.sessions`, `user.replays`) | **Critical** | MOBL-09 |
+| 5 | Handle right-to-erasure requests with the documented deletion routes | Grail record deletion (API) for RUM data in `user.events`, `user.sessions`, `user.replays`; Sensitive Data Center deletion request (UI) for personal data in logs, since its documented procedure scopes to log buckets | **Critical** | MOBL-09 |
 | 6 | Minimize retained personal data | RUM data sits in built-in 35-day buckets that cannot currently be modified; set short retention only on data you route yourself (business events) and minimize what the SDK captures | **Recommended** | MOBL-09 |
 | 7 | Separate crash reporting opt-in from general monitoring | Crash reporting has its own `crashReportingOptedIn` flag independent of data collection level | **Recommended** | MOBL-09 |
 | 8 | Display clear, plain-language consent dialog | Explain what data is collected, why, and how; provide granular options for Performance vs User Behavior levels | **Critical** | MOBL-09 |
@@ -231,7 +231,7 @@ Mandatory patterns and filters for querying mobile data in Grail.
 | 2 | Count sessions on `user.sessions` | One record per session, so `count()` is a session count there; on `user.events` use `countDistinct(dt.rum.session.id)` | **Critical** | MOBL-10 |
 | 3 | Compute crash rate at session grain | `fetch user.sessions` then `countIf(error.has_crash == true)` over `count()` | **Recommended** | MOBL-10 |
 | 4 | Add `isNotNull()` filters before grouping on optional fields | Fields like `app.short_version`, `device.model.identifier`, `device.manufacturer` may be null; filter first to avoid noise | **Recommended** | MOBL-10 |
-| 5 | Query mobile app entities for inventory | Preferred: `smartscapeNodes "FRONTEND" \| filter frontend.type == "mobile"`. Classic fallback (still functional): `fetch dt.entity.mobile_application`. No time range needed; returns current state. `dt.entity.device_application` does not exist -- it returns zero rows, not an error | **Recommended** | MOBL-10 |
+| 5 | Query mobile app entities for inventory | Preferred: `smartscapeNodes "FRONTEND" \| filter frontend.type == "mobile"`. Classic fallback (still functional): `fetch dt.entity.mobile_application, from:-30d`. Give the classic table an explicit window: it returns only entities whose lifetime overlaps the query timeframe (default: last 2 hours). `dt.entity.device_application` does not exist -- it returns zero rows, not an error | **Recommended** | MOBL-10 |
 | 6 | Filter crashes with `characteristics.has_crash` | Reported errors are `characteristics.has_error` with `characteristics.is_api_reported` -- distinguish between the two | **Critical** | MOBL-06, MOBL-10 |
 | 7 | Always specify explicit time ranges | `fetch user.events, from:-1h` or `from:-24h` -- never rely on the default 2-hour window | **Critical** | MOBL-10 |
 | 8 | Segment by `app.short_version` for release monitoring | Enables crash rate and performance comparison across releases | **Recommended** | MOBL-10 |

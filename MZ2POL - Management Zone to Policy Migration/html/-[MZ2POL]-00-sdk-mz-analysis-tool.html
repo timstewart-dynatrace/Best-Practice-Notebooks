@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-00: SDK Management Zone Analysis Tool</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 1 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 10/13/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 1 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Purpose:</strong> Export every management-zone rule, measure how each zone is used, and check whether the <strong>data</strong> — not just the entities — carries the context the replacements need. The output feeds MZ2POL-03 (classification), MZ2POL-11 (rule translation) and the MZ2POL-14 workshop.</p>
@@ -195,7 +195,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>settings:objects:read</code> to read <code>builtin:management-zones</code> (TypeScript cells); <code>storage:entities:read</code>, <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:events:read</code>, <code>storage:metrics:read</code> for the DQL cells</td>
+<td><code>settings:objects:read</code> to read <code>builtin:management-zones</code> (TypeScript cells); <code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:events:read</code>, <code>storage:metrics:read</code> and <code>storage:buckets:read</code> (required with every table permission) for the DQL cells</td>
 </tr>
 <tr>
 <td><strong>Runtime</strong></td>
@@ -492,7 +492,7 @@ timeseries q = sum(dt.sfm.server.management_zones.queries_counter), from:-90d, b
 <p>How much each zone covers — useful for sizing, not for prioritizing. Priority follows risk (MZ2POL-03): a small zone guarding regulated data comes before a large filtering zone.</p>
 <h3>Services per Management Zone</h3>
 <pre><code class="language-dql">// Services per management zone — sizing, not priority.
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | expand mz = managementZones
 | filter isNotNull(mz)
 | summarize entityCount = count(), by: {managementZone = mz}
@@ -531,7 +531,7 @@ fetch logs, from:-1h
 </code></pre>
 <p><strong>Check C — are entity security contexts just copies of zone names?</strong> If yes, they scope classic entity queries today but stop matching scoped settings as the Smartscape transition arrives (MZ2POL-12 §5), and they say nothing about the data.</p>
 <pre><code class="language-dql">// Classic host entities whose security context equals one of their zone names. Zero bytes scanned.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, managementZones, dt.security_context
 | fieldsAdd sc_from_mz = arraySize(arrayRemoveNulls(iCollectArray(if(in(dt.security_context[], managementZones), dt.security_context[])))) &gt; 0
 | summarize {hosts = count(),
@@ -548,7 +548,7 @@ fetch dt.entity.host
 <p>The classic tag vocabulary the zones were built from. Each key is a candidate for a built-in field, a primary tag, a special field or retirement (MZ2POL-10 §2, MZ2POL-11 §3). Classic auto-tags appear only here — they never reach Grail data.</p>
 <h3>Most Common Host Tags</h3>
 <pre><code class="language-dql">// Most common classic host tags (key:value).
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | expand tag = tags
 | filter isNotNull(tag)
 | summarize count = count(), by: {tag}
@@ -563,7 +563,7 @@ fetch dt.entity.host
 <p>Extract the key from the <code>key:value</code> format to see which tag keys are most common. Classic tags can also be value-less (<code>Purpose</code>); those are kept as keys with no value.</p>
 <pre><code class="language-dql">// Classic tag keys and how many distinct values each has.
 // Value-less tags (no &quot;:&quot;) are kept: the whole tag is the key, withValue counts the ones that have a value.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | expand tag = tags
 | filter isNotNull(tag)
 | fieldsAdd sep = indexOf(tag, &quot;:&quot;)
@@ -582,7 +582,7 @@ fetch dt.entity.host
 <h2>7. Kubernetes Namespace Analysis</h2>
 <p>Namespace zones translate to the built-in <code>k8s.namespace.name</code> field — no tagging work (MZ2POL-11 §3).</p>
 <pre><code class="language-dql">// Kubernetes namespaces — candidates for the built-in k8s.namespace.name field.
-fetch dt.entity.cloud_application_namespace
+fetch dt.entity.cloud_application_namespace, from:-7d
 | fields namespace = entity.name, id
 | sort namespace asc
 | limit 30
@@ -600,7 +600,7 @@ fetch dt.entity.cloud_application_namespace
 <h2>8. Host Group Analysis</h2>
 <p>Host-group zones translate to the built-in <code>dt.host_group.id</code> field. To see which zones are really host-group zones — and which contain hosts with no host group at all — run MZ2POL-11 §9, Check 1.</p>
 <pre><code class="language-dql">// Host groups — candidates for the built-in dt.host_group.id field.
-fetch dt.entity.host_group
+fetch dt.entity.host_group, from:-7d
 | fields hostGroup = entity.name, id
 
 // Note: dt.entity.* is deprecated. There is no Smartscape &quot;HOST_GROUP&quot; node type

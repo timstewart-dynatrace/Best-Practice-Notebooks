@@ -1,6 +1,6 @@
 # M2S-95 LAB: Terraform for Managed-to-SaaS Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 11/17/2026
+> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/01/2026
 
 An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.
 
@@ -204,8 +204,10 @@ This is the single most common setup error when teams reuse a SaaS Terraform con
 | | Managed source | SaaS target |
 |---|---------------|-------------|
 | **Environment URL form** | `https://{your-managed-host}/e/{environment-id}` | `https://{your-tenant}.live.dynatrace.com` |
-| **Token type** | Classic environment API token | Platform token or OAuth client (plus a classic API token for synthetics and SLOs) |
+| **Token type** | Classic environment API token | Platform token or OAuth client for platform resources, plus a classic API token for classic resources (for example `dynatrace_json_dashboard`, synthetics and SLOs) |
 | **Gen3 platform resources** | Not present | Present |
+
+> <sub>**Sources:** [Dynatrace provider docs (dynatrace-oss GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Platform tokens can't be used for IAM (Account Management) or classic resources."*; *"Not all resources support OAuth. For example, the `dynatrace_json_dashboard` resource can only be configured using API tokens."*</sub>
 
 The export utility reads credentials from environment variables. Supply them that way rather than as command-line arguments — shell arguments appear in process listings:
 
@@ -321,7 +323,7 @@ export DYNATRACE_ENV_URL="https://{your-tenant}.live.dynatrace.com"
 export DYNATRACE_PLATFORM_TOKEN="$SAAS_PLATFORM_TOKEN"
 export DYNATRACE_HTTP_OAUTH_PREFERENCE=true
 
-# Synthetics and SLOs still require a classic API token alongside the platform token
+# Classic resources (for example dynatrace_json_dashboard, synthetics, SLOs) still require a classic API token alongside the platform token
 export DYNATRACE_API_TOKEN="$SAAS_API_TOKEN"
 ```
 
@@ -391,7 +393,7 @@ This LAB is an appendix, not a tenth step. Every action above belongs to an exis
 <a id="manual-remainder"></a>
 ## 8. The Manual Remainder
 
-M2S-02 states the 90/10 rule: roughly 90% of configuration migrates automatically, and the remaining 10% consumes 90% of the manual effort. Terraform does not change that ratio — it changes *where the 10% shows up*, moving it from the Assistant's deploy-results screen into your repository.
+M2S-02 discusses the "90/10" shorthand, which it calls folklore rather than a documented ratio: roughly 90% of configuration migrates automatically, and the remaining 10% consumes 90% of the manual effort. Terraform does not change that ratio — it changes *where the 10% shows up*, moving it from the Assistant's deploy-results screen into your repository.
 
 Handle each class deliberately:
 
@@ -474,13 +476,14 @@ smartscapeNodes "HOST"
 
 ### 10.3 Tag-rule effectiveness
 
-Applying an auto-tag rule is not the same as that rule matching anything. This checks that a Terraform-managed tagging rule actually produces tags on the target — replace `app.owner` with a tag key your rules assign.
+Applying an auto-tag rule is not the same as that rule matching anything. This checks that a Terraform-managed tagging rule actually produces tags on the target — replace `app.owner` with a tag key your rules assign. It reads the classic entity store, because Smartscape nodes do not hold rule-based tags: *"Smartscape nodes store only tags set at the data source, such as cloud tags, Kubernetes labels and annotations, and OneAgent tags. Rule-based tags from auto-tagging rules are not stored."* ([transition-queries-from-classic-topology (DT docs)](https://docs.dynatrace.com/docs/platform/grail/smartscape-on-grail/transition-queries-from-classic-topology))
 
 ```dql
 // Do Terraform-managed tagging rules actually match hosts on the target?
 // Replace app.owner with a tag key your ruleset assigns.
-smartscapeNodes "HOST"
-| fieldsAdd hasOwner = isNotNull(tags[app.owner])
+// Rule-based tags live on classic entities, not Smartscape nodes.
+fetch dt.entity.host, from:-24h
+| fieldsAdd hasOwner = iAny(startsWith(tags[], "app.owner:"))
 | summarize {tagged = countIf(hasOwner == true), total = count()}
 ```
 
@@ -508,7 +511,7 @@ Terraform is not the rollback mechanism. During migration the **Managed cluster 
 
 Rolling back Terraform means reverting the repository to the previous commit and re-applying. That restores *configuration*, not *data*, and it does not return OneAgents to the Managed cluster. Agent rollback is `oneagentctl` re-pointing, documented in M2S-04 §8.
 
-> Keep the Managed cluster running through the parallel-operation window. M2S-02 §7 treats that window as non-negotiable — Davis needs two to four weeks in SaaS to build trustworthy baselines. Terraform does not shorten it.
+> Keep the Managed cluster running through the parallel-operation window. M2S-02 §7 treats that window as non-negotiable — in community practice, Dynatrace Intelligence baselines become trustworthy over roughly two to four weeks in SaaS. Terraform does not shorten it.
 
 <a id="checklist"></a>
 ## 12. Completion Checklist

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-02: Defining SLIs</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 11/19/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An SLI is a <code>good ÷ total</code> ratio expressed as a percentage. This notebook builds the four SLI shapes you will use most — availability, latency, error rate, and custom business SLIs — as DQL queries. Each SLI comes in two forms: a <strong>notebook read-out</strong> that collapses the result to one number you can read, and an <strong>SLO-ready form</strong> that keeps <code>sli</code> as a timeseries array, which is what the SLO app requires. Every query here was validated against a live tenant.</p>
@@ -179,7 +179,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:metrics:read</code>, <code>storage:spans:read</code>, <code>storage:bizevents:read</code> as applicable</td>
+<td><code>storage:metrics:read</code>, <code>storage:spans:read</code>, <code>storage:bizevents:read</code> as applicable, plus <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Prior reading</strong></td>

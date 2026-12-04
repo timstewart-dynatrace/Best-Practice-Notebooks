@@ -1,10 +1,10 @@
 # BIZEV-99: Best Practice Summary
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 10/25/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
-This notebook consolidates every actionable best practice from the BIZEV series (notebooks 01 through 07) into a single, definitive reference. Each practice specifies exactly what to set, with no hedging. Use this as a checklist when instrumenting business events, building conversion funnels, and creating executive reports in Dynatrace.
+This notebook consolidates every actionable best practice from the BIZEV series (notebooks 01 through 07) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment. Use this as a checklist when instrumenting business events, building conversion funnels, and creating executive reports in Dynatrace.
 
 ---
 
@@ -28,7 +28,7 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:bizevents:read`, `storage:events:read`, `storage:metrics:read`, `bizevents.ingest` |
+| **Permissions** | `storage:bizevents:read`, `storage:events:read`, `storage:metrics:read`, `storage:buckets:read`, `bizevents.ingest` (classic access token) or `openpipeline:bizevents:ingest` (platform token) |
 | **Knowledge** | BIZEV-01 through BIZEV-07 |
 
 <a id="data-model-and-schema"></a>
@@ -43,8 +43,10 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | 4 | Carry the business line in a custom field | Add a payload field such as `product_category` (e.g., `ecommerce`, `payments`); `event.category` is an ITIL significance category | Recommended | Schema |
 | 5 | Include a `user_id` or `session_id` field | Required for funnel analysis and distinct-user conversion rates | Critical | Schema |
 | 6 | Include a numeric `amount` field on transaction events | Store as a number, never as a string — enables `sum()`, `avg()` without casting | Critical | Schema |
-| 7 | Use consistent field types across all events | Always send `amount` as double, `quantity` as long — never vary types | Recommended | Schema |
+| 7 | Use consistent field types across all events | Keep each field's type the same on every event (a number is never sent as a string). The ingest API stores JSON numbers as double, so declare numeric fields as double, not integer, when you process them | Recommended | Schema |
 | 8 | Never confuse `bizevents` with `events` | `bizevents` = business transactions; `events` = infrastructure/operational signals | Critical | Data Source |
+
+> <sub>**Sources:** [bo-events-capturing-external-sources (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources) — *"Converts JSON numbers into double."* (row 7)</sub>
 
 <a id="ingestion-and-instrumentation"></a>
 
@@ -103,7 +105,7 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|-----------------|----------|----------|
 | 38 | Correlate detected problems with business event volume | Overlay `fetch dt.davis.problems` timelines with `fetch bizevents` volume to visualize impact | Critical | Incident Impact |
-| 39 | Use `spread:` for concurrent problem timelines | `makeTimeseries count = count(), spread: timeframe(from: event.start, to: coalesce(event.end, now()))` | Recommended | DQL Pattern |
+| 39 | Use `spread:` for concurrent problem timelines | `filter dt.davis.is_duplicate == false \| makeTimeseries count = count(), spread: timeframe(from: event.start, to: coalesce(event.end, now()))` | Recommended | DQL Pattern |
 | 40 | Compare incident periods against baselines | Compare same hour yesterday or same day last week using `bin(now(), 24h)` offsets | Critical | Incident Impact |
 | 41 | Filter to business hours for impact assessment | Pass your timezone, or 9–5 is UTC: `getDayOfWeek(timestamp, timezone: "<tz>") <= 5 AND getHour(timestamp, timezone: "<tz>") >= 9 AND getHour(timestamp, timezone: "<tz>") < 17` (ISO days: 1 = Monday) | Recommended | Context |
 | 42 | Convert Dynatrace Intelligence `resolved_problem_duration` from nanoseconds to hours | `resolved_problem_duration / 1h` — the field is in nanoseconds, not milliseconds | Critical | Data Conversion |
@@ -124,7 +126,7 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | 50 | Require minimum sample size before calculating error rates | `filter total > 10` before computing error percentages to avoid misleading rates | Recommended | Data Quality |
 | 51 | Extract critical KPIs as Dynatrace metrics via OpenPipeline | Counter metric / Value metric processors in the OpenPipeline **Metric extraction** stage for order counts and revenue values | Critical | Metric Extraction |
 | 52 | Set metric dimensions to low-cardinality fields only | Dimensions: `event.provider`, `product_category` — never `order_id` or `user_id` | Critical | Metric Extraction |
-| 53 | Use extracted metrics for alerting and SLOs | Extracted metrics enable native Dynatrace Intelligence alerting and SLO definitions — DQL on bizevents does not | Critical | Alerting |
+| 53 | Use extracted metrics for alerting and SLOs | Extracted metrics enable native Dynatrace Intelligence alerting and SLO definitions; DQL on bizevents can drive custom alerts and SLOs too, through `makeTimeseries` | Critical | Alerting |
 | 54 | Build a composite business health score | Weight: Transaction Volume 30%, Error Rate 30%, AOV 20%, Conversion Rate 20% — thresholds: Green/Yellow/Red | Recommended | Health Scoring |
 | 55 | Health score thresholds: Error Rate | Green: < 1%, Yellow: 1–5%, Red: > 5% | Recommended | Health Scoring |
 | 56 | Health score thresholds: Volume vs Baseline | Green: > 90%, Yellow: 70–90%, Red: < 70% | Recommended | Health Scoring |
@@ -158,13 +160,15 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | 70 | Use `==` for exact matches, `~` only for wildcards | `filter event.type == "com.myapp.order.completed"` not `event.type ~ "*order*"` | Critical | Performance |
 | 71 | Use `in()` with curly-brace arrays for multi-value filters | `filter in(event.type, {"type1", "type2"})` — never SQL-style `IN ('a','b')` | Critical | Syntax |
 | 72 | Alias all aggregations used in sort | `summarize c = count()` then `sort c desc` — never `sort count() desc` | Critical | Syntax |
-| 72b | Wrap multiple `summarize` aggregations in `{}` when using `by:` | With `by:` and 2+ aggregations, wrap them: `summarize { a = count(), b = avg(x) }, by: {field}`. Unwrapped, the tenant emits a `PARAMETERS_SHOULD_BE_GROUPED` INFO (the query still runs). Without `by:`, both forms are canonical and no INFO is emitted. | **Recommended** | Syntax |
+| 72b | Wrap multiple `summarize` aggregations in `{}` when using `by:` | With `by:` and 2+ aggregations, wrap them: `summarize { a = count(), b = avg(x) }, by: {field}`. Unwrapped, the tenant emits a `PARAMETERS_SHOULD_BE_GROUPED` INFO (the query still runs). Without `by:`, both forms are canonical and no INFO is emitted. `makeTimeseries` differs: with 2+ unbraced aggregations and `interval:` it emits the same INFO even without `by:`, so brace them there too. | **Recommended** | Syntax |
 | 73 | Use `round(..., decimals: N)` with named parameter | `round(value, decimals: 2)` — never `round(value, 2)` | Critical | Syntax |
-| 74 | Use `if(cond, then: ..., else: ...)` with named parameters | Named `then:` and `else:` parameters are mandatory | Critical | Syntax |
+| 74 | Use `if(cond, then: ..., else: ...)` with named parameters | `else:` must be named (a positional third argument is a syntax error); naming `then:` too is optional but clearer | Critical | Syntax |
 | 75 | Cast `amount` fields with `toDouble()` before math | `sum(toDouble(amount))` — payload fields may arrive as strings | Recommended | Data Types |
 | 76 | Use `isNotNull()` before aggregating optional fields | `filter isNotNull(amount)` before `sum(toDouble(amount))` | Critical | Data Quality |
-| 77 | Use `countDistinctApprox` over `countDistinct` for large datasets | Faster with negligible accuracy loss for >10,000 distinct values | Recommended | Performance |
+| 77 | Use `countDistinctExact` only when you need an exact count | `countDistinct` is an alias for `countDistinctApprox`; both are stochastic estimates. `countDistinctExact` is exact but fails the query above 1M distinct values | Recommended | Performance |
 | 78 | Target specific Grail buckets when possible | `fetch bizevents, bucket:{"my_bizevents_*"}` to reduce scan volume | Optional | Performance |
+
+> <sub>**Sources:** [aggregation-functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/aggregation-functions) — row 77: `countDistinct` *"is an alias for the countDistinctApprox function"*; `countDistinctExact` *"counts up to 1M distinct values and if exceeded the query will fail"*.</sub>
 
 <a id="sla-and-slo-tracking"></a>
 
@@ -177,7 +181,7 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | 81 | Define an MTTR SLO | Target: < 2 hours — Formula: `avg(resolved_problem_duration)` in hours, excluding duplicates and maintenance-window problems (#44) | Recommended | SLO |
 | 82 | Define a Revenue Impact per Incident SLO | Target: < $5,000 — Formula: baseline revenue minus incident-period revenue | Recommended | SLO |
 | 83 | Do not derive SLA availability from summed problem durations | Problems overlap, so summed durations are entity-hours of impact, not downtime — they can exceed the period many times over (BIZEV-04 §6). Define availability as an SLO on good ÷ total events (SLO-02/03) | Critical | SLA |
-| 84 | Include SLO status indicator in every report | `if(success_rate >= 99.5, then: "MET", else: "MISSED")` | Critical | Reporting |
+| 84 | Include SLO status indicator in every report | `if(total == 0, then: "NO DATA", else: if(success_rate >= 99.5, then: "MET", else: "MISSED"))` — with no transactions there is no verdict | Critical | Reporting |
 | 85 | Track MTTR with `avg`, `median`, and `p95` | Report all three — avg shows the mean, median shows the typical case, p95 shows worst cases | Recommended | Metrics |
 
 <a id="gen2-vs-gen3-adoption"></a>
@@ -189,7 +193,7 @@ Practices from BIZEV-07 for environments that have not (fully) moved to the Gen3
 |---|---------------|---------------------------|----------|----------|
 | 86 | Confirm the platform generation before designing business analytics | Dynatrace Managed = no business events in any form (classic toolchain only); SaaS with Grail = adopt business events, regardless of how classic the day-to-day operation is | Critical | Adoption |
 | 87 | On Grail-enabled SaaS tenants, build new business analytics on business events, not classic mechanisms | Calculated service metrics are closed to new customers and superseded by OpenPipeline metric extraction — new classic investment is migration debt | Critical | Adoption |
-| 88 | Use the minimal Gen3 footprint for hybrid adoption | Capture via Settings (OneAgent rules — Full-Stack mode required), report in Notebooks + the new Dashboards app, grant `storage:bizevents:read`; add OpenPipeline only if you need custom buckets or new `bizevents.*` metrics (the classic pipeline is not available to accounts created from September 2026) — nothing else has to move | Recommended | Adoption |
+| 88 | Use the minimal Gen3 footprint for hybrid adoption | Capture via Settings (OneAgent rules — Full-Stack mode required), report in Notebooks + the new Dashboards app, grant `storage:bizevents:read` and `storage:buckets:read`; add OpenPipeline only if you need custom buckets or new `bizevents.*` metrics (the classic pipeline is not available to accounts created from September 2026) — nothing else has to move | Recommended | Adoption |
 | 89 | Bridge business KPIs to classic dashboards with metric extraction | `bizevents.`-prefixed extracted metrics are readable in Data Explorer, classic dashboards, and classic metric-event alerting (classic pipeline: not available to accounts created from September 2026 and to be deactivated in a future release — build new extraction in OpenPipeline) | Recommended | Adoption |
 | 90 | Create metric-extraction rules at capture time, not reporting time | Extraction is forward-only — no backfill; with classic-pipeline extraction, late-timestamped events land in a `.failed`-suffixed key | Critical | Adoption |
 | 91 | Capture must-not-miss events server-side, not (only) via RUM | `sendBizEvent` is dropped for unmonitored sessions (cost and traffic controls) — orders and payments belong on OneAgent capture rules or the ingest API | Critical | Adoption |

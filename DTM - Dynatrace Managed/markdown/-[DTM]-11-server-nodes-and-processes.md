@@ -1,6 +1,6 @@
 # DTM-11: Server Nodes and Processes
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 11 — Server Nodes and Processes | **Created:** September 2026 | **Last Updated:** 11/10/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 11 — Server Nodes and Processes | **Created:** September 2026 | **Last Updated:** 11/30/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -189,7 +189,7 @@ Then allow for the Server's start time: *"A node can take up to about 10 minutes
 1. **Server**, on every node: `sudo /opt/dynatrace-managed/launcher/server.sh stop`, then confirm with `sudo /opt/dynatrace-managed/launcher/server.sh status`
 2. **Everything else**, one node at a time, once no server process is running: `sudo /opt/dynatrace-managed/launcher/dynatrace.sh stop`
 
-> **About the paths above.** The docs print these commands as `./opt/dynatrace-managed/...`, a relative path that only works from `/`, and in one place as `../launcher/dynatrace.sh`. The commands above use the absolute path. The same scripts are called in the same order.
+> **About the paths above.** The docs print these commands as `./opt/dynatrace-managed/...`, a relative path that only works from `/`, and in one place as `../launcher/dynatrace.sh`. The commands above use the absolute path. The same scripts are called in the same order. The docs also prefix each command with `nohup` (for example `sudo nohup ./opt/dynatrace-managed/launcher/server.sh start`), which keeps it running if the SSH session drops; add it when you run the commands above.
 
 > <sub>**Sources:** [Start/stop/restart a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/start-stop-restart-cluster), [Start/stop/restart a node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/start-stop-restart-node). **Derived:** the absolute-path form normalizes the docs' relative paths; the scripts and their order are unchanged.</sub>
 
@@ -213,7 +213,7 @@ Every documented node operation carries the same rule:
 
 | Operation | What the docs say |
 |-----------|-------------------|
-| OS patches | *"Apply the node operating system update or patch to one node at a time."* After a reboot, the node restarts, *"after which the Dynatrace services resume automatically unless explicitly stopped."* |
+| OS patches | *"Apply the node operating system update or patch to one node at a time."* After a reboot, the node restarts, *"after which the Dynatrace services resume automatically unless explicitly stopped."* Then: *"Before you install additional patches, stop the Dynatrace services again, because otherwise the Cluster node can accept observability data inconsistently, leading to data gaps and misleading alerts."* |
 | Manual update | *"Since the node that you update isn't operating, it's crucial that you manually update one node at a time."* |
 | Removing a node | *"Remove no more than one node at a time. To avoid data loss, allow 24 hours before removing any subsequent nodes."* Before removing, *"it's recommended that you wait for at least the duration of the transaction storage data retention period (up to 35 days)"*, because that data isn't replicated. Afterwards, *"you must wait 72 hours before installing a new node on a host that shares the same IP"* |
 | Changing a node's IP | *"your cluster must have at least three nodes"*, and *"No, you can change only one node at a time."* |

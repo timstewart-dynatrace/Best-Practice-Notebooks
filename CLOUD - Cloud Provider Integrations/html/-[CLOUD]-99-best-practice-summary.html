@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/10/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>This notebook distills every actionable best practice from the CLOUD series (CLOUD-01 through CLOUD-08) into definitive, priority-ranked tables. Each entry specifies the exact setting, value, or action to take. No hedging — these are the recommended configurations.</p>
+<p>This notebook distills every actionable best practice from the CLOUD series (CLOUD-01 through CLOUD-08) into priority-ranked tables of recommended starting configurations. Each entry gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -210,15 +210,15 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>5</td>
-<td>Azure: Use Azure Native Dynatrace Service</td>
-<td>Deploy from Azure Marketplace for zero-infrastructure setup with unified billing</td>
+<td>Azure: Use Azure Native Dynatrace Service only for a new, Azure-billed environment</td>
+<td>It bills through Azure Marketplace, and <em>&quot;The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment.&quot;</em> An existing SaaS environment onboards Azure through a Clouds-app Azure connection</td>
 <td>Recommended</td>
 <td>CLOUD-05</td>
 </tr>
 <tr>
 <td>6</td>
-<td>Azure: Use managed identity only for a classic ActiveGate on an Azure VM</td>
-<td>For Clouds-app connections the federated identity credential (row 8) is the recommended method; managed identity applies only to the classic ActiveGate path</td>
+<td>Azure: Managed identity belongs to the Azure Native Dynatrace Service</td>
+<td>For Clouds-app connections the federated identity credential (row 8) is the recommended method; the Native service uses the managed identity of its Dynatrace resource, which needs <code>Monitoring Reader</code> on each subscription that sends Azure Monitor metrics (granted by hand when the resource was set up with Contributor)</td>
 <td>Recommended</td>
 <td>CLOUD-05</td>
 </tr>
@@ -324,14 +324,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>18a</td>
 <td>Promote AWS tags to primary tags in two steps, plus OneAgent</td>
-<td>AWS tag rule (target Cloud tag) at account scope → OpenPipeline primary Grail tag rule with sources <code>aws.tags.&lt;key&gt;</code> and <code>`tags:aws`[&lt;key&gt;]</code>, condition <code>isNull(primary_tags.&lt;key&gt;)</code>; Host/Process property rule at host-group scope for OneAgent on EC2 (SaaS 1.348+, new cloud connections)</td>
+<td>AWS tag rule (target Cloud tag) at account scope → OpenPipeline primary Grail tag rule with sources <code>aws.tags.&lt;key&gt;</code> and <code>`tags:aws`[&lt;key&gt;]</code>, condition <code>isNull(primary_tags.&lt;key&gt;)</code>; Host/Process property rule at host-group scope for OneAgent on EC2 (SaaS 1.348+, new cloud connections); on OneAgent 1.349+ <code>aws.tags</code> sources and conditions no longer work for injected processes, so use a custom value or another supported source until full cloud-tag support returns</td>
 <td>Critical</td>
 <td>CLOUD-02</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services">AWS integration (DT docs)</a>. <strong>Derived:</strong> the recommended settings in this table are this series' positions, distilled from CLOUD-01 through CLOUD-08 — each notebook carries the per-claim sources.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services">AWS integration (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349">OneAgent 1.349 (DT docs)</a> — <em>&quot;In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351">OneAgent 1.351 (DT docs)</a> — <em>&quot;Use a custom value or a different supported source in Host/process property rules.&quot;</em> <strong>Derived:</strong> the recommended settings in this table are this series' positions, distilled from CLOUD-01 through CLOUD-08 — each notebook carries the per-claim sources.</sub></p>
 </blockquote>
 <p><a id="azure-integration"></a></p>
 <h2>3. Azure Integration</h2>
@@ -517,8 +517,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>36</td>
-<td>Use Dynatrace for workload monitoring, Container Insights for control plane</td>
-<td>Keep CloudWatch Container Insights / Azure Monitor for control plane logs; Dynatrace for distributed tracing and AI alerting</td>
+<td>Use Dynatrace for workload monitoring, EKS control plane logging for control plane</td>
+<td>Keep EKS control plane logging (CloudWatch Logs) / Azure Monitor for control plane logs; Dynatrace for distributed tracing and AI alerting</td>
 <td>Recommended</td>
 <td>CLOUD-03</td>
 </tr>
@@ -561,7 +561,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>40</td>
 <td>Monitor concurrency headroom</td>
-<td>Alert when <code>cloud.aws.lambda.ConcurrentExecutions.By.FunctionName</code> (Metric Streams) / <code>dt.cloud.aws.lambda.conc_executions</code> (polling) exceeds 80% of account limit (default: 1,000/region)</td>
+<td>Alert when <code>cloud.aws.lambda.ConcurrentExecutions.By.FunctionName</code> (new AWS connection) / <code>dt.cloud.aws.lambda.conc_executions</code> (classic AWS connection) exceeds 80% of account limit (default: 1,000/region)</td>
 <td>Critical</td>
 <td>CLOUD-04</td>
 </tr>
@@ -639,14 +639,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>47b</td>
 <td>For logs already in <strong>S3</strong>, use the S3 direct-ingestion forwarder — a <em>different</em> component for a <em>different</em> source, and supported</td>
-<td>Available from <strong>SaaS 1.344</strong> (<strong>staged tenant rollout</strong> from 07/29/2026 — verify it has reached your tenant): a <strong>Dynatrace-maintained</strong> Lambda function in your centralized logging account, triggered by S3 event notifications, deployed by a <strong>single CloudFormation stack</strong>, with records <strong>linked to their Smartscape entity</strong> when the producing account has an active AWS connection. Until it arrives, the Dynatrace-published <code>dynatrace-aws-s3-log-forwarder</code> (not the archived <code>dynatrace-aws-log-forwarder</code>) remains the working path — CLOUD-07 §3</td>
+<td>Available from <strong>SaaS 1.344</strong> (<strong>staged tenant rollout</strong> from 07/29/2026 — verify it has reached your tenant): a <strong>Dynatrace-maintained</strong> Lambda function in your centralized logging account, triggered by S3 event notifications, deployed by a <strong>single CloudFormation stack</strong>, with records <strong>linked to their Smartscape entity</strong> when the producing account has an active AWS connection. It is based on the <code>dynatrace-aws-platform-monitoring-s3-log-forwarder</code> project. The older <code>dynatrace-aws-s3-log-forwarder</code> (not the archived <code>dynatrace-aws-log-forwarder</code>) is for Classic AWS monitoring only, per its README — CLOUD-07 §3</td>
 <td>Recommended</td>
 <td>CLOUD-07</td>
 </tr>
 <tr>
 <td>48</td>
 <td>Use Lambda Layer log collection for Lambda functions</td>
-<td>When Lambda Layer is deployed for tracing, use its built-in log collection instead of Firehose for Lambda logs</td>
+<td>Use the Dynatrace Lambda log collector (the combined layer, or the logs-only layer for .NET; needs an ActiveGate with the Log analytics collector module) instead of Firehose for Lambda logs</td>
 <td>Recommended</td>
 <td>CLOUD-07</td>
 </tr>
@@ -660,14 +660,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>50</td>
 <td>Drop debug/trace logs at source</td>
-<td>Pre-filter: exclude DEBUG and TRACE in CloudWatch subscription filters. Estimated savings: 40–60%</td>
+<td>Pre-filter: exclude DEBUG and TRACE in CloudWatch subscription filters. Savings depend on your log mix: measure your <code>loglevel</code> split first; AWS logs carry <code>loglevel</code> NONE until an OpenPipeline technology bundle parses them (CLOUD-07 § 7)</td>
 <td>Critical</td>
 <td>CLOUD-07</td>
 </tr>
 <tr>
 <td>51</td>
 <td>Filter health check log lines at source</td>
-<td>Remove <code>/health</code>, <code>/ready</code>, <code>/live</code> endpoint noise before forwarding. Savings: 10–30%</td>
+<td>Remove <code>/health</code>, <code>/ready</code>, <code>/live</code> endpoint noise before forwarding. Savings depend on your log mix</td>
 <td>Recommended</td>
 <td>CLOUD-07</td>
 </tr>
@@ -694,7 +694,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>55</td>
-<td>Azure: One diagnostic setting per resource, regional Event Hubs</td>
+<td>Azure: At most five diagnostic settings per resource, regional Event Hubs</td>
 <td>Event Hubs must be in the resource's region; each resource allows at most five diagnostic settings</td>
 <td>Recommended</td>
 <td>CLOUD-05</td>
@@ -744,8 +744,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>60</td>
-<td>Consider CloudWatch Metric Streams at scale</td>
-<td>Streaming can be cheaper than polling for &gt;100 resources with frequent metric retrieval</td>
+<td>Consider CloudWatch Metric Streams at scale (classic AWS connections only)</td>
+<td>New AWS connections do not support it yet (CLOUD-02 §7). On a classic connection, consider it alongside polling for high-volume namespaces where <code>GetMetricData</code> cost dominates</td>
 <td>Optional</td>
 <td>CLOUD-02</td>
 </tr>
@@ -759,7 +759,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>62</td>
 <td>Monitor log volume weekly</td>
-<td>Query: <code>fetch logs, from:-7d | makeTimeseries log_count = count(), interval:1h</code> — investigate spikes immediately</td>
+<td>Query: <code>fetch logs, from:-7d | filter cloud.provider == &quot;aws&quot; | makeTimeseries log_count = count(), interval:1h</code> — investigate spikes immediately</td>
 <td>Recommended</td>
 <td>CLOUD-07</td>
 </tr>
@@ -823,7 +823,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>69</td>
 <td>Enforce tagging compliance with automation</td>
-<td>Reject or alert on untagged cloud resources; query: <code>fetch dt.entity.host | filter isNull(tags)</code></td>
+<td>Reject or alert on untagged cloud resources; query: <code>fetch dt.entity.host, from:-7d | filter isNull(tags) or arraySize(tags) == 0</code></td>
 <td>Critical</td>
 <td>CLOUD-08</td>
 </tr>
@@ -915,7 +915,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>80</td>
 <td>Forward control plane logs to Dynatrace for unified analysis</td>
-<td>EKS: Container Insights logs. AKS: control-plane resource logs via diagnostic settings (prefer <code>kube-audit-admin</code> over <code>kube-audit</code> for cost). GKE: audit and control-plane logs via a Log Router sink → Pub/Sub. Forward all to Grail for cross-platform analysis</td>
+<td>EKS: control plane log groups (EKS control plane logging). AKS: control-plane resource logs via diagnostic settings (prefer <code>kube-audit-admin</code> over <code>kube-audit</code> for cost). GKE: audit and control-plane logs via a Log Router sink → Pub/Sub. Forward all to Grail for cross-platform analysis</td>
 <td>Recommended</td>
 <td>CLOUD-03, CLOUD-06</td>
 </tr>

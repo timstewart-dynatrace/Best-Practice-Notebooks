@@ -1,6 +1,6 @@
 # ONBRD-10: Building Dashboards
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 11/16/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
 
 ## Visualizing Your Data
 Dashboards provide at-a-glance visibility into your environment's health and performance. This notebook covers dashboard creation, common visualization patterns, and sharing with your team.
@@ -24,6 +24,7 @@ Dashboards provide at-a-glance visibility into your environment's health and per
 - Viewer access or higher
 - Familiarity with DQL (ONBRD-08)
 - Data in your environment to visualize
+- Grail read permissions for the queries: `storage:events:read` (problems), `storage:entities:read` (`dt.entity.*`), `storage:logs:read`, `storage:metrics:read` (`timeseries`), plus `storage:buckets:read` (required with every table permission)
 
 <a id="dashboards-vs-notebooks"></a>
 ## 1. Dashboards vs Notebooks
@@ -118,7 +119,7 @@ This notebook uses **Dashboards**, the Latest Dynatrace app. Dashboards Classic 
 |-----------|---------------|
 | Single number | Single Value |
 | Trend over time | Line/Area Chart |
-| Compare values | Bar Chart |
+| Compare values | Categorical Chart |
 | Distribution | Pie Chart |
 | Top N items | Top list (1.349+), or bar chart sorted and limited |
 | Detailed list | Table |
@@ -128,7 +129,7 @@ This notebook uses **Dashboards**, the Latest Dynatrace app. Dashboards Classic 
 | SLO status | Service-Level Objective tile |
 -->
 
-> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — tile types; [Edit visualizations (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations) — the visualization list.</sub>
+> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — tile types; [Edit visualizations (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations) — the visualization list; [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
 
 <a id="dashboard-patterns"></a>
 ## 4. Dashboard Patterns
@@ -172,7 +173,7 @@ These queries work well as dashboard tiles. Each sets its own timeframe with `fr
 
 ### Service Health Queries
 
-The service tiles read the service request metrics `dt.service.request.count` and `dt.service.request.failure_count` rather than counting spans. Counting `span.kind == "server"` spans with `span.status_code == "error"` gives a different and misleading number. A service request is its request root span, which is not always a server span, and *"a request counts as failed only when failure detection marks it as such."* On a validation tenant (1 hour, 10/02/2026) the span version read an error rate of 0.35 % (407 of 115,103 server spans); the service metrics read 4.61 % (4,807 failures in 104,191 requests).
+The service tiles read the service request metrics `dt.service.request.count` and `dt.service.request.failure_count` rather than counting spans. Counting `span.kind == "server"` spans with `span.status_code == "error"` gives a different and misleading number. A service request is its request root span, which is not always a server span, and *"a transaction counts as failed only when failure detection marks it as such."* On a validation tenant (1 hour, 10/02/2026) the span version read an error rate of 0.35 % (407 of 115,103 server spans); the service metrics read 4.61 % (4,807 failures in 104,191 requests).
 
 > <sub>**Sources:** [Service-related concepts (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-concepts).</sub>
 
@@ -191,7 +192,7 @@ timeseries {
 ```
 
 ```dql
-// Top services by request count (Bar chart tile)
+// Top services by request count (Categorical chart tile)
 timeseries requests = sum(dt.service.request.count, scalar: true), by: {dt.service.name}, from: now() - 1h
 | sort requests desc
 | limit 10
@@ -256,7 +257,7 @@ fetch dt.entity.host
 
 ### Log Queries
 
-Filter error logs on `status`, not `loglevel`. `loglevel` is the source's own severity, while *"for each log event, a status attribute is created with a value that is a sum of loglevel values"*, and the levels `SEVERE`, `ERROR`, `CRITICAL`, `ALERT`, `FATAL` and `EMERGENCY` all map to `status == "ERROR"`. Java applications log `SEVERE`, so `loglevel == "ERROR"` misses them. On a validation tenant (1 hour, 10/02/2026) `status == "ERROR"` returned 118,086 records and `loglevel == "ERROR"` 63,551; most of the difference was 54,535 `SEVERE` records.
+Filter error logs on `status`, not `loglevel`. `loglevel` is the source's own severity, while *"for each log event, a status attribute is created with a value that is a sum of loglevel values"*, and the levels `SEVERE`, `ERROR`, `CRITICAL`, `ALERT`, `FATAL` and `EMERGENCY` all map to `status == "ERROR"`. Java applications log `SEVERE`, so `loglevel == "ERROR"` misses them. On a validation tenant (1 hour, 10/02/2026) `status == "ERROR"` returned 118,086 records and `loglevel == "ERROR"` 63,551; the whole difference was 54,535 `SEVERE` records.
 
 > <sub>**Sources:** [Automatic log enrichment (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-api/lma-log-data-transformation).</sub>
 
@@ -369,7 +370,7 @@ Congratulations! You've completed the onboarding series.
 | **Davis AI / anomaly detection / RCA** | AIOPS series (8 notebooks) |
 | **Workflow automation + AI tasks** | WFLOW series (12 notebooks) |
 | **Alerting strategy and design** | ALERT series (5 notebooks) |
-| **Service level objectives** | SLO series (6 notebooks) |
+| **Service level objectives** | SLO series (7 notebooks) |
 | **Deepen DQL — spans / logs / OpenPipeline** | SPANS, OPLOGS, OPMIG, OPIPE |
 | **Synthetic monitoring** | SYNTH series |
 | **Web RUM / Mobile RUM** | WEBRUM, MOBL |

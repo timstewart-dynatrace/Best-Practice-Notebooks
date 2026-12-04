@@ -1,6 +1,6 @@
 # MZ2POL-08: Templated Policies for MZ Migration
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 9 of 17 | **Created:** February 2026 | **Last Updated:** 10/13/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 9 of 17 | **Created:** February 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ This notebook shows how to convert common MZ access patterns into parameterized 
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Gen3 IAM and Grail enabled |
-| **Permissions** | Account permission **View and manage users and groups** for group management in Account Management ([Role-based permissions (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/role-based-permissions)) |
+| **Permissions** | Account permission **View and manage users and groups** for group management in Account Management ([Role-based permissions (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/role-based-permissions)); for the DQL cells, `storage:logs:read`, `storage:spans:read`, `storage:events:read`, `storage:entities:read` and `storage:system:read` (`dt.system.events`), plus `storage:buckets:read` (required with every table permission) |
 | **API Access** | An **OAuth client** — the Account Management API authenticates with OAuth tokens — with `account-idm-read` to list groups ([GET groups (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/group-management-api/get-all-groups)) and `iam-policies-management` to create policies and bindings ([POST bindings of a policy (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/bindings/post-policy-binding) — *"Allow IAM policy configuration for environments"*) |
 | **Prior Knowledge** | **MZ2POL-04: Policies and Boundaries** (G-P-B pattern, policy syntax) |
 | **Migration Status** | MZ assessment complete (**MZ2POL-03**), security context assigned |
@@ -151,7 +151,7 @@ Never bind the platform policy under a Grail-only boundary: `environment:roles:v
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Element | Content |
 |---|---|
-| Template policy | ALLOW storage:logs:read, storage:spans:read, storage:metrics:read WHERE storage:dt.security_context = "${bindParam:team}"; |
+| Template policy | ALLOW storage:buckets:read WHERE storage:table-name IN ("logs", "spans", "metrics"); ALLOW storage:logs:read, storage:spans:read, storage:metrics:read WHERE storage:dt.security_context = "${bindParam:team}"; |
 | Binding per group | POST …/bindings/<policy>/<group> with {"parameters": {"team": "frontend"}} (and checkout, payments …) |
 | Effective policy per group | … dt.security_context = "frontend" |
 | Rule | Parameterized policies are managed only via REST API; group management does not bind parameters |
@@ -364,7 +364,7 @@ fetch logs, from:-1h
 ```dql
 // Compare: MZ membership vs security context value alignment
 // Replace "Frontend-Team" and "team-frontend" with your MZ and context values
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | summarize
     inMZ = countIf(in(managementZones, {"Frontend-Team"})),
     hasContext = countIf(matchesValue(dt.security_context, "team-frontend")),
@@ -394,7 +394,7 @@ fetch dt.entity.service
 // These need security context before template binding will work
 // dt.security_context is an ARRAY here too: `!= "team-frontend"` is always true (Grail INFO
 // EQUALITY_COMPARISON_OF_INCOMPATIBLE_TYPES) and would list every MZ member. Use not in(...).
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | filter in(managementZones, {"Frontend-Team"})
 | filter not in("team-frontend", dt.security_context) or isNull(dt.security_context)
 | fields entity.name, dt.security_context, managementZones, tags

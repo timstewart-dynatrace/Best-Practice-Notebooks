@@ -1,6 +1,6 @@
 # SLO-02: Defining SLIs
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 2 of 7 | **Created:** June 2026 | **Last Updated:** 11/19/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 2 of 7 | **Created:** June 2026 | **Last Updated:** 11/26/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ The pattern is always the same: count the *good* events, count the *total* event
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with Grail |
-| **Permissions** | `storage:metrics:read`, `storage:spans:read`, `storage:bizevents:read` as applicable |
+| **Permissions** | `storage:metrics:read`, `storage:spans:read`, `storage:bizevents:read` as applicable, plus `storage:buckets:read` |
 | **Prior reading** | SLO-01 (fundamentals) |
 | **MCP (optional)** | Dynatrace MCP server to verify queries before adding them to an SLO |
 

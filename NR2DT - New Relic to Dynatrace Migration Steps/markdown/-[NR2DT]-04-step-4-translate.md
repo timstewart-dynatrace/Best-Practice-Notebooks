@@ -1,6 +1,6 @@
 # NR2DT-04: Step 4 — Translate
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 4 of 10 | **Created:** April 2026 | **Last Updated:** 10/31/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 4 of 10 | **Created:** April 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -63,7 +63,7 @@ MEDIUM means the translation is structurally correct but has edge cases worth ve
 |---------|----------------|
 | `COMPARE WITH` | Time alignment correct; append produces the expected shape |
 | Subquery via `lookup` | Lookup target exists as queryable Grail data |
-| `SLIDE BY` | The compiler emits `rolling()`, which does not exist in DQL; rewrite by hand per NRLC-02 |
+| `SLIDE BY` | The compiler emits `rolling()`, which does not exist in DQL, yet scores a query with no other issue **HIGH** (90), so it does not reach this list by score. Find SLIDE BY queries in the batch output and rewrite each by hand per NRLC-02 |
 | Nested `if()` in `FACET CASES` | Nested DQL emits the right structure |
 | Custom event types | Source mapping (FROM → fetch) correct |
 
@@ -72,7 +72,7 @@ MEDIUM means the translation is structurally correct but has edge cases worth ve
 <a id="low"></a>
 ## 4. Hand-Translate LOW Confidence
 
-LOW translations contain TODO markers or are missing entirely. Common causes:
+LOW translations compile, but their `warnings` column flags what to check by hand; queries that fail to compile show `FAILED`, with the error in the `dql` cell. Common causes:
 
 | Cause | Action |
 |-------|--------|

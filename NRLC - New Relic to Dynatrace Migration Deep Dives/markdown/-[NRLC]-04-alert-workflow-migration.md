@@ -1,6 +1,6 @@
 # NRLC-04: Alert & Workflow Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 11/15/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -37,6 +37,8 @@ Alerts are the highest-stakes migration artifact — they wake people up. This d
 
 Each NRQL alert condition contains a query that becomes a DQL Metric Event. The patterns below cover the vast majority of alert conditions — enough to migrate alerts without consulting the full NRLC-02 compiler reference.
 
+An anomaly detector evaluates these queries, so each one returns a timeseries at `interval:1m` and sets no `from:` (*"The query result must be of the type timeseries, either by using timeseries or makeTimeseries DQL commands"*; *"The query must have a time interval explicitly set to interval:1m"*; *"You can't set timeframes using from: and to: DQL operators with this configuration"*). A `fetch … | summarize` query returns one row and does not work as a detector query.
+
 ### Threshold on simple count
 ```sql
 -- NRQL
@@ -46,11 +48,11 @@ SELECT count(*) FROM TransactionError WHERE appName = 'checkout'
 
 ```dql
 // DQL (Metric Event query)
-fetch spans, from:-5m
+fetch spans
 | filter dt.service.name == "checkout" and isNotNull(endpoint.name)
 | filter span.status_code == "error"
-| summarize count = count()
-// threshold: count > 10
+| makeTimeseries failures = count(default: 0), interval:1m
+// threshold: failures > 10
 ```
 
 NR `TransactionError` becomes request spans (`isNotNull(endpoint.name)`) whose `span.status_code` is `"error"`. Do not translate it as `isNotNull(error)`: `error` is not a Dynatrace field, so that filter matches only spans where some instrumentation set a custom `error` attribute. On the validation tenant it counted 0 failures on a service with 235 of 749 requests failing in five minutes (10/05/2026) — an alert built on it never fires. For service-level failure counts the `dt.service.request.failure_count` metric is the alternative.
@@ -63,13 +65,14 @@ SELECT percentile(duration, 95) FROM Transaction WHERE appName = 'api'
 ```
 
 ```dql
-fetch spans, from:-5m
+fetch spans
 | filter dt.service.name == "api" and isNotNull(endpoint.name)
-| summarize p95 = percentile(duration, 95)
-// threshold: p95 > 1s
+| fieldsAdd duration_ms = duration / 1ms
+| makeTimeseries p95_ms = percentile(duration_ms, 95), interval:1m
+// threshold: p95_ms > 1000
 ```
 
-Compare durations with a duration literal (`1s`). `duration("1s")` does not parse — `duration()` takes a number, not a string.
+Convert `duration` to milliseconds before `makeTimeseries`, so the threshold is a plain number. Dividing the timeseries afterwards (`p95[] / 1ms`) returns a type-mismatch warning and no values.
 
 ### Error rate threshold
 ```sql
@@ -79,9 +82,11 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 ```
 
 ```dql
-fetch spans, from:-5m
+fetch spans
 | filter isNotNull(endpoint.name)
-| summarize error_pct = 100.0 * countIf(span.status_code == "error") / count()
+| makeTimeseries {errors = countIf(span.status_code == "error"), total = count()}, interval:1m
+| fieldsAdd error_pct = 100.0 * errors[] / total[]
+| fieldsRemove errors, total
 // threshold: error_pct > 5
 ```
 
@@ -94,6 +99,8 @@ fetch spans, from:-5m
 | Percentage threshold | HIGH | `100.0 * countIf(x) / count()` |
 | Baseline (NR adaptive) | MEDIUM → LOW | Prefer Dynatrace Intelligence adaptive baselines instead of porting |
 | APM condition (built-in error rate, etc.) | LOW | Manual: configure baseline |
+
+> <sub>**Sources:** [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api) — *"The query must have a time interval explicitly set to interval:1m"*. **Derived:** the three queries were run on a validation tenant on 11/30/2026 and each returned a 1-minute timeseries.</sub>
 
 <a id="nr-alerts"></a>
 ## 1. NR Alert Model
@@ -194,8 +201,9 @@ NR NRQL Condition
 | `5 minutes` | `slidingWindow: 5, violatingSamples: 5` (1-min granularity) |
 | `at least once in 5 minutes` | `slidingWindow: 5, violatingSamples: 1` |
 | `for at least 5 minutes` | `slidingWindow: 5, violatingSamples: 5` |
+| 61–120 minutes (New Relic allows up to 120) | No 1:1 mapping: `slidingWindow` is *"A numerical value, maximum 60"*, in 1-minute samples. Redesign the condition by hand; a 61–120 sample window does not fit the detector |
 
-> <sub>**Sources:** [builtin:davis.anomaly-detectors schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-davis-anomaly-detectors).</sub>
+> <sub>**Sources:** [builtin:davis.anomaly-detectors schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-davis-anomaly-detectors), [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api) — *"slidingWindow: A numerical value, maximum 60"*, [Set thresholds for an alert condition (New Relic docs)](https://docs.newrelic.com/docs/alerts/create-alert/set-thresholds/set-thresholds-alert-condition/) — *"The same happens with the maximum time interval, where the amount is 120 minutes"*.</sub>
 
 **Confidence consideration:** the NRQL must compile to HIGH-confidence DQL. MEDIUM/LOW translations should be hand-validated before becoming production alerts.
 
@@ -309,6 +317,8 @@ Count distinct problems, not records. `fetch events | filter event.kind == "DAVI
 
 For a NRQL-based mute rule, including one that filters on metric values (e.g., "mute when load < 10"), the transformer emits a maintenance-window envelope, a workflow filter holding only a comment (`/* migrated mute rule — verify: <nrql> */`) and a warning. The tool's coverage matrix calls this a *"LOW-confidence DQL-comment translation"*. Rewrite the condition by hand in the Problem trigger.
 
+> <sub>**Sources:** [coverage matrix (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md) — *"LOW-confidence DQL-comment translation"*.</sub>
+
 ## Summary
 
 Alert migration is the highest-risk phase: errors here wake people up. Post-Phase-17, the pattern is:
@@ -349,7 +359,7 @@ python3 migrate.py audit --baseline ./alerts-run/transformed/dynatrace_config.js
 
 > **Flags checked against `migrate.py` on the tool's `main` branch (10/05/2026).** There is no `--transform-only`: `--dry-run` runs export and transform, writes `<output>/transformed/dynatrace_config.json`, and skips the import. `--diff` takes effect only on a full or dry run — with `--import-only` it is ignored, and without `--dry-run` it is computed *after* the import. `--import-only` needs `--input <dir>` and does not write a rollback manifest; a full run writes `<output>/rollback-manifest.json`. Run `python3 migrate.py migrate --help` against your checkout before relying on a flag.
 
-Two more limits, from the same code. `--diff` matches only dashboards and management zones by name; alerts, SLOs and monitors are always reported as `CREATE`, so it cannot tell you an alert was already migrated. And the import warns that Davis anomaly detectors will fail to import unless `DYNATRACE_DETECTOR_ACTOR` (a service-user UUID) is set.
+Two more limits, from the same code. `--diff` matches only dashboards and management zones by name; SLOs are always reported as `CREATE`, and the Gen3 alert output (workflows, anomaly detectors) is not listed at all, so it cannot tell you an alert was already migrated. And the import warns that Davis anomaly detectors will fail to import unless `DYNATRACE_DETECTOR_ACTOR` (a service-user UUID) is set.
 
 **Workflow validation:** the tool has no command that fires or checks a workflow. Confirm each migrated workflow from its executions during the dual-alert window (§7), and compare NR and DT alert volume there — that comparison is manual.
 

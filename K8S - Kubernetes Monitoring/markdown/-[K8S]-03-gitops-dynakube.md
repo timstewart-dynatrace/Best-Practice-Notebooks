@@ -1,6 +1,6 @@
 # K8S-03: GitOps for DynaKube
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 3 of 14 | **Created:** January 2026 | **Last Updated:** 11/03/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 3 of 14 | **Created:** January 2026 | **Last Updated:** 12/01/2026
 
 ## Managing DynaKube with ArgoCD and Flux
 GitOps enables declarative, version-controlled management of your Dynatrace monitoring configuration. This notebook covers integrating DynaKube with popular GitOps tools: ArgoCD and Flux.
@@ -321,7 +321,8 @@ creation_rules:
 # Encrypt secrets
 sops --encrypt secrets.yaml > secrets.secret.yaml
 
-# Flux decrypts automatically with kustomize-controller
+# kustomize-controller decrypts only when the Flux Kustomization sets spec.decryption
+# (provider: sops, secretRef: the Secret holding your age/GPG private key)
 ```
 
 <a id="multi-cluster-patterns"></a>

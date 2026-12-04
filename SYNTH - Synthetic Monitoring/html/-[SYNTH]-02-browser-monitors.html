@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-02: Browser Monitors</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Creating and Optimizing Browser-Based Synthetic Tests</h2>
 <p>This notebook covers browser monitors in Dynatrace, including single-URL monitors, browser clickpaths, and performance analysis using the latest Dynatrace platform capabilities.</p>
@@ -286,14 +286,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 // entityName() is not needed: the node's `name` field IS the display name.
 smartscapeNodes &quot;BROWSER_MONITOR&quot;, from: now() - 7d
 | fields name, id, id_classic, url, enabled, frequency
-| sort name asc
+| sort enabled desc, name asc  // enabled first: the limit drops disabled monitors before enabled ones
 | limit 50
 
 // Clickpath STEPS are separate nodes (BROWSER_MONITOR_STEP), joined to the monitor by
 // an edge -- they are NOT fields of the monitor record. To count steps per monitor,
 // start from the steps and traverse belongs_to back to the monitor:
 //
-// smartscapeNodes &quot;BROWSER_MONITOR_STEP&quot;
+// smartscapeNodes &quot;BROWSER_MONITOR_STEP&quot;, from: now() - 7d
 // | traverse edgeTypes: {&quot;belongs_to&quot;}, targetTypes: {&quot;BROWSER_MONITOR&quot;}, direction: forward
 // | summarize steps = count(), by:{monitor = name, url}
 // | sort steps desc
@@ -775,7 +775,10 @@ timeseries runs = sum(dt.synthetic.browser.step.executions),
 <p><strong>Important:</strong> Core Web Vitals (LCP, FCP, CLS) are <strong>Real User Monitoring</strong> measurements, not synthetic browser metric keys. The Synthetic on Grail browser metrics expose <strong>availability</strong>, <strong>total duration</strong> (classic and new-experience variants), and <strong>per-step duration</strong> — not the individual W3C navigation-timing phases or Web Vitals. For Web Vitals analysis, see the WEBRUM series. Targets above are Google's thresholds; set your own baselines from observed data.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-metrics/browser-monitor-metrics">Browser monitor metrics in Synthetic on Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/new-browser-monitoring-experience">Activate new browser monitor experience (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 (DT docs)</a>. Metric table and dual-ingestion/no-extra-cost claim confirmed at source; table re-verified and split by level 08/03/2026, adding the <code>user_actions.*</code> family (monitor- and step-level) and correcting two <code>user_events.*</code> descriptions that read a step-level <strong>span</strong> as a sum. All 15 keys confirmed present on a live tenant the same day (<code>metrics | filter startsWith(metric.key, &quot;dt.synthetic.browser&quot;)</code>). Re-read 09/28/2026: step-level <code>user_events.duration</code> is <em>&quot;measured from the start of the first user event of the step to the end of the last user event of the step&quot;</em>, step-level <code>user_events.total_duration</code> is <em>&quot;measured as a sum of durations of all user events in the step&quot;</em>, and the new-experience page lists <em>&quot;Duration (recommended as the best representation of user experience)&quot;</em>. <strong>Derived:</strong> the § 5 span-vs-sum callout combines those step-level definitions with the monitor-level definitions (each a sum of the corresponding step-level values).</sub></p>
+<p><strong>SaaS 1.352 (staged tenant rollout from 12/01/2026):</strong> <em>&quot;For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail&quot;</em>: <code>dt.frontend.web.page.largest_contentful_paint</code>, <code>dt.frontend.web.page.interaction_to_next_paint</code>, <code>dt.frontend.web.page.cumulative_layout_shift</code>, <code>dt.frontend.web.page.first_input_delay</code> and <code>dt.frontend.web.navigation.time_to_first_byte</code>. <em>&quot;These metrics carry the synthetic dimensions: monitor, location, step, monitored entities, security context, and primary tags.&quot;</em> Verify that the release has reached your tenant before relying on it; until it does, the note above remains the working path.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-metrics/browser-monitor-metrics">Browser monitor metrics in Synthetic on Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/new-browser-monitoring-experience">Activate new browser monitor experience (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a>. Metric table and dual-ingestion/no-extra-cost claim confirmed at source; table re-verified and split by level 08/03/2026, adding the <code>user_actions.*</code> family (monitor- and step-level) and correcting two <code>user_events.*</code> descriptions that read a step-level <strong>span</strong> as a sum. All 15 keys confirmed present on a live tenant the same day (<code>metrics | filter startsWith(metric.key, &quot;dt.synthetic.browser&quot;)</code>). Re-read 09/28/2026: step-level <code>user_events.duration</code> is <em>&quot;measured from the start of the first user event of the step to the end of the last user event of the step&quot;</em>, step-level <code>user_events.total_duration</code> is <em>&quot;measured as a sum of durations of all user events in the step&quot;</em>, and the new-experience page lists <em>&quot;Duration (recommended as the best representation of user experience)&quot;</em>. <strong>Derived:</strong> the § 5 span-vs-sum callout combines those step-level definitions with the monitor-level definitions (each a sum of the corresponding step-level values).</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Browser duration — average and worst-case per monitor (metrics path)
 // Smartscape fields: dt.entity.synthetic_location / dt.entity.synthetic_test on synthetic data are

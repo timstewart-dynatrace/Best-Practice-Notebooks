@@ -148,14 +148,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-09: IAM and Gen3 Permissions for AppSec</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 10/28/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>AppSec data is among the most sensitive material in Dynatrace — vulnerability inventory, captured attack payloads, compliance findings. Granting too much access exposes private payloads; granting too little blocks the SOC from doing its job. This notebook is the IAM-design notebook for AppSec: the permission catalog (verified verbatim against the IAM policy statements reference), three persona policies, boundary patterns, and the privacy carve-out for <code>view-sensitive-request-data</code>.</p>
+<p>AppSec data is among the most sensitive material in Dynatrace — vulnerability inventory, attack detections, compliance findings, and any personal data captured with them. Granting too much access exposes that data; granting too little blocks the SOC from doing its job. This notebook is the IAM-design notebook for AppSec: the permission catalog (verified verbatim against the IAM policy statements reference), three persona policies, boundary patterns, and the privacy carve-out for sensitive-data access (<code>storage:fieldsets:read</code> and the classic <code>view-sensitive-request-data</code>).</p>
 <p>This is the most-grounded notebook in the series — the <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> was resolvable at series-creation time and the tokens below were re-verified verbatim on 10/02/2026.</p>
 <p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5BcHBTZWMgSUFNIFBlcm1pc3Npb24gTWF0cml4PC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTMiPlBlcnNvbmEgLT4gcGVybWlzc2lvbiB0b2tlbnMgKHZlcmlmaWVkIGF0IElBTSBwb2xpY3kgcmVmKTwvdGV4dD4KICA8cmVjdCB4PSI0MCIgeT0iOTUiIHdpZHRoPSIyODAiIGhlaWdodD0iMTcwIiBmaWxsPSIjQTg1NUY3IiBvcGFjaXR5PSIwLjEwIiBzdHJva2U9IiNBODU1RjciIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjE4MCIgeT0iMTM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj5TZWN1cml0eSBBbmFseXN0PC90ZXh0PgogIDxyZWN0IHg9IjYwIiB5PSIxNjUiIHdpZHRoPSIyNDAiIGhlaWdodD0iODAiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iI0E4NTVGNyIgcng9IjYiLz4KICA8dGV4dCB4PSIxODAiIHk9IjIxMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMSI+cmVhZC1vbmx5PC90ZXh0PgogIDxyZWN0IHg9IjMzNSIgeT0iOTUiIHdpZHRoPSIyODAiIGhlaWdodD0iMTcwIiBmaWxsPSIjQTg1NUY3IiBvcGFjaXR5PSIwLjEwIiBzdHJva2U9IiNBODU1RjciIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjQ3NSIgeT0iMTM1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj5TZWN1cml0eSBFbmdpbmVlcjwvdGV4dD4KICA8cmVjdCB4PSIzNTUiIHk9IjE2NSIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI4MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjQTg1NUY3IiByeD0iNiIvPgogIDx0ZXh0IHg9IjQ3NSIgeT0iMjEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQ0JENUUxIiBmb250LXNpemU9IjExIj5tYW5hZ2UgKHRlbmFudC13aWRlIHdyaXRlKTwvdGV4dD4KICA8cmVjdCB4PSI2MzAiIHk9Ijk1IiB3aWR0aD0iMjgwIiBoZWlnaHQ9IjE3MCIgZmlsbD0iI0E4NTVGNyIgb3BhY2l0eT0iMC4xMCIgc3Ryb2tlPSIjQTg1NUY3IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSI3NzAiIHk9IjEzNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCI+QXBwRGV2IChvd24gdGVhbSk8L3RleHQ+CiAgPHJlY3QgeD0iNjUwIiB5PSIxNjUiIHdpZHRoPSIyNDAiIGhlaWdodD0iODAiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iI0E4NTVGNyIgcng9IjYiLz4KICA8dGV4dCB4PSI3NzAiIHk9IjIxMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMSI+bmFtZXNwYWNlLXNjb3BlZCBHcmFpbCByZWFkPC90ZXh0PgogIDxyZWN0IHg9IjQwIiB5PSIyNzUiIHdpZHRoPSIyODAiIGhlaWdodD0iMTcwIiBmaWxsPSIjQTg1NUY3IiBvcGFjaXR5PSIwLjEwIiBzdHJva2U9IiNBODU1RjciIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjE4MCIgeT0iMzE1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj5zdG9yYWdlOnNlY3VyaXR5LmV2ZW50czpyZWFkPC90ZXh0PgogIDxyZWN0IHg9IjYwIiB5PSIzNDUiIHdpZHRoPSIyNDAiIGhlaWdodD0iODAiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iI0E4NTVGNyIgcng9IjYiLz4KICA8dGV4dCB4PSIxODAiIHk9IjM5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMSI+KyBzdG9yYWdlOmJ1Y2tldHM6cmVhZDwvdGV4dD4KICA8cmVjdCB4PSIzMzUiIHk9IjI3NSIgd2lkdGg9IjI4MCIgaGVpZ2h0PSIxNzAiIGZpbGw9IiNBODU1RjciIG9wYWNpdHk9IjAuMTAiIHN0cm9rZT0iI0E4NTVGNyIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI4Ii8+CiAgPHRleHQgeD0iNDc1IiB5PSIzMTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPnZ1bG5lcmFiaWxpdGllczpyZWFkPC90ZXh0PgogIDxyZWN0IHg9IjM1NSIgeT0iMzQ1IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNBODU1RjciIHJ4PSI2Ii8+CiAgPHRleHQgeD0iNDc1IiB5PSIzOTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEiPnZ1bG5lcmFiaWxpdHktc2VydmljZSAodGVuYW50LXdpZGUpPC90ZXh0PgogIDxyZWN0IHg9IjYzMCIgeT0iMjc1IiB3aWR0aD0iMjgwIiBoZWlnaHQ9IjE3MCIgZmlsbD0iI0E4NTVGNyIgb3BhY2l0eT0iMC4xMCIgc3Ryb2tlPSIjQTg1NUY3IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSI3NzAiIHk9IjMxNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCI+c3RvcmFnZTpmaWVsZHNldHM6cmVhZDwvdGV4dD4KICA8cmVjdCB4PSI2NTAiIHk9IjM0NSIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI4MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjQTg1NUY3IiByeD0iNiIvPgogIDx0ZXh0IHg9Ijc3MCIgeT0iMzkwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQ0JENUUxIiBmb250LXNpemU9IjExIj5zZW5zaXRpdmUgZGF0YSAoKyBjbGFzc2ljIHJvbGUpPC90ZXh0Pgo8L3N2Zz4K" alt="AppSec IAM persona matrix" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Persona | Read | Manage | Sensitive payload |
+| Persona | Read | Manage | Sensitive data |
 |---------|------|--------|-------------------|
 | Analyst | yes | no | no |
 | Security Engineer | yes | yes (tenant-wide — write takes no conditions) | optional |
@@ -164,16 +164,16 @@ sub { font-size: .8em; vertical-align: baseline; }
 <hr />
 <h2>Table of Contents</h2>
 <ol>
-<li><a href="#appsec-iam-different">1. AppSec IAM in Gen3 — Same DSL, Specific Tokens</a></li>
-<li><a href="#permission-catalog">2. The AppSec Permission Catalog (Verified)</a></li>
-<li><a href="#personas">3. Persona Policies (Worked Examples)</a></li>
-<li><a href="#boundary-patterns">4. Boundary Patterns for AppSec Data</a></li>
-<li><a href="#sensitive-payload">5. Privacy: view-sensitive-request-data</a></li>
-<li><a href="#managed-policies">6. Reach for Managed Policies First</a></li>
-<li><a href="#auth-routing">7. OAuth Client vs Platform Token Scope Routing</a></li>
-<li><a href="#audit">8. Audit and Periodic Review</a></li>
-<li><a href="#evolving">9. What's Still Evolving</a></li>
-<li><a href="#next">10. Next Steps</a></li>
+<li><a href="#appsec-iam-different">AppSec IAM in Gen3 — Same DSL, Specific Tokens</a></li>
+<li><a href="#permission-catalog">The AppSec Permission Catalog (Verified)</a></li>
+<li><a href="#personas">Persona Policies (Worked Examples)</a></li>
+<li><a href="#boundary-patterns">Boundary Patterns for AppSec Data</a></li>
+<li><a href="#sensitive-payload">Privacy: view-sensitive-request-data</a></li>
+<li><a href="#managed-policies">Reach for Managed Policies First</a></li>
+<li><a href="#auth-routing">OAuth Client vs Platform Token Scope Routing</a></li>
+<li><a href="#audit">Audit and Periodic Review</a></li>
+<li><a href="#evolving">What's Still Evolving</a></li>
+<li><a href="#next">Next Steps</a></li>
 <li><a href="#references">References</a></li>
 </ol>
 <hr />
@@ -215,7 +215,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p>A complete AppSec persona policy needs the Grail grants and the vulnerability-service grants; the classic roles matter only while you still use the classic apps. See IAM-04 § 2, <em>Policy Statement Syntax</em>, for the underlying DSL grammar.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> — <code>storage:security.events:read</code>: <em>&quot;Read security.events from grail&quot;</em>; <code>vulnerability-service:vulnerabilities:read</code>: <em>&quot;Allows viewing vulnerabilities&quot;</em>; <a href="https://docs.dynatrace.com/docs/secure/application-security/vulnerability-analytics">Vulnerability Analytics (DT docs)</a> — <em>&quot;This permissions section refers to the classic Third-Party Vulnerabilities and Security Overview apps, which are deprecated.&quot;</em>; <a href="https://docs.dynatrace.com/docs/secure/vulnerabilities">Vulnerabilities (DT docs)</a> — <em>&quot;Read Entities Read Security Events One of the following user policies: Admin User , Pro User , Standard User&quot;</em> (all re-read 10/02/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> — <code>storage:security.events:read</code>: <em>&quot;Read security.events from grail&quot;</em>; <code>vulnerability-service:vulnerabilities:read</code>: <em>&quot;Allows viewing vulnerabilities&quot;</em>; <a href="https://docs.dynatrace.com/docs/secure/application-security/vulnerability-analytics">Runtime Vulnerability Analytics (DT docs)</a> — <em>&quot;This permissions section refers to the classic Third-Party Vulnerabilities and Security Overview apps, which are deprecated.&quot;</em>; <a href="https://docs.dynatrace.com/docs/secure/vulnerabilities">Vulnerabilities (DT docs)</a> — <em>&quot;Read Entities Read Security Events One of the following user policies: Admin User , Pro User , Standard User&quot;</em> (all re-read 10/02/2026).</sub></p>
 </blockquote>
 <p><a id="permission-catalog"></a></p>
 <h2>2. The AppSec Permission Catalog (Verified)</h2>
@@ -253,7 +253,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><code>storage:security.events:read</code></td>
 <td>Read security events from Grail</td>
-<td>Bucket, event-type, K8s namespace, cluster, host, cloud account</td>
+<td>Bucket, event kind / type / provider, K8s namespace, cluster, host, host group, <code>dt.security_context</code>, cloud account / project / subscription / resource group</td>
 </tr>
 <tr>
 <td><code>storage:buckets:read</code></td>
@@ -282,7 +282,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><code>security-intelligence:enrichments:run</code></td>
-<td>Run enrichments (IP-address attribution, integration-app discovery) — relevant for Threats &amp; Exploits / RAP investigation</td>
+<td>Run enrichments and discover integration apps — relevant for Threats &amp; Exploits / RAP investigation</td>
 <td>—</td>
 </tr>
 </tbody>
@@ -298,7 +298,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong><code>environment-api:security-problems:read</code> is NOT in the IAM policy reference</strong> as of 10/02/2026. If you see this token cited (some docs assistants surface it), it's not a current IAM permission token — use <code>vulnerability-service:vulnerabilities:read</code> for programmatic vuln access instead.</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> — every token re-read 10/02/2026, including <code>storage:buckets:read</code> (<em>&quot;Grants permission to read records from Grail buckets. Required additionally to a table permission.&quot;</em>) and <code>openpipeline:security.events:ingest</code> (<em>&quot;Grants permission to ingest security events into OpenPipeline&quot;</em>).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> — every token re-read 10/02/2026, including <code>storage:buckets:read</code> (<em>&quot;Grants permission to read records from Grail buckets. Required additionally to a table permission.&quot;</em>) <code>openpipeline:security.events:ingest</code> (<em>&quot;Grants permission to ingest security events into OpenPipeline&quot;</em>), and the <code>storage:security.events:read</code> conditions including <em>&quot;storage:dt.security_context - Custom field for security context.&quot;</em> (re-read 11/22/2026).</sub></p>
 </blockquote>
 <p><a id="personas"></a></p>
 <h2>3. Persona Policies (Worked Examples)</h2>
@@ -336,7 +336,7 @@ ALLOW storage:security.events:read
 <ol>
 <li><strong>Small write group</strong> — Persona B above. Write cannot be environment-scoped inside one environment, so keep the group that holds it small, or split production into its own environment.</li>
 <li><strong>Namespace-scoped read</strong> — Persona C above. AppDev team sees only its own namespaces.</li>
-<li><strong>Sensitive-payload carve-out</strong> — sensitive-data access (<code>storage:fieldsets:read</code>, plus <code>view-sensitive-request-data</code> for the classic apps) granted separately to a small named group (SOC tier 2 / incident responders), not to the general read-only group.</li>
+<li><strong>Sensitive-data carve-out</strong> — sensitive-data access (<code>storage:fieldsets:read</code>, plus <code>view-sensitive-request-data</code> for the classic apps) granted separately to a small named group (SOC tier 2 / incident responders), not to the general read-only group.</li>
 </ol>
 <p>For workflows that change vulnerabilities (ticket links, mute status), grant <code>vulnerability-service:vulnerabilities:write</code> to the dedicated service user the workflow runs as (§ 7), not to a shared OAuth client.</p>
 <blockquote>
@@ -344,16 +344,16 @@ ALLOW storage:security.events:read
 </blockquote>
 <p><a id="sensitive-payload"></a></p>
 <h2>5. Privacy: view-sensitive-request-data</h2>
-<p>RAP attack events can include the actual request payload that triggered the detection — the SQL injection string, the JNDI lookup URL, the command-injection input. These payloads frequently contain PII or other sensitive material that came through the application boundary.</p>
+<p>The classic <code>view-sensitive-request-data</code> permission <em>&quot;Allows viewing of potentially personal data captured by Dynatrace&quot;</em>; users without it see that the data point exists, but <em>&quot;the personal data is masked by asterisks.&quot;</em> The documentation doesn't say whether this permission, or <code>storage:fieldsets:read</code>, also governs the details of a RAP attack, such as the input that triggered the detection. Before you rely on either to hide attack details, open an attack with a test user who holds neither and check what it shows.</p>
 <p>Dynatrace's <em>Read Sensitive Data</em> default policy grants two statements: <code>storage:fieldsets:read</code> (Grail) and <code>environment:roles:view-sensitive-request-data</code> (classic). Track both — an audit that lists only the role misses the Grail half. In community practice in regulated environments, three operating rules are common:</p>
 <ol>
 <li><strong>Don't grant it broadly.</strong> Grant to incident responders + SOC tier 2, not to general read-only roles. The default-deny posture matters.</li>
 <li><strong>Pair with <code>configure-request-capture-data</code></strong> for the small group responsible for tuning what gets captured.</li>
-<li><strong>Audit access regularly.</strong> Who has either permission, when did they last use it, against which events? Captured-payload access is exactly the surface auditors scrutinize.</li>
+<li><strong>Audit access regularly.</strong> Who has either permission, when did they last use it, against which events? Access to captured personal data is exactly the surface auditors scrutinize.</li>
 </ol>
 <p>This is the carve-out where AppSec IAM most often gets too generous — make it explicit who has it and why.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a> — <em>&quot;Read Sensitive Data Grants unconditional permissions to read sensitive data in Dynatrace.&quot;</em>, whose policy is <code>ALLOW storage:fieldsets:read;</code> plus <code>ALLOW environment:roles:view-sensitive-request-data;</code> under <code>//Classic</code>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> — <code>environment:roles:configure-request-capture-data</code>: <em>&quot;Grants user the Configure capture of sensitive data permission.&quot;</em> (re-read 10/02/2026). <strong>Softened:</strong> the three operating rules are community practice.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a> — <em>&quot;Read Sensitive Data Grants unconditional permissions to read sensitive data in Dynatrace.&quot;</em>, whose policy is <code>ALLOW storage:fieldsets:read;</code> plus <code>ALLOW environment:roles:view-sensitive-request-data;</code> under <code>//Classic</code>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/role-based-permissions">Role-based permissions (DT docs)</a> — <em>&quot;Allows viewing of potentially personal data captured by Dynatrace&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> — <code>environment:roles:configure-request-capture-data</code>: <em>&quot;Grants user the Configure capture of sensitive data permission.&quot;</em> (re-read 10/02/2026). <strong>Softened:</strong> the three operating rules are community practice.</sub></p>
 </blockquote>
 <p><a id="managed-policies"></a></p>
 <h2>6. Reach for Managed Policies First</h2>
@@ -378,7 +378,7 @@ ALLOW storage:security.events:read
 </ul>
 <p>In community practice, teams avoid granting <code>vulnerability-service:vulnerabilities:write</code> on a long-lived shared OAuth client — too much blast radius — and bind it to a dedicated Service User that holds only this permission. The policy-statement reference lists no conditions for <code>vulnerability-service:vulnerabilities:write</code>, so the permission itself cannot be narrowed — and management zones are not available in Latest Dynatrace to narrow it with. Scope <em>which</em> findings the workflow acts on in its trigger filter instead, using <code>dt.security_context</code>, a primary Grail field, or <code>primary_tags.*</code>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security">Workflow security (DT docs)</a> — <em>&quot;By default, the workflow actor is the user who created the workflow. However, there is the option to select a non-interactive service user as the actor of a workflow.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting/upgrade-security-notifications">Upgrade security notifications (DT docs)</a> — <em>&quot;Management zones are not available in Latest Dynatrace. Replace management zone scoping with Grail record-based field filters.&quot;</em> and <em>&quot;Use custom metadata enrichment to set dt.security_context on security events via OpenPipeline, then filter by it in the workflow trigger.&quot;</em> and <em>&quot;Assign this permission to both the human user creating the Workflow and the service user the Workflow runs as.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>vulnerability-service:vulnerabilities:write</code> is listed with no conditions.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security">Manage workflow permissions (DT docs)</a> — <em>&quot;By default, the workflow actor is the user who created the workflow. However, there is the option to select a non-interactive service user as the actor of a workflow.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting/upgrade-security-notifications">Upgrade security notifications (DT docs)</a> — <em>&quot;Management zones are not available in Latest Dynatrace. Replace management zone scoping with Grail record-based field filters.&quot;</em> and <em>&quot;Use custom metadata enrichment to set dt.security_context on security events via OpenPipeline, then filter by it in the workflow trigger.&quot;</em> and <em>&quot;Assign this permission to both the human user creating the Workflow and the service user the Workflow runs as.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>vulnerability-service:vulnerabilities:write</code> is listed with no conditions.</sub></p>
 </blockquote>
 <p><a id="audit"></a></p>
 <h2>8. Audit and Periodic Review</h2>
@@ -425,6 +425,10 @@ ALLOW storage:security.events:read
 <tr>
 <td><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a></td>
 <td>Every permission token verified verbatim</td>
+</tr>
+<tr>
+<td><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/role-based-permissions">Role-based permissions (DT docs)</a></td>
+<td>What <em>View sensitive request data</em> allows</td>
 </tr>
 <tr>
 <td><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a></td>

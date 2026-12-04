@@ -1,6 +1,6 @@
 # OPMIG-08: Security, Masking & Compliance
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 10/30/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/01/2026
 
 ---
 
@@ -38,7 +38,7 @@ By completing this notebook, you will:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and OpenPipeline access — Managed is not covered by this series |
-| **Permissions** | `settings:read` and `settings:write` (OpenPipeline configuration) |
+| **Permissions** | `settings:objects:read` and `settings:objects:write` (OpenPipeline configuration) |
 | **API Access** | `logs.read` token scope |
 | **DPL Architect** | Access to `https://{env}.apps.dynatrace.com/ui/apps/dynatrace.dpl.architect` |
 | **Knowledge** | OPMIG-01 through OPMIG-07; understanding of compliance requirements (PCI, HIPAA, GDPR) |
@@ -176,10 +176,15 @@ IPV6ADDR
 **Masking Processor (DQL):**
 ```dql
 // Name: Mask IP Addresses · Matching condition: true
-fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z:.-] IPADDR !>>[0-9A-Za-z-]", replacement: "[IP_REDACTED]")
+fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]", replacement: "[IP_REDACTED]")
 | fieldsAdd client_ip = replacePattern(client_ip, "IPADDR", replacement: "[IP_REDACTED]")
 | fieldsAdd remote_addr = replacePattern(remote_addr, "IPADDR", replacement: "[IP_REDACTED]")
 ```
+
+> **Note:** the lookbehind leaves `:` out on purpose, so an address after a colon is masked
+> (`client:10.0.0.1` → `client:[IP_REDACTED]`, `inet addr:192.168.1.20` → `inet addr:[IP_REDACTED]`).
+> ARNs (`arn:aws:s3:us-east-1::bucket`), MAC addresses and timestamps stay intact. A dotted version after a
+> colon, such as `rv:1.9.2.20` in a Firefox user agent, is masked too: over-masking, the safe direction for PII.
 
 ### Phone Numbers (Custom Pattern)
 
@@ -241,10 +246,10 @@ fieldsAdd content = replacePattern(content, "'Bearer ' NSPACE", replacement: "Be
 **Pattern:** Password parameter in query strings
 
 ```dql
-fieldsAdd content = replacePattern(content, "'password=' [^&\\s]+", replacement: "password=[REDACTED]")
+fieldsAdd content = replacePattern(content, "'password=' [^& \\t\\r\\n]+", replacement: "password=[REDACTED]")
 ```
 
-> **Why not `'password=' LD:pwd ('&'|EOL)`?** It only masks when another parameter follows. On `…?user=bob&password=hunter2`, with the password last, it matched nothing and the password was **stored in clear** (verified 10/02/2026). The DPL character class `[^&\s]+` (written `\\s` inside the DQL string) stops at the next `&` or whitespace and masks both cases.
+> **Why not `'password=' LD:pwd ('&'|EOL)`?** It only masks when another parameter follows. On `…?user=bob&password=hunter2`, with the password last, it matched nothing and the password was **stored in clear** (verified 10/02/2026). The DPL character class `[^& \t\r\n]+` (written `\\t\\r\\n` inside the DQL string) stops at the next `&`, space, tab or line break and masks both cases. Do not write `\s` in the class: on a live tenant it matched a literal `s`, so `[^&\s]+` cut `hunter2 user=x` to `[REDACTED]ser=x` and left `password=secret123` unmasked (verified 11/21/2026).
 
 ### Chaining Multiple Masks
 
@@ -252,7 +257,7 @@ fieldsAdd content = replacePattern(content, "'password=' [^&\\s]+", replacement:
 // Apply multiple masks in sequence
 fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "[CC_REDACTED]")
 | fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "[EMAIL_REDACTED]")
-| fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z:.-] IPADDR !>>[0-9A-Za-z-]", replacement: "[IP_REDACTED]")
+| fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]", replacement: "[IP_REDACTED]")
 ```
 
 ---
@@ -273,8 +278,8 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A
 ```dql
 // Mask credit card numbers
 fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "[PAN_REDACTED]")
-// Mask CVV (3-4 digits after 'cvv=' or 'cvc=')
-| fieldsAdd content = replacePattern(content, "('cvv='|'cvc='|'CVV='|'CVC=') [0-9]{3,4}", replacement: "cvv=[REDACTED]")
+// Mask CVV/CVC digits after the key in key=, key: and JSON forms; the key name is kept
+| fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+", replacement: "[REDACTED]")
 ```
 
 ### GDPR Compliance
@@ -290,7 +295,7 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A
 // Mask emails
 fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "[PII_REDACTED]")
 // Mask IP addresses
-| fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z:.-] IPADDR !>>[0-9A-Za-z-]", replacement: "[IP_REDACTED]")
+| fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]", replacement: "[IP_REDACTED]")
 // Mask user IDs
 | fieldsAdd content = replacePattern(content, "'userId=' NSPACE", replacement: "userId=[USER_REDACTED]")
 ```
@@ -398,10 +403,7 @@ fetch logs, from: now() - 24h
 // Verify redaction placeholders are present
 // This confirms masking is actively working
 fetch logs, from: now() - 24h
-| filter contains(content, "[REDACTED]")
-   OR contains(content, "[CC_REDACTED]")
-   OR contains(content, "[EMAIL_REDACTED]")
-   OR contains(content, "[PII_REDACTED]")
+| filter contains(content, "_REDACTED]") or contains(content, "[REDACTED]")
 | summarize {masked_count = count()}, by: {dt.openpipeline.pipelines}
 | sort masked_count desc
 ```
@@ -420,13 +422,21 @@ fetch logs, from: now() - 24h
 | fieldsAdd has_cc_mask = contains(content, "[CC_REDACTED]"),
            has_email_mask = contains(content, "[EMAIL_REDACTED]"),
            has_ip_mask = contains(content, "[IP_REDACTED]"),
-           has_pii_mask = contains(content, "[PII_REDACTED]")
+           has_pii_mask = contains(content, "[PII_REDACTED]"),
+           has_pan_mask = contains(content, "[PAN_REDACTED]"),
+           has_ssn_mask = contains(content, "[SSN_REDACTED]"),
+           has_phi_mask = contains(content, "[PHI_REDACTED]"),
+           has_token_mask = contains(content, "[TOKEN_REDACTED]")
 | summarize {
     total = count(),
     cc_masked = countIf(has_cc_mask),
     email_masked = countIf(has_email_mask),
     ip_masked = countIf(has_ip_mask),
-    pii_masked = countIf(has_pii_mask)
+    pii_masked = countIf(has_pii_mask),
+    pan_masked = countIf(has_pan_mask),
+    ssn_masked = countIf(has_ssn_mask),
+    phi_masked = countIf(has_phi_mask),
+    token_masked = countIf(has_token_mask)
   }, by: {dt.openpipeline.pipelines}
 ```
 
@@ -513,7 +523,7 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A
 
 **Masking Processor 2: CVV Codes**
 ```dql
-fieldsAdd content = replacePattern(content, "('cvv='|'cvc='|'CVV='|'CVC=') [0-9]{3,4}", replacement: "cvv=[REDACTED]")
+fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+", replacement: "[REDACTED]")
 ```
 
 **Masking Processor 3: Emails** (DQL processor, matching condition `true`)
@@ -524,7 +534,7 @@ fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]
 
 **Masking Processor 4: IP Addresses** (DQL processor, matching condition `true`)
 ```dql
-fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z:.-] IPADDR !>>[0-9A-Za-z-]", replacement: "[IP_REDACTED]")
+fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]", replacement: "[IP_REDACTED]")
 | fieldsAdd client_ip = replacePattern(client_ip, "IPADDR", replacement: "[IP_REDACTED]")
 | fieldsAdd remote_addr = replacePattern(remote_addr, "IPADDR", replacement: "[IP_REDACTED]")
 ```

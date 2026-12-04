@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-06: Dashboard Conversion</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 6 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/14/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 6 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> rebuild in-scope Sumo dashboards in Dynatrace using Notebooks (for analytical dashboards) or Dashboards (for operational/executive views). Map each Sumo panel to a DQL section + visualization. Do <strong>not</strong> migrate every dashboard — only those that survived cut-scope (SL2DT-02).</p>
@@ -549,7 +549,7 @@ fetch logs, from:-1h
 <ul>
 <li>[ ] Core team's 5 demo dashboards complete and committed to <code>demos/</code></li>
 <li>[ ] All Wave 3 (top-usage) dashboards rebuilt and validated for <strong>fidelity</strong> (tiles show the numbers the Sumo original showed)</li>
-<li>[ ] All rebuilt dashboards pass <strong>schema/render validation</strong> — opened in the Dashboards app with zero validation warnings, not just accepted by the API (see <strong>DASH-07 §5</strong>; under SaaS 1.344 a dashboard that fails validation no longer loads at all)</li>
+<li>[ ] All rebuilt dashboards pass <strong>schema/render validation</strong> — opened in the Dashboards app with zero validation warnings, not just accepted by the API (see <strong>DASH-07 §5</strong>; under SaaS 1.346 a dashboard that fails validation no longer loads at all (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>))</li>
 <li>[ ] App-team Wave 4 dashboards: ≥75% complete, others tracked in <code>rebuild-tracker.csv</code></li>
 <li>[ ] Variable mapping documented for every dashboard that uses variables</li>
 <li>[ ] Every rebuilt dashboard: owner signoff recorded</li>

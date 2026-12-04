@@ -1,6 +1,6 @@
 # MZ2POL-09: Migrating Management Zone-Scoped Alerting and Notifications
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 10 of 17 | **Created:** July 2026 | **Last Updated:** 10/26/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 10 of 17 | **Created:** July 2026 | **Last Updated:** 11/26/2026
 
 ## Overview
 
@@ -247,7 +247,7 @@ A **simple** workflow — one trigger, one notification action — avoids the wo
 
 `event()["management_zones"]` looks like a natural routing key, but on a Gen3 problem record it is not there to read. On the validation tenant, **0 of 15,875** problems over 30 days carried a `management_zones` field (10/05/2026) while management zones still existed, and the semantic dictionary has no such field. An expression built on it has nothing to match today — before any zone is deleted — so a workflow that depends on it either never notifies or fails at evaluation. Route on primary fields and `primary_tags.*` in the DQL matcher instead (§4–§5).
 
-> <sub>**Dictionary:** no row for `management_zone` / `managementzone` under `filter contains(name, …)`, read 10/05/2026 (control: `dt.security_context` (`stable`) returned by the same query). Field-presence counts from `fetch dt.davis.problems, from:-30d` with `affected_entity_ids` as the positive control (15,875 of 15,875).</sub>
+> <sub>**Dictionary:** no `management_zone*` field on any Davis problem or event model, read 11/26/2026 (`filter contains(name, "management_zone")` returns only `affected_entity.management_zones.*` on the entity-state and security entity-event models and `affected_entities.management_zones.*` on the vulnerability-state model; control: `dt.security_context` (`stable`)). Field-presence counts from `fetch dt.davis.problems, from:-30d` with `affected_entity_ids` as the positive control (15,875 of 15,875).</sub>
 
 Silent alert loss is the worst failure mode available in this migration, and this is the easiest way to cause it. WFLOW-04 §4 documents the pattern as legacy for exactly this reason.
 

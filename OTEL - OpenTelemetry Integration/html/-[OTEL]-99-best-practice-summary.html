@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/29/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Introduction</h2>
 <p>This notebook consolidates every actionable best practice from the OTEL series (notebooks 01-08) into definitive, reference-ready tables. Each practice specifies the exact setting or value to use, a priority level, and its category. Use this as a checklist when planning, deploying, or auditing OpenTelemetry integration with Dynatrace.</p>
@@ -205,7 +205,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>4</td>
 <td>Pin Collector image to a specific version</td>
-<td><code>image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:v0.48.0</code> (never <code>latest</code>; pin Contrib the same way in test setups, e.g. <code>otel/opentelemetry-collector-contrib:0.151.0</code>)</td>
+<td><code>image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0</code> (never <code>latest</code>; pin Contrib the same way in test setups, e.g. <code>otel/opentelemetry-collector-contrib:0.151.0</code>)</td>
 <td>Critical</td>
 <td>OTEL-03, OTEL-07</td>
 </tr>
@@ -225,7 +225,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>7</td>
-<td>Use <code>GOMEMLIMIT</code> instead of deprecated <code>memory_ballast</code></td>
+<td>Use <code>GOMEMLIMIT</code> instead of the removed <code>memory_ballast</code></td>
 <td>Set <code>GOMEMLIMIT</code> env var to ~80% of container memory limit</td>
 <td>Critical</td>
 <td>OTEL-02</td>
@@ -488,7 +488,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>38</td>
 <td>Add OneAgent where runtime-access capabilities are needed</td>
-<td>Application Security (RVA / RAP), Live Debugger (Java, Node.js; OneAgent 1.309+), automatic RUM JavaScript injection — not provided by OTel telemetry</td>
+<td>Application Security (RVA / RAP), Live Debugger (Java, Node.js), automatic RUM JavaScript injection — not provided by OTel telemetry</td>
 <td>Recommended</td>
 <td>OTEL-01</td>
 </tr>
@@ -502,7 +502,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>40</td>
 <td>Give OTel-only hosts host and process entities</td>
-<td>Collector <code>hostmetrics</code> with the Dynatrace reference configuration + activate the OpenTelemetry Host Monitoring extension from Hub</td>
+<td>Collector <code>hostmetrics</code> with the Dynatrace reference configuration + activate the OpenTelemetry Host Monitoring extension from Hub + create the OpenPipeline dynamic route the extension page describes (it generates no Smartscape nodes without it)</td>
 <td>Recommended</td>
 <td>OTEL-07</td>
 </tr>
@@ -559,7 +559,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>46</td>
 <td>Use <code>resourcedetection</code> processor for cloud/K8s metadata</td>
-<td><code>processors.resourcedetection</code> with env, gcp, aws, azure, or k8s detectors</td>
+<td><code>processors.resourcedetection</code> with <code>env</code>, <code>system</code>, <code>gcp</code>, <code>ec2</code>/<code>ecs</code>/<code>eks</code>, <code>azure</code>/<code>aks</code>, or <code>k8snode</code> (<code>k8s_api</code> from contrib v0.154.0) detectors</td>
 <td>Recommended</td>
 <td>OTEL-02</td>
 </tr>
@@ -630,7 +630,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>54</td>
 <td>Use W3C Trace Context propagation (required for OneAgent interop)</td>
-<td><code>W3CTraceparentPropagator</code> + <code>W3CTracestatePropagator</code></td>
+<td><code>TraceContextTextMapPropagator</code> + <code>W3CBaggagePropagator</code> (the Python SDK default, <code>OTEL_PROPAGATORS=tracecontext,baggage</code>)</td>
 <td>Critical</td>
 <td>OTEL-04, OTEL-07</td>
 </tr>
@@ -758,7 +758,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>68</td>
 <td>Use the Log Bridge pattern (do not replace your logging library)</td>
-<td>Attach <code>LoggingHandler</code> to standard Python logger; use Log4j/Logback appenders for Java</td>
+<td>Use <code>opentelemetry-instrumentation-logging</code> (<code>LoggingInstrumentor</code>) with the standard Python logger (SDK 1.40.0+); use Log4j/Logback appenders for Java</td>
 <td>Critical</td>
 <td>OTEL-06</td>
 </tr>
@@ -779,7 +779,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>71</td>
 <td>Filter DEBUG/TRACE logs at the Collector, not in the app</td>
-<td><code>processors.filter.logs.log_record: ['severity_number &gt; 0 and severity_number &lt; 9']</code> (0 = no severity; keep it)</td>
+<td><code>processors.filter.log_conditions: ['log.severity_number &gt; 0 and log.severity_number &lt; 9']</code> (collector-contrib v0.146.0+) (0 = no severity; keep it)</td>
 <td>Recommended</td>
 <td>OTEL-06</td>
 </tr>
@@ -879,14 +879,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>81</td>
 <td>Derive RED metrics from traces before sampling</td>
-<td><code>span_metrics</code> connector (<code>spanmetrics</code> before contrib v0.151.0) with histogram buckets <code>[100ms, 500ms, 1s, 5s]</code></td>
+<td><code>span_metrics</code> connector (<code>spanmetrics</code> before contrib v0.151.0) with <code>aggregation_temporality: &quot;AGGREGATION_TEMPORALITY_DELTA&quot;</code> and histogram buckets <code>[100ms, 500ms, 1s, 5s]</code></td>
 <td>Optional</td>
 <td>OTEL-02, OTEL-04</td>
 </tr>
 <tr>
 <td>82</td>
 <td>Filter health-check spans at the Collector</td>
-<td><code>processors.filter.traces.span: ['attributes[&quot;url.path&quot;] == &quot;/health&quot;']</code></td>
+<td><code>processors.filter.trace_conditions: ['span.attributes[&quot;url.path&quot;] == &quot;/health&quot;']</code> (collector-contrib v0.146.0+)</td>
 <td>Recommended</td>
 <td>OTEL-02</td>
 </tr>
@@ -991,7 +991,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>95</td>
-<td>Enable <code>pprof</code> extension for Go heap profiling</td>
+<td>Enable <code>pprof</code> extension for Go heap profiling (Contrib or custom builds only; not in the Dynatrace OTel Collector)</td>
 <td><code>extensions.pprof.endpoint: 0.0.0.0:1777</code></td>
 <td>Optional</td>
 <td>OTEL-08</td>

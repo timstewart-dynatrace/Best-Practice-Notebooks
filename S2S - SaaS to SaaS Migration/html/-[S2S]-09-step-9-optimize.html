@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-09: Step 9 — Optimize: Cutover Validation and Decommission</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 9 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Optimize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/01/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 9 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Optimize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This is the final step of the SaaS-to-SaaS migration. With parallel operation validated (Step 8), Dynatrace Intelligence baselines established, and stakeholders trained, you are ready to execute the cutover. This notebook covers the go/no-go decision, cutover execution steps, post-cutover validation, rollback procedures, source tenant decommission, and a lessons learned framework.</p>
@@ -481,7 +481,8 @@ smartscapeNodes &quot;HOST&quot;, from:-24h
 | summarize hosts = count(), by:{provider}
 | sort hosts desc
 
-// Compare with the Step 4 baseline taken with the same Smartscape query. Classic fallback:
+// Compare with the Step 4 baseline taken with the same Smartscape query and the same window
+// (the Step 4 baseline reads 7 days; this reads 24 hours). Classic fallback:
 // fetch dt.entity.host | summarize hosts = count() — its cloud-tag fields (awsNameTag /
 // azureResourceGroupName) are not on the Smartscape node, so the old tag-presence if-chain
 // does not port.
@@ -490,6 +491,9 @@ smartscapeNodes &quot;HOST&quot;, from:-24h
 <pre><code class="language-dql">// Post-cutover: service count (Smartscape)
 smartscapeNodes &quot;SERVICE&quot;, from:-24h
 | summarize services = count()
+
+// The Step 4 baseline reads 7 days; a 24-hour window omits services idle for a day. Compare
+// against a source count taken over the same window.
 
 // Technology breakdown: the SERVICE node carries no populated service-type field (on the
 // validation tenant dt.service.sdv1_type was null for all 38 services, 09/28/2026). Classic
@@ -648,7 +652,7 @@ fetch dt.davis.problems, from:-7d
 </tr>
 <tr>
 <td><strong>Week 5–6</strong></td>
-<td>Disable source tenant monitoring agents (remove OneAgents, delete DynaKube CRs)</td>
+<td>Confirm no OneAgent, ActiveGate or integration still reports to the source; remove only leftover source-tenant components (unused source DynaKube CRs, source-only ActiveGates). Do not uninstall OneAgents or delete DynaKube CRs that were redirected at cutover: they now report to the target</td>
 <td>Confirm no data flowing to source</td>
 </tr>
 <tr>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-02: Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/14/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Capturing meaningful business events requires deliberate instrumentation. This notebook covers the practical techniques for generating business events — from OneAgent capture rules on web request data, to custom API ingestion, the RUM and mobile <code>sendBizEvent</code> APIs, and OpenPipeline span-to-bizevent extraction. You will also learn best practices for event naming conventions, payload design, and cardinality management to keep your business analytics clean and performant.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:bizevents:read</code>, <code>bizevents.ingest</code></td>
+<td><code>storage:bizevents:read</code>, <code>storage:buckets:read</code>, <code>bizevents.ingest</code> (classic access token) or <code>openpipeline:bizevents:ingest</code> (platform token)</td>
 </tr>
 <tr>
 <td><strong>OneAgent</strong></td>
@@ -199,7 +199,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>1. OneAgent Auto-Detection</h2>
 <p>OneAgent can automatically capture business events from web application requests using <strong>capture rules</strong>. This is the lowest-effort approach — no code changes required.</p>
 <h3>Setting Up Capture Rules</h3>
-<p>Navigate to <strong>Settings &gt; Collect and Capture &gt; Business events</strong> (<strong>Incoming</strong> or <strong>Outgoing</strong>) and define:</p>
+<p>First enable the feature: go to <strong>Settings &gt; Collect and Capture &gt; General monitoring settings &gt; OneAgent features</strong>, filter by <em>Business events</em>, and enable the OneAgent business events feature for your technology. Then restart the application process — Dynatrace says you <em>&quot;need to restart the application process before you can capture business events from it.&quot;</em></p>
+<p>Then navigate to <strong>Settings &gt; Collect and Capture &gt; Business events</strong> (<strong>Incoming</strong> or <strong>Outgoing</strong>) and define:</p>
 <table>
 <thead>
 <tr>
@@ -211,7 +212,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><strong>Trigger</strong></td>
-<td>URL pattern or request attribute match</td>
+<td>Request path, HTTP method, header, query string, request body, or response field</td>
 <td><code>/api/v1/orders/*</code></td>
 </tr>
 <tr>
@@ -254,7 +255,7 @@ fetch bizevents, from:-24h
 <h2>2. Business Events API Ingestion</h2>
 <p>The Business Events API allows you to send events from any system — backend services, batch processes, third-party integrations, or IoT devices.</p>
 <h3>CloudEvents Format</h3>
-<p>The API expects events in <a href="https://cloudevents.io/">CloudEvents</a> format:</p>
+<p>The API accepts plain JSON (<code>application/json</code>) as well as the CloudEvents and CloudEvents batch formats, set in the <code>Content-Type</code> header. A <a href="https://cloudevents.io/">CloudEvents</a> payload looks like this:</p>
 <pre><code class="language-json">{
   &quot;specversion&quot;: &quot;1.0&quot;,
   &quot;id&quot;: &quot;evt-20260312-001&quot;,
@@ -284,6 +285,7 @@ Authorization: Api-Token dt0c01.xxxxx
 </code></pre>
 <blockquote>
 <p><strong>Important:</strong> The documented limit is on payload size — <em>&quot;The Business events API limits payload size to 5 MB per request.&quot;</em> No request-rate figure is published, so for high throughput send batches under that size and retry with exponential backoff on <code>429</code> and <code>5xx</code> responses.</p>
+<p><strong>Timestamps:</strong> <em>&quot;If the timestamp is provided, it must be no more than 10 minutes in the future and no more than 24 hours in the past. Business events with a timestamp outside this range are dropped.&quot;</em></p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources">Ingest business events via API (DT docs)</a></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Verify API-ingested events are arriving
@@ -555,7 +557,7 @@ fetch bizevents, from:-1h
 <p>In this notebook, you learned:</p>
 <ul>
 <li><strong>OneAgent capture rules</strong> — Capture business events from web requests without code changes</li>
-<li><strong>API ingestion</strong> — Send events from any system using CloudEvents format</li>
+<li><strong>API ingestion</strong> — Send events from any system as plain JSON or CloudEvents</li>
 <li><strong>Code-level capture</strong> — <code>dynatrace.sendBizEvent</code> (RUM JavaScript), the mobile agents, and the Workflows <em>Ingest business event</em> action</li>
 <li><strong>Span extraction</strong> — A Business event processor in the OpenPipeline Data extraction stage creates bizevents from spans</li>
 <li><strong>Naming conventions</strong> — Use reverse-domain notation with action verbs</li>

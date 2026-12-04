@@ -1,6 +1,6 @@
 # DASH-03: Executive Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 11/20/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ Executive dashboards distill complex observability data into a handful of busine
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail — the Dashboards app and DQL are not available on Dynatrace Managed, which keeps classic dashboards |
-| **Permissions** | `storage:events:read`, `storage:metrics:read`, `storage:spans:read` |
+| **Permissions** | `storage:events:read`, `storage:metrics:read`, `storage:spans:read`, `storage:buckets:read` |
 | **Data** | detected problems with closed events (for MTTR), service spans |
 | **Prior Reading** | DASH-01 and DASH-02 |
 
@@ -50,7 +50,7 @@ Selecting the right KPIs is the most important decision in executive dashboard d
 
 | KPI | Description | Tile Type | Threshold Example |
 |-----|-------------|-----------|-------------------|
-| **Availability %** | Uptime as a percentage of total time | Single value | Green: >99.9%, Yellow: >99.5%, Red: <99.5% |
+| **Availability %** | Successful requests as a % of total (§2), or an SLO | Single value | Green: >99.9%, Yellow: >99.5%, Red: <99.5% |
 | **MTTR** | Average time to resolve problems | Single value | Green: <1h, Yellow: <4h, Red: >4h |
 | **Active Problems** | Current open problem count | Single value | Green: 0, Yellow: 1-3, Red: >3 |
 | **Problem Trend** | Problem count over 7-30 days | Line chart | Trending up = concern |
@@ -115,7 +115,7 @@ Calculate availability as the percentage of successful server-side requests.
 > | `countIf(otel.status_code != "ERROR")` | **0** — the field does not exist at all (no row in `dt.semantic_dictionary.fields`; the real field is `span.status_code`) |
 > | `countIf(span.status_code != "ERROR")` | **0** — right field, wrong case. Grail values are lowercase `"error"` |
 > | `countIf(span.status_code != "error")` | **≈0** — right field, right case, wrong logic. `span.status_code` is **null on successful spans**, and `!=` against null yields null, not true |
-> | **`total - countIf(span.status_code == "error")`** | **99.598%** — the correct figure for the same 24 h window, on a validation tenant, 08/11/2026 |
+> | **`total - countIf(span.status_code == "error" or http.response.status_code >= 500)`** | **99.91%** — the correct figure for a 24 h window on a validation tenant, 12/02/2026. Count HTTP 5xx too: a server span can fail with a 5xx and no error status |
 >
 > All three wrong forms put **0% availability** in front of an executive audience while the platform is running normally — the fastest possible way to destroy trust in the dashboard, and precisely the outcome the storytelling warning in §7 is about.
 
@@ -130,7 +130,7 @@ fetch spans, from:-24h
 | filter span.kind == "server"
 | summarize {
     total = count(),
-    errors = countIf(span.status_code == "error")
+    errors = countIf(span.status_code == "error" or http.response.status_code >= 500)
   }
 | fieldsAdd successes = total - errors
 | fieldsAdd availability_pct = round(100.0 * successes / total, decimals: 3)
@@ -211,7 +211,7 @@ Health = 100 - (error_rate_penalty + latency_penalty)
 // Service health score — composite metric for executive dashboard
 fetch spans, from:-1h
 | filter span.kind == "server"
-| summarize {total = count(), errors = countIf(span.status_code == "error"), p95_ns = percentile(duration, 95)}, by:{dt.entity.service}
+| summarize {total = count(), errors = countIf(span.status_code == "error" or http.response.status_code >= 500), p95_ns = percentile(duration, 95)}, by:{dt.entity.service}
 | fieldsAdd error_rate = 100.0 * errors / total
 | fieldsAdd p95_ms = p95_ns / 1ms
 | fieldsAdd error_penalty = if(error_rate > 5, then: 50, else: if(error_rate > 1, then: 20, else: 0))
@@ -280,6 +280,10 @@ An executive dashboard should tell a story without explanation. Follow these sto
 | **Top** | Availability % (single value) | MTTR (single value) | Active Problems (single value) |
 | **Middle** | Problem trend (7d line chart) | — | Error budget remaining (single value) |
 | **Bottom** | Service health table (top 5 worst) | — | — |
+
+Here a *row* is a horizontal band of tiles, not a dashboard **row** container. Keep the top band outside any dashboard row: *"Rows are collapsed by default when someone opens the dashboard"*, and *"Tiles that aren't in a row sit at the top of the dashboard, above the first row"*.
+
+> <sub>**Sources:** [Group dashboard tiles into rows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-row).</sub>
 
 ### Storytelling Principles
 

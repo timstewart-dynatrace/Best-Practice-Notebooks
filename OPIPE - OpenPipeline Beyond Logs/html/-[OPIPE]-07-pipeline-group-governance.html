@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-07: Pipeline Group Governance Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 10/26/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Central Control, Team Autonomy</h2>
 <p>A pipeline group lets a central team enforce stages — permissions, cost and product allocation, bucket assignment, masking — on many pipelines that other teams own. <strong>OPIPE-01</strong> covers <em>when</em> a group is the right tool. This notebook covers <em>how to run one</em>: who owns which object, which stages to mandate or hand to teams, how the composition executes, what to budget for, how to gate changes, and how to verify that data really flows through the group.</p>
@@ -189,7 +189,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>settings:objects:read</code> and <code>settings:objects:write</code> for <code>builtin:openpipeline.&lt;scope&gt;.pipelines</code>, <code>.pipeline-groups</code> and <code>.routing</code>; <code>storage:logs:read</code> and <code>storage:system:read</code> for the verification queries</td>
+<td><code>settings:objects:read</code> and <code>settings:objects:write</code> for <code>builtin:openpipeline.&lt;scope&gt;.pipelines</code>, <code>.pipeline-groups</code> and <code>.routing</code>; <code>storage:logs:read</code> and <code>storage:system:read</code> for the verification queries, plus <code>storage:buckets:read</code> (required in addition to a table permission)</td>
 </tr>
 <tr>
 <td><strong>Recommended</strong></td>
@@ -821,7 +821,7 @@ fetch dt.system.events, from:-7d
         &quot;description&quot;: &quot;Parse order ID&quot;,
         &quot;enabled&quot;: true,
         &quot;matcher&quot;: &quot;true&quot;,
-        &quot;dql&quot;: {&quot;script&quot;: &quot;parse content, \&quot;LD 'order=' LD:order.id\&quot;&quot;}
+        &quot;dql&quot;: {&quot;script&quot;: &quot;parse content, \&quot;LD? 'order=' NSPACE:order.id\&quot;&quot;}
       }]
     },
     &quot;metricExtraction&quot;: {

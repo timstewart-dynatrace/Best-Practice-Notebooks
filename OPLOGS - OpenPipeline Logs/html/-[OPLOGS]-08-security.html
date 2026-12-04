@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-08: Security &amp; Data Protection</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 10/14/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Sensitive Data Discovery, Masking, and Compliance</h2>
 <p>This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.</p>
@@ -251,6 +251,7 @@ fetch logs, from: now() - 1h
 | filter NOT contains(content, &quot;@dynatrace&quot;)
 | filter NOT contains(content, &quot;@example&quot;)
 | fieldsAdd content_preview = substring(content, from: 0, to: 150)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -263,6 +264,7 @@ fetch logs, from: now() - 1h
         OR contains(content, &quot;apikey&quot;)
         OR contains(content, &quot;secret&quot;)
 | fieldsAdd content_preview = substring(content, from: 0, to: 120)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -271,6 +273,7 @@ fetch logs, from: now() - 1h
 fetch logs, from: now() - 1h
 | filter contains(content, &quot;eyJ&quot;)  // JWT typically starts with eyJ
 | fieldsAdd content_preview = substring(content, from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 15
@@ -279,6 +282,7 @@ fetch logs, from: now() - 1h
 // Grouped by source, not by content, so the card numbers are not echoed into the result table
 fetch logs, from: now() - 1h
 | filter replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;&quot;) != content
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count()}, by: {k8s.namespace.name, log.source}
 | sort count desc
 | limit 15
@@ -289,6 +293,7 @@ fetch logs, from: now() - 1h
         OR contains(content, &quot;passwd&quot;)
         OR contains(content, &quot;pwd=&quot;)
 | fieldsAdd content_preview = substring(content, from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -348,11 +353,11 @@ Key benefits: masked at ingest · before any copy · before storage · never sto
 </ol>
 <h3>DPL masking statements (DQL processor, Processing stage)</h3>
 <pre><code class="language-text">fieldsAdd content = replacePattern(content, &quot;[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+&quot;, &quot;[EMAIL-MASKED]&quot;)
-fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;[CC-MASKED]&quot;)
-fieldsAdd content = replacePattern(content, &quot;[0-9]{3} '-' [0-9]{2} '-' [0-9]{4}&quot;, &quot;[SSN-MASKED]&quot;)
-fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '=') [A-Za-z0-9_-]{20,}&quot;, &quot;[KEY-MASKED]&quot;)
-fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('\&quot;' ('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '\&quot;' ' '* ':' ' '* '\&quot;') [A-Za-z0-9_-]{20,}&quot;, &quot;[KEY-MASKED]&quot;)
-fieldsAdd content = replacePattern(content, &quot;IPADDR&quot;, &quot;xxx.xxx.xxx.xxx&quot;)
+| fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;[CC-MASKED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]&quot;, &quot;[SSN-MASKED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '=') [A-Za-z0-9_-]{20,}&quot;, &quot;[KEY-MASKED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('\&quot;' ('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '\&quot;' ' '* ':' ' '* '\&quot;') [A-Za-z0-9_-]{20,}&quot;, &quot;[KEY-MASKED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;IPADDR&quot;, &quot;xxx.xxx.xxx.xxx&quot;)
 </code></pre>
 <blockquote>
 <p>DPL, not regex — see FAQ-15 §3. <code>CREDITCARD</code> validates the Luhn checksum. There is no <code>EMAIL</code> matcher; the character-class pattern above is the working form. Regex syntax (<code>\b</code>, <code>\d</code>, <code>(?:…)</code>, <code>$1</code>) is rejected when you save the processor. Test every statement with <code>data record(content=&quot;…&quot;) | fieldsAdd x = replacePattern(…)</code> before deploying — including against your real key formats. The key class includes <code>_</code> and <code>-</code>: with <code>[A-Za-z0-9]{20,}</code>, a key like <code>sk_live_51Hx…</code> (underscores) or a dash-separated key matched nothing and was <strong>stored in clear</strong> (verified 10/02/2026). Keys shorter than 20 characters are not matched by design; lower the bound if yours are shorter. DPL literals are case-sensitive and there is no case-insensitive flag — list each casing your applications emit (<code>Token=</code> is not covered above), and keep the separate statement for JSON-quoted keys (<code>&quot;api_key&quot;: &quot;…&quot;</code>). Bound <code>CREDITCARD</code> with negative lookarounds: unbounded, it matches Luhn-valid digit runs inside UUIDs (<code>9cbcb510-8833-4981-87ab-…</code> → <code>9cbcb[CC-MASKED]ab-…</code>) and corrupts the IDs at ingest — on the validation tenant 1,525 lines in 15 minutes matched unbounded and 169 bounded (10/12/2026).</p>
@@ -369,6 +374,8 @@ fetch logs, from: now() - 1h
   }
 </code></pre>
 <pre><code class="language-dql">// Check which pipelines are processing logs
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | summarize {count = count()}, by: {dt.openpipeline.pipelines}
 | sort count desc
@@ -383,6 +390,7 @@ fetch logs, from: now() - 1h
 | fieldsAdd ip_found = parseAll(content, &quot;IPADDR:ip&quot;)
 | filter arraySize(ip_found) &gt; 0
 | expand ip_found
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count()}, by: {ip_found, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -412,6 +420,7 @@ fetch logs, from: now() - 1h
         OR contains(content, &quot;logout&quot;)
 // Group on a normalized signature (UUIDs, then digits collapsed); the raw prefix starts with a timestamp
 | fieldsAdd msg_sig = substring(replacePattern(replacePattern(content, &quot;[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}&quot;, replacement: &quot;&lt;id&gt;&quot;), &quot;[0-9]+&quot;, replacement: &quot;#&quot;), from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count(), sample = takeAny(substring(content, from: 0, to: 100))}, by: {msg_sig, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -421,6 +430,7 @@ fetch logs, from: now() - 1h
 | filter (contains(content, &quot;failed&quot;) OR contains(content, &quot;denied&quot;) OR contains(content, &quot;unauthorized&quot;))
         AND (contains(content, &quot;login&quot;) OR contains(content, &quot;auth&quot;) OR contains(content, &quot;access&quot;))
 | fieldsAdd content_preview = substring(content, from: 0, to: 120)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 20
@@ -440,6 +450,7 @@ fetch logs, from: now() - 24h
 fetch logs, from: now() - 24h
 | filter contains(content, &quot;access&quot;) OR contains(content, &quot;request&quot;)
 | fieldsAdd hour_bucket = bin(timestamp, 1h)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {access_count = count()}, by: {hour_bucket, k8s.namespace.name}
 | sort hour_bucket asc
 </code></pre>
@@ -457,6 +468,7 @@ fetch logs, from: now() - 24h
         OR contains(content, &quot;config&quot;)
 // Group on a normalized signature (UUIDs, then digits collapsed); the raw prefix starts with a timestamp
 | fieldsAdd msg_sig = substring(replacePattern(replacePattern(content, &quot;[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}&quot;, replacement: &quot;&lt;id&gt;&quot;), &quot;[0-9]+&quot;, replacement: &quot;#&quot;), from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {
     count = count(),
     first_seen = min(timestamp),
@@ -476,6 +488,7 @@ fetch logs, from: now() - 24h
         OR contains(content, &quot;reload&quot;)
 // Group on a normalized signature (UUIDs, then digits collapsed); the raw prefix starts with a timestamp
 | fieldsAdd msg_sig = substring(replacePattern(replacePattern(content, &quot;[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}&quot;, replacement: &quot;&lt;id&gt;&quot;), &quot;[0-9]+&quot;, replacement: &quot;#&quot;), from: 0, to: 120)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count(), sample = takeAny(substring(content, from: 0, to: 120))}, by: {msg_sig, k8s.namespace.name}
 | sort count desc
 | limit 15
@@ -487,6 +500,7 @@ fetch logs, from: now() - 24h
         OR contains(content, &quot;privilege&quot;)
         OR contains(content, &quot;rbac&quot;)
 | fieldsAdd content_preview = substring(content, from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
 | sort count desc
 | limit 15
@@ -496,6 +510,7 @@ fetch logs, from: now() - 24h
 <pre><code class="language-dql">// Data access summary
 fetch logs, from: now() - 24h
 | filter contains(content, &quot;access&quot;) OR contains(content, &quot;read&quot;) OR contains(content, &quot;view&quot;)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {
     total_accesses = count(),
     unique_sources = countDistinct(dt.openpipeline.source)

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-07: Understanding Your Data</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/16/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Exploring What Dynatrace Discovered</h2>
 <p>With OneAgent deployed, Dynatrace has automatically discovered your infrastructure, processes, and services. This notebook helps you understand what's been found and how to explore your data.</p>
@@ -168,7 +168,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>OneAgent deployed on at least one host (ONBRD-05)</li>
 <li>Environment organized with tags (ONBRD-06)</li>
 <li>15-30 minutes elapsed since deployment for full discovery</li>
-<li>DQL query permissions</li>
+<li>Grail read permissions for the queries: <code>storage:events:read</code> (problems), <code>storage:entities:read</code> (<code>dt.entity.*</code>), <code>storage:system:read</code> (<code>dt.system.events</code>), <code>storage:logs:read</code>, <code>storage:spans:read</code>, plus <code>storage:buckets:read</code> (required with every table permission)</li>
 </ul>
 <p><a id="the-dynatrace-data-model"></a></p>
 <h2>1. The Dynatrace Data Model</h2>
@@ -231,7 +231,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="entities-and-relationships"></a></p>
 <h2>2. Entities and Relationships</h2>
 <p>Dynatrace automatically discovers and relates entities:</p>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzQwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYXBwTGF5ZXJHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzhiNWNmNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojN2MzYWVkO3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic3ZjTGF5ZXJHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzNiODJmNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMjU2M2ViO3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icGdMYXllckdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMTBiOTgxO3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwNTk2Njk7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJob3N0TGF5ZXJHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6I2Y1OWUwYjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZDk3NzA2O3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iazhzTGF5ZXJHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzY0NzQ4YjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojNDc1NTY5O3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9ImhpZXJTaGFkb3ciPgogICAgICA8ZmVEcm9wU2hhZG93IGR4PSIxIiBkeT0iMSIgc3RkRGV2aWF0aW9uPSIyIiBmbG9vZC1vcGFjaXR5PSIwLjE1Ii8+CiAgICA8L2ZpbHRlcj4KICAgIDxtYXJrZXIgaWQ9ImhpZXJBcnJvdyIgbWFya2VyV2lkdGg9IjgiIG1hcmtlckhlaWdodD0iNiIgcmVmWD0iNCIgcmVmWT0iMyIgb3JpZW50PSJhdXRvIj4KICAgICAgPHBvbHlnb24gcG9pbnRzPSIwIDAsIDggMywgMCA2IiBmaWxsPSIjOTRhM2I4Ii8+CiAgICA8L21hcmtlcj4KICA8L2RlZnM+CgogIDwhLS0gQmFja2dyb3VuZCAtLT4KICA8cmVjdCB3aWR0aD0iNTAwIiBoZWlnaHQ9IjM0MCIgZmlsbD0iI2Y4ZjlmYSIgcng9IjEwIi8+CgogIDwhLS0gVGl0bGUgLS0+CiAgPHRleHQgeD0iMjUwIiB5PSIyOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzMzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RW50aXR5IEhpZXJhcmNoeTwvdGV4dD4KICA8dGV4dCB4PSIyNTAiIHk9IjQ4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkhvdyBlbnRpdGllcyByZWxhdGUgdG8gZWFjaCBvdGhlcjwvdGV4dD4KCiAgPCEtLSBBcHBsaWNhdGlvbnMgTGF5ZXIgLS0+CiAgPHJlY3QgeD0iMTMwIiB5PSI2NSIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI0NSIgcng9IjgiIGZpbGw9InVybCgjYXBwTGF5ZXJHcmFkKSIgZmlsdGVyPSJ1cmwoI2hpZXJTaGFkb3cpIi8+CiAgPHRleHQgeD0iMjUwIiB5PSI4NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFwcGxpY2F0aW9uczwvdGV4dD4KICA8dGV4dCB4PSIyNTAiIHk9IjEwMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihGcm9udGVuZCk8L3RleHQ+CgogIDwhLS0gQXJyb3cgLS0+CiAgPHBhdGggZD0iTTI1MCwxMTUgTDI1MCwxMzAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI2hpZXJBcnJvdykiLz4KICA8dGV4dCB4PSIyNzAiIHk9IjEyNyIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5jYWxsczwvdGV4dD4KCiAgPCEtLSBTZXJ2aWNlcyBMYXllciAtLT4KICA8cmVjdCB4PSIxMzAiIHk9IjE0MCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI0NSIgcng9IjgiIGZpbGw9InVybCgjc3ZjTGF5ZXJHcmFkKSIgZmlsdGVyPSJ1cmwoI2hpZXJTaGFkb3cpIi8+CiAgPHRleHQgeD0iMjUwIiB5PSIxNjAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TZXJ2aWNlczwvdGV4dD4KICA8dGV4dCB4PSIyNTAiIHk9IjE3NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihCYWNrZW5kKTwvdGV4dD4KCiAgPCEtLSBBcnJvdyAtLT4KICA8cGF0aCBkPSJNMjUwLDE5MCBMMjUwLDIwNSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjaGllckFycm93KSIvPgogIDx0ZXh0IHg9IjI4MCIgeT0iMjAyIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPnJ1bnMgb248L3RleHQ+CgogIDwhLS0gUHJvY2VzcyBHcm91cHMgTGF5ZXIgLS0+CiAgPHJlY3QgeD0iMTMwIiB5PSIyMTUiIHdpZHRoPSIyNDAiIGhlaWdodD0iNDAiIHJ4PSI4IiBmaWxsPSJ1cmwoI3BnTGF5ZXJHcmFkKSIgZmlsdGVyPSJ1cmwoI2hpZXJTaGFkb3cpIi8+CiAgPHRleHQgeD0iMjUwIiB5PSIyNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Qcm9jZXNzIEdyb3VwczwvdGV4dD4KCiAgPCEtLSBBcnJvdyAtLT4KICA8cGF0aCBkPSJNMjUwLDI2MCBMMjUwLDI3NSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjaGllckFycm93KSIvPgogIDx0ZXh0IHg9IjI4MCIgeT0iMjcyIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPnJ1bnMgb248L3RleHQ+CgogIDwhLS0gSG9zdHMgTGF5ZXIgLS0+CiAgPHJlY3QgeD0iMTMwIiB5PSIyODUiIHdpZHRoPSIyNDAiIGhlaWdodD0iNDAiIHJ4PSI4IiBmaWxsPSJ1cmwoI2hvc3RMYXllckdyYWQpIiBmaWx0ZXI9InVybCgjaGllclNoYWRvdykiLz4KICA8dGV4dCB4PSIyNTAiIHk9IjMxMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkhvc3RzPC90ZXh0PgoKICA8IS0tIE9wdGlvbmFsIEs4cyBpbmRpY2F0b3IgLS0+CiAgPGxpbmUgeDE9IjI1MCIgeTE9IjMyNSIgeDI9IjI1MCIgeTI9IjMzNSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMsMiIvPgogIDx0ZXh0IHg9IjI1MCIgeT0iMzQ1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihvcHRpb25hbDogS3ViZXJuZXRlcyBDbHVzdGVycyk8L3RleHQ+CgogIDwhLS0gU2lkZSBMZWdlbmQgLS0+CiAgPHJlY3QgeD0iNDAwIiB5PSI5MCIgd2lkdGg9Ijg1IiBoZWlnaHQ9IjE2MCIgcng9IjYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHRleHQgeD0iNDQyIiB5PSIxMTAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMzMzMiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkRRTCBOYW1lczwvdGV4dD4KCiAgPHJlY3QgeD0iNDA4IiB5PSIxMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiM4YjVjZjYiLz4KICA8dGV4dCB4PSI0MjMiIHk9IjEyOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5hcHBsaWNhdGlvbjwvdGV4dD4KCiAgPHJlY3QgeD0iNDA4IiB5PSIxNDAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiMzYjgyZjYiLz4KICA8dGV4dCB4PSI0MjMiIHk9IjE0OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5zZXJ2aWNlPC90ZXh0PgoKICA8cmVjdCB4PSI0MDgiIHk9IjE2MCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iIzEwYjk4MSIvPgogIDx0ZXh0IHg9IjQyMyIgeT0iMTY4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPnByb2Nlc3NfZ3JvdXA8L3RleHQ+CgogIDxyZWN0IHg9IjQwOCIgeT0iMTgwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyIiBmaWxsPSIjZjU5ZTBiIi8+CiAgPHRleHQgeD0iNDIzIiB5PSIxODgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+aG9zdDwvdGV4dD4KCiAgPHJlY3QgeD0iNDA4IiB5PSIyMDAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiM2NDc0OGIiLz4KICA8dGV4dCB4PSI0MjMiIHk9IjIwOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5rOHNfY2x1c3RlcjwvdGV4dD4KPC9zdmc+Cg==" alt="Entity Hierarchy" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MDAgMzQwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYXBwTGF5ZXJHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzhiNWNmNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojN2MzYWVkO3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic3ZjTGF5ZXJHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzNiODJmNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMjU2M2ViO3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icGdMYXllckdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMTBiOTgxO3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwNTk2Njk7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJob3N0TGF5ZXJHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6I2Y1OWUwYjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZDk3NzA2O3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iazhzTGF5ZXJHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6IzY0NzQ4YjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojNDc1NTY5O3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9ImhpZXJTaGFkb3ciPgogICAgICA8ZmVEcm9wU2hhZG93IGR4PSIxIiBkeT0iMSIgc3RkRGV2aWF0aW9uPSIyIiBmbG9vZC1vcGFjaXR5PSIwLjE1Ii8+CiAgICA8L2ZpbHRlcj4KICAgIDxtYXJrZXIgaWQ9ImhpZXJBcnJvdyIgbWFya2VyV2lkdGg9IjgiIG1hcmtlckhlaWdodD0iNiIgcmVmWD0iNCIgcmVmWT0iMyIgb3JpZW50PSJhdXRvIj4KICAgICAgPHBvbHlnb24gcG9pbnRzPSIwIDAsIDggMywgMCA2IiBmaWxsPSIjOTRhM2I4Ii8+CiAgICA8L21hcmtlcj4KICA8L2RlZnM+CgogIDwhLS0gQmFja2dyb3VuZCAtLT4KICA8cmVjdCB3aWR0aD0iNTAwIiBoZWlnaHQ9IjM0MCIgZmlsbD0iI2Y4ZjlmYSIgcng9IjEwIi8+CgogIDwhLS0gVGl0bGUgLS0+CiAgPHRleHQgeD0iMjUwIiB5PSIyOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzMzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RW50aXR5IEhpZXJhcmNoeTwvdGV4dD4KICA8dGV4dCB4PSIyNTAiIHk9IjQ4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkhvdyBlbnRpdGllcyByZWxhdGUgdG8gZWFjaCBvdGhlcjwvdGV4dD4KCiAgPCEtLSBBcHBsaWNhdGlvbnMgTGF5ZXIgLS0+CiAgPHJlY3QgeD0iMTMwIiB5PSI2NSIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI0NSIgcng9IjgiIGZpbGw9InVybCgjYXBwTGF5ZXJHcmFkKSIgZmlsdGVyPSJ1cmwoI2hpZXJTaGFkb3cpIi8+CiAgPHRleHQgeD0iMjUwIiB5PSI4NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFwcGxpY2F0aW9uczwvdGV4dD4KICA8dGV4dCB4PSIyNTAiIHk9IjEwMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihGcm9udGVuZCk8L3RleHQ+CgogIDwhLS0gQXJyb3cgLS0+CiAgPHBhdGggZD0iTTI1MCwxMTUgTDI1MCwxMzAiIHN0cm9rZT0iIzk0YTNiOCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI2hpZXJBcnJvdykiLz4KICA8dGV4dCB4PSIyNzAiIHk9IjEyNyIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5jYWxsczwvdGV4dD4KCiAgPCEtLSBTZXJ2aWNlcyBMYXllciAtLT4KICA8cmVjdCB4PSIxMzAiIHk9IjE0MCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI0NSIgcng9IjgiIGZpbGw9InVybCgjc3ZjTGF5ZXJHcmFkKSIgZmlsdGVyPSJ1cmwoI2hpZXJTaGFkb3cpIi8+CiAgPHRleHQgeD0iMjUwIiB5PSIxNjAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TZXJ2aWNlczwvdGV4dD4KICA8dGV4dCB4PSIyNTAiIHk9IjE3NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihCYWNrZW5kKTwvdGV4dD4KCiAgPCEtLSBBcnJvdyAtLT4KICA8cGF0aCBkPSJNMjUwLDE5MCBMMjUwLDIwNSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjaGllckFycm93KSIvPgogIDx0ZXh0IHg9IjI4MCIgeT0iMjAyIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPnJ1bnMgb248L3RleHQ+CgogIDwhLS0gUHJvY2VzcyBHcm91cHMgTGF5ZXIgLS0+CiAgPHJlY3QgeD0iMTMwIiB5PSIyMTUiIHdpZHRoPSIyNDAiIGhlaWdodD0iNDAiIHJ4PSI4IiBmaWxsPSJ1cmwoI3BnTGF5ZXJHcmFkKSIgZmlsdGVyPSJ1cmwoI2hpZXJTaGFkb3cpIi8+CiAgPHRleHQgeD0iMjUwIiB5PSIyNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Qcm9jZXNzIEdyb3VwczwvdGV4dD4KCiAgPCEtLSBBcnJvdyAtLT4KICA8cGF0aCBkPSJNMjUwLDI2MCBMMjUwLDI3NSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjaGllckFycm93KSIvPgogIDx0ZXh0IHg9IjI4MCIgeT0iMjcyIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPnJ1bnMgb248L3RleHQ+CgogIDwhLS0gSG9zdHMgTGF5ZXIgLS0+CiAgPHJlY3QgeD0iMTMwIiB5PSIyODUiIHdpZHRoPSIyNDAiIGhlaWdodD0iNDAiIHJ4PSI4IiBmaWxsPSJ1cmwoI2hvc3RMYXllckdyYWQpIiBmaWx0ZXI9InVybCgjaGllclNoYWRvdykiLz4KICA8dGV4dCB4PSIyNTAiIHk9IjMxMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkhvc3RzPC90ZXh0PgoKICA8IS0tIE9wdGlvbmFsIEs4cyBpbmRpY2F0b3IgLS0+CiAgPGxpbmUgeDE9IjI1MCIgeTE9IjMyNSIgeDI9IjI1MCIgeTI9IjMzNSIgc3Ryb2tlPSIjOTRhM2I4IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjMsMiIvPgogIDx0ZXh0IHg9IjI1MCIgeT0iMzQ1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihvcHRpb25hbDogS3ViZXJuZXRlcyBDbHVzdGVycyk8L3RleHQ+CgogIDwhLS0gU2lkZSBMZWdlbmQgLS0+CiAgPHJlY3QgeD0iNDAwIiB5PSI5MCIgd2lkdGg9Ijg1IiBoZWlnaHQ9IjE2MCIgcng9IjYiIGZpbGw9IiNmZmYiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHRleHQgeD0iNDQyIiB5PSIxMTAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMzMzMiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkRRTCBOYW1lczwvdGV4dD4KCiAgPHJlY3QgeD0iNDA4IiB5PSIxMjAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiM4YjVjZjYiLz4KICA8dGV4dCB4PSI0MjMiIHk9IjEyOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5hcHBsaWNhdGlvbjwvdGV4dD4KCiAgPHJlY3QgeD0iNDA4IiB5PSIxNDAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiMzYjgyZjYiLz4KICA8dGV4dCB4PSI0MjMiIHk9IjE0OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj5zZXJ2aWNlPC90ZXh0PgoKICA8cmVjdCB4PSI0MDgiIHk9IjE2MCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjEwIiByeD0iMiIgZmlsbD0iIzEwYjk4MSIvPgogIDx0ZXh0IHg9IjQyMyIgeT0iMTY4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM2NDc0OGIiPnByb2Nlc3NfZ3JvdXA8L3RleHQ+CgogIDxyZWN0IHg9IjQwOCIgeT0iMTgwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTAiIHJ4PSIyIiBmaWxsPSIjZjU5ZTBiIi8+CiAgPHRleHQgeD0iNDIzIiB5PSIxODgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzY0NzQ4YiI+aG9zdDwvdGV4dD4KCiAgPHJlY3QgeD0iNDA4IiB5PSIyMDAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxMCIgcng9IjIiIGZpbGw9IiM2NDc0OGIiLz4KICA8dGV4dCB4PSI0MjMiIHk9IjIwOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjcuNSIgZmlsbD0iIzY0NzQ4YiI+a3ViZXJuZXRlc19jbHVzdGVyPC90ZXh0Pgo8L3N2Zz4K" alt="Entity Hierarchy" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Entity Type | DQL Name | What It Represents |
 |-------------|----------|--------------------|
@@ -515,7 +515,7 @@ fetch dt.entity.host, from:-7d | summarize hosts = count()
 // return only entities seen in the query timeframe, so keep the from:-7d.
 </code></pre>
 <pre><code class="language-dql">// List all hosts with key details
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, 
          state, 
          osType,
@@ -532,50 +532,47 @@ fetch dt.entity.host
 // Other fields do map: osType -&gt; os.type (LINUX -&gt; OS_TYPE_LINUX); cpuCores -&gt; cores; physicalMemory -&gt; host.physical.memory; entity.name -&gt; name.
 </code></pre>
 <pre><code class="language-dql">// Group hosts by OS type
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | summarize count = count(), by: {osType}
 | sort count desc
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;HOST&quot;
+//   smartscapeNodes &quot;HOST&quot;, from:-7d
 //   | summarize count = count(), by: {os.type}
 //   | sort count desc
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: osType -&gt; os.type (LINUX -&gt; OS_TYPE_LINUX).
 </code></pre>
 <h3>Service Discovery</h3>
 <pre><code class="language-dql">// List all discovered services
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | fields entity.name, serviceType
 | sort entity.name
 | limit 100
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;SERVICE&quot;
+//   smartscapeNodes &quot;SERVICE&quot;, from:-7d
 //   | fields name, dt.service.sdv1_type
 //   | sort name
 //   | limit 100
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: serviceType -&gt; dt.service.sdv1_type (SDv1 services only - null when
 // dt.service_detection.version == 2; group by dt.service_detection.version to see
 // which model applies); entity.name -&gt; name.
 </code></pre>
 <pre><code class="language-dql">// Group services by type
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | summarize count = count(), by: {serviceType}
 | sort count desc
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;SERVICE&quot;
+//   smartscapeNodes &quot;SERVICE&quot;, from:-7d
 //   | summarize count = count(), by: {dt.service.sdv1_type}
 //   | sort count desc
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: serviceType -&gt; dt.service.sdv1_type (SDv1 services only - null when
 // dt.service_detection.version == 2; group by dt.service_detection.version to see
 // which model applies).
@@ -590,7 +587,7 @@ fetch spans, from: now() - 1h
 </code></pre>
 <h3>Process Discovery</h3>
 <pre><code class="language-dql">// List process groups
-fetch dt.entity.process_group
+fetch dt.entity.process_group, from:-7d
 | fields entity.name
 | sort entity.name
 | limit 50
@@ -601,7 +598,7 @@ fetch dt.entity.process_group
 // query. Keep the classic dt.entity.process_group query above.
 </code></pre>
 <pre><code class="language-dql">// Count process groups
-fetch dt.entity.process_group
+fetch dt.entity.process_group, from:-7d
 | summarize count = count()
 
 // Smartscape note (dt.entity.* is deprecated but still functional): Smartscape models
@@ -650,50 +647,47 @@ fetch logs, from: now() - 15m
 </code></pre>
 <h3>Kubernetes Discovery (if applicable)</h3>
 <pre><code class="language-dql">// List Kubernetes clusters
-fetch dt.entity.kubernetes_cluster
+fetch dt.entity.kubernetes_cluster, from:-7d
 | fields entity.name
 | sort entity.name
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;K8S_CLUSTER&quot;
+//   smartscapeNodes &quot;K8S_CLUSTER&quot;, from:-7d
 //   | fields name
 //   | sort name
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: entity.name -&gt; name.
 </code></pre>
 <pre><code class="language-dql">// List namespaces
-fetch dt.entity.cloud_application_namespace
+fetch dt.entity.cloud_application_namespace, from:-7d
 | fields entity.name
 | sort entity.name
 | limit 50
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;K8S_NAMESPACE&quot;
+//   smartscapeNodes &quot;K8S_NAMESPACE&quot;, from:-7d
 //   | fields name
 //   | sort name
 //   | limit 50
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: entity.name -&gt; name.
 </code></pre>
 <pre><code class="language-dql">// List workloads (deployments, etc.)
-fetch dt.entity.cloud_application
+fetch dt.entity.cloud_application, from:-7d
 | fields entity.name
 | sort entity.name
 | limit 50
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes {&quot;K8S_DEPLOYMENT&quot;, &quot;K8S_DAEMONSET&quot;, &quot;K8S_STATEFULSET&quot;, &quot;K8S_CRONJOB&quot;}
+//   smartscapeNodes {&quot;K8S_DEPLOYMENT&quot;, &quot;K8S_DAEMONSET&quot;, &quot;K8S_STATEFULSET&quot;, &quot;K8S_CRONJOB&quot;}, from:-7d
 //   | fields name, type
 //   | sort name
 //   | limit 50
 // (classic cloud_application spans all of these kinds; add &quot;K8S_JOB&quot; to include Jobs)
-// Caveat: Smartscape can report fewer entities than the classic entity store, and
-// both return only entities seen in the query timeframe (default 2 h) - for a
-// discovery inventory add a timeframe such as from:-7d to either query.
+// Caveat: Smartscape can report fewer entities than the classic entity store; both
+// return only entities seen in the query timeframe, so keep the from:-7d.
 // Field maps: entity.name -&gt; name.
 </code></pre>
 <h3>Problems Discovery</h3>

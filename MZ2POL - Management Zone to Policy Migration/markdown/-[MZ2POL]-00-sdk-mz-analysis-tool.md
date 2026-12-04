@@ -1,6 +1,6 @@
 # MZ2POL-00: SDK Management Zone Analysis Tool
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 10/13/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 12/01/2026
 
 > **Purpose:** Export every management-zone rule, measure how each zone is used, and check whether the **data** — not just the entities — carries the context the replacements need. The output feeds MZ2POL-03 (classification), MZ2POL-11 (rule translation) and the MZ2POL-14 workshop.
 
@@ -37,7 +37,7 @@
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with management zones still configured |
-| **Permissions** | `settings:objects:read` to read `builtin:management-zones` (TypeScript cells); `storage:entities:read`, `storage:logs:read`, `storage:spans:read`, `storage:events:read`, `storage:metrics:read` for the DQL cells |
+| **Permissions** | `settings:objects:read` to read `builtin:management-zones` (TypeScript cells); `storage:entities:read`, `storage:smartscape:read`, `storage:logs:read`, `storage:spans:read`, `storage:events:read`, `storage:metrics:read` and `storage:buckets:read` (required with every table permission) for the DQL cells |
 | **Runtime** | A Dynatrace notebook — the TypeScript cells use `@dynatrace-sdk/client-classic-environment-v2` and `@dynatrace-sdk/client-query` |
 | **Next** | Classify the output with MZ2POL-03, then translate each rule with MZ2POL-11 |
 
@@ -296,7 +296,7 @@ How much each zone covers — useful for sizing, not for prioritizing. Priority 
 
 ```dql
 // Services per management zone — sizing, not priority.
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | expand mz = managementZones
 | filter isNotNull(mz)
 | summarize entityCount = count(), by: {managementZone = mz}
@@ -347,7 +347,7 @@ fetch logs, from:-1h
 
 ```dql
 // Classic host entities whose security context equals one of their zone names. Zero bytes scanned.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, managementZones, dt.security_context
 | fieldsAdd sc_from_mz = arraySize(arrayRemoveNulls(iCollectArray(if(in(dt.security_context[], managementZones), dt.security_context[])))) > 0
 | summarize {hosts = count(),
@@ -370,7 +370,7 @@ The classic tag vocabulary the zones were built from. Each key is a candidate fo
 
 ```dql
 // Most common classic host tags (key:value).
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | expand tag = tags
 | filter isNotNull(tag)
 | summarize count = count(), by: {tag}
@@ -389,7 +389,7 @@ Extract the key from the `key:value` format to see which tag keys are most commo
 ```dql
 // Classic tag keys and how many distinct values each has.
 // Value-less tags (no ":") are kept: the whole tag is the key, withValue counts the ones that have a value.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | expand tag = tags
 | filter isNotNull(tag)
 | fieldsAdd sep = indexOf(tag, ":")
@@ -413,7 +413,7 @@ Namespace zones translate to the built-in `k8s.namespace.name` field — no tagg
 
 ```dql
 // Kubernetes namespaces — candidates for the built-in k8s.namespace.name field.
-fetch dt.entity.cloud_application_namespace
+fetch dt.entity.cloud_application_namespace, from:-7d
 | fields namespace = entity.name, id
 | sort namespace asc
 | limit 30
@@ -436,7 +436,7 @@ Host-group zones translate to the built-in `dt.host_group.id` field. To see whic
 
 ```dql
 // Host groups — candidates for the built-in dt.host_group.id field.
-fetch dt.entity.host_group
+fetch dt.entity.host_group, from:-7d
 | fields hostGroup = entity.name, id
 
 // Note: dt.entity.* is deprecated. There is no Smartscape "HOST_GROUP" node type

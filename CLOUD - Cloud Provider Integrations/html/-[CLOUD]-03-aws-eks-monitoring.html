@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-03: AWS EKS Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a deep dive into monitoring Amazon Elastic Kubernetes Service (EKS) with Dynatrace. You will learn about EKS-specific monitoring considerations including node groups, Fargate profiles, CloudWatch Container Insights vs Dynatrace, DynaKube operator deployment on EKS, and namespace-level cost allocation patterns.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:metrics:read</code>, <code>storage:entities:read</code> + <code>storage:smartscape:read</code>, <code>storage:logs:read</code>, <code>storage:buckets:read</code> (Grail IAM permissions)</td>
+<td><code>storage:metrics:read</code>, <code>storage:entities:read</code> + <code>storage:smartscape:read</code>, <code>storage:logs:read</code>, <code>storage:events:read</code>, <code>storage:buckets:read</code> (Grail IAM permissions)</td>
 </tr>
 <tr>
 <td><strong>AWS EKS Cluster</strong></td>
@@ -235,8 +235,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Control plane is managed</strong> — AWS manages the API server, etcd, and scheduler. You cannot install agents on control plane nodes.</li>
 <li><strong>Node groups vs Fargate</strong> — Different monitoring approaches for each compute type.</li>
 <li><strong>VPC CNI</strong> — EKS uses the Amazon VPC CNI plugin, which assigns VPC IP addresses to pods. This affects network monitoring.</li>
-<li><strong>IRSA (IAM Roles for Service Accounts)</strong> — Recommended for granting DynaKube pods access to AWS resources.</li>
+<li><strong>IRSA (IAM Roles for Service Accounts)</strong> — if a pod in the cluster needs AWS API access, IRSA is AWS's mechanism for it: <em>&quot;IAM roles for service accounts (IRSA) provide the ability to manage credentials for your applications, similar to the way that Amazon EC2 instance profiles provide credentials to Amazon EC2 instances.&quot;</em> The Dynatrace pages cited in this notebook don't name a DynaKube component that needs AWS access.</li>
 </ul>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html">IAM roles for service accounts (AWS docs)</a> — <em>&quot;IAM roles for service accounts (IRSA) provide the ability to manage credentials for your applications, similar to the way that Amazon EC2 instance profiles provide credentials to Amazon EC2 instances.&quot;</em></sub></p>
+</blockquote>
 <p><a id="dynakube-eks"></a></p>
 <h2>2. DynaKube on EKS</h2>
 <p>The Dynatrace Operator (DynaKube) is the recommended way to monitor EKS workloads.</p>
@@ -263,7 +266,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>ClassicFullStack</strong></td>
 <td>DaemonSet-based (legacy)</td>
-<td>Migration from classic deployment</td>
+<td>Existing classic deployments only; not supported in Latest Dynatrace environments or with a platform token</td>
 </tr>
 </tbody>
 </table>
@@ -296,7 +299,7 @@ spec:
 <li>Consider <strong>resource limits</strong> to prevent OneAgent from consuming excessive node resources</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s">Kubernetes setup (DT docs)</a> — the Operator/DynaKube deployment model, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a> — the deployment modes and the API versions (the worked YAML here targets <code>v1beta6</code>; K8S-02 § 4 has the served-version table), <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0">Operator 1.11.0 release notes (DT docs)</a> — <em>&quot;The v1beta4 version has been removed from the DynaKube CRD.&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services">AWS integration (DT docs)</a> — the EKS side of the connection.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s">Kubernetes setup (DT docs)</a> — the Operator/DynaKube deployment model, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a> — the deployment modes (<code>classicFullStack</code>: <em>&quot;Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments.&quot;</em>) and the API versions (the worked YAML here targets <code>v1beta6</code>; K8S-02 § 4 has the served-version table), <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0">Operator 1.11.0 release notes (DT docs)</a> — <em>&quot;The v1beta4 version has been removed from the DynaKube CRD.&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services">AWS integration (DT docs)</a> — the EKS side of the connection.</sub></p>
 </blockquote>
 <h3>Tagging this producer — primary Grail tags on EKS</h3>
 <p>EKS data comes from two producers, and each needs its own rules:</p>
@@ -438,13 +441,14 @@ timeseries nodeMemory = sum(dt.kubernetes.container.memory_working_set, rollup: 
 </code></pre>
 <blockquote>
 <p><strong>Note:</strong> <code>useCSIDriver</code> is <strong>not</strong> a DynaKube <code>v1beta5</code> / <code>v1beta6</code> field — for those versions the <code>.spec.oneAgent.applicationMonitoring</code> parameters are <code>additionalResourceAttributes</code>, <code>codeModulesImage</code>, <code>codeModulesImagePullPolicy</code>, <code>imagePullPolicy</code>, <code>initResources</code>, <code>namespaceSelector</code> and <code>version</code> (<code>useCSIDriver</code> appears only under the retired <code>v1beta1</code> / <code>v1beta2</code> APIs). Whether the CSI driver runs is decided when you <strong>install the Operator</strong>, not in the DynaKube. The driver is optional and runs as a node DaemonSet, which Fargate cannot host — so install the Operator with the <strong>Without CSI driver</strong> variant of the application-observability setup guide. For the manifest install that is <code>kubernetes.yaml</code> rather than <code>kubernetes-csi.yaml</code>:</p>
-<pre><code class="language-bash">kubectl apply -f https://github.com/Dynatrace/dynatrace-operator/releases/download/v1.10.2/kubernetes.yaml
+<pre><code class="language-bash">kubectl apply -f https://github.com/Dynatrace/dynatrace-operator/releases/download/v1.11.0/kubernetes.yaml
 </code></pre>
 <p>For a Helm install, the same guide sets <code>--set &quot;csidriver.enabled=false&quot;</code> on <code>helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator</code>.</p>
-<p>The guide pinned <code>v1.10.2</code>, the current release on 09/24/2026; 1.11.0 followed on 10/01/2026 — substitute the Operator version you run.</p>
+<p>The guide now pins <code>v1.11.0</code>; 1.11.1 followed on 10/22/2026 — substitute the Operator version you run.</p>
 </blockquote>
+<p><strong>Create a Fargate profile for the Operator first.</strong> Dynatrace's EKS page: <em>&quot;Add a Fargate profile to define the Dynatrace Operator deployment. Be sure it matches the dynatrace namespace where Dynatrace Operator is deployed.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a> — the per-version <code>applicationMonitoring</code> parameter tables, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/application-observability">Application observability setup (DT docs)</a> — <em>&quot;CSI driver is optional (see Step 2). If enabled, it gets deployed as DaemonSet and results in a CSI driver Pod on each node.&quot;</em>; Helm tab: <em><code>--set &quot;csidriver.enabled=false&quot;</code></em>, <a href="https://docs.aws.amazon.com/eks/latest/userguide/fargate.html">Fargate considerations (AWS docs)</a> — <em>&quot;Daemonsets aren't supported on Fargate.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a> — the per-version <code>applicationMonitoring</code> parameter tables, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability">Application observability setup (DT docs)</a> — <em>&quot;CSI driver is optional (see Step 2). If enabled, it gets deployed as DaemonSet and results in a CSI driver Pod on each node.&quot;</em>; Helm tab: <em><code>--set &quot;csidriver.enabled=false&quot;</code></em>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/marketplaces/eks-dto">Amazon EKS (DT docs)</a> — <em>&quot;On AWS Fargate, only the applicationMonitoring deployment without the CSI driver is supported.&quot;</em>, <em>&quot;Add a Fargate profile to define the Dynatrace Operator deployment.&quot;</em>, <a href="https://docs.aws.amazon.com/eks/latest/userguide/fargate.html">Fargate considerations (AWS docs)</a> — <em>&quot;Daemonsets aren't supported on Fargate.&quot;</em></sub></p>
 </blockquote>
 <p><a id="eks-metrics"></a></p>
 <h2>5. EKS Metrics with DQL</h2>
@@ -540,10 +544,13 @@ fetch events, from:-6h
 </table>
 <h3>When to Use Both</h3>
 <ul>
-<li>Keep Container Insights for <strong>EKS control plane logging</strong> (API server, authenticator, scheduler)</li>
+<li>Keep <strong>EKS control plane logging</strong> (to CloudWatch Logs) for API server, audit, authenticator and scheduler logs</li>
 <li>Use Dynatrace for <strong>workload monitoring</strong>, <strong>distributed tracing</strong>, and <strong>AI-powered alerting</strong></li>
-<li>Forward Container Insights logs to Dynatrace via <strong>CloudWatch log forwarding</strong> for unified analysis</li>
+<li>Forward the control plane log groups to Dynatrace via <strong>CloudWatch log forwarding</strong> for unified analysis</li>
 </ul>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html">Send control plane logs to CloudWatch Logs (AWS docs)</a> — <em>&quot;Amazon EKS control plane logging provides audit and diagnostic logs directly from the Amazon EKS control plane to CloudWatch Logs in your account.&quot;</em></sub></p>
+</blockquote>
 <p><a id="namespace-cost"></a></p>
 <h2>7. Namespace Cost Allocation</h2>
 <p>One of the key benefits of Kubernetes monitoring is the ability to allocate costs by namespace, team, or application.</p>
@@ -591,7 +598,7 @@ timeseries nsMem = sum(dt.kubernetes.container.memory_working_set, rollup: avg),
 </tr>
 <tr>
 <td><strong>Track over time</strong></td>
-<td>Use <code>makeTimeseries</code> to trend namespace costs weekly</td>
+<td>Use <code>timeseries … , interval: 168h</code> on the namespace metrics above to trend namespace costs weekly</td>
 </tr>
 </tbody>
 </table>

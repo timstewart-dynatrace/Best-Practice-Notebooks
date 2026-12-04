@@ -1,10 +1,10 @@
 # IAM-95 LAB: Terraform IAM Provisioning — Groups, Policies, Boundaries, Bindings
 
-> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 11/11/2026
+> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
-Hands-on lab: provision a complete persona + team IAM model with **Terraform**. The lab is **self-contained** — Step 1 gives you every module and the composition that wires them, so there is nothing to clone. Every command and expected output comes from a real run, verified live against the Account Management API on 07/16/2026, and the HCL is schema-verified against `dynatrace-oss/dynatrace` v1.100.0.
+Hands-on lab: provision a complete persona + team IAM model with **Terraform**. The lab is **self-contained** — Step 1 gives you every module and the composition that wires them, so there is nothing to clone. Commands and outputs were verified live against the Account Management API on 07/16/2026. The current revision (10/14/2026) was checked with `terraform validate` and `terraform plan -refresh=false` only, so its apply and destroy counts are expected, not observed. The HCL is schema-verified against `dynatrace-oss/dynatrace` v1.100.0.
 
 This is one of **three provisioning flavors** — pick the one that fits your workflow:
 

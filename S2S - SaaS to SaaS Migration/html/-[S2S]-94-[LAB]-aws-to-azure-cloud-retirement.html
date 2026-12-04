@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-94 LAB: Retiring AWS for Azure — Moving the Environment and the Workloads</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Reference:</strong> 94 — AWS-to-Azure Cloud Retirement LAB | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 10/06/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Reference:</strong> 94 — AWS-to-Azure Cloud Retirement LAB | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An appendix LAB for an organization that is <strong>completely retiring AWS in favor of Azure</strong>. Two moves happen at once, and they are easy to conflate:</p>
@@ -441,7 +441,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-an-azure-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;All AWS connection creation methods are powered by CloudFormation as Infrastructure-as-Code (IaC) engine.&quot;</em></sub></li>
 </ul>
 </blockquote>
@@ -525,7 +525,7 @@ smartscapeNodes &quot;HOST&quot;, from:-2h
 <td>Classic Azure log forwarder (if kept as fallback)</td>
 <td>Direct via Cluster API, or through an ActiveGate</td>
 <td>Redeployed against the target</td>
-<td><em>&quot;Logs older than 24 hours are rejected&quot;</em> — switch within the change window; a forwarder repointed after a longer gap cannot backfill</td>
+<td><em>&quot;Logs older than 24 hours are rejected&quot;</em> — switch within the change window; a forwarder repointed after a longer gap cannot backfill. Targets created on or after SaaS 1.348 default to 72 hours (Log limits); plan on 24 unless checked</td>
 </tr>
 </tbody>
 </table>
@@ -536,6 +536,7 @@ smartscapeNodes &quot;HOST&quot;, from:-2h
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/azure-onboarding">Azure Cloud Platform Monitoring (DT docs)</a> — <em>&quot;Subscribe Azure resources to Event Grid system topics and forward resource lifecycle events such as blob creation and deletion, resource group changes, and service health alerts to Dynatrace.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure">Set up the Azure log forwarder (DT docs, Dynatrace Classic)</a> — <em>&quot;Logs older than 24 hours are rejected (considered too old by the Dynatrace log ingest endpoint).&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log limits (DT docs)</a> — <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="phase-5-validate"></a></p>

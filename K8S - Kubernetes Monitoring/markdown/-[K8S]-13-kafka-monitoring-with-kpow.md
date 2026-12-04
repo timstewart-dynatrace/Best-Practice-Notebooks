@@ -1,6 +1,6 @@
 # K8S-13: Kafka Monitoring with Kpow
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 11/11/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -125,6 +125,9 @@ kubectl create secret generic kpow-license \
 # kpow-values.yaml
 replicaCount: 1
 
+# Load LICENSE_ID and LICENSE_CODE from the Step 2 secret as environment variables
+envFromSecret: kpow-license
+
 env:
   # Kafka cluster connection
   BOOTSTRAP: "kafka-broker-0.kafka:9092,kafka-broker-1.kafka:9092"
@@ -174,6 +177,8 @@ kubectl port-forward svc/kpow 3000:3000 -n kpow
 curl http://localhost:3000/metrics/v1
 ```
 
+> <sub>**Sources:** [Kpow Helm chart README (Factor House GitHub)](https://github.com/factorhouse/helm-charts/blob/main/charts/kpow/README.md) — *"This Helm Chart accepts the name of a secret containing sensitive parameters"* (`--set envFromSecret=kpow-secrets`), [Kpow chart helpers (Factor House GitHub)](https://github.com/factorhouse/helm-charts/blob/main/charts/kpow/templates/_helpers.tpl).</sub>
+
 ### Resource Sizing Guidelines
 
 | Kafka Cluster Size | Kpow CPU | Kpow Memory | Notes |
@@ -199,7 +204,7 @@ Dynatrace collects metrics from any Kubernetes pod annotated with `metrics.dynat
 | Annotation | Required | Default | Description |
 |------------|----------|---------|-------------|
 | `metrics.dynatrace.com/scrape` | Yes | - | Set to `"true"` to enable scraping |
-| `metrics.dynatrace.com/port` | No | First TCP port | Port where metrics are exposed |
+| `metrics.dynatrace.com/port` | Yes | First exposed TCP port of the pod | Port where metrics are exposed. The docs mark it *Required*: *"By default, Prometheus metrics are available at the first exposed TCP port of the pod. Set metrics.dynatrace.com/port to the respective port."* |
 | `metrics.dynatrace.com/path` | No | `/metrics` | Path to the metrics endpoint |
 | `metrics.dynatrace.com/secure` | No | `"false"` | Use HTTPS for scraping |
 | `metrics.dynatrace.com/insecure_skip_verify` | No | `"false"` | Skip TLS certificate verification (self-signed certs); honoured only by an in-cluster ActiveGate |
@@ -216,7 +221,7 @@ kubectl get pods -n kpow -o jsonpath='{.items[0].metadata.annotations}' | python
 To add annotations to an existing Kpow deployment:
 
 ```bash
-kubectl annotate pods -n kpow -l app=kpow \
+kubectl annotate pods -n kpow -l app.kubernetes.io/name=kpow \
   metrics.dynatrace.com/scrape="true" \
   metrics.dynatrace.com/port="3000" \
   metrics.dynatrace.com/path="/metrics/v1"
@@ -241,7 +246,7 @@ metadata:
     metrics.dynatrace.com/path: "/offsets/v1"
 spec:
   selector:
-    app: kpow
+    app.kubernetes.io/name: kpow   # the label the Factor House chart puts on Kpow pods
   ports:
     - port: 3000
       targetPort: 3000
@@ -384,7 +389,7 @@ timeseries memUsage = sum(dt.kubernetes.container.memory_working_set, rollup: av
 // Kpow error logs
 fetch logs, from:-1h
 | filter k8s.namespace.name == "kpow"
-| filter loglevel == "ERROR" or loglevel == "WARN"
+| filter status == "ERROR" or status == "WARN"
 | fields timestamp, loglevel, content, k8s.pod.name
 | sort timestamp desc
 | limit 50
@@ -497,7 +502,7 @@ Install from: **Dynatrace Hub > Apache Kafka**. Check the Hub listing for its cu
 //   span.status_code is the real field (otel.status_code does not exist),
 //   its values are lowercase ("error", never "ERROR"),
 //   and it is null on successful spans, so derive successes as total - errors.
-// Group by dt.service.name: service.name exists only on OpenTelemetry spans.
+// Group by dt.service.name: service.name is rare on OneAgent spans.
 //
 // If this returns nothing, check span.kind before assuming a healthy fleet:
 //   fetch spans, from:-1h | summarize c = count(), by:{span.kind}

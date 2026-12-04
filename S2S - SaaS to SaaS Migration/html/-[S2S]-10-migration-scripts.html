@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-10: Migration Scripts</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/23/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Reusable scripts for SaaS-to-SaaS configuration export. They download Monaco, export the source tenant's configuration with a short-lived read-only token, and leave a timestamped export folder that you review, commit to Git, and <strong>deploy directly to the target with <code>monaco deploy</code></strong>. As an option, the same scripts also package the export as a <code>.tar.gz</code> for the SaaS Upgrade Assistant (SUA) on the target — a field practice, not a documented SaaS-source path (§1). Both Bash (macOS/Linux/WSL) and PowerShell (Windows) versions are provided.</p>
@@ -264,7 +264,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <pre><code class="language-text">configurationExport-YYYY-MM-DD_HH-MM-SS/
 ├── exportMetadata.json
 └── export/
-    └── project/
+    └── project_&lt;source-tenant-id&gt;/
         ├── alerting-profile/
         ├── auto-tag/
         ├── dashboard/
@@ -488,7 +488,7 @@ echo &quot;&quot;
 echo &quot;=== Export Summary ===&quot;
 echo &quot;Tenant:    ${tenantId}&quot;
 echo &quot;Monaco:    v${MONACO_VERSION}&quot;
-echo &quot;Output:    ${export_dir}/ (manifest.yaml + project/)&quot;
+echo &quot;Output:    ${export_dir}/ (manifest.yaml + project_${tenantId}/)&quot;
 if [ -n &quot;${sua_archive}&quot; ]; then
     echo &quot;SUA:       ${sua_archive} (upload to the SaaS Upgrade Assistant on the target)&quot;
 fi
@@ -687,7 +687,7 @@ Write-Host &quot;&quot;
 Write-Host &quot;=== Export Summary ===&quot;
 Write-Host &quot;Tenant:    $TenantId&quot;
 Write-Host &quot;Monaco:    v$MonacoVersion&quot;
-Write-Host &quot;Output:    $exportDir\ (manifest.yaml + project\)&quot;
+Write-Host &quot;Output:    $exportDir\ (manifest.yaml + project_$TenantId\)&quot;
 if ($suaArchive) {
     Write-Host &quot;SUA:       $suaArchive (upload to the SaaS Upgrade Assistant on the target)&quot;
 }
@@ -733,13 +733,13 @@ Remove-Item &quot;$suaDir.tar&quot;
 <ul>
 <li>The script downloads Monaco automatically — no pre-installation required — and keeps the binary for the deploy step</li>
 <li>A short-lived export token (<code>s2s-monaco-export-temp</code>) is created with read scopes only, expires after 24 hours, and is revoked as soon as the download finishes — also when it fails</li>
-<li>The export token is a classic API token, so the download covers classic configuration and Settings 2.0. Platform configuration (documents, automations, buckets, segments, SLOs, OpenPipeline) needs a platform token or OAuth client — Monaco's <code>--platform-token</code> flag takes the <em>&quot;Platform token environment variable&quot;</em>, and <code>--oauth-client-id</code> / <code>--oauth-client-secret</code> name an OAuth client's variables (<strong>S2S-04</strong> §3)</li>
+<li>The export token is a classic API token, so the download covers classic configuration and Settings 2.0. Platform configuration (documents, automations, buckets, segments, SLOs, OpenPipeline) needs a platform token or OAuth client — Monaco's <code>--platform-token</code> flag takes the <em>&quot;Platform token environment variable&quot;</em>, and <code>--oauth-client-id</code> / <code>--oauth-client-secret</code> name an OAuth client's variables (<strong>S2S-04</strong> §3). These scripts download through a manifest, and Monaco accepts those flags only together with <code>--url</code> (it stops with an error when they are combined with a manifest download). Put the credential in the manifest instead: <em>&quot;Reference the environment variable you have created in the platform token section of your manifest file&quot;</em>, or for an OAuth client, <em>&quot;Reference the environment variables you have created in the OAuth section of your manifest file&quot;</em></li>
 <li>Monaco is pinned to v2.30.0 (released 09/23/2026); check the <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/releases">releases page</a> before reuse and bump <code>MONACO_VERSION</code> / <code>$MonacoVersion</code></li>
-<li>Output is a folder <code>export-&lt;tenant&gt;-&lt;timestamp&gt;/</code> holding the Monaco manifest and the <code>project/</code> configuration</li>
+<li>Output is a folder <code>export-&lt;tenant&gt;-&lt;timestamp&gt;/</code> holding the Monaco manifest and the <code>project_&lt;tenant&gt;/</code> configuration (Monaco appends the environment name to the project folder unless <code>--force</code> is passed)</li>
 <li>With <code>SUA_PACKAGE=1</code> (Bash) or <code>-PackageForSUA</code> (PowerShell), the script also writes <code>configurationExport-&lt;timestamp&gt;.tar.gz</code> for the SaaS Upgrade Assistant (§1, Path B) — the export folder is kept either way, so Path A stays available</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_command.go">monaco download flags, v2.30.0 (Dynatrace GitHub)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_command.go">monaco download flags, v2.30.0 (Dynatrace GitHub)</a>, <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_configs.go">manifest download project naming, v2.30.0 (Dynatrace GitHub)</a>, <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/guides/create-platform-token">create-platform-token (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling">monaco-api-support-and-access-handling (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Multi-Source Consolidation</h3>
 <p>When consolidating multiple source tenants into a single target, run the script once per source tenant:</p>

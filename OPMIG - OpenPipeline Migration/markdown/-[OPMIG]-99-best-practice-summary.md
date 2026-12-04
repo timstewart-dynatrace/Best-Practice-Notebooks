@@ -1,8 +1,8 @@
 # OPMIG-99: Best Practice Summary
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 11/06/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
-Definitive best practice settings for migrating from classic logs to OpenPipeline. Each entry specifies the exact configuration.
+Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
 ---
 
@@ -39,7 +39,7 @@ Definitive best practice settings for migrating from classic logs to OpenPipelin
 | Score sources with weighted priority matrix | Volume 25%, Cost Savings 25%, Security Risk 25%, Parsing Complexity 10%, Business Criticality 15% | Critical |
 | Execute migration in 4 waves | Wave 1 (weeks 1-2): critical/security. Wave 2 (3-4): high-volume. Wave 3 (5-6): standard prod. Wave 4 (7+): dev/test | Critical |
 | Keep same API endpoint | `/api/v2/logs/ingest` works identically for Classic and OpenPipeline — no code changes | Recommended |
-| Maintain `logs.ingest` token scope | Metric and event extraction run inside the pipeline and need no extra ingest scope; configuring pipelines needs `settings:read` / `settings:write` | Critical |
+| Maintain `logs.ingest` token scope | Metric and event extraction run inside the pipeline and need no extra ingest scope; configuring pipelines needs `settings:objects:read` / `settings:objects:write` | Critical |
 | Backup pipeline config before every change | Settings API: `GET /api/v2/settings/objects?schemaIds=builtin:openpipeline.logs.pipelines` (and `builtin:openpipeline.logs.routing`) — store timestamped JSON backups | Critical |
 
 <a id="pipeline-configuration"></a>
@@ -80,12 +80,14 @@ Definitive best practice settings for migrating from classic logs to OpenPipelin
 |----------|---------|----------|
 | 3-tier bucket strategy (small/medium orgs) | `critical_logs` 90d (10-15%), `default_logs` 35d (60-70%), `ephemeral_logs` 7d (20-30%) | Critical |
 | 5-tier bucket strategy (enterprise) | Add `compliance_logs` 365d (3-5%) and `security_logs` 180d (2-5%) | Critical |
-| Bucket naming | `<environment>_<purpose>_logs` — max 100 chars, alphanumeric + underscore | Recommended |
+| Bucket naming | `<environment>_<purpose>_logs` — 3–100 characters, starting with a letter; lowercase letters, digits, underscores and hyphens only; the name can't be changed later | Recommended |
 | Drop DEBUG/TRACE before storage | Drop processor: `loglevel == "DEBUG" OR loglevel == "TRACE"` — reduction equals your DEBUG/TRACE share; measure it first (OPMIG-03) | Critical |
-| Drop health check logs | `matchesValue(content, "*/health*") OR matchesValue(content, "*/ready*") OR matchesValue(content, "*/metrics*")` — measure the share first (`contains()` is not enabled in matchers) | Recommended |
+| Drop health check logs | `(matchesValue(content, "*/health*") OR matchesValue(content, "*/ready*") OR matchesValue(content, "*/metrics*")) AND NOT (status == "ERROR")` — measure the share first (`contains()` is not enabled in matchers) | Recommended |
 | Extract metrics, then don't store the raw logs | Assign the raw logs **No storage assignment** — a Drop record processor runs before Metric extraction and would leave nothing to extract. 1M requests/day as logs = ~$140/mo; as metrics = ~$1/mo at placeholder rates (99.3% savings) | Recommended |
 | Staging/dev short retention | Staging: 14 days. Dev: 7 days. Storage for that data falls with retention (7 of 35 days ≈ 80% less) | Recommended |
 | Review bucket strategy quarterly | Usage trends, retention validation, unused buckets, compliance audit | Recommended |
+
+> <sub>**Sources:** [Data storage management (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens. The bucket name can't be edited or changed at a later time."*</sub>
 
 <a id="processing-parsing"></a>
 ## 5. Processing & Parsing
@@ -122,13 +124,13 @@ Definitive best practice settings for migrating from classic logs to OpenPipelin
 |----------|---------|----------|
 | Masking processors FIRST in the Processing stage | Sensitive data redacted before parsing, extraction and storage. Routing runs before any processor — keep PII out of routing conditions | Critical |
 | Credit cards | Built-in `CREDITCARD` matcher, bounded: `!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]` → `[CC_REDACTED]`. Unbounded, it rewrites digit runs inside UUIDs | Critical |
-| CVV codes | `('cvv='\|'cvc='\|'CVV='\|'CVC=') [0-9]{3,4}` → `cvv=[REDACTED]` | Critical |
+| CVV codes | `<<(('cvv' \| 'CVV' \| 'cvc' \| 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+` → `[REDACTED]`, key kept. Matches `cvv=123`, `cvv: 123` and JSON `"credit_card_cvv":123` | Critical |
 | Email addresses | `[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+` → `[EMAIL_REDACTED]` (no built-in `EMAIL` matcher exists) | Critical |
-| IP addresses (GDPR) | Built-in `IPADDR` matcher, bounded: `!<<[0-9A-Za-z:.-] IPADDR !>>[0-9A-Za-z-]` → `[IP_REDACTED]`. Unbounded, it rewrites part of an ARN such as `us-east-1::` | Critical |
+| IP addresses (GDPR) | Built-in `IPADDR` matcher, bounded: `!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]` → `[IP_REDACTED]`. Unbounded, it rewrites part of an ARN such as `us-east-1::` | Critical |
 | SSNs | `!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]` → `[SSN_REDACTED]` (`INT` takes no `{n}` quantifier) | Critical |
 | Bearer tokens | `'Bearer ' NSPACE` → `Bearer [TOKEN_REDACTED]` | Critical |
 | API keys and tokens | `<<(('api_key' \| 'API_KEY' \| 'apiKey' \| 'apikey' \| 'APIKEY' \| 'token' \| 'TOKEN') '=') NSPACE` → `[REDACTED]`, plus a separate statement for JSON-quoted keys. DPL literals are case-sensitive; a trailing `LD` would erase the rest of the line | Critical |
-| Passwords | `<<(('password' \| 'PASSWORD' \| 'Password' \| 'passwd' \| 'pwd') '=') NSPACE` → `[REDACTED]`; in URLs `'password=' [^&\s]+` | Critical |
+| Passwords | `<<(('password' \| 'PASSWORD' \| 'Password' \| 'passwd' \| 'pwd') '=') NSPACE` → `[REDACTED]`; in URLs `'password=' [^& \t\r\n]+` (`\s` in a DPL class matches a literal `s`) | Critical |
 | Remove always-sensitive fields | `fieldsRemove password, secret, api_key, token, authorization` | Recommended |
 | Use descriptive placeholders | `[CC_REDACTED]`, `[EMAIL_REDACTED]`, `[PHI_REDACTED]` — enables audit counts by type | Recommended |
 | Chain all masking in single processor | Apply CC, CVV, email, IP, SSN, tokens in sequence — single pass | Recommended |
@@ -166,11 +168,11 @@ Definitive best practice settings for migrating from classic logs to OpenPipelin
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | Max record size | Request payload max 10 MB per configuration scope; record max 16 MB after processing — exceeding = rejected/dropped | Critical |
-| Timestamp window | Logs: 72h past for environments created after SaaS 1.348, 24h for older ones (72h on request). Metrics: 1h past. Future timestamps >10 min are **adjusted** to ingest time + 10 min, not dropped (spans excepted) | Critical |
-| Max fields per record | Logs: 5 levels of nested objects, 500 attributes per record, 32 KB per log attribute. Array limits are not on the limits page — verify in your tenant | Recommended |
+| Timestamp window | Logs: 72h past for environments created in SaaS 1.348+, 24h for older ones (72h on request). Metrics, Davis events and security events: 1h past. Future timestamps >10 min are **adjusted** to ingest time + 10 min, not dropped (spans excepted) | Critical |
+| Max fields per record | Logs: 5 levels of nested objects, 500 attributes per record, 32 KB per log attribute. 32 values per attribute | Recommended |
 | Rate limits | Log Ingest API: 500 req/min/token. OTLP: 1,000 req/min. Config API: 100 req/min (not on the limits page — verify) | Recommended |
 
-> <sub>**Sources:** [Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *Nested objects*: 5 levels; *Number of log attributes*: 500; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"The request payload size maximum limit is 10 MB per configuration scope."*; [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
+> <sub>**Sources:** [Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *Nested objects*: 5 levels; *Number of log attributes*: 500; *"Values per attribute 32 values The maximum number of individual values an attribute can contain"*; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour"*; *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"The request payload size maximum limit is 10 MB per configuration scope."*; [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
 
 ---
 

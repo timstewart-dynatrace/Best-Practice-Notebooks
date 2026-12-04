@@ -1,6 +1,6 @@
 # MOBL-10: DQL for Mobile Analytics
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 11/11/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -28,7 +28,7 @@ Every query in this notebook targets real mobile monitoring data in Grail and fo
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:smartscape:read` (or `storage:entities:read` for the classic table) |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:buckets:read`, `storage:smartscape:read` (or `storage:entities:read` for the classic table) |
 | **Mobile App Data** | At least one mobile application (iOS or Android) instrumented with OneAgent Mobile SDK and sending data |
 | **DQL Knowledge** | Familiarity with `fetch`, `filter`, `summarize`, and `makeTimeseries` commands |
 
@@ -106,7 +106,7 @@ smartscapeNodes "FRONTEND"
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
 // reached your tenant. The classic table below still works and remains a real fallback.
 // FALLBACK (classic surface -- still functional):
-// fetch dt.entity.mobile_application
+// fetch dt.entity.mobile_application, from:-30d   // classic tables need a window (default: last 2 h)
 // | fields entity.name, id, lifetime, tags
 // | sort entity.name asc
 // | limit 50
@@ -114,7 +114,9 @@ smartscapeNodes "FRONTEND"
 
 **Expected output:** A table listing each mobile application entity with its display name, entity ID, lifetime (first seen to last seen), and any assigned tags.
 
-> **Tip:** Inventory queries (`smartscapeNodes`, or classic `dt.entity.*`) do not require a `from:` time range because they return the current state of the entity, not time-series data.
+> **Tip:** Smartscape inventory queries (`smartscapeNodes`) do not require a `from:` time range because they return the current state of the entity, not time-series data. Classic `dt.entity.*` tables do: they return only entities whose lifetime overlaps the query timeframe, and the default timeframe is the last 2 hours. Give the classic fallback an explicit window, such as `from:-30d`.
+
+> <sub>**Sources:** [Querying monitored entities (DT docs)](https://docs.dynatrace.com/docs/platform/grail/querying-monitored-entities) — *"The lifetime of an entity needs to overlap with the query timeframe for the entity to be included in the query."*; *"By default, DQL queries are executed for the last 2 hours"*.</sub>
 
 <a id="user-action-analytics"></a>
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-99: Best Practice Summary and Health-Check Checklist</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 99 — Best Practice Summary and Health-Check Checklist | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 99 — Best Practice Summary and Health-Check Checklist | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -302,7 +302,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Brief only. <em>&quot;consistent use for intervals of 15 minutes or longer can impact the accuracy of your monitoring data&quot;</em></td>
 </tr>
 <tr>
-<td>Ingest limits</td>
+<td>Ingest limits (Log Monitoring)</td>
 <td>CMC → Environments → Cluster overload prevention</td>
 <td>Updated after the last hardware change</td>
 </tr>
@@ -331,7 +331,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>Cluster ActiveGates</td>
 <td>CMC → Deployment Status → ActiveGates</td>
-<td>None <em>Unknown</em>; none flagged as behind by more than five versions</td>
+<td>None <em>Unknown</em>, apart from ActiveGates removed in the last seven days; none flagged as behind by more than five versions</td>
 </tr>
 <tr>
 <td>Certificates</td>
@@ -534,6 +534,31 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>1</td>
+<td><em>&quot;Heap memory: Server %d triggered a hard memory cleanup action.&quot;</em></td>
+<td>SEVERE</td>
+</tr>
+<tr>
+<td>1</td>
+<td><em>&quot;Heap memory: Server %d triggered a soft memory cleanup action.&quot;</em></td>
+<td>WARNING</td>
+</tr>
+<tr>
+<td>1</td>
+<td><em>&quot;Dynatrace Managed has stopped collecting monitored data…&quot;</em></td>
+<td>SEVERE</td>
+</tr>
+<tr>
+<td>1</td>
+<td><em>&quot;Could not detect %s activity on %s%s.&quot;</em></td>
+<td>SEVERE</td>
+</tr>
+<tr>
+<td>1</td>
+<td><em>&quot;The node with id %s is not properly configured.&quot;</em></td>
+<td>SEVERE</td>
+</tr>
+<tr>
+<td>1</td>
 <td><em>&quot;Insufficient system privileges on %s.&quot;</em></td>
 <td>SEVERE</td>
 </tr>
@@ -541,6 +566,26 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>1</td>
 <td><em>&quot;Node cannot read and write to directory: '%s'.&quot;</em></td>
 <td>WARNING</td>
+</tr>
+<tr>
+<td>1</td>
+<td><em>&quot;Disabling OneAgent traffic at …&quot;</em> / <em>&quot;Enabling OneAgent traffic at …&quot;</em></td>
+<td>WARNING / INFO</td>
+</tr>
+<tr>
+<td>1</td>
+<td><em>&quot;Heap memory: Server %d ended memory emergency mode.&quot;</em></td>
+<td>INFO</td>
+</tr>
+<tr>
+<td>1</td>
+<td><em>&quot;Server %d shutdown initiated.&quot;</em> / <em>&quot;Server %d startup completed. (Version: %s).&quot;</em></td>
+<td>INFO</td>
+</tr>
+<tr>
+<td>1</td>
+<td><em>&quot;Server %d joined cluster '%s' ('%s') %d times last hour.&quot;</em> / <em>&quot;Server %d left cluster '%s' ('%s') %d times last hour.&quot;</em></td>
+<td>INFO</td>
 </tr>
 <tr>
 <td>1</td>
@@ -559,8 +604,23 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>2</td>
+<td><em>&quot;Internal: Cassandra has old files.&quot;</em></td>
+<td>INFO</td>
+</tr>
+<tr>
+<td>2</td>
 <td><em>&quot;Elasticsearch storage service on your Dynatrace Managed cluster might be overloaded!&quot;</em></td>
 <td>INFO</td>
+</tr>
+<tr>
+<td>2</td>
+<td><em>&quot;ElasticSearch update transient settings failed.&quot;</em></td>
+<td>WARNING</td>
+</tr>
+<tr>
+<td>2</td>
+<td><em>&quot;Ingested log data is trimmed.&quot;</em> / <em>&quot;Log ingest queue is full.&quot;</em></td>
+<td>WARNING</td>
 </tr>
 <tr>
 <td>2</td>
@@ -584,7 +644,17 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>4</td>
+<td><em>&quot;SSL certificate (%s) refresh failed.&quot;</em> / <em>&quot;Let's Encrypt SSL certificate fetching failure.&quot;</em></td>
+<td>WARNING</td>
+</tr>
+<tr>
+<td>4</td>
 <td><em>&quot;ActiveGate (host=…) lost connection to cluster.&quot;</em></td>
+<td>INFO</td>
+</tr>
+<tr>
+<td>4</td>
+<td><em>&quot;ActiveGate (host=…) unregistered on cluster.&quot;</em></td>
 <td>INFO</td>
 </tr>
 <tr>
@@ -601,16 +671,16 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>For contrast, these <strong>do</strong> email: <em>&quot;Node is down - %s.&quot;</em> (<em>&quot;if happened outside of the upgrade procedure&quot;</em>), <em>&quot;Host is down.&quot;</em>, and <em>&quot;There is lack of connection to Dynatrace Mission Control.&quot;</em>. So does <em>&quot;Your Dynatrace Managed cluster should be scaled-out!&quot;</em>, and <em>&quot;Backup has been disabled because the configuration is no longer supported.&quot;</em> The <em>Configurable</em> ones are insufficient disk space, an undersized node (<em>&quot;Your Dynatrace Managed cluster node {0} is undersized!&quot;</em>), the 4 TB metrics ceiling, retention truncation and adaptive load reduction. Whether they email by default is contradicted on the events page itself: its default example sets truncation and adaptive load reduction to <code>sendEmail: false</code>. Set all of them explicitly (DTM-10 §6.2).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications">Configure Cluster event notifications (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference">Event notification reference (DT docs)</a> — Email notification column, read 11/10/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications">Configure Cluster event notifications (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference">Event notification reference (DT docs)</a> — Email notification column, read 11/30/2026.</sub></p>
 </blockquote>
 <p><a id="cadence"></a></p>
 <h2>5. A Review Cadence</h2>
 <p>The documentation sets no review schedule. This is the series' suggestion for turning the checklist into a routine. Each item comes from a documented signal or rule, but the grouping is ours.</p>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5BIEhlYWx0aC1DaGVjayBDYWRlbmNlIGZvciBhIE1hbmFnZWQgQ2x1c3RlcjwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjU4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEzIj5UaGlzIHNlcmllcycgc3VnZ2VzdGVkIHJoeXRobSDigJQgYnVpbHQgZnJvbSB0aGUgZG9jdW1lbnRlZCBzaWduYWxzLCBub3QgYSBEeW5hdHJhY2UgcmVxdWlyZW1lbnQ8L3RleHQ+CgogIDxyZWN0IHg9IjMwIiB5PSI4MCIgd2lkdGg9IjIxMCIgaGVpZ2h0PSIzNjQiIGZpbGw9IiNERTM1MEIiIG9wYWNpdHk9IjAuMDgiIHN0cm9rZT0iI0RFMzUwQiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI4Ii8+CiAgPHRleHQgeD0iMTM1IiB5PSIxMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0E1QTUiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiPkRhaWx5PC90ZXh0PgogIDx0ZXh0IHg9IjQ0IiB5PSIxMzgiIGZpbGw9IiNGQ0E1QTUiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSI1NiIgeT0iMTM4IiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExLjUiPlJlYWQgdGhlIGFsZXJ0IG1haWxib3g8L3RleHQ+CiAgPHRleHQgeD0iNDQiIHk9IjE2OCIgZmlsbD0iI0ZDQTVBNSIgZm9udC1zaXplPSIxMiI+4oCiPC90ZXh0PgogIDx0ZXh0IHg9IjU2IiB5PSIxNjgiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+Q01DIEV2ZW50czogU0VWRVJFIGl0ZW1zPC90ZXh0PgogIDx0ZXh0IHg9IjU2IiB5PSIxODQiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+dGhhdCBuZXZlciBlbWFpbCDigJQgYmFja3Vwcyw8L3RleHQ+CiAgPHRleHQgeD0iNTYiIHk9IjIwMCIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMS41Ij5jZXJ0aWZpY2F0ZXMsIHRyYWZmaWMgY29udHJvbCw8L3RleHQ+CiAgPHRleHQgeD0iNTYiIHk9IjIxNiIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMS41Ij5oZWFwIGVtZXJnZW5jeTwvdGV4dD4KICA8dGV4dCB4PSI0NCIgeT0iMjQ2IiBmaWxsPSIjRkNBNUE1IiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iNTYiIHk9IjI0NiIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5FeHRlcm5hbCBub2RlIHBvbGw8L3RleHQ+CiAgPHRleHQgeD0iNTYiIHk9IjI2MiIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMS41Ij4ob3BlcmF0aW9uU3RhdGUpLCBjb250aW51b3VzPC90ZXh0PgogIDxyZWN0IHg9IjI1MCIgeT0iODAiIHdpZHRoPSIyMTAiIGhlaWdodD0iMzY0IiBmaWxsPSIjRkZCODAwIiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiNGRkI4MDAiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjM1NSIgeT0iMTA4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIj5XZWVrbHk8L3RleHQ+CiAgPHRleHQgeD0iMjY0IiB5PSIxMzgiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSIyNzYiIHk9IjEzOCIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5keW5hdHJhY2Uuc2ggc3RhdHVzIC8gY2hlY2s8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIxNTQiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+b24gZXZlcnkgbm9kZTwvdGV4dD4KICA8dGV4dCB4PSIyNjQiIHk9IjE4NCIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMiI+4oCiPC90ZXh0PgogIDx0ZXh0IHg9IjI3NiIgeT0iMTg0IiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExLjUiPm5vZGV0b29sIHN0YXR1cyBhbmQ8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIyMDAiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+X2NsdXN0ZXIvaGVhbHRoPC90ZXh0PgogIDx0ZXh0IHg9IjI2NCIgeT0iMjMwIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIyMzAiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+ZHUgcGVyIHN0b3JlIHZzIGl0cyBjZWlsaW5nPC90ZXh0PgogIDx0ZXh0IHg9IjI2NCIgeT0iMjYwIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIyNjAiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+Q01DIEhvbWU6IExhc3QgYmFja3VwPC90ZXh0PgogIDx0ZXh0IHg9IjI2NCIgeT0iMjkwIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIyOTAiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+QWN0aXZlR2F0ZXM6IFVua25vd24gb3I8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIzMDYiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+b3V0IG9mIGRhdGU8L3RleHQ+CiAgPHRleHQgeD0iMjY0IiB5PSIzMzYiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSIyNzYiIHk9IjMzNiIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5BTFIgZXBpc29kZXMsIGRzZm0gdGhyb3VnaHB1dDwvdGV4dD4KICA8cmVjdCB4PSI0NzAiIHk9IjgwIiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjM2NCIgZmlsbD0iIzE0OTZGRiIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSI1NzUiIHk9IjEwOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCI+TW9udGhseTwvdGV4dD4KICA8dGV4dCB4PSI0ODQiIHk9IjEzOCIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMiI+4oCiPC90ZXh0PgogIDx0ZXh0IHg9IjQ5NiIgeT0iMTM4IiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExLjUiPkluc3RhbGxlZCB2cyBzdXBwb3J0ZWQgdmVyc2lvbjwvdGV4dD4KICA8dGV4dCB4PSI0ODQiIHk9IjE2OCIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMiI+4oCiPC90ZXh0PgogIDx0ZXh0IHg9IjQ5NiIgeT0iMTY4IiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExLjUiPkxvYWQgdnMgb25lLXRoaXJkIGhlYWRyb29tPC90ZXh0PgogIDx0ZXh0IHg9IjQ4NCIgeT0iMTk4IiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iNDk2IiB5PSIxOTgiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+UmV0ZW50aW9uIGF1ZGl0OiBzZXNzaW9ucyw8L3RleHQ+CiAgPHRleHQgeD0iNDk2IiB5PSIyMTQiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+Y3VzdG9tIGxvZyByZXRlbnRpb248L3RleHQ+CiAgPHRleHQgeD0iNDg0IiB5PSIyNDQiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSI0OTYiIHk9IjI0NCIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5DZXJ0aWZpY2F0ZSBleHBpcnkgZGF0ZXM8L3RleHQ+CiAgPHRleHQgeD0iNDg0IiB5PSIyNzQiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSI0OTYiIHk9IjI3NCIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5SZW1vdGUtYWNjZXNzIHNjb3BlPC90ZXh0PgogIDx0ZXh0IHg9IjQ4NCIgeT0iMzA0IiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iNDk2IiB5PSIzMDQiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+UmVzdG9yZSBraXQgc3RpbGwgY3VycmVudDwvdGV4dD4KICA8cmVjdCB4PSI2OTAiIHk9IjgwIiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjM2NCIgZmlsbD0iIzczQkUyOCIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjNzNCRTI4IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSI3OTUiIHk9IjEwOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCI+QWZ0ZXIgZXZlcnkgY2hhbmdlPC90ZXh0PgogIDx0ZXh0IHg9IjcwNCIgeT0iMTM4IiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iNzE2IiB5PSIxMzgiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+SGFyZHdhcmU6IGluZ2VzdCBsaW1pdCw8L3RleHQ+CiAgPHRleHQgeD0iNzE2IiB5PSIxNTQiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+bG9hZCBiYWxhbmNlciwgRE5TPC90ZXh0PgogIDx0ZXh0IHg9IjcwNCIgeT0iMTg0IiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iNzE2IiB5PSIxODQiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+Tm9kZSBhZGRlZDogY2xlYW51cCBhZnRlcjwvdGV4dD4KICA8dGV4dCB4PSI3MTYiIHk9IjIwMCIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMS41Ij50aGUgbGFzdCBvbmU7IHdlYiBVSSByb2xlPC90ZXh0PgogIDx0ZXh0IHg9IjcwNCIgeT0iMjMwIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iNzE2IiB5PSIyMzAiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+Tm9kZSByZW1vdmVkOiAyNCBoIGdhcCw8L3RleHQ+CiAgPHRleHQgeD0iNzE2IiB5PSIyNDYiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+aGVhZHJvb20gcmUtY2hlY2tlZDwvdGV4dD4KICA8dGV4dCB4PSI3MDQiIHk9IjI3NiIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMiI+4oCiPC90ZXh0PgogIDx0ZXh0IHg9IjcxNiIgeT0iMjc2IiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExLjUiPlVwZ3JhZGU6IDI0IGggd2FpdHM7IHNhbWU8L3RleHQ+CiAgPHRleHQgeD0iNzE2IiB5PSIyOTIiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+YnVpbGRWZXJzaW9uIG9uIGV2ZXJ5IG5vZGU8L3RleHQ+CiAgPHRleHQgeD0iNzA0IiB5PSIzMjIiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSI3MTYiIHk9IjMyMiIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5Qcm94eSBvciBmaXJld2FsbDogY2hlY2s8L3RleHQ+CiAgPHRleHQgeD0iNzE2IiB5PSIzMzgiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+dGhlIE1pc3Npb24gQ29udHJvbCBsaW5rPC90ZXh0PgogIDxsaW5lIHgxPSI0MCIgeTE9IjQ2MiIgeDI9Ijg5MCIgeTI9IjQ2MiIgc3Ryb2tlPSIjMzM0MTU1IiBzdHJva2Utd2lkdGg9IjEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjQ4NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzY0NzQ4QiIgZm9udC1zaXplPSIxMCI+RWFjaCBpdGVtIG1hcHMgdG8gYSBkb2N1bWVudGVkIHNpZ25hbCBvciBydWxlIGluIERUTS0xMCB0byBEVE0tMTY7IHRoZSBncm91cGluZyBpbnRvIGEgY2FkZW5jZSBpcyB0aGlzIHNlcmllcycgcmVjb21tZW5kYXRpb248L3RleHQ+Cjwvc3ZnPgo=" alt="A Health-Check Cadence for a Managed Cluster" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5BIEhlYWx0aC1DaGVjayBDYWRlbmNlIGZvciBhIE1hbmFnZWQgQ2x1c3RlcjwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjU4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEzIj5UaGlzIHNlcmllcycgc3VnZ2VzdGVkIHJoeXRobSDigJQgYnVpbHQgZnJvbSB0aGUgZG9jdW1lbnRlZCBzaWduYWxzLCBub3QgYSBEeW5hdHJhY2UgcmVxdWlyZW1lbnQ8L3RleHQ+CgogIDxyZWN0IHg9IjMwIiB5PSI4MCIgd2lkdGg9IjIxMCIgaGVpZ2h0PSIzNjQiIGZpbGw9IiNERTM1MEIiIG9wYWNpdHk9IjAuMDgiIHN0cm9rZT0iI0RFMzUwQiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI4Ii8+CiAgPHRleHQgeD0iMTM1IiB5PSIxMDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0E1QTUiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI3MDAiPkRhaWx5PC90ZXh0PgogIDx0ZXh0IHg9IjQ0IiB5PSIxMzgiIGZpbGw9IiNGQ0E1QTUiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSI1NiIgeT0iMTM4IiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExLjUiPlJlYWQgdGhlIGFsZXJ0IG1haWxib3g8L3RleHQ+CiAgPHRleHQgeD0iNDQiIHk9IjE2OCIgZmlsbD0iI0ZDQTVBNSIgZm9udC1zaXplPSIxMiI+4oCiPC90ZXh0PgogIDx0ZXh0IHg9IjU2IiB5PSIxNjgiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+Q01DIEV2ZW50czogU0VWRVJFIGl0ZW1zPC90ZXh0PgogIDx0ZXh0IHg9IjU2IiB5PSIxODQiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+dGhhdCBuZXZlciBlbWFpbCDigJQgYmFja3Vwcyw8L3RleHQ+CiAgPHRleHQgeD0iNTYiIHk9IjIwMCIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMS41Ij5jZXJ0aWZpY2F0ZXMsIHRyYWZmaWMgY29udHJvbCw8L3RleHQ+CiAgPHRleHQgeD0iNTYiIHk9IjIxNiIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMS41Ij5oZWFwIGVtZXJnZW5jeTwvdGV4dD4KICA8dGV4dCB4PSI0NCIgeT0iMjQ2IiBmaWxsPSIjRkNBNUE1IiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iNTYiIHk9IjI0NiIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5FeHRlcm5hbCBub2RlIHBvbGw8L3RleHQ+CiAgPHRleHQgeD0iNTYiIHk9IjI2MiIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMS41Ij4ob3BlcmF0aW9uU3RhdGUpLCBjb250aW51b3VzPC90ZXh0PgogIDxyZWN0IHg9IjI1MCIgeT0iODAiIHdpZHRoPSIyMTAiIGhlaWdodD0iMzY0IiBmaWxsPSIjRkZCODAwIiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiNGRkI4MDAiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjM1NSIgeT0iMTA4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNzAwIj5XZWVrbHk8L3RleHQ+CiAgPHRleHQgeD0iMjY0IiB5PSIxMzgiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSIyNzYiIHk9IjEzOCIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5keW5hdHJhY2Uuc2ggc3RhdHVzIC8gY2hlY2s8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIxNTQiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+b24gZXZlcnkgbm9kZTwvdGV4dD4KICA8dGV4dCB4PSIyNjQiIHk9IjE4NCIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMiI+4oCiPC90ZXh0PgogIDx0ZXh0IHg9IjI3NiIgeT0iMTg0IiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExLjUiPm5vZGV0b29sIHN0YXR1cyBhbmQ8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIyMDAiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+X2NsdXN0ZXIvaGVhbHRoPC90ZXh0PgogIDx0ZXh0IHg9IjI2NCIgeT0iMjMwIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIyMzAiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+ZHUgcGVyIHN0b3JlIHZzIGl0cyBjZWlsaW5nPC90ZXh0PgogIDx0ZXh0IHg9IjI2NCIgeT0iMjYwIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIyNjAiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+Q01DIEhvbWU6IExhc3QgYmFja3VwPC90ZXh0PgogIDx0ZXh0IHg9IjI2NCIgeT0iMjkwIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIyOTAiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+QWN0aXZlR2F0ZXM6IFVua25vd24gb3I8L3RleHQ+CiAgPHRleHQgeD0iMjc2IiB5PSIzMDYiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+b3V0IG9mIGRhdGU8L3RleHQ+CiAgPHRleHQgeD0iMjY0IiB5PSIzMzYiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSIyNzYiIHk9IjMzNiIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5BTFIgZXBpc29kZXMsIGRzZm0gdGhyb3VnaHB1dDwvdGV4dD4KICA8cmVjdCB4PSI0NzAiIHk9IjgwIiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjM2NCIgZmlsbD0iIzE0OTZGRiIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSI1NzUiIHk9IjEwOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCI+TW9udGhseTwvdGV4dD4KICA8dGV4dCB4PSI0ODQiIHk9IjEzOCIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMiI+4oCiPC90ZXh0PgogIDx0ZXh0IHg9IjQ5NiIgeT0iMTM4IiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExLjUiPkluc3RhbGxlZCB2cyBzdXBwb3J0ZWQgdmVyc2lvbjwvdGV4dD4KICA8dGV4dCB4PSI0ODQiIHk9IjE2OCIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMiI+4oCiPC90ZXh0PgogIDx0ZXh0IHg9IjQ5NiIgeT0iMTY4IiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExLjUiPkxvYWQgdnMgb25lLXRoaXJkIGhlYWRyb29tPC90ZXh0PgogIDx0ZXh0IHg9IjQ4NCIgeT0iMTk4IiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iNDk2IiB5PSIxOTgiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+UmV0ZW50aW9uIGF1ZGl0OiBzZXNzaW9ucyw8L3RleHQ+CiAgPHRleHQgeD0iNDk2IiB5PSIyMTQiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+Y3VzdG9tIGxvZyByZXRlbnRpb248L3RleHQ+CiAgPHRleHQgeD0iNDg0IiB5PSIyNDQiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSI0OTYiIHk9IjI0NCIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5DZXJ0aWZpY2F0ZSBleHBpcnkgZGF0ZXM8L3RleHQ+CiAgPHRleHQgeD0iNDg0IiB5PSIyNzQiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSI0OTYiIHk9IjI3NCIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5SZW1vdGUtYWNjZXNzIHNjb3BlPC90ZXh0PgogIDx0ZXh0IHg9IjQ4NCIgeT0iMzA0IiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iNDk2IiB5PSIzMDQiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+UmVzdG9yZSBraXQgc3RpbGwgY3VycmVudDwvdGV4dD4KICA8cmVjdCB4PSI2OTAiIHk9IjgwIiB3aWR0aD0iMjEwIiBoZWlnaHQ9IjM2NCIgZmlsbD0iIzczQkUyOCIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjNzNCRTI4IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSI3OTUiIHk9IjEwOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjcwMCI+QWZ0ZXIgZXZlcnkgY2hhbmdlPC90ZXh0PgogIDx0ZXh0IHg9IjcwNCIgeT0iMTM4IiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iNzE2IiB5PSIxMzgiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+SGFyZHdhcmU6IGxvZyBpbmdlc3QgbGltaXQsPC90ZXh0PgogIDx0ZXh0IHg9IjcxNiIgeT0iMTU0IiBmaWxsPSIjQ0JENUUxIiBmb250LXNpemU9IjExLjUiPmxvYWQgYmFsYW5jZXIsIEROUzwvdGV4dD4KICA8dGV4dCB4PSI3MDQiIHk9IjE4NCIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMiI+4oCiPC90ZXh0PgogIDx0ZXh0IHg9IjcxNiIgeT0iMTg0IiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExLjUiPk5vZGUgYWRkZWQ6IGNsZWFudXAgYWZ0ZXI8L3RleHQ+CiAgPHRleHQgeD0iNzE2IiB5PSIyMDAiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtc2l6ZT0iMTEuNSI+dGhlIGxhc3Qgb25lOyB3ZWIgVUkgcm9sZTwvdGV4dD4KICA8dGV4dCB4PSI3MDQiIHk9IjIzMCIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMiI+4oCiPC90ZXh0PgogIDx0ZXh0IHg9IjcxNiIgeT0iMjMwIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExLjUiPk5vZGUgcmVtb3ZlZDogMjQgaCBnYXAsPC90ZXh0PgogIDx0ZXh0IHg9IjcxNiIgeT0iMjQ2IiBmaWxsPSIjQ0JENUUxIiBmb250LXNpemU9IjExLjUiPmhlYWRyb29tIHJlLWNoZWNrZWQ8L3RleHQ+CiAgPHRleHQgeD0iNzA0IiB5PSIyNzYiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTIiPuKAojwvdGV4dD4KICA8dGV4dCB4PSI3MTYiIHk9IjI3NiIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMS41Ij5VcGdyYWRlOiAyNCBoIHdhaXRzOyBzYW1lPC90ZXh0PgogIDx0ZXh0IHg9IjcxNiIgeT0iMjkyIiBmaWxsPSIjQ0JENUUxIiBmb250LXNpemU9IjExLjUiPmJ1aWxkVmVyc2lvbiBvbiBldmVyeSBub2RlPC90ZXh0PgogIDx0ZXh0IHg9IjcwNCIgeT0iMzIyIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEyIj7igKI8L3RleHQ+CiAgPHRleHQgeD0iNzE2IiB5PSIzMjIiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEuNSI+UHJveHkgb3IgZmlyZXdhbGw6IGNoZWNrPC90ZXh0PgogIDx0ZXh0IHg9IjcxNiIgeT0iMzM4IiBmaWxsPSIjQ0JENUUxIiBmb250LXNpemU9IjExLjUiPnRoZSBNaXNzaW9uIENvbnRyb2wgbGluazwvdGV4dD4KICA8bGluZSB4MT0iNDAiIHkxPSI0NjIiIHgyPSI4OTAiIHkyPSI0NjIiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHRleHQgeD0iNDY1IiB5PSI0ODQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM2NDc0OEIiIGZvbnQtc2l6ZT0iMTAiPkVhY2ggaXRlbSBtYXBzIHRvIGEgZG9jdW1lbnRlZCBzaWduYWwgb3IgcnVsZSBpbiBEVE0tMTAgdG8gRFRNLTE2OyB0aGUgZ3JvdXBpbmcgaW50byBhIGNhZGVuY2UgaXMgdGhpcyBzZXJpZXMnIHJlY29tbWVuZGF0aW9uPC90ZXh0Pgo8L3N2Zz4K" alt="A Health-Check Cadence for a Managed Cluster" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Daily | Weekly | Monthly | After every change |
 |-------|--------|---------|--------------------|
-| Read the alert mailbox | dynatrace.sh status / check on every node | Installed vs supported version | Hardware: ingest limit, load balancer, DNS |
+| Read the alert mailbox | dynatrace.sh status / check on every node | Installed vs supported version | Hardware: ingest limit (Log Monitoring), load balancer, DNS |
 | CMC Events: SEVERE items that never email (backups, certificates, traffic control, heap emergency) | nodetool status and _cluster/health | Load vs one-third headroom | Node added: cleanup after the last one; web UI role |
 | External node poll (operationState), continuous | du per store vs its ceiling | Retention audit (sessions, custom log retention) | Node removed: 24 h gap, headroom re-checked |
 | | CMC Home: Last backup | Certificate expiry dates | Upgrade: 24 h waits; same buildVersion on every node |
@@ -717,7 +787,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Nodes of different sizes</strong></td>
-<td>Every node must <em>&quot;Have the same hardware configuration&quot;</em>; <em>&quot;When adding CPUs or RAM, keep all nodes equally sized.&quot;</em></td>
+<td>Every node must <em>&quot;Have the same hardware configuration&quot;</em>; with Log Monitoring, <em>&quot;When adding CPUs or RAM, keep all nodes equally sized.&quot;</em></td>
 </tr>
 <tr>
 <td><strong>Network file systems for live data</strong></td>
@@ -745,7 +815,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Forgetting the change follow-ups</strong></td>
-<td><em>&quot;Update the Managed Cluster ingest limit via Cluster Management Console or REST API whenever hardware changes.&quot;</em>; for a load balancer, <em>&quot;This list needs to be updated after node join or removal.&quot;</em></td>
+<td>With Log Monitoring, <em>&quot;Update the Managed Cluster ingest limit via Cluster Management Console or REST API whenever hardware changes.&quot;</em>; for a load balancer, <em>&quot;This list needs to be updated after node join or removal.&quot;</em></td>
 </tr>
 <tr>
 <td><strong>Assuming a backup is a full copy</strong></td>
@@ -876,7 +946,7 @@ For environments where SVG doesn't render
 <tr>
 <td><a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-sfm-metrics">ActiveGate self-monitoring metrics</a></td>
 <td>Dynatrace docs</td>
-<td>The 70 <code>dsfm:active_gate.*</code> keys (DTM-14)</td>
+<td>The 80 <code>dsfm:active_gate.*</code> keys (DTM-14)</td>
 </tr>
 <tr>
 <td><a href="https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/">Proactive self-monitoring for Dynatrace Managed</a></td>

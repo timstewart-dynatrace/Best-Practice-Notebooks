@@ -1,6 +1,6 @@
 # S2D-08: Dashboard Migration Best Practices
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 11/02/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -67,7 +67,7 @@ By the end of this notebook, you will be able to:
 |--------|-----------|-------|
 | Single Value | Single Value | Key metric display |
 | Line Chart | Line Chart | Timeseries visualization |
-| Bar Chart | Bar Chart | Category comparison |
+| Bar Chart | Categorical chart | Category comparison (Dynatrace's Bar chart shows categories over time) |
 | Pie Chart | Pie Chart | Distribution |
 | Table | Table | Tabular data |
 | Area Chart | Area Chart | Stacked timeseries |
@@ -84,6 +84,8 @@ By the end of this notebook, you will be able to:
 | Scatter Chart | Scatterplot |
 
 The Dynatrace visualization list for dashboards and notebooks includes Gauge, Meter bar, Choropleth map, Dot map and Scatterplot.
+
+> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
 
 <a id="query-translation-examples"></a>
 ## Query Translation Examples
@@ -107,10 +109,10 @@ fetch logs, from:-24h
 | makeTimeseries error_count = count(), interval:5m
 ```
 
-### Bar Chart by Category
+### Categorical Chart by Category
 
 ```dql
-// Bar chart: Errors by service
+// Categorical chart: Errors by service
 // Splunk: index=app level=ERROR | stats count by service
 fetch logs, from:-1h
 | filter status == "ERROR"
@@ -157,10 +159,11 @@ Dynatrace dashboards support variables for interactive filtering:
 // Corrected 08/12/2026: `$variable` references resolve only inside a Dashboard tile — executed as a
 // notebook cell they fail at parse time with "`$` isn't allowed here". The literals below make the
 // cell runnable; the commented line above each filter is the form to paste into a dashboard tile.
+// For a multi-select variable, use the form: | filter in(k8s.cluster.name, array($cluster))
 fetch logs, from:-1h
-// dashboard tile: | filter matchesPhrase(k8s.cluster.name, $cluster)
+// dashboard tile: | filter k8s.cluster.name == $cluster
 | filter isNotNull(k8s.cluster.name)
-// dashboard tile: | filter matchesPhrase(k8s.namespace.name, $namespace)
+// dashboard tile: | filter k8s.namespace.name == $namespace
 | filter isNotNull(k8s.namespace.name)
 | summarize count = count(), by:{loglevel}
 ```
@@ -214,9 +217,9 @@ Variables: `host_name`, `log_source`
 // notebook cell they fail at parse time with "`$` isn't allowed here". The literals below make the
 // cell runnable; the commented line above each filter is the form to paste into a dashboard tile.
 fetch logs, from:-1h
-// dashboard tile: | filter matchesPhrase(host.name, $host_name)
+// dashboard tile: | filter host.name == $host_name
 | filter isNotNull(host.name)
-// dashboard tile: | filter matchesPhrase(log.source, $log_source)
+// dashboard tile: | filter log.source == $log_source
 | filter isNotNull(log.source)
 | summarize count = count(), by:{host.name}
 | sort count desc
@@ -230,9 +233,9 @@ fetch logs, from:-1h
 // notebook cell they fail at parse time with "`$` isn't allowed here". The literals below make the
 // cell runnable; the commented line above each filter is the form to paste into a dashboard tile.
 fetch logs, from:-1h
-// dashboard tile: | filter matchesPhrase(host.name, $host_name)
+// dashboard tile: | filter host.name == $host_name
 | filter isNotNull(host.name)
-// dashboard tile: | filter matchesPhrase(log.source, $log_source)
+// dashboard tile: | filter log.source == $log_source
 | filter isNotNull(log.source)
 | summarize count = count(), by:{host.name, log.source}
 | sort count desc
@@ -250,7 +253,7 @@ Variables: `k8s_cluster`, `k8s_namespace`, `k8s_deployment`
 // notebook cell they fail at parse time with "`$` isn't allowed here". The literals below make the
 // cell runnable; the commented line above each filter is the form to paste into a dashboard tile.
 fetch logs, from:-1h
-// dashboard tile: | filter matchesPhrase(k8s.cluster.name, $k8s_cluster)
+// dashboard tile: | filter k8s.cluster.name == $k8s_cluster
 | filter isNotNull(k8s.cluster.name)
 | summarize count = count(), by:{k8s.cluster.name}
 | sort count desc
@@ -263,7 +266,7 @@ fetch logs, from:-1h
 // notebook cell they fail at parse time with "`$` isn't allowed here". The literals below make the
 // cell runnable; the commented line above each filter is the form to paste into a dashboard tile.
 fetch logs, from:-1h
-// dashboard tile: | filter matchesPhrase(k8s.deployment.name, $k8s_deployment)
+// dashboard tile: | filter k8s.deployment.name == $k8s_deployment
 | filter isNotNull(k8s.deployment.name)
 | summarize count = count(), by:{k8s.cluster.name, k8s.namespace.name, k8s.deployment.name}
 | sort count desc

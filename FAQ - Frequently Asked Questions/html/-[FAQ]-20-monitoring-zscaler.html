@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-20: How Do I Monitor Zscaler With Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 20 — Monitoring Zscaler With Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 11/13/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 20 — Monitoring Zscaler With Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Zscaler sits in the path of everything. Every user reaching a SaaS application, every user reaching a private application, and — where ZDX is licensed — the experience of those users on their own devices. When it degrades, the symptom presents as &quot;the application is slow,&quot; and the application team gets the ticket. That mismatch between where the problem is and where the ticket lands is the reason this integration keeps coming up.</p>
@@ -198,6 +198,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Dynatrace environment</strong></td>
 <td>SaaS with <strong>Grail</strong> and <strong>OpenPipeline</strong></td>
+</tr>
+<tr>
+<td><strong>Query permissions</strong></td>
+<td>To run the example queries: <code>storage:logs:read</code> (<code>fetch logs</code>), <code>storage:metrics:read</code> (<code>timeseries</code>) and <code>storage:smartscape:read</code> (<code>smartscapeNodes</code>), plus <code>storage:buckets:read</code> on the buckets they read — <em>&quot;Ensure that you also have bucket permissions.&quot;</em> (<a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Assign permissions in Grail (DT docs)</a>)</td>
 </tr>
 <tr>
 <td><strong>Network path</strong></td>
@@ -549,7 +553,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>ActiveGate syslog ingestion</strong></td>
-<td>Self-built pipelines only, if you template LSS output to syslog format — the ZPA extension needs its own JSON templates. Environment ActiveGate on Linux, 1.295+; multi-environment ActiveGates are not supported</td>
+<td>Self-built pipelines only, if you template LSS output to syslog format — the ZPA extension needs its own JSON templates. Environment ActiveGate on Linux; multi-environment ActiveGates are not supported</td>
 </tr>
 <tr>
 <td><strong>An existing pipeline product</strong></td>

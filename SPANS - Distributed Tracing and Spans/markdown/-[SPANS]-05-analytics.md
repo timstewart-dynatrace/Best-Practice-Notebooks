@@ -1,6 +1,6 @@
 # SPANS-05: Advanced Span Analytics
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 10/28/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Time-Series Analysis and Complex Aggregations
 This notebook covers advanced analytical techniques for span data, including time-series analysis, trend detection, and complex aggregations for building dashboards and reports.
@@ -56,7 +56,7 @@ fetch spans, from:-24h
 | filter span.kind == "server"
 | makeTimeseries {
     request_count = count(),
-    error_count = countIf(span.status_code == "error")
+    error_count = countIf(span.status_code == "error" or http.response.status_code >= 500)
   }, by:{dt.service.name}, interval: 5m
 ```
 
@@ -77,7 +77,7 @@ fetch spans, from:-1h
 | makeTimeseries {
     request_count = count(),
     p95_duration_ms = percentile(duration / 1ms, 95),
-    error_count = countIf(span.status_code == "error")
+    error_count = countIf(span.status_code == "error" or http.response.status_code >= 500)
   }, by:{dt.service.name}, interval: 10m
 ```
 
@@ -94,7 +94,7 @@ fetch spans, from:-24h
 | fieldsAdd hour_bucket = bin(start_time, 1h)
 | summarize {
     total_requests = count(),
-    errors = countIf(span.status_code == "error")
+    errors = countIf(span.status_code == "error" or http.response.status_code >= 500)
   }, by:{hour_bucket}
 | fieldsAdd error_rate_pct = (errors * 100.0) / total_requests
 | sort hour_bucket asc
@@ -180,7 +180,7 @@ fetch spans, from:-1h
 | filter isNotNull(http.request.method)
 | summarize {
     request_count = count(),
-    error_count = countIf(span.status_code == "error"),
+    error_count = countIf(span.status_code == "error" or http.response.status_code >= 500),
     avg_duration_ms = avg(duration) / 1ms
   }, by:{http.request.method, dt.service.name}
 | sort request_count desc
@@ -199,7 +199,7 @@ fetch spans, from:-1h
 | filter in(span.kind, {"server", "client"})
 | summarize {
     span_count = count(),
-    error_count = countIf(span.status_code == "error"),
+    error_count = countIf(span.status_code == "error" or http.response.status_code >= 500),
     avg_duration_ms = avg(duration) / 1ms,
     p95_duration_ms = percentile(duration, 95) / 1ms
   }, by:{span.kind}
@@ -210,12 +210,13 @@ fetch spans, from:-1h
 // Compare success vs error span characteristics
 fetch spans, from:-1h
 | filter span.kind == "server"
+| fieldsAdd outcome = if(span.status_code == "error" or http.response.status_code >= 500, "error", else: "ok")
 | summarize {
     span_count = count(),
     avg_duration_ms = avg(duration) / 1ms,
     p95_duration_ms = percentile(duration, 95) / 1ms
-  }, by:{span.status_code, dt.service.name}
-| sort dt.service.name, span.status_code
+  }, by:{outcome, dt.service.name}
+| sort dt.service.name, outcome
 | limit 50
 ```
 
@@ -245,7 +246,7 @@ fetch spans, from:-24h
 | filter span.kind == "server"
 | makeTimeseries {
     requests = count(),
-    errors = countIf(span.status_code == "error")
+    errors = countIf(span.status_code == "error" or http.response.status_code >= 500)
   }, interval: 5m
 ```
 

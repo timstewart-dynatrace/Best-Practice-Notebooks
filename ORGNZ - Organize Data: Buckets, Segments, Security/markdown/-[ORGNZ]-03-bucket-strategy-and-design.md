@@ -1,6 +1,6 @@
 # ORGNZ-03: Bucket Strategy and Design
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -11,7 +11,7 @@ A well-defined bucket strategy optimizes query performance, controls costs, and 
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS environment with Grail enabled |
-| **Permissions** | `storage:bucket-definitions:read`, `storage:logs:read` |
+| **Permissions** | `storage:bucket-definitions:read`, `storage:logs:read`, `storage:buckets:read` |
 | **Knowledge** | Completed ORGNZ-02 (Understanding Grail Buckets) |
 | **Data** | At least 1 hour of log data |
 
@@ -259,7 +259,7 @@ There is no `default:` route to set. Where no bucket assignment applies, the rec
 
 ### Routing on primary fields
 
-OneAgent enriches telemetry at the source with standardized **primary fields** from the Semantic Dictionary (`dt.security_context`, `dt.cost.costcenter`, `dt.cost.product`) plus customer-defined **primary tags**. They appear as top-level fields on metrics, spans, logs, business events and Smartscape entities, so bucket assignment can key on them directly (Latest Dynatrace):
+**Primary Grail fields** are built-in Semantic Dictionary fields that *"Dynatrace automatically enriches … on all signals (logs, metrics, spans, events, and problems) and on all relevant Smartscape nodes, without any manual configuration."* Three fields in that set carry values you set yourself: `dt.security_context` (see **ORGNZ-06**), `dt.cost.costcenter` and `dt.cost.product`. Customer-defined **primary tags** come from sources such as OneAgent, Kubernetes labels and annotations, cloud tags and OpenTelemetry resource attributes. All of them are *"available before data enters the processing pipeline"*, so bucket assignment can key on them directly (Latest Dynatrace):
 
 | Matching condition (DQL) | Bucket |
 |---|---|
@@ -273,7 +273,7 @@ Logs from official Dynatrace database extensions already have a built-in bucket,
 
 **Smartscape Ownership integration.** Smartscape entities now carry ownership information that Dynatrace Workflows can read directly — useful when bucket-routing decisions depend on which team owns the producing host or service. See **WFLOW** for the routing-on-ownership pattern.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing), [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline), [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data). Matchers executed as DQL filters on a live tenant 09/24/2026.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing), [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline), [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data), [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags). Matchers executed as DQL filters on a live tenant 09/24/2026.</sub>
 
 <a id="bucket-design-checklist"></a>
 ## Bucket Design Checklist

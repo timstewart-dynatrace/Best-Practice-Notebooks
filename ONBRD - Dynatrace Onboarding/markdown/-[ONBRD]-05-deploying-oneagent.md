@@ -1,6 +1,6 @@
 # ONBRD-05: Deploying OneAgent
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 11/16/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
 
 ## Getting Data Into Dynatrace
 OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.
@@ -29,6 +29,7 @@ OneAgent is the foundation of Dynatrace monitoring. This notebook covers deploym
 - Root/admin access to target hosts
 - Network access from hosts to Dynatrace (port 443) or ActiveGate (ONBRD-03)
 - Cloud integrations configured (ONBRD-04) for full context
+- Grail read permissions for the queries: `storage:entities:read` (`dt.entity.*`), `storage:system:read` (`dt.system.events`), plus `storage:buckets:read` (required with every table permission)
 
 <a id="what-is-oneagent"></a>
 ## 1. What is OneAgent?
@@ -82,7 +83,7 @@ For environments where SVG doesn't render
 | **Bare metal/VMs** | Direct install or package manager |
 | **Kubernetes** | Dynatrace Operator |
 | **OpenShift** | Dynatrace Operator |
-| **AWS ECS** | Task definition sidecar |
+| **AWS ECS** | EC2 launch type: OneAgent as a daemon service · Fargate: code modules through an initContainer in the task definition |
 | **Azure** | VM Extension or AKS Operator |
 | **GCP** | Direct install or GKE Operator |
 
@@ -96,7 +97,7 @@ The `{tenant-id}.apps.dynatrace.com` domain is where the platform UI and apps li
 
 If direct access isn't possible, OneAgents connect through **ActiveGate** (see ONBRD-03).
 
-> <sub>**Sources:** [Deployment API - Download latest OneAgent (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/deployment/oneagent/download-oneagent-latest) — *"GET SaaS https://{your-environment-id}.live.dynatrace.com/api/v1/deployment/installer/agent/{osType}/{installerType}/latest"*, [OneAgent configuration via CLI (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface).</sub>
+> <sub>**Sources:** [Deployment API - Download latest OneAgent (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/deployment/oneagent/download-oneagent-latest) — *"GET SaaS https://{your-environment-id}.live.dynatrace.com/api/v1/deployment/installer/agent/{osType}/{installerType}/latest"*, [OneAgent configuration via CLI (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface), [Monitor Amazon ECS (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-ecs), [Monitor AWS Fargate (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-fargate).</sub>
 
 <a id="generating-a-deployment-token"></a>
 ## 3. Generating a Deployment Token
@@ -118,7 +119,7 @@ Use descriptive names:
 
 > **Important:** Copy the token immediately after creation. It won't be shown again.
 
-> <sub>**Sources:** [Deployment API - Download latest OneAgent (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/deployment/oneagent/download-oneagent-latest) — *"Platform Token / OAuth: Required scope: fleet-management:oneagents:download"*, [Upgrade from access tokens classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Replace Authorization: Api-Token <token> with Authorization: Bearer <platform-token> in every migrated integration."*</sub>
+> <sub>**Sources:** [Deployment API - Download latest OneAgent (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/deployment/oneagent/download-oneagent-latest) — *"Platform Token / OAuth: Required scope: fleet-management:oneagents:download"*, [Upgrade from access tokens classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — *"Replace Authorization: Api-Token <your-classic-access-token> with Authorization: Bearer <your-platform-token> in every upgraded integration."*</sub>
 
 <a id="installation-methods"></a>
 ## 4. Installation Methods
@@ -236,7 +237,7 @@ Both code-level modes inject the same way: the Operator's webhook mutates each n
 
 ### Tokens for Kubernetes
 
-On **Latest Dynatrace**, the Operator documentation now directs you to two **platform tokens** — an Operator token and a Data Ingest token — on a dedicated service user: *"For each Kubernetes cluster, Dynatrace Operator uses two platform tokens associated with a dedicated service user"* ([Platform tokens for Dynatrace Operator (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions)). Existing classic access tokens keep working — the Operator 1.10.0 notes say *"No immediate action is required and existing access tokens continue to be accepted."* See [Tokens and permissions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions) for the platform-token scopes, and [Dynatrace Operator 1.10.0 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-0).
+On **Latest Dynatrace**, the Operator documentation now directs you to two **platform tokens** — an Operator token and a Data Ingest token — on a dedicated service user: *"For each Kubernetes cluster, Dynatrace Operator uses two platform tokens associated with a dedicated service user"* ([Platform tokens for Dynatrace Operator (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions)). Existing classic access tokens keep working — the Operator 1.10.0 notes say *"No immediate action is required and existing access tokens continue to be accepted."* See [Tokens and permissions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions) for the platform-token scopes, and [Dynatrace Operator 1.10.0 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-0).
 
 #### Classic access-token scopes (Dynatrace Classic, or until you move to platform tokens)
 
@@ -248,10 +249,10 @@ Create the Operator token in **Access Tokens** from the *Kubernetes: Dynatrace O
 | `entities.read` | Read topology — *no longer required from Operator v1.7.0* |
 | `settings.read` | Manage the ActiveGate object for Kubernetes API monitoring (optional from Operator v1.7.0) |
 | `settings.write` | Manage the ActiveGate object for Kubernetes API monitoring (optional from Operator v1.7.0) |
-| `DataExport` | Export data (optional) |
+| `DataExport` | Notify the Dynatrace Cluster of graceful shutdown (optional) |
 | `activeGateTokenManagement.create` | Create ActiveGate token (API v2) — needed for any DynaKube that deploys an ActiveGate |
 
-> <sub>**Sources:** [Tokens and permissions Classic (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions-classic) — *"Creates an authentication token for your ActiveGate to connect to the Dynatrace Cluster."*; `entities.read`: *"No longer required with Dynatrace Operator version v1.7.0+"*.</sub>
+> <sub>**Sources:** [Tokens and permissions Classic (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s-classic/deployment/tokens-permissions) — *"Creates an authentication token for your ActiveGate to connect to the Dynatrace Cluster."*; `entities.read`: *"No longer required with Dynatrace Operator version v1.7.0+"*; `DataExport`: *"Notifies the Dynatrace Cluster of graceful shutdown."*</sub>
 
 ### Installation Option 1: Helm (Recommended)
 
@@ -261,12 +262,15 @@ kubectl create namespace dynatrace
 kubectl -n dynatrace create secret generic dynakube --from-literal="apiToken=<API_TOKEN>" --from-literal="dataIngestToken=<DATA_INGEST_TOKEN>"
 
 # Install from the OCI registry, pinned to the version you validated
+# Helm 4.0+: replace --atomic with --rollback-on-failure
 helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --version 1.10.4 \
   --namespace dynatrace \
   --install --atomic \
   --set installCRD=true
 ```
+
+> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*.</sub>
 
 > **Install from the OCI registry.** The Operator 1.11.0 release notes direct Helm installs to `oci://public.ecr.aws/dynatrace/dynatrace-operator`: the legacy `dynatrace/helm-charts` repository is archived, and *"If you can't use OCI, point your Helm repository to dynatrace/dynatrace-operator instead"* (`helm repo add dynatrace https://raw.githubusercontent.com/Dynatrace/dynatrace-operator/main/config/helm/repos/stable`). `1.10.4` ([released 10/22/2026](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4); it adds the CSI driver cleanup fix from 1.10.3 and fixes CVE-2026-111943) is the version validated across these notebooks — it is *"released only on GitHub (Helm and manifests)"*, so OperatorHub and marketplace installs take 1.11.1; Operator **1.11.1** ([released 10/22/2026](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1)) is the newest — validate it on a non-production cluster before moving the pin.
 >
@@ -355,7 +359,7 @@ spec:
 >
 > <sub>**Sources:**</sub>
 > - <sub>[DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters) — *"DynaKube API version v1beta2 is no longer available with Dynatrace Operator version 1.7.0"*</sub>
-> - <sub>[Application observability setup (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/application-observability) — *"CSI driver is optional (see step 2). If enabled, it gets deployed as DaemonSet and results in a CSI driver pod on each node."*</sub>
+> - <sub>[Application observability setup (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability) — *"CSI driver is optional (see step 2). If enabled, it gets deployed as DaemonSet and results in a CSI driver pod on each node."*</sub>
 > - <sub>[Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0)</sub>
 > - <sub>[Use image volumes for code modules injection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/use-image-volumes) — requirements, both annotations, and the registry limit</sub>
 > - <sub>[Migrate to image volumes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-to-image-volume)</sub>
@@ -470,7 +474,7 @@ Dynatrace can leverage Kubernetes labels and annotations for observability:
 |---------|----------|-------------|
 | **Pod labels** | Appear as `[Kubernetes]` context tags on processes | Requires OneAgent code module injection |
 | **Annotations** | Available as custom metadata at Process level | Requires view RBAC permissions |
-| **Namespace labels** | Available via Primary Grail tags | Does not enrich K8s metrics or events |
+| **Namespace labels** | Promoted to primary Grail tags or fields by ingest enrichment rules (Operator 1.10+ and ActiveGate 1.343+, `metadataEnrichment` enabled; the primary-tag target also needs SaaS 1.348+ and ActiveGate 1.345+) | Land on Kubernetes platform metrics and events as well; OneAgent signals need Cloud Native Full Stack or Application Monitoring |
 
 **Requirements:**
 - Service accounts need `view` access via rolebinding/clusterrolebinding
@@ -478,6 +482,8 @@ Dynatrace can leverage Kubernetes labels and annotations for observability:
 - Not all entities receive automatic tags (namespaces, pods, workloads have limited support)
 
 For more control, configure automatic tagging rules: **Settings → Automatically applied tags**
+
+> <sub>**Sources:** [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s) — its coverage table marks *Kubernetes platform metrics* and *Kubernetes events* for both central configuration and dedicated annotations, and *"OneAgent-based enrichment requires the Cloud Native Full Stack or Application Monitoring deployment mode. Classic Full Stack is not supported."*, *"Namespace rule types require Dynatrace Operator version 1.10+ ActiveGate version 1.343+"* and *"The Primary tag target requires Dynatrace Operator version 1.10+ (1.11+ for workload and pod rule types), Dynatrace version 1.348+, and ActiveGate version 1.345+"*</sub>
 
 ### Multi-Tenant / Namespace Isolation
 
@@ -557,13 +563,13 @@ fetch dt.entity.host, from:-7d
 
 ```dql
 // Check discovered services
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | fields entity.name, serviceType
 | summarize service_count = count(), by: {serviceType}
 | sort service_count desc
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "SERVICE"
+//   smartscapeNodes "SERVICE", from:-7d
 //   | fields name, dt.service.sdv1_type
 //   | summarize service_count = count(), by: {dt.service.sdv1_type}
 //   | sort service_count desc
@@ -576,7 +582,7 @@ fetch dt.entity.service
 
 ```dql
 // Check for processes discovered
-fetch dt.entity.process_group
+fetch dt.entity.process_group, from:-7d
 | fields entity.name
 | sort entity.name
 | limit 50

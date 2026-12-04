@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/15/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice for Dynatrace Kubernetes monitoring and DynaKube configuration extracted from the K8S series (notebooks 01-14). Each practice specifies the exact setting, value, priority, and category. Use this as a definitive checklist for new deployments and audits of existing environments.</p>
@@ -162,7 +162,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Operator 1.11.0 (released 10/01/2026).</strong> Removes the <code>v1beta4</code> DynaKube API from the CRD (<em>&quot;Applying DynaKube resources that still use v1beta4 will fail&quot;</em>), adds image-volume code-module injection, which <em>&quot;replaces the CSI driver as the recommended approach&quot;</em> (Kubernetes 1.35+ and containerd 2.2+ or CRI-O 1.33+ required; rule 7), adds <code>spec.kubernetesMonitoring</code> to size the Kubernetes-monitoring ActiveGate separately in one DynaKube, and accepts workload and pod labels and annotations as enrichment sources (rules 39–41). Minimum version for a direct upgrade: 1.6.0. Move the pin to 1.11.1, which adds the CVE-2026-111943 fix to 1.11.0, once you have validated it on a non-production cluster.</p>
 </blockquote>
 <blockquote>
-<p><strong>Token currency note:</strong> Platform Tokens (<code>dt0s16</code>) are the recommended choice for new tenants per Dynatrace SaaS sprint-1.337+; the Operator itself accepts platform tokens from <strong>Operator 1.10.0</strong> (July 15, 2026) — Classic API Tokens (<code>dt0c01</code>) continue to be accepted and remain the working path on earlier Operator versions. See K8S-02 §Prerequisites.</p>
+<p><strong>Token currency note:</strong> Platform Tokens (<code>dt0s16</code>) are what the Operator documentation now directs you to (<em>&quot;For each Kubernetes cluster, Dynatrace Operator uses two platform tokens associated with a dedicated service user&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions">Tokens and permissions (DT docs)</a>); the Operator itself accepts platform tokens from <strong>Operator 1.10.0</strong> (July 15, 2026) — Classic API Tokens (<code>dt0c01</code>) continue to be accepted and remain the working path on earlier Operator versions. See K8S-02 §Prerequisites.</p>
 </blockquote>
 <blockquote>
 <p><strong>Operator 1.10.0 upgrade notes (July 15, 2026):</strong> the ActiveGate <code>TopologySpreadConstraint</code> default changed from <code>DoNotSchedule</code> to <code>ScheduleAnyway</code> — expect an <strong>ActiveGate restart on upgrade</strong> (an explicitly-set <code>whenUnsatisfiable</code> wins, so the recommended posture is to set it; see K8S-02 §8). DynaKube <code>v1beta3</code> was removed in Operator 1.9.0, and <strong><code>v1beta4</code> stopped being served in 1.10.0</strong> (it was deprecated in 1.9.0) — so a <code>v1beta4</code> manifest fails to apply after this upgrade, not merely warns. <code>v1beta5</code> is still served but is itself flagged deprecated from 1.10.0. Target <code>v1beta6</code> for new DynaKubes. The <code>gke-autopilot.yaml</code> release artifact is removed — GKE Autopilot deploys via Helm. Two init containers were introduced — <strong><code>webhook-cert-generator</code></strong> and <strong><code>crd-storage-migrator</code></strong> — which is what an <code>Init:0/1</code> hang is waiting on (K8S-09 §2). 1.10.0 also adds a <strong>CSI-to-ephemeral-volume migration mode</strong>, which turns code-module delivery into a deliberate choice rather than a fixed default — see rule 7 and K8S-12 §2.</p>
@@ -289,7 +289,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>6</td>
 <td>Install operator via Helm OCI, always with an explicit <code>--version</code></td>
-<td><code>helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator --version 1.10.4 --namespace dynatrace --create-namespace --install --atomic</code></td>
+<td><code>helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator --version 1.10.4 --namespace dynatrace --create-namespace --install --atomic</code> (Helm 4.0+: replace <code>--atomic</code> with <code>--rollback-on-failure</code>)</td>
 <td><strong>Critical</strong></td>
 <td>Installation</td>
 </tr>
@@ -352,7 +352,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <p>Migrating CSI → ephemeral (the documented direction) is a Helm-values change plus one workload-restart cycle, not an application change: enable <code>csidriver.migrationMode</code>, restart injected workloads, confirm no pod still mounts <code>csi.oneagent.dynatrace.com</code>, and only then set <code>csidriver.enabled: false</code> — pods still on CSI mounts stop working once the driver is disabled. Migration mode needs Operator 1.10.0 (released July 15, 2026), and estates adopt it on their own schedule. On 1.9.x and earlier you can still run without CSI, but there is no migration mode, so moving an existing cluster off CSI takes longer — the how-to measures migration mode as <em>&quot;a single pod-restart cycle instead of two&quot;</em>. Mechanics and trade-offs: K8S-12 §2–§3.</p>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/Dynatrace/dynatrace-operator/blob/v1.11.0/config/helm/chart/default/values.yaml">Operator Helm chart values, v1.11.0 (Dynatrace GitHub)</a> — <code>csidriver.enabled: true</code>; <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/use-image-volumes">Use image volumes for code modules injection (DT docs)</a> — <em>&quot;ephemeral volume injection needs no privileged access but is storage-inefficient&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/storage">Storage requirements (DT docs)</a> — the per-pod figures; <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/csi-to-ephemeral-volumes">Migrate from CSI driver to ephemeral volumes (DT docs)</a>. The <code>kubernetes.yaml</code> / <code>kubernetes-csi.yaml</code> split is read from the <a href="https://github.com/Dynatrace/dynatrace-operator/releases">Operator release assets (Dynatrace GitHub)</a>, 10/02/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability">full-stack-observability (DT docs)</a> — <em>&quot;If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure&quot;</em>; <a href="https://github.com/Dynatrace/dynatrace-operator/blob/v1.11.0/config/helm/chart/default/values.yaml">Operator Helm chart values, v1.11.0 (Dynatrace GitHub)</a> — <code>csidriver.enabled: true</code>; <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/use-image-volumes">Use image volumes for code modules injection (DT docs)</a> — <em>&quot;ephemeral volume injection needs no privileged access but is storage-inefficient&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/storage">Storage requirements (DT docs)</a> — the per-pod figures; <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/csi-to-ephemeral-volumes">Migrate from CSI driver to ephemeral volumes (DT docs)</a>. The <code>kubernetes.yaml</code> / <code>kubernetes-csi.yaml</code> split is read from the <a href="https://github.com/Dynatrace/dynatrace-operator/releases">Operator release assets (Dynatrace GitHub)</a>, 10/02/2026.</sub></p>
 </blockquote>
 <h3>Required Token Scopes</h3>
 <p>The docs describe platform tokens (Operator 1.10.0+); classic access tokens remain accepted. Full tables: K8S-02 § Prerequisites.</p>
@@ -591,7 +591,7 @@ spec:
 <tr>
 <td>28</td>
 <td>Limit injected technologies when needed</td>
-<td><code>oneagent.dynatrace.com/technologies: &quot;java,nodejs&quot;</code> — <em>&quot;Ignored if the CSI volume is used or node image pull via ephemeral volume is used&quot;</em></td>
+<td><code>oneagent.dynatrace.com/technologies: &quot;java,nodejs&quot;</code> — <em>&quot;Ignored if the CSI volume is used.&quot;</em> (annotation section <em>&quot;deprecated with Dynatrace Operator version 1.5.0&quot;</em>)</td>
 <td>Optional</td>
 <td>Injection</td>
 </tr>
@@ -1019,7 +1019,7 @@ spec:
 <tr>
 <td>68</td>
 <td>Configure proxy via DynaKube spec (not env vars)</td>
-<td><code>spec.proxy.value: https://proxy.example.com:8080</code> or <code>spec.proxy.valueFrom.secretKeyRef</code></td>
+<td><code>spec.proxy.value: https://proxy.example.com:8080</code> or <code>spec.proxy.valueFrom: &lt;secret-name&gt;</code> (a Secret holding the URL under the key <code>proxy</code>)</td>
 <td>Recommended</td>
 <td>Security</td>
 </tr>
@@ -1126,7 +1126,7 @@ spec:
 <tr>
 <td>79</td>
 <td>Alert on Node NotReady</td>
-<td>Built-in <em>Detect node readiness issues</em>, or <code>dt.kubernetes.node.conditions</code> Ready = false for &gt;5 min = Critical</td>
+<td>Built-in <em>Detect node readiness issues</em>, or <code>dt.kubernetes.node.conditions</code> Ready is false or Unknown for &gt;5 min = Critical</td>
 <td><strong>Critical</strong></td>
 <td>Alerting</td>
 </tr>
@@ -1275,13 +1275,13 @@ spec:
 <tr>
 <td>96</td>
 <td>Instrument NGINX Ingress via ConfigMap <code>main-snippet</code></td>
-<td><code>load_module /opt/dynatrace/oneagent-paas/agent/bin/current/linux-musl-x86-64/liboneagentnginx.so;</code></td>
+<td><code>load_module /opt/dynatrace/oneagent-paas/agent/bin/current/linux-musl-x86-64/liboneagentnginx.so;</code>, applied only once OneAgent is running and instruments the ingress-nginx containers; otherwise <em>&quot;NGINX will fail to start&quot;</em> (K8S-12 § 1)</td>
 <td>Recommended</td>
 <td>NGINX</td>
 </tr>
 <tr>
 <td>97</td>
-<td>NGINX instrumentation requires OneAgent 1.227+ and no ARM64</td>
+<td>NGINX instrumentation requires a running OneAgent able to instrument the ingress-nginx containers, and no ARM64</td>
 <td>Pod or container name must contain <code>ingress-nginx-</code> or <code>nginx-ingress-</code></td>
 <td>Recommended</td>
 <td>NGINX</td>
@@ -1339,7 +1339,7 @@ spec:
 <tr>
 <td>103</td>
 <td>Check OneAgent connectivity to tenant</td>
-<td><code>kubectl -n dynatrace exec &lt;oneagent-pod&gt; -c oneagent -- curl -v https://&lt;tenant&gt;.live.dynatrace.com/api/v1/time</code></td>
+<td><code>kubectl -n dynatrace exec &lt;oneagent-pod&gt; -c dynatrace-oneagent -- curl -v https://&lt;tenant&gt;.live.dynatrace.com/api/v1/time</code></td>
 <td>Recommended</td>
 <td>Troubleshooting</td>
 </tr>
@@ -1367,7 +1367,7 @@ spec:
 <tr>
 <td>107</td>
 <td>Collect a support archive for escalation</td>
-<td><code>kubectl exec -n dynatrace deployment/dynatrace-operator -- dynatrace-operator support-archive --stdout &gt; operator-support-archive.zip</code> (K8S-09 § 8)</td>
+<td>Run <code>support-archive</code> from a standalone <code>kubectl run</code> pod with the operator's image and ServiceAccount (K8S-09 § 8); <code>kubectl exec</code> into the operator only as a last resort, since on large clusters it can OOM-kill the Operator</td>
 <td>Optional</td>
 <td>Troubleshooting</td>
 </tr>

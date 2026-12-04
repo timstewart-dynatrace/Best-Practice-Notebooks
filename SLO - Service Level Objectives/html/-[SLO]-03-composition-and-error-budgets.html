@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-03: Composition and Error Budgets</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 11/19/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A single SLI rarely captures a service's health, and a raw SLI percentage is a weak alert signal. This notebook covers the two ideas that make SLOs operationally useful: the <strong>error budget</strong> (and its <strong>burn rate</strong>), and <strong>composition</strong> — combining SLIs into composite and weighted SLOs. The burn-rate query here is validated against a live tenant; the weighted-global calculation is worked end to end with an honest note on what Dynatrace does and does not compute for you.</p>
@@ -177,7 +177,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:metrics:read</code></td>
+<td><code>storage:metrics:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Prior reading</strong></td>

@@ -1,6 +1,6 @@
 # K8S-09: Troubleshooting Kubernetes Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 9 of 14 | **Created:** January 2026 | **Last Updated:** 11/03/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 9 of 14 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Debugging Dynatrace Monitoring in Kubernetes
 When monitoring doesn't work as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic procedures, and resolution steps for Dynatrace Kubernetes monitoring.
@@ -125,11 +125,12 @@ Some failures are not configuration mistakes — they are known defects in speci
 |----------------|-------------------|-------|
 | Not stated in the release notes | **1.9.1** and **1.10.3** (both released October 15, 2026 — adopt on your own schedule), and **1.11.0** | **CSI driver cleanup removes code modules still in use.** The [Operator 1.10.3 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-3) say: *"Fixed an issue where the CSI driver cleanup could delete OneAgent code module binaries still in use by running pods. Without this fix, a container restart (for example, after an out-of-memory termination) could leave the application without its OneAgent files, so the application would no longer be monitored."* The [1.9.1 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-1) and [1.11.0 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0) release notes carry the same fix. |
 | 1.9.0 | **Still open at 1.11.0** — listed under *Known issues* in the 1.11.0 release notes; the fix is cluster-side | **OpenShift only** — the injected init container carries `seccompProfile: RuntimeDefault` by default from 1.9.0 (the `feature.dynatrace.com/init-container-seccomp-profile` flag flipped to `true`). Pods that previously ran under the **`anyuid`** SCC are rejected at admission with `Forbidden: seccomp may not be set` — before scheduling, with no Dynatrace component logging an error. This is not a defect being fixed in a later Operator: the default is unchanged through 1.10.2 (verified from the operator source at each tag, 08/27/2026), the 1.11.0 release notes still list it (*"Since Dynatrace Operator 1.9.0, a RuntimeDefault seccomp profile is applied to the Dynatrace init container by default."*), and the flag that disables it was **marked deprecated for removal** at 1.10.2. The durable fix is a custom SCC that permits `runtime/default` seccomp for the affected workloads. **FAQ-13** covers admission mechanics, the SCC matrix, the custom-SCC manifest and the RBAC gotcha. |
+| 1.11.0 | **Still open at 1.11.1** — listed under *Known issues* in the [1.11.1 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1); workaround: *"Configure Kubernetes monitoring with the kubernetes-monitoring capability in spec.activeGate instead of spec.kubernetesMonitoring."* | **`spec.kubernetesMonitoring` with `spec.trustedCAs`.** *"If your DynaKube configures both spec.kubernetesMonitoring and spec.trustedCAs, Kubernetes monitoring doesn't use the custom CA certificates from spec.trustedCAs. As a result, the ActiveGate may not be able to connect to your Dynatrace environment, and Kubernetes monitoring data may not be reported."* |
 | 1.10.1 and earlier | **1.10.2** (released July 30, 2026 — staged adoption; upgrade on your own schedule) | Four defects fixed at once: (1) **Kubernetes workload and namespace tagging regression** — where several rules matched the same key, each later rule overwrote the previous one; from 1.10.2 **only the first matching rule for a key applies**, which is a *behaviour change*, not just a fix (see K8S-10). (2) **`dynatrace-webhook` `CrashLoopBackOff` on gVisor** runtime-class nodes. (3) **Injected pods hanging at startup** when the OneAgent-binary download init container timed out — the timeout is now 15 minutes. (4) **Metadata-enrichment rules that cannot be applied are now logged** instead of being silently disregarded, so a rule that never took effect is finally visible. |
 | 1.10.1 (OpenShift manifests) | 1.10.1 (corrected manifests re-uploaded 07/2026) | **OpenShift only** — on a fresh install, or an upgrade where the operator resource was deleted first, the operator pod hangs at `Init:0/1` and `dynatrace-webhook` pods stay `0/1`, waiting for a `dynatrace-webhook-certs` secret that is never created. Root cause is a bootstrap deadlock between the two Operator 1.10.x init containers: **`crd-storage-migrator`** waits for webhook readiness, the webhook waits for its cert secret, and the OpenShift manifest omitted the **`webhook-cert-generator`** init container that creates it. Vanilla-Kubernetes Helm and kubectl manifests ship it and are unaffected. **Fix:** re-download the corrected v1.10.1 OpenShift manifests and reinstall — there is no new Operator version. Interim: run the operator image's `certgen` command as a `Job` or `oc run` pod to create the secret and patch the webhook caBundle. |
 | 1.10.0 | 1.10.1 | **Auto-update failures** across ActiveGate, CodeModule, and OneAgent, plus the **OneAgent rollout integrity check hanging** — a rollout that never completes rather than one that visibly fails. The 1.10.0 release notes themselves recommend skipping the release, and it is now flagged **`prerelease: true`** on the [GitHub releases page](https://github.com/Dynatrace/dynatrace-operator/releases) — a structural signal you can check yourself before pinning. **Fix:** upgrade to 1.10.1. |
-| 1.10.0 | 1.10.1 (via feature flag) | **`classicFullstack` only** — OneAgent fails TLS certificate verification when connecting through an **in-cluster ActiveGate**. **Fix:** upgrade to 1.10.1, which introduces the `feature.dynatrace.com/automatic-tls-certificate` feature flag on the DynaKube to restore automatic certificate handling. Do **not** confuse this with the 1.1.0 → 1.5.1 row below — see the note after the table. |
-| 1.8.0 | 1.8.1 | OpenShift OperatorHub-based install — Kubernetes API monitoring missing (1.8.1 shipped as a hotfix ten days after 1.8.0) |
+| 1.10.0 | 1.10.1 | **`classicFullstack` only** — OneAgent fails TLS certificate verification when connecting through an **in-cluster ActiveGate**. **Fix:** upgrade to 1.10.1. TLS certificate verification then works by default; the `feature.dynatrace.com/automatic-tls-certificate` flag only disables it ([Operator 1.10.1 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-1): *"TLS certificate verification is enabled by default and can be disabled via the feature.dynatrace.com/automatic-tls-certificate feature flag."*). Do **not** confuse this with the 1.1.0 → 1.5.1 row below — see the note after the table. |
+| 1.8.0 | 1.8.1 | OpenShift OperatorHub-based install — Kubernetes API monitoring missing (1.8.1 shipped as a hotfix 13 days after 1.8.0) |
 | 1.3.0 | 1.4.1 (mitigated) | CSI driver pods crash frequently — liveness-probe failures under high simultaneous mount load (see below) |
 | 1.1.0 | 1.5.1 | OneAgent pods unable to validate the SSL certificate of a containerized ActiveGate after an Operator upgrade |
 
@@ -148,7 +149,7 @@ kubectl -n dynatrace get pod -l app.kubernetes.io/name=dynatrace-operator \
 > | You are on | Deployment mode | Row that applies | Fix |
 > |------------|-----------------|------------------|-----|
 > | 1.1.0 – 1.5.0 | any | 1.1.0 → 1.5.1 | Upgrade to 1.5.1 or later |
-> | 1.10.0 | `classicFullstack` with an in-cluster ActiveGate | 1.10.0 → 1.10.1 | Upgrade to 1.10.1 and set `feature.dynatrace.com/automatic-tls-certificate` |
+> | 1.10.0 | `classicFullstack` with an in-cluster ActiveGate | 1.10.0 → 1.10.1 | Upgrade to 1.10.1 |
 >
 > A reader on 1.10.x who matches on symptom alone lands on the 1.5.1 fix, which does not cover them — they are already far past 1.5.1. Check your Operator version *and* your `spec.oneAgent` mode before acting.
 
@@ -189,10 +190,10 @@ Alternatively, reduce simultaneous mounts by lowering max pods per node. If none
 **Diagnostic:**
 ```bash
 # Check DaemonSet
-kubectl -n dynatrace get daemonset -l app.kubernetes.io/component=oneagent
+kubectl -n dynatrace get daemonset -l app.kubernetes.io/name=oneagent
 
 # Check pods
-kubectl -n dynatrace get pods -l app.kubernetes.io/component=oneagent -o wide
+kubectl -n dynatrace get pods -l app.kubernetes.io/name=oneagent -o wide
 
 # Describe failing pod
 kubectl -n dynatrace describe pod <oneagent-pod-name>
@@ -212,10 +213,10 @@ kubectl -n dynatrace describe pod <oneagent-pod-name>
 **Diagnostic:**
 ```bash
 # Check OneAgent logs
-kubectl -n dynatrace logs <oneagent-pod> -c oneagent --tail=100
+kubectl -n dynatrace logs <oneagent-pod> -c dynatrace-oneagent --tail=100
 
 # Check connectivity
-kubectl -n dynatrace exec <oneagent-pod> -c oneagent -- curl -v https://<tenant>.live.dynatrace.com/api/v1/deployment/installer/agent/connectioninfo
+kubectl -n dynatrace exec <oneagent-pod> -c dynatrace-oneagent -- curl -v https://<tenant>.live.dynatrace.com/api/v1/deployment/installer/agent/connectioninfo
 ```
 
 **Common Causes:**
@@ -379,7 +380,7 @@ fetch logs, from: now() - 1h
 kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].spec.logMonitoring}'
 
 # Verify OneAgent log collection
-kubectl -n dynatrace exec <oneagent-pod> -c oneagent -- cat /var/lib/dynatrace/oneagent/log/oneagent.log | tail -50
+kubectl -n dynatrace exec <oneagent-pod> -c dynatrace-oneagent -- ls -la /var/log/dynatrace/oneagent/
 ```
 
 **Common Causes:**
@@ -391,13 +392,15 @@ kubectl -n dynatrace exec <oneagent-pod> -c oneagent -- cat /var/lib/dynatrace/o
 | Log volume too high | Configure sampling/filtering |
 | Log format unsupported | Configure custom parsing |
 
+> <sub>**Sources:** [Troubleshooting (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/troubleshooting) — *"By default, OneAgent logs are located in /var/log/dynatrace/oneagent."*</sub>
+
 <a id="connectivity-issues"></a>
 ## 7. Connectivity Issues
 ### Testing Connectivity
 
 ```bash
 # From OneAgent pod
-kubectl -n dynatrace exec <oneagent-pod> -c oneagent -- \
+kubectl -n dynatrace exec <oneagent-pod> -c dynatrace-oneagent -- \
   curl -v https://<tenant>.live.dynatrace.com/api/v1/time
 
 # From ActiveGate pod
@@ -435,10 +438,7 @@ spec:
     value: https://proxy.example.com:8080
   # Or use a secret
   # proxy:
-  #   valueFrom:
-  #     secretKeyRef:
-  #       name: proxy-secret
-  #       key: proxy
+  #   valueFrom: proxy-secret   # name of a Secret holding the proxy URL under the key "proxy"
 ```
 
 <a id="diagnostic-commands"></a>
@@ -456,7 +456,7 @@ echo "\n=== Dynatrace Pods ==="
 kubectl -n dynatrace get pods
 
 echo "\n=== OneAgent DaemonSet ==="
-kubectl -n dynatrace get daemonset -l app.kubernetes.io/component=oneagent
+kubectl -n dynatrace get daemonset -l app.kubernetes.io/name=oneagent
 
 echo "\n=== ActiveGate StatefulSet ==="
 kubectl -n dynatrace get statefulset -l app.kubernetes.io/component=activegate
@@ -467,21 +467,48 @@ kubectl -n dynatrace get events --sort-by='.lastTimestamp' | tail -10
 
 ### Collect a Support Archive (Official Subcommand)
 
-The Operator ships a built-in `support-archive` subcommand that packages version info, logs from all Dynatrace components (OneAgent, ActiveGate, webhook, CSI driver), Kubernetes manifests for operator components and DynaKubes, and troubleshoot output into a single zip — this is what Dynatrace support asks for:
+The Operator ships a built-in `support-archive` subcommand that packages version info, logs from all Dynatrace components (OneAgent, ActiveGate, webhook, CSI driver), Kubernetes manifests for operator components and DynaKubes, and troubleshoot output into a single zip — this is what Dynatrace support asks for. The troubleshooting page runs it from a standalone pod that uses the operator's image and ServiceAccount, with its own memory limit:
+
+```bash
+IMAGE=$(kubectl get deployment -n dynatrace dynatrace-operator -o jsonpath='{.spec.template.spec.containers[0].image}') && \
+kubectl run -n dynatrace support-archive \
+  --image="$IMAGE" \
+  --restart=Never \
+  --attach \
+  --pod-running-timeout=5m \
+  --overrides='{
+    "spec": {
+      "serviceAccountName": "dynatrace-operator",
+      "securityContext": {"seccompProfile": {"type": "RuntimeDefault"}},
+      "containers": [{
+        "name": "support-archive",
+        "image": "'"$IMAGE"'",
+        "args": ["support-archive", "--stdout", "--delay=10"],
+        "resources": {"limits": {"memory": "512Mi"}},
+        "securityContext": {
+          "allowPrivilegeEscalation": false,
+          "capabilities": {"drop": ["ALL"]},
+          "privileged": false,
+          "runAsNonRoot": true,
+          "runAsUser": 1001,
+          "runAsGroup": 1001,
+          "seccompProfile": {"type": "RuntimeDefault"}
+        }
+      }]
+    }
+  }' \
+  > operator-support-archive.zip && \
+kubectl delete pod -n dynatrace support-archive
+```
+
+**Last resort: run it inside the operator pod.** *"If creating a standalone pod is not possible due to cluster restrictions, you can run the support-archive command directly inside the operator pod as a last resort."* The page warns that *"on large clusters, the volume of collected pod data can cause Dynatrace Operator to exceed its memory limit, resulting in an out-of-memory (OOM) kill that terminates Dynatrace Operator container."*
 
 ```bash
 kubectl exec -n dynatrace deployment/dynatrace-operator -- \
   dynatrace-operator support-archive --stdout > operator-support-archive.zip
 ```
 
-If the operator pod itself won't start, run the archive from a standalone pod using the operator's ServiceAccount and image:
-
-```bash
-kubectl run -n dynatrace support-archive --rm -i \
-  --overrides='{ "spec": { "serviceAccount": "dynatrace-operator" } }' \
-  --restart Never --image <operator-image> -- \
-  support-archive --delay 10 --stdout > support-archive.zip
-```
+> <sub>**Sources:** [Troubleshoot Dynatrace Operator (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/troubleshooting) — *"If creating a standalone pod is not possible due to cluster restrictions, you can run the support-archive command directly inside the operator pod as a last resort."*</sub>
 
 ### Collect Support Bundle (Manual Fallback)
 
@@ -503,7 +530,7 @@ kubectl -n dynatrace get events > events.txt
 kubectl -n dynatrace logs -l app.kubernetes.io/name=dynatrace-operator > operator.log
 
 # OneAgent logs (one pod)
-kubectl -n dynatrace logs $(kubectl -n dynatrace get pods -l app.kubernetes.io/component=oneagent -o jsonpath='{.items[0].metadata.name}') -c oneagent > oneagent.log
+kubectl -n dynatrace logs $(kubectl -n dynatrace get pods -l app.kubernetes.io/name=oneagent -o jsonpath='{.items[0].metadata.name}') -c dynatrace-oneagent > oneagent.log
 
 # Package
 cd ..
@@ -593,57 +620,57 @@ The Dynatrace community maintains a curated [Kubernetes/OpenShift troubleshootin
 
 | Error / Symptom | Resolution |
 |-----------------|------------|
-| `CrashLoopBackOff: Downgrading OneAgent is not supported, please uninstall the old version first` | [Downgrading OneAgent (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/CrashLoopBackOff-Downgrading-OneAgent-is-not-supported-uninstall/ta-p/230199) |
-| Crash loop on pods when installing OneAgent | [Crash loop on install (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Crash-loop-on-pods-when-installing-OneAgent/ta-p/230200) |
-| Deployment succeeded but `dynatrace-oneagent` container not ready / not running / no meaningful logs / image can't be pulled | ["Deployment seems successful, but…" family (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Deployment-seems-successful-but-the-dynatrace-oneagent-container/ta-p/230201) — sibling articles cover each variant |
-| `ImagePullBackOff` on OneAgent / ActiveGate pods | [ImagePullBackoff (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/ImagePullBackoff-error-on-OneAgent-and-ActiveGate-pods/ta-p/230212); on Kubernetes 1.35+ with a private registry, *"the kubelet verifies pull credentials per pod, even for images already cached on the node"*, so injected pods without their own pull secret fail with `ImagePullBackOff` — see [Use a private registry (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/container-registries/use-private-registry) and ONBRD-05 §5 |
-| `CannotPullContainerError` | [CannotPullContainerError (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/CannotPullContainerError/ta-p/230208) |
-| No Dynatrace pods scheduled on control-plane nodes | [Control-plane taints/tolerations (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/No-pods-scheduled-on-control-plane-nodes/ta-p/230206) |
-| Error applying the DynaKube custom resource on GKE | [GKE custom resource error (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Error-when-applying-the-custom-resource-on-GKE/ta-p/230207) |
-| Pods stuck in `Terminating` after an upgrade | [Pods stuck terminating (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Pods-stuck-in-Terminating-state-after-upgrade/ta-p/230197) |
-| OneAgent / CSI pod count doesn't match node count | [OA/CSI pod count mismatch (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Dynatrace-Operator-Having-a-different-number-of-OA-CSI-pods-than/ta-p/262171) |
+| `CrashLoopBackOff: Downgrading OneAgent is not supported, please uninstall the old version first` | [Downgrading OneAgent (Dynatrace community)](https://community.dynatrace.com/t/crashloopbackoff-downgrading-oneagent-is-not-supported-uninstall-the-old-version-first/42893) |
+| Crash loop on pods when installing OneAgent | [Crash loop on install (Dynatrace community)](https://community.dynatrace.com/t/crash-loop-on-pods-when-installing-oneagent/42894) |
+| Deployment succeeded but `dynatrace-oneagent` container not ready / not running / no meaningful logs / image can't be pulled | ["Deployment seems successful, but…" family (Dynatrace community)](https://community.dynatrace.com/t/deployment-seems-successful-but-the-dynatrace-oneagent-container-doesnt-show-up-as-ready/42895) — sibling articles cover each variant |
+| `ImagePullBackOff` on OneAgent / ActiveGate pods | [ImagePullBackoff (Dynatrace community)](https://community.dynatrace.com/t/imagepullbackoff-error-on-oneagent-and-activegate-pods/42906); on Kubernetes 1.35+ with a private registry, *"the kubelet verifies pull credentials per pod, even for images already cached on the node"*, so injected pods without their own pull secret fail with `ImagePullBackOff` — see [Use a private registry (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/container-registries/use-private-registry) and ONBRD-05 §5 |
+| `CannotPullContainerError` | [CannotPullContainerError (Dynatrace community)](https://community.dynatrace.com/t/cannotpullcontainererror/42902) |
+| No Dynatrace pods scheduled on control-plane nodes | [Control-plane taints/tolerations (Dynatrace community)](https://community.dynatrace.com/t/no-pods-scheduled-on-control-plane-nodes/42900) |
+| Error applying the DynaKube custom resource on GKE | [GKE custom resource error (Dynatrace community)](https://community.dynatrace.com/t/error-when-applying-the-custom-resource-on-gke/42901) |
+| Pods stuck in `Terminating` after an upgrade | [Pods stuck terminating (Dynatrace community)](https://community.dynatrace.com/t/pods-stuck-in-terminating-state-after-upgrade/42891) |
+| OneAgent / CSI pod count doesn't match node count | [OA/CSI pod count mismatch (Dynatrace community)](https://community.dynatrace.com/t/dynatrace-operator-having-a-different-number-of-oa-csi-pods-than-actual-k8s-nodes/48843) |
 
 ### Connectivity and Authentication
 
 | Error / Symptom | Resolution |
 |-----------------|------------|
-| `There was an error with the TLS handshake` | [TLS handshake (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/There-was-an-error-with-the-TLS-handshake/ta-p/230213) |
-| `Invalid bearer token` | [Invalid bearer token (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Invalid-bearer-token/ta-p/230214) |
-| Problem with ActiveGate token | [ActiveGate token (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Problem-with-ActiveGate-token/ta-p/230211) |
-| `Internal error occurred: failed calling webhook (…) x509: certificate signed by unknown authority` | [Webhook x509 certificate (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Internal-error-occurred-failed-calling-webhook-x509-certificate/ta-p/230216) |
-| `Could not check credentials. Process is started by other user` | [Credentials / process user (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Could-not-check-credentials-Process-is-started-by-other-user/ta-p/230215) |
-| OneAgent unable to connect when Istio is enabled | [OneAgent + Istio connectivity (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/OneAgent-unable-to-connect-when-using-Istio/ta-p/230217) |
-| Dynatrace Kubernetes service missing / creation fails with Istio enabled | [Istio service creation (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Dynatrace-Service-could-be-missing-when-Istio-is-enabled/ta-p/233608) |
-| Connectivity issues with Calico network policies | [Calico connectivity (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Connectivity-issues-when-using-Calico/ta-p/230218) |
+| `There was an error with the TLS handshake` | [TLS handshake (Dynatrace community)](https://community.dynatrace.com/t/there-was-an-error-with-the-tls-handshake/42907) |
+| `Invalid bearer token` | [Invalid bearer token (Dynatrace community)](https://community.dynatrace.com/t/invalid-bearer-token/42908) |
+| Problem with ActiveGate token | [ActiveGate token (Dynatrace community)](https://community.dynatrace.com/t/problem-with-activegate-token/42905) |
+| `Internal error occurred: failed calling webhook (…) x509: certificate signed by unknown authority` | [Webhook x509 certificate (Dynatrace community)](https://community.dynatrace.com/t/internal-error-occurred-failed-calling-webhook-x509-certificate-signed-by-unknown-authority/42910) |
+| `Could not check credentials. Process is started by other user` | [Credentials / process user (Dynatrace community)](https://community.dynatrace.com/t/could-not-check-credentials-process-is-started-by-other-user/42909) |
+| OneAgent unable to connect when Istio is enabled | [OneAgent + Istio connectivity (Dynatrace community)](https://community.dynatrace.com/t/oneagent-unable-to-connect-when-using-istio/42911) |
+| Dynatrace Kubernetes service missing / creation fails with Istio enabled | [Istio service creation (Dynatrace community)](https://community.dynatrace.com/t/dynatrace-service-could-be-missing-when-istio-is-enabled/43496) |
+| Connectivity issues with Calico network policies | [Calico connectivity (Dynatrace community)](https://community.dynatrace.com/t/connectivity-issues-when-using-calico/42912) |
 
 ### Injection
 
 | Error / Symptom | Resolution |
 |-----------------|------------|
-| Cloud Native Full-Stack pods not injected — systematic validation walkthrough | [CNFS pod injection validation (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Dynatrace-Operator-Cloud-Native-Full-Stack-Pod-Injection/ta-p/264697) |
-| Application pods can't start post-injection | [Pods can't start post-injection (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Application-pods-can-t-start-post-injection-with-quot/ta-p/273048) |
+| Cloud Native Full-Stack pods not injected — systematic validation walkthrough | [CNFS pod injection validation (Dynatrace community)](https://community.dynatrace.com/t/dynatrace-operator-cloud-native-full-stack-pod-injection-validation-and-troubleshooting/49248) |
+| Application pods can't start post-injection | [Pods can't start post-injection (Dynatrace community)](https://community.dynatrace.com/t/application-pods-cant-start-post-injection-with-mountvolume-setup-failed-error/50798) |
 | OpenShift: injected pods rejected at admission (seccomp × SCC) | FAQ-13 — Dynatrace injection and OpenShift SCCs |
-| `MountVolume` error migrating Classic Full-Stack → Cloud Native Full-Stack | [CFS→CNFS MountVolume error (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/MountVolume-Error-while-migrating-from-ClassicFullstack-to/ta-p/260612) |
+| `MountVolume` error migrating Classic Full-Stack → Cloud Native Full-Stack | [CFS→CNFS MountVolume error (Dynatrace community)](https://community.dynatrace.com/t/mountvolume-error-while-migrating-from-classicfullstack-to-cloudnativefullstack-monitoring-mode-dynatrace-in-kubernetes-openshift-cluster/48554) |
 | Injection skipped with a `reason` annotation | Section 5 above — documented reason codes |
 
 ### Data Gaps and Metrics
 
 | Error / Symptom | Resolution |
 |-----------------|------------|
-| Deployment successful but no monitoring data in Dynatrace | [No monitoring data (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Deployment-was-successful-but-monitoring-data-isn-t-available-in/ta-p/230205) |
-| Gaps in cluster monitoring after changing Kubernetes settings | [Gaps after settings change (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Why-are-there-gaps-in-Kubernetes-monitoring-of-a-cluster-after-I/ta-p/232510) |
-| Node memory usage reported greater than memory limits | [Node memory vs limits (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Kubernetes-Node-memory-usage-is-greater-than-memory-limits/ta-p/241886) |
-| PVC metrics not showing data | [PVC not showing data (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Troubleshooting-PVC-not-showing-data/ta-p/245026) |
-| "Monitoring not available" problem on an inactive cluster | [Inactive cluster (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Monitoring-not-available-problem-for-inactive-Kubernetes-cluster/ta-p/262296) |
+| Deployment successful but no monitoring data in Dynatrace | [No monitoring data (Dynatrace community)](https://community.dynatrace.com/t/deployment-was-successful-but-monitoring-data-isnt-available-in-dynatrace/42899) |
+| Gaps in cluster monitoring after changing Kubernetes settings | [Gaps after settings change (Dynatrace community)](https://community.dynatrace.com/t/why-are-there-gaps-in-kubernetes-monitoring-of-a-cluster-after-i-change-the-kubernetes-settings-for-this-cluster/43315) |
+| Node memory usage reported greater than memory limits | [Node memory vs limits (Dynatrace community)](https://community.dynatrace.com/t/kubernetes-node-memory-usage-is-greater-than-memory-limits/45010) |
+| PVC metrics not showing data | [PVC not showing data (Dynatrace community)](https://community.dynatrace.com/t/troubleshooting-pvc-not-showing-data/45473) |
+| "Monitoring not available" problem on an inactive cluster | [Inactive cluster (Dynatrace community)](https://community.dynatrace.com/t/monitoring-not-available-problem-for-inactive-kubernetes-cluster/48867) |
 | Which dashboards / alerts / SLOs still use deprecated Kubernetes metrics? | [Deprecated K8s metrics audit (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Which-of-my-custom-dashboards-custom-alerts-and-SLOs-use/ta-p/198098) |
 
 ### Prometheus Annotation Scraping
 
 | Error / Symptom | Resolution |
 |-----------------|------------|
-| Excluded Prometheus metrics still fetched by ActiveGate | [Excluded metrics still fetched (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Excluded-Prometheus-metrics-are-still-fetched-by-ActiveGate/ta-p/262203) |
-| Prometheus metrics missing | [Missing Prometheus metrics (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/How-to-troubleshoot-missing-Prometheus-metrics/ta-p/211379) |
-| `Counter metric cache limit exceeded` warning in ActiveGate logs | [Counter metric cache limit (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/A-warning-message-quot-Counter-metric-cache-limit-exceeded-quot/ta-p/264981) |
+| Excluded Prometheus metrics still fetched by ActiveGate | [Excluded metrics still fetched (Dynatrace community)](https://community.dynatrace.com/t/excluded-prometheus-metrics-are-still-fetched-by-activegate/48850) |
+| Prometheus metrics missing | [Missing Prometheus metrics (Dynatrace community)](https://community.dynatrace.com/t/how-to-troubleshoot-missing-prometheus-metrics/39588) |
+| `Counter metric cache limit exceeded` warning in ActiveGate logs | [Counter metric cache limit (Dynatrace community)](https://community.dynatrace.com/t/a-warning-message-counter-metric-cache-limit-exceeded-in-ag-logs/49303) |
 
 ## Summary
 
@@ -671,8 +698,8 @@ In this notebook, you learned:
 - [Kubernetes/OpenShift troubleshooting map (Dynatrace community)](https://community.dynatrace.com/t/kubernetes-openshift-troubleshooting-map/49142)
 - [Dynatrace Operator releases (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases)
 - [Operator 1.10.2 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-2)
-- [Kubernetes Operator CSI driver crashes frequently (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Kubernetes-Operator-CSI-driver-crashes-frequently/ta-p/272021)
-- [Cloud Native Full-Stack pod injection validation (Dynatrace community)](https://community.dynatrace.com/t5/Troubleshooting/Dynatrace-Operator-Cloud-Native-Full-Stack-Pod-Injection/ta-p/264697)
+- [Kubernetes Operator CSI driver crashes frequently (Dynatrace community)](https://community.dynatrace.com/t/kubernetes-operator-csi-driver-crashes-frequently/50639)
+- [Cloud Native Full-Stack pod injection validation (Dynatrace community)](https://community.dynatrace.com/t/dynatrace-operator-cloud-native-full-stack-pod-injection-validation-and-troubleshooting/49248)
 
 ---
 

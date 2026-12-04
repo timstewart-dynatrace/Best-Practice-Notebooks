@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-03: Executive Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Executive dashboards distill complex observability data into a handful of business-meaningful KPIs. The goal is not to show everything — it is to show exactly what a decision-maker needs to assess system health in under 30 seconds. This notebook covers KPI selection, single-value tiles, trend lines, traffic-light patterns, MTTR calculations, and how to tell a story with data while avoiding information overload.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:events:read</code>, <code>storage:metrics:read</code>, <code>storage:spans:read</code></td>
+<td><code>storage:events:read</code>, <code>storage:metrics:read</code>, <code>storage:spans:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -239,7 +239,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><strong>Availability %</strong></td>
-<td>Uptime as a percentage of total time</td>
+<td>Successful requests as a % of total (§2), or an SLO</td>
 <td>Single value</td>
 <td>Green: &gt;99.9%, Yellow: &gt;99.5%, Red: &lt;99.5%</td>
 </tr>
@@ -338,8 +338,8 @@ fetch dt.davis.problems, from:-7d
 <td><strong>≈0</strong> — right field, right case, wrong logic. <code>span.status_code</code> is <strong>null on successful spans</strong>, and <code>!=</code> against null yields null, not true</td>
 </tr>
 <tr>
-<td><strong><code>total - countIf(span.status_code == &quot;error&quot;)</code></strong></td>
-<td><strong>99.598%</strong> — the correct figure for the same 24 h window, on a validation tenant, 08/11/2026</td>
+<td><strong><code>total - countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)</code></strong></td>
+<td><strong>99.91%</strong> — the correct figure for a 24 h window on a validation tenant, 12/02/2026. Count HTTP 5xx too: a server span can fail with a 5xx and no error status</td>
 </tr>
 </tbody>
 </table>
@@ -355,7 +355,7 @@ fetch spans, from:-24h
 | filter span.kind == &quot;server&quot;
 | summarize {
     total = count(),
-    errors = countIf(span.status_code == &quot;error&quot;)
+    errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)
   }
 | fieldsAdd successes = total - errors
 | fieldsAdd availability_pct = round(100.0 * successes / total, decimals: 3)
@@ -429,7 +429,7 @@ fetch dt.davis.problems, from:-7d
 <pre><code class="language-dql">// Service health score — composite metric for executive dashboard
 fetch spans, from:-1h
 | filter span.kind == &quot;server&quot;
-| summarize {total = count(), errors = countIf(span.status_code == &quot;error&quot;), p95_ns = percentile(duration, 95)}, by:{dt.entity.service}
+| summarize {total = count(), errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500), p95_ns = percentile(duration, 95)}, by:{dt.entity.service}
 | fieldsAdd error_rate = 100.0 * errors / total
 | fieldsAdd p95_ms = p95_ns / 1ms
 | fieldsAdd error_penalty = if(error_rate &gt; 5, then: 50, else: if(error_rate &gt; 1, then: 20, else: 0))
@@ -532,6 +532,10 @@ fetch dt.davis.problems, from:-30d
 </tr>
 </tbody>
 </table>
+<p>Here a <em>row</em> is a horizontal band of tiles, not a dashboard <strong>row</strong> container. Keep the top band outside any dashboard row: <em>&quot;Rows are collapsed by default when someone opens the dashboard&quot;</em>, and <em>&quot;Tiles that aren't in a row sit at the top of the dashboard, above the first row&quot;</em>.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-row">Group dashboard tiles into rows (DT docs)</a>.</sub></p>
+</blockquote>
 <h3>Storytelling Principles</h3>
 <ol>
 <li><strong>Lead with the headline</strong> — the top row answers &quot;are we healthy?&quot; in 3 numbers</li>

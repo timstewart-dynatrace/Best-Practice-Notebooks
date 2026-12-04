@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-07: Sharing and Reporting</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A dashboard only delivers value when the right people can access it. This final notebook in the DASH series covers the full lifecycle of dashboard distribution — permission models, sharing with teams and stakeholders, scheduled reports via Dynatrace Workflows, exporting dashboard snapshots, managing dashboards as code through the Documents API, and version control patterns that keep your dashboard library maintainable.</p>
@@ -179,11 +179,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>document:documents:write</code>, <code>document:direct-shares:write</code>, <code>automation:workflows:write</code></td>
+<td><code>document:documents:write</code>, <code>document:direct-shares:write</code>, <code>automation:workflows:write</code>; to run the DQL cells, <code>storage:system:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code>, <code>storage:logs:read</code>, <code>storage:entities:read</code> and <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>API Access</strong></td>
-<td>For dashboard-as-code: a platform token or OAuth client with <code>document:documents:read</code> and <code>document:documents:write</code> (Monaco requires an OAuth client for documents — see §5). Dashboards are documents, not Settings objects</td>
+<td>For dashboard-as-code: a platform token or OAuth client with <code>document:documents:read</code> and <code>document:documents:write</code> (Monaco CLI 2.24.0+ accepts a platform token or an OAuth client for documents — see §5). Dashboards are documents, not Settings objects</td>
 </tr>
 <tr>
 <td><strong>Prior Reading</strong></td>
@@ -339,6 +339,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Removing the permission does not revoke links.</strong> <em>&quot;Removing permissions doesn't automatically delete existing links.&quot;</em> Existing links stay reachable until they are deleted or deactivated through the Public Access Admin API.</li>
 <li><strong>Some tiles do not display.</strong> <em>&quot;Tiles with a Davis analyzer enabled&quot;</em>, SLO tiles and image tiles show <em>&quot;Tile not supported&quot;</em> on a shared dashboard.</li>
 <li><strong>Turning off the IP allowlist on a link needs a third permission:</strong> <em>&quot;the public-access:shares.ip-allowlist:write permission&quot;</em>.</li>
+<li><strong>It is a snapshot.</strong> <em>&quot;Editing the dashboard doesn't automatically update existing links&quot;</em>; <em>&quot;affected link cards show a Publish changes link in the Share externally panel&quot;</em>. <em>&quot;Viewers always see the dashboard with those variable values. Variables aren't interactive.&quot;</em> A shared link's data <em>&quot;can be up to a minute behind the same dashboard viewed while logged in.&quot;</em></li>
 </ul>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
@@ -365,8 +366,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><code>[Tier] - [Team/Service] - [Purpose]</code> e.g., &quot;Ops - Checkout - Service Health&quot;</td>
 </tr>
 <tr>
-<td><strong>Tags</strong></td>
-<td>Tag dashboards with tier, team, and service for easy filtering</td>
+<td><strong>Labels</strong></td>
+<td>Label dashboards with tier, team, and service for easy filtering</td>
 </tr>
 <tr>
 <td><strong>Ownership registry</strong></td>
@@ -386,6 +387,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <blockquote>
 <p><sub><strong>Dictionary:</strong> model <code>query_execution_event</code> (<code>data_object</code> <code>dt.system.events</code>), whose fields include <code>client.application_context</code> and <code>client.source</code>; model <code>audit_event</code> (<code>dt.system.events</code>), read 09/28/2026.</sub></p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new">Dashboards (DT docs)</a> — labels: <em>&quot;Labels let you organize and filter your dashboards.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Dashboard usage proxy: tile queries run by the Dashboards app, per dashboard, last 90 days.
 // Document reads are not audited, so this counts query executions, not views.
@@ -441,7 +445,7 @@ fetch dt.davis.problems, from:-7d
 <pre><code class="language-dql">// Daily error rate by service — automated operations report
 fetch spans, from:-24h
 | filter span.kind == &quot;server&quot;
-| summarize {total = count(), errors = countIf(span.status_code == &quot;error&quot;)}, by:{dt.entity.service}
+| summarize {total = count(), errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)}, by:{dt.entity.service}
 | fieldsAdd error_rate_pct = round(100.0 * errors / total, decimals: 2)
 | filter error_rate_pct &gt; 1.0
 | sort error_rate_pct desc
@@ -499,12 +503,17 @@ fetch logs, from:-24h
 </thead>
 <tbody>
 <tr>
+<td><strong>Print view</strong> (SaaS 1.350+, Chrome and Edge only)</td>
+<td>PDF</td>
+<td>Whole-dashboard PDF report for email or audit</td>
+</tr>
+<tr>
 <td><strong>Screenshot</strong></td>
 <td>PNG/PDF</td>
 <td>Quick sharing, email attachments</td>
 </tr>
 <tr>
-<td><strong>Dashboard JSON export</strong></td>
+<td><strong>Dashboard JSON export</strong> (dashboard menu → <em>Download</em>, or the Documents API below)</td>
 <td>JSON</td>
 <td>Backup, migration between environments</td>
 </tr>
@@ -520,6 +529,10 @@ fetch logs, from:-24h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Print view — SaaS 1.350 (staged tenant rollout from 11/04/2026).</strong> <em>&quot;You can export an entire dashboard as a PDF.&quot;</em> <em>&quot;Print view displays a dashboard in a dedicated print layout. From there, you can print the dashboard or save it as a PDF file.&quot;</em> Verify it has reached your tenant; until then, a screenshot remains the working path.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">sprint-350 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new">dashboards-new (DT docs)</a> — <em>&quot;Print view is available only in the Chrome and Edge browsers.&quot;</em>; <em>&quot;Download writes the dashboard to a JSON file that you can import.&quot;</em></sub></p>
+</blockquote>
 <h3>Dashboard JSON for Backup</h3>
 <p>Export the dashboard definition as JSON for version control or migration.</p>
 <pre><code class="language-bash"># Fetch a dashboard via the Documents API (platform token or OAuth client with document:documents:read)
@@ -565,7 +578,7 @@ curl -X GET &quot;https://&lt;environment&gt;.apps.dynatrace.com/platform/docume
 </table>
 <h3>Validate the Payload Before You Merge It</h3>
 <blockquote>
-<p><strong>A dashboard that fails validation does not load (SaaS 1.344, restated and tightened in SaaS 1.346).</strong> SaaS 1.344 was published 07/27/2026 (rollout from 07/29/2026) and SaaS 1.346 restates the rule verbatim: <em>&quot;Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them.&quot;</em> Two sprints have now shipped this, so treat it as <strong>current behavior</strong> rather than something to wait for — while still confirming which version your tenant runs, because the enforcement arrives with the version. Before 1.344, a dashboard whose payload failed validation still loaded and surfaced validation warnings; now it does not load at all until fixed. Dynatrace names dashboards <strong>created externally via API or by AI tooling</strong> as the most affected population — which is precisely what every approach in the table above produces. Treat the warning state as a grace period, not a supported state — and note that 1.346 describes the rules as <em>stricter</em> again, so a payload that squeaked past 1.344 is not guaranteed to pass.</p>
+<p><strong>A dashboard that fails validation does not load (SaaS 1.346).</strong> SaaS 1.346 (rollout from 08/25/2026) states the rule: <em>&quot;Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them.&quot;</em> Treat it as <strong>current behavior</strong> rather than something to wait for — while still confirming which version your tenant runs, because the enforcement arrives with the version. Before 1.346, a dashboard whose payload failed validation still loaded and surfaced validation warnings; now it does not load at all until fixed. Dynatrace names dashboards <strong>created externally via API or by AI tooling</strong> as the most affected population — which is precisely what every approach in the table above produces. Treat the warning state as a grace period, not a supported state — and note that 1.346 describes the rules as <em>stricter</em>, so a payload that used to load with warnings is not guaranteed to pass.</p>
 <p><strong>Gate every payload before you merge it:</strong></p>
 <ol>
 <li>Deploy it to a <strong>non-production tenant</strong> and open the dashboard in the Dashboards app.</li>
@@ -577,7 +590,7 @@ curl -X GET &quot;https://&lt;environment&gt;.apps.dynatrace.com/platform/docume
 <blockquote>
 <p><strong>Invalid query limits and Davis settings are removed — SaaS 1.350 (staged tenant rollout from 11/04/2026).</strong> <em>&quot;Dynatrace applies stricter rules to dashboards and will remove these options if they don't pass validation&quot;</em>: query limits (<code>tiles.*.querySettings</code>) and analyze-and-alert options (<code>tiles.*.davis</code>). <em>&quot;Dashboard tiles that contain invalid data in the querySettings or davis configuration in their JSON will see those settings removed.&quot;</em> This <em>&quot;will mainly affect dashboards created or modified via the API or external AI tools.&quot;</em> <em>&quot;The old configuration can be recovered from the version history and re-applied&quot;</em>: select <em>Version history</em> from the dashboard menu, download a version from before the change, then paste its contents in <em>Edit JSON</em> — <em>&quot;Errors in querySettings and davis will be shown, and you will need to resolve them to continue.&quot;</em> Verify the release has reached your tenant.</p>
 </blockquote>
-<p>The export → modify → review → deploy workflow described in §6 remains the working path. 1.344 raises the cost of skipping its validation step; it does not replace the workflow.</p>
+<p>The export → modify → review → deploy workflow described in §6 remains the working path. 1.346 raises the cost of skipping its validation step; it does not replace the workflow.</p>
 <h3>Monaco Configuration Example</h3>
 <pre><code class="language-yaml"># monaco/dashboards/config.yaml
 configs:
@@ -594,7 +607,7 @@ configs:
           type: environment
           name: DT_ENVIRONMENT
 </code></pre>
-<p>New dashboards are the Monaco <strong><code>document</code></strong> type (Monaco CLI 2.15.0+), not an <code>api:</code> type — <code>api:</code> selects classic configuration APIs. Parameters read environment variables with <code>type: environment</code> — a <code>{{ .Env.… }}</code> template string is not a documented Monaco 2 parameter form. Monaco authenticates to the Documents API with an <strong>OAuth client</strong>, not a classic API token.</p>
+<p>New dashboards are the Monaco <strong><code>document</code></strong> type (Monaco CLI 2.15.0+), not an <code>api:</code> type — <code>api:</code> selects classic configuration APIs. Parameters read environment variables with <code>type: environment</code> — a <code>{{ .Env.… }}</code> template string is not a documented Monaco 2 parameter form. Monaco authenticates to the Documents API with a <strong>platform token</strong> (Monaco CLI 2.24.0+) or an <strong>OAuth client</strong>, not a classic API token.</p>
 <h3>Benefits of Dashboard as Code</h3>
 <table>
 <thead>
@@ -630,11 +643,11 @@ configs:
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a> — the stricter dashboard-validation rule quoted above</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a> — the 1.344 release that first shipped it</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a> — the <code>querySettings</code> / <code>davis</code> removal and version-history recovery quoted above</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields">Monaco configuration YAML file - list of type fields (DT docs)</a> — <em>&quot;Since Dynatrace Monaco CLI version 2.15.0+, the <code>document</code> type is supported, and it represents the API for Dashboards and Notebooks.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas">Monaco configuration YAML file structure (DT docs)</a> — <em>&quot;The <code>environment</code> type parameter allows you to reference an environment variable.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling">Monaco API support and access permission handling (DT docs)</a> — <em>&quot;OAuth credentials are required to target platform APIs&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling">Monaco API support and access permission handling (DT docs)</a> — <em>&quot;Dynatrace Monaco supports the following authentication options: Platform tokens OAuth clients&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/guides/create-platform-token">Create a platform token for Monaco (DT docs)</a> — <em>&quot;Dynatrace Monaco CLI version 2.24.0+&quot;</em>; <em>&quot;Manage documents document:documents:read , document:documents:write&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="version-control"></a></p>
@@ -707,21 +720,23 @@ configs:
 <h3>Tracking Dashboard KPI Queries</h3>
 <p>Maintain a registry of which queries power which dashboards. This helps when DQL syntax changes or data sources are modified.</p>
 <pre><code class="language-dql">// Service count — useful for tracking monitoring coverage
-fetch dt.entity.service
+// Without from: only services seen in the default 2-hour window are counted.
+fetch dt.entity.service, from:-7d
 | summarize total_services = count()
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;SERVICE&quot;
+//   smartscapeNodes &quot;SERVICE&quot;, from:-7d
 //   | summarize total_services = count()
 // Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 </code></pre>
 <pre><code class="language-dql">// Host count — useful for tracking infrastructure coverage
-fetch dt.entity.host
+// Without from: only hosts seen in the default 2-hour window are counted.
+fetch dt.entity.host, from:-7d
 | summarize total_hosts = count()
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;HOST&quot;
+//   smartscapeNodes &quot;HOST&quot;, from:-7d
 //   | summarize total_hosts = count()
 // Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.

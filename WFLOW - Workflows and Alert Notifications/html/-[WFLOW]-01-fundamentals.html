@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-01: Workflow Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 10/15/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Introduction to Dynatrace Workflows</h2>
 <p>Dynatrace Workflows is the automation engine that enables event-driven automation, scheduled tasks, and integration orchestration. This notebook introduces core concepts, components, and your first workflow.</p>
@@ -338,6 +338,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong><code>dt.system.events</code> has a limit.</strong> Per <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Event trigger (DT docs)</a>: <em>&quot;For dt.system.events, only system events ingested through OpenPipeline can trigger workflows.&quot;</em> and <em>&quot;Most system event types are routed through OpenPipeline, but a few are not.&quot;</em></p>
+</blockquote>
 <h3>3.2 Tasks</h3>
 <p>Actions the workflow performs:</p>
 <table>
@@ -386,7 +389,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Dynamic values using Jinja2 syntax:</p>
 <pre><code>{{ event()[&quot;event.name&quot;] }}      # Access trigger data (problem title)
 {{ problem_link() }}             # Link to the problem (Problem trigger only)
-{{ result(&quot;task_name&quot;) }}        # Previous task result — shape depends on task type; see WFLOW-08 §6
+{{ result(&quot;task_name&quot;) }}        # Previous task result — shape depends on task type; see WFLOW-08 §7.2
 {{ input(&quot;environment&quot;) }}       # Workflow input
 </code></pre>
 <p>There is no <code>env</code> object in the expression language. Secrets belong in a <strong>connection</strong> or the <strong>Credential Vault</strong>, never in an expression (WFLOW-09 §2).</p>
@@ -498,7 +501,7 @@ Execution complete (success/failure)
 <td><strong>Dynatrace runtime timeout</strong></td>
 <td>120 seconds</td>
 <td>—</td>
-<td>Per-action execution budget inside the AutomationEngine runtime (applies to DQL queries and individual JavaScript/HTTP calls). Limits a single action and cannot be raised. A timed-out action fails; the task ends in <code>ERROR</code> unless <strong>Retry on error</strong> or a <strong>Loop</strong> runs further actions, and the task timeout bounds their total runtime.</td>
+<td>Per-action execution budget inside the AutomationEngine runtime (applies to DQL queries and individual JavaScript/HTTP calls). Limits a single action; the task's <strong>Timeout this task (seconds)</strong> setting can't increase it. A timed-out action fails; the task ends in <code>ERROR</code> unless <strong>Retry on error</strong> or a <strong>Loop</strong> runs further actions, and the task timeout bounds their total runtime.</td>
 </tr>
 <tr>
 <td><strong>DQL <code>requestTimeoutMilliseconds</code></strong></td>
@@ -514,7 +517,7 @@ Execution complete (success/failure)
 <p>Concrete handling: see <strong>WFLOW-08 § Configuring Task Timeouts</strong> for the YAML/JSON shape on <code>execute-dql-query</code>, <code>run-javascript</code>, and approval tasks.</p>
 <p><strong>Other documented limits.</strong></p>
 <ul>
-<li><strong>Event-triggered executions:</strong> <em>&quot;Each workflow is limited to 1,000 event-triggered executions per hour.&quot;</em> Beyond that, executions are throttled (HTTP 429) for up to one hour. The two Dynatrace pages disagree about repeated breaches: the event-trigger reference says <em>&quot;If it's exceeded three times within seven days, the trigger is automatically deactivated.&quot;</em>, while the upgrade guide says <em>&quot;The trigger is not automatically deactivated when the limit is reached repeatedly.&quot;</em> Check the Workflows overview for throttled or deactivated triggers rather than relying on either.</li>
+<li><strong>Event-triggered executions:</strong> <em>&quot;Each workflow is limited to 1,000 event-triggered executions per hour.&quot;</em> Beyond that, executions are throttled (HTTP 429) for up to one hour. <em>&quot;A warning is displayed in the Workflows overview when a workflow hits this limit&quot;</em>, and <em>&quot;The trigger is not automatically deactivated when the limit is reached repeatedly.&quot;</em></li>
 <li><strong>Trigger filter size:</strong> the matching expression compiled from all trigger fields is limited to 1,000 characters (WFLOW-02 §2).</li>
 <li><strong>Workflows per environment:</strong> <em>&quot;Environment limits are 10,000 workflows per customer environment and 100 per trial environment.&quot;</em></li>
 <li><strong>Concurrent executions:</strong> <em>&quot;There can be as many executions of a workflow running at any given time as requested (within system capacity).&quot;</em></li>
@@ -553,6 +556,9 @@ Execution complete (success/failure)
 </tbody>
 </table>
 <p>These are the values <code>dt.automation_engine.state</code> carries in <code>dt.system.events</code> (the queries in §7 read them); <code>FAILED</code>, <code>SUCCEEDED</code> and <code>TIMED_OUT</code> are not values.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">event-trigger (DT docs)</a> — <em>&quot;If this limit is exceeded, executions are throttled (HTTP 429) for up to one hour.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">upgrade-guide-alert-notification (DT docs)</a> — <em>&quot;The trigger is not automatically deactivated when the limit is reached repeatedly.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build">Build workflows (DT docs)</a> — <em>&quot;The Dynatrace runtime timeout is 120 seconds by default.&quot;</em> and <em>&quot;Dynatrace runtime timeout limits a single action. You can't increase the timeout in Timeout this task (seconds) setting.&quot;</em></sub></p>
+</blockquote>
 <p><a id="your-first-workflow"></a></p>
 <h2>6. Your First Workflow</h2>
 <p>Let's create a simple workflow that logs a message when manually triggered.</p>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-10: Migrating Telegraf-Collected Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 10 of 11 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 10/05/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 10 of 11 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> bring a Telegraf-collected metric estate across to Dynatrace — inventory it, choose a target ingest path per source, reshape the metric keys, and prove parity during the parallel run.</p>
@@ -367,7 +367,10 @@ For environments where SVG doesn't render
 </tr>
 </tbody>
 </table>
-<p>Telegraf metric ingestion requires <strong>OneAgent 1.201+</strong>, and the default metric ingestion port is <strong>14499</strong>.</p>
+<p>The local route needs Telegraf 1.16+ <strong>and</strong> Telegraf metric ingestion turned on in Dynatrace. For the whole environment, go to <strong>Settings &gt; Fleet management &gt; Extension Execution Controller</strong> and turn on <strong>Enable Extension Execution Controller</strong> and <strong>Enable local HTTP Metric, Log and Event Ingest API</strong>. The page gives the equivalent steps for a single host and for a host group, and <em>&quot;the host-level configuration overrides the environment-level configuration.&quot;</em> The default metric ingestion port is <strong>14499</strong>.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/telegraf">Send Telegraf metrics to Dynatrace (DT docs)</a> — <em>&quot;enable the Dynatrace Output Plugin in your Telegraf configuration (Telegraf version 1.16+) and enable Telegraf metric ingestion at the environment or host level in your Dynatrace configuration&quot;</em>, <em>&quot;Turn on Enable local HTTP Metric, Log and Event Ingest API.&quot;</em></sub></p>
+</blockquote>
 <pre><code class="language-toml">## Local OneAgent endpoint — no API token required
 [[outputs.dynatrace]]
   ## Leave empty to use the local OneAgent endpoint
@@ -396,7 +399,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Batching is 1,000 lines per request</strong></td>
-<td>This is a <strong>client-side</strong> batching constant in the metric library the plugin uses — <em>not</em> an API ceiling. The ingest API limits the <strong>payload to 1 MB</strong> and states there is no limit on the number of metrics. Do not size your pipeline against 1,000.</td>
+<td>This is a <strong>client-side</strong> batching constant in the metric library the plugin uses. It matches the local OneAgent endpoint's limit: <em>&quot;The payload is limited to 1,000 lines.&quot;</em> The remote environment endpoint (<code>/api/v2/metrics/ingest</code>) limits the <strong>payload to 1 MB</strong> and states there is no limit on the number of metrics, so for the remote mode do not size your pipeline against 1,000.</td>
 </tr>
 <tr>
 <td><strong><code>prefix</code> supplies its own separator</strong></td>
@@ -590,7 +593,7 @@ timeseries reporting = count(telegraf.apache.BusyWorkers), from:-24h, interval:1
 <h2>8. References</h2>
 <h3>Dynatrace — metric ingestion</h3>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/telegraf">Send Telegraf metrics to Dynatrace (DT docs)</a> — requires OneAgent 1.201+; default ingestion port 14499</li>
+<li><a href="https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/telegraf">Send Telegraf metrics to Dynatrace (DT docs)</a> — <em>&quot;enable Telegraf metric ingestion at the environment or host level in your Dynatrace configuration&quot;</em> (Telegraf 1.16+; Extension Execution Controller settings); default ingestion port 14499</li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/oneagent-metric-api">OneAgent metric API (DT docs)</a> — host ID and host name added automatically on the local endpoint</li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/reference/metric-ingestion-protocol">Metric ingestion protocol (DT docs)</a> — metric key character, section, and length rules; <em>&quot;Grail metrics do not apply the <code>.count</code> and <code>.gauge</code> suffixes&quot;</em></li>
 <li><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/post-ingest-metrics">POST ingest metrics (DT docs)</a> — <code>metrics.ingest</code> scope; 1 MB payload limit</li>

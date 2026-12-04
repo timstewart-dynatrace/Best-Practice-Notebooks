@@ -1,6 +1,6 @@
 # ORGNZ-02: Understanding Grail Buckets
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -11,7 +11,7 @@
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS environment with Grail enabled |
-| **Permissions** | `storage:buckets:read`, `storage:logs:read` |
+| **Permissions** | `storage:buckets:read`, `storage:logs:read`, `storage:system:read` (for the bucket audit query) |
 | **Knowledge** | Completed ORGNZ-01 (Introduction) |
 | **Data** | At least 1 hour of log data across default buckets |
 
@@ -94,11 +94,11 @@ fetch dt.system.buckets
 | `default_synthetic_detailed_events` | events | 35 days |
 | `default_database_monitoring` | logs | 35 days — logs from Dynatrace database extensions |
 | `default_application_snapshots` | application.snapshots | 10 days |
-| `dt_system_events` | dt.system.events | ~13 months (400 days on the validation tenant) |
+| `dt_system_events` | dt.system.events | 1 year per the docs (400 days on the validation tenant, 11/29/2026; check `dt.system.buckets` on yours) |
 
 The built-in set varies by tenant and grows as Dynatrace adds capabilities — the query above is authoritative for your environment. (Checked 09/24/2026: the validation tenant also carries `default_security_events`, `default_security` and several other `default_*` event buckets not listed here.)
 
-> **Note:** The `default_securityevents` table was recently migrated to a new Grail security events schema. If you use security events, follow the [Grail security table migration guide](https://docs.dynatrace.com/docs/secure/threat-observability/concepts) to complete any required actions.
+> **Note:** If you use security events, the steps for the security-event bucket change are in [Migrate security events storage (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/migrate-security-events-storage): *"Starting with Dynatrace version 1.353, one bucket named default_security replaces both previous default buckets, and the default retention period becomes 35 days."* *"A query that names a bucket explicitly returns no new events once Dynatrace writes to default_security instead."*
 
 > **Forthcoming — SaaS 1.353 (planned December 2026), announced in the SaaS 1.350 release notes:** *"With Dynatrace SaaS version 1.353, planned for December 2026, security events become fully configurable in OpenPipeline, and security event storage consolidates into a single Grail bucket with a new default retention period."* *"All events will flow into the new default_security bucket automatically."* Act before it reaches your tenant if you query security events by bucket name — *"Notebooks, dashboards, and workflows filtering on default_securityevents or default_securityevents_builtin need updating."* — or if *"You rely on retention beyond 35 days."* Until SaaS 1.353 reaches your tenant, the security-event buckets and retention listed above remain current.
 
@@ -145,7 +145,7 @@ Each bucket is associated with exactly **one data type**. You cannot mix data ty
 <a id="system-tables"></a>
 ## System Tables
 
-In addition to regular data tables, Grail exposes **system tables** — virtual tables representing Grail metadata, not stored in any bucket:
+In addition to regular data tables, Grail exposes **system tables**. `dt.system.buckets`, `dt.system.data_objects` and `dt.system.files` represent information that is not stored in buckets; `dt.system.events` is stored in the `dt_system_events` bucket:
 
 | System Table | Contents |
 |--------------|----------|

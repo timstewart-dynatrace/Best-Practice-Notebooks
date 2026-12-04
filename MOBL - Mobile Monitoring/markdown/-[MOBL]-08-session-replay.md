@@ -1,6 +1,6 @@
 # MOBL-08: Session Replay for Mobile
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 11/11/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -64,7 +64,7 @@ Two capture modes exist:
 
 ## 2. Enabling Session Replay
 
-Session Replay is switched on **in the mobile app's settings in Dynatrace**, not in `Info.plist` or the Gradle block. Once the app is instrumented (instrumentation wizard complete), the steps are the same for iOS and Android. The path below is the one the *Session Replay Classic* pages document; on a New RUM Experience frontend, look for the same toggles under the frontend's **Settings > Enablement and cost control**:
+Session Replay is switched on **in the mobile app's settings in Dynatrace**, not in `Info.plist` or the Gradle block. Once the app is instrumented (instrumentation wizard complete), the steps are the same for iOS and Android. The path below is the one the *Session Replay Classic* pages document. On Latest Dynatrace the path starts elsewhere and the controls have other names: go to **Experience Vitals > Overview**, select **Mobile** and then the frontend, switch to the **Settings** tab, and under **Enablement and cost control** select **Session Replay Classic** or both **Session Replay Classic** and **Session Replay**, then set **Capture rate of session replay**; to capture every session with a crash regardless of that rate, select **Session Replay for crashes Classic** (or both it and **Session Replay for crashes**). The Classic steps:
 
 1. Go to **Mobile** and select the mobile application.
 2. Select **More (…) > Edit** in the upper-right corner of the application tile.
@@ -81,7 +81,7 @@ Then complete the Session Replay steps of the instrumentation wizard for your pl
 
 > **Correction (09/28/2026).** Earlier revisions configured Session Replay with Info.plist keys (`DTXSessionReplayEnabled`, `DTXSessionReplayPrivacyMode`, `DTXSessionReplaySampleRate`, `DTXSessionReplayOnCrash`) and Gradle properties (`sessionReplay`, `sessionReplayPrivacyMode`, `sessionReplaySampleRate`, `sessionReplayOnCrash`), and described an SDK sample rate that combines with the server rate. None of these exists on the Session Replay pages.
 
-> <sub>**Sources:** [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android) — *"From the application settings, select General > Enablement and cost control . Turn on Enable Full Session Replay or Enable Session Replay on crashes ."*, [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-ios).</sub>
+> <sub>**Sources:** [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android) — *"From the application settings, select General > Enablement and cost control . Turn on Enable Full Session Replay or Enable Session Replay on crashes ."*, [Session Replay Classic for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-ios), [latest-session-replay-android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-android) — *"Go to Experience Vitals > Overview . Select Mobile to view all mobile frontends."*, *"enter the new Capture rate of session replay value"*, [latest-session-replay-ios (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-ios) — *"To capture all sessions with a crash regardless of the capture rate, select Session Replay for crashes Classic or both Session Replay for crashes Classic and Session Replay for crashes ."*</sub>
 
 <a id="privacy-masking-levels"></a>
 
@@ -229,7 +229,7 @@ With **Enable Session Replay on crashes** turned on, every session that ends in 
 
 ### Configuration
 
-Crash replay is the **Enable Session Replay on crashes** toggle in the app settings (**General > Enablement and cost control**, Section 2). There is no `Info.plist` or Gradle key for it. Separately, the user's privacy choice must allow it: the OneAgent SDK privacy options carry a `crashReplayOptedIn` flag (MOBL-09 §3).
+Crash replay is the **Enable Session Replay on crashes** toggle in the app settings (**General > Enablement and cost control**, Section 2); on Latest Dynatrace it is **Session Replay for crashes** under the frontend's **Settings > Enablement and cost control**. There is no `Info.plist` or Gradle key for it. Separately, the user's privacy choice must allow it: the OneAgent SDK privacy options carry a `crashReplayOptedIn` flag (MOBL-09 §3).
 
 > <sub>**Sources:** [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android) — *"Enabling Session Replay on Crashes means guarantees that, regardless of the Enable Full Session Replay setting and its const and traffic control value, all sessions with crash are will be captured."* (sic)</sub>
 
@@ -243,7 +243,7 @@ Enablement and the capture percentage live in the app settings (Section 2), and 
 |---|---|---|
 | **Agent** | OneAgent for iOS 8.323+ | OneAgent for Android 8.303+ |
 | **OS** | iOS 15.0+ (not tvOS or iPadOS) | Android 6.0+ (API 23+) |
-| **Toolchain** | Swift 5+, Xcode 16+; SwiftUI supported | Android Gradle plugin 8.1.1+, Kotlin 2.1.0+; Jetpack Compose 1.4+ from OneAgent 8.325 |
+| **Toolchain** | Swift 5+, Xcode 16+; SwiftUI supported | Android Gradle plugin 8.1.1+, Kotlin 2.1.0+ (Kotlin Gradle plugin 2.2+ from OneAgent for Android 8.351, rolling out from 11/18/2026; check which agent version your build uses); Jetpack Compose 1.4+ from OneAgent 8.325 |
 | **Masking API** | `MaskingConfiguration` + `AgentManager.setMaskingConfiguration` | `MaskingConfiguration` + `DynatraceSessionReplay.setConfiguration`; `Modifier.dtMask()` for Compose |
 | **Debug check** | `DTXDebugMasking` environment variable (Xcode scheme) shows the screenshots taken | Session Replay logs as for OneAgent |
 
@@ -255,6 +255,8 @@ Enablement and the capture percentage live in the app settings (Section 2), and 
 | **Flutter** | Preview (Latest Dynatrace + DPS) | `dynatrace_flutter_plugin` 3.349.1+ with `dynatrace_flutter_plugin_replay`; register for the preview program |
 | **Xamarin / .NET MAUI** | Not available | Both named as unsupported on the Session Replay overview |
 | **Cordova / Ionic** | Not available | For hybrid apps, only the native part is replayed |
+
+> <sub>**Sources:** [Session Replay for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android) — *"Kotlin version 2.1.0+ is supported."*; [OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2. Projects using older Kotlin compiler versions must update their Kotlin Gradle plugin to 2.2 or higher."*</sub>
 
 <a id="querying-session-data"></a>
 
@@ -318,7 +320,7 @@ This notebook covered the key aspects of Mobile Session Replay:
 | Topic | Key Takeaway |
 |-------|-------------|
 | **What is Session Replay** | Video-like reconstruction from captured events and screenshots; native iOS/Android; Flutter / React Native in preview (Latest Dynatrace + DPS) |
-| **Enabling** | App settings > General > Enablement and cost control; no client-side keys |
+| **Enabling** | App settings > General > Enablement and cost control (Latest Dynatrace: Experience Vitals > frontend > Settings > Enablement and cost control); no client-side keys |
 | **Privacy masking** | Three levels (Safest default, Safe, Custom), set in code via `MaskingConfiguration` |
 | **Capture percentage** | Full Session Replay percentage; start at 5--10% for production, 100% for staging/QA |
 | **Crash replay** | Captures every crashed session regardless of the Full Session Replay percentage |

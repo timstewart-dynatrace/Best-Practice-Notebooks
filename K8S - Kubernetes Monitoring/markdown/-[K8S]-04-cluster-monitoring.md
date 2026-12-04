@@ -1,6 +1,6 @@
 # K8S-04: Cluster Health Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 11/20/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Deep-Dive into Kubernetes Cluster Metrics
 Cluster health monitoring provides visibility into the infrastructure layer of Kubernetes: nodes, control plane, and cluster-wide resources. This notebook covers key metrics, thresholds, and DQL queries for proactive cluster management.
@@ -26,7 +26,7 @@ Cluster health monitoring provides visibility into the infrastructure layer of K
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Kubernetes monitoring |
 | **DynaKube** | ActiveGate with `kubernetes-monitoring` capability |
-| **Permissions** | `storage:metrics:read`, `storage:events:read`, `storage:smartscape:read` (plus `storage:entities:read` for the classic `dt.entity.*` fallbacks) |
+| **Permissions** | `storage:metrics:read`, `storage:events:read`, `storage:smartscape:read`, `storage:buckets:read` (plus `storage:entities:read` for the classic `dt.entity.*` fallbacks) |
 | **Data** | At least 24 hours of cluster data |
 
 <a id="cluster-health-overview"></a>
@@ -58,9 +58,9 @@ Three additions to the Kubernetes app's cluster and workload views:
 
 | Capability | What it surfaces | Why it matters |
 |---|---|---|
-| **Horizontal Pod Autoscaler (HPA)** | HPA is now a first-class object — scaling triggers, current/desired replica counts, and the workloads it drives | See *why* a workload scaled (which metric crossed which threshold) without leaving Dynatrace |
+| **Horizontal Pod Autoscaler (HPA)** | *"Enhanced Kubernetes object visibility now includes a new Kubernetes object type, HorizontalPodAutoscaler (HPA)."* (SaaS 1.336) | Inspect an autoscaler next to the workloads it scales without leaving Dynatrace. Check which HPA fields your tenant shows before relying on them |
 | **Custom Resources (CRs)** | Monitor up to **5 Custom Resources** (ActiveGate 1.335+), surfacing CRD-heavy ecosystems (Argo, Istio, Cert-Manager, Kyverno, operator-managed databases) | Brings operator/CRD state into the same view as native Kubernetes objects |
-| **Cloud configuration in cluster details** | The underlying managed-cluster configuration (EKS, AKS, GKE) shown inline as YAML or JSON | Correlate cluster and cloud state in one place — no jumping to the cloud console |
+| **Cloud configuration in cluster details** | *"For cloud connections (AWS, Azure, or GCP), the Kubernetes cluster details page now shows the YAML/JSON configuration of that cloud entity."* (SaaS 1.336) | Correlate cluster and cloud state in one place — no jumping to the cloud console |
 
 > **Note:** *"Starting with ActiveGate version 1.335+, ActiveGate supports monitoring up to five CRs."* The cap means you choose which CRDs matter most — prioritize the operators whose state actually drives incidents in your environment.
 
@@ -87,7 +87,7 @@ The connection is **disabled, not deleted**, and the change cuts two ways:
 
 Tenants still on an earlier version keep stale connections enabled until someone removes them.
 
-> <sub>**Sources:** [Getting started with Kubernetes experience (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/enable-k8s-experience) — *"Starting with ActiveGate version 1.335+, ActiveGate supports monitoring up to five CRs."*, [SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — the stale-connection quote.</sub>
+> <sub>**Sources:** [Getting started with Kubernetes experience (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/enable-k8s-experience) — *"Starting with ActiveGate version 1.335+, ActiveGate supports monitoring up to five CRs."*, [SaaS 1.336 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-336) — the HPA and cloud-configuration quotes, [SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — the stale-connection quote, [Kubernetes app (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app) — the Explorer Classic quote.</sub>
 
 SaaS 1.344 also adds **cross-app navigation with context preservation**, so a jump from the Kubernetes app into another app (for example, into logs or a dashboard) carries the cluster/namespace context with it instead of dropping you at an unfiltered start.
 
@@ -116,7 +116,9 @@ smartscapeNodes "K8S_CLUSTER"
 | **PIDPressure** | Too many processes | True |
 | **NetworkUnavailable** | Network not configured | True |
 
-Dynatrace records node conditions as the metric `dt.kubernetes.node.conditions`, one series per node, `node_condition` and boolean `condition_status`. The query below lists every node currently not Ready or under pressure.
+Dynatrace records node conditions as the metric `dt.kubernetes.node.conditions`, one series per node, `node_condition` and `condition_status` (boolean, or the string `"Unknown"` when the node controller has lost contact with the node). The query below lists every node currently not Ready or under pressure.
+
+> <sub>**Sources:** [Node status (kubernetes.io)](https://kubernetes.io/docs/reference/node/node-status/) — *"True if the node is healthy and ready to accept pods, False if the node is not healthy and is not accepting pods, and Unknown if the node controller has not heard from the node in the last node-monitor-grace-period"*.</sub>
 
 ```dql
 // List all Kubernetes nodes (smartscape topology)
@@ -134,11 +136,12 @@ smartscapeNodes "K8S_NODE"
 ```dql
 // Nodes that are not Ready, or are under memory / disk / PID pressure
 // dt.kubernetes.node.conditions writes 1 per (node, node_condition, condition_status) present;
-// condition_status is a boolean. bucketsInState counts time buckets: at from:-1h a bucket is
-// one minute, at wider timeframes it is longer. Executed 10/02/2026.
+// condition_status is a boolean, or the string "Unknown" when the node stopped reporting.
+// bucketsInState counts time buckets: at from:-1h a bucket is
+// one minute, at wider timeframes it is longer. Executed 11/30/2026.
 timeseries c = max(dt.kubernetes.node.conditions), from:-1h,
   by:{k8s.cluster.name, k8s.node.name, node_condition, condition_status}
-| filter (node_condition == "Ready" and condition_status == false)
+| filter (node_condition == "Ready" and toString(condition_status) != "true")
       or (in(node_condition, {"MemoryPressure", "DiskPressure", "PIDPressure"}) and condition_status == true)
 | fieldsAdd bucketsInState = arraySize(arrayRemoveNulls(c))
 | fields k8s.cluster.name, k8s.node.name, node_condition, condition_status, bucketsInState
@@ -286,7 +289,7 @@ For managed Kubernetes (EKS, AKS, GKE), control plane metrics are limited. Focus
 - `dt.kubernetes.cluster.readyz` — the cluster's API-server readiness as Dynatrace sees it
 
 ```dql
-// Node-level and control-plane events
+// Node events: events whose involved object is a Node
 // Data object corrected 08/12/2026. Kubernetes events are NOT logs. This cell scraped
 // `fetch logs` for `log.source` containing "kubernetes" or for content substrings like "BackOff" —
 // no log.source matches, and kubelet event text is not in the log stream, so it returned nothing
@@ -308,8 +311,10 @@ For managed Kubernetes (EKS, AKS, GKE), control plane metrics are limited. Focus
 // dt.kubernetes.event.count — count events with countDistinctExact(event.id), never count().
 fetch events, from:-6h
 | filter event.provider == "KUBERNETES_EVENT"
-| filter isNotNull(k8s.node.name)
-| summarize events = countDistinctExact(event.id), by:{k8s.node.name, dt.kubernetes.event.reason}
+// Filtered on the involved object, not on k8s.node.name: Pod events carry k8s.node.name too, so
+// isNotNull(k8s.node.name) returned 592 Pod events against 27 Node events over 6 h (12/03/2026).
+| filter dt.kubernetes.event.involved_object.kind == "Node"
+| summarize events = countDistinctExact(event.id), by:{k8s.cluster.name, node = dt.kubernetes.event.involved_object.name, dt.kubernetes.event.reason}
 | sort events desc
 | limit 25
 ```
@@ -339,7 +344,7 @@ fetch events, from:-24h
     dt_kubernetes_event_reason = countIf(isNotNull(dt.kubernetes.event.reason))
 ```
 
-> <sub>**Sources:** [Semantic Dictionary changelog 1.350 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-350) — *Global field reference*, change type *Added*: `k8s.event.involved_object.kind`, `k8s.event.reason`, `k8s.event.type`. **Dictionary:** no row for `k8s.event` or `dt.kubernetes.event` under `filter startsWith(name, …)` in `dt.semantic_dictionary.fields`, read 11/11/2026 (control: the same query on `"k8s."` returned rows such as `k8s.cluster.name`).</sub>
+> <sub>**Sources:** [Semantic Dictionary changelog 1.350 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-350) — *Global field reference*, change type *Added*: `k8s.event.involved_object.kind`, `k8s.event.reason`, `k8s.event.type`. **Dictionary:** `k8s.event.involved_object.kind`, `k8s.event.reason`, `k8s.event.type` (`experimental`); no row for `dt.kubernetes.event` under `filter startsWith(name, …)` in `dt.semantic_dictionary.fields`, read 11/29/2026 (control: the same query on `"k8s.namespace"` returned rows such as `k8s.namespace.name`).</sub>
 
 ### Event Reasons to Monitor
 
@@ -505,7 +510,7 @@ fetch events, from:-24h
 
 | Alert | Condition | Severity |
 |-------|-----------|----------|
-| **Node NotReady** | `dt.kubernetes.node.conditions` Ready = false for 5 min (§ 2 query) | Critical |
+| **Node NotReady** | `dt.kubernetes.node.conditions` Ready is false or Unknown for 5 min (§ 2 query) | Critical |
 | **High Node CPU** | CPU > 85% for 15 min | Warning |
 | **High Node Memory** | Memory > 90% for 10 min | Critical |
 | **Disk Pressure** | DiskPressure = true, or disk > 85% | Warning |
@@ -516,7 +521,7 @@ The thresholds are common starting points from community practice; tune them to 
 
 ### Built-in Kubernetes alerts
 
-Dynatrace ships Kubernetes anomaly detection as settings at four scopes — `builtin:anomaly-detection.kubernetes.cluster`, `.node`, `.namespace` and `.workload`. The node scope, for example, has *"Detect node readiness issues"* (*"Evaluates node condition 'Ready'"*), *"Detect problematic node conditions"* (MemoryPressure, DiskPressure and the others), and CPU-requests, memory-requests and pod saturation. Turn these on before writing your own.
+Dynatrace ships Kubernetes anomaly detection as settings at five scopes — `builtin:anomaly-detection.kubernetes.cluster`, `.node`, `.namespace`, `.workload` and `.pvc`. The node scope, for example, has *"Detect node readiness issues"* (*"Evaluates node condition 'Ready'"*), *"Detect problematic node conditions"* (MemoryPressure, DiskPressure and the others), and CPU-requests, memory-requests and pod saturation. Turn these on before writing your own.
 
 **Recommended defaults are opt-in for existing environments.** SaaS 1.348 (rollout from 10/12/2026) ships updated default values for these ready-made alerts. Environments created on 1.348 or later get them automatically; an existing environment keeps its current configuration until someone selects **Apply recommended values** under **Settings > Analyze and alert > Alerts > Kubernetes**. Review before applying: four alerts that are off today — stuck deployments, workloads without ready pods, pod backoff events and pod eviction events — switch on with Critical severity and *"will start opening problems."* Separately, and with no action needed, several Kubernetes alerts that used to raise a problem are now **warning signals**, which flag an issue without opening a problem. If a workflow routes on Kubernetes problems, check which alerts still open one.
 
@@ -527,7 +532,7 @@ For conditions the built-in settings do not cover, create a custom alert on a DQ
 > <sub>**Sources:**</sub>
 > - <sub>[Kubernetes node anomaly detection schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-anomaly-detection-kubernetes-node) — *"Evaluates node condition 'Ready'"*.</sub>
 > - <sub>[SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start on Oct 12, 2026"*; *"New environments created in Dynatrace version 1.348+ get these defaults automatically. Existing environments adopt them in Anomaly detection settings for Kubernetes by selecting Apply recommended values."*</sub>
-> - <sub>[Kubernetes alerting (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/reference/kubernetes-alerting) — *"they are not applied automatically — your current configuration isn't affected until you explicitly apply them"*; *"The following alerts are currently disabled and become enabled with Critical severity when you apply the recommended defaults. Review them before applying, since they'll start opening problems."*; *"Kubernetes alerts that previously raised a problem have been reclassified as warning signals."*</sub>
+> - <sub>[Kubernetes alerting (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/reference/kubernetes-alerting) — *"Dynatrace provides ready-made alerts for common Kubernetes issues across clusters, nodes, namespaces, workloads, and persistent volume claims."*; *"they are not applied automatically — your current configuration isn't affected until you explicitly apply them"*; *"The following alerts are currently disabled and become enabled with Critical severity when you apply the recommended defaults. Review them before applying, since they'll start opening problems."*; *"Kubernetes alerts that previously raised a problem have been reclassified as warning signals."*</sub>
 
 ## Next Steps
 

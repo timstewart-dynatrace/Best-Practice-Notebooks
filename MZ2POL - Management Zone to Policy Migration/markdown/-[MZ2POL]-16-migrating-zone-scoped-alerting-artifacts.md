@@ -1,6 +1,6 @@
 # MZ2POL-16: Migrating the Rest of Zone-Scoped Alerting
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 17 of 17 | **Created:** October 2026 | **Last Updated:** 11/19/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 17 of 17 | **Created:** October 2026 | **Last Updated:** 11/26/2026
 
 > **Purpose:** MZ2POL-09 moves zone-scoped alerting profiles and problem notifications onto problem-triggered workflows. A zone also scopes metric events, maintenance windows and classic SLOs, and notification payloads may have printed it. Each of these has its own successor, its own upgrade guide and its own trap. This notebook migrates them, then proves the result per problem before anything classic is switched off.
 
@@ -38,7 +38,7 @@ This notebook complements MZ2POL-09 (alerting profiles and notifications), MZ2PO
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail, with management zones still configured and classic alerting still in use — the parity queries in §6 need both sides running |
-| **Permissions (DQL cells)** | `storage:events:read` for `dt.davis.events`, `dt.davis.problems` and `dt.maintenance.windows`; `storage:system:read` for workflow execution events in `dt_system_events` |
+| **Permissions (DQL cells)** | `storage:events:read` for `dt.davis.events`, `dt.davis.problems` and `dt.maintenance.windows`; `storage:system:read` for workflow execution events in `dt_system_events`; `storage:buckets:read` with both |
 | **Permissions (configuration)** | Custom alerts: Anomaly Detection permissions, plus `storage:filter-segments:read` / `write` to apply segments (§2). Maintenance windows: `settings:objects:read`, `settings:objects:write`, `settings:schemas:read` on `builtin:maintenance-windows` (§3) |
 | **Inventory** | The MZ2POL-15 dependency matrix — §3 of that notebook finds the metric events, maintenance windows and SLOs that name each zone |
 | **Routing values** | The dimension each zone stood for, set on the data as a primary field or `primary_tags.*` (MZ2POL-10, MZ2POL-11) — every successor in this notebook filters on it |
@@ -246,7 +246,7 @@ On the validation tenant (10/14/2026, 24 hours):
 
 - **On problems the flag was always set** (0 absent here, and 0 of 5,290 over 7 days in a wider run the same day), so `== false` and `!= true` matched the same problems. The problem trigger is the documented place for this filter.
 - **On Davis events the flag was absent on about 1% of records** — all 332 from the `ROOT_CAUSE_ANALYSIS` provider. In DQL both documented forms drop those records; `coalesce(…, false) == false` keeps them. Whether the trigger's matcher evaluates an absent field the same way is not documented. If you filter a **Davis event trigger** on the flag, prefer its built-in *Maintenance window* option, or test the matcher against a record without the field.
-- `maintenance.is_under_maintenance` has no row in the semantic dictionary; `dt.maintenance_window_ids` is `experimental`.
+- `maintenance.is_under_maintenance` is `stable` in the semantic dictionary; `dt.maintenance_window_ids` is `experimental`.
 
 ### Which model set the flag?
 
@@ -299,7 +299,7 @@ Pausing or deleting a running window does not end it: *"Neither action stops a w
 > - <sub>[SaaS 1.341 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-341) — *"Maintenance windows are available in Early Access."*; *"Problem suppression, synthetic disabling, and SLO time exclusions are planned for upcoming releases."*</sub>
 > - <sub>[SaaS 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-343) — *"Infrastructure & Operations now supports maintenance-window-aware availability reporting for hosts and process group instances (PGIs)."*</sub>
 > - <sub>[SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Support for maintenance windows defined in Settings"*</sub>
-> - <sub>**Dictionary:** no row for `maintenance.is_under_maintenance` under `filter contains(name, "under_maintenance")`, read 10/14/2026 (control: the same query matched 4 `dt.automation_engine.workflow.*` rows); `dt.maintenance_window_ids` (`experimental`). **Derived:** the AND-within / OR-across translation combines the two classic schema quotes.</sub>
+> - <sub>**Dictionary:** `maintenance.is_under_maintenance` (`stable`), `dt.maintenance_window_ids` (`experimental`), read 11/26/2026. **Derived:** the AND-within / OR-across translation combines the two classic schema quotes.</sub>
 
 ---
 
@@ -374,7 +374,7 @@ WFLOW-06 covers templates and enrichment, and WFLOW-05 the receivers (ServiceNow
 > - <sub>[Problem notifications settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-problem-notifications) — *"Problem as json object following the structure from the Dynatrace Problems V2 API"*</sub>
 > - <sub>[Problems API v2 - GET problem details (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/problems-v2/problems/get-problem-details) — `managementZones`: *"A list of all management zones that the problem belongs to."*</sub>
 > - <sub>[Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"ProblemDetailsJSON and ProblemDetailsJSONv2 can't be reproduced from a workflow."*; *"entity_tags still exists but is deprecated (Dynatrace Classic)"*; *"Access-scoping context propagated from the affected entities"*; *"If two affected services carry primary_tags.team with different values, the problem holds both. There is no way to determine which value came from which entity."*</sub>
-> - <sub>**Dictionary:** `dt.security_context` (`stable`), `dt.cost.costcenter` (`stable`), no row for `entity_tags` or `smartscape.affected_entities` under `filter in(name, …)`, read 10/14/2026 (control: `event.id` → `stable` in the same query). **Derived:** that a receiver may have read zone names from `{ProblemDetailsJSONv2}` combines the schema and Problems API quotes.</sub>
+> - <sub>**Dictionary:** `dt.security_context` (`stable`), `dt.cost.costcenter` (`stable`), `entity_tags` (`deprecated`), `smartscape.affected_entities` (`stable`), read 11/26/2026. **Derived:** that a receiver may have read zone names from `{ProblemDetailsJSONv2}` combines the schema and Problems API quotes.</sub>
 
 ---
 
@@ -468,7 +468,7 @@ Disable the classic pair when both mismatch rows are zero or explained. The guid
 > <sub>**Sources:**</sub>
 > - <sub>[Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"Leave the Dynatrace Classic notification enabled for one full business cycle and compare volumes on both sides."*; *"Disable the Dynatrace Classic pair only once the counts match."*; *"It reports how many events would have matched over the last hour, day, and seven days."*; *"almost always means your default category selection and your custom filter contradict each other."*; *"Classic notification failures were not recorded."*; *"The labels.alerting_profile field on the problem record is deprecated."*; *"Test against a low-impact source first."*</sub>
 > - <sub>[Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"Each distinct combination of selected field values triggers the workflow at most once"*</sub>
-> - <sub>**Dictionary:** `dt.automation_engine.state` (`experimental`), `dt.automation_engine.state.is_final` (`experimental`), `dt.automation_engine.workflow_execution.id` (`experimental`), `dt.automation_engine.workflow_execution.trigger.event.id` (`experimental`), `dt.automation_engine.workflow_execution.trigger.type` (`experimental`), `dt.automation_engine.workflow.title` (`experimental`); no row for `labels.alerting_profile` under `filter contains(name, "alerting_profile")`, read 10/14/2026 (control: the same query returned 4 `dt.automation_engine.workflow.*` rows).</sub>
+> - <sub>**Dictionary:** `dt.automation_engine.state` (`experimental`), `dt.automation_engine.state.is_final` (`experimental`), `dt.automation_engine.workflow_execution.id` (`experimental`), `dt.automation_engine.workflow_execution.trigger.event.id` (`experimental`), `dt.automation_engine.workflow_execution.trigger.type` (`experimental`), `dt.automation_engine.workflow.title` (`experimental`); `labels.alerting_profile` (`deprecated`), read 11/26/2026.</sub>
 
 ---
 

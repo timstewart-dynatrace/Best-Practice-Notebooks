@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-03: Success Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>What gets measured gets improved. This notebook defines the key success metrics for an observability practice: Mean Time to Detect (MTTD), Mean Time to Resolve (MTTR), change failure rate, problem count trends, and alert noise ratio. For each metric, we provide a baseline DQL query, explain how to interpret results, and describe how to track improvement over time. These metrics translate observability investment into language that leadership understands.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:events:read</code></td>
+<td><code>storage:events:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -243,7 +243,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 fetch events, from:-7d
 | filter event.kind == &quot;DAVIS_PROBLEM&quot;
 | filter event.status_transition == &quot;CREATED&quot;
-| filter dt.davis.is_duplicate == false
+// A problem is flagged duplicate after creation, so its CREATED record does not carry the flag:
+// take the duplicates from each problem's latest state instead.
+| filter not(event.id in [fetch dt.davis.problems, from:-7d | filter dt.davis.is_duplicate == true | fields event.id])
 | fieldsAdd detection_lag_minutes = (timestamp - event.start) / 1m
 | summarize {
     avg_mttd_minutes = avg(detection_lag_minutes),

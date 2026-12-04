@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-04: AWS Lambda &amp; Serverless Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers serverless monitoring with Dynatrace, focusing on AWS Lambda. You will learn how to monitor Lambda function performance (cold starts, duration, errors, throttles), integrate API Gateway tracing, analyze Step Functions workflows, assess DynamoDB performance, and build end-to-end serverless application tracing.</p>
@@ -156,7 +156,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Sprint 1.337 SaaS introduced <strong>Service Detection v2 (SDv2) for AWS Lambda</strong> in Early Access; the SDv2 configuration docs now describe it as generally available. It is a major upgrade for serverless monitoring:</p>
 <ol>
 <li>
-<p><strong>Unified rules for OTel and OneAgent.</strong> SDv2 detects Lambda functions whether they emit traces via OneAgent (Lambda layer) or via the OpenTelemetry Lambda extension. The same service entity is enriched from both paths — no more parallel services for the same function.</p>
+<p><strong>Unified rules for OTel and OneAgent.</strong> SDv2 detects Lambda functions whether they emit traces via OneAgent (Lambda layer) or via the OpenTelemetry Lambda extension. Sprint 1.337: <em>&quot;Lambda functions are automatically detected as services and named according to the originating function's name.&quot;</em></p>
 </li>
 <li>
 <p><strong>FaaS-specific metrics.</strong> Sprint 1.337 names them by function only:</p>
@@ -168,7 +168,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>They surface in Grail as <code>dt.service.faas_invoke.count</code>, split by <code>faas.trigger</code> and a boolean <code>failed</code> dimension (see the DQL below).</p>
 </li>
 <li>
-<p><strong>OTel <code>service.name</code> enrichment</strong> — when Lambda functions emit OTel spans with <code>service.name</code>, Dynatrace uses that value to enrich the SDv2-detected service rather than creating a parallel one.</p>
+<p><strong>OTel <code>service.name</code> naming is a separate SDv1 feature.</strong> The same sprint lets you <em>&quot;use the OTel service.name attribute to customize the name of SDv1 services&quot;</em>, shown as <code>service.name (detected name)</code>. Neither the sprint note nor the SDv2 configuration page says SDv2 uses <code>service.name</code> for Lambda services.</p>
 </li>
 </ol>
 <p><strong>Sample DQL — Lambda failure rate by trigger type:</strong></p>
@@ -219,7 +219,7 @@ timeseries invocations = sum(dt.service.faas_invoke.count), from:-1h, by:{faas.t
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:metrics:read</code>, <code>storage:entities:read</code> + <code>storage:smartscape:read</code>, <code>storage:spans:read</code>, <code>storage:buckets:read</code> (Grail IAM permissions)</td>
+<td><code>storage:metrics:read</code>, <code>storage:entities:read</code> + <code>storage:smartscape:read</code>, <code>storage:spans:read</code>, <code>storage:logs:read</code>, <code>storage:buckets:read</code> (Grail IAM permissions)</td>
 </tr>
 <tr>
 <td><strong>AWS Integration</strong></td>
@@ -342,7 +342,7 @@ environment still uses a classic AWS connection, substitute the left-hand column
 picking the wrong scheme, and worth separating before you debug either.</p>
 <h3>List Monitored Lambda Functions</h3>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail">Built-in metrics on Grail (DT docs)</a> — the <code>builtin:</code> → <code>dt.</code> transformation behind the classic key scheme, <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections">Upgrade from classic to new cloud connections (DT docs)</a> — <em>&quot;Metric keys are unified to cloud.aws.<Service>.<Metric>.By.<Dimension> with a metric dimension dt.da.source == &quot;aws-metric-poller&quot; when using the new AWS connection.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections/metric-and-entity-mapping-aws">AWS metric and entity mapping (DT docs)</a> — classic <code>builtin:cloud.aws.lambda.invocations</code> → new <code>cloud.aws.lambda.Invocations.By.FunctionName</code>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">CloudWatch Metric Streams (DT docs)</a> — the classic streaming path's <code>cloud.aws.&lt;service&gt;</code> prefix. Key presence measured on the validation tenant 09/24/2026: 5 distinct new-connection keys, 0 classic keys; <code>dt.da.source</code> re-checked 11/11/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail">Built-in metrics on Grail (DT docs)</a> — the <code>builtin:</code> → <code>dt.</code> transformation behind the classic key scheme, <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections">Upgrade from classic to new cloud connections (DT docs)</a> — <em>&quot;Metric keys are unified to cloud.aws.<Service>.<Metric>.By.<Dimension> with a metric dimension dt.da.source == &quot;aws-metric-poller&quot; when using the new AWS connection.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections/metric-and-entity-mapping-aws">AWS metric and entity mapping (DT docs)</a> — classic <code>builtin:cloud.aws.lambda.invocations</code> → new <code>cloud.aws.lambda.Invocations.By.FunctionName</code>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">CloudWatch Metric Streams (DT docs)</a> — the classic streaming path's <code>cloud.aws.&lt;service&gt;</code> prefix. Key presence measured on the validation tenant 09/24/2026: 5 distinct new-connection keys, 0 classic keys; <code>dt.da.source</code> re-checked 11/11/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// List all monitored Lambda functions with runtime and code size
 //
@@ -408,7 +408,7 @@ timeseries avgDuration = avg(cloud.aws.lambda.Duration.By.FunctionName), from:-6
 </tr>
 <tr>
 <td><strong>VPC attachment</strong></td>
-<td>Adds ENI creation time (~1-2s)</td>
+<td>ENI work happens at attach time, not per invocation: Lambda creates the Hyperplane ENI when you attach the function to the VPC, and a new function stays <em>Pending</em> until it is ready</td>
 </tr>
 <tr>
 <td><strong>Provisioned concurrency</strong></td>
@@ -416,12 +416,15 @@ timeseries avgDuration = avg(cloud.aws.lambda.Duration.By.FunctionName), from:-6
 </tr>
 <tr>
 <td><strong>SnapStart</strong></td>
-<td>Reduces Java cold starts to ~200ms</td>
+<td>Can cut startup from several seconds to <em>&quot;as low as sub-second&quot;</em> (AWS)</td>
 </tr>
 </tbody>
 </table>
 <h3>Detecting Cold Starts via Init Duration</h3>
-<p>CloudWatch provides an <code>InitDuration</code> metric for cold starts. With Dynatrace Lambda Layer, you can detect cold starts from spans.</p>
+<p>Init duration is not a CloudWatch metric: AWS's Lambda metric list has none. Lambda writes <code>Init Duration</code> into the function's log output instead — the <code>REPORT</code> line, and the <code>INIT_REPORT</code> line that Lambda emits when the init phase fails (and always with SnapStart or provisioned concurrency). With Dynatrace Lambda Layer, you can detect cold starts from spans.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html">Types of metrics for Lambda functions (AWS docs)</a>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html">Lambda execution environment lifecycle (AWS docs)</a> — <em>&quot;If the Init phase is successful, Lambda doesn't emit the INIT_REPORT log unless SnapStart or provisioned concurrency is enabled.&quot;</em>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html">Configure VPC access (AWS docs)</a> — <em>&quot;The Lambda service creates and manages these ENIs automatically when you attach your function to a VPC.&quot;</em> and <em>&quot;For new functions, while Lambda is creating a Hyperplane ENI, your function remains in the Pending state and you can't invoke it.&quot;</em>, <a href="https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html">Lambda SnapStart (AWS docs)</a> — <em>&quot;Use SnapStart to reduce this latency from several seconds to as low as sub-second, in optimal scenarios.&quot;</em> <strong>Derived:</strong> the VPC row's &quot;at attach time, not per invocation&quot; follows from the two VPC quotes.</sub></p>
+</blockquote>
 <pre><code class="language-dql">// Detect Lambda cold starts from spans (init phase)
 //
 // Corrected 08/12/2026. The old cell filtered `contains(span.name, &quot;lambda&quot;)`, but a Lambda span
@@ -477,15 +480,19 @@ fetch spans, from:-6h
 <tr>
 <td><strong>Function errors</strong></td>
 <td>Unhandled exceptions, timeout, OOM</td>
-<td><code>dt.cloud.aws.lambda.errors</code></td>
+<td><code>cloud.aws.lambda.Errors.By.FunctionName</code> (classic: <code>dt.cloud.aws.lambda.errors</code>)</td>
 </tr>
 <tr>
-<td><strong>Invocation errors</strong></td>
-<td>Permission issues, throttling, invalid payload</td>
-<td><code>dt.cloud.aws.lambda.throttlers</code></td>
+<td><strong>Throttles</strong></td>
+<td>Requests rejected because no concurrency is available</td>
+<td><code>cloud.aws.lambda.Throttles.By.FunctionName</code> (classic: <code>dt.cloud.aws.lambda.throttlers</code>)</td>
 </tr>
 </tbody>
 </table>
+<p>Other invocation errors, such as permission or invalid-payload errors, appear in neither metric: AWS states <em>&quot;Throttled requests and other invocation errors don't count as either Invocations or Errors.&quot;</em></p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html">Types of metrics for Lambda functions (AWS docs)</a> — <em>&quot;The number of invocation requests that are throttled.&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Breaking (SaaS 1.346 — staged rollout from 08/25/2026): expect your Lambda failure rate to rise.</strong> Verbatim: <em>&quot;HTTP failure detection now applies to FaaS services (AWS Lambda, Azure Functions, and GCP Cloud Functions) with HTTP data. After this update, you may see a higher failure rate in your environment. This is expected—issues with these services are now detected and reported for the first time.&quot;</em></p>
 <p>The rise is <strong>new detection, not new breakage</strong> — HTTP-level failures your functions were already returning are now reported as failures. Three practical consequences:</p>
@@ -547,8 +554,11 @@ timeseries {
 <ul>
 <li><strong>Account-level concurrency limit</strong> (default 1,000 per region)</li>
 <li><strong>Reserved concurrency</strong> on the function being exhausted</li>
-<li><strong>Burst limit</strong> exceeded (3,000 in US regions, varies by region)</li>
+<li><strong>Scaling-rate limit</strong> exceeded (each function can add at most 1,000 execution environments every 10 seconds, in every Region)</li>
 </ul>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.aws.amazon.com/lambda/latest/dg/scaling-behavior.html">Lambda scaling behavior (AWS docs)</a> — <em>&quot;In each AWS Region, and for each function, your concurrency scaling rate is 1,000 execution environment instances every 10 seconds&quot;</em></sub></p>
+</blockquote>
 <h3>Throttled Invocations Over Time</h3>
 <pre><code class="language-dql">// Lambda throttles over the last 24 hours by function
 //
@@ -647,7 +657,10 @@ fetch spans, from:-1h
 </code></pre>
 <p><a id="step-functions"></a></p>
 <h2>6. Step Functions Tracing</h2>
-<p>AWS Step Functions orchestrate Lambda functions into workflows. Dynatrace can trace the entire state machine execution.</p>
+<p>AWS Step Functions orchestrate Lambda functions into workflows. Step Functions is not among the invocation types whose Lambda invocations Dynatrace connects to a parent trace (SDK Invoke from an instrumented client, API Gateway, function URL, SQS, SNS, ALB, EventBridge), so expect each task's Lambda invocation as its own trace. Use Step Functions execution logs or metrics for the workflow-level view.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration/trace-lambda-functions">Trace Lambda functions (DT docs)</a> — <em>&quot;For other invocation types, OneAgent can't capture any specific information or connect the trace to any parent.&quot;</em></sub></p>
+</blockquote>
 <h3>Step Functions Monitoring</h3>
 <table>
 <thead>
@@ -720,9 +733,16 @@ fetch logs, from:-24h
 // stream, so the bad field in the summarize was never evaluated. The hard-coded dynamodb filter
 // is also removed: it returns nothing unless that engine is present. Group by db.system and read
 // what your estate actually calls.
+//
+// Corrected 11/20/2026: the filter now keeps only client spans that carry faas.name (spans emitted
+// from inside a Lambda function), so estate-wide database calls no longer appear. Connection opens,
+// commits and driver phases are excluded so call_count and the average measure statements only.
+// Run on a tenant with Lambda traffic (client spans carry faas.name there) but no Lambda database
+// calls: the query executes cleanly, but it has not been seen to return rows. Verify on your data.
 fetch spans, from:-6h
-| filter span.kind == &quot;client&quot; and isNotNull(db.system)
-| summarize {avg_duration_ms = avg(duration) / 1ms, call_count = count()}, by:{db.system, db.namespace, db.operation.name}
+| filter span.kind == &quot;client&quot; and isNotNull(db.system) and isNotNull(faas.name)
+| filter not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;}))
+| summarize {avg_duration_ms = avg(duration) / 1ms, call_count = count()}, by:{faas.name, db.system, db.namespace, db.operation.name}
 | sort avg_duration_ms desc
 | limit 15
 </code></pre>

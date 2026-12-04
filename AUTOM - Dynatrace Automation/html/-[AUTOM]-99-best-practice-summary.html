@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/02/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <p>This notebook consolidates every actionable best practice from the AUTOM series (notebooks 01-09) into a single reference. Each practice is definitive: it tells you exactly what to set, not what to consider.</p>
 <p>Use this as a checklist when designing, implementing, or auditing Dynatrace configuration automation.</p>
@@ -205,12 +205,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>Use least-privilege scopes</td>
-<td>Grant only <code>settings.read</code>, <code>settings.write</code>, <code>ReadConfig</code>, <code>WriteConfig</code> for config tools. Add <code>ExternalSyntheticIntegration</code> only when managing synthetics.</td>
+<td>For a Platform Token or OAuth client, grant <code>settings:objects:read</code> / <code>settings:objects:write</code> plus only the platform scopes each resource needs. For a classic API Token (classic and hybrid environments only), grant only <code>settings.read</code>, <code>settings.write</code>, <code>ReadConfig</code>, <code>WriteConfig</code> for config tools. Add <code>ExternalSyntheticIntegration</code> only when managing synthetics.</td>
 <td>Critical</td>
 </tr>
 <tr>
 <td>Configure a platform credential <strong>and</strong> a classic API token</td>
-<td>A Platform Token <strong>or</strong> an OAuth client covers Settings 2.0 and platform resources (Workflows, Documents, Segments); with the Terraform provider set <code>DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code> when using a Platform Token for those. A classic API Token (<code>dt0c01.*</code>) is still required for Synthetics and <code>dynatrace_slo_v2</code>. Account IAM resources need an OAuth client (<code>client_id</code>, <code>client_secret</code>, <code>account_id</code>). In Monaco, reference them as <code>auth.token</code> plus <code>auth.platformToken</code> or <code>auth.oAuth</code> — access and platform tokens are not interchangeable.</td>
+<td>A Platform Token <strong>or</strong> an OAuth client covers Settings 2.0 and platform resources (Workflows, Documents, Segments); with the Terraform provider set <code>DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code> when using a Platform Token for those. A classic API Token (<code>dt0c01.*</code>) is still required for Synthetics and <code>dynatrace_slo_v2</code> in classic and hybrid environments; in a Latest Dynatrace environment, <em>&quot;Classic access tokens don't exist&quot;</em>. Account IAM resources need an OAuth client (<code>client_id</code>, <code>client_secret</code>, <code>account_id</code>). In Monaco, reference them as <code>auth.token</code> plus <code>auth.platformToken</code> or <code>auth.oAuth</code> — access and platform tokens are not interchangeable.</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -241,7 +241,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a> — <em>&quot;This needs to be an active user, and either a service user or any user with account-user-management permission.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;They can be assigned to the user creating them or to a service user that the creating user has access to.&quot;</em>; <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Provider configuration (Dynatrace GitHub)</a> — <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a> — <em>&quot;This needs to be an active user, and either a service user or any user with account-user-management permission.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;They can be assigned to the user creating them or to a service user that the creating user has access to.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object">Settings API POST objects (DT docs)</a> — <em>&quot;you need an access token with settings.write scope&quot;</em>, and for a platform token or OAuth client the required scope is <code>settings:objects:write</code>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens (DT docs)</a> — <em>&quot;Latest environment Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em>; <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Provider configuration (Dynatrace GitHub)</a> — <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="settings-api"></a></p>
@@ -272,7 +272,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Check before create (idempotency)</td>
-<td>Query for existing objects by <code>schemaIds</code> and <code>scopes</code> before creating. Use <code>PUT</code> for updates (idempotent), not <code>POST</code>.</td>
+<td>Query for existing objects by <code>schemaIds</code> and <code>scopes</code> before creating, or give each object a stable <code>externalId</code> so a re-run <code>POST</code> replaces it instead of creating a duplicate. Use <code>PUT</code> to update a known object.</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -293,7 +293,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/basics/access-limit">Access limit (DT docs)</a> — <em>&quot;You reach the limit when both thread pool and its queue are full or the request times out in the queue (timeout is 10 seconds).&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/basics/access-limit">Access limit (DT docs)</a> — <em>&quot;You reach the limit when both thread pool and its queue are full or the request times out in the queue (timeout is 10 seconds).&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/key-concepts">Settings API key concepts (DT docs)</a> — <em>&quot;if an object with the given externalId already exists on the target scope, the request replaces it rather than creating a duplicate&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="monaco"></a></p>
@@ -480,7 +480,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Validate entity type before remediation</td>
-<td>Check <code>entity.type</code> in a JavaScript task before executing remediation (e.g., only restart <code>PROCESS_GROUP_INSTANCE</code>, not hosts).</td>
+<td>Check the root-cause type (<code>root_cause.smartscape_entity</code>) in a JavaScript task before executing remediation (e.g., only restart a <code>PROCESS</code>, not a <code>HOST</code>). <code>root_cause.smartscape_entity</code> carries Smartscape types (<code>PROCESS</code>, <code>HOST</code>), not classic ones such as <code>PROCESS_GROUP_INSTANCE</code>; the deprecated <code>root_cause_entity_id</code> still holds classic IDs.</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -618,7 +618,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Send deployment events to Dynatrace</td>
-<td><code>POST /api/v2/events/ingest</code> with <code>eventType: CUSTOM_DEPLOYMENT</code>, commit SHA, and branch name after every deploy.</td>
+<td>After every config deploy, <code>POST /api/v2/events/ingest</code> with <code>eventType: CUSTOM_DEPLOYMENT</code>, commit SHA, and branch name. For application releases on Latest Dynatrace, send an SDLC deployment event to <code>/platform/ingest/v1/events.sdlc</code>, the event type the Release Monitoring dashboard reads (AUTOM-07 §14).</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -638,6 +638,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest">Version detection strategies (DT docs)</a> — <em>&quot;This is the event type the Release Monitoring dashboard consumes.&quot;</em>; <a href="https://docs.dynatrace.com/docs/deliver/pipeline-observability-sdlc-events/sdlc-events">SDLC events (DT docs)</a> — endpoint <code>/platform/ingest/v1/events.sdlc</code>.</sub></p>
+</blockquote>
 <hr />
 <p><a id="governance"></a></p>
 <h2>8. Governance Architecture</h2>
@@ -702,7 +705,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Document v1 API limitations for auditors</td>
-<td>Frame Synthetic v1 API scoping gap as an accepted platform constraint with compensating controls (brokered access, MZ fencing, Sentinel).</td>
+<td>First check whether IAM's <code>synthetic:monitors:write</code> with a <code>synthetic:dt.security_context</code> condition covers your pipeline's API path. Frame what remains of the classic-token scoping gap as an accepted constraint of the Terraform path, with compensating controls (brokered access, Sentinel/OPA guardrails, Vault). See AUTOM-07 §13.</td>
 <td>Optional</td>
 </tr>
 <tr>
@@ -712,6 +715,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> — <code>synthetic:dt.security_context</code>: <em>&quot;Restricts the permission to synthetic monitors assigned to the matching security context.&quot;</em></sub></p>
+</blockquote>
 <hr />
 <p><a id="migration"></a></p>
 <h2>9. Migration Automation</h2>

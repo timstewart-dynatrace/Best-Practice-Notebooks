@@ -1,6 +1,6 @@
 # K8S-07: Kubernetes Events and Log Ingestion
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 11/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 12/01/2026
 
 ## Capturing and Analyzing Kubernetes Events and Logs
 Kubernetes events and container logs provide crucial insights for debugging and operational awareness. This notebook covers event monitoring, log ingestion configuration, and analysis patterns in Dynatrace.
@@ -25,7 +25,7 @@ Kubernetes events and container logs provide crucial insights for debugging and 
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with log ingestion enabled |
 | **DynaKube** | ActiveGate with `kubernetes-monitoring` |
-| **Permissions** | `storage:logs:read`, `storage:events:read`; Settings write access to change Kubernetes monitoring settings |
+| **Permissions** | `storage:logs:read`, `storage:events:read`, `storage:buckets:read`; Settings write access to change Kubernetes monitoring settings |
 | **Knowledge** | K8S-01 Fundamentals |
 
 <a id="kubernetes-events-overview"></a>
@@ -211,7 +211,7 @@ fetch logs, from:-1h
 ```dql
 // Error logs with Kubernetes context
 fetch logs, from:-1h
-| filter loglevel == "ERROR" or loglevel == "SEVERE"
+| filter status == "ERROR"
 | filter isNotNull(k8s.namespace.name)
 | fields timestamp, k8s.namespace.name, k8s.pod.name, content
 | sort timestamp desc

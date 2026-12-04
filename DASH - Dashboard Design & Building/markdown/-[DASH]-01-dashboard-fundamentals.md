@@ -1,14 +1,14 @@
 # DASH-01: Dashboard Fundamentals
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 11/18/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
-Dashboards are the primary visualization layer in Dynatrace, turning raw observability data into actionable insights. This notebook covers the distinction between dashboards and notebooks, when to use each, the architecture of Dynatrace dashboards (tiles, Markdown header tiles, variables), and core design principles that make dashboards effective. Whether you are building your first dashboard or refining an existing library, these fundamentals provide the foundation for every notebook in this series.
+Dashboards are the primary visualization layer in Dynatrace, turning raw observability data into actionable insights. This notebook covers the distinction between dashboards and notebooks, when to use each, the architecture of Dynatrace dashboards (tiles, rows — Markdown header tiles before SaaS 1.350 — and variables), and core design principles that make dashboards effective. Whether you are building your first dashboard or refining an existing library, these fundamentals provide the foundation for every notebook in this series.
 
-### Dashboards Failing Validation Do Not Load (SaaS 1.344, tightened in 1.346)
+### Dashboards Failing Validation Do Not Load (SaaS 1.346)
 
-> **A dashboard that fails validation does not load (SaaS 1.344; stricter rules in SaaS 1.346).** SaaS 1.344 was published 07/27/2026 with a staged tenant rollout from 07/29/2026, and SaaS 1.346 restates the rule with stricter validation. Confirm which version your tenant runs — enforcement arrives with the version. Before 1.344, a dashboard whose payload failed validation still loaded and surfaced validation warnings; from 1.344 it does not load at all until fixed.
+> **A dashboard that fails validation does not load (SaaS 1.346).** SaaS 1.346 has a staged tenant rollout from 08/25/2026. Confirm which version your tenant runs — enforcement arrives with the version. Before 1.346, a dashboard whose payload failed validation still loaded and surfaced validation warnings; from 1.346 it does not load at all until fixed.
 >
 > Dynatrace names dashboards **created externally via API or by AI tooling** as the most affected population. If you build dashboards only in the UI, this changes little — the UI emits shapes it can render. If you deploy dashboards as code (Documents API, Monaco, Terraform) or generate them with a script or an assistant, treat the warning state as a grace period rather than a supported state: deploy to a non-production tenant, open the dashboard in the Dashboards app, and confirm zero validation warnings before merging. **DASH-07 §5** carries the full gate, including why a `2xx` from the Documents API is not render confirmation.
 >
@@ -49,7 +49,7 @@ Recent platform changes make several dashboard patterns simpler:
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail — the Dashboards app and DQL are not available on Dynatrace Managed, which keeps classic dashboards |
-| **Permissions** | `storage:logs:read`, `storage:metrics:read`, `storage:events:read` |
+| **Permissions** | `storage:logs:read`, `storage:metrics:read`, `storage:events:read`, `storage:buckets:read` |
 | **Access** | Dashboard creation privileges (`document:documents:write`) |
 | **Data** | At least 1 hour of ingested logs and metrics |
 
@@ -93,7 +93,7 @@ Dynatrace provides two primary visualization tools, each designed for different 
 |----------|-----------|
 | What's the current value? | Single Value |
 | How is it trending? | Line Chart |
-| How do categories compare? | Bar Chart |
+| How do categories compare? | Categorical Chart |
 | Show me detailed rows | Table |
 | What share of the total? | Pie / Donut |
 | Health of many entities? | Honeycomb |
@@ -106,17 +106,20 @@ A Dynatrace dashboard is built from three things: tiles, the way you group them,
 
 ### Tiles
 
-Tiles are the individual visualization units. Each tile contains a single DQL query (or metric expression) and renders as a specific chart type.
+Tiles are the individual visualization units. Each data tile runs a DQL query and renders as a specific chart type; a code tile runs custom JavaScript instead, and a Markdown tile holds text. From SaaS 1.350, several tiles can start from one shared base query (staged tenant rollout; verify it has reached your tenant).
 
 | Tile Type | Best For | Example |
 |-----------|----------|----------|
 | **Single value** | KPIs, counters, health scores | Error count, availability % |
 | **Line chart** | Trends over time | CPU usage, request rate |
-| **Bar chart** | Categorical comparisons | Errors by service, logs by level |
+| **Categorical chart** | Comparing aggregated values across categories (a Bar chart shows categories over time) | Errors by service, logs by level |
 | **Table** | Detailed data, top-N lists | Top 10 slowest endpoints |
+| **Top list** (SaaS 1.349+) | Ranking entities by a metric | Top 10 hosts by CPU usage |
 | **Pie / Donut** | Proportional breakdowns | Traffic by region |
 | **Honeycomb** | Entity health at a glance | Host health grid |
 | **Markdown** | Static text, instructions | Section headers, links |
+
+> <sub>**Sources:** [Top list visualization (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-top-list) — *"rank entities by a metric, for example to identify the top 10 hosts by CPU usage"*; [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Top list visualizations are now integrated into Dashboards and Notebooks"* (rollout start 10/27/2026, staged tenant rollout; verify it has reached your tenant, and until then use a Table); [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*; [Dashboard components (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components) — *"Write custom JavaScript in Dynatrace functions to fetch external data."*, *"Define a DQL query once and use it as the starting point of several tiles."*; [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Dashboards now let you define base queries centrally and reference them across multiple tiles"*.</sub>
 
 ### Grouping Tiles
 
@@ -179,8 +182,11 @@ If a tile does not lead to a decision, consider removing it.
 
 - **Top-left anchor** — place the most critical KPI in the top-left (first thing the eye hits)
 - **Z-pattern reading** — arrange tiles so the dashboard reads left-to-right, top-to-bottom
-- **Group related tiles** — place them together under a Markdown header tile
+- **Group related tiles** — put them in a row (SaaS 1.350+); until rows reach your tenant, place them together under a Markdown header tile
 - **Limit tile count** — aim for 8-12 tiles per dashboard; more than 15 creates cognitive overload
+- **Keep headline KPIs out of rows (SaaS 1.350+)** — *"Rows are collapsed by default when someone opens the dashboard"*, while *"Tiles that aren't in a row sit at the top of the dashboard, above the first row"*. Put the top-left KPIs above the first row, or change that row's **Default state** setting.
+
+> <sub>**Sources:** [Group dashboard tiles into rows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-row) — *"Rows are collapsed by default when someone opens the dashboard. To change this for a row, use its Default state setting."*</sub>
 
 <a id="dashboard-creation-workflow"></a>
 
@@ -207,7 +213,7 @@ Write and validate all DQL queries in a notebook before building the dashboard. 
 
 ### Step 4: Build the Dashboard
 
-Transfer validated queries to dashboard tiles. Group related tiles under Markdown header tiles, following the layout principles above.
+Transfer validated queries to dashboard tiles. Group related tiles into rows (or under Markdown header tiles before SaaS 1.350), following the layout principles above.
 
 ### Step 5: Add Variables and Filters
 
@@ -225,7 +231,7 @@ Before building a dashboard, you need validated DQL queries. Let's start with a 
 
 ### Total Log Volume by Level
 
-This query provides a quick overview of log health — useful as a bar chart tile.
+This query provides a quick overview of log health — useful as a categorical chart tile.
 
 ```dql
 // Log volume breakdown by severity level
@@ -241,8 +247,9 @@ A single-value tile showing how many detected problems are currently active — 
 ```dql
 // Count of currently active detected problems
 fetch dt.davis.problems, from:-24h
+| filter dt.davis.is_duplicate == false
 | filter event.status == "ACTIVE"
-| summarize active_problems = countDistinct(event.id)
+| summarize active_problems = countDistinctExact(event.id)
 ```
 
 ### Error Log Trend Over Time
@@ -273,7 +280,7 @@ timeseries avg_cpu = avg(dt.host.cpu.usage), from:-1h, by:{dt.entity.host}
 In this notebook you learned:
 
 - The difference between dashboards and notebooks, and when to use each
-- Dashboard architecture: tiles, grouping under Markdown header tiles, and variables
+- Dashboard architecture: tiles, grouping into rows (Markdown header tiles before SaaS 1.350), and variables
 - Core design principles: clarity, audience awareness, actionability
 - A structured workflow for creating dashboards
 - Foundational DQL queries that appear on most dashboards

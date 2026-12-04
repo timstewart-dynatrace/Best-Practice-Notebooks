@@ -1,6 +1,6 @@
 # WFLOW-05: PagerDuty & ServiceNow Integration
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 11/30/2026
 
 ## Incident Management Automation
 Integrate Dynatrace workflows with enterprise incident management platforms. This notebook covers PagerDuty and ServiceNow integration patterns, bi-directional sync, and incident lifecycle management.
@@ -25,7 +25,7 @@ Integrate Dynatrace workflows with enterprise incident management platforms. Thi
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Platform subscription |
-| **Permissions** | `automation:workflows:write`; `storage:events:read` for the workflow actor (Problem trigger). To create connections: `settings:objects:read`, `settings:objects:write` and `settings:schemas:read` on the connector's schema (for example `app:dynatrace.pagerduty:events-connection`). In **Workflows > Settings > Authorization settings**: `app-settings:objects:read` (both connectors), plus `state:app-states:read`, `state:app-states:write` and `state:app-states:delete` for PagerDuty |
+| **Permissions** | `automation:workflows:write`; `storage:events:read` for the workflow actor (Problem trigger). To create connections: `settings:objects:read`, `settings:objects:write` and `settings:schemas:read` on the connector's schema (for example `app:dynatrace.pagerduty:events-connection`). In **Workflows > Settings > Authorization settings**: `app-settings:objects:read` (both connectors), plus `state:app-states:read`, `state:app-states:write` and `state:app-states:delete` for PagerDuty. To run this notebook's queries: `storage:system:read` and `storage:buckets:read` |
 | **PagerDuty** | Admin access to create services and integrations |
 | **ServiceNow** | Admin access or integration user credentials |
 
@@ -191,6 +191,7 @@ When you need a PagerDuty *incident* opened directly, with a service ID, priorit
 
 2. **In Dynatrace:**
    - Go to **Settings** → **Connections** → **ServiceNow**
+   - Select the **Tables API** tab
    - Select **Connection**
    - Enter:
      - Instance URL
@@ -210,7 +211,7 @@ The ServiceNow connection supports two authentication methods — these are the 
 
 > There is no API-key option for this connector. Store the chosen credential in the connection, never inline in a workflow task.
 
-> <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector) — *"Read resolution codes (table sys_choice , element close_code )"*, *"Either use basic authentication or OAuth client credentials."*</sub>
+> <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector) — *"Go to Settings > Connections > ServiceNow. Select the Tables API tab."*, *"Read resolution codes (table sys_choice , element close_code )"*, *"Either use basic authentication or OAuth client credentials."*</sub>
 
 <a id="servicenow-workflow-tasks"></a>
 ## 5. ServiceNow Workflow Tasks
@@ -302,7 +303,7 @@ input:
 | 1 (Critical) | 1 (High) |
 | 2 (Major) | 1 (High) |
 | 3 (Minor) | 2 (Medium) |
-| 4 (Warning) — events only, never on a problem | 3 (Low) |
+| 4 (Warning) — on a problem when a Davis event processor sets it (SaaS 1.350) | 3 (Low) |
 | 5 (Informational) | skip — usually no incident |
 
 > **What `event()` actually carries.** The problem record has `event.severity` on the 1–5 scale, not `"CRITICAL"`-style labels. Grail stores it as a number; in the `event()` payload it may arrive as a string, which is why the mappings above convert it with `| int`. It is `stable` in the semantic dictionary (read 11/11/2026), and from SaaS 1.348 it is no longer defaulted (WFLOW-04 §3), so `int(5)` sends an unset severity to the lowest tier. The same applies to the PagerDuty severity mapping in §3.
@@ -440,7 +441,7 @@ link_back:
 
 Dynatrace's own ServiceNow sample passes `event()["event.id"]` as the `problemId` of the problems API in a Problem-triggered workflow; the comment call takes the same ID.
 
-> **Deprecation — Dynatrace API 1.349 (staged tenant rollout from 10/27/2026).** The [API 1.349 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349) marks the Environment API v2 `/problems` endpoints deprecated, including *"POST /problems/{problemId}/comments Deprecated"*, and names no successor. Verify it has reached your tenant; until then the current guidance remains the working path.
+> **Deprecation — Dynatrace API 1.349 (staged tenant rollout from 10/27/2026).** The [API 1.349 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349) marks the Environment API v2 `/problems` endpoints deprecated, including *"POST /problems/{problemId}/comments Deprecated"*, and names no successor. The [client-classic-environment-v2 SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/) reference for `problemsClient.createComment` says *"This endpoint is deprecated. Use Annotation events instead."* Verify it has reached your tenant; until then the current guidance remains the working path.
 
 > <sub>**Sources:** [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — *"{problemId: davisEvent['event.id'], fields: 'impactAnalysis'}"*.</sub>
 

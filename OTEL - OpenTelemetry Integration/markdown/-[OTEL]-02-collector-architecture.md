@@ -1,6 +1,6 @@
 # OTEL-02: OpenTelemetry Collector Architecture
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 2 of 8 | **Created:** January 2026 | **Last Updated:** 10/28/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 2 of 8 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 ## Understanding the OTel Collector Pipeline
 The OpenTelemetry Collector is the backbone of OTel deployments—a vendor-agnostic service for receiving, processing, and exporting telemetry data. This notebook covers its architecture, components, and configuration.
@@ -103,9 +103,9 @@ Receivers ingest telemetry data from external sources.
 | `file_log` (`filelog` before contrib v0.149.0) | File tailing | Logs | Log files |
 | `host_metrics` (`hostmetrics` before contrib v0.151.0) | Host stats | Metrics | CPU, memory, disk |
 
-> **Component renames are version-dependent.** Collector-contrib renamed `filelog` → `file_log` in **v0.149.0** and `hostmetrics` → `host_metrics`, `spanmetrics` → `span_metrics` in **v0.151.0**; each component's `metadata.yaml` keeps the old name as `deprecated_type`, so both spellings load on those versions and later. Older Collectors — including Dynatrace Collector builds based on an earlier upstream — know **only** the old names. If one config must run on a mixed fleet, use the old names until every Collector is on v0.151.0+.
+> **Component renames are version-dependent.** Several Collector components have been renamed. For the components this series uses, core renamed `otlphttp` → `otlp_http` in **v0.144.0**; contrib renamed `k8sattributes` → `k8s_attributes` in **v0.146.0**, `filelog` → `file_log` in **v0.149.0**, `hostmetrics` → `host_metrics`, `spanmetrics` → `span_metrics` and `servicegraph` → `service_graph` in **v0.151.0**, `resourcedetection` → `resource_detection` in **v0.153.0**, and `cumulativetodelta` → `cumulative_to_delta` in **v0.157.0**. Each component keeps the old name as a deprecated alias (`deprecated_type` in its `metadata.yaml`), so both spellings load on those versions and later. Older Collectors — including Dynatrace Collector builds based on an earlier upstream — know **only** the old names. If one config must run on a mixed fleet, use the old names until every Collector is on the version that renamed each component the config uses (v0.157.0+ covers every rename listed here). For any other component, check its `metadata.yaml`.
 >
-> <sub>**Sources:** [filelogreceiver metadata.yaml (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/filelogreceiver/metadata.yaml) — `type: file_log`, `deprecated_type: filelog`; same pattern in `hostmetricsreceiver` and `spanmetricsconnector`. Release versions read from the tagged files, 10/02/2026.</sub>
+> <sub>**Sources:** [filelogreceiver metadata.yaml (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/filelogreceiver/metadata.yaml) — `type: file_log`, `deprecated_type: filelog`; same pattern in `hostmetricsreceiver`, `spanmetricsconnector`, `servicegraphconnector`, `k8sattributesprocessor`, `resourcedetectionprocessor` and `cumulativetodeltaprocessor`. [otlphttpexporter metadata.yaml (OpenTelemetry Collector GitHub)](https://github.com/open-telemetry/opentelemetry-collector/blob/main/exporter/otlphttpexporter/metadata.yaml) — `type: otlp_http`, `deprecated_type: otlphttp`. Release versions read from the tagged files, 12/02/2026.</sub>
 
 ### OTLP Receiver Configuration
 
@@ -185,10 +185,13 @@ processors:
 ```yaml
 processors:
   filter:
-    traces:
-      span:
-        - 'attributes["url.path"] == "/health"'   # url.path, not the full URL
+    trace_conditions:
+      - 'span.attributes["url.path"] == "/health"'   # url.path, not the full URL
 ```
+
+> **Collector-contrib v0.146.0+:** `trace_conditions`, `metric_conditions` and `log_conditions` replace the older `traces.span` / `logs.log_record` blocks, which upstream marks *"deprecated and will be removed in a future release"*. On an older Collector, use `traces:` → `span:` with the condition `attributes["url.path"] == "/health"`.
+>
+> <sub>**Sources:** [filterprocessor README (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/processor/filterprocessor/README.md) — *"The following configuration options are deprecated and will be removed in a future release. Please migrate to the new `*_conditions` format."*; [collector-contrib CHANGELOG (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/CHANGELOG.md) — v0.146.0: *"Introduces three new top-level config fields [metric_conditions, log_conditions, trace_conditions]."*</sub>
 
 ### Masking Sensitive Data (redaction / transform)
 
@@ -206,7 +209,7 @@ processors:
   redaction:
     allow_all_keys: true
     blocked_values:
-      - 'dt0[a-z]0[1-9]\.[A-Za-z0-9]{24}\.[A-Za-z0-9]{64}'   # Dynatrace token shape (single quotes: a backslash is literal)
+      - 'dt0[a-z][0-9]{2}\.[A-Za-z0-9]{24}\.[A-Za-z0-9]{64}'   # classic (dt0c01) and platform (dt0s16) token shapes (single quotes: a backslash is literal)
     summary: info
 ```
 
@@ -228,7 +231,7 @@ Two rules that bite:
 
 This is the collector-side complement to OpenPipeline ingest-time masking (OPLOGS / OPIPE): use collector redaction when data must be scrubbed **before it leaves your network**, OpenPipeline masking when it is scrubbed at ingest.
 
-> <sub>**Sources:** [Mask sensitive data with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/redact) — `redaction` (`blocked_values`/`allow_all_keys`/`summary`) and `transform` (`replace_all_patterns`, per-signal statements); processor-order and span-name caveats.</sub>
+> <sub>**Sources:** [Mask sensitive data with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/redact) — `redaction` (`blocked_values`/`allow_all_keys`/`summary`) and `transform` (`replace_all_patterns`, per-signal statements); processor-order and span-name caveats. [API authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication) — *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."* **Derived:** the redact page's pattern (`dt0[a-z]0[1-9]…`) does not match the `dt0s16` prefix, so this example widens the prefix to `dt0[a-z][0-9]{2}`; the 24- and 64-character portions follow the token-format table on the authentication page.</sub>
 
 <a id="exporters"></a>
 ## 5. Exporters
@@ -243,6 +246,8 @@ Exporters send processed telemetry to backends.
 | `debug` | Console/logs | All | Development |
 | `prometheus` | Prometheus endpoint | Metrics | Pull model |
 | `file` | Local files | All | Debugging |
+
+> **Dynatrace OTel Collector:** The `prometheus` and `file` exporters are not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use them only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector))
 
 ### OTLP HTTP Exporter (Dynatrace)
 
@@ -295,7 +300,9 @@ Extensions provide operational capabilities for the Collector itself.
 | `pprof` | Go profiling data |
 | `zpages` | Debug pages for pipelines |
 
-> **Note:** The `memory_ballast` extension is **deprecated** and was removed from default Helm chart configurations. Use the `GOMEMLIMIT` environment variable instead (set to ~80% of the container memory limit). See [Collector discussion #9264](https://github.com/open-telemetry/opentelemetry-collector/discussions/9264).
+> **Dynatrace OTel Collector:** The `pprof` extension is not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use it only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector))
+
+> **Note:** The `memory_ballast` extension was deprecated, then **removed** from the Collector in v0.109.0 ([Collector changelog](https://github.com/open-telemetry/opentelemetry-collector/blob/main/CHANGELOG.md): *"`ballastextension`: Removes the deprecated ballastextension (#10671)"*). Use the `GOMEMLIMIT` environment variable instead (set to ~80% of the container memory limit). See [Collector discussion #9264](https://github.com/open-telemetry/opentelemetry-collector/discussions/9264).
 
 ### Configuration
 
@@ -324,11 +331,14 @@ Connectors link pipelines, acting as both exporter and receiver.
 | `servicegraph` | Build service dependency graph |
 | `count` | Count data points |
 
+> **Dynatrace OTel Collector:** The `servicegraph` and `count` connectors are not in the Dynatrace distribution ([manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/v0.61.0/manifest.yaml), v0.48.0 and v0.61.0). Use them only in a Contrib or custom build; Dynatrace support *"covers only the components and their versions that are included in the Dynatrace OTel Collector."* ([OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector))
+
 ### Span Metrics Connector
 
 ```yaml
 connectors:
   span_metrics:
+    aggregation_temporality: "AGGREGATION_TEMPORALITY_DELTA"  # default is cumulative, which Dynatrace does not ingest
     dimensions:
       - name: http.request.method
       - name: http.response.status_code
@@ -345,6 +355,8 @@ service:
       receivers: [span_metrics]  # Receives from connector
       exporters: [otlphttp]
 ```
+
+> <sub>**Sources:** [spanmetrics connector README (OpenTelemetry Collector Contrib GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/connector/spanmetricsconnector/README.md) — *"`aggregation_temporality` (default: `AGGREGATION_TEMPORALITY_CUMULATIVE`)"*; [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*</sub>
 
 <a id="configuration-basics"></a>
 ## 8. Configuration Basics

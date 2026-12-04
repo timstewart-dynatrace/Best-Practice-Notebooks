@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-12: Specialized Monitoring Scenarios</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 12 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/15/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 12 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>NGINX Ingress, Code-Module Delivery, Resource Tuning, and StatsD Ingestion</h2>
 <p>This notebook covers specialized monitoring scenarios including NGINX Ingress Controller instrumentation, how code modules reach pods (image volumes, CSI driver, ephemeral volumes), resource sizing, and StatsD metric ingestion on Kubernetes.</p>
@@ -231,8 +231,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td>OneAgent version</td>
-<td>1.227+</td>
+<td>OneAgent</td>
+<td>Running and <em>&quot;capable of instrumenting the ingress-nginx containers&quot;</em> before you change the ConfigMap. The page names no minimum OneAgent version</td>
 </tr>
 <tr>
 <td>Pod naming</td>
@@ -249,6 +249,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>Configuration Steps</h3>
+<blockquote>
+<p><strong>Warning:</strong> <em>&quot;Ensure that OneAgent is running and capable of instrumenting the ingress-nginx containers when applying changes to the ingress-nginx ConfigMap. If these conditions are not met, NGINX will fail to start.&quot;</em> (<a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/instrument-nginx">Instrument ingress-nginx (DT docs)</a>)</p>
+</blockquote>
 <p><strong>Step 1: Edit the ingress-nginx-controller ConfigMap</strong></p>
 <pre><code class="language-bash">kubectl edit configmap ingress-nginx-controller -n ingress-nginx
 </code></pre>
@@ -287,7 +290,7 @@ kubectl -n ingress-nginx logs -l app.kubernetes.io/name=ingress-nginx | grep -i 
 </blockquote>
 <pre><code class="language-dql">// Check if NGINX Ingress spans are arriving
 // dt.service.name, not service.name: service.name is the OpenTelemetry resource attribute and is
-// absent on OneAgent spans (on the validation tenant, 10/02/2026, it was set on 4,258 of 304,602
+// rare on OneAgent spans (on the validation tenant, 10/02/2026, it was set on 4,258 of 304,602
 // spans carrying k8s.namespace.name). dt.service.name is set on every span.
 fetch spans, from:-1h
 | filter contains(dt.service.name, &quot;nginx&quot;) or contains(dt.service.name, &quot;ingress&quot;)
@@ -367,7 +370,8 @@ fetch spans, from:-1h
 <h3>Migrating CSI → Ephemeral Volumes (Operator 1.10.0+)</h3>
 <p>The documented migration direction is <strong>CSI → ephemeral</strong>. The Dynatrace how-to uses the <code>csidriver.migrationMode</code> Helm value so the move takes <em>&quot;a single pod-restart cycle instead of two&quot;</em>. Prerequisites: <em>&quot;Dynatrace Operator version 1.10.0+&quot;</em>, an existing CSI-based injection setup, and a Helm-managed Operator — <em>&quot;For manifest-based installations, see Migrate from manifests to Helm first.&quot;</em> Application manifests are untouched throughout; the change is Helm values plus one restart cycle.</p>
 <p><strong>Step 1 — Enable migration mode.</strong> The CSI DaemonSet keeps running (so existing mounts can be cleanly unmounted) while new injections switch to ephemeral volumes:</p>
-<pre><code class="language-bash">helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
+<pre><code class="language-bash"># Helm 4.0+: replace --atomic with --rollback-on-failure
+helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --namespace dynatrace \
   --reset-then-reuse-values \
   --set csidriver.enabled=true \
@@ -382,7 +386,8 @@ fetch spans, from:-1h
 <pre><code class="language-bash">kubectl get pods --all-namespaces -o jsonpath='{range .items[?(@.spec.volumes[*].csi.driver==&quot;csi.oneagent.dynatrace.com&quot;)]}{.metadata.namespace}{&quot;\t&quot;}{.metadata.name}{&quot;\n&quot;}{end}'
 </code></pre>
 <p><strong>Step 4 — Only then disable the CSI driver.</strong> <em>&quot;Any pods that still rely on CSI mounts will fail to function after the CSI driver is disabled.&quot;</em> — never set <code>csidriver.enabled=false</code> before Step 3 comes back empty:</p>
-<pre><code class="language-bash">helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
+<pre><code class="language-bash"># Helm 4.0+: replace --atomic with --rollback-on-failure
+helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --namespace dynatrace \
   --reset-then-reuse-values \
   --set csidriver.enabled=false \
@@ -390,7 +395,7 @@ fetch spans, from:-1h
 </code></pre>
 <p>Roll it per cluster rather than fleet-wide, and re-check pod-start latency at your busiest node density before committing.</p>
 <blockquote>
-<p><sub>Source: <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/csi-to-ephemeral-volumes">Migrate from CSI driver to ephemeral volumes (DT docs)</a>, read 09/18/2026.</sub></p>
+<p><sub>Sources: <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/csi-to-ephemeral-volumes">Migrate from CSI driver to ephemeral volumes (DT docs)</a>, read 09/18/2026; <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability">full-stack-observability (DT docs)</a> — <em>&quot;If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure&quot;</em>, read 12/01/2026.</sub></p>
 </blockquote>
 <h3>CSI Driver Container Structure</h3>
 <p>The CSI Driver DaemonSet runs <strong>5 containers</strong> in a sidecar pattern:</p>
@@ -1002,10 +1007,16 @@ env:
 <td><strong>API Token</strong></td>
 <td><code>metrics.ingest</code> scope</td>
 </tr>
+<tr>
+<td><strong>Environment URL</strong></td>
+<td><code>https://&lt;env-id&gt;.live.dynatrace.com</code></td>
+</tr>
+<tr>
+<td><strong>Collector Image</strong></td>
+<td><code>otel/opentelemetry-collector-contrib</code> (includes StatsD receiver)</td>
+</tr>
 </tbody>
 </table>
-<p>| <strong>Environment URL</strong> | <code>https://&lt;env-id&gt;.live.dynatrace.com</code> |
-| <strong>Collector Image</strong> | <code>otel/opentelemetry-collector-contrib</code> (includes StatsD receiver) |</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/statsd">StatsD ingestion (DT docs)</a> — <em>&quot;For Kubernetes environments, we recommend remote StatsD monitoring using an environment ActiveGate.&quot;</em></sub></p>
 </blockquote>
@@ -1047,7 +1058,7 @@ metrics from:-1h
 <tr>
 <td>Partial traces</td>
 <td>OneAgent version</td>
-<td>Upgrade to 1.227+</td>
+<td>Upgrade OneAgent, and check that the NGINX version your controller ships is listed in <a href="https://docs.dynatrace.com/docs/ingest-from/technology-support/application-software/nginx#nginx-versions">NGINX support (DT docs)</a></td>
 </tr>
 </tbody>
 </table>
@@ -1121,11 +1132,11 @@ kubectl -n dynatrace logs -l app.kubernetes.io/component=csi-driver -c server
 </tbody>
 </table>
 <pre><code class="language-bash"># Check OTel collector logs for StatsD errors
-kubectl logs -l app=otel-collector-statsd --tail=50
+kubectl logs -n monitoring -l app=otel-collector-statsd --tail=50
 
 # Test UDP connectivity to the collector
 kubectl run statsd-test --rm -it --image=busybox -- \
-  sh -c 'echo &quot;test.metric:1|c&quot; | nc -u -w1 otel-collector-statsd 8125'
+  sh -c 'echo &quot;test.metric:1|c&quot; | nc -u -w1 otel-collector-statsd.monitoring.svc.cluster.local 8125'
 </code></pre>
 <h3>Resource Exhaustion</h3>
 <table>

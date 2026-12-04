@@ -1,6 +1,6 @@
 # WFLOW-08: JavaScript & HTTP Actions
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 11/16/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 11/26/2026
 
 ## Custom Code and API Integration
 When built-in actions aren't enough, use JavaScript and HTTP requests for custom integrations. This notebook covers the JavaScript SDK, HTTP request patterns, and common integration scenarios.
@@ -28,7 +28,7 @@ When built-in actions aren't enough, use JavaScript and HTTP requests for custom
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Platform subscription |
-| **Permissions** | `automation:workflows:write` to author. Each task also needs the scopes its SDK calls use, granted to the workflow under **Settings > Authorization settings** in the Workflows app — for example `automation:workflows:read` for `execution()` and `result()`, `environment-api:credentials:read` for the Credential Vault, `environment-api:entities:read` for entity lookups, `environment-api:problems:write` for problem comments, and the `storage:*:read` scope of each data object a query reads. A missing one fails the task with a 403. §11's workflow actor also needs `fleet-management:oneagents:write` (a classic `oneAgents.write` token is the classic/hybrid alternative) |
+| **Permissions** | `automation:workflows:write` to author. Each task also needs the scopes its SDK calls use, granted to the workflow under **Settings > Authorization settings** in the Workflows app — for example `automation:workflows:read` for `execution()` and `result()`, `environment-api:credentials:read` for the Credential Vault, `environment-api:entities:read` for entity lookups, `environment-api:problems:write` for problem comments, and the `storage:*:read` scope of each data object a query reads plus `storage:buckets:read`. A missing one fails the task with a 403. §11's workflow actor also needs `fleet-management:oneagents:write` (a classic `oneAgents.write` token is the classic/hybrid alternative) |
 | **Outbound access** | Every external host added under **Settings > General > External requests**; hosts on a private network also need an EdgeConnect host pattern (§3) |
 | **Prior Knowledge** | **WFLOW-01** through **WFLOW-07**, JavaScript basics |
 
@@ -169,7 +169,7 @@ export default async function () {
 
 ### Add Problem Comment
 
-> **Deprecation — Dynatrace API 1.349 (staged tenant rollout from 10/27/2026).** The [API 1.349 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349) marks the Environment API v2 `/problems` endpoints deprecated, including *"POST /problems/{problemId}/comments Deprecated"*, and names no successor. Verify it has reached your tenant; until then the current guidance remains the working path.
+> **Deprecation — Dynatrace API 1.349 (staged tenant rollout from 10/27/2026).** The [API 1.349 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349) marks the Environment API v2 `/problems` endpoints deprecated, including *"POST /problems/{problemId}/comments Deprecated"*, and names no successor. The [client-classic-environment-v2 SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/) reference for `problemsClient.createComment` says *"This endpoint is deprecated. Use Annotation events instead."* Verify it has reached your tenant; until then the current guidance remains the working path.
 
 ```javascript
 import { execution, result } from '@dynatrace-sdk/automation-utils';
@@ -744,7 +744,7 @@ JSON-serializable values pass cleanly between tasks: primitives, arrays, plain o
 | Source | Jinja | JavaScript | Scope |
 |---|---|---|---|
 | **Trigger event** | `{{ event() }}`, `{{ event()['display_id'] }}` | `const ex = await execution(); ex.params.event` | Workflow-wide — every task reads the same event |
-| **Previous task result** | `{{ result("task_name") }}` | `await result('task_name')` | Workflow-wide once the task has completed |
+| **Previous task result** | `{{ result("task_name") }}` | `await result('task_name')` | Direct predecessors only. List the producing task under the task's predecessors, otherwise the expression fails with *Undefined variables* |
 | **Workflow inputs** | `{{ input('<name>') }}` | `(await execution()).input.<name>` | Workflow-wide; set at run time (API `input`) or from the workflow defaults |
 | **Secrets** | Not in expressions — use a connection, or the action's Credential Vault field | `await credentialVaultClient.getCredentialsDetails({ id })` | Resolved at task execution; never return them in a result |
 | **Local variables inside one task** | (not exported) | `const x = ...` inside `export default async function() { ... }` | Task-local — **not visible to other tasks unless returned** |
@@ -770,7 +770,7 @@ The `await`, bracket-access and `default` / `.get()` rows follow the cited expre
 
 For long-running multi-step orchestrations where intermediate state must persist *outside* a single workflow run (resumable workflows, cross-workflow handoffs), workflow `result()` is the wrong tool — it lives only for the duration of one execution. Persistent state belongs in **Document Service** (for structured documents) or **Settings 2.0** (for configuration-shaped state).
 
-> <sub>**Sources:** [Workflow expression reference (DT docs)](https://docs.dynatrace.com/docs/shortlink/automation-workflow-expression-reference), [Run JavaScript Workflow Action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action), [Automation Utils SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/automation-utils/v2/)., [HTTP request action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action) — result `status_code`, *"the HTTP response status code"*. **Derived:** the §7.2 result-shape table combines the `records` loop example in the expression reference, the JavaScript action's return-value section and the HTTP action's result fields.</sub>
+> <sub>**Sources:** [Workflow expression reference (DT docs)](https://docs.dynatrace.com/docs/shortlink/automation-workflow-expression-reference), [Run JavaScript Workflow Action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action) — *"A task can reference only the outputs of its direct predecessors in the workflow graph."*, [Automation Utils SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/automation-utils/v2/)., [HTTP request action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action) — result `status_code`, *"the HTTP response status code"*. **Derived:** the §7.2 result-shape table combines the `records` loop example in the expression reference, the JavaScript action's return-value section and the HTTP action's result fields.</sub>
 
 <a id="integration-examples"></a>
 ## 8. Integration Examples

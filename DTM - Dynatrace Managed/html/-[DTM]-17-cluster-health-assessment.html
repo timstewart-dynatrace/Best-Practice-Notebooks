@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-17: Running a Cluster Health Assessment</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 17 — Running a Cluster Health Assessment | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 17 — Running a Cluster Health Assessment | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -631,7 +631,7 @@ For environments where SVG doesn't render
 <td>H7</td>
 <td>Cluster ActiveGates</td>
 <td>CMC <em>Deployment status &gt; ActiveGates</em></td>
-<td>None <em>Unknown</em>; none flagged as more than five versions behind</td>
+<td>None <em>Unknown</em>, apart from ActiveGates removed in the last seven days; none flagged as more than five versions behind</td>
 <td>DTM-14 §9</td>
 </tr>
 </tbody>
@@ -699,7 +699,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td>C8</td>
-<td>Ingest limit after hardware changes <strong>(owner)</strong></td>
+<td>Ingest limit after hardware changes, with Log Monitoring <strong>(owner)</strong></td>
 <td>CMC <em>Environments</em> &gt; <em>Cluster overload prevention</em>; change calendar</td>
 <td>Reviewed after the last hardware change</td>
 <td>DTM-15 §6</td>
@@ -939,7 +939,7 @@ For environments where SVG doesn't render
 <td>Host hardening <strong>(owner)</strong></td>
 <td>The owner</td>
 <td>Nodes patched to one level and hardened to the organisation's standard</td>
-<td>DTM-01 §6</td>
+<td>DTM-01 §6, DTM-11 §5</td>
 </tr>
 </tbody>
 </table>
@@ -1062,8 +1062,8 @@ For environments where SVG doesn't render
 <td>Use the events (C2–C4) and, with private self-monitoring, the host and process metrics from the nodes' OneAgents</td>
 </tr>
 <tr>
-<td>Where the per-environment log ingest limit is set, and how it relates to any cluster-wide figure</td>
-<td>Read the rejected-events metric (L2). The Log Monitoring troubleshooting page answers <em>&quot;Who can increase the ingestion limit per tenant?&quot;</em> by pointing to a Dynatrace product expert</td>
+<td>The per-environment log ingest limit's value, and how it relates to any cluster-wide figure</td>
+<td>The hardware page says where it is set: <em>&quot;Go to Environments, select your environment, and adjust the limit in Cluster overload prevention settings.&quot;</em> Read the rejected-events metric (L2). The Log Monitoring troubleshooting page answers <em>&quot;Who can increase the ingestion limit per tenant?&quot;</em> by pointing to a Dynatrace product expert</td>
 </tr>
 <tr>
 <td>What <em>Export configuration</em> contains, and in what format</td>
@@ -1103,7 +1103,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics">Self-monitoring metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/lmc-troubleshooting">Log Monitoring troubleshooting (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console">Cluster Management Console (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a>. <strong>Observed 10/29/2026:</strong> the self-monitoring metrics page lists no garbage-collection, queue or sampling metric; the environments page describes log quotas and Log Monitoring storage, but no per-minute ingest limit; the CMC page gives no retention for the Audit log or Events.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics">Self-monitoring metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/lmc-troubleshooting">Log Monitoring troubleshooting (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console">Cluster Management Console (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a>. <strong>Observed 10/29/2026:</strong> the self-monitoring metrics page lists no garbage-collection, queue or sampling metric; the environments page describes log quotas and Log Monitoring storage, but no per-minute ingest limit; the CMC page gives no retention for the Audit log or Events.</sub></p>
 </blockquote>
 <p><a id="recommendation"></a></p>
 <h2>9. Recommended Approach</h2>

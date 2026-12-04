@@ -1,6 +1,6 @@
 # SPANS-04: Service Dependencies & Flow Analysis
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 10/28/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Mapping Your Distributed System
 This notebook teaches you how to use span data to understand service relationships, analyze request flows, and identify critical dependencies in your system.
@@ -66,8 +66,10 @@ The linkage the graph draws on is modelled in the semantic dictionary as **`fron
 |-------|---------|
 | `span.id` | The backend span the frontend action links to |
 | `dt.rum.session.id` | The RUM session that originated the request |
-| `dt.rum.instance.id` | The RUM instance (page / view load) within that session |
+| `dt.rum.instance.id` | A persistent pseudonymous ID of the device (browser or mobile app installation) across sessions, formerly "Visitor ID". It is not a page or view load |
 | `dt.rum.is_linking_candidate` | Whether the span is eligible for frontend linking |
+
+> <sub>**Sources:** [semantic-dictionary/model/trace (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/trace) — *"A persistent pseudonymous identifier representing the same device (browser user agent or mobile app installation) across multiple user sessions."* **Dictionary:** `dt.rum.instance.id` (`stable`), read 11/30/2026.</sub>
 
 Session-side configuration of this linkage belongs to the **WEBRUM** series. For how the session identifier travels between browser and backend, see **OTEL-04 § 4 — Context Propagation**.
 
@@ -82,9 +84,9 @@ Service topology shows how your services connect and communicate:
 <!--MARKDOWN_TABLE_ALTERNATIVE
 | Layer | Services | Function |
 |-------|----------|----------|
-| Frontend | Web App, Mobile API | User-facing entry points |
-| Backend | Checkout, Cart, Payment, Inventory | Business logic |
-| Data | PostgreSQL, Redis, Kafka | Storage and messaging |
+| Frontend | Web App, Mobile API, API Gateway | User-facing entry points |
+| Backend | User Service, Order Service, Payment Svc | Business logic |
+| Data | PostgreSQL, MongoDB, Redis, Kafka | Storage and messaging |
 -->
 
 ### Key Span Types for Topology
@@ -290,7 +292,9 @@ Where auto-instrumentation is missing, carry the W3C `traceparent` yourself thro
 
 **Symptom to look for:** consumer spans that are *root* spans. If the queries below show healthy producer **and** consumer volume for a destination but the two never appear in one trace, missing context propagation is the usual cause.
 
-> <sub>Auto-instrumentation coverage varies by language and client version — verify for your own runtime rather than assuming. **Sources:** [Span and trace context propagation (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/tracking-transactions); [OpenTelemetry Java supported libraries (OpenTelemetry GitHub)](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/supported-libraries.md)</sub>
+**Span links (SaaS 1.348, rollout start 10/12/2026):** *"Distributed Tracing now automatically follows OpenTelemetry span links to surface the full trace chain across async messaging boundaries."* When a consumer span carries span links to its producer, *"the app automatically loads the upstream producer traces into the waterfall"*, so that consumer root span is followed rather than lost. Verify the release has reached your tenant; until then, the propagation guidance above remains the working path.
+
+> <sub>Auto-instrumentation coverage varies by language and client version — verify for your own runtime rather than assuming. **Sources:** [Span and trace context propagation (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/tracking-transactions); [OpenTelemetry Java supported libraries (OpenTelemetry GitHub)](https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/supported-libraries.md); [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348)</sub>
 
 ```dql
 // Find message producers (services sending async messages)
@@ -368,11 +372,19 @@ fetch spans, from:-1h
 ```
 
 ```dql
-// Examine a complete trace hierarchy
-// Replace YOUR_TRACE_ID with an actual trace ID from above
+// Examine a complete trace hierarchy. The subquery picks the trace with the most spans,
+// as the cell above ranks them, so the cell runs as-is. To inspect a trace you chose, use
+//   | filter trace.id == toUid("<trace.id>")
+// in place of the in [ ... ] filter. trace.id is a uid: keep the toUid() wrapper — a plain
+// string never matches.
 fetch spans, from:-1h
-// trace.id is a uid: keep the toUid() wrapper — a plain string never matches.
-// | filter trace.id == toUid("YOUR_TRACE_ID")
+| filter trace.id in [
+    fetch spans, from:-1h
+    | summarize span_count = count(), by: {trace.id}
+    | sort span_count desc
+    | limit 1
+    | fields trace.id
+  ]
 | fieldsAdd duration_ms = duration / 1ms
 | fields start_time,
          span.id,
@@ -386,7 +398,7 @@ fetch spans, from:-1h
 ```
 
 ```dql
-// Find entry points (root spans) and their downstream services
+// Find entry points (root spans) by service and span name
 fetch spans, from:-1h
 | filter isNull(span.parent_id)
 | summarize {

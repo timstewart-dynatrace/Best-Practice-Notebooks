@@ -1,6 +1,6 @@
 # OPMIG-02: OpenPipeline Migration Guide: Part 2
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 11/06/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
 
 ## Architecture & Key Concepts
 ---
@@ -28,7 +28,7 @@ By the end of this notebook, you will:
 - ✅ Understand the complete OpenPipeline data flow architecture
 - ✅ Learn detailed processing stage execution order
 - ✅ Master DPL (Dynatrace Pattern Language) fundamentals
-- ✅ **Know ALL OpenPipeline limits in comprehensive detail**
+- ✅ **Know the OpenPipeline limits that matter most for migration**
 - ✅ Understand processor types and capabilities
 - ✅ **Learn entity field availability timeline**
 - ✅ Explore your pipeline configuration with DQL
@@ -57,8 +57,8 @@ Understanding how data flows through OpenPipeline is essential for designing eff
 | Stage | Components | Description |
 |-------|------------|-------------|
 | **Ingest** | OneAgent, Generic API, OTLP, Custom (built-in / ready-made / custom sources) | Data entry points; source recorded in `dt.openpipeline.source` |
-| **Pre-processing** *(custom sources only, optional)* | Source-level DQL transform | Normalize raw data into a common shape before routing |
-| **Routing** | Dynamic matchers (DQL) or static assignment (custom sources) | Each record takes the first matching route; extraction in at most 5 pipelines (pipeline groups) |
+| **Pre-processing** *(configurable on custom sources only)* | Source-level DQL transform | Normalize raw data into a common shape before routing |
+| **Routing** | Dynamic matchers (DQL) or static assignment (ready-made and custom sources) | Each record takes the first matching route; extraction in at most 5 pipelines (pipeline groups) |
 | **Pipeline** | Fixed sequence of stages: **Processing** (DQL, Add/Remove/Rename fields, Drop record, GeoIP lookup (Early Access), Inline lookup) → Smartscape node → Smartscape edge → Permission → Product allocation → Cost allocation → **Bucket assignment** → **Metric extraction** → **Davis** → **Data extraction** | Masking, dropping, parsing and transformation all happen in the first stage (Processing); the extraction stages run after bucket assignment |
 | **Storage** | Grail bucket chosen by the Bucket assignment stage (or not stored — No storage assignment), retention per bucket | Persist to a Grail bucket, or skip retention with the No storage assignment processor |
 -->
@@ -86,8 +86,8 @@ Records enter via an ingest source. The source is recorded as `dt.openpipeline.s
 
 | Source Type | Owner | Pre-processing | Routing |
 |-------------|-------|----------------|---------|
-| **Built-in** | OpenPipeline (view-only) | No | Dynamic only |
-| **Ready-made** | Extensions | No | Dynamic only |
+| **Built-in** | OpenPipeline (view-only) | Not configurable (Dynatrace applies built-in pre-processing on some sources) | Dynamic only |
+| **Ready-made** | Extensions | Not configurable (Dynatrace applies built-in pre-processing on some sources) | Dynamic or static |
 | **Custom** | User-defined | Yes (optional) | Dynamic or static |
 
 ### Stage 2: Pre-processing *(optional, custom sources only)*
@@ -102,7 +102,7 @@ The routing stage determines which pipeline(s) process each incoming record.
 |--------|-------------|
 | **Purpose** | Match incoming data to appropriate pipelines |
 | **Timing** | Before any pipeline processing |
-| **Configuration** | Dynamic routing rules with matching conditions, or static assignment for custom sources |
+| **Configuration** | Dynamic routing rules with matching conditions, or static assignment for ready-made and custom sources |
 | **Order** | First matching route wins — a record takes one route |
 | **Fallback** | Unmatched data takes the default route (classic pipeline for logs and business events) |
 
@@ -116,7 +116,7 @@ dt.openpipeline.source == "oneagent"
 
 Matchers accept a subset of DQL — use `matchesPhrase` (whole tokens or phrases) or `matchesValue` with `*` wildcards (any substring, e.g. `matchesValue(content, "*/health*")`); `contains()` and `in()` are not enabled in matchers and the configuration will not save. Validate a matcher before saving it. (`contains()` remains valid *inside* a DQL processor definition — only matcher positions reject it.)
 
-> <sub>**Sources:** [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline) — *"With Dynatrace powered by Grail, you can use Dynatrace Query Language (DQL) functions and logical operators in matchers."* The page documents `matchesPhrase`, `matchesValue`, `isNull`/`isNotNull` and `duration`; `contains()` rejected by the OpenPipeline matcher validator with *The function `contains()` isn't enabled.* (09/28/2026).</sub>
+> <sub>**Sources:** [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline) — *"With Dynatrace powered by Grail, you can use Dynatrace Query Language (DQL) functions and logical operators in matchers."* The page documents `matchesPhrase`, `matchesValue`, `isNull`/`isNotNull` and `duration`; `contains()` rejected by the OpenPipeline matcher validator with *The function `contains()` isn't enabled.* (09/28/2026). [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — ingest-source types table, *"Routing option Dynamic Dynamic, static Dynamic, static"* (built-in, ready-made, custom), *"Pre-processing Not configurable Not configurable Configurable"* and *"Applied by Dynatrace, on selected ingest sources. Available as read-only as follows:"*, and *"Typically, a ready-made ingest source routes records to the generated pipeline via static routing, however dynamic routing is supported as well."* (re-read 11/30/2026).</sub>
 
 ### Stage 4: Pipeline — the Processing stage first
 
@@ -189,7 +189,8 @@ The DQL processor uses DQL commands to transform data. Available commands:
 | fieldsAdd environment = "production"
 
 // Conditional value
-| fieldsAdd severity = if(loglevel == "ERROR", "critical", else: "normal")
+// SEVERE, CRITICAL, ALERT, FATAL and EMERGENCY are error levels too; loglevel == "ERROR" alone misses them
+| fieldsAdd severity = if(in(loglevel, {"ERROR", "SEVERE", "CRITICAL", "ALERT", "FATAL", "EMERGENCY"}), "critical", else: "normal")
 
 // Computed value
 | fieldsAdd message_length = stringLength(content)
@@ -295,7 +296,7 @@ DPL is a powerful pattern matching language used in the `parse` command.
 
 <a id="complete-openpipeline-limits-reference"></a>
 ## Complete OpenPipeline Limits Reference
-This comprehensive reference contains ALL OpenPipeline limits you need to know for planning your migration.
+This reference collects the OpenPipeline limits that matter most for planning your migration. It is not the full list; the OpenPipeline limits page (Sources) has every limit.
 
 ### Data Size & Volume Limits
 
@@ -305,10 +306,11 @@ This comprehensive reference contains ALL OpenPipeline limits you need to know f
 | **Max request payload** | 10 MB per configuration scope | Request rejected (status code not stated on the limits page) |
 | **Working memory per record** | Limited — no figure published † | Record dropped once processing memory is exhausted (reported as `buffer_overflow`) |
 | **Log attribute size** | 32 KB (4,096 characters per attribute in an event template) | Attribute value **truncated** |
-| **Max field name length** | 255 characters † | Field creation fails |
-| **Max string field length** | 32 KB † | Content truncated |
-| **Max array size** | 1000 elements † | Array truncated |
+| **Attribute key length (logs)** | 100 bytes | Not stated on the LMA limits page |
+| **Attribute value length (logs)** | 32 kB | Not stated on the LMA limits page |
+| **Values per attribute (logs)** | 32 values | Not stated on the LMA limits page |
 | **Max nesting depth (log records)** | 5 levels | *"The maximum number of levels ingested with nested objects"* |
+| **Log schema validation (after processing)** | `timestamp` must exist (string or numerical, within the ingestion range); `content` must exist (string) | Record is **dropped**: *"If the schema is not valid, the log is dropped."* A processor that removes `content` or moves `timestamp` out of range drops the record |
 
 ### Processing Limits
 
@@ -328,7 +330,8 @@ This comprehensive reference contains ALL OpenPipeline limits you need to know f
 |-----------|---------------|----------------------|
 | **Logs** | Ingest time minus the log age limit: 72 hours for environments created after **SaaS 1.348**; 24 hours for older environments unless Dynatrace Support raises it to 72 on request | **Adjusted** to ingest time + 10 min |
 | **Spans** | 60 minutes past (end time) † | Not adjusted (the adjustment doesn't apply to spans) |
-| **Events** | Ingest time minus 24 hours | **Adjusted** to ingest time + 10 min |
+| **Events, system events** | Ingest time minus 24 hours | **Adjusted** to ingest time + 10 min |
+| **Davis events, security events** | Ingest time minus 1 hour | **Adjusted** to ingest time + 10 min |
 | **Business Events** | Ingest time minus 24 hours | **Adjusted** to ingest time + 10 min |
 | **Metrics** | Ingest time minus 1 hour | **Adjusted** to ingest time + 10 min |
 
@@ -345,7 +348,7 @@ This comprehensive reference contains ALL OpenPipeline limits you need to know f
 
 | Limit | Value | Scope |
 |-------|-------|-------|
-| **Max custom pipelines** | 100 pipelines | Per configuration scope (logs, spans, etc.) |
+| **Max pipelines (all types)** | 100 pipelines | Per configuration scope; includes custom (standalone and member), built-in and base pipelines |
 | **Max pipeline groups** | 100 | Per configuration scope |
 | **Max dynamic routes** | 100 routes | Per configuration scope |
 | **Max ingest sources** | 100 | Per configuration scope |
@@ -378,12 +381,12 @@ This comprehensive reference contains ALL OpenPipeline limits you need to know f
 
 | Limit | Value | Notes |
 |-------|-------|-------|
-| **Max custom buckets** | 80 by default; 250 from SaaS 1.346 (staged tenant rollout from 08/25/2026) | Per environment. The upgrade guide still states 80, the Grail *organize data* page and the 1.346 release note state 250 — check which default your tenant has before planning to either number |
+| **Max custom buckets** | 250 by default from SaaS 1.346 (tenant rollout from 08/25/2026); 80 before it | Per environment. The upgrade guide still states 80, the Grail *organize data* page and the 1.346 release note state 250 — check which default your tenant has before planning to either number |
 | **Min retention period** | 1 day | Per custom bucket |
 | **Max retention period** | 10 years, with an additional week | Per custom bucket |
-| **Bucket name length** | 100 characters † | Alphanumeric + underscore |
+| **Bucket name** | 3–100 characters | Starts with a letter; lowercase letters, digits, underscores and hyphens |
 
-> <sub>**Sources:** [Data partitioning — upgrade best practices (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning) — *"The default bucket limit per environment is 80 buckets, which is typically sufficient for up to 5 TB/day per table."*; [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"The default limit per environment is 250 custom buckets."*; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — *"Dynatrace now supports up to 250 custom Grail buckets by default"*. Retention: [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*</sub>
+> <sub>**Sources:** [Data partitioning — upgrade best practices (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning) — *"The default bucket limit per environment is 80 buckets, which is typically sufficient for up to 5 TB/day per table."*; [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"The default limit per environment is 250 custom buckets."*, *"Unique bucket name. It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens."*; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — *"Dynatrace now supports up to 250 custom Grail buckets by default"*. Retention: [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*</sub>
 
 ### Rate Limits
 
@@ -411,6 +414,7 @@ dt.entity.cloud_application, dt.entity.cloud_application_instance (and the cloud
 dt.entity.custom_device, dt.entity.aws_lambda_function, dt.entity.<genericEntityType>
 dt.source_entity
 dt.kubernetes.cluster.id, dt.kubernetes.cluster.name, k8s.cluster.name
+dt.loadtest.custom_entity.enriched_custom_device_name
 dt.env_vars.dt_tags
 dt.process.name  (classic pipelines only — use dt.process_group.detected_name before Processing)
 ```
@@ -428,7 +432,7 @@ dt.process.name  (classic pipelines only — use dt.process_group.detected_name 
 
 The limits page does not publish a general ban on creating `dt.*` fields, but that namespace belongs to the Dynatrace semantic dictionary. In community practice, custom fields use your own prefix (or none) so they never collide with a field Dynatrace adds later.
 
-> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *Restricted fields*: *"The following fields can be viewed-only; editing via OpenPipeline is not supported."*; *"The following fields are added after the Processing stage when Dynatrace runs its entity detection."* (list read 10/02/2026); *Metric configuration scope*: *"Fields excluded from dynamic route matching conditions and in the Processing stage"* — `dt.entity.*` (read 10/14/2026).</sub>
+> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *Restricted fields*: *"The following fields can be viewed-only; editing via OpenPipeline is not supported."*; *"The following fields are added after the Processing stage when Dynatrace runs its entity detection."* (list read 11/21/2026); *Metric configuration scope*: *"Fields excluded from dynamic route matching conditions and in the Processing stage"* — `dt.entity.*` (read 10/14/2026).</sub>
 
 ### Workarounds for Common Limit Issues
 
@@ -444,10 +448,10 @@ The limits page does not publish a general ban on creating `dt.*` fields, but th
 † Not stated on the *OpenPipeline limits* page (read 09/28/2026) or the *Log Management and Analytics default limits* page (read 10/30/2026) — treat as community-reported and verify in your tenant before planning to it. Every unmarked number in the tables above is on one of those pages. Where a record-type limit is stricter, *"the record-type limit takes precedence"*.
 
 > <sub>**Sources:**</sub>
-> - <sub>[OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"The request payload size maximum limit is 10 MB per configuration scope."*; *"Once the available processing memory is exhausted, the record is dropped."*</sub>
-> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *Nested objects*: 5 levels; *Number of log attributes*: 500.</sub>
+> - <sub>[OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"Events, Business Events, System events The ingest time minus 24 hours"*; *"Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour"*; pipelines: *"For all pipeline types, including custom pipelines used as standalone or as member pipelines, built-in pipelines, and base pipelines."*; *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"A processed log record is persisted only if all the following field conditions are satisfied. If the schema is not valid, the log is dropped."*; *"The request payload size maximum limit is 10 MB per configuration scope."*; *"Once the available processing memory is exhausted, the record is dropped."*</sub>
+> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *Nested objects*: 5 levels; *Number of log attributes*: 500; *"Attribute key 100 bytes The key of an attribute value"*; *"Attribute value length 32 kB The maximum length of an attribute value"*; *"Values per attribute 32 values The maximum number of individual values an attribute can contain"* (read 11/21/2026).</sub>
 > - <sub>[What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
-> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"For environments created after Dynatrace version 1.348 was released, the default log age limit is 72 hours."* *"For environments created before Dynatrace version 1.348 was released, the default log age limit is 24 hours. The limit can be increased to 72 hours on request."*</sub>
+> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours. The limit can be increased to 72 hours on request."*</sub>
 
 ---
 
@@ -554,9 +558,11 @@ Run the first query in [Exploring Your Pipeline Configuration](#exploring-your-p
 | `timestamp` | Log timestamp (primary time field) |
 | `content` | Log message content |
 | `loglevel` | Log level (ERROR, WARN, INFO, DEBUG) |
-| `status` | Status string (alternative to loglevel) |
+| `status` | Severity group derived from `loglevel` (ERROR, WARN, INFO, NONE). `status == "ERROR"` also counts `SEVERE` and other error-level values, so use it to count errors |
 | `log.source` | Log source identifier |
 | `log.iostream` | Stream type (stdout, stderr) |
+
+> <sub>**Dictionary:** `status` on `log.general` (`experimental`), read 11/29/2026: derived from the log level; allowed values INFO, WARN, ERROR and NONE. **Derived:** on a live tenant 11/29/2026 (2 h), `status == "ERROR"` returned 257,692 records, the sum of `loglevel == "ERROR"` (126,827) and `loglevel == "SEVERE"` (130,865).</sub>
 
 ### Entity Context Fields
 
@@ -679,8 +685,8 @@ Two orders are in play, and only one of them is yours to choose:
 |---------|------------|
 | **Data Flow** | Ingest → (Pre-process) → Route → pipeline (fixed stage sequence) → Store |
 | **Pre-storage** | All processing happens before data is persisted |
-| **Source Types** | Built-in / Ready-made / Custom — only custom sources support pre-processing and static routing |
-| **Routing** | Dynamic (DQL matcher) or static (custom sources only) |
+| **Source Types** | Built-in / Ready-made / Custom — only custom sources support configurable pre-processing; ready-made and custom sources support static routing |
+| **Routing** | Dynamic (DQL matcher) or static (ready-made and custom sources) |
 | **Processing Order** | Fixed stages: Processing (mask, drop, parse, transform — in the order you list them) → Smartscape node/edge → Permission → Product and cost allocation → Bucket assignment → Metric extraction → Davis → Data extraction |
 | **Entity Detection** | Happens AFTER processing, BEFORE most extraction processors run |
 | **Multi-pipeline** | One route per record; pipeline groups add base pipelines; extraction in at most 5 pipelines (`/reference/limits`) |

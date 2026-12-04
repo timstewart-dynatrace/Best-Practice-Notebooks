@@ -1,6 +1,6 @@
 # S2S-04: Step 4 — Prepare: Export and Pre-Stage
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 10/24/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -38,7 +38,7 @@ Every task in this notebook must be completed and validated before Step 5 (Execu
 | Requirement | Details |
 |-------------|----------|
 | **Step 3 Complete** | Target tenant architecture designed — IAM, buckets, OpenPipeline, deployment order documented |
-| **Source Tenant Access** | Admin access with `ReadConfig`, `settings.read`, `activeGates.read` scopes |
+| **Source Tenant Access** | Admin access with `ReadConfig`, `settings.read`, `activeGates.read` scopes. `activeGates.read` covers the ActiveGate information endpoints (`GET /api/v2/activeGates`, `/{agId}`, `/groups`), which [ActiveGate 1.343 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-343) deprecated on SaaS (*"The following endpoints are now deprecated on SaaS"*); these notebooks inventory ActiveGates with `smartscapeNodes "ACTIVEGATE"` instead |
 | **Target Tenant Provisioned** | Dynatrace SaaS environment with Grail enabled |
 | **Monaco CLI** | `monaco v2.x` installed and configured |
 | **Terraform** | `terraform >= 1.0` with Dynatrace provider `~> 1.91` |
@@ -147,7 +147,7 @@ fetch dt.entity.process_group, from:-7d
 ```dql
 // Source tenant: Grail bucket inventory for migration planning
 fetch dt.system.buckets
-| fields display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
+| fields name, display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
 | fieldsAdd size_gb = estimated_uncompressed_bytes / 1073741824.0
 | sort size_gb desc
 ```
@@ -163,7 +163,7 @@ IAM is the first configuration deployed to the target tenant. Users need access 
 
 | Step | Action | Notes |
 |------|--------|-------|
-| 1 | Navigate to **Account Management → Identity & Access Management → SSO** | Target tenant |
+| 1 | Navigate to **Account Management → your account → Identity & access management → SAML configuration** (prove ownership of the domain first under **Domain verification**) | Target account |
 | 2 | Configure SAML identity provider (same IdP as source if consolidation) — Microsoft Entra ID has a documented Dynatrace SAML configuration; an Azure Native environment uses Entra ID SSO from the start | Copy metadata URL from IdP; create a **new** enterprise application for the target. Dynatrace requires the **entire SAML message** to be signed — Entra's default for most gallery apps signs only the assertion, so set *Sign SAML response and assertion* |
 | 3 | Map IdP groups to Dynatrace groups | Use the IAM design from Step 3 |
 | 4 | Enable SSO enforcement (after initial admin access is confirmed) | Do not lock out admin accounts |
@@ -175,7 +175,7 @@ If the source environment restricts access with an IP allowlist, rebuild it on t
 
 The reverse direction — **egress** addresses of the new Azure-hosted cluster that your firewalls or webhook receivers may need to admit — is **unverified**: no primary source for them was found for this update. Ask Dynatrace for them rather than reusing the AWS-hosted source's addresses.
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"default option set for most of the gallery applications"*; [IP allowlist (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/settings/ip-allowlist), [Azure SAML configuration for Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/idp-specific/saml-azure) — *"Follow the examples below to configure Azure as the SAML identity provider (IdP) for Dynatrace SSO."*</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."* and *"Go to Account Management > your account > Identity & access management > SAML configuration to list all SAML configurations for the selected account"*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"default option set for most of the gallery applications"*; [IP allowlist (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/settings/ip-allowlist), [Azure SAML configuration for Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/idp-specific/saml-azure) — *"Follow the examples below to configure Azure as the SAML identity provider (IdP) for Dynatrace SSO."*</sub>
 
 > **Warning:** Do not enable SSO enforcement until you have confirmed that at least one admin account can log in via SSO. A misconfigured SSO with enforcement enabled will lock all users out of the tenant.
 
@@ -259,8 +259,7 @@ export/
 │   ├── slo/                       # SLO definitions
 │   ├── synthetic-*/               # Synthetic monitors
 │   └── ... (50+ config types)
-├── manifest.yaml              # Monaco manifest
-└── delete.yaml                # Deletion tracking
+└── manifest.yaml              # Monaco manifest
 ```
 
 ### Export Validation
@@ -353,7 +352,7 @@ For environments running Kubernetes, the Dynatrace Operator must be configured t
 
 | Step | Action | Notes |
 |------|--------|-------|
-| 1 | Generate new API token and PaaS token in target tenant | Scopes: `activeGateTokenManagement.create`, `entities.read`, `DataExport`, `metrics.read` |
+| 1 | Generate an Operator token and a Data Ingest token in the target tenant | Use the token templates *Kubernetes: Dynatrace Operator* and *Kubernetes: Data Ingest*, which add the required scopes. The Operator token includes the **PaaS - Installer (Installer download)** scope (*"Manages OneAgent and ActiveGate lifecycle."*); `entities.read` is *"No longer required with Dynatrace Operator version v1.7.0+"* |
 | 2 | Create Kubernetes secret for target tenant | `kubectl create secret generic dynakube-target --from-literal=apiToken=<token> --from-literal=dataIngestToken=<token>` |
 | 3 | Save the running source CR for rollback, then prepare the target CR | `kubectl get dynakube dynakube -n dynatrace -o yaml > dynakube-source.yaml`. Do **not** apply the target CR yet — wait for Step 5 |
 | 4 | Validate Helm chart version compatibility | Target tenant cluster version must support the operator version |
@@ -395,6 +394,7 @@ spec:
 helm show chart oci://public.ecr.aws/dynatrace/dynatrace-operator --version <operator-version>
 
 # Dry-run to validate (do NOT install yet)
+# Helm 4.0+: replace --atomic with --rollback-on-failure
 helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --version <operator-version> \
   --namespace dynatrace \
@@ -404,7 +404,11 @@ helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
   --dry-run
 ```
 
+> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*.</sub>
+
 > **Do not apply the DynaKube CR yet.** Applying it now would cause agents to start reporting to the target tenant before configuration is imported. Wait for Step 5. The Helm chart installs the Operator only — the tenant URL and tokens live in the DynaKube CR and its secret, not in Helm values.
+
+> <sub>**Sources:** [tokens-permissions-classic (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions-classic).</sub>
 
 <a id="configuration-freeze"></a>
 ## 6. Configuration Freeze
@@ -457,14 +461,17 @@ Use the audit log to detect any configuration changes made during the freeze win
 // unrelated file-based audit log (a database .aud file on the validation tenant). Environment
 // audit records are structured events in `dt.system.events` with event.kind == "AUDIT_EVENT".
 // Covers Settings 2.0 objects (alerting, detection rules, management zones, auto-tags, ...).
+// SLO writes (the freeze table's "SLO changes" row) are provider "SLO" with POST/PUT/DELETE;
+// evaluation calls are excluded (same filter as the Step 7 SLO audit query).
 // Token operations are a separate provider (API_TOKEN), so they are already excluded.
 // Review user.id "UNKNOWN" rows before treating them as violations: on the validation
 // tenant they were metric-metadata and extension-definition writes.
 fetch dt.system.events, from:-24h
-| filter event.kind == "AUDIT_EVENT" and event.provider == "SETTINGS"
-| filter in(event.type, {"CREATE", "UPDATE", "DELETE"})
+| filter event.kind == "AUDIT_EVENT"
+| filter (event.provider == "SETTINGS" and in(event.type, {"CREATE", "UPDATE", "DELETE"}))
+    or (event.provider == "SLO" and in(event.type, {"POST", "PUT", "DELETE"}) and not endsWith(resource, "evaluation:start"))
 | filter user.id != "system"
-| summarize {changes = count(), last_change = takeMax(timestamp)}, by:{user.id, details.dt.settings.schema_id}
+| summarize {changes = count(), last_change = takeMax(timestamp)}, by:{user.id, event.provider, details.dt.settings.schema_id}
 | sort changes desc
 | limit 20
 ```

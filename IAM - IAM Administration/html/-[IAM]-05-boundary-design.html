@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-05: Boundary Design Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Controlling Data Visibility with Boundaries</h2>
 <p>Boundaries determine <strong>what data</strong> users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.</p>
@@ -466,7 +466,7 @@ ALLOW environment:roles:manage-settings, environment:roles:viewer;
 <h2>4. Security Context and Data Partitioning Strategy</h2>
 <p>Security contexts and Grail buckets form the foundation of boundary filtering and data partitioning. Plan your strategy carefully.</p>
 <blockquote>
-<p><strong>Boundary design vs policy parameterization (read first).</strong> This notebook covers <strong>standalone Boundary resources</strong> — separate IAM objects applied to groups for defense-in-depth scoping. Standalone boundaries are typically per-team with hardcoded scope (one boundary per team), distinct from the <strong>policy WHERE clauses</strong> in IAM-04 which ARE parameterizable via <code>${bindParam:NAME}</code> and bound per group. The two layer together: a parameterized policy (the &quot;what&quot; — bound per team) plus a per-team standalone boundary (the &quot;where&quot; — hardcoded per team) gives both scaling and defense-in-depth. See <strong>IAM REFERENCE.md § Policy Parameterization and Boundary Standardization</strong> for the canonical pattern; standardize the boundary FIELD on <code>dt.security_context</code> (Gen3) or management zone (Classic) regardless of which layer you're scoping.</p>
+<p><strong>Boundary design vs policy parameterization (read first).</strong> This notebook covers <strong>standalone Boundary resources</strong> — separate IAM objects attached to a group's policy bindings for defense-in-depth scoping. Standalone boundaries are typically per-team with hardcoded scope (one boundary per team), distinct from the <strong>policy WHERE clauses</strong> in IAM-04 which ARE parameterizable via <code>${bindParam:NAME}</code> and bound per group. The two layer together: a parameterized policy (the &quot;what&quot; — bound per team) plus a per-team standalone boundary (the &quot;where&quot; — hardcoded per team) gives both scaling and defense-in-depth. See <strong>IAM REFERENCE.md § Policy Parameterization and Boundary Standardization</strong> for the canonical pattern; standardize the boundary FIELD on <code>dt.security_context</code> (Gen3) or management zone (Classic) regardless of which layer you're scoping.</p>
 </blockquote>
 <h3>What is a Security Context?</h3>
 <p>A <strong>security context</strong> is a label applied to:</p>
@@ -587,7 +587,7 @@ ALLOW environment:roles:manage-settings, environment:roles:viewer;
 </tr>
 <tr>
 <td><strong>Maximum buckets</strong></td>
-<td>250 custom buckets per environment by default from SaaS 1.346 (staged tenant rollout from 08/25/2026); 80 before it</td>
+<td>250 custom buckets per environment by default from SaaS 1.346 (tenant rollout from 08/25/2026); 80 before it</td>
 </tr>
 <tr>
 <td><strong>Target ingest (logs)</strong></td>
@@ -695,7 +695,7 @@ settings:dt.security_context IN (&quot;checkout&quot;);
 </code></pre>
 <p><strong>Classic access during the transition:</strong> if the bound policies also grant <code>environment:roles:*</code>, either bind those classic statements separately under a zone-only boundary, or — if they share this binding — they need a zone line of their own (§3). The upgrade guidance below keeps zones out of the target boundary, so the separate binding is the cleaner choice here.</p>
 <blockquote>
-<p><strong>Why the policy is parameterized but the standalone boundary isn't:</strong> policy WHERE clauses support <code>${bindParam:NAME}</code> and are bound per group at policy-binding time. Standalone Boundary resources are independent IAM objects — typically one boundary per team with hardcoded scope, attached to the group separately. See <strong>IAM-10</strong> for policy-binding mechanics; see <strong>IAM REFERENCE.md § Anti-patterns</strong> for why parameterizing on entity-type-specific fields (e.g., <code>host.name</code>) is the &quot;dead in water&quot; failure mode.</p>
+<p><strong>Why the policy is parameterized but the standalone boundary isn't:</strong> policy WHERE clauses support <code>${bindParam:NAME}</code> and are bound per group at policy-binding time. Standalone Boundary resources are independent IAM objects — typically one boundary per team with hardcoded scope, attached to the policy binding (the same binding that carries the parameters). See <strong>IAM-10</strong> for policy-binding mechanics; see <strong>IAM REFERENCE.md § Anti-patterns</strong> for why parameterizing on entity-type-specific fields (e.g., <code>host.name</code>) is the &quot;dead in water&quot; failure mode.</p>
 </blockquote>
 <h3>Using Buckets for Team Isolation</h3>
 <blockquote>
@@ -706,7 +706,7 @@ settings:dt.security_context IN (&quot;checkout&quot;);
 <li><strong>Create team-specific buckets</strong> - <code>team_a_logs</code>, <code>team_a_spans</code>, etc.</li>
 <li><strong>Configure pipeline routing</strong> - Route data to buckets based on primary Grail fields</li>
 <li><strong>Create one parameterized policy</strong> — bound to each team's group with different bucket parameters</li>
-<li><strong>Create one standalone boundary per team</strong> — hardcoded scope, applied per group</li>
+<li><strong>Create one standalone boundary per team</strong> — hardcoded scope, attached to each team's policy binding</li>
 </ol>
 <p><strong>Recommended (parameterized policy + per-team standalone boundary):</strong></p>
 <pre><code>// One parameterized policy template — bound per team
@@ -723,12 +723,12 @@ Boundary: bnd-team-checkout
     storage:bucket-name IN (&quot;checkout_logs&quot;, &quot;checkout_spans&quot;, &quot;checkout_metrics&quot;);
     storage:dt.security_context IN (&quot;checkout&quot;);
 
-// Group: bind both — policy with team-specific parameters, boundary as-is
+// Group: one policy binding carries both the team's parameters and its boundary
 Group: Checkout-Team
-├── Policy binding: tpl-team-data-access
-│     parameters: {log-bucket: &quot;checkout_logs&quot;, span-bucket: &quot;checkout_spans&quot;,
-│                  metric-bucket: &quot;checkout_metrics&quot;}
-└── Boundary attachment: bnd-team-checkout
+└── Policy binding: tpl-team-data-access
+      parameters: {log-bucket: &quot;checkout_logs&quot;, span-bucket: &quot;checkout_spans&quot;,
+                   metric-bucket: &quot;checkout_metrics&quot;}
+      boundary:   bnd-team-checkout
 </code></pre>
 <p><strong>Resolved view (what the policy evaluates to for the Checkout-Team group):</strong></p>
 <pre><code>Group: Checkout-Team
@@ -737,10 +737,13 @@ Group: Checkout-Team
 │   ├── ALLOW storage:logs:read    WHERE storage:bucket-name = &quot;checkout_logs&quot;;
 │   ├── ALLOW storage:spans:read   WHERE storage:bucket-name = &quot;checkout_spans&quot;;
 │   └── ALLOW storage:metrics:read WHERE storage:bucket-name = &quot;checkout_metrics&quot;;
-└── Boundary: bnd-team-checkout (unchanged — per-team hardcoded scope)
+└── Boundary on the same binding: bnd-team-checkout (unchanged — per-team hardcoded scope)
     storage:bucket-name IN (&quot;checkout_logs&quot;, &quot;checkout_spans&quot;, &quot;checkout_metrics&quot;);
     storage:dt.security_context IN (&quot;checkout&quot;);
 </code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — <em>&quot;Policy boundaries can only be assigned to policies&quot;</em>, <em>&quot;When a policy binding contains boundaries the effective policy is calculated&quot;</em>.</sub></p>
+</blockquote>
 <blockquote>
 <p><strong>No management zone in <code>bnd-team-checkout</code>.</strong> Dynatrace's upgrade guidance is explicit: <em>&quot;Boundary definitions must not reference classic management zones.&quot;</em> That is the <strong>target</strong> model. If the group still needs classic pages during the transition, bind the classic statements (<code>ALLOW environment:roles:viewer;</code>) in a <strong>separate</strong> binding under a zone-only boundary — and keep that binding free of <code>storage:</code> and <code>settings:</code> permissions, or they come out unscoped (§3).</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-03-iam-segments">Upgrade management zones to IAM and segments (DT docs)</a>.</sub></p>
@@ -759,10 +762,13 @@ Group: Checkout-Team
 <p>These tags become first-class Grail attributes available for:</p>
 <ul>
 <li>Bucket assignment rules</li>
-<li>Policy/boundary conditions</li>
 <li>Pipeline routing</li>
 <li>Segment filters</li>
 </ul>
+<p>Access control uses the permission-relevant primary Grail fields and <code>dt.security_context</code>, not primary Grail tags: the IAM policy statement reference lists no primary-tag condition.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a> — <em>&quot;A subset of primary Grail fields can be used as conditions in IAM policies for record-level access control.&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>. <strong>Derived:</strong> the policy statement reference names no <code>primary_tags</code> condition.</sub></p>
+</blockquote>
 <h3>Assigning Security Context</h3>
 <p>Dynatrace says to <em>&quot;Set the dt.security_context field as early as possible in the data pipeline, ideally at the source&quot;</em>, and lists three patterns in order of preference:</p>
 <ol>
@@ -922,7 +928,7 @@ environment:management-zone  IN (&quot;dev-checkout&quot;, &quot;staging-checkou
 <pre><code>Policies: Standard User + All Grail data read access (default policies)
 Boundary: none — a policy bound without a boundary is already environment-wide
 </code></pre>
-<p><em>Standard User</em> alone is not a read-everything policy: it grants app, document, workflow and settings-read access, but no Grail table reads (<code>storage:logs:read</code> and the like). Pair it with <em>All Grail data read access</em> — or the per-table <em>Read Logs</em>, <em>Read Spans</em> … policies — for data visibility.</p>
+<p><em>Standard User</em> alone is not a read-everything policy: it grants app, document, workflow and settings-read access, but no observability table reads (<code>storage:logs:read</code> and the like; its only table read, since 11/19/2026, is AutomationEngine records in <code>dt.system.events</code>). Pair it with <em>All Grail data read access</em> — or the per-table <em>Read Logs</em>, <em>Read Spans</em> … policies — for data visibility.</p>
 <p><strong>Group 2: Checkout-Editors (scoped write)</strong></p>
 <pre><code>Policy: checkout-write-policy
   ALLOW settings:objects:read, settings:objects:write;
@@ -1214,11 +1220,11 @@ fetch dt.system.events, from:-30d
 <p>For organizations serving multiple customers or business units that require strict isolation.</p>
 <p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MDAgMzgwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ibXRpQmx1ZUdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojM2I4MmY2O3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMxZDRlZDg7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJtdGlHcmVlbkdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMTBiOTgxO3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwNTk2Njk7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJtdGlPcmFuZ2VHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjEwMCUiIHkyPSIxMDAlIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3R5bGU9InN0b3AtY29sb3I6I2Y1OWUwYjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZDk3NzA2O3N0b3Atb3BhY2l0eToxIiAvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9Im10aVNoYWRvdyI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjIiIGR5PSIyIiBzdGREZXZpYXRpb249IjMiIGZsb29kLW9wYWNpdHk9IjAuMTUiLz4KICAgIDwvZmlsdGVyPgogIDwvZGVmcz4KCiAgPCEtLSBCYWNrZ3JvdW5kIC0tPgogIDxyZWN0IHdpZHRoPSI3MDAiIGhlaWdodD0iMzgwIiBmaWxsPSIjZjhmOWZhIiByeD0iMTAiLz4KCiAgPCEtLSBUaXRsZSAtLT4KICA8dGV4dCB4PSIzNTAiIHk9IjMyIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFlMjkzYiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TXVsdGktVGVuYW50IElzb2xhdGlvbiBQYXR0ZXJuczwvdGV4dD4KICA8dGV4dCB4PSIzNTAiIHk9IjUyIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNjQ3NDhiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Cb3VuZGFyeSBzdHJhdGVnaWVzIGZvciB0ZW5hbnQgZGF0YSBzZXBhcmF0aW9uPC90ZXh0PgoKICA8IS0tIEFjY291bnQgY29udGFpbmVyIC0tPgogIDxyZWN0IHg9IjQwIiB5PSI3MCIgd2lkdGg9IjYyMCIgaGVpZ2h0PSIyOTAiIHJ4PSI4IiBmaWxsPSIjZjFmNWY5IiBzdHJva2U9IiM5NGEzYjgiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNSIvPgogIDx0ZXh0IHg9IjYwIiB5PSI5MyIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM0NzU1NjkiPkR5bmF0cmFjZSBBY2NvdW50PC90ZXh0PgoKICA8IS0tIFRlbmFudCBBIC0tPgogIDxyZWN0IHg9IjYwIiB5PSIxMTAiIHdpZHRoPSIxOTAiIGhlaWdodD0iMjMwIiByeD0iNiIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjM2I4MmY2IiBzdHJva2Utd2lkdGg9IjIiIGZpbHRlcj0idXJsKCNtdGlTaGFkb3cpIi8+CiAgPHJlY3QgeD0iNjAiIHk9IjExMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIzNSIgcng9IjYiIGZpbGw9InVybCgjbXRpQmx1ZUdyYWQpIi8+CiAgPHJlY3QgeD0iNjAiIHk9IjEzNSIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIxMCIgZmlsbD0idXJsKCNtdGlCbHVlR3JhZCkiLz4KICA8dGV4dCB4PSIxNTUiIHk9IjEzMyIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlRlbmFudCBBPC90ZXh0PgoKICA8dGV4dCB4PSI3NSIgeT0iMTY1IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFlMjkzYiI+RW52aXJvbm1lbnQ6PC90ZXh0PgogIDxyZWN0IHg9Ijc1IiB5PSIxNzUiIHdpZHRoPSIxNjAiIGhlaWdodD0iMjIiIHJ4PSIzIiBmaWxsPSIjZGJlYWZlIi8+CiAgPHRleHQgeD0iMTU1IiB5PSIxOTAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzFkNGVkOCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+ZW52LXRlbmFudC1hLXByb2Q8L3RleHQ+CgogIDx0ZXh0IHg9Ijc1IiB5PSIyMTUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMWUyOTNiIj5Cb3VuZGFyeTo8L3RleHQ+CiAgPHJlY3QgeD0iNzUiIHk9IjIyNSIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIzNSIgcng9IjMiIGZpbGw9IiNlZmY2ZmYiLz4KICA8dGV4dCB4PSIxNTUiIHk9IjI0MCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI4IiBmaWxsPSIjMWQ0ZWQ4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5zZWN1cml0eV9jb250ZXh0OjwvdGV4dD4KICA8dGV4dCB4PSIxNTUiIHk9IjI1MiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI4IiBmaWxsPSIjMWQ0ZWQ4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4idGVuYW50LWEiPC90ZXh0PgoKICA8dGV4dCB4PSI3NSIgeT0iMjgwIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFlMjkzYiI+R3JvdXBzOjwvdGV4dD4KICA8dGV4dCB4PSI3NSIgeT0iMjk1IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiM0NzU1NjkiPmR0LXRlbmFudC1hLWFkbWluczwvdGV4dD4KICA8dGV4dCB4PSI3NSIgeT0iMzA4IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiM0NzU1NjkiPmR0LXRlbmFudC1hLXZpZXdlcnM8L3RleHQ+CgogIDwhLS0gSXNvbGF0aW9uIGluZGljYXRvciAtLT4KICA8cmVjdCB4PSI3NSIgeT0iMzIwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjE1IiByeD0iMyIgZmlsbD0iI2RjZmNlNyIvPgogIDx0ZXh0IHg9IjE1NSIgeT0iMzMwIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjgiIGZpbGw9IiMxNjY1MzQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNvbXBsZXRlIGlzb2xhdGlvbjwvdGV4dD4KCiAgPCEtLSBUZW5hbnQgQiAtLT4KICA8cmVjdCB4PSIyNTUiIHk9IjExMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIyMzAiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiMxMGI5ODEiIHN0cm9rZS13aWR0aD0iMiIgZmlsdGVyPSJ1cmwoI210aVNoYWRvdykiLz4KICA8cmVjdCB4PSIyNTUiIHk9IjExMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIzNSIgcng9IjYiIGZpbGw9InVybCgjbXRpR3JlZW5HcmFkKSIvPgogIDxyZWN0IHg9IjI1NSIgeT0iMTM1IiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjEwIiBmaWxsPSJ1cmwoI210aUdyZWVuR3JhZCkiLz4KICA8dGV4dCB4PSIzNTAiIHk9IjEzMyIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlRlbmFudCBCPC90ZXh0PgoKICA8dGV4dCB4PSIyNzAiIHk9IjE2NSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZTI5M2IiPkVudmlyb25tZW50OjwvdGV4dD4KICA8cmVjdCB4PSIyNzAiIHk9IjE3NSIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNkY2ZjZTciLz4KICA8dGV4dCB4PSIzNTAiIHk9IjE5MCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI5IiBmaWxsPSIjMTY2NTM0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5lbnYtdGVuYW50LWItcHJvZDwvdGV4dD4KCiAgPHRleHQgeD0iMjcwIiB5PSIyMTUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMWUyOTNiIj5Cb3VuZGFyeTo8L3RleHQ+CiAgPHJlY3QgeD0iMjcwIiB5PSIyMjUiIHdpZHRoPSIxNjAiIGhlaWdodD0iMzUiIHJ4PSIzIiBmaWxsPSIjZWNmZGY1Ii8+CiAgPHRleHQgeD0iMzUwIiB5PSIyNDAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iIzE2NjUzNCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+c2VjdXJpdHlfY29udGV4dDo8L3RleHQ+CiAgPHRleHQgeD0iMzUwIiB5PSIyNTIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iIzE2NjUzNCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+InRlbmFudC1iIjwvdGV4dD4KCiAgPHRleHQgeD0iMjcwIiB5PSIyODAiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMWUyOTNiIj5Hcm91cHM6PC90ZXh0PgogIDx0ZXh0IHg9IjI3MCIgeT0iMjk1IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiM0NzU1NjkiPmR0LXRlbmFudC1iLWFkbWluczwvdGV4dD4KICA8dGV4dCB4PSIyNzAiIHk9IjMwOCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5IiBmaWxsPSIjNDc1NTY5Ij5kdC10ZW5hbnQtYi12aWV3ZXJzPC90ZXh0PgoKICA8IS0tIElzb2xhdGlvbiBpbmRpY2F0b3IgLS0+CiAgPHJlY3QgeD0iMjcwIiB5PSIzMjAiIHdpZHRoPSIxNjAiIGhlaWdodD0iMTUiIHJ4PSIzIiBmaWxsPSIjZGNmY2U3Ii8+CiAgPHRleHQgeD0iMzUwIiB5PSIzMzAiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOCIgZmlsbD0iIzE2NjUzNCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Q29tcGxldGUgaXNvbGF0aW9uPC90ZXh0PgoKICA8IS0tIE1TUCBBZG1pbiAtLT4KICA8cmVjdCB4PSI0NTAiIHk9IjExMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIyMzAiIHJ4PSI2IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNmNTllMGIiIHN0cm9rZS13aWR0aD0iMiIgZmlsdGVyPSJ1cmwoI210aVNoYWRvdykiLz4KICA8cmVjdCB4PSI0NTAiIHk9IjExMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIzNSIgcng9IjYiIGZpbGw9InVybCgjbXRpT3JhbmdlR3JhZCkiLz4KICA8cmVjdCB4PSI0NTAiIHk9IjEzNSIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIxMCIgZmlsbD0idXJsKCNtdGlPcmFuZ2VHcmFkKSIvPgogIDx0ZXh0IHg9IjU0NSIgeT0iMTMzIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+TVNQIEFkbWluPC90ZXh0PgoKICA8dGV4dCB4PSI0NjUiIHk9IjE2NSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZTI5M2IiPkVudmlyb25tZW50OjwvdGV4dD4KICA8cmVjdCB4PSI0NjUiIHk9IjE3NSIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIyMiIgcng9IjMiIGZpbGw9IiNmZWYzYzciLz4KICA8dGV4dCB4PSI1NDUiIHk9IjE5MCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI5IiBmaWxsPSIjOTI0MDBlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5BTEwgZW52aXJvbm1lbnRzPC90ZXh0PgoKICA8dGV4dCB4PSI0NjUiIHk9IjIxNSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZTI5M2IiPkJvdW5kYXJ5OjwvdGV4dD4KICA8cmVjdCB4PSI0NjUiIHk9IjIyNSIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIzNSIgcng9IjMiIGZpbGw9IiNmZmZiZWIiLz4KICA8dGV4dCB4PSI1NDUiIHk9IjI0NSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSIgZm9udC1zaXplPSI4IiBmaWxsPSIjOTI0MDBlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5ObyBib3VuZGFyeSAoZnVsbCBhY2Nlc3MpPC90ZXh0PgoKICA8dGV4dCB4PSI0NjUiIHk9IjI4MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMxZTI5M2IiPkdyb3Vwczo8L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSIyOTUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzQ3NTU2OSI+ZHQtbXNwLWFkbWluczwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjMwOCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5IiBmaWxsPSIjNDc1NTY5Ij4oY3Jvc3MtdGVuYW50IGFjY2Vzcyk8L3RleHQ+CgogIDwhLS0gQ3Jvc3MtdGVuYW50IGluZGljYXRvciAtLT4KICA8cmVjdCB4PSI0NjUiIHk9IjMyMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxNSIgcng9IjMiIGZpbGw9IiNmZWY5YzMiLz4KICA8dGV4dCB4PSI1NDUiIHk9IjMzMCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI4IiBmaWxsPSIjYTE2MjA3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5BdWRpdCBjYXJlZnVsbHk8L3RleHQ+CgogIDwhLS0gWCBtYXJrcyBmb3IgaXNvbGF0aW9uIC0tPgogIDx0ZXh0IHg9IjI0MCIgeT0iMjUwIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjI0IiBmaWxsPSIjZGMyNjI2Ij7DlzwvdGV4dD4KICA8dGV4dCB4PSI0MzUiIHk9IjI1MCIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIyNCIgZmlsbD0iI2RjMjYyNiI+w5c8L3RleHQ+Cjwvc3ZnPgo=" alt="Multi-Tenant Isolation" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Tenant | Security Context | Isolated Data |
-|--------|------------------|---------------|
-| Customer A | tenant-a | All logs, spans, metrics |
-| Customer B | tenant-b | All logs, spans, metrics |
-| Internal | internal | Platform metrics only |
+| Tenant | Environment | Boundary | Groups | Note |
+|--------|-------------|----------|--------|------|
+| Tenant A | env-tenant-a-prod | security_context: "tenant-a" | dt-tenant-a-admins, dt-tenant-a-viewers | Complete isolation |
+| Tenant B | env-tenant-b-prod | security_context: "tenant-b" | dt-tenant-b-admins, dt-tenant-b-viewers | Complete isolation |
+| MSP Admin | ALL environments | No boundary (full access) | dt-msp-admins (cross-tenant access) | Audit carefully |
 -->
 <h3>Isolation Requirements</h3>
 <table>
@@ -1313,7 +1319,7 @@ fetch dt.entity.service, from:-7d
 // Keep the classic query above, and also run the documented Smartscape form, which tests the array:
 //   smartscapeNodes &quot;SERVICE&quot;, from:-7d | filter dt.security_context == array() | fields name
 // The two can disagree: on the validation tenant (11/11/2026) the classic query found a context on
-// 58 of 58 services, Smartscape on 7 of 58. A Smartscape service takes its value from its deployed
+// 58 of 58 services, Smartscape on 7 of 58 (re-run 11/30/2026 with from:-7d: both 53 of 53). A Smartscape service takes its value from its deployed
 // instances (&quot;from the resource level&quot;), so they measure different things — explain the gap before
 // trusting either number.
 // (entity tags are also not a flat &quot;tags&quot; field on Smartscape — resolve via getNodeField.)

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-03: Step 3 — Design</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/03/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> lock in the target Dynatrace architecture before any artifact migrates. Bucket strategy, host group taxonomy, IAM model, and OpenPipeline routing are all decided here.</p>
@@ -280,9 +280,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p><em>Retain with Included Queries</em> is a Log Management &amp; Analytics option — <em>&quot;Customers can split a log bucket's retention period into two parts&quot;</em> — and covers only the first 10–35 days (<em>&quot;Retain with Included Queries is available only for the first 10–35 days of retention.&quot;</em>). The DPS capabilities page lists no included-queries option for Traces or Events — only separate <em>Retain</em> and <em>Query</em> capabilities — so keep span, event and business-event buckets usage-based.</p>
+<p><em>Retain with Included Queries</em> is a Log Management &amp; Analytics option — <em>&quot;Customers can split a log bucket's retention period into two parts&quot;</em> — and covers only the first 10–35 days (<em>&quot;Retain with Included Queries is available only for the first 10–35 days of retention.&quot;</em>). The Traces and Events capabilities bill retention and queries as separate rate-card items (<em>&quot;These are measured using the Traces - Ingest &amp; Process, Traces - Retain, and Traces - Query rate card items, respectively.&quot;</em>), with no included-queries option, so keep span, event and business-event buckets usage-based.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics">Log Management &amp; Analytics (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-retain-included">Retain with Included Queries (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/license/capabilities">DPS capabilities (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics">Log Management &amp; Analytics (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-retain-included">Retain with Included Queries (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/license/capabilities">DPS capabilities (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-traces">Traces (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-events">Events (DT docs)</a> — <em>&quot;These are measured using the Events - Ingest &amp; Process, Events - Retain, and Events - Query rate card items, respectively.&quot;</em> Read 11/28/2026.</sub></p>
 </blockquote>
 <p>Use <code>&lt;org&gt;_</code> as the prefix — it lets IAM policies scope with one <code>storage:bucket-name startsWith &quot;&lt;org&gt;_&quot;</code> condition.</p>
 <p>Document any deviations from this template (e.g., per-app buckets) and why.</p>
@@ -360,7 +360,7 @@ ALLOW storage:buckets:read, storage:logs:read, storage:spans:read, storage:event
 <tbody>
 <tr>
 <td>1</td>
-<td><code>matchesValue(log.source, &quot;*audit*&quot;) OR loglevel == &quot;CRITICAL&quot;</code></td>
+<td><code>matchesValue(log.source, &quot;*audit*&quot;)</code></td>
 <td><code>&lt;org&gt;_security_logs</code></td>
 </tr>
 <tr>
@@ -380,6 +380,7 @@ ALLOW storage:buckets:read, storage:logs:read, storage:spans:read, storage:event
 </tr>
 </tbody>
 </table>
+<p>Route the security bucket on its audit sources, not on log level. A clause such as <code>loglevel == &quot;CRITICAL&quot;</code> would also move the most severe application logs into <code>&lt;org&gt;_security_logs</code>, which <code>&lt;org&gt;-app-eng</code> and <code>&lt;org&gt;-readonly</code> cannot read (§4), and keep them at that bucket's 365-day retention (§2).</p>
 <p><strong>Enrichment rules</strong> for any NR workload identifier (replaces NR's tag/workload model):</p>
 <pre><code class="language-yaml">matcher: matchesValue(k8s.namespace.name, &quot;prod-*&quot;)   # *prod* would also match nonprod-* and preprod-*
 field: environment

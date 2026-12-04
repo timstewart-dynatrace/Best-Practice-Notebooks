@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-97: IAM Permission Reference — What Each Permission Actually Does</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 97 — IAM Permission Reference | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 97 — IAM Permission Reference | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The IAM policy reference lists every permission with a one-line description, and most of those lines restate the permission's name. This appendix adds what the reference leaves out: what each permission really grants, its scope, when to grant it and when not to, its risk, and which built-in apps ask for it.</p>
@@ -1487,7 +1487,10 @@ export default async function () {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Using =, STARTSWITH or IN when the field holds an array will always return false.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>.</sub></p>
+<p><strong>Note:</strong> The docs disagree on <code>storage:smartscape:read</code> in <em>Standard User</em>. The Synthetic access-control page says it <em>&quot;is included in all default Dynatrace access policies, including Standard User&quot;</em>; the <em>Standard User</em> policy text on the default-policies page does not list it, so this table follows that page. Check the <em>Standard User</em> policy in your account.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Using =, STARTSWITH or IN when the field holds an array will always return false.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">SaaS 1.350 (DT docs)</a> — <em>&quot;The storage:smartscape:read permission now supports storage:type as a condition field&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-access-control">Access control — Synthetic (DT docs)</a> — <em>&quot;is included in all default Dynatrace access policies, including Standard User&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="settings"></a></p>
 <h2>8. Settings and app settings</h2>

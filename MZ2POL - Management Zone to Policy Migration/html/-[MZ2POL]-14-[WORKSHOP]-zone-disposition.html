@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-14: Zone Disposition Workshop</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> Bonus Workshop | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 10/19/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> Bonus Workshop | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A management-zone migration stalls on decisions, not on configuration. Somebody has to say which zones die, which job each surviving zone does, what the team and stage values are, who sets them, and what each group may see. This workshop is a structured way to get those decisions made by the people who own them, in one series of working sessions, with every decision written into a table the build work can use.</p>
@@ -247,7 +247,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Run these two queries and bring the output. Both read the classic entity model, scan zero bytes, and were executed on the validation tenant on 10/13/2026.</p>
 <p><strong>Pre-work A — which tag keys do the zones rely on?</strong> (MZ2POL-10 §9, Step 2)</p>
 <pre><code class="language-dql">// Classic tag keys on hosts: the vocabulary the zones were built from. Zero bytes scanned.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, tags
 | expand tags
 | parse tags, &quot;LD:tag_key ':' LD&quot;
@@ -258,7 +258,7 @@ fetch dt.entity.host
 </code></pre>
 <p><strong>Pre-work B — which zones are really host-group zones?</strong> (MZ2POL-11 §9, Check 1)</p>
 <pre><code class="language-dql">// Per zone: how many host groups its hosts span, and how many hosts have none. Zero bytes scanned.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, managementZones, hostGroupName
 | expand managementZones
 | filter isNotNull(managementZones)

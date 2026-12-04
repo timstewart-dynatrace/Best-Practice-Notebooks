@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-07: Problem-Triggered Remediation</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/16/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Auto-Remediation with Workflows</h2>
 <p>Move beyond notifications to automated problem resolution. This notebook covers remediation patterns, safety guardrails, runbook automation, and common remediation scenarios.</p>
@@ -179,7 +179,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>automation:workflows:write</code> to author. Each task also needs the scopes it uses, granted to the workflow under <strong>Settings &gt; Authorization settings</strong> in the Workflows app — for example <code>automation:workflows:read</code> for <code>execution()</code> and <code>result()</code>, <code>environment-api:credentials:read</code> for the Credential Vault, and the <code>storage:*:read</code> scope of each data object a query reads. A missing one fails the task with a 403 at run time.</td>
+<td><code>automation:workflows:write</code> to author. Each task also needs the scopes it uses, granted to the workflow under <strong>Settings &gt; Authorization settings</strong> in the Workflows app — for example <code>automation:workflows:read</code> for <code>execution()</code> and <code>result()</code>, <code>environment-api:credentials:read</code> for the Credential Vault, and the <code>storage:*:read</code> scope of each data object a query reads plus <code>storage:buckets:read</code>. A missing one fails the task with a 403 at run time.</td>
 </tr>
 <tr>
 <td><strong>Prior Knowledge</strong></td>
@@ -710,7 +710,7 @@ export default async function () {
 <p><a id="approval-workflows"></a></p>
 <h2>7. Approval Workflows</h2>
 <h3>Human-in-the-Loop Pattern</h3>
-<p>The Slack Connector's <strong>Request approval</strong> action is the built-in way to pause for a person. The docs describe it as: <em>&quot;Send an approval request to a Slack channel and pause the workflow until a response is received.&quot;</em> The action posts the message with its own <strong>Approve</strong> and <strong>Decline</strong> buttons. It resumes the workflow when someone answers or the timeout set in its <strong>Options</strong> tab passes, and replies in the thread with the outcome.</p>
+<p>The Slack Connector's <strong>Request approval</strong> action is the built-in way to pause for a person. The docs describe it as: <em>&quot;Send an approval request to a Slack channel and pause the workflow until a response is received.&quot;</em> The action posts the message with its own <strong>Approve</strong> and <strong>Decline</strong> buttons. It resumes the workflow when someone answers or the timeout set in its <strong>Options</strong> tab passes, and replies in the thread with the outcome. The buttons depend on the Slack connection's setup: <em>&quot;When no Signing Secret is configured or Allow external approvals is disallowed, the Request Approval action sends an approval link via the Slack message.&quot;</em></p>
 <pre><code class="language-yaml">tasks:
   # 1. Ask for approval and pause until someone answers or the timeout passes
   request_approval:
@@ -739,7 +739,7 @@ export default async function () {
 <p><strong>Test Decline before you rely on the gate.</strong> The docs list the action's outputs (<code>approvalType</code> plus the channel, message and thread IDs and a permalink), but they name no approved/declined field and do not say which task state a Decline or a timeout leaves. Run one approval, one decline and one timeout in a test workflow, and read the task's state and result each time. The same test confirms that the task timeout in the YAML (set in the Options tab as <strong>Adapt timeout</strong>) is the approval window. If a Decline also ends in <code>SUCCESS</code>, gate on whatever field distinguishes it, or the remediation runs either way. The message takes Slack Markdown only, so do not add buttons of your own.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-actions">Slack Connector actions (DT docs)</a> — <em>&quot;When an approver responds, or the configured timeout is reached, the workflow resumes and posts the outcome as a reply in the original message thread.&quot;</em>, <em>&quot;Configure the timeout in the action's Options tab.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-actions">Slack Connector actions (DT docs)</a> — <em>&quot;When an approver responds, or the configured timeout is reached, the workflow resumes and posts the outcome as a reply in the original message thread.&quot;</em>, <em>&quot;Configure the timeout in the action's Options tab.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup">Set up the Slack connector (DT docs)</a> — <em>&quot;When no Signing Secret is configured or Allow external approvals is disallowed, the Request Approval action sends an approval link via the Slack message.&quot;</em></sub></p>
 </blockquote>
 <h3>Auto-Approve for Non-Production</h3>
 <p>Problem records carry no <code>management_zones</code> field, so a gate that reads it never sees &quot;Production&quot;: on the validation tenant over seven days (10/06/2026), none of 4,246 problems carried the field. A gate written as &quot;approve unless production&quot; then sends <strong>every</strong> problem, production included, down the auto-remediation path. Write the gate the other way round, so that it <strong>fails closed</strong>: remediate without approval only when the problem positively says it is non-production, and send everything else — production, an unknown value, or no value at all — to approval.</p>

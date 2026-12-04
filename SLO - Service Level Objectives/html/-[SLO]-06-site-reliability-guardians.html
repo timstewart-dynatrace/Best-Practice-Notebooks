@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-06: Site Reliability Guardians</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 11/19/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An SLO answers <em>&quot;is this service reliable over time?&quot;</em> — evaluated continuously against a rolling or calendar window (SLO-01). A <strong>Site Reliability Guardian (SRG)</strong> answers a narrower, sharper question: <em>&quot;is this specific change safe to release?&quot;</em> — a set of DQL-based objectives validated once, at a point in time, against a deployment or business event. This notebook covers what a guardian validates, how objectives and thresholds work, creating and triggering guardians, provisioning them as code, where guardians plug into a CI/CD pipeline, and how guardians and SLOs complement rather than compete with each other.</p>
@@ -179,7 +179,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>app-settings:objects:read</code> / <code>app-settings:objects:write</code> (read and write guardian configurations); <code>storage:buckets:read</code>; <code>storage:events:write</code> (write business events during validations); the read scopes your objectives touch (<code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:bizevents:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code>, <code>storage:entities:read</code>). For automation: <code>automation:workflows:read</code>, <code>automation:workflows:admin</code>, and <code>automation:workflows:run</code> (the last only if the pipeline triggers the workflow via API)</td>
+<td><code>app-settings:objects:read</code> / <code>app-settings:objects:write</code> (read and write guardian configurations); <code>storage:buckets:read</code>; <code>storage:events:write</code> (write events during validations); the read scopes your objectives touch (<code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:bizevents:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code>, <code>storage:entities:read</code>). For automation: <code>automation:workflows:read</code>, <code>automation:workflows:admin</code>, and <code>automation:workflows:run</code> (the last only if the pipeline triggers the workflow via API)</td>
 </tr>
 <tr>
 <td><strong>Tooling (as code)</strong></td>
@@ -202,19 +202,19 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <th>Guardian type</th>
 <th><code>eventKind</code></th>
-<th>Triggered by</th>
+<th>Reads and writes validation results as</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Lifecycle guardian</strong></td>
 <td><code>SDLC_EVENT</code></td>
-<td>Software delivery events — a deployment, a release-stage transition</td>
+<td>SDLC events: <em>&quot;Reads and writes SDLC events as validation results&quot;</em></td>
 </tr>
 <tr>
 <td><strong>Business guardian</strong></td>
 <td><code>BIZ_EVENT</code></td>
-<td>Business events — a marketing-campaign launch, a pricing change</td>
+<td>Business events: <em>&quot;Reads and writes Business events as validation results&quot;</em>, <em>&quot;intended for business-level usage&quot;</em></td>
 </tr>
 </tbody>
 </table>
@@ -231,6 +231,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 | 6 Gate | CI/CD pipeline reads the result and promotes or blocks |
 For environments where SVG doesn't render
 -->
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/site-reliability-guardian">Site Reliability Guardian (DT docs)</a>.</sub></p>
+</blockquote>
 <p><a id="objectives"></a></p>
 <h2>2. Objectives, Thresholds, and the Result Model</h2>
 <p>Each objective is, at its core, a DQL query returning a single scalar value, checked against a threshold. This is the same DQL skill from SLO-02 — a guardian objective and an SLO's SLI query are structurally the same <em>good ÷ total</em> or scalar-metric shape. What differs is the timeframe (a short deployment window, not a rolling 30 days) and what happens with the result (gate a release, not accumulate an error budget).</p>
@@ -277,6 +280,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <p>A <code>comparisonOperator</code> says which direction is good — &quot;a higher value is good&quot; (<code>GREATER_THAN_OR_EQUAL</code>) or &quot;a lower value is good&quot; (<code>LESS_THAN_OR_EQUAL</code>). An error-rate objective is a lower-is-good comparison against a <code>target</code>/<code>warning</code> pair; a request-count or bizevent-count objective is usually higher-is-good.</p>
+<p>DQL objectives can also be filtered with segments. The Site Reliability Guardian page says to <em>&quot;Leverage Segments in DQL-based objectives to logically structure and conveniently filter observability data.&quot;</em></p>
 <h3>Result model</h3>
 <p>Each objective resolves to one of five states, and <strong>the guardian's overall result is the most severe individual objective result</strong>:</p>
 <table>
@@ -572,6 +576,11 @@ fetch events, from:-24h
 <td>SLO-06</td>
 <td>Site Reliability Guardians</td>
 <td>Point-in-time deployment validation gates, complementary to ongoing SLOs</td>
+</tr>
+<tr>
+<td>SLO-07</td>
+<td>Upgrading Classic SLOs</td>
+<td>Inventory every Classic SLO, translate its SLI to DQL, prove the new query selects the same services, then move dependents</td>
 </tr>
 </tbody>
 </table>

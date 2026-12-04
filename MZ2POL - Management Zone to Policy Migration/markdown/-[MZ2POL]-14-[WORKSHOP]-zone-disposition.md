@@ -1,6 +1,6 @@
 # MZ2POL-14: Zone Disposition Workshop
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** Bonus Workshop | **Created:** October 2026 | **Last Updated:** 10/19/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** Bonus Workshop | **Created:** October 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -58,7 +58,7 @@ Run these two queries and bring the output. Both read the classic entity model, 
 
 ```dql
 // Classic tag keys on hosts: the vocabulary the zones were built from. Zero bytes scanned.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, tags
 | expand tags
 | parse tags, "LD:tag_key ':' LD"
@@ -72,7 +72,7 @@ fetch dt.entity.host
 
 ```dql
 // Per zone: how many host groups its hosts span, and how many hosts have none. Zero bytes scanned.
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, managementZones, hostGroupName
 | expand managementZones
 | filter isNotNull(managementZones)

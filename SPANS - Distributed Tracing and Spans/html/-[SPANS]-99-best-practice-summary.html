@@ -148,9 +148,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/28/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
-<p>Definitive best practice settings for distributed tracing and span analysis. Each entry specifies the exact configuration.</p>
+<p>Recommended starting settings for distributed tracing and span analysis. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -218,7 +218,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Service field</td>
-<td><code>dt.service.name</code> (every span) — not <code>service.name</code> (OpenTelemetry spans only; 6.7% on the validation tenant). Joins and identity: <code>dt.smartscape.service</code> (<code>dt.entity.service</code> is deprecated) — names can repeat across applications</td>
+<td><code>dt.service.name</code> (every span) — not <code>service.name</code> (OpenTelemetry spans, rarely OneAgent ones; 6.7% on the validation tenant). Joins and identity: <code>dt.smartscape.service</code> (<code>dt.entity.service</code> is deprecated) — names can repeat across applications</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -375,7 +375,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Use <code>countIf()</code> for conditional counts</td>
-<td><code>summarize errors = countIf(span.status_code == &quot;error&quot;), total = count()</code> in single pass</td>
+<td><code>summarize errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500), total = count()</code> in single pass</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -390,12 +390,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Use <code>makeTimeseries</code> for dashboard charts</td>
-<td><code>makeTimeseries {requests = count(), errors = countIf(span.status_code == &quot;error&quot;)}, interval:5m</code></td>
+<td><code>makeTimeseries {requests = count(), errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)}, interval:5m</code></td>
 <td>Recommended</td>
 </tr>
 <tr>
 <td>Server error rate</td>
-<td>Count <code>span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500</code> — 7.7% of 5xx server spans carried no status on the validation tenant</td>
+<td>Count <code>span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500</code> — 25 of 101 HTTP 5xx server spans in an hour carried no status on the validation tenant (11/23/2026)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -509,7 +509,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>Use <code>http.route</code> in dashboards, never <code>url.path</code></td>
-<td><code>http.route</code> = pattern (no PII), <code>url.path</code> = actual values (may contain PII)</td>
+<td><code>http.route</code> = pattern (a route derived from the path can still keep literal segments), <code>url.path</code> = actual values (may contain PII)</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -612,7 +612,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Bucket-level IAM for team isolation</td>
-<td>Frontend team: <code>spans_frontend</code> only. SRE: all span buckets. Compliance: <code>audit_spans</code></td>
+<td>Frontend team: <code>spans_frontend</code> only. SRE: frontend, backend and default span buckets. Compliance: <code>audit_spans</code></td>
 <td>Recommended</td>
 </tr>
 </tbody>
@@ -630,7 +630,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>Retention by environment</td>
-<td>Production: 90 days. Staging: 7 days. <code>default_spans</code> is built in (10 days on the validation tenant); Grail traces are <em>&quot;Configurable, from 10 days to 10 years&quot;</em></td>
+<td>Production: 90 days. Staging: 10 days (the minimum for span buckets). <code>default_spans</code> is built in (10 days on the validation tenant); Grail traces are <em>&quot;Configurable, from 10 days to 10 years&quot;</em></td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -660,6 +660,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods">Data retention periods (DT docs)</a> — <em>&quot;For span buckets, the available retention period ranges from 10 days to 10 years, with an additional week.&quot;</em></sub></p>
+</blockquote>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>
 

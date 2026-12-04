@@ -1,6 +1,6 @@
 # IAM-10: Templated Policy-Group Assignments
 
-> **Series:** IAM — IAM Administration | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 11/10/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -121,7 +121,7 @@ The templating page does not publish a per-field support list. It says a paramet
 | Field | Domain | Operators to watch |
 |-------|--------|--------------------|
 | `storage:dt.security_context` | Storage (logs, spans, metrics, events) | Use `MATCH` where the field can hold an array — `=`, `STARTSWITH` and `IN` on an array always return false |
-| `storage:bucket-name` | Storage (bucket-level) | The only storage condition that supports negation |
+| `storage:bucket-name` | Storage (bucket-level) | Supports negation (`!=`, `NOT IN`, `NOT startsWith`), as does `storage:table-name`; record-level conditions such as `storage:dt.security_context` do not |
 | `settings:dt.security_context` | Settings objects | `=`, `IN`, `startsWith` |
 | `settings:schemaId` | Settings schema | |
 | `environment:management-zone` | Classic entity access | |
@@ -243,7 +243,7 @@ done
 
 > **Tip:** Success is **HTTP 204** with an empty body. Re-posting an identical binding returns **400** "such binding already exists" — treat it as converged, not as a failure (**IAM-96** Step 7, live-verified).
 
-> **Full working example:** For a complete script that creates groups, policies across all three domains (UI + Data + Config), and binds everything together for a four-persona model, see the **End-to-End Provisioning Script** in **IAM-11: Policy Persona Workshop**.
+> **Full working example:** For a complete script that creates groups, policies across all three domains (UI + Data + Config), and binds everything together for a four-persona model, see **Script 1: End-to-End Provisioning** in **IAM-12: API Provisioning & Validation Scripts** (the persona model is designed in **IAM-11**).
 
 <a id="monaco-policy-as-code"></a>
 ## 5. Monaco YAML for Policy-as-Code
@@ -413,9 +413,9 @@ For classic entity-level restriction through management zones, combine it with a
 
 Use these queries to verify that templated policy bindings are working correctly and to audit policy-related API activity.
 
-> **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
+> **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads and read-only user and group list calls (POST to `…/organizational-levels/…`, which the IAM API documents as *"Get active users from organizational level Required scope: iam:users:read"*) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
 >
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs).</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
 
 ```dql
 // IAM API activity in this environment (binding changes made in Account Management: account audit log)
@@ -434,6 +434,8 @@ fetch dt.system.events, from:-30d
 | filter event.kind == "AUDIT_EVENT"
 | filter in(event.type, {"POST", "PUT", "PATCH", "DELETE", "CREATE", "UPDATE"}) and contains(resource, "iam")
 | filter not startsWith(resource, "/lookups/")
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource, event.outcome
 | sort timestamp desc
 | limit 50
@@ -461,32 +463,31 @@ fetch dt.system.events, from:-7d
 ```
 
 ```dql
-// Verify security context coverage — entities need context for template binding to work
-fetch dt.entity.service
-| summarize
-    total = count(),
-    withContext = countIf(isNotNull(dt.security_context)),
-    missingContext = countIf(isNull(dt.security_context))
-| fields total, withContext, missingContext,
-         coveragePercent = round(100.0 * withContext / total, decimals: 2)
-
-// Smartscape note (dt.entity.* is deprecated but still functional): dt.security_context exists
-// on Smartscape nodes but as an ARRAY (empty [] when unset, not null), so isNull / isNotNull
-// and by:{dt.security_context} do not carry over — a Smartscape rewrite would miscount coverage.
-// Keep the classic query above.
+// Verify security context coverage on the RECORDS the templates scope. Patterns 1, 2, 4 and 6 scope
+// storage:logs/spans/metrics/events/bizevents:read on the record-level dt.security_context, so
+// coverage has to be measured per table, not on service entities: entity coverage can read 100%
+// while a large share of logs and events carry no context (IAM-99 #30). Records without a context
+// are invisible to every team-scoped binding. Use the window your users query.
+fetch logs, from:-24h
+| summarize total = count(), withContext = countIf(isNotNull(dt.security_context))
+| fieldsAdd table = "logs"
+| append [ fetch spans, from:-24h | summarize total = count(), withContext = countIf(isNotNull(dt.security_context)) | fieldsAdd table = "spans" ]
+| append [ fetch events, from:-24h | summarize total = count(), withContext = countIf(isNotNull(dt.security_context)) | fieldsAdd table = "events" ]
+| append [ fetch bizevents, from:-24h | summarize total = count(), withContext = countIf(isNotNull(dt.security_context)) | fieldsAdd table = "bizevents" ]
+| fieldsAdd coveragePercent = round(100.0 * withContext / total, decimals: 1)
+| fields table, total, withContext, coveragePercent
 ```
 
 ```dql
-// Verify security context values match expected team parameters
-fetch dt.entity.service
+// Verify entity security context values match expected team parameters (Pattern 6's
+// storage:entities:read line). On classic entities dt.security_context is an ARRAY, and `=` on an
+// array-valued field always returns false, so check that maxValues is 1 for every value you bind.
+// from:-30d counts services not seen in the default 2-hour window too.
+fetch dt.entity.service, from:-30d
 | filter isNotNull(dt.security_context)
-| summarize count = count(), by:{dt.security_context}
-| sort count desc
-
-// Smartscape note (dt.entity.* is deprecated but still functional): dt.security_context exists
-// on Smartscape nodes but as an ARRAY (empty [] when unset, not null), so isNull / isNotNull
-// and by:{dt.security_context} do not carry over — a Smartscape rewrite would miscount coverage.
-// Keep the classic query above.
+| fieldsAdd contextValues = arraySize(dt.security_context)
+| summarize {services = count(), maxValues = max(contextValues)}, by:{dt.security_context}
+| sort services desc
 ```
 
 <a id="troubleshooting-templated-policies"></a>

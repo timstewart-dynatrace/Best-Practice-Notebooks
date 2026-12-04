@@ -1,6 +1,6 @@
 # FAQ-20: How Do I Monitor Zscaler With Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 20 — Monitoring Zscaler With Dynatrace | **Created:** July 2026 | **Last Updated:** 11/13/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 20 — Monitoring Zscaler With Dynatrace | **Created:** July 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -43,6 +43,7 @@ This entry is the **worked example of FAQ-19**. Every structural decision — ro
 | **Zscaler licensing** | ZIA and/or ZPA for the log feeds. **ZDX is a separate SKU** — § 3 explains why its absence changes what the integration can deliver, and it is worth confirming before scoping. **ZDX API access requires the ZDX Advanced Plan** (§ 4.2) |
 | **Zscaler admin access** | Rights to configure NSS / Cloud NSS feeds (ZIA), LSS receivers (ZPA), and to create ZDX API keys. Usually a network or security team, not the observability team |
 | **Dynatrace environment** | SaaS with **Grail** and **OpenPipeline** |
+| **Query permissions** | To run the example queries: `storage:logs:read` (`fetch logs`), `storage:metrics:read` (`timeseries`) and `storage:smartscape:read` (`smartscapeNodes`), plus `storage:buckets:read` on the buckets they read — *"Ensure that you also have bucket permissions."* ([Assign permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)) |
 | **Network path** | For ZPA LSS, a reachable TCP listener that App Connectors can egress to (§ 4) |
 | **Security sign-off** | These feeds carry user identity, destination, device, and policy context. Decide retention before building — see FAQ-19 § 4 and § 6 |
 | **Related reading** | **FAQ-19** (the generic pattern this entry instantiates), **OPIPE** / **OPLOGS** (OpenPipeline depth), **ORGNZ** (buckets), **FAQ-15** (DPL, for parsing CSV/TSV feeds), **ALERT** / **SLO** / **DASH** (downstream) |
@@ -230,7 +231,7 @@ Your options:
 |---|---|
 | **Fluent Bit or BindPlane** | The two shippers the ZPA extension documents (§ 2.2). Fluent Bit posts to the log ingest API, BindPlane to the OTLP logs endpoint; both forward records unparsed |
 | **OpenTelemetry Collector** | The general answer. Run it near the connectors, use a TCP or syslog receiver, forward to Dynatrace |
-| **ActiveGate syslog ingestion** | Self-built pipelines only, if you template LSS output to syslog format — the ZPA extension needs its own JSON templates. Environment ActiveGate on Linux, 1.295+; multi-environment ActiveGates are not supported |
+| **ActiveGate syslog ingestion** | Self-built pipelines only, if you template LSS output to syslog format — the ZPA extension needs its own JSON templates. Environment ActiveGate on Linux; multi-environment ActiveGates are not supported |
 | **An existing pipeline product** | If Zscaler logs already flow to a SIEM through one, multi-home an output (§ 5.2) — usually the least new infrastructure |
 
 Three further LSS properties shape the build:

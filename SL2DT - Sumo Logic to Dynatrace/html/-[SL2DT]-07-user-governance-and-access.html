@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-07: User Governance &amp; Access</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 7 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/14/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 7 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> translate Sumo's RBAC model (roles + search filters + capabilities) into Dynatrace Platform IAM (groups + policies + bucket scoping). Do not defer this work — IAM decisions are made in Wave 1 of the migration, not at the end.</p>
@@ -274,11 +274,13 @@ resource &quot;dynatrace_iam_policy&quot; &quot;p_prod_readers&quot; {
 resource &quot;dynatrace_iam_policy_bindings_v2&quot; &quot;b_prod_readers&quot; {
   group = dynatrace_iam_group.g_prod_readers.id
   environment = var.tenant_uuid
-  policy = [dynatrace_iam_policy.p_prod_readers.id]
+  policy {
+    id = dynatrace_iam_policy.p_prod_readers.id
+  }
 }
 </code></pre>
 <blockquote>
-<p><strong>Critical — <code>dynatrace_iam_policy_bindings_v2</code> re-assigns all policies bound to a group on every apply.</strong> Per the <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_policy_bindings_v2"><code>dynatrace_iam_policy_bindings_v2</code> resource docs (Dynatrace provider docs)</a> — also mirrored, JavaScript-free, at <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings_v2.md">the provider repo (Dynatrace GitHub)</a>: <em>&quot;This resource re-assigns all policies bound to a group, so every policy that should remain bound must be specified in the configuration; otherwise, it will be unbound.&quot;</em> The single-policy example above is illustrative — if <code>g_prod_readers</code> already has other policies bound (in Dynatrace itself or in a separate Terraform resource), applying this block with only <code>p_prod_readers</code> listed will <strong>unbind those other policies</strong>. List every policy that should remain bound to the group in the same <code>policy = [...]</code> array.</p>
+<p><strong>Critical — <code>dynatrace_iam_policy_bindings_v2</code> re-assigns all policies bound to a group on every apply.</strong> Per the <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_policy_bindings_v2"><code>dynatrace_iam_policy_bindings_v2</code> resource docs (Dynatrace provider docs)</a> — also mirrored, JavaScript-free, at <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings_v2.md">the provider repo (Dynatrace GitHub)</a>: <em>&quot;This resource re-assigns all policies bound to a group, so every policy that should remain bound must be specified in the configuration; otherwise, it will be unbound.&quot;</em> The single-policy example above is illustrative — if <code>g_prod_readers</code> already has other policies bound (in Dynatrace itself or in a separate Terraform resource), applying this block with only <code>p_prod_readers</code> listed will <strong>unbind those other policies</strong>. Add one <code>policy { id = … }</code> block for every policy that should remain bound to the group.</p>
 </blockquote>
 <h3>Policy Language</h3>
 <p>Dynatrace policies use a declarative grant syntax:</p>
@@ -448,12 +450,12 @@ fetch dt.system.events, from:-7d
 <li>Every team workflow: owned by team admin group (read/write)</li>
 </ul>
 <h3>Content Folders</h3>
-<p>Dynatrace Documents have a flat namespace with tags/shares, not folder hierarchy like Sumo. Map Sumo folders to tags:</p>
+<p>Dynatrace dashboards and notebooks have a flat namespace with labels and shares, not a folder hierarchy like Sumo. Map Sumo folders to labels:</p>
 <table>
 <thead>
 <tr>
 <th>Sumo Folder</th>
-<th>Dynatrace Tag</th>
+<th>Dynatrace Label</th>
 </tr>
 </thead>
 <tbody>
@@ -471,6 +473,9 @@ fetch dt.system.events, from:-7d
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new">dashboards (DT docs)</a> — <em>&quot;Labels let you organize and filter your dashboards.&quot;</em>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks">notebooks (DT docs)</a> — <em>&quot;Labels let you organize and filter your notebooks.&quot;</em></sub></p>
+</blockquote>
 <p><a id="audit"></a></p>
 <h2>6. Audit Trail Parity</h2>
 <p>Sumo's audit log captures user actions in one place. Dynatrace splits them across two records:</p>

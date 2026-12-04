@@ -1,6 +1,6 @@
 # FAQ-23: How Do I Monitor Box With Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 23 — Monitoring Box With Dynatrace | **Created:** August 2026 | **Last Updated:** 11/20/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 23 — Monitoring Box With Dynatrace | **Created:** August 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -501,10 +501,13 @@ export default async function () {
 
   // --- 4. Ingest in batches ----------------------------------------------
   for (let i = 0; i < records.length; i += INGEST_BATCH) {
-    await logsClient.storeLog({
+    const result = await logsClient.storeLog({
       type: "application/json; charset=utf-8",
       body: records.slice(i, i + INGEST_BATCH),
     });
+    // storeLog resolves empty on 204 and returns a body on 200, which is a
+    // PARTIAL ingest — some records were dropped. Fail before the cursor moves.
+    if (result) throw new Error(`Dynatrace partial ingest: ${JSON.stringify(result)}`);
   }
 
   // --- 5. Persist the cursor LAST ----------------------------------------
@@ -543,6 +546,7 @@ A Workflow that stops running produces no logs — and no logs looks exactly lik
 > - <sub>[Create a simple workflow (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow) — *"You can use all available actions to create a simple workflow except Run JavaScript"*</sub>
 > - <sub>[Credential vault client (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/)</sub>
 > - <sub>[Client Credentials Grant (Box Dev Docs)](https://developer.box.com/guides/authentication/client-credentials)</sub>
+> - <sub>[Log ingest API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs) — *"Only a part of input events were ingested due to event invalidity. For details, check the response body."*</sub>
 > - <sub>[List user and enterprise events (Box Dev Docs)](https://developer.box.com/reference/get-events)</sub>
 > - <sub>**Derived:** § 7.3's write-cursor-last rule combines the documented two-week streaming retention with the collector resuming from its stored cursor — events behind an advanced cursor are reachable again only through an `admin_logs` backfill (§ 13.3)</sub>
 
@@ -842,7 +846,7 @@ Put Box events in a **dedicated bucket**. Two independent reasons, either suffic
 - **Access differs.** This feed names individuals and the documents they touched. It should be readable by security and compliance, not by everyone who can read application logs. A bucket is the boundary that makes that enforceable — see **ORGNZ**.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Log ingestion limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"The event is dropped if it contains a timestamp older than the configured log age limit."* *"For environments created in Dynatrace version 1.348+, the default log age limit is 72 hours."* *"For environments created in Dynatrace version 1.347 and earlier, the default log age limit is 24 hours."* *"The limit can be increased to 72 hours on request."*</sub>
+> - <sub>[Log ingestion limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"The event is dropped if it contains a timestamp older than the configured log age limit."* *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours."* *"The limit can be increased to 72 hours on request."*</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Log ingestion now accepts log data up to 72 hours old"*; GA, rollout start 10/12/2026; re-read 10/23/2026</sub>
 > - <sub>[Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)</sub>
 > - <sub>[Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-bucket-assignment) — *"This means you can extract metrics and generate alerts from records that you won't store."*</sub>
@@ -998,9 +1002,10 @@ Confirm reality matches the § 5 budget. A sustained overshoot is the earliest w
 ```dql
 // Daily Box event volume vs. a 1M/day planning assumption.
 // Use interval:24h — interval:1d raises a calendar-duration warning.
+// default:0 counts days with no events; without it arrayAvg skips them
 fetch logs, from:-7d
 | filter log.source == "box.events"
-| makeTimeseries events = count(), interval:24h
+| makeTimeseries events = count(default:0), interval:24h
 | fieldsAdd daily_avg = arrayAvg(events)
 | fieldsAdd pct_of_1m_budget = round(100.0 * arrayAvg(events) / 1000000, decimals: 1)
 ```
@@ -1171,6 +1176,7 @@ The first of those is the one an auditor will ask about. See the **SLO** series 
 
 **Dynatrace side**
 
+- [ ] The workflow fails on a partial ingest (`storeLog` returning a body on `200`) instead of moving the cursor
 - [ ] `client_id` / `client_secret` in the **Credential Vault** — not in workflow code — with **AppEngine** scope, **Allow access without app context** on, and the workflow actor granted access
 - [ ] **`api.box.com` under Settings > General > External requests** (Workflow path only; add `status.box.com` too if you poll it)
 - [ ] Cursor store verified from a workflow: `setAppState` in one task, `getAppState` in the next (§ 7.1)

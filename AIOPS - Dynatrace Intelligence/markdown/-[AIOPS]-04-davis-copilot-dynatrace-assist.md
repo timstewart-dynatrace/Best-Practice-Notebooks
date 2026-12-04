@@ -1,10 +1,12 @@
 # AIOPS-04: Davis CoPilot — Dynatrace Assist for Investigation
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 4 of 8 | **Created:** May 2026 | **Last Updated:** 11/11/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 4 of 8 | **Created:** May 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
-**Davis CoPilot** (the older brand) and **Dynatrace Assist** (the current UI surface) are the same Generative AI capability — the chat interface that translates natural language to DQL, explains existing queries, summarizes problems, and suggests next steps. Since SaaS 1.346 its embedded conversation starters also run as **agentic AI**, working over tools and your live environment data (§1).
+**Davis CoPilot** (the older brand) and **Dynatrace Assist** (the current UI surface) are the same Generative AI capability — the chat interface that translates natural language to DQL, explains existing queries, summarizes problems, and suggests next steps. Once the agentic AI prerequisites are met, *"both Dynatrace Assist and embedded conversation starters run in agentic AI mode"* by default, working over tools and your live environment data; *"Otherwise, generative AI mode is used."* SaaS 1.351 (staged rollout from 11/11/2026) turns agentic AI on by default for new environments; existing environments are unchanged. Verify the release has reached your tenant (§1).
+
+> <sub>**Sources:** [Get started with agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started), [What's new in Dynatrace SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Agentic AI now enabled by default for new environments"*.</sub>
 
 This notebook covers the surfaces, the supported tasks, the data privacy posture, and the practical patterns for using Generative AI inside Dynatrace without burning hours wrestling with prompts.
 
@@ -46,11 +48,11 @@ For environments where SVG doesn't render
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with Dynatrace Assist enabled |
 | **Apps** | Notebooks app (chat panel); Problems / K8s / Databases apps for in-context surfaces |
-| **Permissions** | Standard read permissions for the data being queried |
+| **Permissions** | Generative AI mode: `document:documents:write`, `document:documents:read`, `document:documents:delete`, `davis-copilot:conversations:execute`, `hub:catalog:read`. Agentic AI mode, at least: `ai:operator:execute`, `mcp-gateway:servers:read`, `mcp-gateway:servers:invoke`, `davis-copilot:conversations:execute`. Explain query (§2, §4): `davis-copilot:dql2nl:execute`. Plus read permissions for the data being queried. |
 | **Network** | From SaaS 1.348 (rollout start 10/12/2026), Dynatrace Assist talks to the server over WebSocket. Browsers, proxies and firewalls must allow WebSocket connections to `wss://*.apps.dynatrace.com`, or Assist fails. A stricter rule can allow only the `/platform-reserved/ai/v0.1/operator:chat` path on that host. |
 | **Optional** | MCP server installed in your IDE for `ask-dynatrace-docs` and `find-troubleshooting-guides` (covered in AIOPS-06) |
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"With this change, Dynatrace Assist now relies on WebSocket for communication with the server."*, *"Some users may have network policies blocking WebSocket access. Assist will fail for those."* and *"You can impose a stricter rule for the connection by allowing the /platform-reserved/ai/v0.1/operator:chat path on that host."*</sub>
+> <sub>**Sources:** [chat-with-dynatrace-assist (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/chat-with-dynatrace-assist) — *"To use Dynatrace Assist in the generative AI mode, you only need the following permissions"* and *"To use Dynatrace Assist in the agentic AI mode, you need to have at least the following permissions"*; [Explain queries with Dynatrace AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/explain-queries-with-dynatrace-ai) — *"You have the ALLOW davis-copilot:dql2nl:execute; permission."*; [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"With this change, Dynatrace Assist now relies on WebSocket for communication with the server."*, *"Some users may have network policies blocking WebSocket access. Assist will fail for those."* and *"You can impose a stricter rule for the connection by allowing the /platform-reserved/ai/v0.1/operator:chat path on that host."*</sub>
 
 <a id="capabilities"></a>
 ## 1. What Davis CoPilot Does
@@ -87,17 +89,17 @@ Multiple surfaces, same engine:
 
 | Surface | What it does | When to use |
 |---------|--------------|-------------|
-| **Dynatrace Assist (chat side panel)** | Free-form chat: DQL, explanations, conversation starters (agentic from SaaS 1.346) | Investigations, learning, exploration |
+| **Dynatrace Assist (chat side panel)** | Free-form chat: DQL, explanations, conversation starters; agentic by default once the agentic AI prerequisites are met, generative otherwise | Investigations, learning, exploration |
 | **QuickStart findings (SaaS 1.347)** | *Dynatrace Assist* on a finding: explanation and answers for that finding | Starting from something already flagged |
-| **Notebook DQL2NL** | Right-click on a query: explain in English | Reviewing inherited notebooks; teaching |
-| **Problems app summary** | Auto-generated problem narrative + root cause explanation | First minutes of an incident |
+| **Explain query** (Notebooks, Dashboards) | Section menu (Notebooks) or edit menu > DQL (Dashboards) > **Explain query**: a summary and a detailed explanation of the query | Reviewing inherited notebooks; teaching |
+| **Explain a problem** | Select **Explain** on a problem page: Dynatrace Assist explains what happened, why, and remediation steps | First minutes of an incident |
 | **Kubernetes app explanations** | Warning-signal explanations | K8s troubleshooting |
 | **Databases app analysis** | Execution plan clarification | Slow-query investigation |
 | **MCP `ask-dynatrace-docs`** | Doc retrieval from your IDE / agent | When you need an authoritative answer; works offline of the UI |
 
 **One mental model — many entry points.** All surfaces feed a single underlying assistant that's grounded in the platform's data and docs.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346), [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"Select Dynatrace Assist on any of the findings to get deep insights and answers."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346), [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"Select Dynatrace Assist on any of the findings to get deep insights and answers."*, [Explain queries with Dynatrace AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/explain-queries-with-dynatrace-ai) — *"Open the menu and select Explain query ."*, [Get started with agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started) — *"both Dynatrace Assist and embedded conversation starters run in agentic AI mode"*, [Dynatrace Assist conversation starters (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/chat-with-dynatrace-assist/dynatrace-assist-conv-starters) — *"Select Explain in the upper-right corner of the page."*</sub>
 
 <a id="dql-gen"></a>
 ## 3. DQL Generation Patterns That Work
@@ -147,16 +149,17 @@ fetch logs, from:-1h
 <a id="problem-summary"></a>
 ## 5. Problem Summarization
 
-On any active or recent problem in the Problems app, a Generative AI summary panel explains:
+On a problem detail page, select **Explain** in the upper-right corner. Dynatrace Assist opens and runs a predefined prompt; its response details:
 
-- What is happening (symptom)
-- The Causal AI root cause (in narrative form)
-- Affected entities and downstream impact
-- Suggested first remediation steps
+- What happened
+- Why the problem occurred
+- Actionable steps to remediate the problem
 
 **Operational use:** read the summary first, then drill in. The summary won't tell you anything Causal AI doesn't already know — but it composes the information faster than a human can read four panels of evidence.
 
 **For dashboards / reports:** workflow tutorials in AIOPS-06 show how to schedule a Generative AI summary across all open problems on a recurring basis (the *Summarize open problems with Workflows* pattern).
+
+> <sub>**Sources:** [Dynatrace Assist conversation starters (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/chat-with-dynatrace-assist/dynatrace-assist-conv-starters) — *"Navigate to any problem detail page. Select Explain in the upper-right corner of the page. Dynatrace Assist will open and auto-execute the predefined prompt. Dynatrace Assist will provide a response that details: An explanation of what happened. Why the problem occurred. Actionable steps to remediate the problem."*</sub>
 
 <a id="limitations"></a>
 ## 6. Limitations and Fallbacks
@@ -185,13 +188,13 @@ What happens to a prompt, per the current Dynatrace data-privacy page:
 
 1. **Prompts leave the environment, to an enterprise-vendor LLM.** *"Your prompts are sent to LLMs hosted by enterprise vendors such as Microsoft Azure AI and AWS Bedrock, which power Dynatrace Intelligence agentic and generative AI."* *"If your environment is located in EMEA, your prompts are processed in an EU region."* NORAM, LATAM and APAC environments are processed in a US region. The page states that the vendors *"don't store the data you submit or the responses you receive"* and *"don't use the prompts to fine-tune or improve any models"*.
 2. **Dynatrace may retain prompts and responses.** *"Dynatrace may store the prompts submitted to Dynatrace Intelligence agentic and generative AI and the responses provided by the LLMs"*; with agentic Assist, *"Dynatrace may also store results of intermediate tool calls."*
-3. **Agentic Assist reads your live data (SaaS 1.346).** In agentic mode Assist *"can reason over tools and your live environment data"*, so "grounded only in documentation" no longer describes a conversation started inside an app. A documentation question such as *"how do I configure host groups?"* is still answered from the Dynatrace docs.
+3. **Agentic Assist reads your live data (SaaS 1.346).** In agentic mode Assist *"can reason over tools and your live environment data"*, so "grounded only in documentation" no longer describes Assist once agentic AI is enabled, whether the conversation starts in the chat or from a starter inside an app. A documentation question such as *"how do I configure host groups?"* is still answered from the Dynatrace docs.
 4. **Generated DQL runs against your Grail data.** The query is generated from natural language; the *results* come from your tenant when it executes.
 5. **PII masking and PII blocking.** Masking applies to prompts for standard generative AI (Dynatrace 1.305+). Blocking applies to agentic AI, and *"Starting with Dynatrace version 1.345+, PII blocking is disabled by default for new environments and environments where Agentic AI was not already enabled."* If prompts may carry PII, turn it on under **Settings > Dynatrace Intelligence > Generative and agentic AI**. The page recommends masking data on ingest as the first control.
 
 Sensitive deployments should review the privacy page with their governance lead before enabling Assist.
 
-> <sub>**Sources:** [Agentic and generative AI data privacy and security (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346).</sub>
+> <sub>**Sources:** [Agentic and generative AI data privacy and security (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346), [Get started with agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started).</sub>
 
 <a id="cross"></a>
 ## 8. Cross-Series Pointers

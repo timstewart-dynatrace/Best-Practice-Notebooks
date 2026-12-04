@@ -1,6 +1,6 @@
 # FAQ-24: Can We Trust Dynatrace With Our Data?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 24 — Trusting the Platform With Your Data | **Created:** September 2026 | **Last Updated:** 10/29/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 24 — Trusting the Platform With Your Data | **Created:** September 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -103,7 +103,7 @@ This entry is a decision layer. The mechanics live in the topic series, and are 
 
 | Element | Read this first | Also see |
 |---|---|---|
-| Masking at capture (OneAgent) | OPLOGS-08 | FAQ-15 (pattern languages) |
+| Masking at capture (OneAgent) | § 4 below | FAQ-15 (pattern languages) |
 | Masking at ingest (OpenPipeline) | OPMIG-08 | OPLOGS-03 (processing) |
 | End-user privacy in RUM and Session Replay | MOBL-09 | WEBRUM-07 |
 | Buckets and retention | ORGNZ-02, ORGNZ-03 | ORGNZ-05 (bucket-level access) |

@@ -1,6 +1,6 @@
 # ORGNZ-99: Best Practice Summary & DQL Reference
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -32,7 +32,7 @@ This notebook consolidates every actionable best practice from the ORGNZ series 
 | 1 | Size log buckets for 1–3 TB/day | Logs bucket best practice (08/24/2026): *"between 1 TB and 3 TB of log data per day"*. The older partition-data page (06/17/2026) says to split above 2 TB/day, the only figure stated for other tables | Critical | Performance |
 | 2 | One data type per bucket | Each bucket stores exactly one table type (logs, metrics, spans, events, bizevents, security.events) | Critical | Architecture |
 | 3 | Use consistent naming convention | Format: `<provider>_<type>_<retention>` or `<team>_<type>_<retention>` (e.g., `aws_logs_35d`, `team_platform_logs`) | Critical | Naming |
-| 4 | Bucket names: lowercase, letter-first, underscores/hyphens only | Regex: `^[a-z][a-z0-9_-]*$`; never start with `default_` or `dt_` (reserved) | Critical | Naming |
+| 4 | Bucket names: lowercase, letter-first, underscores/hyphens only | Regex: `^[a-z][a-z0-9_-]{2,99}$` (3–100 characters); never start with `default_` or `dt_` (reserved) | Critical | Naming |
 | 5 | Plan bucket names before creation | Bucket names are immutable after creation; display names can be changed | Critical | Planning |
 | 6 | Stay within the custom-bucket environment default — 250 from SaaS 1.346 (80 on earlier versions) | Budget buckets across teams; request increase only if justified | Recommended | Planning |
 | 7 | Attribute cost with cost-allocation fields, not buckets | Set `dt.cost.costcenter` / `dt.cost.product` at the source (works for logs, traces, metrics and events); create a dedicated bucket only where a cost center also needs its own retention or access | Recommended | Cost |
@@ -41,7 +41,7 @@ This notebook consolidates every actionable best practice from the ORGNZ series 
 | 10 | Split high-volume buckets to maintain queryability | If a bucket exceeds the range in row 1, split by line of business first, then by application where volume or compliance justify it | Recommended | Performance |
 | 10a | Give an application its own bucket above 250 GB/day | *"Create a dedicated bucket for any application ingesting more than 250 GB/day."* Below that, applications can share a bucket | Recommended | Performance |
 
-> <sub>**Sources:** [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy) — row 1 as quoted; *"Split log buckets by line of business rather than by individual application."*, [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."*, [Best practices for data partitioning (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning) — row 10a as quoted, [Set up Cost Allocation (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/allocate/plan-and-set-up) — row 7. [Bucket management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-bucket-management/) — row 4: *"Bucket name can not start with"* `default_` or `dt_`. Where the pages differ, the newer and more specific page is followed (read 10/14/2026).</sub>
+> <sub>**Sources:** [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy) — row 1 as quoted; *"Split log buckets by line of business rather than by individual application."*, [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."*, [Best practices for data partitioning (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning) — row 10a as quoted, [Set up Cost Allocation (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/allocate/plan-and-set-up) — row 7. [Bucket management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-bucket-management/) — row 4: *"Bucket name can not start with"* `default_` or `dt_`; *"It has to be between 3-100 characters long and start with a letter"*. [SaaS 1.346 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — row 6: *"up to 250 custom Grail buckets by default"*. Where the pages differ, the newer and more specific page is followed (read 10/14/2026).</sub>
 
 ### Validation Queries — Bucket Design
 
@@ -75,7 +75,9 @@ fetch dt.system.buckets
 | 14 | Set audit/compliance log retention to 365-3657 days | Bucket retention: match regulatory requirement (SOX: 7 years = 2,555 days; HIPAA: 6 years = 2,190 days) | Critical | Compliance |
 | 15 | Set span retention to 10-35 days | Bucket retention: 10 days for default APM; 35 days if long-running incident correlation needed | Recommended | Operations |
 | 16 | Set security event retention to 90-365 days | Bucket retention: 365 days for security investigation timelines | Recommended | Security |
-| 17 | Never lower retention without understanding data loss | Reducing retention immediately deletes data older than the new setting; this is irreversible | Critical | Operations |
+| 17 | Never lower retention without understanding data loss | Reducing retention permanently deletes data older than the new setting; the deletion can take up to a few days | Critical | Operations |
+
+> <sub>**Sources:** [SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — row 13: *"By default, metrics are stored in the system default bucket (default_metrics) for 462 days."*; [Organize data in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — row 17: *"shortening the retention period will permanently delete all data exceeding the new limit"*, *"deleting data can take up to a few days"*.</sub>
 
 ### Validation Queries — Retention Strategy
 
@@ -169,7 +171,7 @@ fetch logs, from:-1h
 | 34 | Use `dt.security_context` for record-level access control | Set at the source first (host tag, `DT_TAGS`, K8s namespace labels, OTel resource attribute); OpenPipeline Set security context processor for computed values | Critical | Security |
 | 35 | Use hierarchical encoding in security context values | Format: `<org>/<department>/<team>` (e.g., `acme/engineering/platform`); enables department-level access with `MATCH ('acme/engineering/*')` | Critical | Scalability |
 | 36 | Use type prefixes for security context values | Prefix with `team:`, `lob:`, `env:`, `cloud:` (e.g., `team:checkout`, `lob:finance`, `env:production`) | Recommended | Naming |
-| 37 | Plan security context hierarchy before implementation | Context values are assigned to records at ingest time; changing schema requires re-ingesting data | Critical | Planning |
+| 37 | Plan security context hierarchy before implementation | OpenPipeline's security context processors assign `dt.security_context` *"when new data arrives"* ([advanced permission setup (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/advanced-permission-setup)) | Critical | Planning |
 | 38 | Use security context instead of additional buckets when at the bucket-count limit | Security context enables multi-team isolation within shared buckets without consuming bucket quota | Recommended | Scalability |
 | 39 | Set security context on entities via Grail Security Context settings | Settings → Topology model → Grail Security Context; this scopes the entities only, not their logs/spans/metrics — use a host tag or primary-field enrichment for those | Recommended | Security |
 | 40 | Always use MATCH for array-valued security context in IAM policies | `ALLOW storage:logs:read WHERE storage:dt.security_context MATCH ("team-a*")` | Critical | Security |
@@ -259,7 +261,7 @@ fetch logs, from:-1h
 | 48 | Set official segments to Public visibility | Platform-team segments: *Anyone in the environment*; application-team segments: *Unlisted*, surfaced through the team's shared notebooks and dashboards (segments have no share-with-group setting) | Recommended | Governance |
 | 49 | Use consistent segment naming prefixes | Prefixes: `team-`, `env-`, `app-`, `region-` (e.g., `team-platform-infra`, `env-production`) | Recommended | Naming |
 | 50 | Test segment filter conditions with DQL before creating the segment | Run the equivalent `filter` clause as a DQL query; verify record counts match expectations | Critical | Operations |
-| 51 | Limit segment variable dropdowns to 15,000 values | 15,000 values in the variable dropdown (5 MB byte cap also applies); 100 selected values per segment | Recommended | Architecture |
+| 51 | Limit segment variable dropdowns to 15,000 values | 15,000 values in the variable dropdown (5 MB byte cap also applies); 100 selected values per segment (classic entities only) | Recommended | Architecture |
 | 52 | Filter signals on primary Grail fields; keep entity relationships only for existing classic-entity segments | Entity relationships in segments *"are only supported for backward compatibility with classic entities"*; build new segments on a `Data (all types)` include (ORGNZ-08) | Recommended | Architecture |
 | 53 | Segments reduce scanned bytes | Applying a segment injects filters at query time, reducing data scanned and improving performance on high-volume buckets | Recommended | Performance |
 
@@ -311,6 +313,8 @@ fetch logs, from:-1h
 | 59 | Verify enrichment coverage before building segments | Run DQL audit query to check field coverage percentage across signal types; fields with 0% coverage need enrichment | Critical | Operations |
 | 60 | Use Primary Grail Tags (`primary_tags.*`) when standard fields do not match your organization | Set via **host tags** (`hostautotag.conf` / `oneagentctl --set-host-tag`) or the `DT_TAGS` environment variable; propagates across logs, spans, and topology. **Host properties no longer work for this** — see row 60a | Recommended | Architecture |
 | 60a | Do not set host-level `primary_tags.*` via `hostcustomproperties.conf` | **Breaking, OneAgent 1.345:** *"the OS Agent derives `primary_tags` from host tags (`hostautotag.conf`) rather than from host properties (`hostcustomproperties.conf`) at the host level."* Existing primary tags configured through host properties silently stop being promoted once a host reaches 1.345 — audit before the fleet upgrades, and migrate them to host tags | Critical | Migration |
+
+> <sub>**Sources:** [OneAgent 1.345 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-345) — row 60a, as quoted.</sub>
 
 ### Validation Queries — Metadata Enrichment
 
@@ -375,7 +379,7 @@ smartscapeNodes "K8S_NAMESPACE"
 |---|--------------|-----------------|----------|----------|
 | 61 | Understand the default 500 GB scan limit | `fetch` stops at 500 GB scanned by default (`scanLimitGBytes`); at 1 TB/day ingest an unmodified query reaches back ~12 hours — raise `scanLimitGBytes` or narrow the query | Critical | Performance |
 | 62 | Target specific buckets in queries | Use `fetch logs, bucket:{"team_logs", "app_logs_*"}` to avoid scanning all buckets — an unscoped query reads every log bucket. A misspelled name is skipped without a warning, even inside a list | Recommended | Performance |
-| 63 | Use exact match (`=`) over pattern match in segment filters | `=` is faster than `starts-with`; use exact values when known | Recommended | Performance |
+| 63 | Use exact match (`=`) over pattern match in segment filters | Use exact values when known; they are simpler to review | Recommended | Performance |
 | 64 | Minimize segment filter expressions | Fewer conditions = better query performance; maximum 10 expressions per filter | Recommended | Performance |
 | 65 | Use OpenPipeline pre-processing for complex segment logic | If segment conditions would be complex, pre-enrich a simple field (e.g., `dt.security_context`) and filter on that | Recommended | Performance |
 | 66 | Know the default result limits: 1,000 records and 1 MB | Dynatrace lists *"1,000 records returned per result"* and *"1 MB result payload"* among its default query limits; aggregate (`summarize`, `makeTimeseries`) or raise `maxResultRecords` / `maxResultBytes` on a Query API request | Recommended | Performance |
@@ -418,9 +422,9 @@ fetch logs, from:-1h
 | 74 | Use combined approach for defense in depth | Buckets for retention/cost + Security context for access control + Segments for dynamic views — all three together | Critical | Architecture |
 | 75 | Implement in phases | Phase 1: Plan → Phase 2: Buckets + routing → Phase 3: IAM policies → Phase 4: Segments → Phase 5: Governance | Recommended | Operations |
 | 76 | Delete specific records with the record deletion API | Hard delete of the records a DQL filter matches; needs `storage:records:delete`; at most 24 hours of data per request, ending at least 4 hours before the request; final, and does not reduce bucket size | Critical | Operations |
-| 77 | Bucket deletion destroys all data permanently | Deleting a bucket removes ALL records immediately and irreversibly | Critical | Operations |
+| 77 | Bucket deletion destroys all data permanently | Deleting a bucket permanently deletes it and all its records (irreversible). Deletion runs asynchronously, and is refused (409) while an OpenPipeline processor still references the bucket | Critical | Operations |
 
-> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — row 76: *"You can delete records from Grail using the API by leveraging DQL"*; *"The maximum timeframe for a record deletion request is 24 hours."*; *"The end of the timeframe must be at least 4 hours prior to the time of record deletion."*; *"Deleting data using the record deletion API is a hard delete, but it won't reduce the bucket size."*</sub>
+> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — row 76: *"You can delete records from Grail using the API by leveraging DQL"*; *"The maximum timeframe for a record deletion request is 24 hours."*; *"The end of the timeframe must be at least 4 hours prior to the time of record deletion."*; *"Deleting data using the record deletion API is a hard delete, but it won't reduce the bucket size."*; [Organize data in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — row 77: *"Permanently deletes a user-defined bucket, including all data stored within it."*; *"If the bucket is still in use, the request returns a 409 conflict"*; [Bucket management SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-bucket-management/) — row 77: *"Delete is an asynchronous task."*</sub>
 
 ### Validation Queries — Governance and Operations
 

@@ -1,6 +1,6 @@
 # SPANS-03: Trace Analysis & Troubleshooting
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 10/28/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Root Cause Analysis with Distributed Traces
 This notebook teaches systematic approaches to troubleshoot issues using span data. You'll learn to identify error patterns, analyze latency, and trace problems to their root cause.
@@ -9,14 +9,15 @@ This notebook teaches systematic approaches to troubleshoot issues using span da
 
 ## Table of Contents
 
-1. [Finding Error Spans](#finding-error-spans)
-2. [Error Pattern Analysis](#error-pattern-analysis)
-3. [Latency Analysis](#latency-analysis)
-4. [Finding Slow Requests](#finding-slow-requests)
-5. [Reconstructing Complete Traces](#reconstructing-complete-traces)
-6. [Identifying Root Cause](#identifying-root-cause)
-7. [Downstream Dependency Analysis](#downstream-dependency-analysis)
-8. [Database Query Troubleshooting](#database-query-troubleshooting)
+1. [RCA Workflow Overview](#rca-workflow)
+2. [Finding Error Spans](#finding-error-spans)
+3. [Error Pattern Analysis](#error-pattern-analysis)
+4. [Latency Analysis](#latency-analysis)
+5. [Finding Slow Requests](#finding-slow-requests)
+6. [Reconstructing Complete Traces](#reconstructing-complete-traces)
+7. [Identifying Root Cause](#identifying-root-cause)
+8. [Downstream Dependency Analysis](#downstream-dependency-analysis)
+9. [Database Query Troubleshooting](#database-query-troubleshooting)
 
 ---
 
@@ -40,9 +41,9 @@ Follow this systematic approach for root cause analysis:
 |------|--------|---------|
 | 1. DETECT | Find error or slow traces | Identify symptoms |
 | 2. QUANTIFY | Count affected traces/users | Understand impact |
-| 3. LOCATE | Get full trace by trace.id | Isolate the problem |
-| 4. TRACE | Find first error/slowest span | Follow the flow |
-| 5. ROOT CAUSE | Identify originating service | Find the source |
+| 3. LOCATE | Find which service and endpoint | Isolate the problem |
+| 4. TRACE | Get the full trace by `trace.id`; follow the parent-child path | Follow the flow |
+| 5. ROOT CAUSE | Identify originating service: the error span that ends first, with no failing child (§ 7) | Find the source |
 -->
 
 ### Key Questions to Answer
@@ -61,7 +62,7 @@ Follow this systematic approach for root cause analysis:
 ## 2. Finding Error Spans
 Start by identifying error spans in your system:
 
-> ⚠️ Remember: `span.status_code` values are lowercase (`"error"`, not `"ERROR"`), and the field is absent on most spans. A server span can also fail without it: on the validation tenant 43 of 558 HTTP 5xx server spans in an hour carried no status, so the error-rate cells below count `span.status_code == "error" or http.response.status_code >= 500`.
+> ⚠️ Remember: `span.status_code` values are lowercase (`"error"`, not `"ERROR"`), and the field is absent on most spans. A server span can also fail without it: on the validation tenant 25 of 101 HTTP 5xx server spans in an hour carried no status (11/23/2026), so the error-rate cells below count `span.status_code == "error" or http.response.status_code >= 500`.
 
 ```dql
 // Find recent error spans
@@ -143,7 +144,7 @@ fetch spans, from:-1h
 fetch spans, from:-24h
 | filter span.kind == "server"
 | makeTimeseries {
-    errors = countIf(span.status_code == "error"),
+    errors = countIf(span.status_code == "error" or http.response.status_code >= 500),
     total = count()
   }, interval: 5m, by: {dt.service.name}
 ```
@@ -270,10 +271,19 @@ fetch spans, from:-1h
 ```
 
 ```dql
-// Reconstruct full trace (replace YOUR_TRACE_ID with actual trace.id)
+// Reconstruct one full trace. The subquery picks the trace of the most recent error span,
+// so the cell runs as-is. To inspect a trace you chose from the cell above, use
+//   | filter trace.id == toUid("<trace.id>")
+// in place of the in [ ... ] filter. trace.id is a uid: keep the toUid() wrapper — a plain
+// string never matches.
 fetch spans, from:-1h
-// trace.id is a uid: keep the toUid() wrapper — a plain string never matches.
-// | filter trace.id == toUid("YOUR_TRACE_ID")
+| filter trace.id in [
+    fetch spans, from:-1h
+    | filter span.status_code == "error"
+    | sort start_time desc
+    | limit 1
+    | fields trace.id
+  ]
 | fieldsAdd duration_ms = duration / 1ms
 | fields start_time,
          dt.service.name,
@@ -344,7 +354,9 @@ fetch spans, from:-1h
 ```
 
 ```dql
-// Find the bottleneck span in each trace
+// Traces containing a span over 500 ms. Span durations include child spans,
+// so the longest span is usually the trace's root: this lists slow traces,
+// not the bottleneck span inside each one.
 fetch spans, from:-1h
 | summarize {
     max_duration_ms = max(duration) / 1ms,

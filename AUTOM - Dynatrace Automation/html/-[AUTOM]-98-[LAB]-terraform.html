@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-98 LAB: Terraform for Dynatrace</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 98 — Terraform Hands-On LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/29/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 98 — Terraform Hands-On LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab for installing the Dynatrace Terraform provider, configuring authentication, creating and managing Dynatrace resources as code, importing existing configuration, and integrating into a CI/CD pipeline with GitHub Actions.</p>
@@ -246,7 +246,7 @@ touch main.tf
 <p><strong>Token-type decision (read first):</strong> The provider has a <strong>mixed-auth model</strong> — some resources need a Platform Token (<code>dt0s16</code>), others need a classic API Token (<code>dt0c01</code>), and IAM resources need OAuth. For the full per-resource decision matrix, see <strong>AUTOM-04 § 3 &quot;Service User Credentials for Terraform — Platform Token vs Classic API Token&quot;</strong>. The methods below cover the three credential types you will configure; the lecture explains <em>which one each resource needs</em>.</p>
 </blockquote>
 <h3>Authentication Method 1: Platform Token (default for most new resources)</h3>
-<p>Best for Settings 2.0 and most Gen3 resources (workflows, documents, segments, Davis anomaly detectors). The OpenPipeline v2 resources also accept it — the provider recommends platform credentials there because they set the settings object's owner — and Grail buckets go through the same platform client as documents. <code>dynatrace_platform_slo</code> and IAM need an OAuth client instead (Method 3). Mint in the Dynatrace UI under <strong>Account Management &gt; Identity &amp; access management &gt; Platform tokens</strong> with the scopes the resource requires.</p>
+<p>Best for Settings 2.0 and most Gen3 resources (workflows, documents, segments, Davis anomaly detectors). The OpenPipeline v2 resources also accept it — the provider recommends platform credentials there because they set the settings object's owner — and Grail buckets go through the same platform client as documents. <code>dynatrace_platform_slo</code> and IAM need an OAuth client instead (Method 3). Mint it in the Dynatrace UI under <strong>My platform tokens</strong> (<code>myaccount.dynatrace.com/platformTokens</code>), choosing the service user the token is for, with the scopes the resource requires (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a>).</p>
 <pre><code class="language-hcl">provider &quot;dynatrace&quot; {
   dt_env_url       = &quot;https://&lt;env-id&gt;.apps.dynatrace.com&quot;
   platform_token   = var.dt_platform_token
@@ -292,6 +292,7 @@ variable &quot;dt_account_id&quot; {
   platform_token   = var.dt_platform_token
 }
 </code></pre>
+<p>With both tokens configured, also set <code>export DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code>. The provider docs warn: <em>&quot;If a resource is created using an API token or without setting <code>DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code> (when both are used), the settings object's owner will remain empty.&quot;</em> (<a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/generic_setting.md">generic_setting (Dynatrace GitHub)</a>)</p>
 <blockquote>
 <p><strong>Important (v1.88.0+):</strong> The OAuth functionality was removed from ~16 provider resources in v1.88.0. Synthetic monitors, the original <code>dynatrace_slo</code> resource, and <code>dynatrace_api_token</code> no longer accept OAuth — they need a classic API Token. (The modern <code>dynatrace_platform_slo</code> is the opposite: OAuth client only.) See AUTOM-04 § 3 for the full list.</p>
 </blockquote>
@@ -309,6 +310,7 @@ variable &quot;dt_account_id&quot; {
 <pre><code class="language-bash">export DYNATRACE_ENV_URL=&quot;https://&lt;env-id&gt;.apps.dynatrace.com&quot;
 export DT_PLATFORM_TOKEN=&quot;dt0s16.xxx...&quot;
 export DYNATRACE_API_TOKEN=&quot;dt0c01.xxx...&quot;   # classic resources only
+export DYNATRACE_HTTP_OAUTH_PREFERENCE=true    # with both tokens set: settings objects get an owner (Method 2)
 # OAuth client for §5 (IAM) and dynatrace_platform_slo
 export DT_CLIENT_ID=&quot;dt0s02.xxx...&quot;
 export DT_CLIENT_SECRET=&quot;dt0s02.xxx.yyy...&quot;
@@ -517,7 +519,7 @@ terraform apply
 <h2>6. Import Existing Resources</h2>
 <p>If you already have Dynatrace resources configured manually, you can bring them under Terraform management without recreating them.</p>
 <blockquote>
-<p><strong>Bootstrapping from an existing tenant in bulk?</strong> Use the provider's built-in <strong><code>-export</code> utility</strong> rather than running <code>terraform import</code> per-resource. From a downloaded provider binary: <code>./terraform-provider-dynatrace -export -ref -id</code> (canonical form per <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands">Terraform CLI commands (DT docs)</a> — <code>-ref</code> emits inter-resource references rather than hardcoded IDs, <code>-id</code> adds commented IDs for traceability; supply credentials via env vars per AUTOM-04 §3). Generates <code>.tf</code> files for the entire tenant. The per-resource flow below is right when you only need to onboard a few specific resources.</p>
+<p><strong>Bootstrapping from an existing tenant in bulk?</strong> Use the provider's built-in <strong><code>-export</code> utility</strong> rather than running <code>terraform import</code> per-resource. From a downloaded provider binary: <code>./terraform-provider-dynatrace -export -ref -id</code> (canonical form per <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands">Terraform CLI commands (DT docs)</a> — <code>-ref</code> emits inter-resource references rather than hardcoded IDs, <code>-id</code> adds commented IDs for traceability; supply credentials via env vars per AUTOM-04 §3). Generates <code>.tf</code> files for the tenant's configuration, except what the export leaves out by default: <em>&quot;Dashboards ( dynatrace_json_dashboard ) and other resources are excluded from the export unless the resource is directly specified.&quot;</em> Run <code>./terraform-provider-dynatrace -export -list-exclusions</code> for the full list, and name any excluded resource you need. The per-resource flow below is right when you only need to onboard a few specific resources.</p>
 </blockquote>
 <p>The walk-through below imports an existing <strong>workflow</strong>; the same steps apply to any resource type.</p>
 <h3>Step 1: Find the Resource ID</h3>
@@ -768,6 +770,7 @@ env:
   TF_VAR_dt_account_id: ${{ secrets.DT_ACCOUNT_ID }}
   # Classic API token — only if you manage classic resources
   # DYNATRACE_API_TOKEN: ${{ secrets.DT_API_TOKEN }}
+  # DYNATRACE_HTTP_OAUTH_PREFERENCE: &quot;true&quot;   # set together with the API token (§2, Method 2)
 
 jobs:
   plan:

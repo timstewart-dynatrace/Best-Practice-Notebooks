@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-08: Multi-Environment IAM</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 10/13/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Scaling IAM Across Multiple Environments</h2>
 <p>Enterprise organizations typically have multiple Dynatrace environments (development, staging, production). This notebook covers strategies for managing IAM consistently across environments while maintaining security boundaries.</p>
@@ -338,7 +338,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>So a read-only policy bound at account level grants read in production too. For per-environment access (the matrix below), bind each group's policies at the environment level. Dynatrace suggests defining one policy at the account level and binding it to environment levels rather than creating identical environment-level policies — the policy text is shared, the reach is set per binding.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt">Manage IAM policies (DT docs)</a> — account-level policies <em>&quot;apply to all environments under that account (customer)&quot;</em>; environment-level policies <em>&quot;apply only to a single customer environment&quot;</em>; <em>&quot;defining one policy on the account level and binding it to environment levels&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt">Manage IAM policies (DT docs)</a> — <em>&quot;You can apply a built-in policy by assigning it to a group for the whole account or to any environment&quot;</em>; <em>&quot;defining one policy on the account level and binding it to environment levels&quot;</em>.</sub></p>
 </blockquote>
 <h3>Permission Assignment Matrix</h3>
 <table>
@@ -638,7 +638,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>
 <p><strong>Create emergency account</strong></p>
 <ul>
-<li>A <strong>non-federated</strong> user (not SSO-dependent), invited to the environment</li>
+<li>A <strong>non-federated</strong> user (not SSO-dependent; an email address on a domain that is not federated to your IdP), invited to the environment</li>
 <li>Long, randomly generated password held only in the vault</li>
 <li>Dynatrace does not configure MFA itself — MFA is enforced in your IdP — so a non-federated account relies on the vault, split knowledge and use alerts below as its compensating controls</li>
 </ul>
@@ -913,7 +913,8 @@ fetch dt.system.events, from:-30d
              or endsWith(resource, &quot;/lookup&quot;) or contains(resource, &quot;/verify&quot;)
              or contains(resource, &quot;/autocomplete&quot;) or contains(resource, &quot;filter-preview&quot;)
              or endsWith(resource, &quot;/run&quot;) or startsWith(resource, &quot;/platform/state/v1/user-app-states/&quot;)
-             or contains(resource, &quot;lookup:upload&quot;) or startsWith(resource, &quot;/lookups/&quot;))
+             or contains(resource, &quot;lookup:upload&quot;) or startsWith(resource, &quot;/lookups/&quot;)
+             or (event.type == &quot;POST&quot; and contains(resource, &quot;/organizational-levels/&quot;)))
 | summarize actions = count(), by:{user.organization, event.type}
 | sort actions desc
 </code></pre>
@@ -971,7 +972,7 @@ fetch dt.system.events, from:-90d
 <li><a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs">Dynatrace Terraform Provider</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt">Manage IAM policies (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>storage:buckets:read</code>: <em>&quot;Required additionally to a table permission.&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Configuring multi-factor authentication (MFA) is not supported by Dynatrace.&quot;</em>; for emergency access, <em>&quot;we recommend that you invite a non-federated user to the environment with Account manager permissions&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Configuring multi-factor authentication (MFA) is not supported by Dynatrace.&quot;</em>; for emergency access, <em>&quot;we recommend that you invite a non-federated user to the environment with Account manager permissions&quot;</em>; <em>&quot;enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)&quot;</em></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

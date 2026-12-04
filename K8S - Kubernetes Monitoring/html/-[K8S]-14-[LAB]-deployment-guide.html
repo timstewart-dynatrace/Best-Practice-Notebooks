@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-14: Kubernetes Deployment Guide</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/15/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Step-by-step guide to deploy Dynatrace monitoring on Kubernetes with all recommended production settings. Covers operator installation, DynaKube configuration, metadata enrichment, build propagation, segments, and verification.</p>
@@ -291,12 +291,16 @@ export DATA_INGEST_TOKEN=&quot;&lt;data-ingest-token&gt;&quot;
 <p><a id="install-dynatrace-operator"></a></p>
 <h2>3. Install Dynatrace Operator</h2>
 <h3>Step 1: Install the Operator via Helm</h3>
-<pre><code class="language-bash">helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
+<pre><code class="language-bash"># Helm 4.0+: replace --atomic with --rollback-on-failure
+helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --version 1.10.4 \
   --create-namespace \
   --namespace dynatrace \
   --atomic
 </code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability">full-stack-observability (DT docs)</a> — <em>&quot;If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure&quot;</em>.</sub></p>
+</blockquote>
 <p>The <code>--atomic</code> flag ensures the installation is rolled back automatically if any component fails to start.</p>
 <blockquote>
 <p><strong>Pin <code>--version</code> so this lab is reproducible.</strong> Without it Helm takes whatever is newest at run time, so two people running this lab a month apart get different operators. <strong>1.10.4</strong> (released October 22, 2026) is the recommended pin. <strong>1.10.3</strong> (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and <strong>1.10.4</strong> fixes CVE-2026-111943 — its release notes say <em>&quot;We recommend that you upgrade to this version.&quot;</em> <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4">1.10.4 (DT docs)</a> is <em>&quot;released only on GitHub (Helm and manifests)&quot;</em>; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. It also carries the 1.10.2 fixes for a workload/namespace <strong>tagging-precedence regression</strong>, a <code>dynatrace-webhook</code> <code>CrashLoopBackOff</code> under the gVisor runtime class, and injected pods hanging on the OneAgent-binary download, and it starts logging metadata-enrichment rules it cannot apply. The tagging fix is a <strong>behaviour change</strong> if you have several rules for one key — see K8S-10 before upgrading a cluster that relies on the old ordering. <strong>Skip 1.10.0</strong> (auto-update defect; flagged <code>prerelease: true</code> on the <a href="https://github.com/Dynatrace/dynatrace-operator/releases">releases page</a>). Estates adopt operator releases on their own schedule — earlier 1.10.x pins keep running until you upgrade but lack the CSI cleanup and CVE fixes, and 1.10.1 carries the OpenShift-manifest caveat in K8S-09 §2. Never pin below 1.4.1 (CSI liveness-probe crash-loop window — K8S-09 §2). <strong>Operator 1.11.1</strong> (<a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1">released 10/22/2026</a>) is the newest release; <strong>1.11.0</strong> (released 10/01/2026) removes the <code>v1beta4</code> DynaKube API (this lab already uses <code>v1beta6</code>) and adds image-volume code-module injection (K8S-12 § 2). Move the pin to 1.11.1 (1.11.0 plus the CVE-2026-111943 fix) once you have validated it on a non-production cluster.</p>
@@ -311,9 +315,15 @@ export DATA_INGEST_TOKEN=&quot;&lt;data-ingest-token&gt;&quot;
 </code></pre>
 <p>Expected output:</p>
 <pre><code>NAME                                  READY   STATUS    RESTARTS   AGE
+dynatrace-oneagent-csi-driver-xxxxx   4/4     Running   0          30s
 dynatrace-operator-xxxxxxxxxx-xxxxx   1/1     Running   0          30s
 dynatrace-webhook-xxxxxxxxxx-xxxxx    1/1     Running   0          30s
+dynatrace-webhook-xxxxxxxxxx-xxxxx    1/1     Running   0          30s
 </code></pre>
+<p>With chart 1.10.4 defaults the webhook runs two replicas, and the CSI driver DaemonSet runs one <code>dynatrace-oneagent-csi-driver-…</code> pod per node (only when <code>csidriver.enabled</code>, the chart default).</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/Dynatrace/dynatrace-operator/blob/v1.10.4/config/helm/chart/default/values.yaml">Dynatrace Operator chart 1.10.4 values.yaml (Dynatrace GitHub)</a> — webhook <code>highAvailability: true</code>, <code>replicas: 2</code>; <code>csidriver.enabled: true</code>. <a href="https://github.com/Dynatrace/dynatrace-operator/blob/v1.10.4/config/helm/chart/default/templates/Common/csi/daemonset.yaml">CSI driver DaemonSet template (Dynatrace GitHub)</a> — containers <code>server</code>, <code>provisioner</code>, <code>registrar</code>, <code>liveness-probe</code>.</sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Note:</strong> The operator and webhook pods must both be <code>Running</code> before applying the DynaKube CR. If either pod is in <code>CrashLoopBackOff</code>, check the logs with <code>kubectl logs -n dynatrace &lt;pod-name&gt;</code>.</p>
 </blockquote>

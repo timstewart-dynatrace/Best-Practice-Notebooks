@@ -1,6 +1,6 @@
 # NRLC-01: New Relic vs. Dynatrace — Platform Comparison
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 10/31/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -12,7 +12,9 @@ Use this notebook as the conceptual reference; the procedural sequence for execu
 
 Three sprint-1.337 changes affect the NR→DT component conversion patterns:
 
-1. **OTel `service.name` enrichment** — Dynatrace now uses the OpenTelemetry `service.name` resource attribute to enrich the existing service entity (Smartscape displays `service.name (detected name)`; new `dt.service.name` field). NR services that emit OTel via the New Relic Collector → Dynatrace path map cleanly without two-services-per-process duplication.
+1. **OTel `service.name` customizes SDv1 service names** — the OpenTelemetry `service.name` attribute can now customize the name of SDv1 services; Smartscape shows `service.name (detected name)`. This also changes the value of the existing `dt.service.name` attribute on spans and metrics.
+
+   > <sub>**Sources:** [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — *"You can now use the OTel service.name attribute to customize the name of SDv1 services in Smartscape."*; *"This affects the service name in all Smartscape use cases and the dt.service.name attribute on spans and metrics."*</sub>
 2. **OneAgent primary fields/tags at the source** (`dt.security_context`, `dt.cost.costcenter`, `dt.cost.product` + customer-defined primary tags) — top-level on all signals. Reduces parse-processor work for migrated NR data.
 3. **Entity API: `attributes` removed** + **Event API: `metadata` removed from `GET /events`** (sprint-337 Dynatrace API). Update any conversion-engine code (Dynatrace-NewRelic / nrql-engine / nrql-translator) that parses these properties — the engine repositories are listed in **NRLC-09 §1**.
 
@@ -153,7 +155,7 @@ Smartscape automatically discovers and connects entities:
 
 **Process → Process Group → Host → Host Group**
 
-Plus: Service → Service Group, Application → Application Group, custom entities, Kubernetes entities (Pod, Cluster, Namespace, Workload).
+Plus: services, web and mobile applications, custom devices, and Kubernetes entities (Pod, Cluster, Namespace, Workload).
 
 | New Relic Entity | Dynatrace Equivalent | Notes |
 |------------------|----------------------|-------|
@@ -166,7 +168,7 @@ Plus: Service → Service Group, Application → Application Group, custom entit
 | Mobile App | Mobile Application | Native SDK |
 | Lambda Function | AWS Lambda | Cloud integration |
 
-**Migration implication:** NR's GUID references in dashboards and alert conditions don't map 1:1 to DT entity IDs. Use **entity selectors** (`type(SERVICE),entityName("checkout")`) for portability.
+**Migration implication:** NR's GUID references in dashboards and alert conditions don't map 1:1 to DT entity IDs. Use **entity selectors** (`type(SERVICE),entityName.equals("checkout")`; plain `entityName("…")` matches any name containing the text) for portability.
 
 <a id="iam"></a>
 ## 5. Identity, Access & Multi-Tenancy
@@ -178,7 +180,7 @@ Plus: Service → Service Group, Application → Application Group, custom entit
 
 ### Dynatrace
 - **Tenant** (single environment) with **Groups** ↔ **Policies** ↔ **Permissions** model
-- IAM policies use ALLOW-WHERE statements with conditions on `storage:bucket-name`, `storage:table`, and DQL attribute filters
+- IAM policies use ALLOW-WHERE statements with conditions on `storage:bucket-name`, `storage:table-name`, and DQL attribute filters
 - **Bucket routing** + **OpenPipeline enrichment** define the data boundaries; IAM scopes access to those boundaries
 - **Policy boundaries** (DT Gen3) constrain what conditions a policy can include
 
@@ -190,7 +192,7 @@ Plus: Service → Service Group, Application → Application Group, custom entit
 
 **Migration implication:** A NR multi-account setup typically becomes a single DT tenant + an attribute taxonomy applied via OpenPipeline enrichment + bucket-scoped IAM policies. See **FAQ-01 — Host Group Naming Strategy**, **ORGNZ-02 / ORGNZ-99** (Grail bucket strategy), and the **IAM** series (especially IAM-04 / IAM-05 / IAM-11 WORKSHOP) for the design patterns.
 
-> <sub>**Sources:** [User management concepts (New Relic docs)](https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/user-management-concepts/) — *"Standard roles include: All product admin"*.</sub>
+> <sub>**Sources:** [User management concepts (New Relic docs)](https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/user-management-concepts/) — *"The only standard roles that can be replicated with a custom role are Standard user and Read only"*.</sub>
 
 <a id="pricing"></a>
 ## 6. Pricing Models

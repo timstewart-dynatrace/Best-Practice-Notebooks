@@ -1,6 +1,6 @@
 # CLOUD-05: Azure Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 5 of 8 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 5 of 8 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -60,7 +60,7 @@ The Azure Native Dynatrace Service is an Azure resource that links an Azure subs
 - **Log forwarding** — subscription activity logs and Azure resource logs, scoped by include/exclude **tag rules**. Diagnostic settings are created on matching resources automatically and removed when a resource stops matching
 - **OneAgent management** on VMs, App Service, AKS and Azure Arc machines
 
-Constraints worth knowing before you choose it: *"If there's a conflict between inclusion and exclusion rules, exclusion takes priority."* One set of tag rules applies to every linked subscription, and it adds a diagnostic setting to each matching resource — which counts against Azure's limit of five per resource (§6). Entra ID logs are **not** covered; they need Entra's own tenant-level diagnostic settings.
+Constraints worth knowing before you choose it: *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."* *"If there's a conflict between inclusion and exclusion rules, exclusion takes priority."* One set of tag rules applies to every linked subscription, and it adds a diagnostic setting to each matching resource — which counts against Azure's limit of five per resource (§6). Entra ID logs are **not** covered; they need Entra's own tenant-level diagnostic settings.
 
 ### Data Flow
 
@@ -69,7 +69,7 @@ Constraints worth knowing before you choose it: *"If there's a conflict between 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Signal | Flow | Mechanism |
 |--------|------|-----------|
-| Metrics + topology | Azure resources → Azure Monitor API → Dynatrace SaaS | Polled |
+| Metrics + topology | Azure resources → Azure Monitor API (metrics) and Azure Resource Graph / Azure Resource Manager APIs (topology) → Dynatrace SaaS | Polled |
 | Logs | Azure resources → Diagnostic settings → regional Event Hubs → Dynatrace | Pulled |
 | Traces | Your code on Azure → OneAgent → Dynatrace | OneAgent |
 For environments where SVG doesn't render
@@ -82,8 +82,8 @@ The Azure connection covers **Azure public cloud** only. Its *Limitations* list 
 **Region values are programmatic strings, not display names.** Azure regions surface in Dynatrace as lowercase, no-space identifiers — `eastus`, `westeurope`, `southcentralus` — not `East US` / `West Europe`. Filters, tag rules, and segment conditions must match the programmatic form (standardized as of OneAgent 1.337). A condition written against the display name silently matches nothing rather than erroring.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Create an Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-an-azure-connection) — *"Azure Government and Azure China sovereign clouds are not supported."* and *"The new integration does not deploy or use ActiveGate compute resources inside your Azure subscription to poll telemetry"*</sub>
-> - <sub>[Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration)</sub>
+> - <sub>[Create an Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection) — *"Azure Government and Azure China sovereign clouds are not supported."* and *"The integration does not deploy or use ActiveGate compute resources inside your Azure subscription to poll telemetry."*</sub>
+> - <sub>[Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration) — *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."*</sub>
 > - <sub>[Azure monitoring guide — classic (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/azure-monitoring-guide) — *"At least one ActiveGate needs to be able to connect to Azure Monitor to perform the monitoring tasks."*</sub>
 > - <sub>[Manage the Azure Native Dynatrace Service (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/partner-solutions/dynatrace/manage) — *"Diagnostics settings are automatically added to the subscription's resources that match the defined tag rules."*</sub>
 
@@ -117,6 +117,12 @@ The Azure connection in the Clouds app authenticates with an Entra ID app regist
 3. **Assign the Monitoring Reader role** to the app's service principal at the subscription or management-group scope. When scoping to a management group, use its resource ID rather than its display name
 4. **Update the connection in Dynatrace** with the Tenant ID and Client ID (plus the client secret, if you used one)
 
+### Before You Connect
+
+- **Register the `Microsoft.Insights` resource provider** in every subscription in scope. *"If it isn't registered, Dynatrace still discovers your topology but doesn't ingest metrics."* Registering it needs the Contributor or Owner role on the subscription; *"The Dynatrace service principal can't register it."*
+- **One service principal per connection.** *"Each Azure connection requires a dedicated service principal."*
+- **No overlap with the classic integration.** *"Do not onboard Azure subscriptions already monitored by the classic Azure integration"*
+
 ### Required Azure Permissions
 
 | Scope | Role | Purpose |
@@ -130,11 +136,11 @@ The Azure connection in the Clouds app authenticates with an Entra ID app regist
 |---|---|---|
 | **Federated identity credential** (OIDC token exchange; Clouds app connection) | None — no secret exists | **Production (recommended)** |
 | **Client secret** | Manual; keep expiry < 12 months | Only where federation is not possible |
-| **Managed identity** | Automatic | Classic ActiveGate running on an Azure VM only |
+| **Managed identity** | Not yours to manage — it belongs to the Dynatrace resource | Azure Native Dynatrace Service; grant it **Monitoring Reader** if the resource was set up with Contributor |
 
-> **Best Practice:** For a Clouds app connection, use a **federated identity credential** — there is no secret to rotate or leak. Managed identity is relevant only if you run the classic integration through an ActiveGate on an Azure VM.
+> **Best Practice:** For a Clouds app connection, use a **federated identity credential** — there is no secret to rotate or leak. The Dynatrace Azure docs describe a managed identity only for the Azure Native Dynatrace Service, which uses the managed identity of its Dynatrace resource.
 
-> <sub>**Sources:** [Create an Azure connection via CLI (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-an-azure-connection/azure-connection-cli) — *"Federated identity credentials provide passwordless authentication and are more secure than client secrets."* The same page assigns the Monitoring Reader role and, for client secrets, notes that Microsoft recommends *"an expiration duration of less than 12 months for enhanced security"*.</sub>
+> <sub>**Sources:** [Create an Azure connection via CLI (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/via-cli) — *"Federated identity credentials provide passwordless authentication and are more secure than client secrets."* The same page assigns the Monitoring Reader role and, for client secrets, notes that Microsoft recommends *"an expiration duration of less than 12 months for enhanced security"*. It also states the `Microsoft.Insights` requirement quoted above. [Create an Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection) — *"Each Azure connection requires a dedicated service principal."* [Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration) — with Contributor permissions, *"you'll also need to manually grant the privileges of the managed identity associated with the Dynatrace resource, Monitoring Reader, for any subscriptions where you want to send Azure Monitor metrics to Dynatrace."*</sub>
 
 <a id="supported-services"></a>
 
@@ -171,22 +177,25 @@ Forthcoming / rolling out with [**OneAgent 1.343**](https://docs.dynatrace.com/d
 | Flex Consumption Plan (Linux) | Python | HTTP/webhooks, Service Bus, Event Hubs, Timer, Blob Storage, Event Grid, Azure SQL |
 | Consumption / Premium / Dedicated (Windows) | Java, Node.js | HTTP/webhooks, Service Bus, Event Hubs, Timer |
 
+> **Flex Consumption and self-deployed Functions (OneAgent 1.343+): set `DT_WEBSITE_COMPUTE_MODE` where Azure does not set `WEBSITE_COMPUTE_MODE`.** OneAgent 1.343 lists this as a breaking change: *"Without this fallback variable set, auto-instrumentation may not work in affected setups."* Its action plan names the *"flex consumption plan or self-deployed Azure Functions"* and says to *"manually set DT_WEBSITE_COMPUTE_MODE to the corresponding value to ensure instrumentation works correctly."*
+
 **Later OneAgent releases widen Azure Functions coverage further.** Each rolls out per agent fleet, so check the OneAgent version on the Function, not the tenant version:
 
 | OneAgent | Azure Functions coverage added |
 |---|---|
 | **1.345** (rollout from 08/25/2026) | Python triggers: Cosmos DB, Kafka, Queue storage, IoT Hub |
 | **1.347** (rollout from 09/30/2026) | Python on the **Premium Plan for Linux** |
-| **1.349** (rollout from 11/09/2026) | **.NET** on the **Windows Premium and Consumption** plans and the **Linux Premium and Flex Consumption** plans; an updated .NET implementation for the **Dedicated** plan. Java adds the Azure SQL, Cosmos DB and Redis triggers; Python adds the Model Context Protocol and IoT Hub triggers |
+| **1.349** (rollout from 11/09/2026) | **.NET** (**isolated worker model**) on the **Windows Dedicated, Premium and Consumption** plans and the **Linux Premium and Flex Consumption** plans. Java adds the Azure SQL, Cosmos DB and Redis triggers; Python adds the Model Context Protocol and IoT Hub triggers |
 
 Until the deployed agent reaches the version that covers a plan and runtime, OpenTelemetry remains the working path for that Function (FAQ-03 walks through the decision). On the Azure SDK side, the same releases add Java Blob Storage clients and Node.js `@azure/cosmos` (1.347), and .NET Event Hub and Service Bus send and receive (1.349).
 
 > **.NET in-process Functions are leaving support.** The end-of-support list names *"OneAgent Feature: Azure Functions .NET In-Process Model"* with last supported OneAgent 1.351. Plan the move to the isolated worker model before the Function's agent goes past 1.351.
 
 > <sub>**Sources:**</sub>
+> - <sub>[OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — *"Without this fallback variable set, auto-instrumentation may not work in affected setups."*</sub>
 > - <sub>[OneAgent 1.345 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-345) — *"Rollout start on Aug 25, 2026"*; *"We extend Python Azure Function support by adding new triggers: Cosmos DB, Kafka, Queue storage, and IoTHub."*</sub>
 > - <sub>[OneAgent 1.347 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347) — *"Rollout start on Sep 30, 2026"*; *"Extended instrumentation for Azure Function (tracing, log correlation) for Premium Plan for Linux for Python."*; *"We now support automatic tracing of the Azure SDK Blob Storage Clients in Java applications."*; *"Node.js applications that access Azure CosmosDB via @azure/cosmos package are now traced."*</sub>
-> - <sub>[OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"Rollout start on Nov 09, 2026"*; *"Windows Premium and Consumption plan."*, *"Linux Premium and Flex Consumption plan."*, *"The Dedicated plan has an updated implementation."*; *"We have extended Java Azure Functions support with the Azure SQL trigger."*; *"Java Azure Functions now has extended support with the following triggers: Cosmos DB, RedisPubSubTrigger, RedisListTrigger, and RedisStreamTrigger."*; *"We have extended Python Azure Function support with the following triggers: Model Context Protocol and IoT Hub."*; *"We now support automatic Event Hub and Service Bus tracing (sending and receiving messages) for the Azure SDK for .NET."*</sub>
+> - <sub>[OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"Rollout start on Nov 09, 2026"*; *"instrumentation for .NET functions running the isolated worker model for the following plans: Windows Dedicated, Premium, and Consumption plans. Linux Premium and Flex Consumption plans."*; *"We have extended Java Azure Functions support with the Azure SQL trigger."*; *"Java Azure Functions now has extended support with the following triggers: Cosmos DB, RedisPubSubTrigger, RedisListTrigger, and RedisStreamTrigger."*; *"We have extended Python Azure Function support with the following triggers: Model Context Protocol and IoT Hub."*; *"We now support automatic Event Hub and Service Bus tracing (sending and receiving messages) for the Azure SDK for .NET."*</sub>
 > - <sub>[End-of-support news (DT docs)](https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news) — *"OneAgent Feature: Azure Functions .NET In-Process Model"*, under *2026-11-30 End of Support*, *"Last supported OneAgent version: 1.351"*</sub>
 
 > **Re-baseline Cosmos DB request charges across this upgrade.** OneAgent 1.343 corrected how `db.cosmosdb.request_charge` values are summarized on aggregated spans. Request-charge figures collected **before** 1.343 should be re-baselined rather than compared across the upgrade — a step change at the upgrade boundary is the correction landing, not a workload change.
@@ -313,9 +322,9 @@ metrics from:now()-9d
 
 > <sub>**Sources:**</sub>
 > - <sub>[Azure metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/ingest-telemetry/azure-monitor-metrics) — *"Every metric ingested by this integration uses the same key shape and always carries dt.da.source == "azure-metric-poller""*; *"<MetricName> is the metric name exactly as Azure Monitor defines it, including its casing"*; *"The Azure metric poller lowercases every dimension name before it reaches Grail."*; *"a small number of metrics have a key identical to their classic cloud-service equivalent except for the ext: prefix that classic uses."*</sub>
-> - <sub>[Upgrade from classic to new cloud connections (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections) — *"Metric keys have two different classic flavours, builtin:cloud.azure.* and ext:cloud.azure.*."*</sub>
+> - <sub>[Upgrade from classic to new cloud connections (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections) — *"Metric keys have two different classic flavours, builtin:cloud.azure.* and ext:cloud.azure.*."*</sub>
 > - <sub>[Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail) — the `builtin:` → `dt.` key renaming on Grail</sub>
-> - <sub>[Azure metric and entity mapping (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections/metric-and-entity-mapping-azure) — Microsoft.Storage/storageAccounts: classic `ext:cloud.azure.microsoft_storage.storageaccounts.transactions` → new `cloud.azure.microsoft_storage.storageaccounts.Transactions`; Microsoft.ApiManagement/service: classic `builtin:cloud.azure.apiMgmt.capacity` → new `cloud.azure.microsoft_apimanagement.service.Capacity`</sub>
+> - <sub>[Azure metric and entity mapping (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections/metric-and-entity-mapping-azure) — Microsoft.Storage/storageAccounts: classic `ext:cloud.azure.microsoft_storage.storageaccounts.transactions` → new `cloud.azure.microsoft_storage.storageaccounts.Transactions`; Microsoft.ApiManagement/service: classic `builtin:cloud.azure.apiMgmt.capacity` → new `cloud.azure.microsoft_apimanagement.service.Capacity`</sub>
 > - <sub>Namespace query executed on the validation tenant 11/11/2026: 8 namespaces from `azure-metric-poller` (`microsoft_compute.virtualmachines` 14 keys, down to `microsoft_network.loadbalancers` 4).</sub>
 
 ### Azure VM CPU Usage
@@ -391,9 +400,11 @@ Azure does not expose logs through an API that Dynatrace polls. Every Azure log 
 
 ### Setting Up the Dynatrace Pull Path
 
-1. **Deploy the ARM template** from the Azure logs page into each Azure region that hosts resources you want logs from. It creates an Event Hubs namespace with a `dt-logs-evh` hub (logs) and a `dt-events-evh` hub (events).
+1. **Deploy the ARM template** from the Azure logs page into each Azure region that hosts resources you want logs from. It creates an Event Hubs namespace with a `dt-logs-evh` hub (logs) and a `dt-events-evh` hub (events). To use a namespace you already own, follow the page's *Onboard an existing Event Hubs namespace* option instead: *"The ARM template always creates a new resource group and Event Hubs namespace."*
 2. **Leave the namespace tags in place.** Dynatrace only connects to namespaces carrying its `managed-by` and `dt-log-ingest-activated` tags, and a namespace serves one Azure connection.
-3. **Make sure the Dynatrace service principal holds *Azure Event Hubs Data Receiver*** on every regional deployment — the Azure logs page describes which assignments the template makes and which an administrator must add per region.
+3. **Make sure the Dynatrace service principal holds two roles:** *Monitoring Reader* at subscription or management-group scope, which discovery of the namespace needs (*"The Azure Event Hubs Data Receiver role alone isn't sufficient."*), and *Azure Event Hubs Data Receiver* on every regional namespace. The template can assign Data Receiver for the namespaces it creates; for a namespace you onboard yourself, *"Nothing assigns this role for you on this path."*
+
+> <sub>**Sources:** [Azure logs and events overview (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/ingest-telemetry/azure-logs-and-events/azure-logs-and-events-overview) — *"The ARM template always creates a new resource group and Event Hubs namespace."*, *"The Azure Event Hubs Data Receiver role alone isn't sufficient."* and *"Nothing assigns this role for you on this path."*</sub>
 4. **Create diagnostic settings** that stream to the regional namespace — activity log at the subscription, Entra ID at the tenant, resource logs on each resource.
 
 ### Diagnostic Settings Rules That Shape the Design
@@ -440,10 +451,10 @@ AKS control-plane components (`kube-apiserver`, `kube-audit`, `kube-audit-admin`
 > *"You can incur substantial cost when you collect resource logs for AKS, particularly for _kube-audit_ logs."* Microsoft recommends enabling `kube-audit-admin`, *"which excludes the `get` and `list` audit events."*
 
 > <sub>**Sources:**</sub>
-> - <sub>[Azure logs and events (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/ingest-telemetry/azure-logs-and-events)</sub>
+> - <sub>[Azure logs and events (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/ingest-telemetry/azure-logs-and-events/azure-logs-and-events-overview)</sub>
 > - <sub>[Forward Azure logs (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/ingest-telemetry/azure-logs-and-events/azure-logs) — *"Use the dt.da.source attribute to filter for logs ingested through the Azure logs ingest pipeline."*</sub>
-> - <sub>[Set up the Azure log forwarder (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure) — *"If you already have multiple integrations, you can additionally use the values cloud.log_forwarder and dt.auth.origin to further refine your filters."*</sub>
-> - <sub>[dynatrace-azure-log-forwarder (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-azure-log-forwarder)</sub>
+> - <sub>[Set up the Azure log forwarder (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure)</sub>
+> - <sub>[dynatrace-azure-log-forwarder (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-azure-log-forwarder). **Derived:** the forwarder writes `cloud.log_forwarder` (its Function App resource ID) on each record it sends, per `logs_ingest/main.py`, read 11/29/2026.</sub>
 > - <sub>**Dictionary:** `dt.da.source` (`experimental`), `dt.openpipeline.source` (`experimental`), `log.source` (`stable`), `cloud.provider` (`stable`), `azure.resource.id` (`experimental`), read 09/25/2026.</sub>
 > - <sub>[Diagnostic settings in Azure Monitor (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/azure-monitor/data-collection/diagnostic-settings) — *"Each resource can have up to five diagnostic settings."*</sub>
 > - <sub>[Monitor AKS (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/aks/monitor-aks) — *"You can incur substantial cost when you collect resource logs for AKS, particularly for _kube-audit_ logs."*</sub>
@@ -468,7 +479,8 @@ Write new DynaKube manifests against **`dynatrace.com/v1beta6`**. The Operator C
 
 | AKS node type | Dynatrace coverage |
 |---|---|
-| **Linux node pools — Ubuntu or Azure Linux** | Full coverage (`cloudNativeFullStack`, `applicationMonitoring`, `hostMonitoring`); Azure Linux is a supported container host |
+| **Linux node pools — Ubuntu** | Full coverage (`cloudNativeFullStack`, `applicationMonitoring`, `hostMonitoring`) |
+| **Linux node pools — Azure Linux** | Not a supported Kubernetes node OS: the technology-support matrix supports Azure Linux *"only on standalone hosts and VMs. Kubernetes node OS (including AKS) are not supported."* |
 | **Windows Server node pools** | Not supported: Dynatrace's technology-support matrix lists AKS with the footnote *"Windows Pods and Nodes unsupported."* The one documented exception is manual **pod runtime injection** of the .NET code module into Windows containers — application-only, outside the Operator, and it *"may not fully link Kubernetes workloads with monitored containers/processes"* |
 | **Virtual nodes (ACI)** | No host agent: Microsoft states *"DaemonSets won't deploy pods to the virtual nodes."* Host-level and cloud-native full-stack coverage cannot reach pods scheduled there |
 
@@ -524,7 +536,7 @@ timeseries nsMem = sum(dt.kubernetes.container.memory_working_set, rollup: avg),
 > - <sub>[Technology support — Microsoft Azure (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support) — *"Windows Pods and Nodes unsupported."*</sub>
 > - <sub>[Pod runtime injection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/pod-runtime) — *"This option refers to .NET applications in Windows containers."*</sub>
 > - <sub>[Kubernetes supported distributions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/supported-technologies)</sub>
-> - <sub>[Azure Linux container host support (Dynatrace blog)](https://www.dynatrace.com/news/blog/dynatrace-adds-monitoring-support-for-microsoft-aks-deployments/)</sub>
+> - <sub>[Technology support — Azure Linux (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support) — *"Supported only on standalone hosts and VMs. Kubernetes node OS (including AKS) are not supported."*</sub>
 > - <sub>[DynaKube CRD (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/main/config/crd/bases/dynatrace.com_dynakubes.yaml) — *"This dynakube API version is deprecated and will be removed in a future operator version."*</sub>
 > - <sub>[Operator network requirements (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/main/doc/network.md)</sub>
 > - <sub>[Virtual nodes (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/aks/virtual-nodes) — *"DaemonSets won't deploy pods to the virtual nodes."*</sub>

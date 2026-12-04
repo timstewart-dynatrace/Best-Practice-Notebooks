@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-01: IAM Governance Foundations</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Building a Strong Foundation for Identity Management</h2>
 <p>Effective IAM governance is the cornerstone of enterprise security. This notebook establishes the framework for managing identities, groups, policies, and access controls in Dynatrace's Gen3 IAM system.</p>
@@ -158,6 +158,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <hr />
 <h2>Table of Contents</h2>
 <ol>
+<li><a href="#gen3-iam-overview">Gen3 IAM Overview</a></li>
 <li><a href="#the-abac-model">The ABAC Model</a></li>
 <li><a href="#governance-roles-and-responsibilities">Governance Roles and Responsibilities</a></li>
 <li><a href="#account-vs-environment-permissions">Account vs Environment Permissions</a></li>
@@ -189,6 +190,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<p><a id="gen3-iam-overview"></a></p>
 <h2>1. Gen3 IAM Overview</h2>
 <p>Dynatrace Gen3 IAM replaces the legacy Management Zone-based access control with a modern <strong>Attribute-Based Access Control (ABAC)</strong> model. This provides fine-grained, scalable access management for enterprises.</p>
 <h3>Key Components</h3>
@@ -513,7 +515,7 @@ ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;team-a&quot;;
 <tbody>
 <tr>
 <td><strong>Standard User</strong> (default policy)</td>
-<td>Access the environment and run Dynatrace apps — <strong>no Grail table reads</strong>, and it does include document write and delete</td>
+<td>Access the environment and run Dynatrace apps — <strong>no observability table reads</strong> (its only table read, since 11/19/2026, is AutomationEngine records in <code>dt.system.events</code>), and it does include document write and delete</td>
 </tr>
 <tr>
 <td><strong>All Grail data read access</strong> / <strong>Read Logs</strong>, <strong>Read Spans</strong>, … (default data-access policies)</td>
@@ -570,10 +572,10 @@ Environment Level → Scoped to team/function need
 </tbody>
 </table>
 <blockquote>
-<p><strong>Standard User is not a read-only policy.</strong> It grants no Grail table reads, so on its own it shows no logs, spans or metrics; and it does grant <code>document:documents:write</code> and <code>document:documents:delete</code>. Pair it with a data-access policy (or a custom <code>storage:*:read</code> policy) for read access.</p>
+<p><strong>Standard User is not a read-only policy.</strong> It grants no reads of logs, spans, metrics, events or entities (its only table read, since 11/19/2026, is AutomationEngine records in <code>dt.system.events</code>), so on its own it shows no logs, spans or metrics; and it does grant <code>document:documents:write</code> and <code>document:documents:delete</code>. Pair it with a data-access policy (or a custom <code>storage:*:read</code> policy) for read access.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_group.md">dynatrace_iam_group (Dynatrace GitHub)</a> — <em>&quot;Possible values: <code>account-company-info</code>, <code>account-user-management</code>, <code>account-viewer</code>&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a> — Standard User: <em>&quot;Grants access to Dynatrace environment and run Dynatrace Apps.&quot;</em>; All Grail data read access: <em>&quot;Grants unconditional access to ALL Grail tables and to ALL Grail buckets.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_group.md">dynatrace_iam_group (Dynatrace GitHub)</a> — <em>&quot;Possible values: <code>account-company-info</code>, <code>account-user-management</code>, <code>account-viewer</code>&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a> — Standard User: <em>&quot;Grants access to Dynatrace environment and run Dynatrace Apps.&quot;</em>; changelog, 19 Nov 2026, Standard User: <em>&quot;Added to AutomationEngine section: storage:buckets:read WHERE storage:table-name = &quot;dt.system.events&quot;&quot;</em>; All Grail data read access: <em>&quot;Grants unconditional access to ALL Grail tables and to ALL Grail buckets.&quot;</em></sub></p>
 </blockquote>
 <p><a id="centralized-vs-federated-models"></a></p>
 <h2>5. Centralized vs Federated Models</h2>
@@ -744,7 +746,7 @@ fetch dt.entity.service
 // Keep the classic query above, and also run the documented Smartscape form, which tests the array:
 //   smartscapeNodes &quot;SERVICE&quot;, from:-7d | summarize {total = count(), withContext = countIf(dt.security_context != array())}
 // The two can disagree: on the validation tenant (11/11/2026) the classic query found a context on
-// 58 of 58 services, Smartscape on 7 of 58. A Smartscape service takes its value from its deployed
+// 58 of 58 services, Smartscape on 7 of 58 (re-run 11/30/2026 with from:-7d: both 53 of 53). A Smartscape service takes its value from its deployed
 // instances (&quot;from the resource level&quot;), so they measure different things — explain the gap before
 // trusting either number.
 </code></pre>
@@ -765,7 +767,7 @@ fetch dt.entity.service, from:-7d
 // Keep the classic query above, and also run the documented Smartscape form, which tests the array:
 //   smartscapeNodes &quot;SERVICE&quot;, from:-7d | filter dt.security_context == array() | fields name
 // The two can disagree: on the validation tenant (11/11/2026) the classic query found a context on
-// 58 of 58 services, Smartscape on 7 of 58. A Smartscape service takes its value from its deployed
+// 58 of 58 services, Smartscape on 7 of 58 (re-run 11/30/2026 with from:-7d: both 53 of 53). A Smartscape service takes its value from its deployed
 // instances (&quot;from the resource level&quot;), so they measure different things — explain the gap before
 // trusting either number.
 // (entity tags are also not a flat &quot;tags&quot; field on Smartscape — resolve via getNodeField.)

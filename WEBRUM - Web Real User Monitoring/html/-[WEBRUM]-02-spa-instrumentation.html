@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-02: SPA Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Single-Page Applications (SPAs) present unique challenges for Real User Monitoring. Unlike traditional multi-page apps where each navigation triggers a full page load, SPAs dynamically update content via JavaScript — meaning route changes, data fetches, and user interactions happen without the browser firing standard navigation events. Dynatrace addresses this with automatic SPA detection, XHR/fetch monitoring, route change tracking, and custom action naming.</p>
@@ -185,7 +185,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:entities:read</code></td>
+<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:entities:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>
@@ -263,11 +263,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Agentless RUM (JavaScript Tag)</h3>
 <p>For environments where you cannot install OneAgent at all:</p>
 <ol>
-<li>Navigate to <strong>Digital Experience &gt; Web Applications &gt; Your App &gt; Setup</strong></li>
-<li>Select <strong>Agentless monitoring</strong></li>
-<li>Copy the generated <code>&lt;script&gt;</code> tag</li>
+<li>Go to <strong>Experience Vitals &gt; Overview</strong> and select <strong>Frontend</strong> to start the frontend creation flow</li>
+<li>Select the frontend type <strong>Web</strong>, then the instrumentation method <strong>Agentless</strong>, and select <strong>Create</strong></li>
+<li>Under <strong>Copy JavaScript tag</strong>, copy the RUM JavaScript</li>
 <li>Paste into your application's <code>index.html</code></li>
 </ol>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/initial-setup/set-up-agentless-monitoring">Set up agentless monitoring (DT docs)</a> — <em>&quot;Select Frontend to start the Frontend creation flow.&quot;</em>, <em>&quot;In the Select instrumentation method step, select Agentless.&quot;</em>, <em>&quot;Under Copy JavaScript tag, select to copy the RUM JavaScript to the clipboard.&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Tip:</strong> For SPAs built with modern bundlers (Webpack, Vite), you can inject the RUM tag via an HTML plugin to keep it out of source code.</p>
 </blockquote>
@@ -283,7 +286,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong><code>hashchange</code> events</strong> — Used by hash-based routing (e.g., <code>/#/page</code>)</li>
 <li><strong>Framework-specific routing</strong> — Angular Router, React Router, Vue Router</li>
 </ul>
-<p>In New RUM, each detected route change is a soft navigation: a navigation event, and a user action with <code>user_action.type == &quot;soft_navigation&quot;</code>. The fields to query:</p>
+<p>In New RUM, each detected route change is a soft navigation and emits a navigation event. It becomes a user action with <code>user_action.type == &quot;soft_navigation&quot;</code> only when a user interaction (such as a click) triggered it. The fields to query:</p>
 <table>
 <thead>
 <tr>
@@ -311,7 +314,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions">User actions — semantic dictionary (DT docs)</a> — <em>&quot;The user action was triggered by a soft navigation that led to a view change.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions">User actions — semantic dictionary (DT docs)</a> — <em>&quot;The user action was triggered by a soft navigation that led to a view change.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-actions">User actions (DT docs)</a> — <em>&quot;soft navigation and same view user actions need a triggering user interaction&quot;</em>, <em>&quot;the navigation event is sent separately and not merged into the user action event&quot;</em>; re-read 11/29/2026.</sub></p>
 </blockquote>
 <p>Let's query route change actions to validate detection:</p>
 <pre><code class="language-dql">// Error / navigation vocabulary corrected 08/12/2026 (New RUM):
@@ -454,8 +457,9 @@ const actionId = dtrum.enterAction('Checkout - Payment Step');
 dtrum.leaveAction(actionId);
 </code></pre>
 <p>The <code>dtrum</code> calls above are the RUM Classic JavaScript API. In the New RUM model, a user action reported through the Dynatrace API carries <code>user_action.type == &quot;api&quot;</code> — <em>&quot;The user action was reported via the Dynatrace API&quot;</em> — and <code>characteristics.is_api_reported == true</code>. Filter on those rather than on the classic <code>Custom</code> action type, which never matches New RUM data.</p>
+<p>On New RUM, create such actions with the New RUM JavaScript API: user actions <em>&quot;are available through the dynatrace.userActions namespace&quot;</em>, for example <code>const userAction = dynatrace?.userActions?.create({ customName: &quot;Checkout - Payment Step&quot; });</code>, then <code>userAction?.complete();</code> when the step ends: <em>&quot;By default, <code>completeAutomatically</code> is <code>false</code> for API-created user actions, so you must call <code>complete()</code> explicitly.&quot;</em> The package documents it as experimental: <em>&quot;The User Actions API is experimental and may change in future releases.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions">User actions — semantic dictionary (DT docs)</a> — <em>&quot;The user action was reported via the Dynatrace API.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions">User actions — semantic dictionary (DT docs)</a> — <em>&quot;The user action was reported via the Dynatrace API.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/new-javascript-api">New RUM JavaScript API (DT docs)</a> — <em>&quot;All are available through the dynatrace.userActions namespace.&quot;</em>; <a href="https://cdn.jsdelivr.net/npm/@dynatrace/rum-javascript-sdk/docs/3-useractions.md">User Actions API (@dynatrace/rum-javascript-sdk docs, jsDelivr)</a> — <em>&quot;The User Actions API is experimental and may change in future releases.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Naming on New RUM (SaaS 1.348, rollout from 10/12/2026, staged).</strong> On the latest Dynatrace you can name and group RUM user actions, errors, pages and views with OpenPipeline rules, or report the names from your frontend. Events are grouped by name, so a naming rule decides which events are analysed and alerted on together. The naming rules above are the RUM Classic settings, and they remain the working path for RUM Classic applications.</p>
@@ -480,11 +484,11 @@ dtrum.leaveAction(actionId);
 // are PLAIN NUMBERS already in milliseconds, not durations. `field / 1ms` yields null on them —
 // silently, so a chart of nulls looks like &quot;no data&quot;. Compare and aggregate them directly.
 // XHR action performance — identify slow API calls impacting user experience.
-// has_request also matches the document request of every page navigation and every
-// failed-request error event; excluding navigations leaves the XHR/fetch calls.
+// Request events also cover the page's documents and static resources (scripts, CSS, images);
+// performance.initiator_type keeps only the XHR and fetch calls (corrected 11/22/2026).
 fetch user.events, from:-1h
 | filter characteristics.has_request == true
-| filter not(coalesce(characteristics.has_navigation, false))   // null, not false, on non-navigations
+| filter in(performance.initiator_type, {&quot;fetch&quot;, &quot;xmlhttprequest&quot;})
 | summarize {xhr_count = count(),
     avg_duration = avg(duration),
     p95_duration = percentile(duration, 95)},
@@ -496,6 +500,7 @@ fetch user.events, from:-1h
 // null on every user event, so it cannot count failed requests (corrected 10/05/2026).
 fetch user.events, from:-24h
 | filter characteristics.has_request == true
+| filter in(performance.initiator_type, {&quot;fetch&quot;, &quot;xmlhttprequest&quot;})   // XHR and fetch only (corrected 11/22/2026)
 | summarize {total = count(),
     errors = countIf(characteristics.has_failed_request == true)},
     by:{page.detected_name}
@@ -519,7 +524,7 @@ fetch user.events, from:-24h
 <tr>
 <td>Route changes detected</td>
 <td>Query for <code>user_action.type == &quot;soft_navigation&quot;</code></td>
-<td>Actions appear for each route</td>
+<td>Actions appear for route changes a user interaction triggered</td>
 </tr>
 <tr>
 <td>XHR/fetch captured</td>
@@ -749,7 +754,8 @@ let webView = WKWebView(frame: view.bounds)
 //   browserFamily -&gt; browser.name     osFamily -&gt; os.name
 //   application -&gt; frontend.name (stable; an array on user.sessions, so expand it before grouping)
 //                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -&gt; geo.country.name / geo.city.name / geo.continent.name
+//   country/city/continent -&gt; geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
+//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
 //   screen.width|height -&gt; browser.window.width|height
 //   dom.interactive.time -&gt; performance.dom_interactive
 //   load.event.time -&gt; performance.load_event_end
@@ -785,7 +791,7 @@ fetch user.events, from:-24h
     {native_events = countIf(in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;})),
     web_events = countIf(dt.rum.agent.type == &quot;javascript&quot;)},
     by:{dt.rum.session.id}
-| filter web_events &gt; 0
+| filter native_events &gt; 0 and web_events &gt; 0
 | sort web_events desc
 | limit 20
 </code></pre>

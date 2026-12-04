@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-06: SLO &amp; Workload Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/31/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>SLOs are the service contracts that survive migration only if their math survives. Workloads are the groupings that determine what an SLO targets. This deep dive covers SLO metric expression migration, what the <code>audit-slos</code> command does and does not check (it validates the Dynatrace side only; the NR-vs-DT math comparison is manual), and the conversion of NR workloads to Gen3 OpenPipeline enrichments + IAM-scoped buckets.</p>
@@ -279,10 +279,10 @@ SELECT count(*) FROM TransactionError SINCE 1 hour ago
 </ul>
 <p>Structurally similar; the math layer is what migrates.</p>
 <blockquote>
-<p><strong>Not the classic SLO.</strong> <code>builtin:monitoring.slo</code> (Terraform <code>dynatrace_slo_v2</code>, API token scopes <code>slo.read</code> / <code>slo.write</code>) is <strong>SLO Classic</strong>. Use it only to manage classic SLOs that already exist; author migrated SLOs in the modern app, which authenticates with platform permissions (<code>slo:slos:read</code> / <code>slo:slos:write</code>). SLO-05 covers both paths and the classic surface's upgrade status. Dynatrace's upgrade guidance for existing classic SLOs is to <em>&quot;keep both SLOs running for one evaluation period and compare the values before you remove the Classic SLO.&quot;</em></p>
+<p><strong>Not the classic SLO.</strong> <code>builtin:monitoring.slo</code> (Terraform <code>dynatrace_slo_v2</code>, API token scopes <code>slo.read</code>, <code>slo.write</code>, <code>settings.read</code>, <code>settings.write</code>) is <strong>SLO Classic</strong>. Use it only to manage classic SLOs that already exist; author migrated SLOs in the modern app, which authenticates with platform permissions (<code>slo:slos:read</code> / <code>slo:slos:write</code>). SLO-05 covers both paths and the classic surface's upgrade status. Dynatrace's upgrade guidance for existing classic SLOs is to <em>&quot;keep both SLOs running for one evaluation period and compare the values before you remove the Classic SLO.&quot;</em></p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/create-slo">Create SLO (DT docs)</a> — <em>&quot;Your query must include an sli field that returns an array of double type values&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic">Upgrade from Service-Level Objectives Classic (DT docs)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md">dynatrace_platform_slo resource (Dynatrace GitHub)</a> — <em>&quot;an OAuth client including the following permissions: View SLOs (<code>slo:slos:read</code>) and Create and edit SLOs (<code>slo:slos:write</code>)&quot;</em>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md">dynatrace_slo_v2 resource (Dynatrace GitHub)</a> — &quot;schemaId: <code>builtin:monitoring.slo</code>&quot;.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives/create-slo">Create SLO (DT docs)</a> — <em>&quot;Your query must include an sli field that returns an array of double type values&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic">Upgrade from Service-Level Objectives Classic (DT docs)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md">dynatrace_platform_slo resource (Dynatrace GitHub)</a> — <em>&quot;an OAuth client including the following permissions: View SLOs (<code>slo:slos:read</code>) and Create and edit SLOs (<code>slo:slos:write</code>)&quot;</em>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md">dynatrace_slo_v2 resource (Dynatrace GitHub)</a> — &quot;schemaId: <code>builtin:monitoring.slo</code>&quot;; <em>&quot;This resource requires the API token scopes Read SLO (<code>slo.read</code>), Write SLO (<code>slo.write</code>), Read settings (<code>settings.read</code>) and Write settings (<code>settings.write</code>)&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="expressions"></a></p>
 <h2>2. Metric Expression Migration</h2>
@@ -359,8 +359,9 @@ python3 migrate.py audit-slos
 </tbody>
 </table>
 <p>The <code>WorkloadTransformer</code> emits a segment and an IAM policy skeleton; OpenPipeline enrichment and bucket routing are yours to build. A bucket condition reads <code>storage:bucket-name = &quot;workload_checkout_logs&quot;</code>. Once enriched, the workload identifier is queryable in DQL (<code>filter workload.name == &quot;checkout&quot;</code>) and durable across dashboards, alerts, and SLOs without depending on Gen2 entity grouping.</p>
+<p>The <code>migrate</code> import does not create either object. It reports segments as skipped (<em>&quot;Grail segments live under a Gen3 Platform API not wired into this tool&quot;</em>) and IAM policies as skipped (<em>&quot;Gen3 IAM policies live under the Account Management API, not Settings 2.0; Gen3 IAM not supported by this tool&quot;</em>), so create the segment and the IAM policy yourself. <code>export-terraform</code> writes them as <code>dynatrace_segment</code> and <code>dynatrace_iam_policy</code> resources.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/migrate.py">migrate.py (migration utilities GitHub)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/exporters/terraform.py">exporters/terraform.py (migration utilities GitHub)</a>.</sub></p>
 </blockquote>
 <p><a id="selectors"></a></p>
 <h2>5. Entity Selector Translation</h2>
@@ -383,7 +384,7 @@ python3 migrate.py audit-slos
 </tr>
 <tr>
 <td>Specific service by name</td>
-<td><code>type(SERVICE),entityName(&quot;checkout-service&quot;)</code></td>
+<td><code>type(SERVICE),entityName.equals(&quot;checkout-service&quot;)</code> (plain <code>entityName(&quot;…&quot;)</code> is a contains match)</td>
 </tr>
 <tr>
 <td>Services in a namespace</td>
@@ -396,6 +397,9 @@ python3 migrate.py audit-slos
 </tbody>
 </table>
 <p><strong>Recommendation:</strong> prefer <strong>entity selectors over GUIDs</strong> in any migrated artifact (dashboards, alerts, SLOs). Selectors are portable across tenants; GUIDs are not.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/entity-v2/entity-selector">entity-selector (DT docs)</a> — <em>&quot;Changes the value operator of the entity name criterion to equals.&quot;</em></sub></p>
+</blockquote>
 <p><a id="validation"></a></p>
 <h2>6. Validation — 7-Day SLI Delta</h2>
 <p>Over a 7-day window, run each SLO's NRQL indicator in New Relic and its DQL SLI in Dynatrace, and compare. This is manual — <code>audit-slos</code> checks only that the DT SLOs evaluate and reference real metrics. Acceptance criteria:</p>

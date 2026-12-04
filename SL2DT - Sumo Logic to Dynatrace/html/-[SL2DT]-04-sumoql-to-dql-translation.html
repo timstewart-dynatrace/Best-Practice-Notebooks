@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-04: SumoQL → DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 4 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/04/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 4 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> translate the SumoQL query surface (dashboard panels, scheduled searches, saved searches, monitor conditions) into DQL. Use the <code>sumoql-to-dql</code> skill as the canonical mapping reference. Track confidence per query; flag LOW-confidence queries for manual review before they ship.</p>
@@ -191,7 +191,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Dynatrace access</strong></td>
-<td>Platform Token with <code>storage:buckets:read</code> + <code>storage:logs:read</code> + <code>storage:events:read</code> + <code>storage:metrics:read</code> for validation</td>
+<td>Platform Token with <code>storage:buckets:read</code> + <code>storage:logs:read</code> + <code>storage:events:read</code> + <code>storage:metrics:read</code> + <code>storage:entities:read</code> (Example 4 host lookup) for validation</td>
 </tr>
 <tr>
 <td><strong>Tools</strong></td>

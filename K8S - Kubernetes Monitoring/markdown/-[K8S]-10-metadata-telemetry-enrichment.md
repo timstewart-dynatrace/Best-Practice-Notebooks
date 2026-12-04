@@ -1,6 +1,6 @@
 # K8S-10: Metadata Telemetry Enrichment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 10 of 14 | **Created:** January 2026 | **Last Updated:** 11/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 10 of 14 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 ## Enriching All Telemetry with Kubernetes Metadata
 Kubernetes metadata enrichment automatically adds labels and annotations from your Kubernetes resources to all telemetry signals. This is the **recommended approach** for adding context to your observability data because it enriches everything: metrics, logs, traces, events, and entities.
@@ -211,6 +211,8 @@ spec:
     enabled: false
 ```
 
+This affects only namespaces without OneAgent injection. [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters): *"When OneAgent injection is configured for a namespace, metadata enrichment is implicitly enabled for that namespace, even if the enabled parameter in .spec.metadataEnrichment is set to false."*
+
 ### Defining Resource Attributes in the DynaKube (Operator 1.10.0+)
 
 Dynatrace Operator **1.10.0** (released July 15, 2026) adds a cluster-scoped enrichment surface: static resource attributes defined directly in the DynaKube spec. The [Kubernetes tag setup (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s) page positions this mechanism in the primary-tag specificity chain below pod/namespace annotations and above central configuration rules. Three spec fields participate:
@@ -231,14 +233,14 @@ spec:
         my.team: platform
   otlpExporterConfiguration:
     additionalResourceAttributes:
-      my.team: platform
+      my.otlp.pipeline: sdk
 ```
 
 Constraints documented with the feature:
 
 - A **soft limit of 10 attributes** applies across `.spec.resourceAttributes` and all `additionalResourceAttributes` blocks combined.
 - Keys are sanitized (invalid DNS characters replaced); keys over 63 characters violate Kubernetes label limits.
-- When both OneAgent and OTLP injection are active on the same pod, **conflicting keys produce undefined behavior** — keep the two mode-specific blocks consistent.
+- When both OneAgent and OTLP injection are active on the same pod, **use distinct keys in the two mode-specific blocks**: *"Having the same key defined in both sections will result in undefined behavior. You must use distinct keys across OneAgent and OTLP additionalResourceAttributes when both are active on the same pod to avoid unpredictable behavior."*
 - The values are cluster-scoped and static. Use pod/namespace annotations for per-workload values; use this surface for cluster-wide facts (account IDs, environment, owning platform team).
 
 > **Running an earlier Operator?** These spec fields require Operator 1.10.0+ — on earlier versions the DynaKube rejects them at admission. The namespace/pod annotation path and the settings-based enrichment described in this notebook remain the working paths until your clusters upgrade.
@@ -443,7 +445,7 @@ timeseries cpuMillicores = sum(dt.kubernetes.container.cpu_usage, rollup: avg), 
 ```dql
 // Span volume and latency by namespace and service
 // dt.service.name, not service.name: service.name is the OpenTelemetry resource attribute and is
-// absent on OneAgent spans (on the validation tenant, 10/02/2026, it was set on 4,258 of 304,602
+// rare on OneAgent spans (on the validation tenant, 10/02/2026, it was set on 4,258 of 304,602
 // spans carrying k8s.namespace.name). dt.service.name is set on every span.
 fetch spans, from:-1h
 | filter isNotNull(k8s.namespace.name)
@@ -509,7 +511,7 @@ The schema for Kubernetes telemetry enrichment is: `builtin:kubernetes.generic.m
 >
 > What to know before you opt in:
 >
-> - **Version floors.** The migration guide lists *"Dynatrace Operator version 1.10 or later"*, *"OneAgent version 1.333 or later"*, *"ActiveGate version 1.343 or later"*, and *"Dynatrace version 1.345+ (required for the central configuration opt-in)"*. Primary Grail tags on edge additionally need *"Dynatrace version 1.348+ and ActiveGate version 1.345 or later (for primary Grail tags on edge)"*. SaaS 1.348 is a staged rollout, so check it has reached your tenant.
+> - **Version floors.** The migration guide lists *"Dynatrace Operator version 1.10 or later"*, *"OneAgent version 1.333+"*, *"ActiveGate version 1.343+"*, and *"Dynatrace version 1.345+ (required for the central configuration opt-in)"*. Primary Grail tags on edge additionally need *"Dynatrace version 1.348+ and ActiveGate version 1.345+ (for primary Grail tags on edge)"*. SaaS 1.348 is a staged rollout, so check it has reached your tenant.
 > - **Automatic migration happens only once.** When you opt in, *"If none exist, your current enrichment setup is automatically migrated to the new central configuration setting in the background. If rules already exist, no automatic migration occurs and your existing setup remains unchanged."* If you create even one rule in the new schema by hand first, you migrate the rest yourself.
 > - **Inheritance flips from override to merge.** In the current schema, *"rules defined at the Kubernetes cluster level replace rules defined at the environment level."* In the new schema, *"The new settings merge rules from the environment level with rules from the cluster level, where cluster-level rules take precedence."* So an environment-level rule that a cluster-level rule set silently hid today starts applying to that cluster after migration. Review environment-level rules before you opt in, because tags and cost fields can appear where they never did.
 > - **Automation that writes this schema** (the `curl` examples below, Monaco, Terraform) must move to the new schema id. The new rules use a different shape as well: the guide maps a current `Label` rule to a `K8S_NAMESPACE_LABEL` rule with a `target`.
@@ -569,7 +571,7 @@ curl -X POST "https://ENVIRONMENT_ID.live.dynatrace.com/api/v2/settings/objects"
 |---------|-------|----------|
 | No enriched attributes | Rules not propagated | Wait up to 45 minutes after rule creation, then restart the pods |
 | Some namespaces missing | namespaceSelector mismatch | Verify DynaKube namespaceSelector |
-| Pods not enriched | metadataEnrichment disabled | Check DynaKube spec |
+| Pods not enriched | metadataEnrichment disabled and the namespace has no OneAgent injection | Check DynaKube spec |
 
 ### Verify DynaKube Status
 

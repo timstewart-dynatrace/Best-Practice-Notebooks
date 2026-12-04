@@ -1,6 +1,6 @@
 # AIOPS-02: Anomaly Detection
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 10/31/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -46,7 +46,9 @@ For environments where SVG doesn't render
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with Anomaly Detection app installed (custom alerts are created in **Settings** from SaaS 1.344 — § 3) |
-| **Permissions** | `davis:analyzers:execute`, `settings:objects:read/write`, `storage:events:read` |
+| **Permissions** | `davis:analyzers:execute`, `settings:objects:read/write`, `storage:events:read`, `storage:buckets:read`, `storage:metrics:read` (§4, §5), `storage:logs:read` (§4 Step 1a) |
+
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"storage:metrics:read Grants permission to read timeseries from the metrics-table"* and *"storage:logs:read Grants permission to read records from the logs-table"*</sub>
 | **MCP** | Dynatrace MCP server (for AIOPS-04 / AIOPS-06 integration); analyzers also exposed in the app |
 | **Optional** | Monaco / Terraform for config-as-code (see AUTOM-03 / AUTOM-04) |
 
@@ -173,7 +175,7 @@ The tuning parameters that control noise:
 | Parameter | What it does |
 |-----------|--------------|
 | `tolerance` (seasonal) / sensitivity | Width of the confidence band — higher = fewer alerts |
-| `alertCondition` | Direction that trips: `ABOVE`, `BELOW`, or `OUTSIDE`. `ABOVE`/`BELOW` apply to every model; **`OUTSIDE` is a baselining concept** and community guidance is that it is accepted only by auto-adaptive and seasonal models — confirm against the settings schema for your tenant before scripting it onto a static-threshold detector |
+| `alertCondition` | Direction that trips: `ABOVE`, `BELOW`, or `OUTSIDE`. `ABOVE`/`BELOW` apply to every model; **`OUTSIDE` is available only for auto-adaptive and seasonal baseline models** — confirm against the settings schema for your tenant before scripting it onto a static-threshold detector |
 | `violatingSamples` | How many points in the window must violate to fire (max 60) |
 | `slidingWindow` | How many points are evaluated together (max 60; ≥ `violatingSamples`) |
 | `dealertingSamples` | Consecutive clean points required to close the alert (max 60) |
@@ -217,7 +219,7 @@ Those properties are the metadata a downstream workflow filters on. **Enrich her
 
 The documentation asks for this field to be set "to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string" — it does not say where a detector's event lands when the field is left unset. The one documented fallback belongs to the Events API v2: an event posted without an `entitySelector` "is associated with the environment" entity. For detector events no page says where an unset source lands. On a validation tenant (7 days to 10/12/2026), most problem-eligible events without one were still attached to a real entity, but those attached to the environment entity alone collected in large problems: 14.7 events per problem against 1.1 for the rest. Either way no threshold change fixes it; only the event template does (AIOPS-03 §1). Section 8 has a query that finds these in your own tenant.
 
-**Two event types that never open a problem on their own.** `CUSTOM_INFO` (severity 5, Informational) and `WARNING` (severity 4, Warning) are stored in Grail, are fully queryable, and can trigger workflows, but they do not raise problems; correlation can still group them into a problem that something else opened. That makes them useful for chronic issues already tracked elsewhere, for routing an observation to Slack or Jira without cluttering the Problems app, and — most valuably — for calibration:
+**Two event types that never open a problem on their own.** `CUSTOM_INFO` and `WARNING` (both severity 5, the lowest level) are stored in Grail, are fully queryable, and can trigger workflows, but they do not raise problems; correlation can still group them into a problem that something else opened. That makes them useful for chronic issues already tracked elsewhere, for routing an observation to Slack or Jira without cluttering the Problems app, and — most valuably — for calibration:
 
 > **Shadow-deploy a new detector.** Rather than guessing a threshold, ship the detector with `event.type` set to `CUSTOM_INFO`, leave it running for two to four weeks, then measure how often it *would* have fired (Section 8). Tune against that evidence, and only then promote it to `CUSTOM_ALERT`. This turns threshold-setting from a guess into a measurement, and being wrong during the observation window costs nothing but storage.
 
@@ -247,8 +249,8 @@ None of these three are analyzer tuning — they're structural, and a mistuned a
 > <sub>**Sources:**</sub>
 > - <sub>[Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration)</sub>
 > - <sub>[Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/configure-a-simple-ad) — *"Go to Settings > Analyze and alert > Alerts > All alerts . Select Custom alerts ."*</sub>
-> - <sub>[Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api)</sub>
-> - <sub>[Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*</sub>
+> - <sub>[Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api) — *"a value outside of either upper or lower threshold. Available for auto-adaptive and seasonal baselining models"*</sub>
+> - <sub>[Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"Both event types have the lowest severity level–SEV-5."*; *"make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*</sub>
 > - <sub>[Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event) — *"If not set, the event is associated with the environment"* (scoped to events posted through this API)</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344)</sub>
 > - <sub>[Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity) — *"they don't raise problems on their own"* (Warning and Informational events)</sub>
@@ -342,14 +344,14 @@ fetch dt.davis.events, from:-24h
 ```
 
 ```dql
-// Active custom-alert problems (DQL-based custom alerts surface here)
+// Custom-alert problems by status (detector- and Events API-raised alike)
 fetch dt.davis.problems, from:-7d
 | filter event.category == "CUSTOM_ALERT"
 | summarize count = count(), by:{event.status}
 | sort count desc
 ```
 
-**Reading the result:** A high `CUSTOM_ALERT` count means your custom-DQL detectors are firing — review whether they're noisy. A high `RESOURCE_CONTENTION` or `ERROR` count means out-of-the-box auto-adaptive / seasonal detection is doing real work.
+**Reading the result:** A high `CUSTOM_ALERT` count means custom alerts are firing, either from your anomaly detectors (`event.provider == "METRIC_EVENTS"`, `dt.settings.schema_id == "builtin:davis.anomaly-detectors"`) or from events posted with type `CUSTOM_ALERT` through the Events API (`event.provider == "EVENTS_REST_API_INGEST"`; [post-event (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event)). Split `dt.davis.events` by `event.provider` to tell them apart before you review a detector for noise. A high `RESOURCE_CONTENTION` or `ERROR` count means out-of-the-box auto-adaptive / seasonal detection is doing real work.
 
 ### Finding your noisiest detectors
 
@@ -370,10 +372,10 @@ Real output from a demonstration tenant over seven days, **measured 07/30/2026**
 | `event.name` | `alerts` | `dt.settings.object_id` | `dt.smartscape_source.id` |
 |--------------|---------:|-------------------------|---------------------------|
 | `YOU ARE A PROBLEM` | 5,378 | *null* | *null* |
-| `Response time degradation` | 2,439 | *null* | `SERVICE-6C36694E683AD694` |
+| `Response time degradation` | 2,439 | *null* | `SERVICE-<id>` |
 | `Failure rate increase` | 1,022 | *null* | *null* |
 | `DYNATRACE USER LOGIN` | 285 | `builtin:davis.anomaly-detectors` … | *null* |
-| `Backoff event` | 254 | `builtin:anomaly-detection.kubernetes.workload` … | `K8S_DEPLOYMENT-79081F0B98463CC2` |
+| `Backoff event` | 254 | `builtin:anomaly-detection.kubernetes.workload` … | `K8S_DEPLOYMENT-<id>` |
 
 **Read the top row first.** A custom detector firing 5,378 times in seven days with **no `dt.smartscape_source.id`** is the anti-pattern from Section 4 in its natural habitat. What it is *not* is one problem per firing — that reading is wrong, and it sends you hunting the wrong symptom. Re-measured on the same tenant over 7 days on 08/11/2026, this detector's firings collapsed to roughly **11 firings per correlation**. The damage is unrelated alerts sharing a problem and no usable root cause — not problem-count inflation. Re-tuning the threshold would not help either way. The event template has to name a real entity.
 

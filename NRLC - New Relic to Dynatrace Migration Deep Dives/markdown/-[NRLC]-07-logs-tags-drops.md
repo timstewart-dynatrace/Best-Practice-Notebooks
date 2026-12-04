@@ -1,6 +1,6 @@
 # NRLC-07: Logs, Tags & Drop Rules
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 10/31/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -86,7 +86,7 @@ Tested with `data record(content = "…") | parse content, "…"` on `10.0.0.1 -
 ### Tag rule (NR entity tag → OpenPipeline enrichment)
 ```yaml
 # OpenPipeline enrichment that adds environment attribute to ingested logs
-matcher: matchesValue(k8s.namespace.name, "*prod*")
+matcher: matchesValue(k8s.namespace.name, {"prod", "prod-*", "*-prod"})   # not "*prod*": it also matches non-production and preprod
 field: environment
 value: prod
 ```
@@ -112,7 +112,7 @@ NR's primary log ingest paths:
 | Filebeat / Fluent Bit | NR Log API | OneAgent log ingest or Fluent Bit → OpenPipeline |
 | Lambda log forwarder | NR Lambda extension | Dynatrace Lambda extension or CloudWatch → Firehose → OpenPipeline |
 | K8s log integration | NR Kubernetes integration | DynaKube + log monitoring |
-| Syslog | NR Syslog forwarder | OpenPipeline syslog ingest endpoint |
+| Syslog | NR Syslog forwarder | Syslog ingestion on an Environment ActiveGate (Linux) — [Ingest syslog (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-syslog) |
 | HTTP/JSON | NR Log API | DT Generic Log Ingest API |
 
 **Migration:** reconfigure each forwarder to point at DT. Run dual-shipping (both NR and DT receive) for the dual-run period; cut NR after volume confirmation.
@@ -135,19 +135,16 @@ matchesValue(content, "*health*") and k8s.workload.name == "frontend"
 
 Map NR `service` to an attribute your Dynatrace logs actually carry — `service.name` is often absent on OneAgent-collected logs (check with the coverage query in §6).
 
-The `DropRuleTransformer` translates each NR drop rule to an OpenPipeline filter rule, preserving:
-- the filter expression (NRQL → DQL matching condition)
-- the source identification (NR data type → DT data table)
-- the rule's enabled/disabled state
+The `DropRuleTransformer` emits one processor per NR drop rule on the log pipelines (`builtin:openpipeline.logs.pipelines`), keeping the rule's enabled state. It does not translate the condition: it only rewrites ` = ` to ` == ` and `AND` / `OR` to lowercase, and warns *"NRQL condition '…' was auto-converted; verify the DQL matcher."* Rewrite `LIKE`, quoting and attribute names by hand, as in the example above.
 
-Translation is HIGH confidence for simple `WHERE` clauses; MEDIUM for clauses with regex or nested boolean logic.
+> <sub>**Sources:** [drop_rule_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/drop_rule_transformer.py) — *"NRQL condition '…' was auto-converted; verify the DQL matcher."*</sub>
 
 <a id="parsing"></a>
 ## 3. Log Parsing — Grok → DPL
 
 NR uses Grok patterns for log parsing; DT uses DPL (Dynatrace Pattern Language).
 
-Both are pattern languages but with different syntax. The `LogParsingTransformer` handles common Grok primitives:
+Both are pattern languages but with different syntax. The `LogParsingTransformer` does not convert Grok: each Grok rule becomes a disabled placeholder processor with the warning *"Grok pattern in rule '…' requires manual DPL conversion."* Convert it by hand using this table:
 
 | Grok | DPL |
 |------|-----|
@@ -158,7 +155,7 @@ Both are pattern languages but with different syntax. The `LogParsingTransformer
 | `%{DATA:rest}` | `LD:rest` |
 | `%{GREEDYDATA:everything}` | `LD:everything` |
 
-**Conversion confidence:**
+**Manual conversion confidence:**
 
 - HIGH for patterns built from common Grok aliases
 - MEDIUM for patterns with custom Grok library imports
@@ -167,6 +164,8 @@ Both are pattern languages but with different syntax. The `LogParsingTransformer
 DPL parses are part of OpenPipeline; once converted, they apply at ingest before data lands in the bucket.
 
 DPL does not backtrack the way Grok's regex engine does, so a literal Grok-to-DPL substitution can parse nothing: `LD:m LD:p ' ' INT:s` returns null on `GET /api/cart 200`, while `WORD:m ' ' LD:p ' ' INT:s` parses it (10/05/2026). Test every converted pattern against a sample line with `data record(content = "<sample>") | parse content, "<pattern>"` before it goes into a pipeline. FAQ-15 covers DPL matching semantics in full.
+
+> <sub>**Sources:** [log_parsing_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/log_parsing_transformer.py) — *"Grok pattern in rule '…' requires manual DPL conversion."*</sub>
 
 <a id="tags"></a>
 ## 4. Tag Taxonomy Migration
@@ -185,7 +184,7 @@ NR has account-wide tags applied to entities. DT has both **entity tags** (appli
 
 ```yaml
 # OpenPipeline enrichment example
-matcher: matchesValue(k8s.namespace.name, "*prod*")
+matcher: matchesValue(k8s.namespace.name, {"prod", "prod-*", "*-prod"})   # not "*prod*": it also matches non-production and preprod
 field: environment
 value: prod
 ```
@@ -199,7 +198,7 @@ Migration is a chance to reset the cost profile. Common patterns:
 
 | Optimization | Approach |
 |--------------|----------|
-| Drop noisy health-check logs | OpenPipeline drop rule (catches 15–25% of log volume) |
+| Drop noisy health-check logs | OpenPipeline drop rule (catches 15–25% of log volume). Scope it to the emitting workload, as in §2, and add `and not(status == "ERROR")`: a bare `*health*` term also matches error records whose text mentions a health check. Run the condition as a query over an hour of logs before enabling it |
 | Drop DEBUG in production | OpenPipeline drop rule scoped to prod namespaces |
 | Tier infra logs to 14 days | Route to a 14-day bucket (vs. 35-day default) |
 | Tier compliance logs to 365 days | Route to a usage-based pricing bucket |

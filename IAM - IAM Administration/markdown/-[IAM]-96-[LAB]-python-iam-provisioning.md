@@ -1,6 +1,6 @@
 # IAM-96 LAB: Python IAM Provisioning from Scratch — Raw Account Management API
 
-> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 10/13/2026 | **Verified live:** 07/16/2026 — every sample response below is a real API response
+> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 11/29/2026 | **Verified live:** 07/16/2026 — every sample response below is a real API response
 
 ## Overview
 
@@ -293,7 +293,9 @@ print(resp.status_code, repr(resp.text))
 
 > **Success is HTTP 204 with an EMPTY body** — don't call `.json()` on it. If you want account-wide grants instead, POST to `/iam/v1/repo/account/{ACCOUNT}/bindings/{POLICY_UUID}`.
 
-✅ **Checkpoint:** 204. The user-visible effect: members of `PYLAB-Checkout Team` can now read only data whose `dt.security_context` is `pylab-checkout`, only in environment `abc12345`.
+✅ **Checkpoint:** 204. The user-visible effect: members of `PYLAB-Checkout Team` can now read only Grail records and settings whose `dt.security_context` is `pylab-checkout`, only in environment `abc12345`. The `ALLOW environment:roles:viewer;` line is **not** limited: its only condition is `environment:management-zone`, and this boundary has no zone line, so classic pages stay environment-wide.
+
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"environment:roles:viewer grants user the access environment permission"*, condition *"environment:management-zone"*; [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*</sub>
 
 <a id="step-6-verify-what-you-built"></a>
 ## Step 6 — Verify what you built

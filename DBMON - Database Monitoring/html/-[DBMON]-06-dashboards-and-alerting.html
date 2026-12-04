@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-06: Dashboards and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/23/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers building database monitoring dashboards and configuring alerting for database health. You will learn dashboard design patterns for database KPIs, how to create alert-ready queries for slow query detection, connection pool thresholds, error rate monitoring, and database-specific SLO definitions. These queries are designed to be directly usable in <strong>Dashboards (new)</strong> tiles and in DQL-based <strong>custom alerts (Davis anomaly detectors)</strong> routed through Workflows.</p>
@@ -184,7 +184,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:spans:read</code>, <code>storage:metrics:read</code>, <code>storage:entities:read</code></td>
+<td><code>storage:spans:read</code>, <code>storage:metrics:read</code>, <code>storage:entities:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -254,16 +254,18 @@ sub { font-size: .8em; vertical-align: baseline; }
 <pre><code class="language-dql">// Dashboard tile: Database health summary — one row per database system
 fetch spans, from:-1h
 | filter isNotNull(db.system)
+| fieldsAdd stmt_duration = if(not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;})), duration)  // latency over statements only (DBMON-01 § 4); counts keep every call
 | summarize {
     total_calls = count(),
-    avg_ms = avg(duration) / 1ms,
-    p95_ms = percentile(duration, 95) / 1ms,
+    avg_ms = avg(stmt_duration) / 1ms,
+    p95_ms = percentile(stmt_duration, 95) / 1ms,
     error_count = countIf(span.status_code == &quot;error&quot;),
-    slow_count = countIf(duration &gt; 500ms),
+    statements = countIf(isNotNull(stmt_duration)),
+    slow_count = countIf(stmt_duration &gt; 500ms),
     unique_databases = countDistinct(db.namespace)
 }, by:{db.system}
 | fieldsAdd error_rate_pct = round((toDouble(error_count) / toDouble(total_calls)) * 100, decimals:2)
-| fieldsAdd slow_rate_pct = round((toDouble(slow_count) / toDouble(total_calls)) * 100, decimals:2)
+| fieldsAdd slow_rate_pct = round((toDouble(slow_count) / toDouble(statements)) * 100, decimals:2)
 | sort total_calls desc
 </code></pre>
 <pre><code class="language-dql">// Dashboard tile: Total database calls — single value
@@ -275,9 +277,10 @@ fetch spans, from:-1h
 // Dashboard tile: Database calls per service — identify heaviest consumers
 fetch spans, from:-1h
 | filter isNotNull(db.system)
+| fieldsAdd stmt_duration = if(not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;})), duration)  // latency over statements only (DBMON-01 § 4); counts keep every call
 | summarize {
     call_count = count(),
-    avg_ms = avg(duration) / 1ms,
+    avg_ms = avg(stmt_duration) / 1ms,
     error_count = countIf(span.status_code == &quot;error&quot;)
 }, by:{dt.service.name}
 | sort call_count desc
@@ -303,11 +306,12 @@ fetch spans, from:-6h
 <pre><code class="language-dql">// Dashboard tile: Response time by database instance (server.address)
 fetch spans, from:-1h
 | filter isNotNull(db.system) and isNotNull(server.address)
+| fieldsAdd stmt_duration = if(not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;})), duration)  // latency over statements only (DBMON-01 § 4); counts keep every call
 | summarize {
     call_count = count(),
-    avg_ms = avg(duration) / 1ms,
-    p95_ms = percentile(duration, 95) / 1ms,
-    p99_ms = percentile(duration, 99) / 1ms
+    avg_ms = avg(stmt_duration) / 1ms,
+    p95_ms = percentile(stmt_duration, 95) / 1ms,
+    p99_ms = percentile(stmt_duration, 99) / 1ms
 }, by:{db.system, server.address, db.namespace}
 | sort p95_ms desc
 | limit 15
@@ -504,6 +508,7 @@ fetch spans, from:-24h
 <pre><code class="language-dql">// Alert query: Slow query count per 5-minute window (&gt; 500ms threshold)
 fetch spans, from:-1h
 | filter isNotNull(db.system)
+| filter not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;}))  // statements only (DBMON-01 § 4)
 | filter duration &gt; 500ms
 | makeTimeseries slow_count = count(), by:{db.system}, interval:5m
 </code></pre>
@@ -511,6 +516,7 @@ fetch spans, from:-1h
 // Alert query: Current slow query detail — for investigation
 fetch spans, from:-15m
 | filter isNotNull(db.system)
+| filter not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;}))  // statements only (DBMON-01 § 4)
 | filter duration &gt; 500ms
 | fields start_time, db.system, db.namespace, db.operation.name,
         db.query.text, server.address,
@@ -655,7 +661,7 @@ fetch spans, from:-24h
 <h3>Where to Go Deeper</h3>
 <ul>
 <li><strong>AIOPS series</strong> (8 notebooks) — Davis AI: anomaly detection mechanisms (static / auto-adaptive / seasonal / multi-dimensional baseline / novelty/forecast), Davis problems &amp; RCA, Davis CoPilot</li>
-<li><strong>WFLOW series</strong> (12 notebooks) — Workflow-driven alert routing, AI tasks, MCP server integration</li>
+<li><strong>WFLOW series</strong> (12 notebooks) — Workflow-driven alert routing and notifications</li>
 <li><strong>DASH series</strong> (8 notebooks) — Dashboard strategy, executive reporting, tile-design patterns</li>
 <li><strong>FAQ-02</strong> — Tagging strategy for ownership routing in alerts</li>
 </ul>

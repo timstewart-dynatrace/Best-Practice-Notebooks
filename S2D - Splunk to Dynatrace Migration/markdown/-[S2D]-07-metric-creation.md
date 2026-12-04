@@ -1,6 +1,6 @@
 # S2D-07: Metric Creation from Logs
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 11/02/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -29,7 +29,7 @@ This notebook explains when to request metric extraction and how to provide the 
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with OpenPipeline |
-| **Permissions** | `storage:logs:read`, `storage:buckets:read`, OpenPipeline access (typically platform team) |
+| **Permissions** | `storage:logs:read`, `storage:buckets:read`, `storage:metrics:read` (the validation query uses `timeseries`), OpenPipeline access (typically platform team) |
 | **Knowledge** | Completed SPL to DQL translation |
 
 ## Learning Objectives
@@ -112,6 +112,7 @@ fetch logs, from:-24h
 |------|-------------|
 | Counter | Count of matching logs |
 | Value | Numeric field from log records |
+| Histogram | Numeric field recorded as a histogram; *"use it to track value distributions such as request durations or payload sizes"* (median and percentile aggregations) |
 
 For **Value** metrics, specify the field containing the value (e.g., `response_time`).
 
@@ -218,7 +219,7 @@ Metric extraction is typically managed by a platform or DevOps team through Open
 | Item | Status |
 |------|--------|
 | DQL query validated | ☐ |
-| Metric type identified (Counter/Value) | ☐ |
+| Metric type identified (Counter/Value/Histogram) | ☐ |
 | Filter uses only supported functions | ☐ |
 | Dimensions defined (no high-cardinality) | ☐ |
 | Metric name follows naming convention | ☐ |

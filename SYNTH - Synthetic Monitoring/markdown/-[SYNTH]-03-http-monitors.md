@@ -1,6 +1,6 @@
 # SYNTH-03: HTTP Monitors
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 3 of 6 | **Created:** December 2025 | **Last Updated:** 10/25/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 3 of 6 | **Created:** December 2025 | **Last Updated:** 12/03/2026
 
 ## Lightweight API and Endpoint Monitoring
 This notebook covers HTTP monitors for API health checks, endpoint validation, and multi-step API workflows using the latest Dynatrace platform.
@@ -41,7 +41,7 @@ HTTP monitors execute lightweight HTTP requests without browser overhead:
 | Speed | Fast (< 1s typical) | Slower (3-30s) |
 | Resources | Minimal | Chrome instance |
 | JavaScript | Not executed | Fully executed |
-| Frequency | 1 min and up (to 4 h), or on demand | 5, 10, 15, 30 min; 1, 2, 4 h; or on demand |
+| Frequency | 1 min and up (to 4 h), or on demand ([configure HTTP monitors, classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic-monitoring/http-monitors-classic/configure-http-monitors-classic) lists every 1, 2, 5, 10, 15, 30 or 60 minutes; the [Synthetic app HTTP monitor page (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) lists 5 min to 4 h; 1- and 2-minute monitors run on the validation tenant, 12/03/2026) | 5, 10, 15, 30 min; 1, 2, 4 h; or on demand |
 | Cost | Lower | Higher |
 
 ### Use Cases
@@ -85,7 +85,7 @@ HTTP monitors execute lightweight HTTP requests without browser overhead:
 
 ### Request Headers
 
-```
+```http
 Content-Type: application/json
 Accept: application/json
 Authorization: Bearer <token>
@@ -97,15 +97,15 @@ User-Agent: Dynatrace Synthetic
 // List all HTTP monitors
 // PREFERRED -- Smartscape. Classic dt.entity.http_check maps to HTTP_MONITOR;
 // id_classic still carries the HTTP_CHECK-* id for joining to unmigrated queries.
-smartscapeNodes "HTTP_MONITOR"
+smartscapeNodes "HTTP_MONITOR", from: now() - 7d  // the default 2 h window hides monitors that have not run recently
 | fields name, id, id_classic, http_monitor.type, enabled, frequency
-| sort name asc
+| sort enabled desc, name asc  // enabled first: the limit drops disabled monitors before enabled ones
 | limit 50
 
 // Multi-step HTTP requests are separate nodes (HTTP_MONITOR_STEP) joined to the monitor
 // by an edge, not fields of the monitor record. Steps per monitor:
 //
-// smartscapeNodes "HTTP_MONITOR_STEP"
+// smartscapeNodes "HTTP_MONITOR_STEP", from: now() - 7d
 // | traverse edgeTypes: {"belongs_to"}, targetTypes: {"HTTP_MONITOR"}, direction: forward
 // | summarize steps = count(), by:{monitor = name}
 // | sort steps desc

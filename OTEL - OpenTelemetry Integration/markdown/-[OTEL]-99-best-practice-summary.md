@@ -1,6 +1,6 @@
 # OTEL-99: Best Practice Summary
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 10/29/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 ## Introduction
 
@@ -32,10 +32,10 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 1 | Always use the `batch` processor | `processors.batch.timeout: 10s`, `send_batch_size: 1000`, `send_batch_max_size: 1500` | Critical | OTEL-02 |
 | 2 | Always use the `memory_limiter` processor | `processors.memory_limiter.check_interval: 1s`, `limit_mib:` 80% of container memory, `spike_limit_mib:` 25% of limit | Critical | OTEL-02 |
 | 3 | Place `memory_limiter` first in every pipeline | `processors: [memory_limiter, resource, batch]` | Critical | OTEL-02, OTEL-08 |
-| 4 | Pin Collector image to a specific version | `image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:v0.48.0` (never `latest`; pin Contrib the same way in test setups, e.g. `otel/opentelemetry-collector-contrib:0.151.0`) | Critical | OTEL-03, OTEL-07 |
+| 4 | Pin Collector image to a specific version | `image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0` (never `latest`; pin Contrib the same way in test setups, e.g. `otel/opentelemetry-collector-contrib:0.151.0`) | Critical | OTEL-03, OTEL-07 |
 | 5 | Validate config before deploy | Run `otelcol-contrib validate --config=config.yaml` | Critical | OTEL-08 |
 | 6 | Run the Dynatrace OTel Collector in production; use Contrib only for testing | Production: `ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector` — the distribution Dynatrace Support covers; its limited support for Core, Contrib and Builder setups covers only the components the Dynatrace distribution includes. Test setups: `otel/opentelemetry-collector-contrib` | Recommended | OTEL-02, OTEL-07 |
-| 7 | Use `GOMEMLIMIT` instead of deprecated `memory_ballast` | Set `GOMEMLIMIT` env var to ~80% of container memory limit | Critical | OTEL-02 |
+| 7 | Use `GOMEMLIMIT` instead of the removed `memory_ballast` | Set `GOMEMLIMIT` env var to ~80% of container memory limit | Critical | OTEL-02 |
 | 8 | Use environment variables for all secrets | `${DT_API_TOKEN}`, `${DT_ENV_ID}` in YAML config | Critical | OTEL-02 |
 | 9 | Add a default `service.name` via resource processor | `processors.resource.attributes: [{key: service.name, value: "unknown-service", action: insert}]` | Recommended | OTEL-07, OTEL-08 |
 | 10 | Enable retry on failure for exporters | `retry_on_failure.enabled: true`, `initial_interval: 5s`, `max_interval: 30s`, `max_elapsed_time: 300s` | Recommended | OTEL-03, OTEL-07 |
@@ -84,9 +84,9 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 35 | Inventory OTLP metric dimensions before enabling Advanced OTLP metric dimensions | All attributes become dimensions, keys keep their case, and histograms change type (Counter → Histogram) — re-check SLOs, alerts and dashboards afterwards | Critical | OTEL-05, OTEL-07 |
 | 36 | Treat OTel and OneAgent as complementary — decide per workload | OTel-only is a complete path; OneAgent where fully managed collection or runtime depth is wanted; both where that fits. Mixed estates are normal | Critical | OTEL-01 |
 | 37 | Keep existing OTel instrumentation when adding OneAgent | Layer, don't convert; pick one ingestion path per process (Span Sensor **or** OTLP export) to avoid duplicate spans | Critical | OTEL-01, OTEL-07 |
-| 38 | Add OneAgent where runtime-access capabilities are needed | Application Security (RVA / RAP), Live Debugger (Java, Node.js; OneAgent 1.309+), automatic RUM JavaScript injection — not provided by OTel telemetry | Recommended | OTEL-01 |
+| 38 | Add OneAgent where runtime-access capabilities are needed | Application Security (RVA / RAP), Live Debugger (Java, Node.js), automatic RUM JavaScript injection — not provided by OTel telemetry | Recommended | OTEL-01 |
 | 39 | Manage large Collector fleets centrally | Bindplane (OpAMP-based fleet management, multi-destination routing) — optional, not a prerequisite; never write into the reserved `dt.bindplane.*` namespace (SaaS 1.346); components only in the Dynatrace Bindplane OTel Collector fall outside the Dynatrace OTel Collector support statement | Recommended | OTEL-07 |
-| 40 | Give OTel-only hosts host and process entities | Collector `hostmetrics` with the Dynatrace reference configuration + activate the OpenTelemetry Host Monitoring extension from Hub | Recommended | OTEL-07 |
+| 40 | Give OTel-only hosts host and process entities | Collector `hostmetrics` with the Dynatrace reference configuration + activate the OpenTelemetry Host Monitoring extension from Hub + create the OpenPipeline dynamic route the extension page describes (it generates no Smartscape nodes without it) | Recommended | OTEL-07 |
 
 <a id="resource-attributes-and-entity-mapping"></a>
 ## 5. Resource Attributes and Entity Mapping
@@ -98,7 +98,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 43 | Set `service.namespace` for service grouping | `"service.namespace": "ecommerce"` | Recommended | OTEL-07 |
 | 44 | Set `deployment.environment.name` for environment identification | `"deployment.environment.name": "production"` (use stable name, not legacy `deployment.environment`) | Recommended | OTEL-01, OTEL-07 |
 | 45 | Set K8s resource attributes for entity linking | `k8s.namespace.name`, `k8s.pod.name`, `k8s.deployment.name` | Recommended | OTEL-01, OTEL-07 |
-| 46 | Use `resourcedetection` processor for cloud/K8s metadata | `processors.resourcedetection` with env, gcp, aws, azure, or k8s detectors | Recommended | OTEL-02 |
+| 46 | Use `resourcedetection` processor for cloud/K8s metadata | `processors.resourcedetection` with `env`, `system`, `gcp`, `ec2`/`ecs`/`eks`, `azure`/`aks`, or `k8snode` (`k8s_api` from contrib v0.154.0) detectors | Recommended | OTEL-02 |
 
 <a id="trace-instrumentation"></a>
 ## 6. Trace Instrumentation
@@ -112,7 +112,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 51 | Add business context as span attributes | `span.set_attribute("order.id", order_id)` | Recommended | OTEL-04 |
 | 52 | Use span events for key milestones | `span.add_event("payment_completed", {"transaction_id": txn_id})` | Optional | OTEL-04 |
 | 53 | Use `BatchSpanProcessor` (never `SimpleSpanProcessor` in production) | `provider.add_span_processor(BatchSpanProcessor(exporter))` | Critical | OTEL-04 |
-| 54 | Use W3C Trace Context propagation (required for OneAgent interop) | `W3CTraceparentPropagator` + `W3CTracestatePropagator` | Critical | OTEL-04, OTEL-07 |
+| 54 | Use W3C Trace Context propagation (required for OneAgent interop) | `TraceContextTextMapPropagator` + `W3CBaggagePropagator` (the Python SDK default, `OTEL_PROPAGATORS=tracecontext,baggage`) | Critical | OTEL-04, OTEL-07 |
 | 55 | Propagate context across async boundaries | In Python, asyncio tasks copy the current context when created — no explicit attach/detach is needed around `await` / `gather` / `create_task` | Critical | OTEL-04, OTEL-08 |
 | 56 | Propagate context in messaging (Kafka, RabbitMQ) | Inject context into message headers on produce; extract on consume | Recommended | OTEL-04 |
 | 57 | Use `TraceIdRatioBased` sampler to control trace volume | `TraceIdRatioBased(0.1)` for 10% sampling in high-throughput envs | Recommended | OTEL-08 |
@@ -138,10 +138,10 @@ This notebook consolidates every actionable best practice from the OTEL series (
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
-| 68 | Use the Log Bridge pattern (do not replace your logging library) | Attach `LoggingHandler` to standard Python logger; use Log4j/Logback appenders for Java | Critical | OTEL-06 |
+| 68 | Use the Log Bridge pattern (do not replace your logging library) | Use `opentelemetry-instrumentation-logging` (`LoggingInstrumentor`) with the standard Python logger (SDK 1.40.0+); use Log4j/Logback appenders for Java | Critical | OTEL-06 |
 | 69 | Enable automatic log-trace correlation | Use OTel tracing + log bridge together; `trace_id` and `span_id` are injected automatically | Critical | OTEL-06 |
 | 70 | Use structured JSON logging | Output logs as JSON objects with `timestamp`, `level`, `message`, and structured fields | Recommended | OTEL-06 |
-| 71 | Filter DEBUG/TRACE logs at the Collector, not in the app | `processors.filter.logs.log_record: ['severity_number > 0 and severity_number < 9']` (0 = no severity; keep it) | Recommended | OTEL-06 |
+| 71 | Filter DEBUG/TRACE logs at the Collector, not in the app | `processors.filter.log_conditions: ['log.severity_number > 0 and log.severity_number < 9']` (collector-contrib v0.146.0+) (0 = no severity; keep it) | Recommended | OTEL-06 |
 | 72 | Use `BatchLogRecordProcessor` for log export | Never use synchronous log export in production | Critical | OTEL-06 |
 | 73 | Use the file log receiver for container/file-based log collection | `receivers.file_log.include: ["/var/log/containers/*.log"]` — `file_log` from collector-contrib v0.149.0; older Collectors only know `filelog` | Recommended | OTEL-02, OTEL-06 |
 | 74 | Set log severity appropriately | ERROR: unexpected failures; WARN: recoverable issues; INFO: business events; DEBUG: dev only | Recommended | OTEL-06 |
@@ -163,8 +163,8 @@ This notebook consolidates every actionable best practice from the OTEL series (
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
-| 81 | Derive RED metrics from traces before sampling | `span_metrics` connector (`spanmetrics` before contrib v0.151.0) with histogram buckets `[100ms, 500ms, 1s, 5s]` | Optional | OTEL-02, OTEL-04 |
-| 82 | Filter health-check spans at the Collector | `processors.filter.traces.span: ['attributes["url.path"] == "/health"']` | Recommended | OTEL-02 |
+| 81 | Derive RED metrics from traces before sampling | `span_metrics` connector (`spanmetrics` before contrib v0.151.0) with `aggregation_temporality: "AGGREGATION_TEMPORALITY_DELTA"` and histogram buckets `[100ms, 500ms, 1s, 5s]` | Optional | OTEL-02, OTEL-04 |
+| 82 | Filter health-check spans at the Collector | `processors.filter.trace_conditions: ['span.attributes["url.path"] == "/health"']` (collector-contrib v0.146.0+) | Recommended | OTEL-02 |
 | 83 | Use fan-out to send data to multiple backends | Define multiple named exporters under `exporters` and list all in pipeline | Optional | OTEL-02 |
 | 84 | Increase `sending_queue.num_consumers` for high throughput | `num_consumers: 10` | Recommended | OTEL-08 |
 | 85 | Do not over-instrument | Only create spans for meaningful operations; avoid spans on every function call | Recommended | OTEL-04 |
@@ -183,7 +183,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 92 | Verify tracer provider is not NoOp | In Python: `print(trace.get_tracer_provider())` must not show `NoOpTracerProvider` | Critical | OTEL-08 |
 | 93 | Test connectivity with curl before deploying | `curl -v https://{env}.live.dynatrace.com/api/v2/otlp/v1/traces -X POST -H "Authorization: Api-Token <token>" -H "Content-Type: application/x-protobuf" --data-binary ''` | Recommended | OTEL-08 |
 | 94 | Troubleshoot systematically: SDK -> Collector -> Backend | Follow the data path; isolate which component is failing | Recommended | OTEL-08 |
-| 95 | Enable `pprof` extension for Go heap profiling | `extensions.pprof.endpoint: 0.0.0.0:1777` | Optional | OTEL-08 |
+| 95 | Enable `pprof` extension for Go heap profiling (Contrib or custom builds only; not in the Dynatrace OTel Collector) | `extensions.pprof.endpoint: 0.0.0.0:1777` | Optional | OTEL-08 |
 
 ## Summary
 

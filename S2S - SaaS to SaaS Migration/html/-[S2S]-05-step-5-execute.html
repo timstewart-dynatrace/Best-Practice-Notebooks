@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-05: Step 5 — Execute: Configuration Import and Agent Cutover</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/18/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With the target tenant provisioned and all prerequisites staged (Step 4), this step performs the actual migration: importing configuration, redirecting agents, and validating data flow. Execution follows a wave-based approach — non-production environments first, production last — with DQL validation gates between each wave.</p>
@@ -539,7 +539,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <pre><code class="language-bash">export DT_TARGET_URL=&quot;https://&lt;target-env-id&gt;.live.dynatrace.com&quot;
 export DT_TARGET_TOKEN=&quot;dt0c01.xxx...&quot;
 </code></pre>
-<p>Platform configurations (documents, automations, buckets, segments, SLOs, OpenPipeline) additionally need an OAuth client under the environment's <code>auth</code> block.</p>
+<p>Platform configurations (documents, automations, buckets, segments, SLOs, OpenPipeline) additionally need a platform token or an OAuth client under the environment's <code>auth</code> block.</p>
 <h3>Dry-Run (Offline)</h3>
 <pre><code class="language-bash">monaco deploy ./export/manifest.yaml --environment target-tenant --dry-run
 </code></pre>
@@ -703,12 +703,8 @@ echo &quot;Applications: $(grep -c 'APPLICATION-' entity-id-references.txt)&quot
   --set-tenant-token=&lt;target-tenant-token&gt; \
   --restart-service
 
-# Windows
-&quot;C:\Program Files\dynatrace\oneagent\agent\tools\oneagentctl.exe&quot; \
-  --set-server=https://&lt;target-env-id&gt;.live.dynatrace.com/communication \
-  --set-tenant=&lt;target-env-id&gt; \
-  --set-tenant-token=&lt;target-tenant-token&gt; \
-  --restart-service
+# Windows (elevated prompt, one line, as in the OneAgent CLI docs)
+&quot;C:\Program Files\dynatrace\oneagent\agent\tools\oneagentctl.exe&quot; --set-server=https://&lt;target-env-id&gt;.live.dynatrace.com/communication --set-tenant=&lt;target-env-id&gt; --set-tenant-token=&lt;target-tenant-token&gt; --restart-service
 </code></pre>
 <blockquote>
 <p><strong>OneAgent and application restarts required.</strong> <code>--set-tenant</code> and <code>--set-tenant-token</code> always go together — the environment ID changes with the tenant. The OneAgent CLI docs: <em>&quot;These parameters require restart of OneAgent, as well as restart of all the applications monitored with deep code modules. Add --restart-service to the command to restart OneAgent automatically or stop and start OneAgent process manually.&quot;</em> <code>--restart-service</code> handles OneAgent; plan the application restarts as part of the wave execution.</p>
@@ -808,6 +804,8 @@ smartscapeNodes &quot;HOST&quot;, from:-2h
 | summarize host_count = count()
 | fieldsAdd validation = &quot;Compare this count against the pre-migration baseline from Step 4&quot;
 
+// The Step 4 baseline reads 7 days; a 2-hour window lists only hosts seen in the last 2 hours.
+// Compare against a source count taken over the same window, or widen this one to match.
 // Use the same surface as the Step 4 baseline (Smartscape vs classic). Classic fallback:
 // fetch dt.entity.host | summarize host_count = count()
 </code></pre>
@@ -816,6 +814,9 @@ smartscapeNodes &quot;SERVICE&quot;, from:-2h
 | summarize service_count = count()
 | fieldsAdd validation = &quot;Compare against the Step 4 baseline once the wave's traffic has flowed&quot;
 
+// The Step 4 baseline reads 7 days; a 2-hour window lists only services seen in the last
+// 2 hours, so it can read well below a healthy baseline. Compare against a source
+// count taken over the same window, or widen this one to match.
 // Classic fallback: fetch dt.entity.service | summarize service_count = count()
 </code></pre>
 <p><a id="kubernetes-operator-migration"></a></p>
@@ -869,7 +870,7 @@ kubectl apply -f dynakube-target.yaml -n dynatrace
 kubectl get dynakube -n dynatrace -w
 
 # Verify all OneAgent pods are running with new configuration
-kubectl get pods -n dynatrace -l app.kubernetes.io/component=oneagent
+kubectl get pods -n dynatrace -l app.kubernetes.io/name=oneagent
 </code></pre>
 <blockquote>
 <p><strong>Monitoring gap.</strong> Deleting the DynaKube removes its OneAgent and ActiveGate pods, so monitoring on that cluster stops until the new CR reconciles. Restart the monitored applications afterwards so their code modules report to the target. Schedule the switch inside the wave's maintenance window.</p>
@@ -938,7 +939,7 @@ fetch logs, from:-15m
 <pre><code class="language-dql">// Target tenant: verify span/trace data is flowing
 fetch spans, from:-15m
 | summarize span_count = count()
-| fieldsAdd status = if(span_count &gt; 0, then: &quot;Spans flowing&quot;, else: &quot;No spans — check OneAgent instrumentation&quot;)
+| fieldsAdd status = if(span_count &gt; 0, then: &quot;Spans flowing&quot;, else: &quot;No spans — check OneAgent or OpenTelemetry trace ingest&quot;)
 </code></pre>
 <pre><code class="language-dql">// Target tenant: verify metric data is flowing (CPU usage as smoke test)
 timeseries avg_cpu = avg(dt.host.cpu.usage), from:-15m

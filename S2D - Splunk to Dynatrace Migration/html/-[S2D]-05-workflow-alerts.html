@@ -148,18 +148,18 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-05: Alert Migration - Workflow-Based Alerts</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/02/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>While Davis Anomaly Detectors are preferred for continuous monitoring, some Splunk alerts are better suited for workflow-based alerting. This notebook explains when and how to use Dynatrace Workflows for alert migration.</p>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MDAgMzgwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmdHcmFkUzJENSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwZjE3MmEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMWUyOTNiIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJhbm9tYWx5R3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojNjM2NmYxIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzRmNDZlNSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0id29ya2Zsb3dHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmNTllMGIiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZDk3NzA2Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGZpbHRlciBpZD0ic2hhZG93UzJENSIgeD0iLTIwJSIgeT0iLTIwJSIgd2lkdGg9IjE0MCUiIGhlaWdodD0iMTQwJSI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjIiIGR5PSIyIiBzdGREZXZpYXRpb249IjMiIGZsb29kLW9wYWNpdHk9IjAuMyIvPgogICAgPC9maWx0ZXI+CiAgPC9kZWZzPgoKICA8IS0tIEJhY2tncm91bmQgLS0+CiAgPHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNiZ0dyYWRTMkQ1KSIvPgoKICA8IS0tIFRpdGxlIC0tPgogIDx0ZXh0IHg9IjM1MCIgeT0iMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmOGZhZmMiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI2MDAiPldoZW4gdG8gVXNlIFdvcmtmbG93cyB2cyBBbm9tYWx5IERldGVjdG9yczwvdGV4dD4KCiAgPCEtLSBBbm9tYWx5IERldGVjdG9yIEJveCAtLT4KICA8cmVjdCB4PSIzMCIgeT0iNTAiIHdpZHRoPSIzMDAiIGhlaWdodD0iMjgwIiByeD0iMTIiIGZpbGw9InVybCgjYW5vbWFseUdyYWQpIiBmaWx0ZXI9InVybCgjc2hhZG93UzJENSkiLz4KICA8dGV4dCB4PSIxODAiIHk9IjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjYwMCI+QW5vbWFseSBEZXRlY3RvcnM8L3RleHQ+CiAgPHRleHQgeD0iMTgwIiB5PSIxMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNjN2QyZmUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPihQcmVmZXJyZWQpPC90ZXh0PgoKICA8IS0tIEFub21hbHkgZmVhdHVyZXMgLS0+CiAgPHJlY3QgeD0iNDUiIHk9IjExNSIgd2lkdGg9IjI3MCIgaGVpZ2h0PSIzMCIgcng9IjYiIGZpbGw9IiMxZTI5M2IiLz4KICA8dGV4dCB4PSI1NSIgeT0iMTM1IiBmaWxsPSIjMTBiOTgxIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIj7inJMgQ29udGludW91cyBtb25pdG9yaW5nIChldmVyeSBtaW51dGUpPC90ZXh0PgoKICA8cmVjdCB4PSI0NSIgeT0iMTU1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjMwIiByeD0iNiIgZmlsbD0iIzFlMjkzYiIvPgogIDx0ZXh0IHg9IjU1IiB5PSIxNzUiIGZpbGw9IiMxMGI5ODEiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPuKckyBEeW5hdHJhY2UgSW50ZWxsaWdlbmNlIHByb2JsZW0gY29ycmVsYXRpb248L3RleHQ+CgogIDxyZWN0IHg9IjQ1IiB5PSIxOTUiIHdpZHRoPSIyNzAiIGhlaWdodD0iMzAiIHJ4PSI2IiBmaWxsPSIjMWUyOTNiIi8+CiAgPHRleHQgeD0iNTUiIHk9IjIxNSIgZmlsbD0iIzEwYjk4MSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSI+4pyTIE5vIHdvcmtmbG93IGhvdXJzIChxdWVyaWVzIGFyZSBiaWxsZWQpPC90ZXh0PgoKICA8cmVjdCB4PSI0NSIgeT0iMjM1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjMwIiByeD0iNiIgZmlsbD0iIzFlMjkzYiIvPgogIDx0ZXh0IHg9IjU1IiB5PSIyNTUiIGZpbGw9IiMxMGI5ODEiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPuKckyBBdXRvLXVwZGF0aW5nIHByb2JsZW1zPC90ZXh0PgoKICA8cmVjdCB4PSI0NSIgeT0iMjc1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjMwIiByeD0iNiIgZmlsbD0iIzFlMjkzYiIvPgogIDx0ZXh0IHg9IjU1IiB5PSIyOTUiIGZpbGw9IiNlZjQ0NDQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPuKclyBNYXggc2xpZGluZyB3aW5kb3c6IDYwIG1pbnV0ZXM8L3RleHQ+CgogIDwhLS0gV29ya2Zsb3cgQm94IC0tPgogIDxyZWN0IHg9IjM3MCIgeT0iNTAiIHdpZHRoPSIzMDAiIGhlaWdodD0iMjgwIiByeD0iMTIiIGZpbGw9InVybCgjd29ya2Zsb3dHcmFkKSIgZmlsdGVyPSJ1cmwoI3NoYWRvd1MyRDUpIi8+CiAgPHRleHQgeD0iNTIwIiB5PSI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI2MDAiPldvcmtmbG93czwvdGV4dD4KICA8dGV4dCB4PSI1MjAiIHk9IjEwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZlZjNjNyIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSI+KFdoZW4gTmVlZGVkKTwvdGV4dD4KCiAgPCEtLSBXb3JrZmxvdyB1c2UgY2FzZXMgLS0+CiAgPHJlY3QgeD0iMzg1IiB5PSIxMTUiIHdpZHRoPSIyNzAiIGhlaWdodD0iMzAiIHJ4PSI2IiBmaWxsPSIjMWUyOTNiIi8+CiAgPHRleHQgeD0iMzk1IiB5PSIxMzUiIGZpbGw9IiNmZWYzYzciIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPuKAoiBUaW1lZnJhbWUgPiAxIGhvdXI8L3RleHQ+CgogIDxyZWN0IHg9IjM4NSIgeT0iMTU1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjMwIiByeD0iNiIgZmlsbD0iIzFlMjkzYiIvPgogIDx0ZXh0IHg9IjM5NSIgeT0iMTc1IiBmaWxsPSIjZmVmM2M3IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIj7igKIgU2NoZWR1bGVkIHJ1bnMgKGUuZy4sIDYgQU0gZGFpbHkpPC90ZXh0PgoKICA8cmVjdCB4PSIzODUiIHk9IjE5NSIgd2lkdGg9IjI3MCIgaGVpZ2h0PSIzMCIgcng9IjYiIGZpbGw9IiMxZTI5M2IiLz4KICA8dGV4dCB4PSIzOTUiIHk9IjIxNSIgZmlsbD0iI2ZlZjNjNyIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSI+4oCiIEJ1c2luZXNzIGhvdXJzIG9ubHkgYWxlcnRpbmc8L3RleHQ+CgogIDxyZWN0IHg9IjM4NSIgeT0iMjM1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjMwIiByeD0iNiIgZmlsbD0iIzFlMjkzYiIvPgogIDx0ZXh0IHg9IjM5NSIgeT0iMjU1IiBmaWxsPSIjZmVmM2M3IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIj7igKIgUmVwb3J0LXN0eWxlIGFsZXJ0czwvdGV4dD4KCiAgPHJlY3QgeD0iMzg1IiB5PSIyNzUiIHdpZHRoPSIyNzAiIGhlaWdodD0iMzAiIHJ4PSI2IiBmaWxsPSIjMWUyOTNiIi8+CiAgPHRleHQgeD0iMzk1IiB5PSIyOTUiIGZpbGw9IiNlZjQ0NDQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPuKclyBDb25zdW1lcyB3b3JrZmxvdyBob3VyczwvdGV4dD4KCiAgPCEtLSBEZWNpc2lvbiBGbG93IC0tPgogIDxyZWN0IHg9IjMwIiB5PSIzNDAiIHdpZHRoPSI2NDAiIGhlaWdodD0iMzAiIHJ4PSI2IiBmaWxsPSIjMWUyOTNiIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMSIvPgogIDx0ZXh0IHg9IjM1MCIgeT0iMzYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRhM2I4IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIj5EZWNpc2lvbjogVGltZWZyYW1lIOKJpDYwbSBBTkQgcnVucyBjb250aW51b3VzbHk/IOKGkiBBbm9tYWx5IERldGVjdG9yIHwgT3RoZXJ3aXNlIOKGkiBXb3JrZmxvdzwvdGV4dD4KPC9zdmc+Cg==" alt="Workflow vs Anomaly Detector" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MDAgMzgwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmdHcmFkUzJENSIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwZjE3MmEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMWUyOTNiIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJhbm9tYWx5R3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojNjM2NmYxIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzRmNDZlNSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0id29ya2Zsb3dHcmFkIiB4MT0iMCUiIHkxPSIwJSIgeDI9IjAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmNTllMGIiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZDk3NzA2Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGZpbHRlciBpZD0ic2hhZG93UzJENSIgeD0iLTIwJSIgeT0iLTIwJSIgd2lkdGg9IjE0MCUiIGhlaWdodD0iMTQwJSI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjIiIGR5PSIyIiBzdGREZXZpYXRpb249IjMiIGZsb29kLW9wYWNpdHk9IjAuMyIvPgogICAgPC9maWx0ZXI+CiAgPC9kZWZzPgoKICA8IS0tIEJhY2tncm91bmQgLS0+CiAgPHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0idXJsKCNiZ0dyYWRTMkQ1KSIvPgoKICA8IS0tIFRpdGxlIC0tPgogIDx0ZXh0IHg9IjM1MCIgeT0iMjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmOGZhZmMiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSI2MDAiPldoZW4gdG8gVXNlIFdvcmtmbG93cyB2cyBBbm9tYWx5IERldGVjdG9yczwvdGV4dD4KCiAgPCEtLSBBbm9tYWx5IERldGVjdG9yIEJveCAtLT4KICA8cmVjdCB4PSIzMCIgeT0iNTAiIHdpZHRoPSIzMDAiIGhlaWdodD0iMjgwIiByeD0iMTIiIGZpbGw9InVybCgjYW5vbWFseUdyYWQpIiBmaWx0ZXI9InVybCgjc2hhZG93UzJENSkiLz4KICA8dGV4dCB4PSIxODAiIHk9IjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSJ3aGl0ZSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjYwMCI+QW5vbWFseSBEZXRlY3RvcnM8L3RleHQ+CiAgPHRleHQgeD0iMTgwIiB5PSIxMDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNjN2QyZmUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPihQcmVmZXJyZWQpPC90ZXh0PgoKICA8IS0tIEFub21hbHkgZmVhdHVyZXMgLS0+CiAgPHJlY3QgeD0iNDUiIHk9IjExNSIgd2lkdGg9IjI3MCIgaGVpZ2h0PSIzMCIgcng9IjYiIGZpbGw9IiMxZTI5M2IiLz4KICA8dGV4dCB4PSI1NSIgeT0iMTM1IiBmaWxsPSIjMTBiOTgxIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIj7inJMgQ29udGludW91cyBtb25pdG9yaW5nIChldmVyeSBtaW51dGUpPC90ZXh0PgoKICA8cmVjdCB4PSI0NSIgeT0iMTU1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjMwIiByeD0iNiIgZmlsbD0iIzFlMjkzYiIvPgogIDx0ZXh0IHg9IjU1IiB5PSIxNzUiIGZpbGw9IiMxMGI5ODEiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPuKckyBEeW5hdHJhY2UgSW50ZWxsaWdlbmNlIHByb2JsZW0gY29ycmVsYXRpb248L3RleHQ+CgogIDxyZWN0IHg9IjQ1IiB5PSIxOTUiIHdpZHRoPSIyNzAiIGhlaWdodD0iMzAiIHJ4PSI2IiBmaWxsPSIjMWUyOTNiIi8+CiAgPHRleHQgeD0iNTUiIHk9IjIxNSIgZmlsbD0iIzEwYjk4MSIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSI+4pyTIE5vIHdvcmtmbG93IGhvdXJzIChxdWVyaWVzIGFyZSBiaWxsZWQpPC90ZXh0PgoKICA8cmVjdCB4PSI0NSIgeT0iMjM1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjMwIiByeD0iNiIgZmlsbD0iIzFlMjkzYiIvPgogIDx0ZXh0IHg9IjU1IiB5PSIyNTUiIGZpbGw9IiMxMGI5ODEiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPuKckyBBdXRvLXVwZGF0aW5nIHByb2JsZW1zPC90ZXh0PgoKICA8cmVjdCB4PSI0NSIgeT0iMjc1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjMwIiByeD0iNiIgZmlsbD0iIzFlMjkzYiIvPgogIDx0ZXh0IHg9IjU1IiB5PSIyOTUiIGZpbGw9IiNlZjQ0NDQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPuKclyBNYXggc2xpZGluZyB3aW5kb3c6IDYwIG1pbnV0ZXM8L3RleHQ+CgogIDwhLS0gV29ya2Zsb3cgQm94IC0tPgogIDxyZWN0IHg9IjM3MCIgeT0iNTAiIHdpZHRoPSIzMDAiIGhlaWdodD0iMjgwIiByeD0iMTIiIGZpbGw9InVybCgjd29ya2Zsb3dHcmFkKSIgZmlsdGVyPSJ1cmwoI3NoYWRvd1MyRDUpIi8+CiAgPHRleHQgeD0iNTIwIiB5PSI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI2MDAiPldvcmtmbG93czwvdGV4dD4KICA8dGV4dCB4PSI1MjAiIHk9IjEwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZlZjNjNyIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSI+KFdoZW4gTmVlZGVkKTwvdGV4dD4KCiAgPCEtLSBXb3JrZmxvdyB1c2UgY2FzZXMgLS0+CiAgPHJlY3QgeD0iMzg1IiB5PSIxMTUiIHdpZHRoPSIyNzAiIGhlaWdodD0iMzAiIHJ4PSI2IiBmaWxsPSIjMWUyOTNiIi8+CiAgPHRleHQgeD0iMzk1IiB5PSIxMzUiIGZpbGw9IiNmZWYzYzciIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPuKAoiBUaW1lZnJhbWUgPiAxIGhvdXI8L3RleHQ+CgogIDxyZWN0IHg9IjM4NSIgeT0iMTU1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjMwIiByeD0iNiIgZmlsbD0iIzFlMjkzYiIvPgogIDx0ZXh0IHg9IjM5NSIgeT0iMTc1IiBmaWxsPSIjZmVmM2M3IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIj7igKIgU2NoZWR1bGVkIHJ1bnMgKGUuZy4sIDYgQU0gZGFpbHkpPC90ZXh0PgoKICA8cmVjdCB4PSIzODUiIHk9IjE5NSIgd2lkdGg9IjI3MCIgaGVpZ2h0PSIzMCIgcng9IjYiIGZpbGw9IiMxZTI5M2IiLz4KICA8dGV4dCB4PSIzOTUiIHk9IjIxNSIgZmlsbD0iI2ZlZjNjNyIgZm9udC1mYW1pbHk9InN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSI+4oCiIEJ1c2luZXNzIGhvdXJzIG9ubHkgYWxlcnRpbmc8L3RleHQ+CgogIDxyZWN0IHg9IjM4NSIgeT0iMjM1IiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjMwIiByeD0iNiIgZmlsbD0iIzFlMjkzYiIvPgogIDx0ZXh0IHg9IjM5NSIgeT0iMjU1IiBmaWxsPSIjZmVmM2M3IiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIj7igKIgUmVwb3J0LXN0eWxlIGFsZXJ0czwvdGV4dD4KCiAgPHJlY3QgeD0iMzg1IiB5PSIyNzUiIHdpZHRoPSIyNzAiIGhlaWdodD0iMzAiIHJ4PSI2IiBmaWxsPSIjMWUyOTNiIi8+CiAgPHRleHQgeD0iMzk1IiB5PSIyOTUiIGZpbGw9IiNlZjQ0NDQiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPuKclyBXb3JrZmxvdyBob3VycyArIGZ1bmN0aW9uIGNhbGxzPC90ZXh0PgoKICA8IS0tIERlY2lzaW9uIEZsb3cgLS0+CiAgPHJlY3QgeD0iMzAiIHk9IjM0MCIgd2lkdGg9IjY0MCIgaGVpZ2h0PSIzMCIgcng9IjYiIGZpbGw9IiMxZTI5M2IiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHRleHQgeD0iMzUwIiB5PSIzNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NGEzYjgiIGZvbnQtZmFtaWx5PSJzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiPkRlY2lzaW9uOiBUaW1lZnJhbWUg4omkNjBtIEFORCBydW5zIGNvbnRpbnVvdXNseT8g4oaSIEFub21hbHkgRGV0ZWN0b3IgfCBPdGhlcndpc2Ug4oaSIFdvcmtmbG93PC90ZXh0Pgo8L3N2Zz4K" alt="Workflow vs Anomaly Detector" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Feature | Anomaly Detector | Workflow |
 |---------|-----------------|----------|
 | Execution | Continuous | Scheduled |
 | Max Window | 60 minutes | Unlimited |
 | AI Integration | Davis AI | Manual logic |
-| Cost | DQL query cost per execution | Workflow hours + DQL query cost |
+| Cost | DQL query cost per execution | Workflow hours + Standard Function Calls + DQL query cost |
 For environments where SVG doesn't render
 -->
 <hr />
@@ -191,7 +191,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>automation:workflows:write</code>, <code>storage:logs:read</code>, <code>storage:buckets:read</code></td>
+<td><code>automation:workflows:write</code>, <code>storage:logs:read</code>, <code>storage:buckets:read</code>, <code>storage:smartscape:read</code>, <code>openpipeline:events.davis:ingest</code> (to raise the event)</td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>
@@ -316,7 +316,7 @@ For environments where SVG doesn't render
 <tr>
 <td>Cron</td>
 <td>Complex schedules</td>
-<td>Weekdays at 6 AM</td>
+<td>Weekdays at 6 AM (a Fixed time trigger on selected days also covers this)</td>
 </tr>
 </tbody>
 </table>
@@ -403,8 +403,8 @@ export default async function () {
 <p><strong>The loop is what makes this destructive.</strong> A scheduled workflow that iterates records emits one event per breaching row per run. Attributed, an hourly run against twelve breaching deployments keeps twelve problems updated — one per deployment, each naming the workload that broke. Unattributed, that same run folds all twelve into <strong>one</strong> problem on the environment entity, and every subsequent run folds into it too. You do not get an alert storm; you get a single permanently-open problem that names the whole tenant, cannot be routed to an owner, and no longer tells you which deployment is failing. This is the single most common way a migrated Splunk alert stops being useful in Dynatrace, and it does not look like a threshold problem when you go to debug it.</p>
 <h3>Getting a usable entity ID</h3>
 <p>Use an ID the query already returns; do not derive one from a display name.</p>
-<p>The dimensioned query in the previous section groups by <code>dt.entity.cloud_application</code>, which is a real entity ID (<code>CLOUD_APPLICATION-0DC6683CE35D5C10</code>) and drops straight into <code>entityId(...)</code>. The semantic dictionary marks the field <code>deprecated</code> (read 10/14/2026), but its Smartscape successors (<code>dt.smartscape.k8s_deployment</code> and its siblings) are not on log records yet, so it is still the workload ID to use here. <strong><code>k8s.deployment.name</code> is not a substitute</strong> — on the tenant this notebook was validated against, those values come back normalized with a trailing wildcard (<code>&quot;recommendationservice-*&quot;</code>, <code>&quot;cartservice-*&quot;</code>), so matching on the name is not dependable.</p>
-<p><strong>Confirm your IDs actually resolve before trusting them.</strong> The Smartscape node ID and the classic entity ID are different strings for the same workload — <code>K8S_DEPLOYMENT-184217F70116D1CD</code> and <code>CLOUD_APPLICATION-0DC6683CE35D5C10</code> — and <code>id_classic</code> is the bridge between them. Run this against your own estate:</p>
+<p>The dimensioned query in the previous section groups by <code>dt.entity.cloud_application</code>, which is a real entity ID (<code>CLOUD_APPLICATION-&lt;id&gt;</code>) and drops straight into <code>entityId(...)</code>. The semantic dictionary marks the field <code>deprecated</code> (read 10/14/2026), but its Smartscape successors (<code>dt.smartscape.k8s_deployment</code> and its siblings) are not on log records yet, so it is still the workload ID to use here. <strong><code>k8s.deployment.name</code> is not a substitute</strong> — on the tenant this notebook was validated against, those values come back normalized with a trailing wildcard (<code>&quot;recommendationservice-*&quot;</code>, <code>&quot;cartservice-*&quot;</code>), so matching on the name is not dependable.</p>
+<p><strong>Confirm your IDs actually resolve before trusting them.</strong> The Smartscape node ID and the classic entity ID are different strings for the same workload — <code>K8S_DEPLOYMENT-&lt;id&gt;</code> and <code>CLOUD_APPLICATION-&lt;id&gt;</code> — and <code>id_classic</code> is the bridge between them. Run this against your own estate:</p>
 <pre><code class="language-dql">// Do the entity IDs in your alert query resolve to real workloads?
 // A null smartscape_id means that row cannot be attributed - skip it, don't send it.
 // dt.entity.cloud_application is deprecated (semantic dictionary); its Smartscape successors are not on log records yet (10/2026)
@@ -432,7 +432,7 @@ fetch logs, from:now()-24h
 <td><code>fluent-bit</code></td>
 <td><code>dynatrace-fluent-bit</code></td>
 <td style="text-align:right">1,117,049</td>
-<td><code>K8S_DAEMONSET-E24C5E76BAC4EF6B</code></td>
+<td><code>K8S_DAEMONSET-&lt;id&gt;</code></td>
 </tr>
 <tr>
 <td><em>(null)</em></td>
@@ -444,7 +444,7 @@ fetch logs, from:now()-24h
 <td><code>recommendationservice-*</code></td>
 <td><code>hipstershop</code></td>
 <td style="text-align:right">196,718</td>
-<td><code>K8S_DEPLOYMENT-184217F70116D1CD</code></td>
+<td><code>K8S_DEPLOYMENT-&lt;id&gt;</code></td>
 </tr>
 <tr>
 <td><em>(null)</em></td>
@@ -469,7 +469,7 @@ fetch logs, from:now()-24h
 <p><a id="schedule-configuration"></a></p>
 <h2>Schedule Configuration</h2>
 <blockquote>
-<p><strong>Illustrative only.</strong> Dynatrace has no <code>schedule:</code> YAML format. Set these values in the workflow's schedule trigger, which offers Fixed time, Time interval and Cron schedule. The trigger's time zone defaults to UTC: <em>&quot;IANA time zone for the configured time. Default: UTC.&quot;</em></p>
+<p><strong>Illustrative only.</strong> Dynatrace has no <code>schedule:</code> YAML format. Set these values in the workflow's schedule trigger, which offers Fixed time, Time interval and Cron schedule. Fixed time and Time interval triggers default to UTC (<em>&quot;IANA time zone for the configured time. Default: UTC.&quot;</em>); a Cron schedule defaults to your browser's locale (<em>&quot;The time zone defaults to your browser's locale.&quot;</em>). Set the time zone explicitly.</p>
 </blockquote>
 <h3>Fixed Time Schedule</h3>
 <p>Run at specific times:</p>
@@ -487,7 +487,7 @@ schedule:
   interval: &quot;6h&quot;
 </code></pre>
 <h3>Cron Schedule</h3>
-<p>Complex scheduling with cron expressions:</p>
+<p>Complex scheduling with cron expressions. Cron is for <em>&quot;advanced scheduling patterns not covered by fixed time or time interval&quot;</em>; Fixed time can <em>&quot;Run at a specific time on days you define&quot;</em>, so the weekday example below works as a Fixed time trigger too:</p>
 <pre><code class="language-yaml"># Weekdays at 6 AM
 schedule:
   type: cron
@@ -498,7 +498,7 @@ schedule:
 <h2>Alternative: Business Hours with Anomaly Detectors</h2>
 <p>For business hours-only alerting, consider these alternatives before using workflows:</p>
 <h3>Option A: Filter by Hour in Query</h3>
-<p>Add hour-of-day filtering to exclude off-hours. Queries run in UTC, so set the time zone explicitly. Without <code>timezone:</code>, &quot;8 AM–6 PM&quot; means 8 AM–6 PM UTC.</p>
+<p>Add hour-of-day filtering to exclude off-hours. Without <code>timezone:</code>, <code>getHour</code> uses the time zone of the query request, which is not always UTC. Set the time zone explicitly.</p>
 <p><strong>Custom-alert query</strong> (no <code>from:</code>/<code>to:</code>, per S2D-04 Step 1):</p>
 <pre><code class="language-dql">// Paste into the custom alert WITHOUT from:/to:
 fetch logs
@@ -516,6 +516,10 @@ fetch logs, from:-24h
 | filter hour &gt;= 8 and hour &lt; 18
 | makeTimeseries count = count(), interval:1m
 </code></pre>
+<blockquote>
+<p><strong>Turn off the missing-data alert for this query.</strong> Off-hours minutes have no matching records, so <code>makeTimeseries</code> leaves them null: on a test tenant (11/29/2026) the preview above returned 840 null points out of 1,441 over 24 hours. With the missing-data alert on, Dynatrace <em>&quot;regularly checks whether the sliding window of the anomaly detection configuration contains any measurements&quot;</em>, and the docs <em>&quot;recommend disabling missing data alerts for sparse data streams, where measurements are not expected in regular intervals, as it will result in alert storms.&quot;</em></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration">Anomaly detection configuration (DT docs)</a> — <em>&quot;If the alert is active, Dynatrace regularly checks whether the sliding window of the anomaly detection configuration contains any measurements.&quot;</em></sub></p>
+</blockquote>
 <h3>Option B: Workflow to Enable/Disable Detector</h3>
 <p>Create a workflow that enables/disables the anomaly detector on schedule:</p>
 <ol>
@@ -545,6 +549,7 @@ fetch logs, from:-24h
 <ul>
 <li>Every standard workflow is billed per hour it exists, regardless of how often it runs: <em>&quot;Workflow hours are the number of hours that a workflow has existed in your environment, measured since the point of its creation.&quot;</em></li>
 <li>The DQL the workflow runs is billed separately as query consumption</li>
+<li>Each run also consumes Standard Function Calls: <em>&quot;Each workflow execution triggers Standard Function Calls that execute tasks—each execution is an invocation.&quot;</em> (<a href="https://docs.dynatrace.com/docs/license/capabilities/automation/automation">Automation (DT docs)</a>)</li>
 <li>See <a href="https://docs.dynatrace.com/docs/shortlink/dps-automation-consumption">Workflow consumption documentation</a></li>
 </ul>
 </li>

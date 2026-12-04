@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/25/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>This notebook consolidates every actionable best practice from the BIZEV series (notebooks 01 through 07) into a single, definitive reference. Each practice specifies exactly what to set, with no hedging. Use this as a checklist when instrumenting business events, building conversion funnels, and creating executive reports in Dynatrace.</p>
+<p>This notebook consolidates every actionable best practice from the BIZEV series (notebooks 01 through 07) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment. Use this as a checklist when instrumenting business events, building conversion funnels, and creating executive reports in Dynatrace.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -182,7 +182,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:bizevents:read</code>, <code>storage:events:read</code>, <code>storage:metrics:read</code>, <code>bizevents.ingest</code></td>
+<td><code>storage:bizevents:read</code>, <code>storage:events:read</code>, <code>storage:metrics:read</code>, <code>storage:buckets:read</code>, <code>bizevents.ingest</code> (classic access token) or <code>openpipeline:bizevents:ingest</code> (platform token)</td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>
@@ -248,7 +248,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>7</td>
 <td>Use consistent field types across all events</td>
-<td>Always send <code>amount</code> as double, <code>quantity</code> as long — never vary types</td>
+<td>Keep each field's type the same on every event (a number is never sent as a string). The ingest API stores JSON numbers as double, so declare numeric fields as double, not integer, when you process them</td>
 <td>Recommended</td>
 <td>Schema</td>
 </tr>
@@ -261,6 +261,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources">bo-events-capturing-external-sources (DT docs)</a> — <em>&quot;Converts JSON numbers into double.&quot;</em> (row 7)</sub></p>
+</blockquote>
 <p><a id="ingestion-and-instrumentation"></a></p>
 <h2>2. Ingestion and Instrumentation</h2>
 <table>
@@ -532,7 +535,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>39</td>
 <td>Use <code>spread:</code> for concurrent problem timelines</td>
-<td><code>makeTimeseries count = count(), spread: timeframe(from: event.start, to: coalesce(event.end, now()))</code></td>
+<td><code>filter dt.davis.is_duplicate == false | makeTimeseries count = count(), spread: timeframe(from: event.start, to: coalesce(event.end, now()))</code></td>
 <td>Recommended</td>
 <td>DQL Pattern</td>
 </tr>
@@ -645,7 +648,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>53</td>
 <td>Use extracted metrics for alerting and SLOs</td>
-<td>Extracted metrics enable native Dynatrace Intelligence alerting and SLO definitions — DQL on bizevents does not</td>
+<td>Extracted metrics enable native Dynatrace Intelligence alerting and SLO definitions; DQL on bizevents can drive custom alerts and SLOs too, through <code>makeTimeseries</code></td>
 <td>Critical</td>
 <td>Alerting</td>
 </tr>
@@ -815,7 +818,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>72b</td>
 <td>Wrap multiple <code>summarize</code> aggregations in <code>{}</code> when using <code>by:</code></td>
-<td>With <code>by:</code> and 2+ aggregations, wrap them: <code>summarize { a = count(), b = avg(x) }, by: {field}</code>. Unwrapped, the tenant emits a <code>PARAMETERS_SHOULD_BE_GROUPED</code> INFO (the query still runs). Without <code>by:</code>, both forms are canonical and no INFO is emitted.</td>
+<td>With <code>by:</code> and 2+ aggregations, wrap them: <code>summarize { a = count(), b = avg(x) }, by: {field}</code>. Unwrapped, the tenant emits a <code>PARAMETERS_SHOULD_BE_GROUPED</code> INFO (the query still runs). Without <code>by:</code>, both forms are canonical and no INFO is emitted. <code>makeTimeseries</code> differs: with 2+ unbraced aggregations and <code>interval:</code> it emits the same INFO even without <code>by:</code>, so brace them there too.</td>
 <td><strong>Recommended</strong></td>
 <td>Syntax</td>
 </tr>
@@ -829,7 +832,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>74</td>
 <td>Use <code>if(cond, then: ..., else: ...)</code> with named parameters</td>
-<td>Named <code>then:</code> and <code>else:</code> parameters are mandatory</td>
+<td><code>else:</code> must be named (a positional third argument is a syntax error); naming <code>then:</code> too is optional but clearer</td>
 <td>Critical</td>
 <td>Syntax</td>
 </tr>
@@ -849,8 +852,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>77</td>
-<td>Use <code>countDistinctApprox</code> over <code>countDistinct</code> for large datasets</td>
-<td>Faster with negligible accuracy loss for &gt;10,000 distinct values</td>
+<td>Use <code>countDistinctExact</code> only when you need an exact count</td>
+<td><code>countDistinct</code> is an alias for <code>countDistinctApprox</code>; both are stochastic estimates. <code>countDistinctExact</code> is exact but fails the query above 1M distinct values</td>
 <td>Recommended</td>
 <td>Performance</td>
 </tr>
@@ -863,6 +866,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/aggregation-functions">aggregation-functions (DT docs)</a> — row 77: <code>countDistinct</code> <em>&quot;is an alias for the countDistinctApprox function&quot;</em>; <code>countDistinctExact</code> <em>&quot;counts up to 1M distinct values and if exceeded the query will fail&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="sla-and-slo-tracking"></a></p>
 <h2>9. SLA and SLO Tracking</h2>
 <table>
@@ -914,7 +920,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>84</td>
 <td>Include SLO status indicator in every report</td>
-<td><code>if(success_rate &gt;= 99.5, then: &quot;MET&quot;, else: &quot;MISSED&quot;)</code></td>
+<td><code>if(total == 0, then: &quot;NO DATA&quot;, else: if(success_rate &gt;= 99.5, then: &quot;MET&quot;, else: &quot;MISSED&quot;))</code> — with no transactions there is no verdict</td>
 <td>Critical</td>
 <td>Reporting</td>
 </tr>
@@ -958,7 +964,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>88</td>
 <td>Use the minimal Gen3 footprint for hybrid adoption</td>
-<td>Capture via Settings (OneAgent rules — Full-Stack mode required), report in Notebooks + the new Dashboards app, grant <code>storage:bizevents:read</code>; add OpenPipeline only if you need custom buckets or new <code>bizevents.*</code> metrics (the classic pipeline is not available to accounts created from September 2026) — nothing else has to move</td>
+<td>Capture via Settings (OneAgent rules — Full-Stack mode required), report in Notebooks + the new Dashboards app, grant <code>storage:bizevents:read</code> and <code>storage:buckets:read</code>; add OpenPipeline only if you need custom buckets or new <code>bizevents.*</code> metrics (the classic pipeline is not available to accounts created from September 2026) — nothing else has to move</td>
 <td>Recommended</td>
 <td>Adoption</td>
 </tr>

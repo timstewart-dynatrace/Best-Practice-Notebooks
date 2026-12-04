@@ -1,6 +1,6 @@
 # SLO-06: Site Reliability Guardians
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 6 of 7 | **Created:** August 2026 | **Last Updated:** 11/19/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 6 of 7 | **Created:** August 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -25,7 +25,7 @@ An SLO answers *"is this service reliable over time?"* — evaluated continuousl
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with the Site Reliability Guardian app |
-| **Permissions** | `app-settings:objects:read` / `app-settings:objects:write` (read and write guardian configurations); `storage:buckets:read`; `storage:events:write` (write business events during validations); the read scopes your objectives touch (`storage:logs:read`, `storage:metrics:read`, `storage:bizevents:read`, `storage:events:read`, `storage:spans:read`, `storage:entities:read`). For automation: `automation:workflows:read`, `automation:workflows:admin`, and `automation:workflows:run` (the last only if the pipeline triggers the workflow via API) |
+| **Permissions** | `app-settings:objects:read` / `app-settings:objects:write` (read and write guardian configurations); `storage:buckets:read`; `storage:events:write` (write events during validations); the read scopes your objectives touch (`storage:logs:read`, `storage:metrics:read`, `storage:bizevents:read`, `storage:events:read`, `storage:spans:read`, `storage:entities:read`). For automation: `automation:workflows:read`, `automation:workflows:admin`, and `automation:workflows:run` (the last only if the pipeline triggers the workflow via API) |
 | **Tooling (as code)** | Terraform with the `dynatrace-oss/dynatrace` provider, or Monaco |
 | **Prior reading** | SLO-01 (SLI/SLO fundamentals), SLO-02 (writing DQL SLI queries — the same DQL skill authors guardian objectives) |
 
@@ -36,10 +36,10 @@ An SLO answers *"is this service reliable over time?"* — evaluated continuousl
 
 A **Site Reliability Guardian** is a Dynatrace app that automates change impact analysis to validate service availability, performance, and capacity objectives for a set of guarded entities. Where an SLO is a standing promise evaluated continuously, a guardian is a **point-in-time validation** run against a specific event. The app supports two guardian types:
 
-| Guardian type | `eventKind` | Triggered by |
+| Guardian type | `eventKind` | Reads and writes validation results as |
 |---|---|---|
-| **Lifecycle guardian** | `SDLC_EVENT` | Software delivery events — a deployment, a release-stage transition |
-| **Business guardian** | `BIZ_EVENT` | Business events — a marketing-campaign launch, a pricing change |
+| **Lifecycle guardian** | `SDLC_EVENT` | SDLC events: *"Reads and writes SDLC events as validation results"* |
+| **Business guardian** | `BIZ_EVENT` | Business events: *"Reads and writes Business events as validation results"*, *"intended for business-level usage"* |
 
 Both guardian types share the same mechanics: a named group of **objectives**, each one a DQL query evaluated against a chosen timeframe, checked against thresholds, and rolled up into a single result for the guardian as a whole.
 
@@ -56,6 +56,8 @@ Both guardian types share the same mechanics: a named group of **objectives**, e
 | 6 Gate | CI/CD pipeline reads the result and promotes or blocks |
 For environments where SVG doesn't render
 -->
+
+> <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian).</sub>
 
 <a id="objectives"></a>
 ## 2. Objectives, Thresholds, and the Result Model
@@ -78,6 +80,8 @@ Each objective is, at its core, a DQL query returning a single scalar value, che
 | **Auto-adaptive thresholds** | Threshold computed from history by the Dynatrace Intelligence threshold analyzer. It needs at least 5 validations first, and returns **Info** during that learning phase. DQL objectives only |
 
 A `comparisonOperator` says which direction is good — "a higher value is good" (`GREATER_THAN_OR_EQUAL`) or "a lower value is good" (`LESS_THAN_OR_EQUAL`). An error-rate objective is a lower-is-good comparison against a `target`/`warning` pair; a request-count or bizevent-count objective is usually higher-is-good.
+
+DQL objectives can also be filtered with segments. The Site Reliability Guardian page says to *"Leverage Segments in DQL-based objectives to logically structure and conveniently filter observability data."*
 
 ### Result model
 
@@ -291,6 +295,7 @@ In this notebook you learned:
 | SLO-04 | Alerting | Burn-rate over threshold-on-SLI; fast/slow-burn multiwindow alerts |
 | SLO-05 | SLOs as Code | Terraform/Monaco/API provisioning for the modern SLO app |
 | SLO-06 | Site Reliability Guardians | Point-in-time deployment validation gates, complementary to ongoing SLOs |
+| SLO-07 | Upgrading Classic SLOs | Inventory every Classic SLO, translate its SLI to DQL, prove the new query selects the same services, then move dependents |
 
 > <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian), [Create a Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/create-srg), [Add Site Reliability Guardian objective (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/reference), [Site Reliability Guardian as code (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/config-as-code-srg), [dynatrace_site_reliability_guardian resource (Dynatrace provider docs)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/site_reliability_guardian). Terraform schema and the objective/threshold model fetched at source 08/31/2026; the two DQL objective queries in §2 were executed against the validation tenant the same day. On 10/12/2026 the error-rate objective was rewritten to count failures (it had measured the share of requests slower than 500 ms) and re-executed, and the `REFERENCE_SLO`, auto-adaptive and permissions statements were re-read against the pages above; the SLO-docs quote in §7 is from [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives). The `dtctl` note in §5 is a dated check (`dtctl` 0.40.0, `dtctl get --help`, `dtctl apply --help` (its examples include updating a settings object) and `dtctl get settings --schema app:dynatrace.site.reliability.guardian:guardians`, 09/28/2026); the schema ID is the one the Site Reliability Guardian as code page's Monaco example uses.</sub>
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-03: Funnel Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/25/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Conversion funnel analysis is one of the most powerful applications of business events. By tracking users through a sequence of steps — browse, add to cart, checkout, purchase — you can identify where customers drop off, measure conversion rates, and quantify the business impact of friction points. This notebook demonstrates how to build multi-step funnels from business events using DQL, calculate step-by-step conversion rates, and analyze the time users spend between funnel stages.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:bizevents:read</code></td>
+<td><code>storage:bizevents:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -283,7 +283,7 @@ fetch bizevents, from:-24h
            step5_complete = countIf(event.type == &quot;com.myapp.order.completed&quot;)}
 </code></pre>
 <pre><code class="language-dql">// Funnel with distinct user counts (more accurate for conversion)
-// Uses countDistinctApprox for performance on large datasets
+// countDistinctApprox (an alias of countDistinct) is an estimate; use countDistinctExact for exact user counts
 fetch bizevents, from:-24h
 | filter isNotNull(user_id)
 | summarize {step1_users = countDistinctApprox(if(event.type == &quot;com.myapp.product.viewed&quot;, then: user_id)),
@@ -311,7 +311,7 @@ fetch bizevents, from:-24h
 <p><a id="identifying-drop-off-points"></a></p>
 <h2>4. Identifying Drop-Off Points</h2>
 <p>Drop-off analysis highlights where users abandon the process. The step with the highest drop-off rate is your biggest optimization opportunity.</p>
-<pre><code class="language-dql">// Visualize funnel steps as a bar chart to see drop-off
+<pre><code class="language-dql">// Visualize funnel steps as a categorical chart to see drop-off
 // Each row represents one funnel step
 fetch bizevents, from:-24h
 | filter in(event.type, {&quot;com.myapp.product.viewed&quot;, &quot;com.myapp.cart.updated&quot;, &quot;com.myapp.checkout.started&quot;, &quot;com.myapp.payment.processed&quot;, &quot;com.myapp.order.completed&quot;})

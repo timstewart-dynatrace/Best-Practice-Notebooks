@@ -1,6 +1,6 @@
 # WFLOW-94 LAB: Static Egress IP for Workflow Connectors — EdgeConnect on AWS ECS (Snowflake)
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Reference:** 94 — EdgeConnect Static Egress LAB | **Created:** July 2026 | **Last Updated:** 11/11/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Reference:** 94 — EdgeConnect Static Egress LAB | **Created:** July 2026 | **Last Updated:** 11/30/2026
 
 ## Overview
 
@@ -378,9 +378,9 @@ For the daily-sync use case, a single-task workflow does it:
 
 3. Keep **Grail storage type** at *Business events* and set **Event type** to `snowflake.orders.daily`. Every stored row becomes a bizevent with that `event.type` (the default is `snowflake_connector`); `event.provider` is set to `data_connector`.
 
-> **Workflow-as-code note.** The exact machine-readable action identifiers for the Snowflake actions are not published in the Dynatrace docs. Build the workflow in the editor first, then **export its YAML** — the export is the authoritative form if you want to manage it via AUTOM-04/Monaco patterns. Don't hand-author the action IDs from guesswork.
+> **Workflow-as-code note.** The exact machine-readable action identifiers for the Snowflake actions are not published in the Dynatrace docs. Build the workflow in the editor first, then **export its YAML** — the export is the authoritative form if you want to manage it via **AUTOM-03** (Monaco) or **AUTOM-04** (Terraform) patterns. Don't hand-author the action IDs from guesswork.
 
-**Actor permissions and bucket routing.** The workflow's actor needs `storage:buckets:read` and `storage:events:write` to store bizevents (Prerequisites). Stored bizevents land in the default business-events bucket unless you route them; if this feeds long-lived reporting, review the connector's *Grail bucket permissions* guidance and the bucket strategy in ORGNZ-02 before the data volume grows.
+**Actor permissions and bucket routing.** The workflow's actor needs `storage:buckets:read` and `storage:events:write` to store bizevents (Prerequisites). Stored bizevents land in the default business-events bucket unless you route them; if this feeds long-lived reporting, review the connector's *Grail bucket permissions* guidance and the bucket strategy in **ORGNZ-03** before the data volume grows.
 
 <a id="validation"></a>
 ## 10. Validation Checklist
@@ -433,7 +433,7 @@ Capacity: the 20-concurrent/120 s/6 MB limits are **per container** — scale `d
 - **WFLOW-02: Triggers** — cron scheduling for the sync workflow.
 - **WFLOW-08: JavaScript & HTTP Actions** — `fetch()` calls from *Run JavaScript* tasks route through EdgeConnect the same way; combine with this pattern for custom API integrations.
 - **AUTOM-04 / AUTOM-09** — managing the Terraform here (state, lifecycle protections like the EIP's `prevent_destroy`) and exporting the built workflow as code.
-- **ORGNZ-02** — bucket strategy if the stored bizevents feed long-lived reporting.
+- **ORGNZ-03** — bucket strategy if the stored bizevents feed long-lived reporting.
 
 > **New (EdgeConnect 1.744.0, released 07/27/2026): Dynatrace domains are allowed in host patterns.** Verbatim: *"EdgeConnect now allows Dynatrace domains in host patterns. Requests to Dynatrace-owned domains are no longer rejected and can be routed through EdgeConnect. This feature requires Dynatrace version 1.345."*
 >

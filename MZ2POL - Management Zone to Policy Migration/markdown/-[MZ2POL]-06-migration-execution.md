@@ -1,6 +1,6 @@
 # MZ2POL-06: Migration Execution
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 7 of 17 | **Created:** December 2025 | **Last Updated:** 10/13/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 7 of 17 | **Created:** December 2025 | **Last Updated:** 11/24/2026
 
 ## Overview
 
@@ -278,12 +278,12 @@ Compare each zone with its replacement **on the data**, not by counting entities
 // Compare, on the DATA: records from the zone's hosts vs records carrying the replacement security context.
 // Run as an unscoped (admin) user. Classic zone roles do not scope Grail reads — only record
 // fields such as dt.security_context do (MZ2POL-12 §1) — so this is a coverage check, not an access test.
-// Replace the zone name and the security-context value. Executed 10/13/2026 against a real zone/value pair.
+// Replace the zone name and the security-context value. Executed 11/24/2026 against a real zone/value pair.
 fetch logs, from:-1h
 | filter isNotNull(dt.entity.host)
 | lookup [fetch dt.entity.host | fields id, managementZones],
     sourceField: dt.entity.host, lookupField: id, fields: {managementZones}
-| fieldsAdd in_zone = in("Frontend-Team", managementZones),
+| fieldsAdd in_zone = coalesce(in("Frontend-Team", managementZones), false),
             has_context = dt.security_context == "team-frontend"
 | summarize {zone_records = countIf(in_zone),
              context_records = countIf(has_context),
@@ -292,6 +292,7 @@ fetch logs, from:-1h
 
 // zone_missing_context: records the team sees today through the zone and would lose.
 // context_outside_zone: records the new value grants that the zone never did — confirm they are intended.
+// in_zone is coalesced to false: records from hosts in no zone have no managementZones, and would otherwise drop out of this count.
 // dt.security_context is a string on logs on the validation tenant; on events it is an array (MZ2POL-12 §10).
 ```
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-03: Environment Best Practices</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 03 — Environment Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 03 — Environment Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -354,7 +354,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p><a id="iam-policies"></a></p>
 <h2>7. IAM Policies on Managed</h2>
-<p>Managed also supports IAM policies alongside the role permissions: <em>&quot;Starting with Dynatrace version 1.252+, Dynatrace supports defining user and group permissions using IAM policies alongside classic role-based access control.&quot;</em> Policies can scope a role to management zones, for example:</p>
+<p>Managed also supports IAM policies alongside the role permissions: <em>&quot;Dynatrace supports defining user and group permissions using IAM policies alongside classic role-based access control.&quot;</em> Policies can scope a role to management zones, for example:</p>
 <pre><code class="language-text">ALLOW environment:roles:viewer WHERE environment:management-zone IN (&quot;prod&quot;);
 </code></pre>
 <p><strong>They add; they don't subtract.</strong> <em>&quot;Policies do not restrict classic role-based permissions&quot;</em>: <em>&quot;role-based permissions and security policies are additive.&quot;</em> A user who still holds an environment permission through a classic group keeps access to the whole environment, whatever their policies say. When moving a group to policies, remove its classic environment permissions in the same change, or the narrower policy has no effect.</p>
@@ -386,7 +386,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p><strong>Old pages.</strong> The user-group, LDAP, SAML and OpenID pages carry publication dates from 2017 and 2018 and no later update date. The environment page was updated 10/22/2026 and the IAM policy page 10/28/2026. Check the CMC itself where a page and the console disagree.</p>
+<p><strong>Old pages.</strong> The user-group, LDAP, SAML and OpenID pages carry publication dates from 2017 and 2018 and no later update date. The environment page was updated 10/22/2026 and the IAM policy page 11/16/2026. Check the CMC itself where a page and the console disagree.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/user-groups-and-permissions">User groups, permissions, and policies (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/manage/identity-access-management-classic/permission-management/manage-user-permissions-policies/advanced/migrate-roles-classic">Upgrade role-based permissions to Dynatrace IAM policies (Dynatrace Classic) (DT docs)</a>.</sub></p>
 </blockquote>

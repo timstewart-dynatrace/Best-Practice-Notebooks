@@ -1,6 +1,6 @@
 # APPSEC-06: Kubernetes and Container Security
 
-> **Series:** APPSEC — Application Security | **Notebook:** 6 of 10 | **Created:** June 2026 | **Last Updated:** 10/02/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 6 of 10 | **Created:** June 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -22,12 +22,12 @@ For K8s rollout patterns themselves (DynaKube CR, operator install, namespace se
 
 ## Table of Contents
 
-1. [1. DynaKube and applicationMonitoring](#dynakube)
-2. [2. Container Image Vulnerabilities](#image-vulns)
-3. [3. Cluster SPM Findings](#cluster-spm)
-4. [4. DQL: K8s-Scoped Findings](#dql-k8s)
-5. [5. Namespace Scoping for IAM](#namespace-scoping)
-6. [6. Next Steps](#next)
+1. [DynaKube and applicationMonitoring](#dynakube)
+2. [Container Image Vulnerabilities](#image-vulns)
+3. [Cluster SPM Findings](#cluster-spm)
+4. [DQL: K8s-Scoped Findings](#dql-k8s)
+5. [Namespace Scoping for IAM](#namespace-scoping)
+6. [Next Steps](#next)
 7. [References](#references)
 
 ---
@@ -64,7 +64,7 @@ spec:
 
 > <sub>**Sources:**</sub>
 > - <sub>[DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters) — *"DynaKube API version v1beta2 is no longer available with Dynatrace Operator version 1.7.0"*</sub>
-> - <sub>[Application observability setup (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/application-observability) — *"CSI driver is optional (see step 2). If enabled, it gets deployed as DaemonSet and results in a CSI driver pod on each node."*</sub>
+> - <sub>[Application observability setup (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability) — *"CSI driver is optional (see step 2). If enabled, it gets deployed as DaemonSet and results in a CSI driver pod on each node."*</sub>
 > - <sub>[Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0)</sub>
 > - <sub>[Use image volumes for code modules injection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/use-image-volumes) — requirements, both annotations, and the registry limit</sub>
 > - <sub>[Migrate to image volumes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-to-image-volume)</sub>

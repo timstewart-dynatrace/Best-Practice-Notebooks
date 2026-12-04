@@ -1,6 +1,6 @@
 # S2S-10: Migration Scripts
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 10 | **Created:** April 2026 | **Last Updated:** 10/23/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 10 | **Created:** April 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -78,7 +78,7 @@ Directory layout inside the archive:
 configurationExport-YYYY-MM-DD_HH-MM-SS/
 ├── exportMetadata.json
 └── export/
-    └── project/
+    └── project_<source-tenant-id>/
         ├── alerting-profile/
         ├── auto-tag/
         ├── dashboard/
@@ -307,7 +307,7 @@ echo ""
 echo "=== Export Summary ==="
 echo "Tenant:    ${tenantId}"
 echo "Monaco:    v${MONACO_VERSION}"
-echo "Output:    ${export_dir}/ (manifest.yaml + project/)"
+echo "Output:    ${export_dir}/ (manifest.yaml + project_${tenantId}/)"
 if [ -n "${sua_archive}" ]; then
     echo "SUA:       ${sua_archive} (upload to the SaaS Upgrade Assistant on the target)"
 fi
@@ -514,7 +514,7 @@ Write-Host ""
 Write-Host "=== Export Summary ==="
 Write-Host "Tenant:    $TenantId"
 Write-Host "Monaco:    v$MonacoVersion"
-Write-Host "Output:    $exportDir\ (manifest.yaml + project\)"
+Write-Host "Output:    $exportDir\ (manifest.yaml + project_$TenantId\)"
 if ($suaArchive) {
     Write-Host "SUA:       $suaArchive (upload to the SaaS Upgrade Assistant on the target)"
 }
@@ -563,12 +563,12 @@ Write-Host "Done."
 
 - The script downloads Monaco automatically — no pre-installation required — and keeps the binary for the deploy step
 - A short-lived export token (`s2s-monaco-export-temp`) is created with read scopes only, expires after 24 hours, and is revoked as soon as the download finishes — also when it fails
-- The export token is a classic API token, so the download covers classic configuration and Settings 2.0. Platform configuration (documents, automations, buckets, segments, SLOs, OpenPipeline) needs a platform token or OAuth client — Monaco's `--platform-token` flag takes the *"Platform token environment variable"*, and `--oauth-client-id` / `--oauth-client-secret` name an OAuth client's variables (**S2S-04** §3)
+- The export token is a classic API token, so the download covers classic configuration and Settings 2.0. Platform configuration (documents, automations, buckets, segments, SLOs, OpenPipeline) needs a platform token or OAuth client — Monaco's `--platform-token` flag takes the *"Platform token environment variable"*, and `--oauth-client-id` / `--oauth-client-secret` name an OAuth client's variables (**S2S-04** §3). These scripts download through a manifest, and Monaco accepts those flags only together with `--url` (it stops with an error when they are combined with a manifest download). Put the credential in the manifest instead: *"Reference the environment variable you have created in the platform token section of your manifest file"*, or for an OAuth client, *"Reference the environment variables you have created in the OAuth section of your manifest file"*
 - Monaco is pinned to v2.30.0 (released 09/23/2026); check the [releases page](https://github.com/Dynatrace/dynatrace-configuration-as-code/releases) before reuse and bump `MONACO_VERSION` / `$MonacoVersion`
-- Output is a folder `export-<tenant>-<timestamp>/` holding the Monaco manifest and the `project/` configuration
+- Output is a folder `export-<tenant>-<timestamp>/` holding the Monaco manifest and the `project_<tenant>/` configuration (Monaco appends the environment name to the project folder unless `--force` is passed)
 - With `SUA_PACKAGE=1` (Bash) or `-PackageForSUA` (PowerShell), the script also writes `configurationExport-<timestamp>.tar.gz` for the SaaS Upgrade Assistant (§1, Path B) — the export folder is kept either way, so Path A stays available
 
-> <sub>**Sources:** [monaco download flags, v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_command.go).</sub>
+> <sub>**Sources:** [monaco download flags, v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_command.go), [manifest download project naming, v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_configs.go), [create-platform-token (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/guides/create-platform-token), [monaco-api-support-and-access-handling (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling).</sub>
 
 ### Multi-Source Consolidation
 

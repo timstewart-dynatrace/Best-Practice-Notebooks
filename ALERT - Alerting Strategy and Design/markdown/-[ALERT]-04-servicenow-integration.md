@@ -1,6 +1,6 @@
 # ALERT-04: ITSM Integration: ServiceNow
 
-> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 04 of 05 | **Created:** June 2026 | **Last Updated:** 11/11/2026
+> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 04 of 05 | **Created:** June 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -23,8 +23,11 @@ For many enterprises, an alert is not "done" until it is an incident in ServiceN
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with AutomationEngine (Workflows) |
-| **ServiceNow** | An instance + a service account with rights to create incidents (Table API) or the Dynatrace-side connector configured |
+| **ServiceNow** | An instance + a service account with rights to create incidents (Table API) or the Dynatrace-side connector configured. The connector's ITSM user needs more than incident creation: *"Search, create, and update incidents (table incident)"*, read categories, subcategories and resolution codes (`sys_choice`), and *"Read assignment groups (table sys_user_group)"* |
+| **Outbound access** | The ServiceNow instance host added under **Settings** → **General** → **External requests**. Rungs 1 and 2 call it from a workflow, and *"All HTTP calls are validated against the global allowlist."* |
 | **Prior reading** | ALERT-01 (enrichment), ALERT-03 (routing) |
+
+> <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector) — *"You need to add a host pattern to allow Workflows to reach the ServiceNow APIs."*; [HTTP request action for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action) — *"All HTTP calls are validated against the global allowlist."*</sub>
 
 <a id="ladder"></a>
 ## 1. The Integration Ladder
@@ -136,7 +139,7 @@ Every rung shares one requirement: the Davis problem must already carry the meta
 
 If the problem fires without these, the incident lands in a default queue with no priority — the ITSM equivalent of "everything goes to one channel." Enrich upstream.
 
-> **Breaking — SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): `event.severity` is no longer defaulted.** *"Davis events and problems no longer default `event.severity` to `3`."* The priority row above assumes every problem carries a severity. Once 1.348 reaches your tenant, a problem whose events never set one arrives without it, so decide what the mapping does for a missing severity rather than letting it fall through; and if the trigger also filters on severity: *"Workflows with a Davis event/problem trigger that filter on `event.severity=3` expecting it to be defaulted, might need to be changed to filter for `Any` severity to keep being triggered."* Until 1.348 reaches your tenant, the defaulting behavior still applies.
+> **Breaking — SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): `event.severity` is no longer defaulted.** *"Davis events and problems no longer default `event.severity` to `3`."* The priority row above assumes every problem carries a severity. Once 1.348 reaches your tenant, a problem whose events never set one arrives without it, so decide what the mapping does for a missing severity rather than letting it fall through; and if the trigger also filters on severity: *"Workflows with a Davis event/problem trigger that filter on `event.severity=3` expecting it to be defaulted, might need to be changed to filter for `Any` severity to keep being triggered."* To restore a default at the source, the SaaS 1.348 notes add: *"Defaulting can be customized with a Davis event processor in OpenPipeline."* From SaaS 1.350 (rollout start 11/04/2026, staged tenant rollout), *"Davis problem processing now runs after OpenPipeline"*, so you can *"Set a default event.severity for certain event groups so it propagates to their problems."* Until 1.348 reaches your tenant, the defaulting behavior still applies.
 
 > **Harden whichever rung you pick.** One-way creation that silently fails is worse than no integration — problems open in Dynatrace but never reach the queue. Retry transient failures, dead-letter permanent ones (don't retry a 4xx), link the incident number back onto the problem, and monitor the workflow itself. WFLOW-05 §8 has the patterns.
 
@@ -150,6 +153,7 @@ If the problem fires without these, the incident lands in a default queue with n
 > - <sub>[Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"In a workflow, you reference Grail problem record fields through Jinja instead"* (its example is `{{ event()["event.name"] }}`); `{{ problem_link() }}` *"Evaluates only in workflows with a Davis problem trigger"*; on multi-entity problems, *"The problem carries the deduplicated union."*</sub>
 > - <sub>[Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"To browse past occurrences, explore available fields, and test filter conditions before configuring the trigger, run this query in a notebook"* (the query is `fetch dt.davis.problems`). Problem-trigger preview query validated on a live tenant 09/24/2026</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — GA, rollout start 10/12/2026; re-read 10/23/2026</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Davis problem processing now runs after OpenPipeline."*</sub>
 
 ---
 

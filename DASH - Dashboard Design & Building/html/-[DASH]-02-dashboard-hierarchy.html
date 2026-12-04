@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-02: Dashboard Hierarchy</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/26/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Not every stakeholder needs the same view. A well-designed dashboard strategy uses a three-tier hierarchy — Executive, Operations, and Engineering — where each tier serves a different audience with appropriate information density. This notebook defines each tier, explains how to select metrics and refresh cadence for each, and provides sample DQL queries representative of each level.</p>
@@ -179,7 +179,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code></td>
+<td><code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Prior Reading</strong></td>
@@ -290,6 +290,7 @@ For environments where SVG doesn't render
 // time:event.start bins each problem on the day it opened. The default (timestamp) is the
 // problem's last update, which counts old problems again on the day they were touched.
 fetch dt.davis.problems, from:-7d
+| filter dt.davis.is_duplicate == false
 | makeTimeseries problem_count = count(), interval:24h, time:event.start
 </code></pre>
 <h3>Example: Active Problem Count (Single Value)</h3>
@@ -297,7 +298,7 @@ fetch dt.davis.problems, from:-7d
 fetch dt.davis.problems, from:-24h
 | filter event.status == &quot;ACTIVE&quot;
 | filter dt.davis.is_duplicate == false
-| summarize active_count = countDistinct(event.id)
+| summarize active_count = countDistinctExact(event.id)
 </code></pre>
 <p><a id="operations-tier"></a></p>
 <h2>3. Operations Tier</h2>
@@ -328,7 +329,7 @@ fetch dt.davis.problems, from:-24h
 <tr>
 <td>Error rate by service</td>
 <td>Error count / total count</td>
-<td>Bar chart</td>
+<td>Categorical chart</td>
 </tr>
 <tr>
 <td>Log volume by level</td>
@@ -347,11 +348,14 @@ fetch dt.davis.problems, from:-24h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical">Categorical chart (DT docs)</a> — <em>&quot;compare their aggregated values rather than see them over time&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar">Bar chart (DT docs)</a> — <em>&quot;When you want to show the frequency of a single or a few (2-3) different categories over time.&quot;</em></sub></p>
+</blockquote>
 <h3>Example: Service Error Rate</h3>
-<pre><code class="language-dql">// Error rate by service — operations bar chart
+<pre><code class="language-dql">// Error rate by service — operations categorical chart
 fetch spans, from:-1h
 | filter span.kind == &quot;server&quot;
-| summarize {total = count(), errors = countIf(span.status_code == &quot;error&quot;)}, by:{dt.entity.service}
+| summarize {total = count(), errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)}, by:{dt.entity.service}
 | fieldsAdd error_rate = 100.0 * errors / total
 | sort error_rate desc
 | limit 10

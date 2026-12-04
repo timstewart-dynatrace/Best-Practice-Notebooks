@@ -1,6 +1,6 @@
 # WFLOW-04: Advanced Notification Routing
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Intelligent Alert Routing
 Not all alerts should go to everyone. This notebook covers conditional routing based on severity, team ownership, time of day, and escalation patterns.
@@ -24,7 +24,7 @@ Not all alerts should go to everyone. This notebook covers conditional routing b
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Platform subscription |
-| **Permissions** | `automation:workflows:write`; the workflow actor also needs `storage:events:read` for the Problem trigger |
+| **Permissions** | `automation:workflows:write`; the workflow actor also needs `storage:events:read` for the Problem trigger. To run this notebook's queries: `storage:system:read` and `storage:buckets:read` |
 | **Prior Knowledge** | **WFLOW-01** through **WFLOW-03** |
 | **Connections** | Slack and/or Teams connections configured |
 
@@ -34,7 +34,7 @@ SaaS 1.337 made ownership available on Smartscape nodes, for use from **Workflow
 
 Two documented routes:
 
-- **Route on ownership with the Ownership app's *Get owners* action.** Add a *Get owners* task after the Problem trigger. Its *Entity ids* input takes *"A Jinja expression, for example, `{{ event()["dt.entity.host"] }}`"*, but that field is rarely set on a problem (33 of 4,244 problems over 7 days on the validation tenant, 10/06/2026). Pass the problem's entities instead, `{{ event()["affected_entity_ids"] | join(",") }}`; the input takes several: *"Use a comma or semicolon to separate multiple IDs."* `affected_entity_ids` still works but is deprecated: *"affected_entity_ids in favor of smartscape.affected_entities"* ([Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification)). The action's documented example is a classic entity-ID field, and the page does not say whether it resolves Smartscape node IDs, so check the output of one run before passing `smartscape.affected_entities` IDs instead. Note also that the classic field names only `ENVIRONMENT-0000000000000001` on problems whose entity exists only in Smartscape (1,479 AWS EC2 problems over 7 days on the validation tenant, 11/11/2026), which no ownership lookup can resolve to a team. The output carries `slackChannels`, `msTeams`, `email` and `jira`, and each is a list per team (*"A list of Slack contact details per team"*), not a single channel ([Actions for Ownership (DT docs)](https://docs.dynatrace.com/docs/deliver/ownership/ownership-app/ownership-actions)). Loop the Slack task over `result("get_owners").slackChannels` with the **Loop task** option and take the channel from each item; run the workflow once and read an item's shape in the Results tab before wiring it. That replaces hard-coded team names in the workflow.
+- **Route on ownership with the Ownership app's *Get owners* action.** Add a *Get owners* task after the Problem trigger. Its *Entity ids* input takes *"A Jinja expression, for example, `{{ event()["dt.entity.host"] }}`"*, but that field is rarely set on a problem (33 of 4,244 problems over 7 days on the validation tenant, 10/06/2026). Pass the problem's entities instead, `{{ event()["affected_entity_ids"] | join(",") }}`; the input takes several: *"Use a comma or semicolon to separate multiple IDs."* `affected_entity_ids` still works but is deprecated: *"affected_entity_ids in favor of smartscape.affected_entities"* ([Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification)). The page says the action gets owners *"by querying teams associated with Ownership-enriched Smartscape nodes or classic entities that are deprecated"*, but its input example is still a classic entity-ID field, so check the output of one run before passing `smartscape.affected_entities` IDs instead. Note also that the classic field names only `ENVIRONMENT-0000000000000001` on problems whose entity exists only in Smartscape (1,479 AWS EC2 problems over 7 days on the validation tenant, 11/11/2026), which no ownership lookup can resolve to a team. The output carries `slackChannels`, `msTeams`, `email` and `jira`, and each is a list per team (*"A list of Slack contact details per team"*), not a single channel ([Actions for Ownership (DT docs)](https://docs.dynatrace.com/docs/deliver/ownership/ownership-app/ownership-actions)). Loop the Slack task over `result("get_owners").slackChannels` with the **Loop task** option and take the channel from each item; run the workflow once and read an item's shape in the Results tab before wiring it. That replaces hard-coded team names in the workflow.
 - **Or route on `primary_tags.team`** in the trigger's custom filter or a task condition. *"Dynatrace enriches all derived signals (service metrics, Davis events, and problems) with the same tags."* ([Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags)). The matcher is `primary_tags.team == "payments"`. Verify your entities carry the tag first: on the validation tenant `primary_tags.team` was null on every problem (09/24/2026).
 
 **FAQ-21 §5** covers ownership coverage and the Problem fields mapping in depth.
@@ -170,7 +170,7 @@ Read any field a problem may lack with `.get()` and a default. The reference doc
 
 The problem record carries severity as `event.severity`: *"Severity is expressed as a numeric value from 1 (the most critical state) to 5 (purely informational event)."* The levels are named 1 Critical, 2 Major, 3 Minor, 4 Warning and 5 Informational. There is no `CRITICAL`/`HIGH`/`MEDIUM`/`LOW` string on the record, so conditions comparing against those strings are false for every problem.
 
-Problems carry only the first three levels. *"The problem inherits the highest (most critical) severity across all grouped events."* *"Warning and Informational events appear in the event list and can be grouped into a problem by problem correlation, but they don't raise problems on their own."* On the validation tenant, 3,755 of 4,244 problems in the 7 days to 10/06/2026 carried `3` and the other 489 carried `1`; none carried `2`, `4` or `5`. Route on the tiers below:
+Warning and Informational events do not raise problems on their own, so problems normally carry only the first three levels. *"The problem inherits the highest (most critical) severity across all grouped events."* *"Warning and Informational events appear in the event list and can be grouped into a problem by problem correlation, but they don't raise problems on their own."* On the validation tenant, 3,755 of 4,244 problems in the 7 days to 10/06/2026 carried `3` and the other 489 carried `1`; none carried `2`, `4` or `5`. A problem can still carry `4` or `5`: with SaaS 1.350 (rollout start 11/04/2026, staged tenant rollout) Davis problem processing runs after OpenPipeline, so a Davis event processor can *"Set a default event.severity for certain event groups so it propagates to their problems."* The same tenant now runs such a processor: 22,245 of 22,265 problems in the 30 days to 11/30/2026 carried `5`. Check `event.severity` on your own problems before choosing tiers. Route on the tiers below; the Minor condition (`>= 3`) also catches `4` and `5`:
 
 | `event.severity` | Actions |
 |----------|----------|
@@ -178,11 +178,11 @@ Problems carry only the first three levels. *"The problem inherits the highest (
 | **2 (Major)** | Slack #alerts-production + email to the team |
 | **3 (Minor)**, or unset | Slack #alerts-production |
 
-To drop low tiers before any condition runs, set the Problem trigger's **Severity** filter: *"Selecting a severity level triggers the workflow for that level and all higher (more critical) levels."*
+To drop low tiers before any condition runs, set the Problem trigger's **Severity** filter: *"Selecting a severity level triggers the workflow for that level and all higher (more critical) levels."* A Minor filter therefore drops problems that carry `4` or `5`.
 
 > **Breaking — SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): severity is no longer defaulted.** *"Davis events and problems no longer default `event.severity` to `3`."* A severity filter that was matching the default stops matching once 1.348 reaches your tenant: *"Workflows with a Davis event/problem trigger that filter on `event.severity=3` expecting it to be defaulted, might need to be changed to filter for `Any` severity to keep being triggered."* Before relying on severity tiers, check which event sources actually **set** a severity. For sources that do not, route on `event.category`, ownership or tags instead, or restore a default with a Davis event OpenPipeline processor. Until 1.348 reaches your tenant, the defaulting behavior still applies and the conditions below keep working. The `int(5)` in them treats a missing severity as the least severe tier, so an unset severity lands with Minor and never pages. **FAQ-21 §6** carries the same note.
 >
-> <sub>**Sources:** [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity), [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — GA, rollout start 10/12/2026; re-read 10/23/2026. **Dictionary:** `event.severity` (`stable`, type `long`), read 11/11/2026.</sub>
+> <sub>**Sources:** [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity), [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — GA, rollout start 10/12/2026; re-read 10/23/2026. [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — rollout start 11/04/2026; *"Set a default event.severity for certain event groups so it propagates to their problems."* Tenant: `fetch dt.davis.problems, from:-30d | summarize n = countDistinctExact(event.id), by:{event.severity}`, run 11/30/2026. **Dictionary:** `event.severity` (`stable`, type `long`), read 11/11/2026.</sub>
 
 ![Severity-Based Notification Routing](images/04-notification-routing.png)
 
@@ -192,7 +192,7 @@ To drop low tiers before any condition runs, set the Problem trigger's **Severit
 | 1 (Critical) | PagerDuty page + Slack #alerts-urgent | Page on-call |
 | 2 (Major) | Slack alert + email | #alerts-production and the team inbox |
 | 3 (Minor), or unset | Slack alert | #alerts-production; `int(5)` puts an unset severity here |
-| 4–5 (Warning, Informational) | No problem raised | These events never open a problem on their own |
+| 4–5 (Warning, Informational) | Normally no problem | These events don't open a problem on their own; a problem that carries 4–5 (processor-set default, SaaS 1.350) meets the `>= 3` condition and goes to Slack |
 Condition syntax: each task has `conditions: {states: {}, custom: '{{ sev <= 1 }}', else: SKIP}`, where sev is `(event().get("event.severity") | int(5))`. Task options: `retry.count: 3`, `waitBefore: 1800` (seconds), `predecessors: [enrich_task]`. See WFLOW-04 §2 (conditions) and §6 (escalation).
 For environments where SVG doesn't render
 -->
@@ -532,7 +532,7 @@ The same effect needs no waiting task at all: create a second workflow whose Pro
 | 3 (Minor) | Staging | Slack (daily digest) |
 | unset (SaaS 1.348+) | Any | Slack (daily digest), until the source sets a severity |
 
-Levels 4 (Warning) and 5 (Informational) do not raise problems on their own (§3), so a problem-triggered workflow needs no row for them.
+Levels 4 (Warning) and 5 (Informational) do not raise problems on their own (§3). A problem can carry them when a Davis event processor sets that severity (SaaS 1.350, §3); if yours does, give them a row.
 
 ### Complete Multi-Channel Workflow
 
@@ -646,6 +646,7 @@ fetch dt.system.events, from:-7d
 fetch dt.system.events, from:-7d
 | filter event.kind == "WORKFLOW_EVENT"
 | filter event.type == "ACTION_EXECUTION"
+| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.servicenow"})
 | filter dt.automation_engine.state.is_final == true
 | summarize executions = count(), by:{dt.automation_engine.action.app, dt.automation_engine.action.function}
 | sort executions desc
@@ -695,7 +696,7 @@ With routing configured, integrate with incident management:
 ### Key Takeaways
 
 - **Conditions** live on each task: predecessor states, one custom Jinja expression, and an Else of Stop or Skip
-- **Severity routing** keys on `event.severity` 1 Critical / 2 Major / 3 Minor; problems never carry 4 or 5
+- **Severity routing** keys on `event.severity` 1 Critical / 2 Major / 3 Minor; problems can carry 4 or 5 when a Davis event processor sets that severity (SaaS 1.350)
 - **Team routing** uses `owner` / `dt.owner` tags (best in the trigger's tag filter) or Smartscape ownership — not management zones
 - **Time-based routing** reduces off-hours noise; pass a time zone to `now()`, which is UTC otherwise
 - **Escalation patterns** prevent missed alerts

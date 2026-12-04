@@ -1,6 +1,6 @@
 # BIZEV-04: Revenue Impact Analysis
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ When a Dynatrace detected problem fires, the immediate question from stakeholder
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:bizevents:read`, `storage:events:read` |
+| **Permissions** | `storage:bizevents:read`, `storage:events:read`, `storage:buckets:read` |
 | **Data** | Business events with revenue/amount fields; detected problems data |
 | **Knowledge** | BIZEV-01 through BIZEV-03, detected problems concepts |
 
@@ -49,6 +49,7 @@ Let's start by examining recent closed problems.
 // Recent closed detected problems with duration
 fetch dt.davis.problems, from:-7d
 | filter event.status == "CLOSED"
+| filter dt.davis.is_duplicate == false
 | fieldsAdd duration_min = resolved_problem_duration / 1m
 | fieldsKeep display_id, event.name, event.start, event.end, duration_min, event.category
 | sort event.start desc
@@ -268,6 +269,7 @@ fetch bizevents, from:-7d
 ```dql
 // Concurrent open problems over time — overlay with order volume chart
 fetch dt.davis.problems, from:-7d
+| filter dt.davis.is_duplicate == false
 | makeTimeseries open_problems = count(),
     spread: timeframe(from: event.start, to: coalesce(event.end, now()))
 ```

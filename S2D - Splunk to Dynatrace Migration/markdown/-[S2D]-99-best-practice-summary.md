@@ -1,6 +1,6 @@
 # S2D-99: Best Practice Summary
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 11/06/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -43,7 +43,7 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 | 4 | Map Splunk indexes to Dynatrace buckets | Each Splunk index maps to a Grail bucket; document the mapping before translation | Critical | Process |
 | 5 | Validate log availability before query translation | Run DQL validation queries (S2D-02) before attempting SPL-to-DQL conversion | Critical | Process |
 | 6 | Compare log volumes between platforms | Run equivalent time-bounded queries in both Splunk and Dynatrace to confirm counts match | Recommended | Validation |
-| 91 | Do not plan to migrate historical Splunk data | Log ingest drops records older than the log age limit — 72 hours for environments created after SaaS 1.348, 24 hours for older ones unless raised on request. Keep Splunk or an archive readable for the required retention period, and run both platforms until Dynatrace holds the look-back your dashboards and alerts need (S2D-01) | Critical | Process |
+| 91 | Do not plan to migrate historical Splunk data | Log ingest drops records older than the log age limit — 72 hours for environments created in SaaS 1.348+, 24 hours for older ones unless raised on request. Keep Splunk or an archive readable for the required retention period, and run both platforms until Dynatrace holds the look-back your dashboards and alerts need (S2D-01) | Critical | Process |
 
 <a id="log-discovery-and-validation"></a>
 ## 2. Log Discovery and Validation
@@ -51,12 +51,14 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|----------------|----------|----------|
 | 7 | Set log ingest rules at the host-group level | Use host-group scope, not per-host | Recommended | Configuration |
-| 8 | Enable OneAgent log content access | `oneagentctl --set-app-log-content-access=true` on every monitored host | Critical | Configuration |
-| 9 | Configure custom log sources for non-standard paths | Settings > Log Monitoring > Custom log sources; specify the exact file path pattern | Recommended | Configuration |
-| 10 | Configure timestamp and splitting rules for multi-line logs | Settings > Log Monitoring > Timestamp and splitting; set the timestamp pattern and line separator | Recommended | Configuration |
+| 8 | Verify OneAgent log content access | `oneagentctl --get-app-log-content-access` (default `true`); run `oneagentctl --set-app-log-content-access=true` only on hosts where it was turned off | Critical | Configuration |
+| 9 | Configure custom log sources for non-standard paths | Settings > Collect and capture > Log monitoring > Configure log module > Sources; specify the exact file path pattern | Recommended | Configuration |
+| 10 | Configure timestamp and splitting rules for multi-line logs | Settings > Collect and capture > Log monitoring > Configure log module > Timestamp/splitting rules; set the timestamp pattern and line separator | Recommended | Configuration |
 | 11 | Validate by host name first, then by log source path | Use `matchesPhrase(host.name, "...")` then `matchesPhrase(log.source, "...")` | Recommended | Validation |
 | 12 | For Kubernetes, validate by cluster then namespace then deployment | Filter chain: `k8s.cluster.name` -> `k8s.namespace.name` -> `k8s.deployment.name` | Recommended | Validation |
-| 13 | Remember: host-level OneAgent settings override environment settings | If log monitoring is disabled on the OneAgent, environment-level ingest rules will not apply | Critical | Configuration |
+| 13 | Check log monitoring at host scope as well as environment scope | If log monitoring is disabled on the OneAgent, environment-level ingest rules will not apply | Critical | Configuration |
+
+> <sub>**Sources:** [Custom log source (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-custom-log-source) — row 9: *"Settings > Collect and capture > Log monitoring > Configure log module > Sources"*; [Timestamp/splitting configuration (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-timestamp-configuration) — row 10: *"Settings > Collect and capture > Log monitoring > Configure log module > Timestamp/splitting rules"*; [Customize OneAgent installation on Linux (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/installation-and-operation/linux/installation/customize-oneagent-installation-on-linux) — row 8: *"Log Monitoring Default value: true When set to true, allows OneAgent to access log files for the purpose of Log Monitoring"*.</sub>
 
 <a id="query-translation-spl-to-dql"></a>
 ## 3. Query Translation (SPL to DQL)
@@ -86,13 +88,13 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|----------------|----------|----------|
-| 31 | Apply the threshold translation formula | `Splunk Threshold = DT Threshold x DT Violating Samples` | Critical | Alerting |
+| 31 | Apply the threshold translation formula | `Splunk Threshold = DT Threshold x DT Violating Samples`, as a floor: each violating sample must exceed the threshold on its own, so errors spread evenly across the window may never fire (**S2D-04**, Threshold Translation Formula) | Critical | Alerting |
 | 32 | Use the "Alert Reimagined" strategy as default | Threshold: calculated, Sliding Window: match Splunk timeframe, Violating Samples: 2-3, Dealerting Samples: how many back-to-normal samples close the event | Recommended | Alerting |
 | 33 | Set Anomaly Detector query interval to 1 minute | `interval:1m` in `makeTimeseries` | Critical | Alerting |
 | 34 | Set the sliding window to match Splunk query timeframe | Max: 60 minutes. If Splunk timeframe is 15m, set sliding window to 15 | Critical | Alerting |
 | 35 | Do not map Splunk suppression onto dealerting samples | Dealerting controls when an open event closes; Splunk suppress controls re-notification. Handle re-notification in the routing workflow | Recommended | Alerting |
 | 36 | Use `by:{dt.entity.cloud_application}` for entity association on logs | Ties alerts to the workload entity. The field is `deprecated` in the semantic dictionary, but its Smartscape successors (`dt.smartscape.k8s_deployment` and siblings) are not on log records yet (10/14/2026); switch once they are | Recommended | Alerting |
-| 37 | Prefer Anomaly Detectors over Workflows when timeframe is 60 min or less | Per-minute evaluation and Davis correlation; queries are billed, so use Delay to reduce executions | Critical | Alerting |
+| 37 | Prefer Anomaly Detectors over Workflows when timeframe is 60 min or less | Per-minute evaluation and Davis correlation; queries are billed, so use Delay to reduce executions, and alert on `dt.log.status_per_entity_count` instead of a log query where its dimensions fit (compare it with your logs for each target first; **S2D-04**, Migration Strategies) | Critical | Alerting |
 | 38 | If alert timeframe exceeds 60 minutes, use Workflows or ArrayMovingSum | Anomaly Detectors max sliding window = 60 minutes | Critical | Alerting |
 | 39 | Use the data-driven strategy when historical data is available | Analyze per-minute samples (24 h or less per query at 1-minute resolution; repeat for several days) | Recommended | Alerting |
 | 40 | Validate the alert query returns timeseries data before configuring | Run the query in a notebook first; confirm `makeTimeseries` output | Critical | Validation |
@@ -108,8 +110,8 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 | 44 | Set event timeout in the JavaScript event creation step | `timeout: 15` (minutes) to auto-expire events | Recommended | Alerting |
 | 45 | Workflow-posted events: refresh by resending; timeout defaults to 15 minutes, capped at 360 | [Ingest an event (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event): *"Problem-opening events can be refreshed and therefore kept open by sending the same payload again."* *"If not set, 15 is used."* *"capped to a maximum of 360 minutes (6 hours)"* | Critical | Alerting |
 | 46 | Workflow events are NOT correlated by Dynatrace Intelligence | No root-cause analysis or problem grouping | Recommended | Alerting |
-| 47 | Account for workflow license consumption | Every standard workflow is billed per hour it exists, regardless of how often it runs; the DQL it executes is billed separately as query consumption | Recommended | Licensing |
-| 48 | For business-hours-only alerting, filter by hour in the Dynatrace Intelligence query instead of using a Workflow | `fieldsAdd hour = getHour(timestamp, timezone:"America/New_York")` then `filter hour >= 8 and hour < 18` (queries run in UTC; set your time zone) | Recommended | Alerting |
+| 47 | Account for workflow license consumption | Every standard workflow is billed per hour it exists, regardless of how often it runs; each execution also consumes Standard Function Calls, and the DQL it executes is billed separately as query consumption | Recommended | Licensing |
+| 48 | For business-hours-only alerting, filter by hour in the Dynatrace Intelligence query instead of using a Workflow | `fieldsAdd hour = getHour(timestamp, timezone:"America/New_York")` then `filter hour >= 8 and hour < 18` (always set your time zone; without it `getHour` uses the query request's time zone) | Recommended | Alerting |
 
 <a id="extended-timeframes-arraymovingsum"></a>
 ## 6. Extended Timeframes (ArrayMovingSum)
@@ -143,11 +145,11 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|----------------|----------|----------|
 | 63 | Layout: top row = single-value KPIs, middle = time-series trends, bottom = detail tables | Standard 3-tier dashboard layout | Recommended | Design |
-| 64 | Use dashboard variables for interactive filtering | Define `$cluster`, `$namespace`, `$deployment` variables with query-backed dropdowns | Recommended | Design |
+| 64 | Use dashboard variables for interactive filtering | Define `$k8s_cluster`, `$k8s_namespace`, `$k8s_deployment` variables with query-backed dropdowns | Recommended | Design |
 | 65 | Populate dropdown variables with DQL | `fetch logs, from:-1h \| summarize count(), by:{field} \| fields field \| sort field asc` | Recommended | Design |
 | 66 | Use consistent time intervals across related charts on the same dashboard | All trend charts should use the same `interval:` value | Recommended | Design |
 | 67 | Map Splunk gauges to the Gauge or Meter bar visualization | Radial gauge → Gauge; filler/marker gauge → Meter bar or Gauge | Recommended | Design |
-| 68 | Create Log Searcher dashboards for investigation | VM version: variables for `host_name` and `log_source`. K8s version: variables for `cluster`, `namespace`, `deployment` | Recommended | Design |
+| 68 | Create Log Searcher dashboards for investigation | VM version: variables for `host_name` and `log_source`. K8s version: variables for `k8s_cluster`, `k8s_namespace`, `k8s_deployment` | Recommended | Design |
 | 69 | Validate migrated dashboard data against Splunk | Compare identical time ranges side-by-side before decommissioning Splunk dashboards | Critical | Validation |
 
 <a id="naming-standards"></a>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-01: Splunk to Dynatrace Migration - Getting Started</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook series provides comprehensive guidance for migrating monitoring capabilities from Splunk to Dynatrace. Whether you're moving dashboards, alerts, reports, or log queries, these notebooks will help you understand the key differences between platforms and make informed translation decisions.</p>
@@ -264,10 +264,13 @@ For environments where SVG doesn't render
 <tr>
 <td><strong>Retention</strong></td>
 <td>Index-based</td>
-<td>Bucket-based with tiered storage</td>
+<td>Bucket-based; retention is set per bucket</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/data-model">Grail data model (DT docs)</a> — Retention row: <em>&quot;creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period&quot;</em>.</sub></p>
+</blockquote>
 <h3>Alerting Model</h3>
 <table>
 <thead>
@@ -340,7 +343,7 @@ For environments where SVG doesn't render
 </ol>
 <h3>Historical Splunk Data</h3>
 <p>Data already stored in Splunk indexes is <strong>not migrated</strong> into Dynatrace log storage. The migration moves configuration — queries, alerts, dashboards — and Dynatrace holds log data only from the point ingest starts. Replaying a bulk export of Splunk history through log ingest does not work either: <em>&quot;The event is dropped if it contains a timestamp older than the configured log age limit.&quot;</em></p>
-<p>That limit depends on when the environment was created: <em>&quot;For environments created after Dynatrace version 1.348 was released, the default log age limit is 72 hours.&quot;</em> Older environments default to 24 hours, which Dynatrace Support can raise to 72 hours on request. Either way the window covers days, not the months or years a Splunk index holds. If you replay recent days to close a gap and cannot confirm your environment's limit, plan for 24 hours.</p>
+<p>That limit depends on when the environment was created: <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em> Older environments default to 24 hours, which Dynatrace Support can raise to 72 hours on request. Either way the window covers days, not the months or years a Splunk index holds. If you replay recent days to close a gap and cannot confirm your environment's limit, plan for 24 hours.</p>
 <p>Plan for history instead:</p>
 <ol>
 <li><strong>Keep historical data readable outside Dynatrace</strong> - Keep Splunk searchable, or move the data to an archive, for as long as your audit, compliance or investigation requirements say it must be kept.</li>

@@ -1,6 +1,6 @@
 # MOBL-11: Dashboards & Alerting
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 11/11/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -25,7 +25,7 @@ Effective mobile monitoring requires more than raw telemetry -- you need dashboa
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail enabled |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:events:read` (problems) |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:events:read` (problems), `storage:buckets:read`, `storage:smartscape:read` |
 | **Dashboard Permissions** | `document:documents:write` for creating and editing dashboards |
 | **Workflow Permissions** | `automation:workflows:write` for configuring alert-triggered workflows |
 | **Mobile App** | At least one mobile application with active sessions and crash data |
@@ -167,6 +167,10 @@ fetch user.sessions, from:-7d
 ```
 
 This query counts mobile sessions per hour (one `user.sessions` record per session) over the past 7 days. Use it as a dashboard tile to spot usage patterns (peak hours, weekday vs weekend) and detect sudden drops that may indicate an outage or broken update.
+
+> **OneAgent for Mobile 8.351 (published 10/27/2026, rollout from 11/18/2026).** *"For RUM on Latest Dynatrace, OneAgent for Mobile now uses new rules to start and end user sessions."* This tile counts sessions, so expect it, and the **Session Drop** baseline in § 5, to shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as an outage or a change in user behaviour. MOBL-01 lists the new rules.
+>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"For RUM on Latest Dynatrace, OneAgent for Mobile now uses new rules to start and end user sessions."* **Derived:** the shift in session counts follows from the new start and end rules.</sub>
 
 <a id="metric-alerts"></a>
 

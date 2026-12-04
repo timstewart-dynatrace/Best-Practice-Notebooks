@@ -1,6 +1,6 @@
 # WFLOW-09: Security, Governance & Monitoring
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/01/2026
 
 ## Production Best Practices
 This last core notebook covers workflow security, governance, observability, and operational best practices for running workflows in production.
@@ -173,7 +173,7 @@ The Dynatrace Slack action authenticates as a Slack app (bot token), not as a us
 
 > <sub>**Slack docs:** [chat.write scope (docs.slack.dev)](https://docs.slack.dev/reference/scopes/chat.write/) — *"Send messages as your Slack app"*; [chat.write.public scope (docs.slack.dev)](https://docs.slack.dev/reference/scopes/chat.write.public/) — allows posting to channels the app isn't a member of, requires `chat:write` too.</sub>
 
-**Token type:** the Slack connection takes a bot token (OAuth app, the path above); it has no webhook option. An incoming webhook can only be called from an HTTP Request task, and it is pinned to one channel and loses the ability to update / delete / thread messages, react with emoji, or use Block Kit interactivity. WFLOW-03 documents the webhook variant for the minimal case; production Slack integrations should use the OAuth app.
+**Token type:** the Slack connection takes a bot token (OAuth app, the path above); it has no webhook option. An incoming webhook can only be called from an HTTP Request task, and it is pinned to one channel and loses the ability to update / delete / thread messages, react with emoji, or use Block Kit interactivity. WFLOW-03 sets up the Slack connection with a bot token and names the HTTP Request task as the route for an incoming webhook. Production Slack integrations should use the OAuth app.
 
 ### 3.2 PagerDuty — Events API v2 Integration Key vs REST API Key
 
@@ -208,11 +208,11 @@ In community practice, security teams push toward OAuth by policy — many forbi
 - read assignment groups (table `sys_user_group`);
 - read resolution codes (table `sys_choice`, element `close_code`).
 
-Grant these through a narrow custom role and *avoid `admin`* — WFLOW-05 §4 already calls out least privilege.
+Grant these through a narrow custom role and *avoid `admin`*. The setup page adds: *"Use a dedicated service user for the connection."*
 
-**Dynatrace side.** Create the connection under **Settings → Connections → ServiceNow** (one per ServiceNow environment), and grant `app-settings:objects:read` in **Workflows → Settings → Authorization settings**.
+**Dynatrace side.** Create the connection under **Settings → Connections → ServiceNow**, on the **Tables API** tab (one per ServiceNow environment), and grant `app-settings:objects:read` in **Workflows → Settings → Authorization settings**.
 
-> <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector) — *"Either use basic authentication or OAuth client credentials. For Basic Authentication , provide your username and password. For OAuth Client Credentials , provide your client id and client secret."* and *"Search, create and update incidents (table incident )"*.</sub>
+> <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector) — *"Go to Settings > Connections > ServiceNow. Select the Tables API tab."*, *"Either use basic authentication or OAuth client credentials. For Basic Authentication , provide your username and password. For OAuth Client Credentials , provide your client id and client secret."* and *"Search, create and update incidents (table incident )"*.</sub>
 
 ### 3.4 Rotation Patterns Without Breaking In-Flight Workflows
 
@@ -225,7 +225,7 @@ The instinct on rotation day is *"update the secret value and save."* That works
 5. **Revoke the old credential** at the vendor. Only after revocation is the rotation complete — if the old credential still works, the rotation has only added a credential, not retired one.
 6. **Delete the old Dynatrace Connection**.
 
-This pattern adds one day of dual-credential window, but no workflow ever runs against an invalid token. With the naive "edit the secret value in place" path, any task that calls the vendor between revocation and the update fails with the vendor's authentication error.
+This pattern keeps both credentials valid for at least one execution cycle of the slowest workflow (step 4), but no workflow ever runs against an invalid token. With the naive "edit the secret value in place" path, any task that calls the vendor between revocation and the update fails with the vendor's authentication error.
 
 **When to rotate:**
 
@@ -303,7 +303,7 @@ fetch dt.system.events, from:-30d
 
 ### 3.6 Cross-References
 
-- **WFLOW-03** (§ Setting Up Connections, § Slack Notifications, § Microsoft Teams Notifications) — minimal Connection-creation walkthrough and webhook-vs-OAuth choice for Slack/Teams.
+- **WFLOW-03** (§ Setting Up Connections, § Slack Notifications, § Microsoft Teams Notifications) — minimal Connection-creation walkthrough: the Slack connection takes a bot token (no webhook option), the Teams connection a Teams Workflows webhook URL.
 - **WFLOW-05** (§ PagerDuty Setup, § ServiceNow Setup) — the workflow-task side: how to consume the credentials this section mints. WFLOW-05 §7 covers `dedupKey` and `correlation_id` patterns referenced above.
 - **WFLOW-06** (§ Slack Block Kit, § Teams Adaptive Cards) — message-template patterns that depend on the OAuth-app credential path (Block Kit interactivity is unavailable through Incoming Webhooks).
 
@@ -687,7 +687,7 @@ These queries are written as ad-hoc investigation patterns — copy into a Noteb
 - **Per-workflow drilldown** — parameterize the §5.4 lookup with a `dt.automation_engine.workflow.title` variable so SREs can pick a workflow from a dropdown.
 - **Cross-signal correlation** — the §5.5 failure list next to a Davis Problems tile filtered to the same time window, so failures and incidents appear side-by-side.
 
-Dashboard tile selection, variable binding, and layout patterns live in the **DASH** series — see *DASH-02 (tile types)*, *DASH-04 (variables and parameterization)*, and *DASH-06 (operational dashboards)*. The DQL stays the same; only the surface (Notebook section → dashboard tile) changes.
+Dashboard tile selection, variable binding, and layout patterns live in the **DASH** series — see *DASH-01 (fundamentals and tile types)*, *DASH-06 (variables and filters)*, and *DASH-04 (operations dashboards)*. The DQL stays the same; only the surface (Notebook section → dashboard tile) changes.
 
 <a id="alerting-on-workflows"></a>
 ## 6. Alerting on Workflows

@@ -1,6 +1,6 @@
 # ALERT-01: End-to-End Alerting Architecture
 
-> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 01 of 05 | **Created:** June 2026 | **Last Updated:** 11/09/2026
+> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 01 of 05 | **Created:** June 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -70,7 +70,7 @@ Each step down costs more to build and maintain. Staying as high as possible is 
 | Detection — automatic | Review & tune sensitivity | OOTB Davis (Settings 2.0) | included |
 | Detection — custom signal | Custom alert (analyzer + event template) | Settings (Anomaly Detection app before SaaS 1.344) → config-as-code | included for metric (`timeseries`) queries; a log or record query bills query usage on every evaluation |
 | Detection — cheap custom metric | Metric extraction from logs/spans | OpenPipeline | ingest cost, no query cost |
-| Detection — reliability | SLO + burn-rate alert | SLO app | included |
+| Detection — reliability | SLO + burn-rate alert | SLO app | included for a metric (`timeseries`) SLI; for an SLI over logs or other records, verify query billing against your rate card |
 | Convergence | Enrichment (team, area, service) so routing has something to filter | event template / primary Grail tags / entity tags / ownership | — |
 | Routing | Problem-trigger workflow | AutomationEngine — simple (no workflow-hours) vs multi-step (workflow-hours) | choose deliberately |
 | Destinations | Connector per channel | workflow connectors, or HTTP Request where there is none; existing classic integrations via alerting profiles | — |
@@ -80,7 +80,12 @@ Each step down costs more to build and maintain. Staying as high as possible is 
 
 > **What "included" means for a custom alert.** A custom alert runs its query on every evaluation, by default once a minute. A metric query costs nothing extra: *"Querying metrics with the DQL timeseries command is included with Metrics - Ingest & Process, regardless of where the query originates"*. A query over logs or other records is billed each time it runs, which is why the docs pair records-based alerts with a long window and execution delay: *"instead of the custom alert running 60 times per hour at the default 1-minute interval, it runs only once per hour."*
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*, [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics) — *"Querying metrics with the DQL timeseries command is included with Metrics - Ingest & Process, regardless of where the query originates"*, [Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"instead of the custom alert running 60 times per hour at the default 1-minute interval, it runs only once per hour."*</sub>
+> <sub>**Sources:**</sub>
+> - <sub>[Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
+> - <sub>[Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics) — *"Querying metrics with the DQL timeseries command is included with Metrics - Ingest & Process, regardless of where the query originates"*</sub>
+> - <sub>[Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"instead of the custom alert running 60 times per hour at the default 1-minute interval, it runs only once per hour."*</sub>
+> - <sub>[Service-level objectives (DT docs)](https://docs.dynatrace.com/docs/deliver/service-level-objectives) — *"Dynatrace SLOs are defined using DQL, allowing you to determine the SLI based on your chosen data"*; burn-rate alerting: *"create a custom alert and enter your SLI as a DQL query"*</sub>
+> - <sub>**Derived:** the SLO row applies the metrics-consumption quote to an SLI written as a `timeseries` query</sub>
 
 ### A noise control on the routing side
 

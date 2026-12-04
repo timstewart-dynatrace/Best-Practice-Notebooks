@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-10: Managed Cluster Architecture and Health Model</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 10 — Managed Cluster Architecture and Health Model | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 10 — Managed Cluster Architecture and Health Model | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -307,7 +307,7 @@ For environments where SVG doesn't render
 <td><code>ELASTICSEARCH_DATASTORE_PATH</code></td>
 <td><code>/elasticsearch</code></td>
 <td>Yes</td>
-<td>Yes — incremental, every 2 h by default</td>
+<td>Yes — incremental, every 2 h by default; Log Monitoring events only when <em>&quot;Include backup of Log Monitoring events&quot;</em> is selected, and user sessions can be excluded</td>
 </tr>
 <tr>
 <td><strong>Transactions store</strong></td>
@@ -451,9 +451,9 @@ For environments where SVG doesn't render
 <h2>6. Where Health Is Surfaced</h2>
 <p>Five places report cluster health. They overlap, but each has a job the others can't do.</p>
 <h3>6.1 Cluster Management Console (CMC)</h3>
-<p>The first stop for a human. <em>&quot;Home displays the Dynatrace Managed deployment overview, with a graphical representation of your deployment at a glance.&quot;</em> It also shows the date and storage location of the <strong>last backup</strong>. <em>&quot;Deployment status provides an overview of your Cluster infrastructure&quot;</em> — expand a node's row for its details. <strong>Events</strong> <em>&quot;lists log events by message and timestamp.&quot;</em> <strong>Audit log</strong> <em>&quot;lists events triggered by the cluster and selected configuration changes for all environments&quot;</em>, but only <em>&quot;changes related to cluster-wide configuration, licensing, storage quota, and permissions&quot;</em>. Environment-level entries come from the Audit Logs API. To test the Mission Control link on demand, open the <strong>Licensing</strong> page and select <strong>Check Mission Control connection</strong> in the upper-right corner.</p>
+<p>The first stop for a human. <em>&quot;Home displays the Dynatrace Managed deployment overview, with a graphical representation of your deployment at a glance.&quot;</em> It also shows the date and storage location of the <strong>last backup</strong>. <em>&quot;Deployment status provides an overview of your Cluster infrastructure&quot;</em> — expand a node's row for its details. <strong>Events</strong> <em>&quot;lists log events by message and timestamp.&quot;</em> <strong>Audit log</strong> <em>&quot;lists events triggered by the cluster and selected configuration changes for all environments&quot;</em>, but only <em>&quot;changes related to cluster-wide configuration, licensing, storage quota, and permissions&quot;</em>. Environment-level entries come from the Audit Logs API. To test the Mission Control link on demand, open the <strong>Licensing</strong> page, open its menu (horizontal dots) and select <strong>Check Mission Control connection</strong>.</p>
 <h3>6.2 Cluster event notifications</h3>
-<p>The built-in alarm system (§7). Recipients are set in CMC under <strong>Settings &gt; Emails &gt; Email notifications</strong>; delivery needs an SMTP server under <strong>Settings &gt; Emails &gt; SMTP server</strong>. The same page holds the <strong>emergency contacts</strong>, who <em>&quot;receive notifications from Dynatrace product experts in the event of catastrophic Managed Cluster states&quot;</em>.</p>
+<p>The built-in alarm system (§7). Recipients are set in CMC under <strong>Settings &gt; Emails &gt; Email notifications</strong>; how mail is delivered (your SMTP server, with or without Mission Control as fallback, or Mission Control alone) is set under <strong>Settings &gt; Emails &gt; SMTP server</strong>. The same page holds the <strong>emergency contacts</strong>, who <em>&quot;receive notifications from Dynatrace product experts in the event of catastrophic Managed Cluster states&quot;</em>.</p>
 <p>Each cluster event has two delivery columns in the docs: <strong>Email notification</strong> and <strong>MC notification</strong> (Mission Control). They differ event by event — some always email, some never do, and some are <em>Configurable</em>, which <em>&quot;means that you can turn the email notification for that event on or off through the Settings API&quot;</em> through the <code>builtin:cluster-events-notification-settings</code> schema at <code>/api/cluster/v2/settings/objects</code>. When no settings object exists, <em>&quot;all notifications trigger an email to configured recipients&quot;</em> — that default applies to the configurable events, not to events whose email column is <em>No</em>. <strong>The page contradicts itself, though.</strong> Its own example under <em>&quot;If the items list is empty, the default value is used&quot;</em> sets <code>transactionStorageTruncation</code> and <code>adaptiveLoadReductionActivated</code> to <code>sendEmail: false</code>. Don't rely on either reading: create the settings object explicitly (§9, step 3).</p>
 <h3>6.3 Self-monitoring — which one you have depends on licensing</h3>
 <p><em>&quot;Depending on your configuration, it stores data locally, sends it to Mission Control, or forwards it to a dedicated self-monitoring environment.&quot;</em> The three options aren't interchangeable:</p>
@@ -469,7 +469,7 @@ For environments where SVG doesn't render
 <tr>
 <td><strong>Local self-monitoring</strong></td>
 <td>An environment named <code>Local-Self-Monitoring</code> with <code>dsfm:</code> metrics and a <strong>Cluster health self-monitoring</strong> dashboard that shows <em>&quot;an indicator of whether the Managed Cluster has sufficient capacity for the current load&quot;</em>; it <em>&quot;does not count toward license consumption&quot;</em></td>
-<td><em>&quot;available only for Dynatrace Managed customers using Davis data units (DDUs) licensing&quot;</em>. A Dynatrace blog says otherwise: <em>&quot;A dedicated self-monitoring Dynatrace environment called Local self-monitoring is now enabled by default on all Dynatrace Managed Clusters.&quot;</em> Check your CMC</td>
+<td>The docs disagree. The local self-monitoring page: <em>&quot;available only for Dynatrace Managed customers using Davis data units (DDUs) licensing&quot;</em>. The self-monitoring overview: <em>&quot;Each Managed Cluster includes a dedicated local self-monitoring environment that keeps all data on-premises.&quot;</em> The hosted self-monitoring page: <em>&quot;All Managed Clusters have a local self-monitoring environment with internal metrics.&quot;</em> A Dynatrace blog sides with the second two: <em>&quot;A dedicated self-monitoring Dynatrace environment called Local self-monitoring is now enabled by default on all Dynatrace Managed Clusters.&quot;</em> Check your CMC</td>
 </tr>
 <tr>
 <td><strong>Hosted (premium) self-monitoring</strong></td>
@@ -503,6 +503,7 @@ For environments where SVG doesn't render
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console">Cluster Management Console (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-smtp-server-connection">Configure SMTP server connection (DT docs)</a> — <em>&quot;SMTP server with Mission Control fallback (default setting)&quot;</em>; <em>&quot;Select this to have MC send all email.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications">Configure Cluster event notifications (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference">Event notification reference (DT docs)</a></sub></li>
 <li><sub><a href="https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/">Proactive self-monitoring for Dynatrace Managed (Dynatrace blog)</a></sub></li>
@@ -637,7 +638,7 @@ For environments where SVG doesn't render
 <li><strong>Separate the volumes.</strong> Put Cassandra, Elasticsearch and transaction storage on separate disk volumes, never on NFS/CIFS.</li>
 <li><strong>Make the alarms land.</strong> Configure the SMTP server (<strong>Settings &gt; Emails &gt; SMTP server</strong>), set CMC email recipients to a monitored, shared destination, fill in the emergency contacts, and confirm a message arrives. Then create the <code>builtin:cluster-events-notification-settings</code> object with <code>sendEmail: true</code> for every configurable §7 event — don't rely on the default, because the docs disagree on whether truncation and Adaptive Load Reduction email when no object exists (§6.2).</li>
 <li><strong>Read what doesn't email.</strong> Review the CMC <strong>Events</strong> list at least weekly for the events that are never emailed — backup problems first.</li>
-<li><strong>Know your self-monitoring option.</strong> Work out whether you have local (DDU), hosted (Enterprise Success) or private (license-consuming) self-monitoring, and bookmark the dashboard you'd actually open.</li>
+<li><strong>Know your self-monitoring option.</strong> Work out whether you have local (check your CMC; the docs disagree on whether it needs DDU licensing), hosted (Enterprise Success) or private (license-consuming) self-monitoring, and bookmark the dashboard you'd actually open.</li>
 <li><strong>Add one external check.</strong> Poll <code>/api/v1.0/onpremise/cluster</code> from outside the cluster and alert on any node not <code>RUNNING</code>.</li>
 <li><strong>Walk the layers weekly, bottom-up</strong>: nodes → storage → capacity → connectivity → lifecycle. The rest of this series is one notebook per layer.</li>
 </ol>

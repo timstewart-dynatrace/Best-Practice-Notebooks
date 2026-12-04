@@ -1,6 +1,6 @@
 # IAM-04: Policy Authoring and Management
 
-> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 11/10/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Mastering Dynatrace Policy Syntax
 Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can perform. This notebook provides a comprehensive guide to policy authoring, from basic syntax to advanced patterns.
@@ -189,10 +189,11 @@ Specialized record tables follow the same `storage:<table>:read` shape — e.g. 
 ```
 ALLOW storage:buckets:read WHERE storage:bucket-name startsWith "default_";
 ALLOW storage:logs:read, storage:events:read, storage:metrics:read,
-      storage:entities:read, storage:bizevents:read, storage:spans:read;
+      storage:entities:read, storage:bizevents:read, storage:spans:read,
+      storage:smartscape:read;
 ```
 
-For system/audit data (the *Storage All System Data Read* managed policy), add `storage:system:read`:
+For system/audit data, add `storage:system:read` (the current *Read System Events* default policy grants it together with `storage:buckets:read WHERE storage:table-name = "dt.system.events"`):
 
 ```
 ALLOW storage:buckets:read;
@@ -216,7 +217,7 @@ ALLOW storage:logs:read, storage:events:read, storage:metrics:read,
 | `direct-shares` | Direct shares with users and groups | read, write, delete |
 | `environment-shares` | Shares with the whole environment | read, write, delete, claim |
 
-> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — permission list read 09/24/2026.</sub>
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — permission list read 09/24/2026; [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — Read System Events: *"Grants read access to all Dynatrace system events data."*</sub>
 
 ### Environment Roles (`environment:roles:*`)
 
@@ -256,8 +257,12 @@ Extension authorization splits into *definitions* (the extension package) and *c
 ALLOW extensions:definitions:read, extensions:definitions:write
 WHERE extensions:extension-name = "com.acme.payments";
 ALLOW extensions:configurations:read, extensions:configurations:write
-WHERE extensions:host-group startsWith "payments-";
+WHERE extensions:host-group IN ("payments-prod", "payments-staging");
 ```
+
+The `extensions:host`, `extensions:host-group`, `extensions:ag-group` and `extensions:management-zone` conditions accept only `=` and `IN` (no `startsWith`), so list each host group by name.
+
+> <sub>**Sources:** [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"extensions:host-group - A string that uniquely identifies a single host group for monitoring configuration assignment operators: IN , ="*. The same page lists `IN , =` for `extensions:host`, `extensions:ag-group` and `extensions:management-zone`.</sub>
 
 ### AppEngine Service Details (`app-engine:*`)
 
@@ -432,13 +437,24 @@ ALLOW storage:smartscape:read WHERE storage:dt.security_context MATCH('comp:db*'
 ## 5. Common Policy Patterns
 ![Policy Decision Tree](images/04-policy-decision-tree.png)
 <!-- MARKDOWN_TABLE_ALTERNATIVE
+| Question in the diagram | Answer | Policy Type | Recommendation |
+|-------------------------|--------|-------------|----------------|
+| Standard permission (logs, metrics, entities)? | YES | Default | Standard User (environment and app access — no observability table reads) plus All Grail data read access or the per-table Read Logs / Read Spans … policies |
+| Need to restrict by record field or condition? | YES | Custom | Custom policy with WHERE conditions |
+| Need to restrict by record field or condition? | NO | — | Review with Security; may need a new permission |
+
+Other common needs (not drawn in the diagram):
+
 | Need | Policy Type | Recommendation |
 |------|-------------|----------------|
-| Standard app and data access, unscoped | Default | Standard User (environment and app access — no Grail table reads) plus All Grail data read access or the per-table Read Logs / Read Spans … policies |
 | Read + limited write | Custom | Create scoped policy |
 | Full access | Default | Use the Admin User default policy |
 | Specific capability | Custom | Create targeted policy |
 -->
+
+The diagram's second question is about record fields such as `dt.security_context`, not segments: segments filter what a query shows and never change what a user may read — *"All queries, with or without segments, always respect data access permissions enforced by IAM policies."*
+
+> <sub>**Sources:** [Segment visibility (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility).</sub>
 
 ### Pattern 1: Read-Only Access
 
@@ -509,7 +525,9 @@ ALLOW storage:spans:read WHERE storage:bucket-name = "shared_spans";
 **Resolved when bound with `{"parameters": {"log-bucket": "checkout_logs", "span-bucket": "checkout_spans", "metric-bucket": "checkout_metrics"}}`:**
 
 ```
-ALLOW storage:buckets:read WHERE storage:bucket-name IN ("checkout_logs", "checkout_spans", "checkout_metrics");
+ALLOW storage:buckets:read WHERE storage:bucket-name = "checkout_logs";
+ALLOW storage:buckets:read WHERE storage:bucket-name = "checkout_spans";
+ALLOW storage:buckets:read WHERE storage:bucket-name = "checkout_metrics";
 ALLOW storage:buckets:read WHERE storage:bucket-name IN ("shared_logs", "shared_spans");
 ALLOW storage:logs:read    WHERE storage:bucket-name = "checkout_logs";
 ALLOW storage:spans:read   WHERE storage:bucket-name = "checkout_spans";
@@ -708,7 +726,7 @@ Groups can have both:
 ```
 Group: dt-checkout-editors
 ├── Default Policy: Standard User (environment and app access)
-├── Default Policy: Read Logs / Read Spans … (data access — Standard User has no Grail table reads)
+├── Default Policy: Read Logs / Read Spans … (data access — Standard User has no observability table reads)
 └── Custom Policy: checkout-write-access (team-specific writes)
 ```
 
@@ -834,9 +852,9 @@ See **AUTOM-03: Monaco** for full implementation details.
 ## 9. Policy Assessment Queries
 Use these queries to audit policy-related activity.
 
-> **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
+> **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads and read-only user and group list calls (POST to `…/organizational-levels/…`, which the IAM API documents as *"Get active users from organizational level Required scope: iam:users:read"*) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
 >
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs).</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
 
 ```dql
 // IAM API activity in this environment (policy changes themselves: account audit log)
@@ -855,6 +873,8 @@ fetch dt.system.events, from:-30d
 | filter event.kind == "AUDIT_EVENT"
 | filter in(event.type, {"POST", "PUT", "PATCH", "DELETE", "CREATE", "UPDATE"}) and contains(resource, "iam")
 | filter not startsWith(resource, "/lookups/")
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource, event.outcome
 | sort timestamp desc
 | limit 50

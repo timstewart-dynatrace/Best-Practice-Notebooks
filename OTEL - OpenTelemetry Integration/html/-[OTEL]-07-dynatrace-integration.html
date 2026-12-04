@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-07: Dynatrace OTLP Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Complete Setup for OpenTelemetry with Dynatrace</h2>
 <p>This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.</p>
@@ -346,16 +346,16 @@ For environments where SVG doesn't render
 <pre><code>Authorization: Api-Token &lt;your-full-token&gt;
 </code></pre>
 <h3>Token Type and Auth Scheme</h3>
-<p>The <code>Api-Token</code> scheme above is for <strong>classic API Tokens</strong> (prefix <code>dt0c01.*</code>). <strong>Platform Tokens</strong> (prefix <code>dt0u01.*</code> for user tokens, <code>dt0s16.*</code> for service-user tokens) use <code>Bearer ${TOKEN}</code> instead:</p>
+<p>The <code>Api-Token</code> scheme above is for <strong>classic API Tokens</strong> (prefix <code>dt0c01.*</code>). <strong>Platform Tokens</strong> (prefix <code>dt0s16.*</code>) use <code>Bearer ${TOKEN}</code> instead:</p>
 <pre><code># Classic API Token
 Authorization: Api-Token dt0c01.XXXXXXXX...
 
 # Platform Token (Gen3-preferred)
-Authorization: Bearer dt0u01.XXXXXXXX...
+Authorization: Bearer dt0s16.XXXXXXXX...
 </code></pre>
 <p>Using the wrong scheme returns <strong>401 Unauthorized</strong> even when the token has the correct scopes — a frequent first-deployment failure mode. Platform Tokens are preferred in Gen3 environments because they support fine-grained scopes via IAM policies. For OTLP ingest both token types work, with different scopes: a Platform Token needs <code>openpipeline:traces:ingest</code>, <code>openpipeline:metrics:ingest</code> and <code>openpipeline:logs:ingest</code>; a classic token needs the scopes in the table above.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api">OTLP API (DT docs)</a> — <em>&quot;To authenticate, use a platform token with <code>Bearer</code> in the <code>Authorization</code> HTTP header.&quot;</em> <em>&quot;The required scopes are <code>openpipeline:logs:ingest</code>, <code>openpipeline:metrics:ingest</code>, and <code>openpipeline:traces:ingest</code>.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication">API authentication (DT docs)</a> — <code>openTelemetryTrace.ingest</code>: <em>&quot;Grants permission to ingest OpenTelemetry traces.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api">OTLP API (DT docs)</a> — <em>&quot;To authenticate, use a platform token with <code>Bearer</code> in the <code>Authorization</code> HTTP header.&quot;</em> <em>&quot;The required scopes are <code>openpipeline:logs:ingest</code>, <code>openpipeline:metrics:ingest</code>, and <code>openpipeline:traces:ingest</code>.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication">API authentication (DT docs)</a> — <code>openTelemetryTrace.ingest</code>: <em>&quot;Grants permission to ingest OpenTelemetry traces.&quot;</em> <em>&quot;dt0s16 Platform Token enabling programmatic access to Dynatrace platform services.&quot;</em></sub></p>
 </blockquote>
 <p><a id="collector-configuration"></a></p>
 <h2>3. Collector Configuration</h2>
@@ -367,7 +367,7 @@ Authorization: Bearer dt0u01.XXXXXXXX...
 image: otel/opentelemetry-collector-contrib:latest
 
 # Production - the Dynatrace distribution, pinned (see §1 for what Dynatrace Support covers)
-image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:v0.48.0
+image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0
 
 # Test setups - Contrib, pinned (Dynatrace recommends Contrib for testing only)
 image: otel/opentelemetry-collector-contrib:0.151.0
@@ -390,7 +390,7 @@ processors:
   
   memory_limiter:
     check_interval: 1s
-    limit_mib: 800
+    limit_mib: 800       # Sized for a 1Gi container (Production row below); lower it, or use limit_percentage, for smaller limits
     spike_limit_mib: 200
 
   # Add service.name if missing
@@ -855,7 +855,7 @@ For environments where SVG does not render
 </tr>
 <tr>
 <td>Process-level metrics, process group detection</td>
-<td>OneAgent where installed; otherwise Collector <code>hostmetrics</code> + the OpenTelemetry Host Monitoring extension</td>
+<td>OneAgent where installed; otherwise Collector <code>hostmetrics</code> + the OpenTelemetry Host Monitoring extension + its OpenPipeline dynamic route</td>
 <td>OneAgent detects process groups automatically; the extension generates host and process entities from Collector data</td>
 </tr>
 <tr>
@@ -934,12 +934,13 @@ spec:
 <p>Configure OTel to use W3C propagation explicitly — some SDKs default to other formats:</p>
 <pre><code class="language-python">from opentelemetry.propagate import set_global_textmap
 from opentelemetry.propagators.composite import CompositePropagator
-from opentelemetry.propagators.w3c.traceparent import W3CTraceparentPropagator
-from opentelemetry.propagators.w3c.tracestate import W3CTracestatePropagator
+from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
+from opentelemetry.baggage.propagation import W3CBaggagePropagator
 
+# Same as the Python SDK default (OTEL_PROPAGATORS=tracecontext,baggage)
 set_global_textmap(CompositePropagator([
-    W3CTraceparentPropagator(),
-    W3CTracestatePropagator()
+    TraceContextTextMapPropagator(),
+    W3CBaggagePropagator()
 ]))
 </code></pre>
 <h3>9.6. Managing Collector Fleets with Bindplane</h3>
@@ -976,6 +977,7 @@ set_global_textmap(CompositePropagator([
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
+<li><sub><a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/main/opentelemetry-api/src/opentelemetry/propagate/__init__.py">propagate/<strong>init</strong>.py (OpenTelemetry Python GitHub)</a> — <em>&quot;setting OTEL_PROPAGATORS to tracecontext,baggage (which is the default value)&quot;</em>; <code>TraceContextTextMapPropagator</code> is in <code>opentelemetry/trace/propagation/tracecontext.py</code>, <code>W3CBaggagePropagator</code> in <code>opentelemetry/baggage/propagation</code></sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor">k8sattributes processor (OpenTelemetry Collector Contrib GitHub)</a></sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor">Cumulative to Delta processor (OpenTelemetry Collector Contrib GitHub)</a> — <em>&quot;Non-monotonic sums are excluded.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics">Configure OTLP Metrics (DT docs)</a></sub></li>
@@ -991,7 +993,7 @@ set_global_textmap(CompositePropagator([
 <li><sub><strong>Derived:</strong> §9.6 support boundary combines the Dynatrace OTel Collector support statement with the two manifests.</sub></li>
 <li><sub><a href="https://www.dynatrace.com/news/press-release/dynatrace-to-acquire-bindplane/">Dynatrace to acquire Bindplane (Dynatrace press release, 04/08/2026)</a> — <em>&quot;today announced it has signed a definitive agreement to acquire Bindplane&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a> — <em>&quot;The <code>dt.bindplane.*</code> namespace is now reserved exclusively for Bindplane.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/opentelemetry-host-monitoring">OpenTelemetry Host Monitoring extension (DT docs)</a> — <em>&quot;This extension automatically generates entities for hosts and their running processes.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/opentelemetry-host-monitoring">OpenTelemetry Host Monitoring extension (DT docs)</a> — <em>&quot;This extension automatically generates entities for hosts and their running processes.&quot;</em> and <em>&quot;To generate Smartscape nodes, set up an OpenPipeline dynamic route.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/extensions/develop-your-extensions/data-sources/prometheus-extensions">Prometheus data source (DT docs)</a> — <em>&quot;For high-volume Prometheus scraping in Kubernetes, and for new deployments, consider the OpenTelemetry Collector&quot;</em></sub></li>
 </ul>
 </blockquote>

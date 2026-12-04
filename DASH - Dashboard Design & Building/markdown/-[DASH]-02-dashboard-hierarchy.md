@@ -1,6 +1,6 @@
 # DASH-02: Dashboard Hierarchy
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 10/26/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -25,7 +25,7 @@ Not every stakeholder needs the same view. A well-designed dashboard strategy us
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail — the Dashboards app and DQL are not available on Dynatrace Managed, which keeps classic dashboards |
-| **Permissions** | `storage:logs:read`, `storage:metrics:read`, `storage:events:read`, `storage:spans:read` |
+| **Permissions** | `storage:logs:read`, `storage:metrics:read`, `storage:events:read`, `storage:spans:read`, `storage:buckets:read` |
 | **Prior Reading** | DASH-01: Dashboard Fundamentals |
 
 <a id="three-tier-model"></a>
@@ -91,6 +91,7 @@ Executive dashboards answer: **"Is the business healthy?"**
 // time:event.start bins each problem on the day it opened. The default (timestamp) is the
 // problem's last update, which counts old problems again on the day they were touched.
 fetch dt.davis.problems, from:-7d
+| filter dt.davis.is_duplicate == false
 | makeTimeseries problem_count = count(), interval:24h, time:event.start
 ```
 
@@ -101,7 +102,7 @@ fetch dt.davis.problems, from:-7d
 fetch dt.davis.problems, from:-24h
 | filter event.status == "ACTIVE"
 | filter dt.davis.is_duplicate == false
-| summarize active_count = countDistinct(event.id)
+| summarize active_count = countDistinctExact(event.id)
 ```
 
 <a id="operations-tier"></a>
@@ -123,18 +124,20 @@ Operations dashboards answer: **"What needs attention right now?"**
 | Metric | Query Approach | Tile Type |
 |--------|---------------|------------|
 | Service response time | Span duration by service | Line chart |
-| Error rate by service | Error count / total count | Bar chart |
+| Error rate by service | Error count / total count | Categorical chart |
 | Log volume by level | Log count timeseries | Stacked area |
 | Top 5 problem types | detected problem aggregation | Table |
 | Infrastructure CPU | Host CPU timeseries | Line chart |
 
+> <sub>**Sources:** [Categorical chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical) — *"compare their aggregated values rather than see them over time"*; [Bar chart (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*</sub>
+
 ### Example: Service Error Rate
 
 ```dql
-// Error rate by service — operations bar chart
+// Error rate by service — operations categorical chart
 fetch spans, from:-1h
 | filter span.kind == "server"
-| summarize {total = count(), errors = countIf(span.status_code == "error")}, by:{dt.entity.service}
+| summarize {total = count(), errors = countIf(span.status_code == "error" or http.response.status_code >= 500)}, by:{dt.entity.service}
 | fieldsAdd error_rate = 100.0 * errors / total
 | sort error_rate desc
 | limit 10

@@ -1,6 +1,6 @@
 # K8S-11: Multi-Tool Coexistence & Advanced Configuration
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 10/13/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Running Dynatrace Alongside Other Monitoring Tools
 Many organizations run multiple monitoring tools during migrations or for specialized use cases. This notebook covers patterns for running Dynatrace alongside tools like New Relic, Datadog, or Prometheus without conflicts.
@@ -24,7 +24,7 @@ Many organizations run multiple monitoring tools during migrations or for specia
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Kubernetes monitoring enabled |
-| **Kubernetes Cluster** | Dynatrace Operator v1.0+ installed |
+| **Kubernetes Cluster** | Dynatrace Operator 1.8.0+ installed (the `v1beta6` manifests below) |
 | **Knowledge** | Completed K8S-01 and K8S-02 |
 | **Scenario** | Running multiple monitoring tools |
 
@@ -281,7 +281,9 @@ spec:
 
 *"Only pod labels are detected, not workload (Deployment/StatefulSet) labels. To update a version, update the pod template and trigger a rollout. Patching labels directly with kubectl label on existing pods has no effect."* The other `app.kubernetes.io/*` labels above are good Kubernetes practice but are not read by this flag. Build label propagation needs webhook injection, so it works with `applicationMonitoring` and `cloudNativeFullStack` only.
 
-> <sub>**Sources:** [Version detection methods (DT docs)](https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest) — *"Only pod labels are detected, not workload (Deployment/StatefulSet) labels."*</sub>
+> **ActiveGate 1.351 (staged rollout from 12/01/2026).** *"ActiveGate now enriches Kubernetes telemetry with three release metadata fields: deployment.release_version, deployment.release_stage, and deployment.release_product."* *"You can filter and group workload, pod, and namespace metrics, Kubernetes entities, custom resources, and Prometheus metrics by the release that is running."* The note doesn't say which labels the values come from. Verify that your ActiveGates run 1.351 before you rely on these fields; until then, the flag and pod labels above are the working path.
+
+> <sub>**Sources:** [Version detection methods (DT docs)](https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest) — *"Only pod labels are detected, not workload (Deployment/StatefulSet) labels."*, [ActiveGate 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351) — *"ActiveGate now enriches Kubernetes telemetry with three release metadata fields"*</sub>
 
 <a id="injection-failure-policy"></a>
 ## 5. Injection Failure Policy
@@ -343,6 +345,11 @@ spec:
   # Resource configuration goes under templates
   templates:
     logMonitoring:
+      # Required by the DynaKube reference. The Operator resolves the Log Module image
+      # itself only from SaaS 1.350 with Operator 1.11; until then, set it here.
+      imageRef:
+        repository: public.ecr.aws/dynatrace/dynatrace-logmodule
+        tag: <tag>
       resources:
         requests:
           cpu: 100m
@@ -370,6 +377,7 @@ spec:
   logMonitoring: {}        # or ingestRuleMatchers, see below
   templates:
     logMonitoring:         # Resources go here
+      imageRef: ...        # Required (Log Module image)
       resources: ...
 ```
 
@@ -485,6 +493,11 @@ spec:
           cpu: 500m
           memory: 512Mi
     logMonitoring:
+      # Required by the DynaKube reference. The Operator resolves the Log Module image
+      # itself only from SaaS 1.350 with Operator 1.11; until then, set it here.
+      imageRef:
+        repository: public.ecr.aws/dynatrace/dynatrace-logmodule
+        tag: <tag>
       resources:
         requests:
           cpu: 100m
@@ -534,6 +547,7 @@ In this notebook, you learned:
 - [DynaKube feature flags (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-feature-flags)
 - [Annotate pods + namespaces (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/annotate)
 - [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters)
+- [Migrate to public registry (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-to-public-registry)
 - [Kubernetes recommended labels (kubernetes.io)](https://kubernetes.io/docs/concepts/overview/working-with-objects/common-labels/)
 - [Operator + DynaKube troubleshooting (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/troubleshooting)
 

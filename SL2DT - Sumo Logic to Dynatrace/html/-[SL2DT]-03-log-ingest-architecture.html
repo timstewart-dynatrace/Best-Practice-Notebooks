@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-03: Log Ingest Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> stand up Dynatrace ingest that produces parity with (or improvement over) the Sumo collector footprint. Design Grail buckets, deploy OneAgent + OTel + OpenPipeline pipelines, convert every Field Extraction Rule into an OpenPipeline processor.</p>
@@ -243,6 +243,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Platform Token (prefix <code>dt0s16.</code>) with these scopes, for runtime/query-time API calls (bucket read/write of data, log/settings read/write, OpenPipeline configuration through the Settings API):</p>
 <pre><code>storage:buckets:read, storage:buckets:write
 storage:logs:read, storage:logs:write
+storage:entities:read   (entityName() host lookup in §5)
 settings:objects:read, settings:objects:write   (includes OpenPipeline pipelines, ingest sources, routing)
 </code></pre>
 <p>Bucket-scoped IAM policies are <strong>not</strong> in this list: a platform token does not manage IAM. Policies, groups and bindings run on an OAuth client — see SL2DT-07 for the client and SL2DT-08 §4 for the Terraform side.</p>
@@ -375,8 +376,8 @@ fetch logs, from:-1h, bucket:{&quot;custom_logs_prod&quot;}
   --set-host-group=prod-web
 
 # Verify
-oneagentctl --get-host-tag
-oneagentctl --get-logmonitoring-enabled
+oneagentctl --get-host-tags
+oneagentctl --get-app-log-content-access
 </code></pre>
 <h3>AWS / Azure / GCP Hosts</h3>
 <p>VMs that ran a Sumo Installed Collector still need OneAgent — deploy it with your provisioning tooling (SL2DT-08 §7). The Clouds app (AWS) and the Azure / GCP integrations add the managed-service metrics and logs; they do not collect host log files or processes, so they complement OneAgent rather than replace it.</p>
@@ -403,9 +404,9 @@ spec:
       - attribute: k8s.namespace.name
         values: [&quot;prod-payments&quot;, &quot;prod-web&quot;, &quot;preprod-payments&quot;]
 </code></pre>
-<p><code>apiUrl</code> is the environment URL <em>&quot;including the <code>/api</code> path at the end&quot;</em> — on SaaS the <code>live.dynatrace.com</code> host, not the <code>apps.dynatrace.com</code> platform host. An <code>ingestRuleMatchers</code> entry has only <code>attribute</code> and <code>values</code> (there is no <code>operator</code>), and the documentation's examples list exact names — list each namespace rather than relying on wildcards. Plan the list up front: <em>&quot;This field is immutable once set.&quot;</em></p>
+<p><code>apiUrl</code> is the environment URL <em>&quot;including the <code>/api</code> path at the end&quot;</em> — on SaaS the <code>live.dynatrace.com</code> host, not the <code>apps.dynatrace.com</code> platform host. An <code>ingestRuleMatchers</code> entry has only <code>attribute</code> and <code>values</code> (there is no <code>operator</code>), and the documentation's examples list exact names — list each namespace rather than relying on wildcards. Plan the list up front: <em>&quot;This field is immutable. Once set, it will no longer be updated.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface">oneagentctl (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Capture host groupings</h3>
 <p>Tag hosts per team/environment. These tags feed the bucket routing in OpenPipeline.</p>
@@ -551,7 +552,7 @@ service:
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing-stage">OpenPipeline processing stage (DT docs)</a>.</sub></p>
 </blockquote>
 <p>Redaction (for example, masking card numbers) belongs in a dedicated masking/DQL processor stage — see OPLOGS-03 and OPIPE for the current redaction processor shape rather than a standalone <code>&quot;type&quot;: &quot;redact&quot;</code> block, which does not exist in the current API.</p>
-<p>Route-to-bucket is a separate concern from the pipeline's processors — it's handled by the pipeline's <code>storage</code> stage / bucket-assignment processor (<code>bucket_assignment_processor</code> in Terraform), not a top-level <code>targetBucket</code> field on the pipeline object.</p>
+<p>Route-to-bucket is a separate concern from the pipeline's processors — it's handled by the pipeline's <code>storage</code> stage / bucket-assignment processor (in Terraform, a <code>processor</code> with <code>type = &quot;bucketAssignment&quot;</code> and a nested <code>bucket_assignment { bucket_name = … }</code> block, inside <code>storage { processors { … } }</code>), not a top-level <code>targetBucket</code> field on the pipeline object.</p>
 <h3>Validation Queries</h3>
 <pre><code class="language-dql">// Check that parsing produces the expected fields
 fetch logs, from:-15m, bucket:{&quot;custom_logs_prod&quot;}

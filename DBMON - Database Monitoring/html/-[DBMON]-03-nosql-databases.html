@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-03: NoSQL Database Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/02/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers monitoring NoSQL databases with Dynatrace, including document stores (MongoDB, Cosmos DB), key-value stores (DynamoDB), and wide-column stores (Cassandra). You will learn how to analyze operation performance, read/write ratios, collection-level metrics, and replica health using distributed trace spans.</p>
@@ -184,7 +184,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:spans:read</code>, <code>storage:entities:read</code></td>
+<td><code>storage:spans:read</code>, <code>storage:entities:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -483,8 +483,8 @@ fetch spans, from:-1h
 </ul>
 <h3>Where to Go Deeper</h3>
 <ul>
-<li><strong>CLOUD series</strong> (9 notebooks) — Cloud-DB integration for DynamoDB (CloudWatch RU/throttling), Cosmos DB (Azure native), Cloud SQL / Spanner / Bigtable / Firestore (GCP)</li>
-<li><strong>AIOPS series</strong> — Davis anomaly detection on NoSQL throughput, error rate, and per-collection latency</li>
+<li><strong>CLOUD series</strong> (9 notebooks) — Cloud-DB integration for DynamoDB (AWS), Cosmos DB (Azure native), Cloud SQL / Spanner / Bigtable / Firestore (GCP)</li>
+<li><strong>AIOPS series</strong> — anomaly-detection mechanisms (static, auto-adaptive, seasonal) to apply to the NoSQL queries above</li>
 <li><strong>DBMON-05</strong> — Query analysis patterns including N+1 detection across NoSQL</li>
 </ul>
 <hr />

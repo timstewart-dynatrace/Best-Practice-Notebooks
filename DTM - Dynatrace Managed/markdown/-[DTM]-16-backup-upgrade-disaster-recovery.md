@@ -1,6 +1,6 @@
 # DTM-16: Backup, Upgrade, and Disaster Recovery
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 11/11/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/01/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -95,7 +95,7 @@ su - dynatrace -s /bin/bash -c "touch /nfs/dynatrace/backup/$(uname -n)"
 
 So *"The shared file system mount must be available at system restart."* Make it persistent, for example in `fstab`. Then a reboot during an NFS outage won't take Dynatrace down with it.
 
-If it happens anyway, the docs give the way out: *"Edit the <install-dir>/elasticsearch/config/elasticsearch.yml file. Remove the line with the path.repo: parameter."* Then start the node again (DTM-11 §3), and re-enable backups once the mount is back.
+If it happens anyway, the docs give the way out: *"Edit the <install-dir>/elasticsearch/config/elasticsearch.yml file. Remove the line with the path.repo: parameter."* Then start the node again (DTM-11 §5), and re-enable backups once the mount is back.
 
 **How much space.** Plan for twice 20% of the metrics store plus the full Elasticsearch store (DTM-12 §9, DTM-13 §8).
 
@@ -160,13 +160,13 @@ The docs don't prescribe a restore test. In community practice, a restore that h
 
 ### 5.3 Skipping versions
 
-*"You can skip a Managed version only if its installed version is divisible by 4."* A cluster on 1.300 can skip 1.302 once 1.304 is released; a cluster on 1.302 can't skip. And skipping can become the only option. In the docs' own example, a cluster on 1.340 must update to 1.342 before 1.344 is released, *"because once version 1.344 is released, version 1.342 is no longer available for download"* — which matters most for offline and semi-automatic clusters. If you would rather never skip, since Managed 1.324 there's a switch for that: *"Turn on Run Dynatrace cluster updates sequentially without skipping a version."* For clusters that can skip, the docs advise: *"it's recommended to wait until the target version is released if you are unable to complete the update process within one month."*
+*"You can skip a Managed version only if its installed version is divisible by 4."* A cluster on 1.300 can skip 1.302 once 1.304 is released; a cluster on 1.302 can't skip. And skipping can become the only option. In the docs' own example, a cluster on 1.340 can skip 1.342 and update directly to 1.344 once 1.344 is released; to update before then, it goes to 1.342 first, *"because once version 1.344 is released, version 1.342 is no longer available for download"* — which matters most for offline and semi-automatic clusters. If you would rather never skip, since Managed 1.324 there's a switch for that: *"Turn on Run Dynatrace cluster updates sequentially without skipping a version."* For clusters that can skip, the docs advise: *"it's recommended to wait until the target version is released if you are unable to complete the update process within one month."*
 
 ### 5.4 Cadence
 
 *"These software updates are mandatory and are typically released every four weeks."* With the 24-hour rules, a weekly maintenance window, and only some versions skippable, a cluster can only catch up so fast.
 
-> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster), [Managed version update logic (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/managed-version-update-logic), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-proactive-support), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-346). **Derived:** "can only catch up so fast" combines the four-week cadence with the 24-hour rules and the skip rule.</sub>
+> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster), [Managed version update logic (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/managed-version-update-logic), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-proactive-support), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-346), [Managed 1.324 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-324). **Derived:** "can only catch up so fast" combines the four-week cadence with the 24-hour rules and the skip rule.</sub>
 
 <a id="version-support"></a>
 ## 6. Version Support

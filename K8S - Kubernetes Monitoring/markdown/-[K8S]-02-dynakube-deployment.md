@@ -1,6 +1,6 @@
 # K8S-02: DynaKube Operator Deployment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 11/19/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Installing and Configuring the Dynatrace Operator
 The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and deployment modes for different use cases.
@@ -25,14 +25,14 @@ The DynaKube operator is the recommended way to deploy Dynatrace monitoring in K
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS tenant with API tokens |
-| **Kubernetes Cluster** | v1.27+ (the oldest version in the Dynatrace support matrix, read 11/15/2026 — check its end-of-support column) with admin access |
+| **Kubernetes Cluster** | v1.32+ (the oldest version in the Dynatrace support matrix of *"verified and tested Kubernetes and OpenShift release versions"*, read 12/03/2026: Kubernetes 1.32–1.37, OpenShift 4.19+) with admin access |
 | **Helm** | v3.x installed |
 | **kubectl** | Configured for your cluster |
 | **API Tokens** | Operator token (Platform Token recommended) + Data ingest token |
 
 > **Operator token type:** new automation should use **Platform Tokens** (`dt0s16`) with `Authorization: Bearer` for the Operator token — note that **the Operator itself accepts platform tokens only from Operator 1.10.0** (released July 15, 2026): *"No immediate action is required and existing access tokens continue to be accepted."* ([Dynatrace Operator 1.10.0 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-0)) On clusters running an earlier Operator, keep the classic access (API) token — it remains the working path. The OneAgent installer download path still uses Classic API Tokens (`dt0c01` with `Authorization: Api-Token`); this is expected and supported. See the IAM series (IAM Administration) for parameterized policy patterns and the ONBRD-99 Recommended Defaults card for the canonical token / configuration / extension stack.
 
-> **Version Support Policy:** OneAgent and ActiveGate versions are supported for **9 months (Standard)** or **12 months (Enterprise)** from release. The Operator is not in that table — for Operator versions, follow the upgrade path in each release's notes (Operator 1.11.0: *"Minimum operator version required for direct upgrade: 1.6.0"*). Third-party technologies are supported for 6 months beyond vendor EOL. See [Support Policy (Dynatrace)](https://www.dynatrace.com/company/trust-center/support-policy/).
+> **Version Support Policy:** OneAgent and ActiveGate versions are supported for **9 months (Standard)** or **12 months (Enterprise)** from release. The Operator is not in that table — for Operator versions, follow the upgrade path in each release's notes (Operator 1.11.0: *"Minimum operator version required for direct upgrade: 1.6.0"*). Operator support is not tied to the Kubernetes calendar: *"Each Dynatrace Operator version follows its own lifecycle regardless of when upstream or vendor Kubernetes versions reach end of life."* ([Dynatrace Operator support (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support/support-model-and-issues)). See [Support Policy (Dynatrace)](https://www.dynatrace.com/company/trust-center/support-policy/).
 
 <a id="operator-overview"></a>
 ## 1. Operator Overview
@@ -76,6 +76,8 @@ For environments where SVG doesn't render
 > - **Not every component resolves on Operator 1.10.** *"Container images for Extension Execution Controller, Dynatrace Log Module and the SQL Extension Executor are supported from Dynatrace SaaS 1.350 and Dynatrace Operator 1.11. In older versions, these components always require a image specified in the respective spec.templates field."* Operator 1.11.0 was released 10/01/2026, and SaaS releases roll out to tenants in stages, so until both versions reach your estate, keep setting those three images in `spec.templates`. The 1.11.0 notes extend resolution to the Node Configuration Collector, OTel Collector and EdgeConnect, which *"requires a newer Dynatrace SaaS version, currently planned for 1.352"*; ActiveGate, OneAgent and code-module images resolve from Operator 1.10.0. The Operator 1.10.0 release notes (updated 10/05/2026) still list EEC, the Log Module and SQL Extension Executor among the auto-resolved images — the how-to is the more specific page, so follow it and verify on your versions.
 >
 > Any `image` or `codeModulesImage` field already set on the DynaKube takes precedence over the resolved image — remove them when you want resolution to apply.
+>
+> **Not with `classicFullStack` (§ 5).** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters): *"Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments."*
 >
 > **Access tokens remain fully supported**; Dynatrace has committed to lead time before platform tokens become mandatory, so the access-token scopes below stay the working path. Separately, `spec.tokens.paasToken` is deprecated in favour of `apiToken` — new deployments should not set it.
 
@@ -126,6 +128,7 @@ Dynatrace documents the operator chart as an **OCI reference** on a public regis
 
 ```bash
 # Documented form — OCI registry, version pinned explicitly
+# Helm 4.0+: replace --atomic with --rollback-on-failure
 helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --version 1.10.4 \
   --create-namespace \
@@ -133,6 +136,8 @@ helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
   --install \
   --atomic
 ```
+
+> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*.</sub>
 
 `--install` makes the same command serve a first install and an upgrade; `--atomic` rolls the release back automatically if any component fails to start.
 
@@ -199,6 +204,7 @@ csidriver:
 EOF
 
 # Install with values
+# Helm 4.0+: replace --atomic with --rollback-on-failure
 helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --version 1.10.4 \
   --namespace dynatrace \
@@ -207,6 +213,8 @@ helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
   --install \
   --atomic
 ```
+
+> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*.</sub>
 
 > **Private mirror vs. public-registry auto-update (Operator 1.10.0+).** The chart's top-level `imageRef` (or the older `image`, which the chart's [values.yaml (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/v1.10.4/config/helm/chart/default/values.yaml) marks *"OBSOLETE -> use imageref instead!"*) and `customPullSecret` set only the Operator's own image. Component images (ActiveGate, OneAgent, code modules) are resolved from the public registry when the DynaKube uses a **platform token** or carries the `feature.dynatrace.com/use-public-registry: "true"` annotation, and no `image` / `codeModulesImage` field overrides them (see §2 and [Migrate to public registry (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-to-public-registry)). That is what enables component **auto-update with multi-architecture image support** — **ARM64, x86-64, s390x, and PPC64le** — so a mixed-architecture node pool resolves the right image per node with no per-arch configuration. Mirroring into a private registry is fully supported, but you then own re-mirroring every architecture you run, and auto-update can only pick up what you have mirrored. Decide this before a mixed-arch rollout, not during one. Operator 1.10.0 was released July 15, 2026 and estates adopt it on their own schedule — on earlier Operators the pre-1.10 pull behavior remains the working path, unchanged.
 
@@ -225,7 +233,7 @@ Three points hold whichever row you pick:
 
 - **Pinning stops auto-update.** The auto-update guide: *"To disable auto-update, set the image field in the DynaKube. Omit the field to keep auto-update enabled."* Explicit fields also win over resolution — *"their values take precedence over automatically resolved images for the affected component."*
 - **The Operator is never in the auto-update set.** The guide lists what it updates — OneAgent, ActiveGate, CodeModules, Extension Execution Controller, the standalone log module, SQL Extension Executor and EdgeConnect. The Operator itself moves only when you upgrade the chart or manifests (§8), so a private registry needs a process for re-mirroring it too.
-- **Public registries rate-limit, and the whole fleet pulls at once.** Dynatrace's page warns of *"a potential risk of encountering rate limiting"* and recommends a private registry to reduce it. A fleet-wide OneAgent update has every node pull the new image, and nodes behind a shared NAT or egress address share one limit. The registries' own figures, checked 11/03/2026 (they change — re-read the pages):
+- **Public registries rate-limit, and the whole fleet pulls at once.** Dynatrace recommends a private registry *"for optimal performance and no rate limiting risks in high-demand and dynamic environments"*. A fleet-wide OneAgent update has every node pull the new image, and nodes behind a shared NAT or egress address share one limit. The registries' own figures, checked 11/03/2026 (they change — re-read the pages):
   - [Docker Hub usage and limits (Docker docs)](https://docs.docker.com/docker-hub/usage/pulls/): unauthenticated, *"100 per IPv4 address or IPv6 /64 subnet"* per 6 hours; authenticated Personal accounts 200; and *"A pull for a multi-arch image will count as one pull for each different architecture."*
   - [Amazon ECR Public service quotas (AWS docs)](https://docs.aws.amazon.com/AmazonECR/latest/public/public-service-quotas.html): 1 unauthenticated image pull per second per Region, 10 per second authenticated, and *"For unauthenticated customers, Amazon ECR Public supports up to 500GB of data per month."*
 
@@ -342,6 +350,10 @@ oneAgent:
 > **"Avoid for new deployments" understates this.** The ready-made *Check your upgrade readiness* dashboard treats a DynaKube using `classicFullStack` as **not ready** for the latest Dynatrace — the check is on the cluster's current state, not on when it was created. A cluster that has been running `classicFullStack` happily for two years is flagged exactly like a new one.
 >
 > So this is migration work with a deadline attached, not a style preference. Move existing clusters to `cloudNativeFullStack` (or `applicationMonitoring` / `hostMonitoring` where those fit) as part of upgrade preparation rather than waiting for a rebuild. The readiness check also covers Operator ≥ 1.10, the connecting ActiveGate ≥ 1.343, and the image source — see §3 and the Classic → Gen3 doorway in the `-START-HERE-` playbook.
+>
+> **Platform tokens can't be used with `classicFullStack`.** The DynaKube parameters reference states: *"Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments."*
+>
+> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters).</sub>
 
 ### applicationMonitoring
 
@@ -354,7 +366,7 @@ oneAgent:
 
 > **`useCSIDriver` is not a field on current DynaKube API versions.** The parameters reference lists it under `applicationMonitoring` only for `v1beta2` and `v1beta1`, and `v1beta2` is gone from Operator 1.7.0 onward. On `v1beta3` and later, whether code modules come from the CSI driver is decided when the Operator is installed: the install guide has a CSI variant and a *Without CSI driver* variant, and the Helm values in §3 carry a `csidriver` block.
 >
-> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters) — *"DynaKube API version v1beta2 is no longer available with Dynatrace Operator version 1.7.0"*; [Application observability setup (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/application-observability) — *"CSI driver is optional (see step 2). If enabled, it gets deployed as DaemonSet and results in a CSI driver pod on each node."*</sub>
+> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters) — *"DynaKube API version v1beta2 is no longer available with Dynatrace Operator version 1.7.0"*; [Application observability setup (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability) — *"CSI driver is optional (see step 2). If enabled, it gets deployed as DaemonSet and results in a CSI driver pod on each node."*</sub>
 
 | Pros | Cons |
 |------|------|
@@ -464,10 +476,10 @@ Control injection at the pod level:
 | Annotation | Effect |
 |------------|--------|
 | `oneagent.dynatrace.com/inject: "false"` | Disable injection for pod |
-| `oneagent.dynatrace.com/inject: "true"` | No effect — the inject annotations only **exclude** (*"setting it to true will have no effect"*); inclusion comes from the namespace selector |
-| `oneagent.dynatrace.com/technologies: "java,nodejs"` | Limit the code modules downloaded — *"Ignored if the CSI volume is used or node image pull via ephemeral volume is used"* |
+| `oneagent.dynatrace.com/inject: "true"` | Opts the pod in when the DynaKube sets `feature.dynatrace.com/automatic-injection: "false"` (*"Pods that should be injected have to be annotated with oneagent.dynatrace.com/inject: "true""*); otherwise inclusion comes from the namespace selector. The *"setting it to true will have no effect"* rule applies to the generic `dynatrace.com/inject` annotation |
+| `oneagent.dynatrace.com/technologies: "java,nodejs"` | Limit the code modules downloaded — *"Ignored if the CSI volume is used."* (the page marks this annotation section *"deprecated with Dynatrace Operator version 1.5.0"*) |
 
-> <sub>**Sources:** [Annotate pods (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/annotate).</sub>
+> <sub>**Sources:** [Annotate pods (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/annotate), [DynaKube feature flags (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-feature-flags).</sub>
 
 DynaKube feature flags:
 
@@ -502,6 +514,11 @@ spec:
           memory: 512Mi
     
     logMonitoring:
+      # Required by the DynaKube reference. The Operator resolves the Log Module image
+      # itself only from SaaS 1.350 with Operator 1.11 (see §2); until then, set it here.
+      imageRef:
+        repository: public.ecr.aws/dynatrace/dynatrace-logmodule
+        tag: <tag>
       resources:
         requests:
           cpu: 100m
@@ -544,10 +561,10 @@ kubectl -n dynatrace describe dynakube dynakube
 
 ```bash
 # OneAgent DaemonSet
-kubectl -n dynatrace get daemonset -l app.kubernetes.io/component=oneagent
+kubectl -n dynatrace get daemonset -l app.kubernetes.io/name=oneagent
 
 # OneAgent pods on each node
-kubectl -n dynatrace get pods -l app.kubernetes.io/component=oneagent -o wide
+kubectl -n dynatrace get pods -l app.kubernetes.io/name=oneagent -o wide
 ```
 
 ### Check ActiveGate
@@ -647,6 +664,7 @@ On OpenShift, and on any cluster with restrictive admission policy, an operator 
 helm list -n dynatrace
 
 # Upgrade to a specific, validated version (OCI — documented form)
+# Helm 4.0+: replace --atomic with --rollback-on-failure
 helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --version 1.10.4 \
   --namespace dynatrace \
@@ -663,11 +681,13 @@ helm upgrade dynatrace-operator dynatrace/dynatrace-operator \
   --wait
 ```
 
+> <sub>**Sources:** [full-stack-observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*.</sub>
+
 > **Pin the target, do not upgrade to "latest".** Omitting `--version` takes whatever is newest at run time — which is how a cluster lands on a release its own notes advise skipping.
 
 ### Version Compatibility
 
-Dynatrace publishes Kubernetes compatibility per **Kubernetes version**, not per Operator line. [Dynatrace Operator support and known issues (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support/support-model-and-issues) says *"The table below lists the verified and tested release versions"*: for each Kubernetes and OpenShift version it gives a minimum and a recommended Dynatrace Operator version, and no maximum. Look up your Kubernetes version there before choosing an Operator release.
+Dynatrace publishes Kubernetes compatibility per **Kubernetes version**, not per Operator line. [Dynatrace Operator support and known issues (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support/support-model-and-issues) says *"The table below lists the verified and tested Kubernetes and OpenShift release versions and the minimum versions of OneAgent, ActiveGate, and Dynatrace Operator required for each"*: it gives a minimum Dynatrace Operator version for each Kubernetes and OpenShift version, and no maximum, and adds *"We recommend that you always run the latest Dynatrace Operator version."* Look up your Kubernetes version there before choosing an Operator release.
 
 | Operator Version | Notes |
 |------------------|-------|

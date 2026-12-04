@@ -1,6 +1,6 @@
 # OPMIG-09: Troubleshooting & Validation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 10/30/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 > **Level:** Intermediate  
 > **Prerequisites:** OPMIG-01 through OPMIG-08  
 > **Estimated Time:** 45 minutes  
@@ -45,7 +45,7 @@ By the end of this notebook, you will be able to:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and active OpenPipeline pipelines — Managed is not covered by this series |
-| **Permissions** | `settings:read` (OpenPipeline configuration), `storage:logs:read` |
+| **Permissions** | `settings:objects:read` (OpenPipeline configuration), `storage:logs:read`, `storage:system:read` (Log Module events), `storage:buckets:read`, plus `storage:metrics:read` for the `timeseries` query |
 | **API Access** | `logs.read` token scope |
 | **Knowledge** | OPMIG-01 through OPMIG-08; at least one active pipeline configured |
 
@@ -90,9 +90,11 @@ Use this checklist to validate your migration:
 
 ### Verify source-level coverage
 
-> **Coverage vs. volume — the log-module self-monitoring events.** For the *All log sources are flowing* check above, verify coverage at the source level — a source OneAgent detects but does not ingest won't appear as volume at all, so a volume query alone can't distinguish it from a source that was never discovered. The log module emits a `log_source.status` event per discovered source into `dt.system.events`, carrying `log.source.file_status` and `log.source.ingest_status` — so it reveals sources OneAgent **detected but is not ingesting**, which a `fetch logs` count cannot show (no stored records means nothing to count). It scans events, not raw logs, and needs only event-read.
+> **Coverage vs. volume — the log-module self-monitoring events.** For the *All log sources are flowing* check above, verify coverage at the source level — a source OneAgent detects but does not ingest won't appear as volume at all, so a volume query alone can't distinguish it from a source that was never discovered. The log module emits a `log_source.status` event per discovered source into `dt.system.events`, carrying `log.source.file_status` and `log.source.ingest_status` — so it reveals sources OneAgent **detected but is not ingesting**, which a `fetch logs` count cannot show (no stored records means nothing to count). It scans events, not raw logs, and needs `storage:system:read` (with `storage:buckets:read` on the `dt_system_events` bucket) rather than logs-table read.
 >
-> This event stream is **Early Access** and requires **opt-in** (the OneAgent log module must be enabled to send self-monitoring events; its content folds into the built-in *Log ingest Overview* dashboard for Dynatrace **1.339+** — verify it is flowing in your tenant before relying on it). See **FAQ-08** (Recommended Approach) for the full file-status × ingest-status coverage matrix and the `fetch logs` fallback for tenants without the opt-in.
+> This event stream is **generally available and on by default** for Grail environments (OneAgent 1.339+, SaaS 1.340+) and **opt-in** only for Log Monitoring Classic (the OneAgent log module must be enabled to send self-monitoring events; its content folds into the built-in *Log ingest Overview* dashboard for Dynatrace **1.339+** — verify it is flowing in your tenant before relying on it). See **FAQ-08** (Recommended Approach) for the full file-status × ingest-status coverage matrix and the `fetch logs` fallback for tenants where it is not flowing.
+>
+> <sub>**Sources:** [Monitor log source health with SFM events (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-agent-sfm) — *"The functionality is generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+."*; [OneAgent 1.339 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-339) — *"Enabled by default for Grail; available as opt-in for Log Monitoring Classic (LMv2)."*</sub>
 
 ```dql
 // Log-source coverage from the OneAgent log-module self-monitoring events.
@@ -117,7 +119,7 @@ The classic pipeline does not go away when you create your first OpenPipeline ro
 
 > *"Data that doesn't match is processed by the default route and continues to be processed by the classic pipeline until you turn off the rules."*
 
-That makes "how much still takes the classic pipeline" the most direct measure of whether this migration is finished. The classic pipeline is also what the ready-made **Check your upgrade readiness** dashboard reports under *OpenPipeline adoption*. Records it processed carry the pipeline id `logs:default` (or `bizevents:default`) in `dt.openpipeline.pipelines`. That field is populated for classic records too, which is why the *Final migration validation summary* at the end of this notebook counts them separately. A plain `isNotNull(dt.openpipeline.pipelines)` check reads as fully routed even when nothing has been migrated.
+That makes "how much still takes the classic pipeline" the most direct measure of whether this migration is finished. The classic pipeline is also what the ready-made **Check your upgrade readiness** dashboard reports under *OpenPipeline adoption*. Records it processed carry the pipeline id `logs:default` (or `bizevents:default`) in `dt.openpipeline.pipelines`. That field is populated for classic records too, which is why the *Final migration validation summary* at the end of this notebook counts them separately. A plain `isNotNull(dt.openpipeline.pipelines)` check reads as fully routed even when nothing has been migrated. The migration guide's own check uses the ready-made **OpenPipeline usage overview** dashboard: *"Go to Dashboards > OpenPipeline usage overview and verify that the percentage in Ingest via OpenPipeline vs. classic pipeline is 0%."*
 
 **Record-level check, the method the migration guide documents.** This scans raw records, so keep the window short:
 
@@ -151,7 +153,7 @@ On the validation tenant (09/29/2026) the two methods agreed. Logs showed **0** 
 
 Data that arrives rarely, such as a monthly batch job or an audit source that only logs on failure, may simply not have arrived in your window. Before you turn off a classic processing rule, account for every source the rule handled, not just the ones that showed up this week.
 
-> <sub>**Sources:** [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — the `in(dt.openpipeline.pipelines, "logs:default")` filter and both quotes above. **Dictionary:** `dt.openpipeline.pipelines` (`experimental`), read 09/29/2026. The metric's `pipeline_id` / `configuration` dimensions were read from the `metrics` command, and both queries were executed against a Dynatrace tenant on 09/29/2026 with the counts shown. **Derived:** reading `pipeline_id == "default"` as the classic pipeline rests on the two methods agreeing on that tenant, not on a docs statement about the metric.</sub>
+> <sub>**Sources:** [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — the `in(dt.openpipeline.pipelines, "logs:default")` filter, the *OpenPipeline usage overview* dashboard check, and the quotes above. **Dictionary:** `dt.openpipeline.pipelines` (`experimental`), read 09/29/2026. The metric's `pipeline_id` / `configuration` dimensions were read from the `metrics` command, and both queries were executed against a Dynatrace tenant on 09/29/2026 with the counts shown. **Derived:** reading `pipeline_id == "default"` as the classic pipeline rests on the two methods agreeing on that tenant, not on a docs statement about the metric.</sub>
 
 ---
 
@@ -428,6 +430,15 @@ fetch logs, from: now() - 1h
    in the Dynatrace API definitions) — or Sensitive Data Center, which is built on it — with a
    DQL filter scoped to the exposure window from step 2.
    
+   The deletion query accepts only the commands fetch, fields, fieldsAdd, fieldsRemove,
+   filter and parse, and a fixed list of functions (including contains, matchesPhrase,
+   matchesValue and matchesPattern). replacePattern is not on the list, so step 2's
+   filter can't be reused as is. An unbounded matchesPattern(content, "DATA CREDITCARD DATA")
+   also matches digit runs inside IDs: on a validation tenant it matched 10,276 log records
+   in 2 hours, 8,955 of them without a bounded card number (11/30/2026). Scope the deletion
+   query to the affected source and window, and compare its count with step 2's
+   affected_count before you run it.
+   
    Deletion is final and can't be undone: export the evidence the incident record needs first.
    Requires a custom policy with storage:records:delete plus the matching storage:*:read and
    storage:buckets:read permissions.
@@ -441,16 +452,18 @@ fetch logs, from: now() - 1h
    can read the affected bucket until the exposed records are deleted.
 ```
 
-> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"The record deletion API is primarily designed to help users remove selected records containing sensitive data."*; *"Record deletion is final and can't be undone."*</sub>
+> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"The record deletion API is primarily designed to help users remove selected records containing sensitive data."*; *"Record deletion is final and can't be undone."*; *"To delete your records, you need to use the /delete:execute endpoint and a DQL query which can contain the following commands and functions."*</sub>
 
 5. **Fix Masking and Re-Enable**
 ```dql
-   // Test masking pattern before deploying
+   // Test masking pattern before deploying, then again on your own sample lines.
+   // Same bounded CREDITCARD mask as OPMIG-08: masks dashed, spaced and unbroken card
+   // numbers; a DIGIT{4} '-' ... pattern misses every card written without dashes.
    data record(
      content = "Payment processed: card=4111-1111-1111-1111, cvv=123"
    )
-   | fieldsAdd content = replacePattern(content, "DIGIT{4} '-' DIGIT{4} '-' DIGIT{4} '-' DIGIT{4}", "[PAN_REDACTED]")
-   | fieldsAdd content = replacePattern(content, "'cvv=' DIGIT{3,4}", "cvv=[REDACTED]")
+   | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "[PAN_REDACTED]")
+   | fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+", replacement: "[REDACTED]")
    | fields content
    
    // Expected: "Payment processed: card=[PAN_REDACTED], cvv=[REDACTED]"
@@ -485,10 +498,10 @@ fetch logs, from: now() - 1h
 
 2. **Create Temporary High-Retention Bucket**
 ```
-   Settings → Storage management → Bucket storage management → Bucket
-   Name: emergency_recovery_logs
+   Storage Management → create a custom bucket
+   Unique bucket name: emergency_recovery_logs
    Table: logs
-   Retention: 90 days
+   Retention period: 90 days
    (Access is granted by IAM policy, not on the bucket — restrict it there)
 ```
 
@@ -712,7 +725,7 @@ parse content, """complex pattern"""
 fetch logs, from: now() - 1h
 | summarize {
     log_count = count(),
-    logs_per_second = count() / 3600
+    logs_per_second = toDouble(count()) / 3600
 }, by: {log.source}
 | sort log_count desc
 | limit 20
@@ -757,13 +770,14 @@ fetch logs, from: now() - 1h
 **Example: Aggressive Volume Reduction**
 
 ```dql
-// Drop low-value logs (matching condition of a Drop record processor)
-loglevel == "DEBUG" OR
+// Drop low-value logs (matching condition of a Drop record processor); never drop error-level records
+(loglevel == "DEBUG" OR
 loglevel == "TRACE" OR
 matchesValue(content, "*/health*") OR
 matchesValue(content, "*/metrics*") OR
 matchesPhrase(content, "/ping") OR
-(loglevel == "INFO" AND matchesPhrase(log.source, "chatty-service"))
+(loglevel == "INFO" AND matchesPhrase(log.source, "chatty-service")))
+AND NOT (status == "ERROR")
 
 // Expected: 60-80% volume reduction
 ```
@@ -851,7 +865,7 @@ fetch logs, from: now() - 1h
     if(response_time < 100, "fast",
     else: if(response_time < 500, "normal",
     else: if(response_time < 2000, "slow",
-    else: "very_slow")))
+    else: if(response_time >= 2000, "very_slow"))))
 // Metric extraction: log.api.response_time (dimensions: service, path, duration_bucket)
 // Result: 5 services × 100 paths × 4 buckets = 2,000 time series ✅
 // Reduction: 99.96%

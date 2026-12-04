@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice for Dynatrace database monitoring extracted from the DBMON series (notebooks 01 through 06). It covers SQL databases, NoSQL databases, caches, message brokers, query analysis, dashboards, and alerting. Each best practice is definitive: it specifies exactly what to configure, what threshold to set, and what priority to assign.</p>
@@ -194,7 +194,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:spans:read</code>, <code>storage:entities:read</code>, <code>storage:metrics:read</code></td>
+<td><code>storage:spans:read</code>, <code>storage:entities:read</code>, <code>storage:metrics:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Prior Reading</strong></td>
@@ -643,7 +643,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>37c</td>
 <td>Confirm ServiceStack.Redis instrumentation on .NET workloads</td>
-<td>Forthcoming / rolling out with <strong>OneAgent 1.343</strong> (released 07/28/2026): tracing support added for <strong>ServiceStack.Redis</strong> in .NET applications. Rollout is <strong>per agent fleet, not per tenant</strong> — <strong>verify the OneAgent version installed on the hosts concerned</strong> (the tenant version is not the agent version), then confirm those services produce <code>db.system == &quot;redis&quot;</code> spans. On <strong>OneAgent 1.342 and earlier</strong> only StackExchange.Redis is auto-instrumented, and ServiceStack.Redis calls produce no database spans</td>
+<td>Forthcoming / rolling out with <strong>OneAgent 1.343</strong> (released 07/28/2026): tracing support added for <strong>ServiceStack.Redis</strong> in .NET applications, and only with <strong>Advanced .NET Instrumentation Mode</strong> enabled (opt-in, OneAgent 1.341+). Rollout is <strong>per agent fleet, not per tenant</strong> — <strong>verify the OneAgent version installed on the hosts concerned</strong> (the tenant version is not the agent version), then confirm those services produce <code>db.system == &quot;redis&quot;</code> spans. On <strong>OneAgent 1.342 and earlier</strong> only StackExchange.Redis is auto-instrumented, and ServiceStack.Redis calls produce no database spans</td>
 <td><strong>Recommended</strong></td>
 <td>Coverage</td>
 </tr>
@@ -830,7 +830,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>55</td>
 <td>Build a unified health overview tile</td>
-<td>Single query: group by <code>db.system</code>, show <code>total_calls</code>, <code>avg_ms</code>, <code>p95_ms</code>, <code>error_rate_pct</code>, <code>slow_rate_pct</code></td>
+<td>Single query: group by <code>db.system</code>, show <code>total_calls</code>, <code>avg_ms</code>, <code>p95_ms</code>, <code>error_rate_pct</code>, <code>slow_rate_pct</code>; latency and slow rate over statements only (drop <code>CONNECT</code>, <code>COMMIT</code>, <code>PREPARE</code>, <code>RESULTSET</code>)</td>
 <td><strong>Critical</strong></td>
 <td>Dashboard</td>
 </tr>
@@ -1184,7 +1184,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>93</td>
 <td>Wrap multiple <code>summarize</code> aggregations in <code>{}</code></td>
-<td>When summarizing 2+ aggregations, wrap them: <code>summarize { a = count(), b = avg(x) }, by: {field}</code>. Unwrapped aggregations combined with <code>by:</code> raise a <code>PARAMETERS_SHOULD_BE_GROUPED</code> INFO notification; without <code>by:</code> they raise none (tenant-verified 10/14/2026). The query runs either way — wrap them for consistency.</td>
+<td>When summarizing 2+ aggregations, wrap them: <code>summarize { a = count(), b = avg(x) }, by: {field}</code>. Unwrapped aggregations combined with <code>by:</code> raise a <code>PARAMETERS_SHOULD_BE_GROUPED</code> INFO notification; without <code>by:</code> they raise none (tenant-verified 10/14/2026). <code>makeTimeseries</code> differs: 2+ unbraced aggregations with <code>interval:</code> raise the same INFO even without <code>by:</code> (tenant-verified 11/21/2026). The query runs either way — wrap them for consistency.</td>
 <td><strong>Recommended</strong></td>
 <td>DQL</td>
 </tr>
@@ -1248,7 +1248,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>2+</td>
 </tr>
 <tr>
-<td><strong>Configuration automation</strong> (Monaco/Terraform for extension deployment)</td>
+<td><strong>Configuration automation</strong> (Monaco/Terraform configuration as code)</td>
 <td>AUTOM</td>
 <td>14</td>
 </tr>

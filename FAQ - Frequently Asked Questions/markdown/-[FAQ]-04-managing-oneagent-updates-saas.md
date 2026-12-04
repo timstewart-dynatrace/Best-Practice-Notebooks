@@ -1,6 +1,6 @@
 # FAQ-04: How to manage OneAgent updates on Dynatrace SaaS
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 04 — Managing OneAgent Updates (SaaS) | **Created:** May 2026 | **Last Updated:** 11/11/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 04 — Managing OneAgent Updates (SaaS) | **Created:** May 2026 | **Last Updated:** 12/01/2026
 
 ## Overview
 
@@ -240,7 +240,7 @@ For most fleets on `Automatic updates at earliest convenience`, post-update vali
 
 For change-controlled fleets, in community practice the validation set looks like the list below — no Dynatrace page enumerates it, so adapt it to your own change process:
 
-1. **Version reported.** Confirm the OneAgent is reporting the target version (Deployment status page; or DQL: `fetch dt.entity.host | fields entity.name, osVersion, installerVersion`).
+1. **Version reported.** Confirm the OneAgent is reporting the target version (Deployment status page; or DQL: `fetch dt.entity.host, from:-7d | fields entity.name, osVersion, installerVersion`; without `from:` a host that stopped reporting after the update drops out of the list).
 2. **Deep monitoring re-injected.** Process Groups and PGIs for the host show the new agent version. New process starts after the update inherit the new agent.
 3. **Smartscape topology intact.** No unexpected gaps — services, processes, and hosts still link as before.
 4. **No new ingestion errors.** Spans, logs, and metrics from the host continue to land; no spike in dropped events.

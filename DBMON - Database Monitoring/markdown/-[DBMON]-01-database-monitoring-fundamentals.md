@@ -1,6 +1,6 @@
 # DBMON-01: Database Monitoring Fundamentals
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 11/13/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ This notebook introduces how Dynatrace monitors databases across your environmen
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail (Managed has no Grail, so these DQL cells do not run there) |
 | **OneAgent** | Deployed on application hosts making database calls |
-| **Permissions** | `storage:spans:read`, `storage:entities:read`, `storage:metrics:read` |
+| **Permissions** | `storage:spans:read`, `storage:entities:read`, `storage:metrics:read`, `storage:buckets:read` |
 | **Data** | At least 1 hour of application traffic generating database calls |
 
 <a id="how-database-monitoring-works"></a>
@@ -137,9 +137,10 @@ You can also discover databases through the spans themselves, which is useful wh
 // Discover database technologies from span data
 fetch spans, from:-1h
 | filter isNotNull(db.system)
+| fieldsAdd stmt_duration = if(not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"})), duration)  // latency over statements only (DBMON-01 § 4); counts keep every call
 | summarize {
     call_count = count(),
-    avg_duration_ms = avg(duration) / 1ms,
+    avg_duration_ms = avg(stmt_duration) / 1ms,
     distinct_statements = countDistinct(db.query.text)
 }, by:{db.system, db.namespace, server.address}
 | sort call_count desc
@@ -164,11 +165,12 @@ Understanding the distribution of database calls helps identify which databases 
 // Database call volume by technology over the last hour
 fetch spans, from:-1h
 | filter isNotNull(db.system)
+| fieldsAdd stmt_duration = if(not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"})), duration)  // latency over statements only (DBMON-01 § 4); counts keep every call
 | summarize {
     total_calls = count(),
-    avg_duration_ms = avg(duration) / 1ms,
-    p95_duration_ms = percentile(duration, 95) / 1ms,
-    max_duration_ms = max(duration) / 1ms
+    avg_duration_ms = avg(stmt_duration) / 1ms,
+    p95_duration_ms = percentile(stmt_duration, 95) / 1ms,
+    max_duration_ms = max(stmt_duration) / 1ms
 }, by:{db.system}
 | sort total_calls desc
 ```
@@ -198,8 +200,10 @@ Dynatrace supports a broad range of database technologies through OneAgent auto-
 > application uses, so support arrives library by library and OneAgent version by OneAgent version. Redis on
 > .NET is the clearest example: **StackExchange.Redis** is auto-instrumented from **OneAgent 1.337** and
 > **ServiceStack.Redis** only from **OneAgent 1.343** — the same database, two client libraries, six sprints
-> apart. Where a `db.system` value below is missing from your spans, check the client library and the OneAgent
-> version on the calling host before concluding the database is unmonitored.
+> apart. ServiceStack.Redis is also marked *"This feature is only available when using Advanced .NET Instrumentation Mode."*,
+> an opt-in OneAgent feature from 1.341 (the default only for FaaS). Where a `db.system` value below is missing from your
+> spans, check the client library, the OneAgent version and, for .NET, whether that mode is enabled on the calling host
+> before concluding the database is unmonitored.
 
 | Category | Technologies | `db.system` Values |
 |----------|-------------|-------------------|
@@ -217,7 +221,7 @@ Dynatrace supports a broad range of database technologies through OneAgent auto-
 
 > **OneAgent 1.339 (June 2026) — Db2 naming is now mixed case.** Under *Improved consistency of database technology naming in filters*, the release note says: *"Db2 is now displayed using mixed case, aligning with IBM's official naming convention."* ([OneAgent 1.339 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-339)). Saved filters that match the Db2 technology name case-sensitively may need updating. The `db.system == "db2"` span-attribute filters used throughout this series follow the OpenTelemetry semantic convention (lowercase value) and are unaffected.
 
-> <sub>**Sources:** [Technology support (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support) — .NET *Database framework* table: StackExchange.Redis *"2.0.0+"*, ServiceStack.Redis *"5.0.0+"*, [What's new in OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337) — StackExchange.Redis auto-instrumentation, [What's new in OneAgent 1.343 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — ServiceStack.Redis auto-instrumentation. **Derived:** the per-client-library-not-per-database framing generalizes the Redis pair; no single page states it as a rule. **Dictionary:** `db.system` (`experimental`) — `supported_values` include `mysql` and `mariadb` as separate values, and no `solr`, `kafka` or `rabbitmq`, read 10/23/2026.</sub>
+> <sub>**Sources:** [Technology support (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support) — .NET *Database framework* table: StackExchange.Redis *"2.0.0+"*, ServiceStack.Redis *"5.0.0+"*, [What's new in OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337) — StackExchange.Redis auto-instrumentation, [What's new in OneAgent 1.343 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — ServiceStack.Redis auto-instrumentation. **Derived:** the per-client-library-not-per-database framing generalizes the Redis pair; no single page states it as a rule. **Dictionary:** `db.system` (`experimental`) — `supported_values` include `mysql` and `mariadb` as separate values, and no `solr`, `kafka` or `rabbitmq`, read 10/23/2026., [.NET (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support/application-software/dotnet) — Advanced .NET Instrumentation Mode: *"It is available as an opt-in feature starting with OneAgent version 1.341+."*; *"This mode is the default for Functions-as-a-Service (FaaS) environments"*</sub>
 
 ```dql
 // Discover which database technologies are active in your environment
@@ -262,7 +266,7 @@ While OneAgent captures database calls from the application side (client spans),
 
 ### Where to Go Deeper
 
-- **AUTOM series** (14 notebooks) — GitOps / Monaco / Terraform automation for extension deployment at scale
+- **AUTOM series** (14 notebooks) — GitOps / Monaco / Terraform configuration as code (general patterns, not extension deployment)
 - **ORGNZ-02** — Bucket strategy (including `default_database_monitoring`)
 - **IAM-04 / IAM-05** — Policy design that scopes extension log access by bucket
 

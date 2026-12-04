@@ -1,6 +1,6 @@
 # AUTOM-95 LAB: Terraform IAM Management
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 10/02/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -231,7 +231,7 @@ A **service user** is a non-human identity that holds IAM group memberships and 
 **The 30-second mental model:**
 
 - **You manage with Terraform:** the service user resource + group memberships (this section).
-- **You do NOT manage with Terraform:** the Platform Tokens themselves. The provider has no `dynatrace_platform_token` resource (verified against provider source 2026-05-22 — see AUTOM-04 §3). Mint Platform Tokens out-of-band via the DT UI (Account Management → Service Users) or via `POST /iam/v1/accounts/{accountUuid}/platform-tokens`, then deliver them to CI via a secret manager.
+- **You do NOT manage with Terraform:** the Platform Tokens themselves. The provider has no `dynatrace_platform_token` resource (verified against provider source 2026-05-22 — see AUTOM-04 §3). Mint Platform Tokens out-of-band via the DT UI (**My platform tokens**, `myaccount.dynatrace.com/platformTokens`, choosing the service user the token is for) or via `POST /iam/v1/accounts/{accountUuid}/platform-tokens`, then deliver them to CI via a secret manager.
 
 ### Resource block
 
@@ -265,9 +265,9 @@ resource "dynatrace_iam_service_user" "svc_terraform_ci" {
 
 Provisioning service users uses the same OAuth scopes §1 already lists for groups and policies — `account-idm-read` and `account-idm-write`. No new scope to add to your OAuth client for this resource.
 
-### Bulk export caveat — excluded by default
+### Bulk export caveat — name service users explicitly
 
-The `terraform-provider-dynatrace -export` utility *excludes* service users from the default export (per the provider docs). When bootstrapping Terraform management of an existing account, pass them explicitly:
+The provider's `iam_service_user` resource page says *"This resource is excluded by default in the export utility"*, but the export's own exclusion list in the provider source does not include `IAMServiceUser`. The other account-management resources are on it (provider `main`, read 12/02/2026). Do not rely on either behaviour: when bootstrapping Terraform management of an existing account, pass service users explicitly:
 
 ```bash
 ./iam-export.sh dynatrace_iam_service_user
@@ -293,7 +293,12 @@ A reasonable starting set for a Terraform-driven CI shop:
 
 Add fleet replicas (`svc-tf-settings-01`, `-02`, …) only when one domain shows sustained concurrent-apply pressure against the Platform Token cap — not preemptively.
 
-> <sub>**Sources:** [`dynatrace_iam_service_user` (Dynatrace provider docs)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_service_user), [`iam_service_user.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_service_user.md), [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens). **Derived:** the domain-scoped service-user recommendation combines the provider's resource model with the Platform Token per-user quota; neither source recommends this composition by name.</sub>
+> <sub>**Sources:**</sub>
+> - <sub>[`dynatrace_iam_service_user` (Dynatrace provider docs)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_service_user)</sub>
+> - <sub>[`iam_service_user.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_service_user.md)</sub>
+> - <sub>[`resource_descriptor.go` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/0ea34979ffe7554f816f2be177429b069a833cce/dynatrace/export/resource_descriptor.go)</sub>
+> - <sub>[Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens)</sub>
+> - <sub>**Derived:** the domain-scoped service-user recommendation combines the provider's resource model with the Platform Token per-user quota; neither source recommends this composition by name.</sub>
 
 <a id="dsl-fundamentals"></a>
 ## 5. Permission DSL Fundamentals
@@ -404,7 +409,7 @@ echo
 echo "=== Unique permission tokens used across all policies ==="
 echo "(the statements your account already uses)"
 jq -r '.[].statementQuery // empty' "$OUT/iam-policies-detail.json" \
-  | grep -oE '[a-z][a-z0-9-]*:[a-z][a-z0-9-]*:[a-z][a-z0-9_-]*' \
+  | grep -oE '[a-z][a-z0-9-]*:[a-z][a-z0-9._-]*:[a-z][a-z0-9_-]*' \
   | sort -u \
   | sed 's/^/  /'
 ```
@@ -458,14 +463,15 @@ resource "dynatrace_iam_policy" "monitoring_read_only" {
   statement_query = "ALLOW settings:objects:read, settings:schemas:read;"
 }
 
-# Documents in Dynatrace Gen 3 (dashboards, notebooks, segments) live in
+# Documents in Dynatrace Gen 3 (dashboards, notebooks, launchpads) live in
 # the `document:documents:*` namespace — not in Settings 2.0. This grants
 # edit (read/write/delete) on the documents a user can reach. The
 # document:documents:* statements take no conditions, so a boundary cannot
 # narrow them — per-document access comes from ownership and sharing.
+# Segments are not documents: they use storage:filter-segments:read / :write / :delete.
 resource "dynatrace_iam_policy" "dashboard_edit" {
   name        = "dashboard-edit"
-  description = "Edit documents (dashboards, notebooks, segments) — full CRUD"
+  description = "Edit documents (dashboards, notebooks, launchpads) — full CRUD"
   account     = var.account_uuid
 
   statement_query = "ALLOW document:documents:read, document:documents:write, document:documents:delete;"
@@ -501,14 +507,14 @@ Verb sets as listed in the IAM policy reference:
 |---|---|---|
 | `settings:objects` | `:read`, `:write`, `:admin` | **No `:delete`** — the reference documents only `:read` (*reading*), `:write` (*writing*) and `:admin`; in practice deletion rides on `:write`, but verify against your tenant. `:admin` is **ownership bypass, not an umbrella**: it must be combined with `:read` / `:write` (IAM policy statements reference). Verified: 133-policy account dump returned 0 occurrences of `settings:objects:delete`. |
 | `settings:schemas` | `:read` | Read-only — schemas are platform-defined, not user-managed. |
-| `document:documents` | `:read`, `:write`, `:delete`, `:admin` | Gen 3 documents (dashboards, notebooks, segments) have `:delete` separately from `:admin`. Different verb set than `settings:objects`. |
+| `document:documents` | `:read`, `:write`, `:delete`, `:admin` | Gen 3 documents (dashboards, notebooks, launchpads) have `:delete` separately from `:admin`. Different verb set than `settings:objects`. |
 | `app-engine:apps` | `:install`, `:run`, `:delete` | Verbs are domain-specific (`:install` / `:run` rather than `:read` / `:write`). |
 | `iam:policies` | `:read`, `:write` | Yes, you can manage IAM with IAM. There is no `:admin`. |
 | `davis-copilot:conversations`, `davis-copilot:nl2dql`, `davis-copilot:dql2nl` | `:execute` | Generative-AI statements use `:execute`, not `:read` / `:write`. |
 
 The pattern: **verbs are per-service, not universal**. Always check against the IAM policy reference before writing.
 
-> <sub>**Sources:** [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — statement list for `settings`, `document`, `app-engine`, `iam` and `davis-copilot`.</sub>
+> <sub>**Sources:** [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — statement list for `settings`, `document`, `app-engine`, `iam` and `davis-copilot`; segments: *"storage:filter-segments:write Write filter-segments in grail"*. [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling) — *"Documents (Dashboards, Notebooks, Launchpads) documents /platform/document/v1/documents"*, and separately *"Grail segment /platform/storage/filter-segments/v1/filter-segments storage:filter-segments:read"*.</sub>
 
 ### The bug this prevents
 

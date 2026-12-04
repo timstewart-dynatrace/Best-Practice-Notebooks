@@ -1,6 +1,6 @@
 # S2D-05: Alert Migration - Workflow-Based Alerts
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 11/02/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -14,7 +14,7 @@ While Davis Anomaly Detectors are preferred for continuous monitoring, some Splu
 | Execution | Continuous | Scheduled |
 | Max Window | 60 minutes | Unlimited |
 | AI Integration | Davis AI | Manual logic |
-| Cost | DQL query cost per execution | Workflow hours + DQL query cost |
+| Cost | DQL query cost per execution | Workflow hours + Standard Function Calls + DQL query cost |
 For environments where SVG doesn't render
 -->
 
@@ -39,7 +39,7 @@ For environments where SVG doesn't render
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Workflows enabled |
-| **Permissions** | `automation:workflows:write`, `storage:logs:read`, `storage:buckets:read` |
+| **Permissions** | `automation:workflows:write`, `storage:logs:read`, `storage:buckets:read`, `storage:smartscape:read`, `openpipeline:events.davis:ingest` (to raise the event) |
 | **Knowledge** | Understanding of Dynatrace Workflows |
 
 ## Learning Objectives
@@ -107,7 +107,7 @@ Defines when the workflow runs:
 |--------------|----------|----------|
 | Fixed time | Daily reports | Every day at 9:00 AM |
 | Time interval | Regular checks | Every 10 minutes |
-| Cron | Complex schedules | Weekdays at 6 AM |
+| Cron | Complex schedules | Weekdays at 6 AM (a Fixed time trigger on selected days also covers this) |
 
 ### 2. Query (DQL Execution)
 
@@ -210,9 +210,9 @@ On the ingest API you do not set that field directly. You attribute the event wi
 
 Use an ID the query already returns; do not derive one from a display name.
 
-The dimensioned query in the previous section groups by `dt.entity.cloud_application`, which is a real entity ID (`CLOUD_APPLICATION-0DC6683CE35D5C10`) and drops straight into `entityId(...)`. The semantic dictionary marks the field `deprecated` (read 10/14/2026), but its Smartscape successors (`dt.smartscape.k8s_deployment` and its siblings) are not on log records yet, so it is still the workload ID to use here. **`k8s.deployment.name` is not a substitute** — on the tenant this notebook was validated against, those values come back normalized with a trailing wildcard (`"recommendationservice-*"`, `"cartservice-*"`), so matching on the name is not dependable.
+The dimensioned query in the previous section groups by `dt.entity.cloud_application`, which is a real entity ID (`CLOUD_APPLICATION-<id>`) and drops straight into `entityId(...)`. The semantic dictionary marks the field `deprecated` (read 10/14/2026), but its Smartscape successors (`dt.smartscape.k8s_deployment` and its siblings) are not on log records yet, so it is still the workload ID to use here. **`k8s.deployment.name` is not a substitute** — on the tenant this notebook was validated against, those values come back normalized with a trailing wildcard (`"recommendationservice-*"`, `"cartservice-*"`), so matching on the name is not dependable.
 
-**Confirm your IDs actually resolve before trusting them.** The Smartscape node ID and the classic entity ID are different strings for the same workload — `K8S_DEPLOYMENT-184217F70116D1CD` and `CLOUD_APPLICATION-0DC6683CE35D5C10` — and `id_classic` is the bridge between them. Run this against your own estate:
+**Confirm your IDs actually resolve before trusting them.** The Smartscape node ID and the classic entity ID are different strings for the same workload — `K8S_DEPLOYMENT-<id>` and `CLOUD_APPLICATION-<id>` — and `id_classic` is the bridge between them. Run this against your own estate:
 
 ```dql
 // Do the entity IDs in your alert query resolve to real workloads?
@@ -232,9 +232,9 @@ Executed against the validation tenant over 24 hours on 11/02/2026, the top five
 
 | `k8s.deployment.name` | `k8s.namespace.name` | `error_count` | resolved `smartscape_id` |
 |---|---|---:|---|
-| `fluent-bit` | `dynatrace-fluent-bit` | 1,117,049 | `K8S_DAEMONSET-E24C5E76BAC4EF6B` |
+| `fluent-bit` | `dynatrace-fluent-bit` | 1,117,049 | `K8S_DAEMONSET-<id>` |
 | *(null)* | `online-boutique` | 1,086,402 | *null* |
-| `recommendationservice-*` | `hipstershop` | 196,718 | `K8S_DEPLOYMENT-184217F70116D1CD` |
+| `recommendationservice-*` | `hipstershop` | 196,718 | `K8S_DEPLOYMENT-<id>` |
 | *(null)* | *(null)* | 142,577 | *null* |
 | *(null)* | `kube-system` | 140,685 | *null* |
 
@@ -248,7 +248,7 @@ To find detectors already failing this way in your tenant, AIOPS-02 §8 ranks th
 
 <a id="schedule-configuration"></a>
 ## Schedule Configuration
-> **Illustrative only.** Dynatrace has no `schedule:` YAML format. Set these values in the workflow's schedule trigger, which offers Fixed time, Time interval and Cron schedule. The trigger's time zone defaults to UTC: *"IANA time zone for the configured time. Default: UTC."*
+> **Illustrative only.** Dynatrace has no `schedule:` YAML format. Set these values in the workflow's schedule trigger, which offers Fixed time, Time interval and Cron schedule. Fixed time and Time interval triggers default to UTC (*"IANA time zone for the configured time. Default: UTC."*); a Cron schedule defaults to your browser's locale (*"The time zone defaults to your browser's locale."*). Set the time zone explicitly.
 
 ### Fixed Time Schedule
 
@@ -275,7 +275,7 @@ schedule:
 
 ### Cron Schedule
 
-Complex scheduling with cron expressions:
+Complex scheduling with cron expressions. Cron is for *"advanced scheduling patterns not covered by fixed time or time interval"*; Fixed time can *"Run at a specific time on days you define"*, so the weekday example below works as a Fixed time trigger too:
 
 ```yaml
 # Weekdays at 6 AM
@@ -291,7 +291,7 @@ For business hours-only alerting, consider these alternatives before using workf
 
 ### Option A: Filter by Hour in Query
 
-Add hour-of-day filtering to exclude off-hours. Queries run in UTC, so set the time zone explicitly. Without `timezone:`, "8 AM–6 PM" means 8 AM–6 PM UTC.
+Add hour-of-day filtering to exclude off-hours. Without `timezone:`, `getHour` uses the time zone of the query request, which is not always UTC. Set the time zone explicitly.
 
 **Custom-alert query** (no `from:`/`to:`, per S2D-04 Step 1):
 
@@ -316,6 +316,10 @@ fetch logs, from:-24h
 | makeTimeseries count = count(), interval:1m
 ```
 
+> **Turn off the missing-data alert for this query.** Off-hours minutes have no matching records, so `makeTimeseries` leaves them null: on a test tenant (11/29/2026) the preview above returned 840 null points out of 1,441 over 24 hours. With the missing-data alert on, Dynatrace *"regularly checks whether the sliding window of the anomaly detection configuration contains any measurements"*, and the docs *"recommend disabling missing data alerts for sparse data streams, where measurements are not expected in regular intervals, as it will result in alert storms."*
+>
+> <sub>**Sources:** [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration) — *"If the alert is active, Dynatrace regularly checks whether the sliding window of the anomaly detection configuration contains any measurements."*</sub>
+
 ### Option B: Workflow to Enable/Disable Detector
 
 Create a workflow that enables/disables the anomaly detector on schedule:
@@ -338,6 +342,7 @@ This preserves the benefits of Dynatrace Intelligence while limiting alert times
 3. **License considerations**
    - Every standard workflow is billed per hour it exists, regardless of how often it runs: *"Workflow hours are the number of hours that a workflow has existed in your environment, measured since the point of its creation."*
    - The DQL the workflow runs is billed separately as query consumption
+   - Each run also consumes Standard Function Calls: *"Each workflow execution triggers Standard Function Calls that execute tasks—each execution is an invocation."* ([Automation (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation))
    - See [Workflow consumption documentation](https://docs.dynatrace.com/docs/shortlink/dps-automation-consumption)
 
 <a id="migration-checklist"></a>

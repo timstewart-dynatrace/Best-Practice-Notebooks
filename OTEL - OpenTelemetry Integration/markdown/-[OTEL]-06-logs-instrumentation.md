@@ -1,6 +1,6 @@
 # OTEL-06: Logs and Events
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 6 of 8 | **Created:** January 2026 | **Last Updated:** 10/28/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 6 of 8 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 ## Integrating Logs with OpenTelemetry
 OpenTelemetry logs bridge traditional logging with distributed tracing, enabling correlation between log events and traces. This notebook covers log instrumentation, correlation, and best practices.
@@ -63,9 +63,10 @@ OTel doesn't replace your logging library—it bridges logs to OTel format.
 ```python
 import logging
 from opentelemetry import _logs
-from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
+from opentelemetry.sdk._logs import LoggerProvider
 from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
 from opentelemetry.exporter.otlp.proto.grpc._log_exporter import OTLPLogExporter
+from opentelemetry.instrumentation.logging import LoggingInstrumentor
 
 # Setup OTel logs
 logger_provider = LoggerProvider()
@@ -73,14 +74,9 @@ exporter = OTLPLogExporter(endpoint="http://collector:4317")
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
 _logs.set_logger_provider(logger_provider)
 
-# Bridge to Python logging
-handler = LoggingHandler(
-    level=logging.INFO,
-    logger_provider=logger_provider
-)
-
-# Attach to standard logger
-logging.getLogger().addHandler(handler)
+# Bridge to Python logging: attaches a LoggingHandler for the global
+# logger provider to the root logger (opentelemetry-instrumentation-logging)
+LoggingInstrumentor().instrument()
 logging.getLogger().setLevel(logging.INFO)
 
 # Use standard logging - logs go to OTel
@@ -88,6 +84,8 @@ logger = logging.getLogger(__name__)
 logger.info("Application started")
 logger.error("Connection failed", extra={"host": "db.example.com"})
 ```
+
+> **SDK 1.40.0+:** `LoggingHandler` in `opentelemetry-sdk` is deprecated in favor of the `opentelemetry-instrumentation-logging` package (0.61b0+), whose `LoggingInstrumentor` installs the handler, as above. On an SDK older than 1.40.0, attach `opentelemetry.sdk._logs.LoggingHandler(logger_provider=logger_provider)` to the root logger instead.
 
 ### Java Log4j Bridge
 
@@ -111,6 +109,14 @@ logger.error("Connection failed", extra={"host": "db.example.com"})
     </Root>
 </Loggers>
 ```
+
+The appender *"needs access to an `OpenTelemetry` instance. This must be set programmatically during application startup"*:
+
+```java
+OpenTelemetryAppender.install(openTelemetrySdk);
+```
+
+> <sub>**Sources:** [log4j-appender-2.17 library README (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-java-instrumentation/main/instrumentation/log4j/log4j-appender-2.17/library/README.md) — *"In order to function, `OpenTelemetryAppender` needs access to an `OpenTelemetry` instance. This must be set programmatically during application startup as follows:"*; [opentelemetry-python CHANGELOG (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/main/CHANGELOG.md) — *"`opentelemetry-sdk`: deprecate `LoggingHandler` in favor of `opentelemetry-instrumentation-logging`"* (Version 1.40.0/0.61b0); [opentelemetry-instrumentation-logging (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-python-contrib/main/instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/__init__.py) — *"automatically instruments Python logging system with an handler to convert log messages into OpenTelemetry logs"*</sub>
 
 <a id="log-trace-correlation"></a>
 ## 3. Log-Trace Correlation
@@ -211,9 +217,8 @@ processors:
 
   # Filter debug logs
   filter:
-    logs:
-      log_record:
-        - 'severity_number > 0 and severity_number < 9'  # Drop TRACE and DEBUG; keep logs with no severity (0 = UNSPECIFIED)
+    log_conditions:  # collector-contrib v0.146.0+; older: logs: log_record: without the log. prefix
+      - 'log.severity_number > 0 and log.severity_number < 9'  # Drop TRACE and DEBUG; keep logs with no severity (0 = UNSPECIFIED)
 
 service:
   pipelines:

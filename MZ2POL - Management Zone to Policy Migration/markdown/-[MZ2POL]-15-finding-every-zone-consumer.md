@@ -1,6 +1,6 @@
 # MZ2POL-15: Finding Every Zone Consumer
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 16 of 17 | **Created:** October 2026 | **Last Updated:** 11/11/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 16 of 17 | **Created:** October 2026 | **Last Updated:** 11/26/2026
 
 > **Purpose:** Before a zone can be deleted, everything that still uses it has to be found. A zone has no "used by" view, consumers store it in three different identifier formats, and some consumers reach it only through another object. This notebook finds them — in tenant settings, in classic configuration, in the account, and in code outside Dynatrace — and turns the result into the dependency matrix that gates deletion.
 
@@ -42,7 +42,7 @@ This notebook complements MZ2POL-00 (zone rules and usage), MZ2POL-03 §6 (the d
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with management zones still configured — see *Transition status* in §1 |
-| **Permissions (notebook cells)** | `settings:objects:read` for the TypeScript cells in §2, §3 and §5 (the SLO API accepts it too); for the DQL cells in §8, `storage:system:read` on `AUDIT_EVENT` records and `storage:buckets:read` on `dt_system_events` |
+| **Permissions (notebook cells)** | `settings:objects:read` for the TypeScript cells in §2, §3 and §5 (the SLO API accepts it too), plus `settings:schemas:read` for the §3 schema check; for the DQL cells in §8, `storage:system:read` on `AUDIT_EVENT` records and `storage:buckets:read` on `dt_system_events` |
 | **Classic access token (§4 script)** | `ReadConfig` for dashboards, reports, calculated metrics and request naming; `ReadSyntheticData` for synthetic monitors |
 | **Account OAuth client (§6 script)** | `account-idm-read` and `iam-policies-management`; token exchange as in IAM-12 §1 |
 | **Runtime** | A Dynatrace notebook for §2, §3, §5 and §8 (`@dynatrace-sdk/client-classic-environment-v2`); `bash`, `curl` and `jq` for §4 and §6; a code search tool for §7 |

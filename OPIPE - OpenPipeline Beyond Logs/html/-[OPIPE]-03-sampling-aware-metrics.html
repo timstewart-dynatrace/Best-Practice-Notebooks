@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-03: Sampling-Aware Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/26/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/24/2026</p>
 </blockquote>
 <h2>Extracting Accurate Metrics from Sampled Trace Data</h2>
 <p>When distributed tracing uses sampling (head sampling, tail sampling, or adaptive sampling), only a fraction of spans are stored. Extracting metrics from these sampled spans requires special handling — a naive <code>count()</code> on sampled data gives you a fraction of reality, not the truth.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:spans:read</code>, <code>storage:metrics:read</code>; <code>settings:objects:write</code> on <code>builtin:openpipeline.spans.pipelines</code> to configure extraction (OpenPipeline configuration is stored as Settings objects)</td>
+<td><code>storage:buckets:read</code> (required in addition to a table permission), <code>storage:spans:read</code>, <code>storage:metrics:read</code>; <code>settings:objects:write</code> on <code>builtin:openpipeline.spans.pipelines</code> to configure extraction (OpenPipeline configuration is stored as Settings objects)</td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>

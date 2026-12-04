@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-96 LAB: Python IAM Provisioning from Scratch — Raw Account Management API</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 96 — Python IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 10/13/2026 | <strong>Verified live:</strong> 07/16/2026 — every sample response below is a real API response</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 96 — Python IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 11/29/2026 | <strong>Verified live:</strong> 07/16/2026 — every sample response below is a real API response</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab: build the complete IAM chain — <strong>group → parameterized policy → boundary → binding</strong> — from scratch in Python, using nothing but <code>requests</code> and the Account Management REST API. No SDK, no pre-built tool: every call is shown raw, with the <strong>actual response</strong> the API returned, so you can validate your own results against each step.</p>
@@ -432,7 +432,10 @@ print(resp.status_code, repr(resp.text))
 <blockquote>
 <p><strong>Success is HTTP 204 with an EMPTY body</strong> — don't call <code>.json()</code> on it. If you want account-wide grants instead, POST to <code>/iam/v1/repo/account/{ACCOUNT}/bindings/{POLICY_UUID}</code>.</p>
 </blockquote>
-<p>✅ <strong>Checkpoint:</strong> 204. The user-visible effect: members of <code>PYLAB-Checkout Team</code> can now read only data whose <code>dt.security_context</code> is <code>pylab-checkout</code>, only in environment <code>abc12345</code>.</p>
+<p>✅ <strong>Checkpoint:</strong> 204. The user-visible effect: members of <code>PYLAB-Checkout Team</code> can now read only Grail records and settings whose <code>dt.security_context</code> is <code>pylab-checkout</code>, only in environment <code>abc12345</code>. The <code>ALLOW environment:roles:viewer;</code> line is <strong>not</strong> limited: its only condition is <code>environment:management-zone</code>, and this boundary has no zone line, so classic pages stay environment-wide.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;environment:roles:viewer grants user the access environment permission&quot;</em>, condition <em>&quot;environment:management-zone&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — <em>&quot;Only conditions added to service configuration will be applied to relative permissions.&quot;</em></sub></p>
+</blockquote>
 <p><a id="step-6-verify-what-you-built"></a></p>
 <h2>Step 6 — Verify what you built</h2>
 <p>Two useful reads. The quick one only lists policy UUIDs per group:</p>

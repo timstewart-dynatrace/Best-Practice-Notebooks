@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-02: iOS SDK Setup (Swift &amp; SwiftUI)</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook walks through setting up the <strong>Dynatrace Mobile RUM SDK</strong> for iOS applications using <strong>Swift Package Manager (SPM)</strong> or <strong>CocoaPods</strong>. You will learn how to create a mobile app configuration in Dynatrace, install and configure the SDK, instrument both UIKit and SwiftUI views, and verify that session and action data is flowing into your Dynatrace environment.</p>
@@ -201,13 +201,17 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Swift 5.7+</td>
 </tr>
 <tr>
+<td><strong>Build Mac (from April 2027)</strong></td>
+<td>Apple Silicon: <em>&quot;In April 2027, the SDK will switch to Xcode 27. This removes x86_64 (Intel) support for the Swift instrumentor (DTSwiftInstrumentor) and the symbol extractor (DSSClient).&quot;</em></td>
+</tr>
+<tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code> (mobile RUM on Grail), <code>storage:smartscape:read</code> (app inventory)</td>
+<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code> (mobile RUM on Grail), <code>storage:buckets:read</code>, <code>storage:smartscape:read</code> (app inventory)</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup">Initial setup for iOS frontends (DT docs)</a> — <em>&quot;iOS 15.0+ tvOS 15.0+ Xcode 16.0+&quot;</em>, <em>&quot;Starting April 2027 Dynatrace will stop supporting iOS 15 and iOS 16.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup">Initial setup for iOS frontends (DT docs)</a> — <em>&quot;iOS 15.0+ tvOS 15.0+ Xcode 16.0+&quot;</em>, <em>&quot;Starting April 2027 Dynatrace will stop supporting iOS 15 and iOS 16.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/instrument-swiftui-controls">Instrument SwiftUI controls (DT docs)</a> — <em>&quot;Only Apple Silicon (arm64) will be supported from that point on.&quot;</em></sub></p>
 </blockquote>
 <p><a id="creating-mobile-app"></a></p>
 <h2>1. Creating a Mobile App in Dynatrace</h2>
@@ -222,13 +226,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>Optionally enable <strong>Crash reporting</strong>, <strong>Session replay</strong>, or <strong>User tagging</strong> from the frontend settings.</li>
 </ol>
 <blockquote>
-<p><strong>Upgrading a RUM Classic iOS frontend?</strong> Turn RUM on for it: <strong>Experience Vitals &gt; Overview &gt; Mobile</strong> → select the frontend → <strong>Settings</strong> → under <strong>Enablement and cost control</strong>, turn on <strong>RUM</strong>. For all mobile frontends at once: <strong>Settings &gt; Collect and capture &gt; Real User Monitoring &gt; Enablement and cost control &gt; Mobile</strong> → <strong>RUM</strong>. The <code>user.events</code> / <code>user.sessions</code> queries in this series read the data RUM sends to Grail.</p>
+<p><strong>Upgrading a RUM Classic iOS frontend?</strong> Turn RUM on for it: <strong>Experience Vitals &gt; Overview &gt; Mobile</strong> → select the frontend → <strong>Settings</strong> → under <strong>Enablement and cost control</strong>, turn on <strong>RUM</strong>. For all mobile frontends at once: <strong>Settings &gt; Collect and capture &gt; Real User Monitoring &gt; Enablement and cost control &gt; Mobile</strong> → <strong>RUM</strong>. The <code>user.events</code> / <code>user.sessions</code> queries in this series read the data RUM sends to Grail. RUM requires OneAgent for iOS 8.329+, and user actions require 8.343+: on an older agent, the user-action queries return no rows.</p>
 </blockquote>
 <blockquote>
 <p><strong>Tip:</strong> The instrumentation wizard in Experience Vitals shows your Application ID and Beacon URL at any time. (RUM Classic tenants find them under <strong>Mobile &gt; Your App &gt; Settings &gt; General</strong>.)</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup">Initial setup for iOS frontends (DT docs)</a> — <em>&quot;Select Add Frontend in the upper-right corner. Follow the steps in the Frontend creation wizard . Select iOS as your platform.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends">Enable RUM for iOS frontends (DT docs)</a> — <em>&quot;If you already monitor your iOS frontends with RUM Classic, upgrading to RUM requires only a configuration change.&quot;</em>, <em>&quot;Under Enablement and cost control , turn on RUM .&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup">Initial setup for iOS frontends (DT docs)</a> — <em>&quot;Select Add Frontend in the upper-right corner. Follow the steps in the Frontend creation wizard . Select iOS as your platform.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends">Enable RUM for iOS frontends (DT docs)</a> — <em>&quot;If you already monitor your iOS frontends with RUM Classic, upgrading to RUM requires only a configuration change.&quot;</em>, <em>&quot;Under Enablement and cost control , turn on RUM .&quot;</em>, <em>&quot;The OneAgent for Mobile version is OneAgent for iOS version 8.329+.&quot;</em>, <em>&quot;user actions require OneAgent for iOS version 8.343+&quot;</em></sub></p>
 </blockquote>
 <p><a id="installing-sdk"></a></p>
 <h2>2. Installing the SDK</h2>
@@ -389,7 +393,7 @@ end
 </blockquote>
 <p><a id="swiftui-integration"></a></p>
 <h2>5. SwiftUI Integration</h2>
-<p>SwiftUI does not use <code>UIViewController</code> in the traditional sense, so the runtime swizzling that instruments UIKit does not reach SwiftUI controls. Dynatrace instruments them <strong>at build time</strong> instead, with the <strong>Dynatrace SwiftUI instrumentor</strong> (<code>DTSwiftInstrumentor</code>, OneAgent for iOS 8.249+). During each build the instrumentor adds observation code to your <code>*.swift</code> files, notifies OneAgent about UI-element state changes, and reverts the source changes after the build completes. There is no SwiftUI view modifier to add by hand.</p>
+<p>SwiftUI does not use <code>UIViewController</code> in the traditional sense, so the runtime swizzling that instruments UIKit does not reach SwiftUI controls. Dynatrace instruments them <strong>at build time</strong> instead, with the <strong>Dynatrace SwiftUI instrumentor</strong> (<code>DTSwiftInstrumentor</code>, OneAgent for iOS 8.249+). During each build the instrumentor adds observation code to your <code>*.swift</code> files, notifies OneAgent about UI-element state changes, and reverts the source changes after the build completes. No view modifier is needed to instrument controls. The optional <code>withCustomInstrumentationConfig(...)</code> modifier only changes how a control is reported: for example, <code>.useControlName(...)</code> sets a custom label and <code>.skipInstrumentation</code> (OneAgent for iOS 8.263+) excludes the control.</p>
 <h3>Install the instrumentor (Homebrew)</h3>
 <pre><code class="language-bash">brew tap dynatrace/tools
 brew trust dynatrace/tools/DTSwiftInstrumentor   # Homebrew 6.0.0+ only; safe on earlier versions
@@ -423,6 +427,7 @@ brew install DTSwiftInstrumentor
 </tbody>
 </table>
 <p>Requirements: SwiftUI 2.0+, iOS 14+. Controls can be excluded globally or locally when needed.</p>
+<p>Simulator builds are not instrumented by default: <em>&quot;As a workaround, we disabled the SwiftUI instrumentation for simulator builds.&quot;</em> Check SwiftUI actions on a device, or follow <em>Instrument simulator builds</em> on the same page.</p>
 <h3>When to add manual actions</h3>
 <p>Use the manual action API only for <strong>business flows the instrumentor cannot see</strong> -- for example, a checkout that spans several screens:</p>
 <pre><code class="language-swift">import Dynatrace
@@ -435,7 +440,7 @@ checkout?.leave()
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions of this section told readers to decorate SwiftUI views with a <code>.dtAction(name:)</code> modifier. No such modifier exists in the Dynatrace iOS SDK, so those samples did not compile. SwiftUI controls are instrumented by <code>DTSwiftInstrumentor</code>.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/instrument-swiftui-controls">Instrument SwiftUI controls (DT docs)</a> — <em>&quot;Run brew install DTSwiftInstrumentor to install our SwiftUI instrumentor.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/instrument-swiftui-controls">Instrument SwiftUI controls (DT docs)</a> — <em>&quot;Run brew install DTSwiftInstrumentor to install our SwiftUI instrumentor.&quot;</em>, <em>&quot;As a workaround, we disabled the SwiftUI instrumentation for simulator builds. If you want to add the SwiftUI instrumentation to simulator builds, see Instrument simulator builds.&quot;</em>, <em>&quot;With the withCustomInstrumentationConfig(.skipInstrumentation) function, you can locally exclude controls from SwiftUI instrumentation.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="manual-startup"></a></p>
 <h2>6. Manual Startup Configuration</h2>
@@ -491,7 +496,7 @@ struct MyApp: App {
 </blockquote>
 <p><a id="verifying-data"></a></p>
 <h2>7. Verifying Data in Dynatrace</h2>
-<p>After installing and configuring the SDK, launch your iOS app on a device or simulator and interact with a few screens. Data should begin appearing within a few minutes. Without <code>DTXStartupWithGrailEnabled</code>, the very first app start may not reach Grail — launch the app a second time before concluding that nothing arrives.</p>
+<p>After installing and configuring the SDK, launch your iOS app on a device and interact with a few screens (simulator builds get no SwiftUI instrumentation by default; Section 5). Data should begin appearing within a few minutes. Without <code>DTXStartupWithGrailEnabled</code>, the very first app start may not reach Grail — launch the app a second time before concluding that nothing arrives.</p>
 <h3>Where to Check</h3>
 <table>
 <thead>
@@ -507,7 +512,7 @@ struct MyApp: App {
 </tr>
 <tr>
 <td><strong>Error Inspector</strong></td>
-<td>Crash reporting is active (trigger a test crash if needed)</td>
+<td>Crash reporting is active (trigger a test crash if needed: run the app without the debugger attached, then relaunch it; the crash is sent on the next launch)</td>
 </tr>
 <tr>
 <td><strong>Your frontend's requests view</strong></td>
@@ -519,6 +524,9 @@ struct MyApp: App {
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-07-error-and-crash-reporting">Error and crash reporting — iOS (DT docs)</a> — <em>&quot;Crash reports are sent only when the app is restarted after a crash.&quot;</em>; <em>&quot;Crash detection is automatically disabled when a debugger is attached to avoid interference during development.&quot;</em></sub></p>
+</blockquote>
 <p>The following DQL queries help confirm that data is arriving from your iOS app.</p>
 <h3>Find iOS Mobile Applications</h3>
 <p>This query lists mobile application entities that contain &quot;iOS&quot; in their name or tags, confirming your app is registered in Dynatrace.</p>

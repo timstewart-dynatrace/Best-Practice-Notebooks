@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/25/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the SYNTH series (notebooks 01-06) into a single definitive reference. Each practice specifies the exact setting or value to use, its priority level, and category. Use this as a checklist when deploying or auditing Dynatrace synthetic monitoring.</p>
@@ -370,7 +370,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Enable automatic screenshots on success and failure</td>
-<td>Screenshots: enabled (default)</td>
+<td>Screenshots: enable on success and failure (check each monitor's setting; no Dynatrace page found states the default)</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -722,7 +722,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Take Web Vitals targets (LCP, FCP, CLS) from RUM, not synthetic</td>
-<td>Synthetic browser monitors expose availability and step/total duration, not Web Vitals keys — see SYNTH-02 and the WEBRUM series</td>
+<td>Synthetic browser monitors expose availability and step/total duration, not Web Vitals keys — until SaaS 1.352 (staged tenant rollout from 12/01/2026; verify it has reached your tenant) adds Core Web Vitals keys for browser monitors on the new JS agent. See SYNTH-02 and the WEBRUM series</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -732,6 +732,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="alerting-configuration"></a></p>
 <h2>11. Alerting Configuration</h2>
 <table>
@@ -853,13 +856,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td>Build a synthetic dashboard with these 6 tiles: Overall Availability (single value), Availability Trend (line chart), P95 Response Time by Monitor (bar chart), Location Map, Failures Table, SLO Status (gauge)</td>
+<td>Build a synthetic dashboard with these 6 tiles: Overall Availability (single value), Availability Trend (line chart), P95 Response Time by Monitor (categorical chart), Location Map, Failures Table, SLO Status (gauge)</td>
 <td>Dashboard layout: KPI row + trend row + detail row + table row</td>
 <td>Recommended</td>
 </tr>
 <tr>
 <td>Show overall availability as a single-value tile</td>
-<td>Tile: <code>countIf(available) * 100 / count()</code> over 24h</td>
+<td>Tile: <code>countIf(result.state == &quot;SUCCESS&quot;) * 100 / count()</code> over 24h, one result per scheduled run (retried failures filtered out, as in <strong>SYNTH-06</strong> § 7)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -868,8 +871,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Recommended</td>
 </tr>
 <tr>
-<td>Show P95 response time by monitor as a bar chart, sorted descending</td>
-<td>Tile: <code>percentile(response_time, 95)</code> by monitor, top 10</td>
+<td>Show P95 response time by monitor as a categorical chart, sorted descending</td>
+<td>Tile: <code>percentile(result.statistics.duration / 1ms, 95)</code> by monitor, top 10</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -889,6 +892,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical">Categorical chart (DT docs)</a> — <em>&quot;compare their aggregated values rather than see them over time&quot;</em>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar">Bar chart (DT docs)</a> — <em>&quot;When you want to show the frequency of a single or a few (2-3) different categories over time.&quot;</em></sub></p>
+</blockquote>
 <p><a id="operational-hygiene"></a></p>
 <h2>14. Operational Hygiene</h2>
 <table>

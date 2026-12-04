@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> Bonus Summary | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/08/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> Bonus Summary | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook distills every actionable best practice from the IAM series (IAM-01 through IAM-12) into a single reference. Each practice is definitive: it states exactly what to configure, at what priority, and in which category. Use this as a pre-deployment checklist and ongoing governance audit sheet.</p>
@@ -185,7 +185,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>account-viewer</code> or higher to audit existing IAM configuration</td>
+<td><code>account-company-info</code> to read the account audit log; the <strong>View and manage users and groups</strong> account permission to view IAM configuration</td>
 </tr>
 </tbody>
 </table>
@@ -271,7 +271,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>7</td>
 <td>Maintain at least one local admin account</td>
-<td>Local Dynatrace account (not SSO-dependent) with <code>account-user-management</code>, stored in enterprise vault</td>
+<td>Local Dynatrace account (not SSO-dependent; email on a domain not federated to your IdP) with <code>account-user-management</code>, stored in enterprise vault</td>
 <td><strong>Critical</strong></td>
 <td>Auth</td>
 </tr>
@@ -692,7 +692,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/token-concepts">Token concepts (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/token-concepts">Token concepts (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348">Dynatrace API 1.348 (DT docs)</a> — <em>&quot;Rollout start on Oct 12, 2026&quot;</em>, <em>&quot;The following endpoints are deprecated&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-11-api-tokens/upgrade-api-endpoints">Upgrade API endpoints (DT docs)</a> — <em>&quot;For Phase 3 environments, classic API token creation is disabled&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="audit-and-compliance"></a></p>
 <h2>7. Audit and Compliance</h2>

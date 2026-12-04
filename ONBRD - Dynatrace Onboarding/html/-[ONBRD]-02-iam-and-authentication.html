@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-02: IAM and Authentication</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/16/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Setting Up Secure Access</h2>
 <p>Before inviting your team, configure authentication and permissions properly. This notebook covers SAML/SSO setup, API tokens, and the modern permission model.</p>
@@ -169,6 +169,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>Account owner or admin access</li>
 <li>Identity provider details (for SSO)</li>
 <li>Understanding of your organization's access requirements</li>
+<li>Grail read permissions for the queries: <code>storage:system:read</code> (<code>dt.system.events</code>), plus <code>storage:buckets:read</code> (required with every table permission)</li>
 </ul>
 <p><a id="why-iam-first"></a></p>
 <h2>1. Why IAM First?</h2>
@@ -250,10 +251,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 | Step | Description |
 |------|-------------|
 | 1. Login | User requests access to Dynatrace |
-| 2. Redirect | Dynatrace redirects to Identity Provider |
-| 3. Auth + MFA | User authenticates with IdP |
-| 4. SAML Response | IdP sends a signed SAML response (entire message signed; assertion **not** encrypted) |
-| 5. Access Granted | User is logged in |
+| 2. Redirect | Dynatrace redirects to the Identity Provider, where the user authenticates (with MFA) |
+| 3. Signed SAML response | IdP sends a signed SAML response (entire message signed; assertion **not** encrypted), and Dynatrace validates the signature |
+| 4. Access Granted | User is logged in |
 -->
 <h3>Common Identity Providers</h3>
 <ul>

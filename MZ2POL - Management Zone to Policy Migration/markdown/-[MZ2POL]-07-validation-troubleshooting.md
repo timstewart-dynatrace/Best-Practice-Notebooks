@@ -1,6 +1,6 @@
 # MZ2POL-07: Validation and Troubleshooting
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 8 of 17 | **Created:** December 2025 | **Last Updated:** 10/14/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 8 of 17 | **Created:** December 2025 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -170,7 +170,7 @@ For each test scenario:
 
 **Validation Steps**:
 1. Open any app with no segment selected
-2. Verify data visible across all services, including records **without** a security context (an unscoped grant is the only way to see those)
+2. Verify data visible across all services, including records **without** a security context (only a grant that is unscoped, or scoped on another field those records carry, such as `dt.host_group.id`, `k8s.namespace.name` or the bucket, can see those; see the record-level conditions in the [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
 3. Verify edit capabilities work
 4. Verify settings access
 
@@ -185,12 +185,14 @@ Compare segment results with expected MZ results:
 ```dql
 // Compare: MZ entity count vs Segment entity count
 // Replace with your MZ name and segment filter
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | summarize 
     viaMZ = countIf(in(managementZones, {"Frontend-Team"})),
     viaSegment = countIf(matchesValue(tags, "team:frontend"))
 | fields viaMZ, viaSegment,
-         match = if(viaMZ == viaSegment, then: "MATCH", else: "MISMATCH")
+         match = if(viaMZ == 0, then: "ZONE NOT FOUND - check the zone name",
+                    else: if(viaMZ == viaSegment, then: "MATCH", else: "MISMATCH"))
+// Equal counts are not equal sets: the next two checks must also return 0 rows.
 
 // Note: dt.entity.* is deprecated, but this is a migration-ASSESSMENT query — it inspects
 // the classic constructs this migration replaces, so keep the classic query above:
@@ -203,7 +205,7 @@ fetch dt.entity.service
 ```dql
 // Find entities in MZ but not matching segment filter
 // These are migration gaps
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | filter in(managementZones, {"Frontend-Team"})
 | filter NOT matchesValue(tags, "team:frontend")
 | fields entity.name, tags, managementZones
@@ -219,7 +221,7 @@ fetch dt.entity.service
 ```dql
 // Find entities matching segment but not in MZ
 // May indicate over-inclusion in new model
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | filter matchesValue(tags, "team:frontend")
 | filter NOT in(managementZones, {"Frontend-Team"})
 | fields entity.name, tags, managementZones
@@ -301,16 +303,18 @@ For environments where SVG doesn't render
 
 | Check | Action |
 |-------|--------|
-| Segment syntax | Verify DQL filter is correct |
+| Segment syntax | Verify each include's data type and filter condition are correct |
 | Tag existence | Verify entities have expected tags |
 | App support | Verify app supports segments |
-| Segment sharing | Verify segment is shared with user |
 
 **Resolution Steps**:
 1. Test segment filter as standalone DQL query
 2. Verify tags exist on target entities
-3. Check segment is shared/public
-4. Try segment in different app
+3. Try segment in different app
+
+Sharing is not a cause: *"Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission."*
+
+> <sub>**Sources:** [segments-concepts-includes (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes) — *"includes reference a certain data type and are defined by a filter condition for data of that type"*; [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility).</sub>
 
 ### Issue 4: Classic Apps Work, New Apps Don't
 
@@ -336,7 +340,7 @@ For environments where SVG doesn't render
 
 ```dql
 // Analyze tag patterns for segment creation
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | expand tag = tags
 | filter contains(tag, ":")   // key-less tags (no ':') would otherwise form a null key row
 | parse tag, "LD:key ':' LD:value"
@@ -353,7 +357,7 @@ fetch dt.entity.service
 ```dql
 // Find entities without standard tags
 // These may need tagging for segment filters
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | filter NOT matchesValue(tags, "team:*")
 | filter NOT matchesValue(tags, "env:*")
 | fields entity.name, tags
@@ -372,7 +376,7 @@ fetch dt.entity.service
 // dt.security_context is an ARRAY on classic entities (and on Smartscape nodes): test arraySize(), not isNull().
 // A pass here proves little — an MZ-derived context counts as present (MZ2POL-12 §10, Check 3).
 // Executed 10/13/2026: 0 rows; control: all 35 services carry a one-element array.
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | filter arraySize(managementZones) > 0
 | filter isNull(dt.security_context) or arraySize(dt.security_context) == 0
 | fields entity.name, managementZones, tags
@@ -387,7 +391,7 @@ fetch dt.entity.service
 ```dql
 // MZ to tag alignment check
 // Verify MZ membership aligns with tags used in segments
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | expand mz = managementZones
 | summarize {
     entityCount = count(),
@@ -538,6 +542,8 @@ Congratulations on completing the MZ2POL migration series. You have:
 - ✅ Checked the access design against the IAM reference architecture (MZ2POL-12)
 - ✅ Know what is and is not documented about Spaces (MZ2POL-13)
 - ✅ Ran the zone-disposition workshop (MZ2POL-14)
+- ✅ Found every remaining zone consumer (MZ2POL-15)
+- ✅ Migrated the other zone-scoped alerting artifacts (MZ2POL-16)
 
 <a id="additional-resources"></a>
 ## Additional Resources

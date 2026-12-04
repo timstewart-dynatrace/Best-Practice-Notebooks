@@ -1,6 +1,6 @@
 # ORGNZ-04: Permissions in Grail Overview
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 11/07/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -132,7 +132,8 @@ Grant read access to all default buckets:
 ```
 ALLOW storage:buckets:read WHERE storage:bucket-name STARTSWITH "default_";
 ALLOW storage:events:read, storage:logs:read, storage:metrics:read, 
-      storage:entities:read, storage:bizevents:read, storage:spans:read;
+      storage:entities:read, storage:bizevents:read, storage:spans:read,
+      storage:smartscape:read;
 ```
 
 ### Example 2: Team-Specific Bucket Access

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-95 LAB: Terraform IAM Management</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 95 — Terraform IAM Management LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 10/02/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 95 — Terraform IAM Management LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This hands-on LAB walks the full lifecycle of managing Dynatrace <strong>account-level IAM</strong> with the <code>dynatrace-oss/dynatrace</code> Terraform provider: groups, policies, permission boundaries, and policy bindings. It assumes you have read <strong>AUTOM-04</strong> (Terraform Provider) and want to take IAM specifically to production.</p>
@@ -432,7 +432,7 @@ resource &quot;dynatrace_iam_group&quot; &quot;dashboard_readers&quot; {
 <p><strong>The 30-second mental model:</strong></p>
 <ul>
 <li><strong>You manage with Terraform:</strong> the service user resource + group memberships (this section).</li>
-<li><strong>You do NOT manage with Terraform:</strong> the Platform Tokens themselves. The provider has no <code>dynatrace_platform_token</code> resource (verified against provider source 2026-05-22 — see AUTOM-04 §3). Mint Platform Tokens out-of-band via the DT UI (Account Management → Service Users) or via <code>POST /iam/v1/accounts/{accountUuid}/platform-tokens</code>, then deliver them to CI via a secret manager.</li>
+<li><strong>You do NOT manage with Terraform:</strong> the Platform Tokens themselves. The provider has no <code>dynatrace_platform_token</code> resource (verified against provider source 2026-05-22 — see AUTOM-04 §3). Mint Platform Tokens out-of-band via the DT UI (<strong>My platform tokens</strong>, <code>myaccount.dynatrace.com/platformTokens</code>, choosing the service user the token is for) or via <code>POST /iam/v1/accounts/{accountUuid}/platform-tokens</code>, then deliver them to CI via a secret manager.</li>
 </ul>
 <h3>Resource block</h3>
 <p>Verbatim shape from the <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_service_user">provider docs</a>:</p>
@@ -487,8 +487,8 @@ resource &quot;dynatrace_iam_service_user&quot; &quot;svc_terraform_ci&quot; {
 </table>
 <h3>OAuth scopes — no additional cost over §1</h3>
 <p>Provisioning service users uses the same OAuth scopes §1 already lists for groups and policies — <code>account-idm-read</code> and <code>account-idm-write</code>. No new scope to add to your OAuth client for this resource.</p>
-<h3>Bulk export caveat — excluded by default</h3>
-<p>The <code>terraform-provider-dynatrace -export</code> utility <em>excludes</em> service users from the default export (per the provider docs). When bootstrapping Terraform management of an existing account, pass them explicitly:</p>
+<h3>Bulk export caveat — name service users explicitly</h3>
+<p>The provider's <code>iam_service_user</code> resource page says <em>&quot;This resource is excluded by default in the export utility&quot;</em>, but the export's own exclusion list in the provider source does not include <code>IAMServiceUser</code>. The other account-management resources are on it (provider <code>main</code>, read 12/02/2026). Do not rely on either behaviour: when bootstrapping Terraform management of an existing account, pass service users explicitly:</p>
 <pre><code class="language-bash">./iam-export.sh dynatrace_iam_service_user
 </code></pre>
 <p>(Or modify the wrapper in §11 to always include them.)</p>
@@ -532,7 +532,14 @@ resource &quot;dynatrace_iam_service_user&quot; &quot;svc_terraform_ci&quot; {
 </table>
 <p>Add fleet replicas (<code>svc-tf-settings-01</code>, <code>-02</code>, …) only when one domain shows sustained concurrent-apply pressure against the Platform Token cap — not preemptively.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_service_user"><code>dynatrace_iam_service_user</code> (Dynatrace provider docs)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_service_user.md"><code>iam_service_user.md</code> (Dynatrace GitHub)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a>. <strong>Derived:</strong> the domain-scoped service-user recommendation combines the provider's resource model with the Platform Token per-user quota; neither source recommends this composition by name.</sub></p>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_service_user"><code>dynatrace_iam_service_user</code> (Dynatrace provider docs)</a></sub></li>
+<li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_service_user.md"><code>iam_service_user.md</code> (Dynatrace GitHub)</a></sub></li>
+<li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/0ea34979ffe7554f816f2be177429b069a833cce/dynatrace/export/resource_descriptor.go"><code>resource_descriptor.go</code> (Dynatrace GitHub)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a></sub></li>
+<li><sub><strong>Derived:</strong> the domain-scoped service-user recommendation combines the provider's resource model with the Platform Token per-user quota; neither source recommends this composition by name.</sub></li>
+</ul>
 </blockquote>
 <p><a id="dsl-fundamentals"></a></p>
 <h2>5. Permission DSL Fundamentals</h2>
@@ -628,7 +635,7 @@ echo
 echo &quot;=== Unique permission tokens used across all policies ===&quot;
 echo &quot;(the statements your account already uses)&quot;
 jq -r '.[].statementQuery // empty' &quot;$OUT/iam-policies-detail.json&quot; \
-  | grep -oE '[a-z][a-z0-9-]*:[a-z][a-z0-9-]*:[a-z][a-z0-9_-]*' \
+  | grep -oE '[a-z][a-z0-9-]*:[a-z][a-z0-9._-]*:[a-z][a-z0-9_-]*' \
   | sort -u \
   | sed 's/^/  /'
 </code></pre>
@@ -668,14 +675,15 @@ resource &quot;dynatrace_iam_policy&quot; &quot;monitoring_read_only&quot; {
   statement_query = &quot;ALLOW settings:objects:read, settings:schemas:read;&quot;
 }
 
-# Documents in Dynatrace Gen 3 (dashboards, notebooks, segments) live in
+# Documents in Dynatrace Gen 3 (dashboards, notebooks, launchpads) live in
 # the `document:documents:*` namespace — not in Settings 2.0. This grants
 # edit (read/write/delete) on the documents a user can reach. The
 # document:documents:* statements take no conditions, so a boundary cannot
 # narrow them — per-document access comes from ownership and sharing.
+# Segments are not documents: they use storage:filter-segments:read / :write / :delete.
 resource &quot;dynatrace_iam_policy&quot; &quot;dashboard_edit&quot; {
   name        = &quot;dashboard-edit&quot;
-  description = &quot;Edit documents (dashboards, notebooks, segments) — full CRUD&quot;
+  description = &quot;Edit documents (dashboards, notebooks, launchpads) — full CRUD&quot;
   account     = var.account_uuid
 
   statement_query = &quot;ALLOW document:documents:read, document:documents:write, document:documents:delete;&quot;
@@ -726,7 +734,7 @@ resource &quot;dynatrace_iam_policy&quot; &quot;production_admin&quot; {
 <tr>
 <td><code>document:documents</code></td>
 <td><code>:read</code>, <code>:write</code>, <code>:delete</code>, <code>:admin</code></td>
-<td>Gen 3 documents (dashboards, notebooks, segments) have <code>:delete</code> separately from <code>:admin</code>. Different verb set than <code>settings:objects</code>.</td>
+<td>Gen 3 documents (dashboards, notebooks, launchpads) have <code>:delete</code> separately from <code>:admin</code>. Different verb set than <code>settings:objects</code>.</td>
 </tr>
 <tr>
 <td><code>app-engine:apps</code></td>
@@ -747,7 +755,7 @@ resource &quot;dynatrace_iam_policy&quot; &quot;production_admin&quot; {
 </table>
 <p>The pattern: <strong>verbs are per-service, not universal</strong>. Always check against the IAM policy reference before writing.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> — statement list for <code>settings</code>, <code>document</code>, <code>app-engine</code>, <code>iam</code> and <code>davis-copilot</code>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> — statement list for <code>settings</code>, <code>document</code>, <code>app-engine</code>, <code>iam</code> and <code>davis-copilot</code>; segments: <em>&quot;storage:filter-segments:write Write filter-segments in grail&quot;</em>. <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> — <em>&quot;Documents (Dashboards, Notebooks, Launchpads) documents /platform/document/v1/documents&quot;</em>, and separately <em>&quot;Grail segment /platform/storage/filter-segments/v1/filter-segments storage:filter-segments:read&quot;</em>.</sub></p>
 </blockquote>
 <h3>The bug this prevents</h3>
 <pre><code class="language-hcl"># WRONG — produces HTTP 400 at apply with the body stripped by the provider

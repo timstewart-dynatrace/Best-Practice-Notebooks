@@ -1,6 +1,6 @@
 # FAQ-14: Should I Replace My Custom SQL Server Monitoring Scripts with the Dynatrace Extension?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 14 — Custom SQL Server Scripts vs. the Dynatrace Extension | **Created:** July 2026 | **Last Updated:** 11/13/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 14 — Custom SQL Server Scripts vs. the Dynatrace Extension | **Created:** July 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -74,7 +74,7 @@ Homegrown script estates exist because teams historically only had the server-si
 <a id="what-it-collects"></a>
 ## 3. What the Extension Collects Out of the Box
 
-The extension organizes collection into **14 feature sets**. The ones that matter for replacing a typical script estate:
+The extension organizes collection into **16 feature sets**. The ones that matter for replacing a typical script estate:
 
 | Feature set | Key signals (documented keys) |
 |---|---|

@@ -1,6 +1,6 @@
 # DTM-14: Cluster ActiveGates and Mission Control Connectivity
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 14 — Cluster ActiveGates and Mission Control Connectivity | **Created:** September 2026 | **Last Updated:** 11/11/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 14 — Cluster ActiveGates and Mission Control Connectivity | **Created:** September 2026 | **Last Updated:** 12/03/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -49,7 +49,7 @@ A Managed cluster can be healthy inside and still be failing, if data can't get 
 ## 1. Short Answer
 
 - **Keep the cluster internal.** The docs recommend Cluster ActiveGates as the entry point for anything outside your network, not an exposed cluster.
-- **Data only flows up the hierarchy:** Environment ActiveGate → Cluster ActiveGate → the ActiveGate embedded in each node. OneAgent falls back down that list, and connects directly to the cluster if nothing else is reachable.
+- **Data only flows up the hierarchy:** Environment ActiveGate → Cluster ActiveGate → the ActiveGate embedded in each node. That is the hierarchy, not a required hop: *"Environment ActiveGates, by default, connect directly to the Dynatrace Cluster"* unless custom network zones are used. OneAgent falls back down that list, and connects directly to the cluster if nothing else is reachable.
 - **A load balancer in front of the cluster is optional for OneAgent traffic** and useful for web UI and beacon traffic. It must forward to port 443 unaltered and health-check `/rest/health`.
 - **Certificate expiry is not emailed.** The expired, expiring and refresh-failed events go only to Mission Control and the CMC Events list.
 - **The Mission Control link is outbound only**, over 443. When it drops, monitoring continues, but after 14 days a cluster on classic licensing can no longer exceed its license limit. That drop *is* emailed.
@@ -201,6 +201,11 @@ An offline cluster makes the outage permanent by design. It uses an offline lice
 
 **Converting to online (Managed 1.338+).** The conversion requires *"Dynatrace Managed version 1.338+"* and *"Cluster connectivity to Mission Control (the conversion script verifies this)"*:
 
+- A *"Cluster API token with the Service Provider API scope"*.
+- An online license key: *"Contact your Dynatrace sales representative and request a Dynatrace Managed license in online mode with automatic updates turned off. You receive an online license key, which you need to run the conversion script."*
+
+*"Run the script on each Cluster node sequentially to convert it from offline to online mode"*:
+
 ```bash
 /bin/sh /opt/dynatrace-managed/installer/convert-to-online.sh --api-token <api-token-value> --online-license <online-license-key>
 ```
@@ -229,9 +234,9 @@ Decide the scope deliberately rather than inheriting the default. The docs don't
 CMC **Home** shows the ActiveGate count and links to **Deployment Status > ActiveGates**, which lists each one. Two states matter:
 
 - **Out of date.** *"The yellow warning icon indicates that your ActiveGate is behind by more than five versions."*
-- **Lost.** Status *Unknown*: *"The connection to this ActiveGate has been lost and no status can be determined."* *"The availability check is performed at 30-minute intervals."*, so a lost ActiveGate can take up to half an hour to show.
+- **Lost.** Status *Unknown*: *"The connection to this ActiveGate has been lost and no status can be determined."* The same entry adds: *"This status can also be displayed if an ActiveGate was successfully removed; in this case, the uninstalled ActiveGate continues to appear with update status Unknown for seven days."*
 
-The ActiveGate update page was published in 2020 and carries no later update date. Treat its screens as indicative.
+The ActiveGate update page was published in 2020 and last updated 10/22/2026. Treat its screens as indicative.
 
 ### 9.2 Events
 
@@ -250,7 +255,7 @@ The last two are what connectivity trouble looks like from the cluster's side. O
 
 ### 9.3 Self-monitoring metrics
 
-ActiveGates report self-monitoring metrics under `dsfm:active_gate.*`. The Managed docs list 70 of them, with descriptions. Four worth charting for Cluster ActiveGates:
+ActiveGates report self-monitoring metrics under `dsfm:active_gate.*`. The Managed docs list 80 of them, with descriptions. Four worth charting for Cluster ActiveGates:
 
 | Metric | What the docs say |
 |--------|-------------------|
@@ -312,7 +317,7 @@ The release-notes page (read 11/10/2026) lists 1.346, 1.348 and 1.350 as current
 4. **Route the Mission Control events to a watched mailbox.** Lost and restored are both emailed. Treat a lost link as a 14-day clock if you're on classic licensing.
 5. **Test the Mission Control link after every proxy or firewall change** with *Check Mission Control connection*. On 1.318+, include cipher support in the test.
 6. **Review the remote-access scope** and choose it deliberately.
-7. **Check CMC Deployment Status > ActiveGates weekly** for *Unknown* and out-of-date ActiveGates. Losing an ActiveGate is not emailed.
+7. **Check CMC Deployment Status > ActiveGates weekly** for *Unknown* (apart from ActiveGates removed in the last seven days) and out-of-date ActiveGates. Losing an ActiveGate is not emailed.
 
 <a id="summary"></a>
 ## 12. Summary and Next Steps

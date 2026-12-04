@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-06: Step 6 — Integrate: Cloud, Dashboards, and Workflows</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/27/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With agents reporting to the target tenant and core configuration imported (Step 5), this step reconnects everything that depends on external systems: cloud integrations, dashboards, workflows, notification channels, synthetic monitors, and extensions. These integrations were deliberately deferred until agents were providing entity context — without entities, cloud metrics have no topology to attach to, dashboards show no data, and workflows have no triggers.</p>
@@ -216,6 +216,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Target Tenant Access</strong></td>
 <td>API token with <code>WriteConfig</code>, <code>settings.write</code>, <code>credentialVault.write</code> scopes</td>
+</tr>
+<tr>
+<td><strong>Workflow export and apply (§4)</strong></td>
+<td>OAuth client on source and target with <code>automation:workflows:read</code> and <code>automation:workflows:write</code>; add <code>automation:workflows:admin</code> to manage workflows owned by other users (<a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md">dynatrace_automation_workflow (Dynatrace GitHub)</a>)</td>
 </tr>
 <tr>
 <td><strong>Notification Channel Access</strong></td>
@@ -368,7 +372,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/azure-onboarding">Azure Cloud Platform Monitoring (DT docs)</a> — <em>&quot;The new Azure Cloud Platform Monitoring is fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your Azure environment.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-an-azure-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;All AWS connection creation methods are powered by CloudFormation as Infrastructure-as-Code (IaC) engine.&quot;</em>; <em>&quot;Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis.&quot;</em></sub></li>
 </ul>
 </blockquote>
@@ -450,8 +454,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>Classic log-forwarder cut-over timing.</strong> <em>&quot;Logs older than 24 hours are rejected (considered too old by the Dynatrace log ingest endpoint).&quot;</em> A forwarder repointed more than a day after its logs were produced cannot backfill them — switch it inside the change window, not after an outage.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure">Set up the Azure log forwarder (DT docs, Dynatrace Classic)</a> — <em>&quot;Azure log forwarding is performed directly through Cluster API. If you don't want to use direct ingest through the Cluster API, you have to use an existing ActiveGate for log ingestion.&quot;</em></sub></p>
+<p><strong>Classic log-forwarder cut-over timing.</strong> <em>&quot;Logs older than 24 hours are rejected (considered too old by the Dynatrace log ingest endpoint).&quot;</em> A forwarder repointed more than a day after its logs were produced cannot backfill them — switch it inside the change window, not after an outage. The target's own limit depends on when it was created: <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em> and <em>&quot;The default depends on when the environment was created, not on the version it runs now.&quot;</em> Plan on 24 hours unless you have checked the target's limit.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log limits (DT docs)</a> — <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure">Set up the Azure log forwarder (DT docs, Dynatrace Classic)</a> — <em>&quot;Azure log forwarding is performed directly through Cluster API. If you don't want to use direct ingest through the Cluster API, you have to use an existing ActiveGate for log ingestion.&quot;</em></sub></p>
 </blockquote>
 <h3>GCP Integration</h3>
 <p>Not re-verified in this update — see the CLOUD series for the current connection model.</p>
@@ -489,7 +493,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 // so it failed with FIELD_DOES_NOT_EXIST. dt.davis.problems does carry `timestamp` — `fields` had
 // simply removed it. Keep the sort key in the projection.
 fetch dt.davis.problems, from:-2h
-| filter contains(event.name, &quot;cloud&quot;) or contains(event.name, &quot;integration&quot;) or contains(event.name, &quot;AWS&quot;) or contains(event.name, &quot;Azure&quot;) or contains(event.name, &quot;GCP&quot;)
+| filter contains(event.name, &quot;cloud&quot;, caseSensitive: false) or contains(event.name, &quot;integration&quot;, caseSensitive: false) or contains(event.name, &quot;AWS&quot;, caseSensitive: false) or contains(event.name, &quot;Azure&quot;, caseSensitive: false) or contains(event.name, &quot;GCP&quot;, caseSensitive: false)
 | fields timestamp, display_id, event.name, event.status, event.category
 | sort timestamp desc
 | limit 10
@@ -754,7 +758,7 @@ terraform init &amp;&amp; terraform apply
 </table>
 <h3>Actor Permissions</h3>
 <p>Every workflow has an <strong>actor</strong> — the identity (user or service account) under which the workflow executes. The actor is authorized by IAM policies in the target tenant, not by token scopes:</p>
-<pre><code>Source actor: user@company.com (admin in source tenant)
+<pre><code class="language-text">Source actor: user@company.com (admin in source tenant)
 Target actor: Same user, or dedicated service account
 Required access: IAM permissions for each action the workflow runs (see the IAM series)
 </code></pre>
@@ -945,11 +949,13 @@ Required access: IAM permissions for each action the workflow runs (see the IAM 
 <h3>Validate Synthetic Monitors</h3>
 <p>After migration, verify synthetic monitors are executing in the target tenant:</p>
 <pre><code class="language-dql">// Target tenant: count active synthetic monitors, by monitor type
-smartscapeNodes &quot;BROWSER_MONITOR&quot;
-| summarize monitor_count = count()
+// Same window on source and target; the default 2 h window hides monitors that have not run recently.
+// enabled_count is the active count; monitor_count also includes disabled monitors.
+smartscapeNodes &quot;BROWSER_MONITOR&quot;, from: now() - 7d
+| summarize monitor_count = count(), enabled_count = countIf(enabled == true)
 | fieldsAdd monitor_type = &quot;browser&quot;
-| append [smartscapeNodes &quot;HTTP_MONITOR&quot; | summarize monitor_count = count() | fieldsAdd monitor_type = &quot;http&quot;]
-| append [smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot; | summarize monitor_count = count() | fieldsAdd monitor_type = &quot;network availability&quot;]
+| append [smartscapeNodes &quot;HTTP_MONITOR&quot;, from: now() - 7d | summarize monitor_count = count(), enabled_count = countIf(enabled == true) | fieldsAdd monitor_type = &quot;http&quot;]
+| append [smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;, from: now() - 7d | summarize monitor_count = count(), enabled_count = countIf(enabled == true) | fieldsAdd monitor_type = &quot;network availability&quot;]
 | fieldsAdd validation = &quot;Compare each type against the source tenant count&quot;
 
 // Smartscape (preferred, verified 07/2026): dt.entity.synthetic_test maps to the BROWSER_MONITOR

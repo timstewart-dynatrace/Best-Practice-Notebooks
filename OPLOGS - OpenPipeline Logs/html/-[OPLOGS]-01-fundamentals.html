@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-01: OpenPipeline Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/06/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Understanding the Unified Data Ingestion Framework</h2>
 <p>This notebook introduces OpenPipeline, Dynatrace's unified data processing framework for logs, traces, metrics, and events.</p>
@@ -283,6 +283,8 @@ fetch logs, from: now() - 1h
 | sort log_count desc
 </code></pre>
 <pre><code class="language-dql">// See which pipelines are processing your logs
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | summarize {log_count = count()}, by: {dt.openpipeline.pipelines}
 | sort log_count desc
@@ -385,7 +387,7 @@ fetch logs, from: now() - 1h
 <li>Cloud provider logs (AWS, Azure, GCP)</li>
 </ul>
 <h4>Delivery reliability</h4>
-<p>The Log Ingest API acknowledges accepted data with <strong>HTTP 204 No Content</strong> (empty body). When a request fails on a <em>retryable</em> response code (each endpoint documents which codes are retryable), the <strong>client is responsible for retrying with exponential backoff</strong> — Dynatrace does not retry on the sender's behalf. The ActiveGate that serves the endpoint buffers ingested data to an on-disk queue (default <strong>300 MB</strong>, configured by <code>disk_queue_max_size_mb</code>; location by <code>disk_queue_path</code>) and forwards it to Dynatrace in batches; when that queue fills, the API returns <strong><code>503 Usable space limit reached</code></strong> as a back-pressure signal — increase <code>disk_queue_max_size_mb</code> if this recurs under normal load. Cloud-forwarder integrations (e.g. Amazon Data Firehose) implement their own buffering and smart-retry against the OpenPipeline endpoint.</p>
+<p>The Log Ingest API acknowledges accepted data with <strong>HTTP 204 No Content</strong> (empty body). When a request fails on a <em>retryable</em> response code (each endpoint documents which codes are retryable), the <strong>client is responsible for retrying with exponential backoff</strong> — Dynatrace does not retry on the sender's behalf. When you send through an Environment ActiveGate endpoint, the ActiveGate buffers ingested data to an on-disk queue (default <strong>300 MB</strong>, configured by <code>disk_queue_max_size_mb</code>; location by <code>disk_queue_path</code>) and forwards it to Dynatrace in batches; when that queue fills, the API returns <strong><code>503 Usable space limit reached</code></strong> as a back-pressure signal — increase <code>disk_queue_max_size_mb</code> if this recurs under normal load. Cloud-forwarder integrations (e.g. Amazon Data Firehose) implement their own buffering and smart-retry against the OpenPipeline endpoint.</p>
 <h3>OTLP (<code>/api/v2/otlp/v1/logs</code>)</h3>
 <p>OpenTelemetry Protocol logs:</p>
 <ul>
@@ -528,7 +530,7 @@ fetch logs, from: now() - 1h
 <hr />
 <p><a id="next-steps"></a></p>
 <h2>➡️ Next Steps</h2>
-<p>Continue to <strong>OPLOGS-02: Migration Guide</strong> to learn how to migrate from classic log ingestion to OpenPipeline v2.0.</p>
+<p>Continue to <strong>OPLOGS-02: Migration to OpenPipeline</strong> to learn how to migrate from classic log ingestion to OpenPipeline.</p>
 <hr />
 <p><a id="references"></a></p>
 <h2>📚 References</h2>

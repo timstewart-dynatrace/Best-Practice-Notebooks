@@ -1,9 +1,9 @@
 # OPLOGS-02: Migration to OpenPipeline
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 11/06/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 11/30/2026
 
 ## Planning and Executing Your Log Migration
-This notebook guides you through assessing your current log environment and planning migration to OpenPipeline v2.0.
+This notebook guides you through assessing your current log environment and planning migration to OpenPipeline.
 
 ---
 
@@ -108,6 +108,15 @@ Log records keep arriving through the same ingest sources (OneAgent, `/api/v2/lo
 > *"Data that doesn't match is processed by the default route and continues to be processed by the classic pipeline until you turn off the rules."*
 
 So the migration is: build pipelines, add routes for each data set, compare the output with the classic rules, then turn the classic rules off. Records the classic pipeline processed carry the pipeline id `logs:default` — the query below measures how much is still on it. `dt.openpipeline.source` and `dt.openpipeline.pipelines` are populated for classic records too, so an `isNotNull()` check on them proves nothing.
+
+**Before you reroute a data set**, handle the documented breaking changes (*"Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers"*):
+
+- **Field name casing:** case-insensitive in the classic pipeline, case-sensitive in OpenPipeline. *"Update DQL queries and downstream consumers to use OpenPipeline field casing before rerouting data."*
+- **`event.type`:** *"In the classic logs pipeline, event.type was set automatically to LOG on every record. OpenPipeline does not set it and so the value is always null."* Filters on `event.type == "LOG"` stop matching.
+- **Technology parsers:** *"Add a Technology bundle in the Processing stage for each relevant built-in technology rule of the classic pipeline."*
+- **Classic references:** *"Classic entities, classic metrics, and classic-entity fields aren't applicable to Latest Dynatrace."*
+
+> <sub>**Sources:** [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers (DQL queries, dashboards, alerts, automations)."*</sub>
 
 ### Path A: OneAgent
 

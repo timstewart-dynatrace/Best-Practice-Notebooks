@@ -1,6 +1,6 @@
 # CLOUD-06: GCP Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -43,7 +43,7 @@ Dynatrace reads Google Cloud through two different integration models, and they 
 
 | Method | Lifecycle | Mechanism | Best For |
 |---|---|---|---|
-| **GCP connection in the Clouds app** | **GA** (10/29/2026) | Dynatrace SaaS impersonates a service account in your project — no keys, nothing to deploy. Topology from Cloud Asset Inventory, plus metrics and logs | New GCP onboarding |
+| **GCP connection in the Clouds app** | **GA** (10/29/2026) | Dynatrace SaaS impersonates a service account in your project — no keys, and nothing to deploy for topology and metrics. Topology from Cloud Asset Inventory, plus metrics. Optional log forwarding runs a Dataflow job in your project, fed by a Pub/Sub topic | New GCP onboarding |
 | **`dynatrace-gcp-monitor` on GKE** | Maintenance mode | A container you run on GKE (Helm). It **polls** the Cloud Monitoring API for metrics and **pulls** logs from a Pub/Sub subscription | Production estates today; the working path until the Clouds-app connection reaches your tenant as a supported feature |
 | **OneAgent / OpenTelemetry** | Current | OneAgent on GCE and GKE; OneAgent (Java, Node.js, Python) or OTLP on Cloud Run | Code-level traces and process metrics — a different signal from the two rows above |
 
@@ -74,7 +74,7 @@ Pub/Sub **never carries metrics**: it carries logs, and in the Clouds-app connec
 
 > <sub>**Sources:**</sub>
 > - <sub>[Google Cloud integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform)</sub>
-> - <sub>[GCP Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/gcp-onboarding) — changelog 10/29/2026: *"GCP Cloud Platform Monitoring is now generally available."*</sub>
+> - <sub>[GCP Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/gcp-onboarding) — changelog 10/29/2026: *"GCP Cloud Platform Monitoring is now generally available."*; logs: *"Log sinks that you create route logs to a Pub/Sub topic. From there, a Dataflow job in your Google Cloud project forwards them to Dynatrace."*</sub>
 > - <sub>[dynatrace-gcp-monitor README (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-gcp-monitor) — *"This integration is in maintenance mode. A new GCP poller is under active development."*</sub>
 > - <sub>[dynatrace-gcp-monitor Helm values (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/k8s/helm-chart/dynatrace-gcp-monitor/values.yaml) — *"Metrics polling interval in minutes. Allowed values: 1 - 10"*</sub>
 
@@ -141,7 +141,7 @@ The two connection models create **different resource models**, so the query dep
 
 | Model | Resource model | Query with |
 |---|---|---|
-| Clouds-app connection | Smartscape nodes named `GCP_<SERVICE_API>_<RESOURCE>` — for example `GCP_COMPUTE_GOOGLEAPIS_COM_INSTANCE`, `GCP_RUN_GOOGLEAPIS_COM_SERVICE`, `GCP_K8S_IO_POD` | `smartscapeNodes` |
+| Clouds-app connection | Smartscape nodes named `GCP_<SERVICE_API>_<RESOURCE>` — for example `GCP_COMPUTE_GOOGLEAPIS_COM_INSTANCE`, `GCP_RUN_GOOGLEAPIS_COM_SERVICE`, `GCP_CONTAINER_GOOGLEAPIS_COM_CLUSTER` | `smartscapeNodes` |
 | `dynatrace-gcp-monitor` | Classic generic entities from the Google Cloud extension — `dt.entity.cloud:gcp:gce_instance`, `…:cloudsql_database`, `…:cloud_run_revision` (see CLOUD-01 for the full list) | `fetch` |
 
 GCP Smartscape nodes carry `gcp.project.id`, `gcp.region`, `gcp.zone`, `gcp.organization.id`, `gcp.resource.name` and a `gcp.object` JSON blob with the full resource configuration.
@@ -221,9 +221,9 @@ fetch dt.entity.cloud_application, from:-7d
 
 ## 5. GCP Metrics with DQL
 
-Cloud Monitoring metrics land in Grail under `cloud.gcp.*`. For `dynatrace-gcp-monitor`, the key is built from the Google metric type: `compute.googleapis.com/instance/cpu/utilization` becomes `cloud.gcp.compute_googleapis_com.instance.cpu.utilization` (dots in the service domain become underscores; `/` becomes `.`). Discover what your tenant actually holds before building on a key — a `timeseries` against a key that does not exist returns an empty result, not an error.
+Cloud Monitoring metrics land in Grail under `cloud.gcp.*`. For `dynatrace-gcp-monitor`, the key is built from the Google metric type: `compute.googleapis.com/instance/cpu/utilization` becomes `cloud.gcp.compute_googleapis_com.instance.cpu.utilization` (dots in the service domain become underscores; `/` becomes `.`). For the Clouds-app GCP connection the key also carries the monitored-resource type: *"cloud.gcp.<resource_type>.<metric_domain_dots_as_underscores>.<metric_path_slashes_as_dots>"*, so the same metric is `cloud.gcp.gce_instance.compute_googleapis_com.instance.cpu.utilization` — use that key in the CPU query below on that path. Discover what your tenant actually holds before building on a key — a `timeseries` against a key that does not exist returns an empty result, not an error.
 
-> <sub>**Sources:** [dynatrace-gcp-monitor HACKING.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/HACKING.md) — *"timeseries avg(cloud.gcp.compute_googleapis_com.instance.cpu.utilization)"*; [Compute Engine monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/google-compute-engine/compute-engine-monitoring) lists the source metric `compute.googleapis.com/instance/cpu/utilization`. **Derived:** the naming rule follows from the two forms side by side.</sub>
+> <sub>**Sources:** [dynatrace-gcp-monitor HACKING.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/HACKING.md) — *"timeseries avg(cloud.gcp.compute_googleapis_com.instance.cpu.utilization)"*; [Compute Engine monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/google-compute-engine/compute-engine-monitoring) lists the source metric `compute.googleapis.com/instance/cpu/utilization`. [GCP Cloud Monitoring metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/ingest-telemetry/gcp-cloud-monitoring-metrics) — *"cloud.gcp.gce_instance.compute_googleapis_com.instance.cpu.utilization"*. **Derived:** the `dynatrace-gcp-monitor` naming rule follows from the two forms side by side.</sub>
 
 ```dql
 // Discover the GCP metric keys present in this tenant (note: no comma before from:)
@@ -262,7 +262,7 @@ For the Clouds-app connection, follow the log setup in the connection's onboardi
 |---|---|
 | Organization and folder sinks export child projects only when `includeChildren` is set: *"If the field is true, then log entries from all the projects, folders, and billing accounts contained in the sink's parent resource are also available for export."* | One **aggregated sink** at the organization or folder replaces a sink per project — and one change point for filters |
 | *"If a log entry is matched by both `filter` and one of `exclusion_filters` it will not be exported."* | Exclusions are the cheapest volume control: they act before Pub/Sub bills a byte |
-| *"You cannot modify the _Required sink or exclude logs from it."* | Admin Activity audit logs always stay in Cloud Logging; your Dynatrace sink is an additional copy |
+| *"You can't modify or delete the _Required log sink."* | Admin Activity audit logs always stay in Cloud Logging; your Dynatrace sink is an additional copy |
 | *"Except for BigQuery, Data Access audit logs are disabled by default because they can generate large volumes of data."* | Enable them deliberately per service — they are high volume, and a sink cannot export what is never written |
 
 > **Pub/Sub cost.** *"Pub/Sub service charges are based on usage (the number of published, delivered, or stored bytes)."* Every byte your sink admits is metered by Pub/Sub on the way through, before Dynatrace ingest is counted.
@@ -297,21 +297,23 @@ fetch logs, from:-1h
 Cloud Audit Logs get three more attributes — `audit.identity` (the calling principal), `audit.action` (the API method) and `audit.result` — which make "who changed what" a one-line query:
 
 ```dql
-// Who is making administrative changes? (Cloud Audit Logs forwarded by the monitor)
+// Who is making administrative changes? (Cloud Audit Logs, from the monitor or the Clouds-app connection)
 fetch logs, from:-24h
-| filter contains(log.source, "cloudaudit.googleapis.com")
+| filter contains(log.source, "cloudaudit.googleapis.com") or contains(gcp.log.id, "cloudaudit.googleapis.com")
 | summarize changes = count(), by:{audit.identity, audit.action}
 | sort changes desc
 | limit 20
 ```
 
-If these return nothing, check in order: the sink's writer identity has `roles/pubsub.publisher`; the subscription has a backlog (logs are arriving but not being pulled); the monitor's token has `logs.ingest`; the query window. The field names above are those the monitor writes — the Clouds-app connection's log path may differ, so inspect one record before building on them.
+If these return nothing, check in order: the sink's writer identity has `roles/pubsub.publisher`; the subscription has a backlog (logs are arriving but not being pulled); the monitor's token has `logs.ingest`; the query window. `log.source` is the field the monitor writes. The Clouds-app connection documents `gcp.log.id`, `gcp.logName`, `gcp.resource.type` and `gcp.project.id` as its log attributes, and its audit example filters on *"gcp.log.id == "cloudaudit.googleapis.com/data_access""*, so the query above matches either path. Inspect one record before building on other fields.
 
 > <sub>**Sources:**</sub>
+> - <sub>[GCP logs and events (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/ingest-telemetry/gcp-logs-and-events) — *"gcp.log.id == "cloudaudit.googleapis.com/data_access""*</sub>
 > - <sub>[dynatrace-gcp-monitor architecture (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-gcp-monitor/blob/master/docs/k8s.md) — *"Pub/Sub messages with log entries are polled by containerized `dynatrace-gcp-monitor`, processed, batched and sent to Dynatrace Log Ingest API."*</sub>
 > - <sub>[Set up GCP log integration — logs only (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/set-up-gcp-integration-logs-only) — *"Autoscaling is recommended only when you have a minimum of 450 MB/min throughput and can provide a 4vCPU 4Gi RAM machine."* The sizing table above is reproduced from this page.</sub>
 > - <sub>[Cloud Audit Logs overview (Google Cloud)](https://docs.cloud.google.com/logging/docs/audit) — *"Except for BigQuery, Data Access audit logs are disabled by default because they can generate large volumes of data."*</sub>
 > - <sub>[LogSink REST reference (Google Cloud)](https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/projects.sinks) — *"Until you grant this identity write-access to the destination, log entry exports from this sink will fail."*</sub>
+> - <sub>[Routing and storage overview (Google Cloud)](https://docs.cloud.google.com/logging/docs/routing/overview) — *"You can't modify or delete the _Required log sink."*</sub>
 > - <sub>[Pub/Sub pricing (Google Cloud)](https://cloud.google.com/pubsub/pricing) — *"Pub/Sub service charges are based on usage (the number of published, delivered, or stored bytes)."*</sub>
 > - <sub>[SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — pre-release, *"Rollout start on Nov 11, 2026 (planned)"*; *"Dynatrace now provides log parsers for the following Google Cloud logs:"* Google Cloud Audit Logs, Google Kubernetes Engine (GKE) logs, Cloud Run</sub>
 > - <sub>**Derived:** the log-field list and the audit attributes come from the monitor's log-processing configuration (`src/config_logs`) in the repository above.</sub>
@@ -327,7 +329,7 @@ GKE runs the same Dynatrace Operator and DynaKube as EKS (CLOUD-03) and AKS (CLO
 | Feature | Monitoring Impact |
 |---|---|
 | **GKE Standard** | No GKE-specific DynaKube configuration is needed for the Operator's deployment modes |
-| **GKE Autopilot** | Autopilot admits privileged partner workloads only through a GKE **allowlist**. The Operator's Helm chart creates the `AllowlistSynchronizer` (`auto.gke.io/v1`) automatically when the cluster offers it; the allowlisted Dynatrace workloads are the **CSI driver**, **log monitoring** and the **CSI job**. On Autopilot the supported mode is App Observability: *"For GKE Autopilot, you can install Dynatrace for App Observability."* |
+| **GKE Autopilot** | Autopilot admits privileged partner workloads only through a GKE **allowlist**. The Operator's Helm chart creates the `AllowlistSynchronizer` (`auto.gke.io/v1`) automatically when the cluster offers it; the allowlisted Dynatrace workloads are the **CSI driver**, **log monitoring** and the **CSI job**. On Autopilot, Application observability is supported: *"For GKE Autopilot, you can install Dynatrace for Application observability."* Standalone log monitoring is *"Fully supported on GKE Autopilot since Dynatrace Operator version 1.4.2."* |
 | **Helm `platform: gke-autopilot`** | Marked **deprecated** in the Operator chart — the platform is detected automatically; remove the override from existing values files |
 | **Workload Identity Federation for GKE** | Google's recommended way for pods to reach Google Cloud APIs — use it for anything in-cluster that calls GCP (including `dynatrace-gcp-monitor`) instead of mounting keys |
 | **Control plane** | GKE's API server, scheduler and controller-manager metrics are sent to **Cloud Monitoring** when you enable them on the cluster (which must also have system metrics enabled); GKE audit logs are in Cloud Logging and reach Dynatrace through a sink (§6) |
@@ -390,7 +392,7 @@ fetch events, from:-6h
 ```
 
 > <sub>**Sources:**</sub>
-> - <sub>[Kubernetes supported technologies (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/supported-technologies) — *"For GKE Autopilot, you can install Dynatrace for App Observability."*</sub>
+> - <sub>[Kubernetes supported technologies (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/supported-technologies) — *"For GKE Autopilot, you can install Dynatrace for Application observability."* and *"Fully supported on GKE Autopilot since Dynatrace Operator version 1.4.2."*</sub>
 > - <sub>[Control plane metrics (Google Cloud)](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/control-plane-metrics) — *"The cluster must have system metrics enabled."*</sub>
 > - <sub>[AllowlistSynchronizer template (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/main/config/helm/chart/default/templates/Common/operator/allowlistsynchronizer.yaml)</sub>
 
@@ -500,9 +502,9 @@ GCP's hierarchy — organization → folders → projects — arrives in Dynatra
 
 ### Tagging this producer — primary Grail tags
 
-Google Cloud has labels and tags, and *"Both can be promoted to primary Grail fields and tags."* The pattern is the AWS one in CLOUD-02: a **GCP label** or **GCP tag** rule at project scope forwards the value as `gcp.labels.<key>` or `gcp.tags.<tag-id>` (the tag id `payroll/app` becomes `gcp.tags.payroll.app`), and an OpenPipeline primary Grail tag rule promotes it with two sources — `gcp.labels.<key>` for telemetry and `` `tags:gcp_labels`[<key>] `` for Smartscape nodes — under an `isNull(primary_tags.<key>)` condition. `gcp.project.id` is set automatically. Central configuration for cloud tags is a SaaS 1.348+ capability on new cloud connections (staged rollout).
+Google Cloud has labels and tags, and *"Both can be promoted to primary Grail fields and tags."* The pattern is the AWS one in CLOUD-02: a **GCP label** or **GCP tag** rule at project scope forwards the value as `gcp.labels.<key>` or `gcp.tags.<tag-id>` (the tag id `payroll/app` becomes `gcp.tags.payroll.app`), and an OpenPipeline primary Grail tag rule promotes it with two sources — `gcp.labels.<key>` for telemetry and `` `tags:gcp_labels`[<key>] `` for Smartscape nodes — under an `isNull(primary_tags.<key>)` condition. `gcp.project.id` is set automatically. Central configuration for cloud tags is a SaaS 1.348+ capability on new cloud connections; *"The toggle for existing connections is available starting with Dynatrace version 1.349."*
 
-> <sub>**Sources:** [Enrich Google Cloud telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-gcp) — *"Both can be promoted to primary Grail fields and tags."* and *"This page applies to new cloud connections only."*</sub>
+> <sub>**Sources:** [Enrich Google Cloud telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-gcp) — *"Both can be promoted to primary Grail fields and tags."* and *"The toggle for existing connections is available starting with Dynatrace version 1.349."*, *"This page applies to new cloud connections only."*</sub>
 
 <a id="summary"></a>
 

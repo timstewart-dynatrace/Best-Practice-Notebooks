@@ -1,6 +1,6 @@
 # DASH-99: Best Practice Summary
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 11/18/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -31,7 +31,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 |-------------|----------|
 | **Prior Reading** | DASH-01 through DASH-07 for full context |
 | **Dynatrace Environment** | Dynatrace SaaS with Grail — the Dashboards app and DQL are not available on Dynatrace Managed, which keeps classic dashboards |
-| **Permissions** | `storage:logs:read`, `storage:metrics:read`, `storage:events:read`, `storage:spans:read`, `document:documents:write` |
+| **Permissions** | `storage:logs:read`, `storage:metrics:read`, `storage:events:read`, `storage:spans:read`, `storage:buckets:read`, `document:documents:write` |
 
 <a id="dashboard-architecture"></a>
 
@@ -58,7 +58,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 | 10 | Keep all tiles on the same time range | Use the dashboard time selector for all tiles; only use fixed ranges when there is a specific analytical reason | Recommended | DASH-01 |
 | 11 | Use color intentionally | Green = healthy, Yellow = watch, Red = act. No decorative colors | Recommended | DASH-03 |
 | 12 | No decorative elements | No gratuitous pie charts, no 3D effects, no logos | Optional | DASH-03 |
-| 13 | Executive layout: headline-trend-detail | Top row: 3 single-value KPIs. Middle row: trend line chart. Bottom row: detail table | Recommended | DASH-03 |
+| 13 | Executive layout: headline-trend-detail | Top row: 3 single-value KPIs. Middle row: trend line chart. Bottom row: detail table. These rows are horizontal bands of tiles, not dashboard row containers, which open collapsed | Recommended | DASH-03 |
 
 <a id="tile-configuration"></a>
 
@@ -67,7 +67,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
 | 14 | Every tile must trigger an action | If a tile does not lead to a decision (investigate, escalate, scale, correlate), remove it | Critical | DASH-01 |
-| 15 | Match tile type to data shape | Single value: KPIs. Line chart: trends over time. Bar chart: categorical comparisons. Table: detailed data / top-N. Honeycomb: entity health grid | Recommended | DASH-01 |
+| 15 | Match tile type to data shape | Single value: KPIs. Line chart: trends over time. Categorical chart: comparisons across categories (Bar chart: categories over time). Table: detailed data / top-N. Honeycomb: entity health grid | Recommended | DASH-01 |
 | 16 | Use single-value tiles for executive KPIs | Availability %, MTTR, active problem count, error budget remaining | Critical | DASH-03 |
 | 17 | Use line charts for time trends | Problem count over 7d, error rate over 2h, CPU usage over 1h | Recommended | DASH-02 |
 | 18 | Use table tiles for engineering deep-dives | Engineers need exact values (endpoint p95, DB query time, trace IDs), not visual approximations | Recommended | DASH-05 |
@@ -97,7 +97,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
-| 31 | Use 8-12 tiles with mixed chart types | Line charts for trends, bar charts for comparisons, tables for top-N, single values for status | Critical | DASH-02, DASH-04 |
+| 31 | Use 8-12 tiles with mixed chart types | Line charts for trends, categorical charts for comparisons, tables for top-N, single values for status | Critical | DASH-02, DASH-04 |
 | 32 | Use 1h-2h time windows for real-time tiles | Short windows surface real-time spikes; 24h hides them | Critical | DASH-02, DASH-04 |
 | 33 | Show p50, p90, p95 response time lines | Three percentile lines on a single timeseries chart at 5-minute intervals | Recommended | DASH-04 |
 | 34 | Include active problems table | Show display_id, event.name, event.category, duration_min. Sort by duration descending | Critical | DASH-04 |
@@ -105,7 +105,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 | 36 | Detect log volume spikes | Compare current hour log count to same hour yesterday using `append` | Recommended | DASH-04 |
 | 37 | Include deployment event table | Filter `event.type == "CUSTOM_DEPLOYMENT" or (event.kind == "SDLC_EVENT" and event.category == "task" and event.type == "deployment")` — classic and SDLC deployment events. Show last 6h | Critical | DASH-04 |
 | 38 | Add infrastructure tiles for CPU and memory | `timeseries avg(dt.host.cpu.usage)` and `timeseries avg(dt.host.memory.usage)` by host | Recommended | DASH-04 |
-| 39 | Show concurrently open problems over time | Use `spread:timeframe(from:event.start, to:coalesce(event.end, now()))` in makeTimeseries | Recommended | DASH-04 |
+| 39 | Show concurrently open problems over time | Filter `dt.davis.is_duplicate == false`, then use `spread:timeframe(from:event.start, to:coalesce(event.end, now()))` in makeTimeseries | Recommended | DASH-04 |
 | 40 | Avoid spaghetti line charts | Use top-N filtering or variables instead of plotting all services on one chart | Critical | DASH-04 |
 
 <a id="engineering-tier"></a>
@@ -133,7 +133,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
 | 52 | Always specify a time range on fetch | `fetch logs, from:-1h`. Never use bare `fetch logs` | Critical | DASH-01, all |
-| 53 | Filter before aggregating | Place `filter` immediately after `fetch`, never after `sort` or `summarize` | Critical | DASH-01 |
+| 53 | Filter before aggregating | Filter raw fields immediately after `fetch`; filter on aggregated values only after `summarize` | Critical | DASH-01 |
 | 54 | Alias all aggregation results | `summarize c = count()` not `summarize count()`. Required for sort/fieldsAdd references | Critical | All |
 | 55 | Convert span duration to milliseconds | `duration / 1ms` for display. Duration is stored in nanoseconds | Critical | DASH-04, DASH-05 |
 | 56 | Convert detected problem duration to hours | `resolved_problem_duration / 1h`. Duration is in nanoseconds | Critical | DASH-03 |
@@ -191,7 +191,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 | 85 | Engineering dashboards: service team owns | Owner: service team lead. Editors: service team. Viewers: engineering org | Recommended | DASH-07 |
 | 86 | Limit editor access | Encourage clone-and-customize over editing shared originals | Critical | DASH-07 |
 | 87 | Use naming convention for all dashboards | Format: `[Tier] - [Team/Service] - [Purpose]`. Example: "Ops - Checkout - Service Health" | Critical | DASH-07 |
-| 88 | Tag dashboards with tier, team, and service | Enables filtering and discovery in the dashboard library | Recommended | DASH-07 |
+| 88 | Label dashboards with tier, team, and service | Enables filtering and discovery in the dashboard library | Recommended | DASH-07 |
 | 89 | Maintain a dashboard ownership registry | Document who owns each dashboard for accountability | Recommended | DASH-07 |
 | 90 | Archive dashboards not used in 90 days | Proxy: no tile queries from the Dashboards app in 90 days (`QUERY_EXECUTION_EVENT` in `dt.system.events`) — document reads are not audited. Regular cleanup prevents library bloat | Recommended | DASH-07 |
 
@@ -216,7 +216,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 |---|--------------|-----------------|----------|--------|
 | 97 | Follow the 6-step creation workflow | 1) Define audience/purpose, 2) Identify 5-10 key metrics, 3) Prototype in notebook, 4) Build dashboard, 5) Add variables, 6) Share and iterate | Critical | DASH-01 |
 | 98 | Manage dashboards as code | Use Monaco CLI or Terraform for multi-environment deployment, version control, and peer review | Recommended | DASH-07 |
-| 99 | Validate every dashboard payload before merging it | Deploy to a non-production tenant, open the dashboard in the Dashboards app, confirm **zero** validation warnings. API acceptance (`2xx`) is not render confirmation. Since SaaS 1.344 (stricter rules in SaaS 1.346) a dashboard that fails validation does not load at all — confirm which version your tenant runs — and API- or AI-authored dashboards are the named affected population | Critical | DASH-07 |
+| 99 | Validate every dashboard payload before merging it | Deploy to a non-production tenant, open the dashboard in the Dashboards app, confirm **zero** validation warnings. API acceptance (`2xx`) is not render confirmation. Since SaaS 1.346 a dashboard that fails validation does not load at all — confirm which version your tenant runs — and API- or AI-authored dashboards are the named affected population | Critical | DASH-07 |
 | 100 | Organize dashboard repo by tier | Structure: `dashboards/executive/`, `dashboards/operations/`, `dashboards/engineering/`, `dashboards/templates/` | Recommended | DASH-07 |
 | 101 | Deploy dashboard changes through PR review | Export > modify in feature branch > PR review > deploy to staging > validate schema/render > review data fidelity > deploy to production | Recommended | DASH-07 |
 | 102 | Maintain a query registry | Track which DQL queries power which dashboard tiles. Update when DQL syntax or data sources change | Optional | DASH-07 |

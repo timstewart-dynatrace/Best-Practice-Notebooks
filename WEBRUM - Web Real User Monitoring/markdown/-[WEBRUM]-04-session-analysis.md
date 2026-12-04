@@ -1,6 +1,6 @@
 # WEBRUM-04: Session Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 10/31/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -28,7 +28,7 @@ User session analysis is the foundation of understanding how real users interact
 | **Dynatrace Environment** | SaaS with Grail enabled |
 | **RUM Enabled** | Web applications with session capture active |
 | **Session Properties** | Custom session properties configured (optional but recommended) |
-| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read` |
+| **Permissions** | `storage:user.events:read`, `storage:user.sessions:read`, `storage:buckets:read` |
 | **Previous Notebook** | WEBRUM-01: RUM Fundamentals |
 
 <a id="session-properties"></a>
@@ -60,14 +60,14 @@ These are the New RUM names the queries below use. The classic names (`sessionId
 
 ### Custom Session Properties
 
-Define custom properties via **Settings > Web and mobile monitoring > Session and user action properties**. Common examples:
+On New RUM, report custom session properties from your code with `sendSessionPropertyEvent`, keys prefixed `session_properties.`. Add each key to the allow list first: **Experience Vitals > Overview > Web** > your frontend > **Settings** tab > **Capture properties** > *Allowed API-reported properties*. Properties that are not on the list are dropped at ingest. (RUM Classic applications define properties in the application settings under **Capturing > Session and action properties**.) Common examples:
 
 - `session_properties.user_id` — Authenticated user identifier
 - `session_properties.plan_type` — Subscription tier (free, pro, enterprise)
 - `session_properties.cart_value` — Shopping cart total
 - `session_properties.ab_variant` — A/B test variant
 
-> <sub>**Sources:** [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — *"Contains the value for the session property named"*.</sub>
+> <sub>**Sources:** [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — *"Contains the value for the session property named"*; [Event and session properties for web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/additional-configuration/event-and-session-properties) — *"To prevent unconfigured properties from being dropped during ingest, you must add each property to the allow list."*, *"In the Settings tab, select Capture properties."*, *"When sending or adding a session property, always include the session_properties. prefix."*; [Define user action and session properties, RUM Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/additional-configuration/define-user-action-and-session-properties) — *"From the application settings, select Capturing > Session and action properties."*</sub>
 
 ```dql
 // Session/performance field vocabulary corrected 08/12/2026 (New RUM). Classic camelCase RUM
@@ -78,7 +78,8 @@ Define custom properties via **Settings > Web and mobile monitoring > Session an
 //   browserFamily -> browser.name     osFamily -> os.name
 //   application -> frontend.name (stable; an array on user.sessions, so expand it before grouping)
 //                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name
+//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
+//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
 //   screen.width|height -> browser.window.width|height
 //   dom.interactive.time -> performance.dom_interactive
 //   load.event.time -> performance.load_event_end
@@ -158,6 +159,7 @@ Understanding the sequence of actions within sessions reveals common navigation 
 // Top entry pages — where do users start their journey?
 fetch user.events, from:-24h
 | filter characteristics.has_page_summary == true
+| sort start_time asc   // takeFirst follows record order, and summarize does not sort (11/22/2026)
 | summarize first_action = takeFirst(page.detected_name), by:{dt.rum.session.id}
 | summarize entry_count = count(), by:{first_action}
 | sort entry_count desc
@@ -168,6 +170,7 @@ fetch user.events, from:-24h
 // Top exit pages — where do users leave?
 fetch user.events, from:-24h
 | filter characteristics.has_page_summary == true
+| sort start_time asc   // takeLast follows record order, and summarize does not sort (11/22/2026)
 | summarize last_action = takeLast(page.detected_name), by:{dt.rum.session.id}
 | summarize exit_count = count(), by:{last_action}
 | sort exit_count desc
@@ -222,7 +225,9 @@ A "bounce" is a session with only one user action — the user loaded one page a
 
 Dynatrace's own definition: *"A session with only one user action or navigation is tagged as bounced."* The queries in this series count a bounce as `user_action_count == 1`, the same rule in WEBRUM-04, -05, -08 and -09. Sessions with zero user actions are kept out of the bounce count and shown separately in the engagement query above. Dynatrace's definition also counts a session whose only activity is a single navigation, so compare the result with the **Bounced Sessions** filter in Users & Sessions on your tenant before treating the two as identical.
 
-> <sub>**Sources:** [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-sessions-web) — *"A session with only one user action or navigation is tagged as bounced."*</sub>
+Semantic Dictionary 1.352 adds a session field for Dynatrace's rule, `characteristics.is_bounce` (`experimental`): when true, *"the user session contains exactly one user action or standalone navigation"*. It is *"Not available for live sessions"*. On the validation tenant on 12/03/2026 no session carried it (0 of 22,931 sessions over 7 days). Check that it is populated on your tenant before switching to it; until then, `user_action_count == 1` remains the working rule in this series.
+
+> <sub>**Sources:** [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-sessions-web) — *"A session with only one user action or navigation is tagged as bounced."*, [Semantic Dictionary 1.352 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-352) — *"Added User session characteristics.is_bounce"*, [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions). **Tenant:** `fetch user.sessions, from:-7d`, `countIf(isNotNull(characteristics.is_bounce))` = 0 of 22,931, run 12/03/2026.</sub>
 
 ```dql
 // Bounce rate by application
@@ -250,6 +255,10 @@ fetch user.sessions, from:-7d
 ## 6. Geographic Analysis
 
 RUM data includes geographic information derived from the user's IP address. This helps identify regional performance differences and target optimization efforts.
+
+> **Geography fields need SaaS 1.348 (rollout from 10/12/2026, staged).** `geo.country.name` and `geo.city.name` arrive with SaaS 1.348. Verify they have reached your tenant before relying on the queries below. Until then, `geo.country.iso_code` is the existing country field to group by.
+>
+> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The following new attributes are available across all RUM events and sessions"*, *"along with the existing geo.country.iso_code and client.isp"*; re-read 11/29/2026.</sub>
 
 ```dql
 // Sessions by country — top 15 countries by volume

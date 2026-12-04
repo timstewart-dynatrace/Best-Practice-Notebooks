@@ -1,8 +1,8 @@
 # OPLOGS-99: Best Practice Summary
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 11/06/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
-Definitive best practice settings for OpenPipeline log processing. Each entry specifies the exact configuration — no hedging, no options.
+Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.
 
 ---
 
@@ -57,8 +57,8 @@ Definitive best practice settings for OpenPipeline log processing. Each entry sp
 | Mask in the Processing stage, before anything copies the field | OpenPipeline masking is a DQL processor in the first stage (Processing); records reach Bucket assignment and storage only after it — but a processor placed *before* the masking processor sees the raw value | Critical |
 | Mask email addresses | Pattern: `[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+` in a DQL processor (`replacePattern`) → `[EMAIL-MASKED]` | Critical |
 | Mask credit card numbers | Pattern: `!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]` (bounded — unbounded `CREDITCARD` rewrites digit runs inside UUIDs) in a DQL processor (`replacePattern`) → `[CC-MASKED]` | Critical |
-| Mask SSNs | Pattern: `[0-9]{3} '-' [0-9]{2} '-' [0-9]{4}` in a DQL processor (`replacePattern`) → `[SSN-MASKED]` | Critical |
-| Mask API keys and tokens | Pattern: `<<(('api_key' \| 'API_KEY' \| 'apikey' \| 'APIKEY' \| 'key' \| 'KEY' \| 'token' \| 'TOKEN') '=') [A-Za-z0-9_-]{20,}`, plus a second statement for JSON-quoted keys — DPL literals are case-sensitive, so list each casing; include `_` and `-`, or keys like `sk_live_…` stay in clear in a DQL processor (`replacePattern`) → `[KEY-MASKED]` | Critical |
+| Mask SSNs | Pattern: `!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]` (bounded — unbounded, it rewrites part of a longer digit run such as `9123-45-67890` or an agent build string) in a DQL processor (`replacePattern`) → `[SSN-MASKED]` | Critical |
+| Mask API keys and tokens | Pattern: `<<(('api_key' \| 'API_KEY' \| 'apikey' \| 'APIKEY' \| 'key' \| 'KEY' \| 'token' \| 'TOKEN') '=') [A-Za-z0-9_-]{20,}` (key=value) → `[KEY-MASKED]` in a DQL processor (`replacePattern`). DPL literals are case-sensitive, so list each casing; include `_` and `-` in the value class, or keys like `sk_live_…` stay in clear. For JSON-quoted keys (`"api_key": "…"`) add the second statement in OPLOGS-08 §2 | Critical |
 | Mask JWT tokens | Search for `eyJ` prefix, mask full token value | Critical |
 | Mask passwords | Pattern: `password=`, `passwd=`, `pwd=` in content | Critical |
 | Hash instead of mask when correlation is needed | DQL processor: `fieldsAdd user_hash = hashSha256(user.email) \| fieldsRemove user.email` | Recommended |
@@ -79,14 +79,14 @@ Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax such as `\b`, 
 | Filter early, sort/limit last | `filter` immediately after `fetch`; `sort` and `limit` as final commands | Critical |
 | Target specific buckets | `fetch logs, bucket:{"error_logs"}, from:-7d` — an unscoped query reads every log bucket. Use the `{...}` set form: a bare string runs but raises an INFO notice asking for curly braces | Critical |
 | Use `==` for exact matches | `filter field == "value"` — reserve `~` for wildcards only | Recommended |
-| Always alias aggregations | `summarize count = count()` then `sort count desc` — anonymous aggregations cannot be referenced | Critical |
+| Always alias aggregations | `summarize count = count()` then `sort count desc` — an unaliased aggregation's field is named `count()` and can only be referenced in backticks (``sort `count()` desc``); an alias is clearer | Critical |
 | Use `isNull()`/`isNotNull()` | Never `== null` — DQL uses three-valued logic | Critical |
 | Use `in()` with curly-brace arrays | `in(status, {"ERROR", "WARN"})` — values are uppercase; never SQL-style `IN ('a', 'b')` | Critical |
 | Use `coalesce()` for fallbacks | `coalesce(k8s.workload.name, k8s.namespace.name, "UNKNOWN")` — falls back where a field is null; `loglevel` is never null (missing levels are `"NONE"`), so it is a poor first argument | Recommended |
 | Use `entityName()` for display names | `entityName(dt.entity.host, type:"dt.entity.host")` — a readable name instead of an ID; note `dt.entity.*` fields are `deprecated` in favour of `dt.smartscape.*` (OPLOGS-06) | Recommended |
 | Filter `isNotNull` before aggregating optional fields | Prevents null group-by values in aggregations | Recommended |
 | Use `samplingRatio` for exploration | `fetch logs, from:-1d, samplingRatio:10` then multiply back | Recommended |
-| Bound one query's scan with `scanLimitGBytes` | `fetch logs, scanLimitGBytes:100` — whole GB only. The query stops at the limit and may return partial results (`SCAN_LIMIT_GBYTES` warning); it is a safety stop, not a budget. Avoid `-1` (no limit) | Optional |
+| Bound one query's scan with `scanLimitGBytes` | `fetch logs, from:-1h, scanLimitGBytes:100` — whole GB only. The query stops at the limit and may return partial results (`SCAN_LIMIT_GBYTES` warning); it is a safety stop, not a budget. Avoid `-1` (no limit) | Optional |
 
 <a id="metric-extraction"></a>
 ## 5. Metric Extraction
@@ -115,7 +115,7 @@ Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax such as `\b`, 
 | Bucket-level IAM policies | `ALLOW storage:buckets:read WHERE storage:bucket-name="audit_logs"; ALLOW storage:logs:read WHERE storage:bucket-name="audit_logs";` | Critical |
 | Default bucket: all-authenticated read | Grant `storage:logs:read` on `default_logs` to all authenticated users | Recommended |
 | Audit bucket: restricted access | `storage:logs:read` on `audit_logs` exclusively to audit team group | Critical |
-| Classify IPs as internal vs external | Extract IPv4 with `parseAll(content, "!<<[A-Za-z0-9.] IPV4ADDR:ip !>>[A-Za-z0-9.]")` — bare `IPADDR` also matches IPv6 fragments (`::0000`) and version strings (`rv:1.9.2.20`), which then read as external — classify with `ipIn(ip, {"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"})`, and list the top EXTERNAL values before trusting that count (OPLOGS-08 §3) | Recommended |
+| Classify IPs as internal vs external | Extract IPv4 with `parseAll(content, "!<<[A-Za-z0-9.] IPV4ADDR:ip !>>[A-Za-z0-9.]")` — bare `IPADDR` also matches IPv6 fragments (`::0000`); the bounds skip those and IPv4 shapes glued to letters, digits or dots, but version tokens after `/` or `:` (`Chrome/133.0.0.0`, `rv:1.9.2.20`) still match and read as external — classify with `ipIn(ip, {"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"})`, and list the top EXTERNAL values before trusting that count (OPLOGS-08 §3) | Recommended |
 | Monitor failed auth attempts | `(contains(content, "failed") OR contains(content, "denied")) AND (contains(content, "login") OR contains(content, "auth"))` at 30-min intervals | Critical |
 
 <a id="monitoring-alerting"></a>
@@ -138,7 +138,7 @@ Reference queries consolidated from across the OPLOGS series — copy / paste in
 
 ### 9.1 Dashboard-Ready Queries
 
-Single-value, time-series, breakdown, and percentile queries optimized for dashboard tiles. Drop them directly into a Dashboard tile or Notebook visualization.
+Single-value, time-series, breakdown, table and heat-map queries optimized for dashboard tiles. Drop them directly into a Dashboard tile or Notebook visualization.
 
 ```dql
 // Single Value: Total Logs (Last Hour)
@@ -163,9 +163,10 @@ fetch logs, from: now() - 1h
 ```
 
 ```dql
-// Bar Chart: Top Error Sources
+// Categorical chart: Top Error Sources
 fetch logs, from: now() - 1h
 | filter status == "ERROR"
+| filter isNotNull(k8s.namespace.name)
 | summarize {error_count = count()}, by: {k8s.namespace.name}
 | sort error_count desc
 | limit 10
@@ -186,6 +187,7 @@ fetch logs, from: now() - 6h
 fetch logs, from: now() - 1h
 | filter status == "ERROR"
 | fieldsAdd error_preview = substring(content, from: 0, to: 100)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {
     occurrences = count(),
     first_seen = min(timestamp),
@@ -199,6 +201,7 @@ fetch logs, from: now() - 1h
 // Heat Map: Errors by Hour and Namespace
 fetch logs, from: now() - 24h
 | filter status == "ERROR"
+| filter isNotNull(k8s.namespace.name)
 | fieldsAdd hour_bucket = bin(timestamp, 1h)
 | summarize {error_count = count()}, by: {hour_bucket, k8s.namespace.name}
 | sort hour_bucket asc
@@ -206,7 +209,7 @@ fetch logs, from: now() - 24h
 
 ### 9.2 Operational Dashboard Queries
 
-SLO and operational queries: error budgets, top-N services by log volume, per-host log distribution. Designed for an ops-on-call dashboard.
+Operational queries: an operations summary, a namespace health scorecard and an ingestion-pipeline summary. Designed for an ops-on-call dashboard.
 
 ```dql
 // Operations Summary (last 1h)

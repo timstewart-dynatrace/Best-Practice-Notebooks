@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-06: AI Integrations and Agentic Workflows</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dynatrace Intelligence is not a closed system. The same AI capabilities are available via Workflow tasks (for in-platform automation) and via the Dynatrace MCP server (for external IDEs, CLI agents, and bring-your-own AI orchestration).</p>
@@ -199,7 +199,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>davis:analyzers:execute</code>, <code>storage:events:read</code>, <code>automation:workflows:run</code>, <code>automation:workflows:write</code> (§2–§4 build workflows)</td>
+<td><code>davis:analyzers:execute</code>, <code>storage:events:read</code>, <code>storage:buckets:read</code>, <code>storage:spans:read</code> (§1a), <code>storage:metrics:read</code> (§4), <code>storage:system:read</code> (§2 <code>dt.system.query_executions</code> query), <code>automation:workflows:run</code>, <code>automation:workflows:write</code> (§2–§4 build workflows)</td>
 </tr>
 <tr>
 <td><strong>For MCP integrations</strong></td>
@@ -211,6 +211,9 @@ For environments where SVG doesn't render
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;storage:spans:read Grants permission to read records from the spans-table&quot;</em> and <em>&quot;storage:metrics:read Grants permission to read timeseries from the metrics-table&quot;</em></sub></p>
+</blockquote>
 <p><a id="surfaces"></a></p>
 <h2>1. Three Integration Surfaces</h2>
 <p><strong>Workflow AI tasks (in-platform).</strong> Dynatrace Workflows can call AI tasks: run an analyzer, generate a summary, route through an external LLM. Best for <em>scheduled</em> and <em>event-driven</em> automation that lives entirely inside the platform.</p>
@@ -324,7 +327,7 @@ fetch spans, from:-24h
 <p><strong>The shape:</strong></p>
 <ol>
 <li><strong>Trigger</strong> — scheduled (e.g., weekly) or threshold-based (e.g., daily DQL spend &gt; X)</li>
-<li><strong>Analyze</strong> — DQL query against <code>dt.system.events</code> and the DPS metering streams to identify highest-cost queries</li>
+<li><strong>Analyze</strong> — DQL query against <code>dt.system.query_executions</code> (the starter query below) and the DPS billing usage events in <code>dt.system.events</code> to identify highest-cost queries</li>
 <li><strong>Summarize</strong> — Generative AI task composes a recommendation</li>
 <li><strong>Notify / file</strong> — workflow notification or ticket</li>
 </ol>
@@ -342,9 +345,9 @@ fetch dt.system.query_executions, from:-7d
 | sort total_scanned_bytes desc
 | limit 25
 </code></pre>
-<p>Drop <code>user.email</code> from the <code>by:</code> clause and add <code>query_string</code> (truncated) to surface the biggest individual queries. Then pass the top queries to a Dynatrace Intelligence generative AI task in the same workflow for a plain-English explanation and optimization suggestion — the pattern in the <em>Optimize DQL cost with Workflows</em> tutorial. (The MCP <code>explain-dql</code> tool does the same job for an external agent; a workflow cannot call MCP tools.)</p>
+<p>Drop <code>user.email</code> from the <code>by:</code> clause and add <code>query_string</code> (truncated) to surface the biggest individual queries. Then pass the top queries to a Dynatrace Intelligence generative AI task in the same workflow for a plain-English explanation and optimization suggestion — the pattern in the <em>Optimize DQL cost with Workflows</em> tutorial. (The MCP <code>explain-dql</code> tool does the same job for an external agent. Inside a workflow, the agentic Run agent action works <em>&quot;by using Dynatrace agentic tools&quot;</em> and needs <code>mcp-gateway:servers:invoke</code>.)</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/dynatrace-generative-ai-in-workflows-dql">Optimize DQL cost with Workflows (DT docs)</a> — tutorial built on Dynatrace Intelligence (Preview).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/dynatrace-generative-ai-in-workflows-dql">Optimize DQL cost with Workflows (DT docs)</a> — tutorial built on Dynatrace Intelligence (Preview). <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-intelligence-integrations/dynatrace-intelligence-run-agent-workflows">Run agents in Workflows (DT docs)</a> — <em>&quot;ensure that you have the following permissions: ai:operator:execute mcp-gateway:servers:invoke mcp-gateway:servers:read document:documents:read. Depending on the tools you use, you might need additional permissions.&quot;</em></sub></p>
 </blockquote>
 <p><a id="wf-summary"></a></p>
 <h2>3. Workflow Tutorial: Summarize Open Problems</h2>
@@ -459,8 +462,8 @@ timeseries disk_used = avg(dt.host.disk.used.percent),
 <p><sub>Sources: <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a></sub></p>
 </blockquote>
 <blockquote>
-<p><strong>Run agent workflow action — licensing, permission and limits (Dynatrace 1.347+).</strong> <em>&quot;Starting with Dynatrace version 1.347+, using Dynatrace Intelligence AI outside the Assist UI, Dashboards, and Notebooks is subject to license consumption according to your existing licensing agreement and requires a DPS license that includes AI Units capabilities.&quot;</em> On a non-DPS licensing model, or without that capability, you are <em>&quot;no longer able to use agentic AI workflow actions.&quot;</em> The action needs <code>ai:operator:execute</code> alongside <code>mcp-gateway:servers:invoke</code>, <code>mcp-gateway:servers:read</code> and <code>document:documents:read</code>, and the standard agentic and generative AI limits apply: 25 requests per 15 minutes per user, 60 per 15 minutes across the environment, and 120 seconds per request. A frequently scheduled agent workflow can throttle every other agentic and generative AI use in the environment.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-intelligence-integrations/dynatrace-intelligence-run-agent-workflows">Run agents in Workflows (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.347+, using Dynatrace Intelligence AI outside the Assist UI, Dashboards, and Notebooks is subject to license consumption&quot;</em>; <em>&quot;no longer able to use agentic AI workflow actions&quot;</em>; <em>&quot;all other Dynatrace Intelligence agentic and generative AI functionality might be throttled due to reaching the request limit&quot;</em> (read 11/11/2026)</sub></p>
+<p><strong>Run agent workflow action — licensing, permission and limits (Dynatrace 1.347+).</strong> <em>&quot;Starting with Dynatrace version 1.347+, using Dynatrace Intelligence AI outside the Assist UI, Dashboards, and Notebooks is subject to license consumption according to your existing licensing agreement and requires a DPS license that includes AI Units capabilities.&quot;</em> On a non-DPS licensing model, or without that capability, you are <em>&quot;no longer able to use agentic AI workflow actions.&quot;</em> The action needs <code>ai:operator:execute</code> alongside <code>mcp-gateway:servers:invoke</code>, <code>mcp-gateway:servers:read</code> and <code>document:documents:read</code>, and the standard agentic and generative AI limits apply: 50 requests per 15 minutes per user, 150 per 15 minutes across the environment, and 120 seconds per request. A frequently scheduled agent workflow can throttle every other agentic and generative AI use in the environment.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-intelligence-integrations/dynatrace-intelligence-run-agent-workflows">Run agents in Workflows (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.347+, using Dynatrace Intelligence AI outside the Assist UI, Dashboards, and Notebooks is subject to license consumption&quot;</em>; <em>&quot;no longer able to use agentic AI workflow actions&quot;</em>; <em>&quot;all other Dynatrace Intelligence agentic and generative AI functionality might be throttled due to reaching the request limit&quot;</em>; <em>&quot;Individual user requests 50 requests per 15 minutes All user requests across the environment 150 requests per 15 minutes&quot;</em> (read 11/11/2026; limits re-read 11/21/2026)</sub></p>
 </blockquote>
 <p><strong>Three guardrails to enforce:</strong></p>
 <ol>

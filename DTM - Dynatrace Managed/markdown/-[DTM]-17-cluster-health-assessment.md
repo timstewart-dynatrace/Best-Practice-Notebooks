@@ -1,6 +1,6 @@
 # DTM-17: Running a Cluster Health Assessment
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 17 — Running a Cluster Health Assessment | **Created:** October 2026 | **Last Updated:** 11/11/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 17 — Running a Cluster Health Assessment | **Created:** October 2026 | **Last Updated:** 12/04/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -185,7 +185,7 @@ Each area maps to one or more of the five layers from DTM-10 (1 node and process
 | H4 | Outage history | CMC Events; Audit log | Few node or host outages, each with a known cause | DTM-11 §6 |
 | H5 | Cassandra | `cassandra-nodetool.sh status` | Every node `UN`; `Load` roughly even | DTM-12 §5 |
 | H6 | Elasticsearch | `_cluster/health` | `green` | DTM-13 §5 |
-| H7 | Cluster ActiveGates | CMC *Deployment status > ActiveGates* | None *Unknown*; none flagged as more than five versions behind | DTM-14 §9 |
+| H7 | Cluster ActiveGates | CMC *Deployment status > ActiveGates* | None *Unknown*, apart from ActiveGates removed in the last seven days; none flagged as more than five versions behind | DTM-14 §9 |
 
 ### 6.5 C — Capacity and sizing (layers 2 and 3)
 
@@ -198,7 +198,7 @@ Each area maps to one or more of the five layers from DTM-10 (1 node and process
 | C5 | Metrics store size | `du` per node | Below 2 TB per node, and even across nodes | DTM-12 §3 |
 | C6 | Disk space | CMC Events; `du` per store | No *Insufficient disk space* events; Elasticsearch sizes even across nodes; growth trended | DTM-12 §6, DTM-13 §5.2 |
 | C7 | Load against the node class | CMC licensing figures; the sizing table | Host units and Full-Stack OneAgents within the per-node limits, whichever is reached first | DTM-15 §2 |
-| C8 | Ingest limit after hardware changes **(owner)** | CMC *Environments* > *Cluster overload prevention*; change calendar | Reviewed after the last hardware change | DTM-15 §6 |
+| C8 | Ingest limit after hardware changes, with Log Monitoring **(owner)** | CMC *Environments* > *Cluster overload prevention*; change calendar | Reviewed after the last hardware change | DTM-15 §6 |
 | C9 | Throughput | `dsfm:server.*` self-monitoring metrics | Steady or growing; no unexplained drop | DTM-15 §5.3 |
 
 ### 6.6 R — Retention (layer 2)
@@ -251,7 +251,7 @@ In community practice, reviewers take the agent total from one place, not by add
 | G4 | Audit log | CMC *Audit log*; Audit Logs API per environment | Cluster-wide configuration, licensing, storage-quota and permission changes in the window explained | §4 |
 | G5 | Notifications reach people | CMC *Settings > Emails*; the notification settings object | SMTP working, recipients and emergency contacts set, configurable events set explicitly | DTM-02 §3, DTM-10 §6.2 |
 | G6 | Sign-in and access | CMC *User authentication* | LDAP or SSO; the installation administrator kept as a break-glass account; a small cluster-admin group | DTM-02 §6, DTM-03 §4–§6 |
-| G7 | Host hardening **(owner)** | The owner | Nodes patched to one level and hardened to the organisation's standard | DTM-01 §6 |
+| G7 | Host hardening **(owner)** | The owner | Nodes patched to one level and hardened to the organisation's standard | DTM-01 §6, DTM-11 §5 |
 
 > <sub>**Sources:** [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console), [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information). Every other value is quoted, with its source, in the notebook named in the Detail column. **Derived:** the daily-volume formula is unit arithmetic; the doubling applies the two-copy rule in DTM-13 §2.</sub>
 
@@ -288,7 +288,7 @@ Then:
 |-----|-------------------------------------|
 | A Dynatrace method for assessing a Managed cluster: ratings, evidence, a scored result | The rating scale in §3 and the roll-up in §7 are this series' own |
 | `dsfm:` self-monitoring metrics for Server garbage collection, queue overflows or sampling | Use the events (C2–C4) and, with private self-monitoring, the host and process metrics from the nodes' OneAgents |
-| Where the per-environment log ingest limit is set, and how it relates to any cluster-wide figure | Read the rejected-events metric (L2). The Log Monitoring troubleshooting page answers *"Who can increase the ingestion limit per tenant?"* by pointing to a Dynatrace product expert |
+| The per-environment log ingest limit's value, and how it relates to any cluster-wide figure | The hardware page says where it is set: *"Go to Environments, select your environment, and adjust the limit in Cluster overload prevention settings."* Read the rejected-events metric (L2). The Log Monitoring troubleshooting page answers *"Who can increase the ingestion limit per tenant?"* by pointing to a Dynatrace product expert |
 | What *Export configuration* contains, and in what format | Export both sides and compare (D8); don't assume it covers every setting |
 | How long the CMC Audit log and Events are kept | Capture both at the start of the review window |
 
@@ -301,7 +301,7 @@ Then:
 | Restore rehearsal (D6) | Within the last 12 months |
 | Licence expiry (G1) | More than six months away |
 
-> <sub>**Sources:** [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics), [Log Monitoring troubleshooting (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/lmc-troubleshooting), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console), [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments). **Observed 10/29/2026:** the self-monitoring metrics page lists no garbage-collection, queue or sampling metric; the environments page describes log quotas and Log Monitoring storage, but no per-minute ingest limit; the CMC page gives no retention for the Audit log or Events.</sub>
+> <sub>**Sources:** [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics), [Log Monitoring troubleshooting (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/lmc-troubleshooting), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console), [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments), [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements). **Observed 10/29/2026:** the self-monitoring metrics page lists no garbage-collection, queue or sampling metric; the environments page describes log quotas and Log Monitoring storage, but no per-minute ingest limit; the CMC page gives no retention for the Audit log or Events.</sub>
 
 <a id="recommendation"></a>
 ## 9. Recommended Approach

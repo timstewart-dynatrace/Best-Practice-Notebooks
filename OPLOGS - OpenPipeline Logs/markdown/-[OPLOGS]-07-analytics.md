@@ -1,6 +1,6 @@
 # OPLOGS-07: Analytics & Dashboards
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 11/06/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
 
 ## Aggregation, Time Series, and Visualization Queries
 This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.
@@ -39,7 +39,8 @@ Aggregation Functions Reference:
 Counting Functions:
 - count() - Count all records
 - countIf(condition) - Conditional count
-- countDistinct(field) - Count unique values
+- countDistinct(field) - Approximate unique count (alias of countDistinctApprox)
+- countDistinct(if(condition, field)) - Unique count where condition
 
 Numeric Functions:
 - sum(field) - Sum values
@@ -48,9 +49,16 @@ Numeric Functions:
 - max(field) - Maximum value
 
 Collection Functions:
-- takeFirst(field) - First value
-- takeLast(field) - Last value
+- collectArray(field) - All values as array
+- takeFirst(field) - First non-null value in record order
+- takeLast(field) - Last non-null value in record order
 - collectDistinct(field) - Array of unique values
+
+Percentile Functions:
+- percentile(field, 50) - Median (p50)
+- percentile(field, 95) - 95th percentile
+- percentile(field, 99) - 99th percentile
+- stddev(field) - Standard deviation
 
 All aggregations must use named aliases for downstream operations.
 -->
@@ -60,14 +68,14 @@ All aggregations must use named aliases for downstream operations.
 | Function | Description | Example |
 |----------|-------------|---------|
 | `count()` | Count records | `summarize {total = count()}` |
-| `countIf(condition)` | Conditional count | `countIf(loglevel == "ERROR")` |
-| `countDistinct(field)` | Unique values | `countDistinct(k8s.pod.name)` |
+| `countIf(condition)` | Conditional count | `countIf(status == "ERROR")` |
+| `countDistinct(field)` | Approximate unique count (alias of `countDistinctApprox`); `countDistinctExact` for an exact count | `countDistinct(k8s.pod.name)` |
 | `sum(field)` | Sum values | `sum(bytes)` |
 | `avg(field)` | Average | `avg(response_time)` |
 | `min(field)` | Minimum | `min(timestamp)` |
 | `max(field)` | Maximum | `max(timestamp)` |
-| `takeFirst(field)` | First value | `takeFirst(content)` |
-| `takeLast(field)` | Last value | `takeLast(content)` |
+| `takeFirst(field)` | First non-null value in record order — `sort` before `summarize` for a consistent result | `takeFirst(content)` |
+| `takeLast(field)` | Last non-null value in record order — `sort` before `summarize` for a consistent result | `takeLast(content)` |
 | `collectDistinct(field)` | Array of unique values | `collectDistinct(loglevel)` |
 
 ### 🚨 Important: Named Aliases Required
@@ -98,6 +106,7 @@ fetch logs, from: now() - 1h
 // status == "ERROR" covers every error-class level (ERROR, SEVERE, CRITICAL, FATAL, …);
 // loglevel == "ERROR" alone misses SEVERE and the rest
 fetch logs, from: now() - 1h
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {
     total = count(),
     errors = countIf(status == "ERROR"),
@@ -111,6 +120,7 @@ fetch logs, from: now() - 1h
 ```dql
 // Error rate calculation
 fetch logs, from: now() - 1h
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {
     total = count(),
     errors = countIf(status == "ERROR")
@@ -182,6 +192,7 @@ fetch logs, from: now() - 24h
 // Content-length statistics, including the 95th percentile
 fetch logs, from: now() - 1h
 | fieldsAdd content_length = stringLength(content)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {
     avg_length = avg(content_length),
     p95_length = percentile(content_length, 95),
@@ -215,9 +226,11 @@ fetch logs, from: now() - 7d
 <a id="dashboard-ready-queries"></a>
 ## 4. Dashboard-Ready Queries
 
-> 📊 **Reference queries moved to OPLOGS-99.** See **OPLOGS-99 § 9.1 Dashboard-Ready Queries** for single-value, time-series, breakdown, and percentile queries optimized for dashboard tiles. The teaching content for *how* dashboard queries are constructed lives in OPLOGS-05 (querying-parsing).
+> 📊 **Reference queries moved to OPLOGS-99.** See **OPLOGS-99 § 9.1 Dashboard-Ready Queries** for single-value, time-series, breakdown, table and heat-map queries optimized for dashboard tiles. The DQL building blocks these queries use (filtering, string matching, field selection and parsing) are taught in OPLOGS-05 (querying-parsing).
 
-> 💰 **Cost-aware design — prefer a metric for queries that run on a schedule.** Dashboard tiles and alerts re-run their query on every render and evaluation. A `fetch logs … | summarize` behind a recurring tile pays the Grail **log Query** cost every time, whereas the same answer sourced from a metric does not — the Metrics powered by Grail **Query** dimension is always included at no additional charge, so metric reads never appear on the bill. For any recurring aggregate, check for an out-of-the-box metric first, and otherwise extract one from the log stream at ingest (OpenPipeline metric extraction — see OPLOGS-03 §3). Reserve `fetch logs` for one-shot investigation. **FAQ-09** covers the full decision and the DPS query economics.
+> 💰 **Cost-aware design — prefer a metric for queries that run on a schedule.** Dashboard tiles and alerts re-run their query on every render and evaluation. A `fetch logs … | summarize` behind a recurring tile pays the Grail **log Query** cost every time under the usage-based model (with the Retain with Included Queries bucket option, *"Customers who select the Retain with Included Queries option in the bucket configuration are not charged for those queries executed within the scope of the Included Queries retention period."*), whereas the same answer sourced from a metric does not — the Metrics powered by Grail **Query** dimension is always included at no additional charge, so metric reads never appear on the bill. For any recurring aggregate, check for an out-of-the-box metric first, and otherwise extract one from the log stream at ingest (OpenPipeline metric extraction — see OPLOGS-03 §3). Reserve `fetch logs` for one-shot investigation. **FAQ-09** covers the full decision and the DPS query economics.
+
+> <sub>**Sources:** [Log Analytics (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics) — *"Customers who select the Retain with Included Queries option in the bucket configuration are not charged for those queries executed within the scope of the Included Queries retention period."*</sub>
 
 <a id="trend-analysis"></a>
 ## 5. Trend Analysis
@@ -239,6 +252,7 @@ fetch logs, from: now() - 24h
 // leaves a UUID's hex letters, so every request ID becomes its own "new" pattern
 // (validation tenant, 24h of errors: 30,852 digit-only signatures vs 223 with UUIDs collapsed, 10/12/2026)
 | fieldsAdd error_sig = substring(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "[0-9]+", replacement: "#"), from: 0, to: 80)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {
     count = count(),
     first_seen = min(timestamp)
@@ -252,9 +266,10 @@ fetch logs, from: now() - 24h
 // Volume anomaly: latest complete 15-minute bucket vs the 6-hour average, per namespace
 // The window is aligned to bucket boundaries with bin(now(), 15m); otherwise the last
 // bucket is still filling and every namespace looks like a drop.
+// default:0 counts empty buckets as 0; without it arrayAvg skips them and latest can be null
 fetch logs, from: bin(now(), 15m) - 6h, to: bin(now(), 15m)
 | filter isNotNull(k8s.namespace.name)
-| makeTimeseries {log_count = count()}, by: {k8s.namespace.name}, interval: 15m
+| makeTimeseries {log_count = count(default:0)}, by: {k8s.namespace.name}, interval: 15m
 | fieldsAdd baseline = arrayAvg(log_count), latest = arrayLast(log_count)
 | filter baseline > 0
 | fieldsAdd ratio = round(toDouble(latest) / baseline, decimals: 2)
@@ -265,6 +280,10 @@ fetch logs, from: bin(now(), 15m) - 6h, to: bin(now(), 15m)
 
 <a id="log-pattern-analysis"></a>
 ## 6. Log Pattern Analysis
+
+> **SaaS 1.349 (Preview; rollout started Oct 27, 2026):** *"Pattern analytics in Logs is now available as a preview feature in all Dynatrace environments."* *"Pattern analytics lets you aggregate your query results into patterns of data that show similar logs clustered together"*, and you can *"Reuse the generated DPL for the log pattern for other queries or in OpenPipeline"*. Verify it has reached your tenant before relying on it; until then, the DQL pattern queries below remain the working path.
+>
+> <sub>**Sources:** [SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349).</sub>
 
 ```dql
 // Top log patterns (by content prefix)
@@ -290,6 +309,7 @@ fetch logs, from: now() - 1h
 // Log diversity score (unique patterns per namespace)
 fetch logs, from: now() - 1h
 | fieldsAdd pattern = substring(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "[0-9]+", replacement: "#"), from: 0, to: 50)
+| fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {
     total_logs = count(),
     unique_patterns = countDistinct(pattern)
@@ -302,7 +322,7 @@ fetch logs, from: now() - 1h
 <a id="operational-dashboard-queries"></a>
 ## 7. Operational Dashboard Queries
 
-> 🚦 **Reference queries moved to OPLOGS-99.** See **OPLOGS-99 § 9.2 Operational Dashboard Queries** for SLO-style queries: error budgets, top-N services by volume, per-host log distribution.
+> 🚦 **Reference queries moved to OPLOGS-99.** See **OPLOGS-99 § 9.2 Operational Dashboard Queries** for operational queries: an operations summary, a namespace health scorecard and an ingestion-pipeline summary.
 
 ---
 

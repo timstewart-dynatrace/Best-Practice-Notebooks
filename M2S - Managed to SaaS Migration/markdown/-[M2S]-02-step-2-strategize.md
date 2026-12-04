@@ -1,6 +1,6 @@
 # M2S-02: Step 2 — Strategize: Define Your Migration Approach
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 11/11/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.
 
@@ -169,7 +169,7 @@ Regardless of which approach you choose, the migration must follow this exact 11
 
 | Sequence | Activity | Why This Order | Covered In |
 |----------|----------|---------------|------------|
-| **1** | **Assess** — Inventory current environment | Cannot plan what you don't know | Step 4: Prepare |
+| **1** | **Assess** — Inventory current environment | Cannot plan what you don't know | Step 1: Discover |
 | **2** | **Provision** — SaaS tenant and access (SSO) | Target environment must exist before anything moves | Step 4: Prepare |
 | **3** | **Install** — New ActiveGates in parallel with old ActiveGates | Agents need routing infrastructure before redirect | Step 4: Prepare |
 | **4** | **Migrate** — Configuration and integrations | Settings must be in place before agents report to SaaS | Step 5: Execute |
@@ -203,7 +203,7 @@ These are the non-obvious factors that derail migrations when overlooked.
 | Consideration | Detail |
 |---------------|--------|
 | **Dual licensing** | You will run both Managed and SaaS in parallel during migration — coordinate with your Dynatrace account team early |
-| **Contract alignment** | SaaS licensing model differs from Managed — the Dynatrace Platform Subscription (DPS), consumption-based, vs. host units |
+| **Contract alignment** | Confirm the Managed license model: host units or the Dynatrace Platform Subscription (DPS). A Managed account can be on DPS too: *"With DPS for Hybrid, you can share one Dynatrace Platform Subscription (DPS) license with any combination of Managed and SaaS accounts."* ([DPS for Hybrid (DT docs)](https://docs.dynatrace.com/docs/license/dps-for-hybrid)) |
 | **Timing** | Begin licensing discussions at least 4 weeks before migration start |
 
 ### Data Continuity
@@ -230,7 +230,7 @@ These are the non-obvious factors that derail migrations when overlooked.
 | **Environment rebuild required** | SaaS is a new environment — settings, dashboards, and alerts must be migrated or recreated |
 | **Credential Vault** | Manual migration — secrets cannot be exported from Managed |
 | **Synthetic private locations** | Must be recreated with new ActiveGates in SaaS |
-| **Custom extensions** | Extensions 2.0 required — legacy extensions need conversion |
+| **Custom extensions** | Extensions 2.0 required — legacy extensions need conversion (EF1 JMX/PMI extensions are deprecated and supported in SaaS until July 1, 2027) |
 | **Configuration freeze** | Freeze Managed changes during migration to prevent drift |
 
 ### Security and Compliance
@@ -240,7 +240,7 @@ These are the non-obvious factors that derail migrations when overlooked.
 | **Security approvals** | Firewall change requests may require weeks of lead time |
 | **SSO/SAML configuration** | IdP must sign the **entire SAML message**, not just the assertion — Microsoft Entra signs only the assertion by default (M2S-04 § 3) |
 | **SSO federation** | Dynatrace documents **SAML 2.0** federation (plus SCIM provisioning) for SaaS — confirm your IdP can federate via SAML |
-| **Outbound email (SMTP)** | Notifications are sent by Dynatrace; we found no documented custom-SMTP option for SaaS — route to an internal relay via a webhook or Workflow action if required |
+| **Outbound email (SMTP)** | SaaS sends email only through the Dynatrace email service, no custom SMTP ([Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information)) — route to an internal relay via a webhook or Workflow action if required |
 | **API token rotation** | New tokens needed for SaaS — update all automation and integrations |
 | **Data residency** | Confirm SaaS tenant region meets compliance requirements |
 
@@ -347,7 +347,7 @@ Define measurable success criteria before migration starts. These criteria deter
 | **Dashboard availability** | 100% of migrated dashboards rendering | Spot-check each dashboard in SaaS |
 | **Integration success** | 100% of external integrations operational | Test each webhook, API, and ITSM connection |
 | **User access** | All users can authenticate via SSO | Verify SSO login for each role/group |
-| **Baseline established** | Dynatrace Intelligence baseline period complete (2-4 weeks) | Confirm Dynatrace Intelligence is generating problems correctly |
+| **Baseline established** | Dynatrace Intelligence baselines trusted (roughly 2-4 weeks in community practice, § 7) | Confirm Dynatrace Intelligence is generating problems correctly |
 
 ```dql
 // Post-migration validation — compare host count to your discovery inventory
@@ -451,9 +451,11 @@ In community practice, migration teams describe a consistent pattern — treat t
 | **Problem notification webhooks** | URLs and tokens change between environments | Medium — update each endpoint |
 | **Cloud platform credentials** | AWS/Azure/GCP keys are tenant-specific | Medium — reconfigure each integration |
 | **Synthetic private locations** | Tied to Managed ActiveGates | Medium — recreate with SaaS ActiveGates |
-| **Custom extensions (v1)** | Legacy format not supported in SaaS | High — convert to Extensions 2.0 |
+| **Custom extensions (v1)** | Deprecated; EF1 JMX/PMI extensions are supported in SaaS only until July 1, 2027 | High — convert to Extensions 2.0 |
 | **Custom scripts and automation** | Hardcoded Managed URLs and tokens | Medium — update all references |
 | **Third-party ITSM integrations** | Webhook endpoints change | Medium — reconfigure each connection |
+
+> <sub>**Sources:** [End-of-support news (DT docs)](https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news) — *"Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated."*; *"EF1 JMX and PMI extensions reach end of support on July 1, 2027."*; *"After this date, they will no longer be supported in SaaS environments."*</sub>
 
 ### Budget Accordingly
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-05: Business &amp; Security Event Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/27/2026</p>
 </blockquote>
 <h2>Processing Business Transactions and Security Events at Ingestion</h2>
 <p>Business events and security events are two OpenPipeline scopes with distinct governance requirements. Business events drive revenue analytics, conversion tracking, and SLO calculations. Security events drive compliance reporting, threat detection, and audit trails. Both benefit from ingestion-time processing — enrichment, routing, and metric extraction — but the rules are different.</p>
@@ -182,7 +182,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:bizevents:read</code>, <code>storage:security.events:read</code>; <code>settings:objects:write</code> on the <code>builtin:openpipeline.bizevents.*</code> / <code>builtin:openpipeline.security.events.*</code> schemas to configure pipelines (OpenPipeline configuration is stored as Settings objects)</td>
+<td><code>storage:buckets:read</code> (required in addition to a table permission), <code>storage:bizevents:read</code>, <code>storage:security.events:read</code>; <code>settings:objects:write</code> on the <code>builtin:openpipeline.bizevents.*</code> / <code>builtin:openpipeline.security.events.*</code> schemas to configure pipelines (OpenPipeline configuration is stored as Settings objects)</td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -619,6 +619,10 @@ fetch security.events, from:-7d
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Built-in security events need SaaS 1.353.</strong> The security-events migration guide lists metric extraction among the changes that <em>&quot;come with the new bucket&quot;</em>: <em>&quot;You can configure security events in OpenPipeline like any other data, including processing rules, metric extraction, dt.security_context for record-level access control, dt.cost.costcenter for cost allocation, and routing to custom buckets.&quot;</em> Until SaaS 1.353 reaches your tenant, these extraction rules see only security events ingested from third-party tools. Built-in events, such as Runtime Application Protection detections, are not processed by your pipelines until then (see <em>Today vs from SaaS 1.353</em> in §5).</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/threat-observability/migrate-security-events-storage">Migrate to the new security.events bucket setup (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a> — <em>&quot;Built-in security events are usable in OpenPipeline. From Dynatrace version 1.353, you can configure them exactly as you configure events, logs, and traces&quot;</em>.</sub></p>
+</blockquote>
 <pre><code class="language-dql">// Security event trend over 7 days
 fetch security.events, from:-7d
 | makeTimeseries event_count = count(), by:{event.type}, interval:24h

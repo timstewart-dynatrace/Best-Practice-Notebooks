@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-06: Cross-Scope Design Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/26/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Correlating Logs, Spans, Metrics, and Events Across Scopes</h2>
 <p>OpenPipeline's scopes process data independently — but observability value comes from <strong>correlating</strong> across them. A slow API response (span) may be caused by a database timeout (log) that triggers a detected problem (event) and degrades an SLO metric. This notebook covers design patterns that connect the dots across scopes, cascade processing for derived data, and a production readiness checklist.</p>
@@ -181,7 +181,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:metrics:read</code>, <code>storage:events:read</code>, <code>storage:bizevents:read</code></td>
+<td><code>storage:buckets:read</code> (required in addition to a table permission), <code>storage:logs:read</code>, <code>storage:spans:read</code>, <code>storage:metrics:read</code>, <code>storage:events:read</code>, <code>storage:bizevents:read</code></td>
 </tr>
 <tr>
 <td><strong>Recommended</strong></td>
@@ -216,7 +216,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><code>service.name</code> (OpenTelemetry attribute)</td>
 <td>10,920</td>
-<td>22,012 — OTel spans only</td>
+<td>22,012 — mostly OTel spans</td>
 </tr>
 <tr>
 <td><code>k8s.namespace.name</code></td>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-06: Maximizing Platform Value — Coverage Audit and Staged Enablement</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 6 of 6 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 11/18/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 6 of 6 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Most Dynatrace estates run below the coverage they pay for, and well below the coverage that would change outcomes: hosts in Infrastructure mode on the revenue path, Full-Stack hosts whose main process group has deep monitoring switched off, logs shipped to a tool nobody correlates, RUM &quot;planned for next quarter&quot; three quarters running. The impact of each gap — what specifically stops working — is cataloged in <strong>FAQ-12</strong> (<em>Coming from Another Tool — How Partial Enablement Handicaps Your Dynatrace Coverage</em>); this notebook is the <strong>program</strong> that closes the gaps: audit current coverage, segment the estate, enable in waves, and prove value at a gate before each next wave.</p>
@@ -179,7 +179,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>Settings access for monitoring modes and process-group monitoring rules; <code>storage:system:read</code>, <code>storage:logs:read</code> and <code>storage:metrics:read</code> for the audit DQL.</td>
+<td>Settings access for monitoring modes and process-group monitoring rules; <code>storage:system:read</code>, <code>storage:logs:read</code>, <code>storage:metrics:read</code> and <code>storage:buckets:read</code> for the audit DQL.</td>
 </tr>
 <tr>
 <td><strong>Companion reading</strong></td>

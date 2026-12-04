@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-03: Step 3 — Design: Target Tenant Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/24/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With discovery complete (Step 1) and a migration strategy selected (Step 2), this step designs the target tenant architecture. Good design prevents the most painful migration failures — naming collisions, broken data pipelines, overprivileged access, and orphaned integrations. Every design decision made here becomes a deployment instruction in Step 4 (Prepare).</p>
@@ -222,7 +222,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>OAuth Client</strong></td>
-<td><code>account-idm-read</code>, <code>account-idm-write</code>, <code>iam-policies-management</code> scopes (for IAM design validation)</td>
+<td><code>account-idm-read</code>, <code>account-idm-write</code>, <code>iam-policies-management</code>, <code>account-env-read</code> scopes (for IAM design validation)</td>
 </tr>
 <tr>
 <td><strong>Stakeholder Alignment</strong></td>
@@ -495,7 +495,7 @@ fetch dt.system.events, from:-30d
 <p>Query the source tenant to catalog all custom buckets and their retention settings:</p>
 <pre><code class="language-dql">// List all Grail buckets with retention and estimated size
 fetch dt.system.buckets
-| fields display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
+| fields name, display_name, dt.system.table, retention_days, estimated_uncompressed_bytes
 | fieldsAdd size_gb = estimated_uncompressed_bytes / 1073741824.0
 | sort size_gb desc
 </code></pre>
@@ -742,7 +742,7 @@ fetch dt.system.events, from:-30d
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;All AWS connection creation methods are powered by CloudFormation&quot;</em>; <em>&quot;Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/azure-onboarding">Azure Cloud Platform Monitoring (DT docs)</a> — <em>&quot;no need to deploy ActiveGate compute resources for metric polling within your Azure environment.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-an-azure-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <h3>Workload Cloud Change Scenarios</h3>
@@ -1017,7 +1017,7 @@ fetch dt.system.events, from:-30d
 <p>Before starting deployment, verify that the target tenant has the necessary foundation:</p>
 <pre><code class="language-dql">// Target tenant: verify buckets exist before deploying OpenPipeline rules
 fetch dt.system.buckets
-| fields display_name, dt.system.table, retention_days
+| fields name, display_name, dt.system.table, retention_days
 | sort display_name asc
 </code></pre>
 <pre><code class="language-dql">// Target tenant: verify enrichment rules are populating tags
@@ -1088,6 +1088,8 @@ smartscapeNodes &quot;SERVICE&quot;, from:-7d
 // id_classic carries the classic SERVICE-… identifier used by classic dashboards, SLOs and
 // selectors. It prints the same value as id, but the two have different types: compare with
 // toString(id) == id_classic, never id == id_classic (always false — see FAQ-25 §4).
+// id_classic is deprecated (semantic dictionary, read 11/30/2026): it &quot;is not generated for new
+// entities&quot;. In a new target tenant, match on id or on names rather than on id_classic.
 // Classic fallback: fetch dt.entity.service | filter contains(entity.name, &quot;checkout&quot;)
 </code></pre>
 <pre><code class="language-dql">// Audit source tenant: Settings 2.0 objects written with hardcoded entity IDs (last 30 days)

@@ -1,6 +1,6 @@
 # ORGNZ-10: Advanced Segment Definitions
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 10 of 10 | **Created:** February 2026 | **Last Updated:** 11/07/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 10 of 10 | **Created:** February 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -32,7 +32,7 @@ The content draws from real-world implementation patterns, including host group-
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS environment with Grail enabled |
-| **Permissions** | `storage:filter-segments:read` and `storage:filter-segments:write` |
+| **Permissions** | `storage:filter-segments:read` and `storage:filter-segments:write`; `storage:logs:read` and `storage:buckets:read` for the example queries |
 | **Knowledge** | Completed ORGNZ-08 (Grail Segments fundamentals) |
 | **Data** | At least 1 hour of log, span, and entity data |
 
@@ -83,11 +83,11 @@ Segment filter conditions define which data a segment includes. Understanding th
 ### Combining Conditions
 
 - **AND** — Multiple conditions within a single include are AND-combined:
-  ```
+  ```text
   k8s.namespace.name = "production" AND k8s.cluster.name = "main-cluster"
   ```
 - **OR** — Use the `or` keyword within a single include (you cannot have multiple includes for the same data type):
-  ```
+  ```text
   k8s.namespace.name = "production" OR k8s.namespace.name = "staging"
   ```
 
@@ -176,7 +176,7 @@ Primary Grail Fields are infrastructure-related fields. Dynatrace says it *"auto
 | **Azure Subscription** | `azure.subscription` | Azure integration |
 | **GCP Project** | `gcp.project.id` | GCP integration |
 
-> **Best Practice:** Always prefer Primary Grail Fields in segment definitions. They are indexed, automatically enriched, and consistent across all signal types.
+> **Best Practice:** Always prefer Primary Grail Fields in segment definitions. They are automatically enriched and consistent across all signal types.
 
 ### What Propagates to Service Metrics
 
@@ -224,7 +224,9 @@ When Primary Grail Fields don't align with how your organization wants to segmen
 | **Dedicated Infrastructure** | Host group + host tags | Low | Host-level |
 | **Shared Infrastructure** | `DT_TAGS` environment variable per process | Higher | Process-level |
 | **Kubernetes** | Primary Grail Fields (automatic) | None | Namespace/cluster |
-| **Cloud (AWS/Azure/GCP)** | Native cloud tags | None | Account/subscription |
+| **Cloud (AWS/Azure/GCP)** | Account (subscription, project) and region fields are automatic; other cloud tags are promoted by an ingest enrichment rule | None for the automatic fields; one rule per promoted tag | Account/subscription |
+
+> <sub>**Sources:** [Enrich AWS telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-aws) — *"Dynatrace automatically populates the following primary Grail fields on all telemetry from your AWS connection with no additional configuration"*; *"promote them with central configuration. No changes to your AWS resources are required."*; for primary Grail tags, *"This option isn't available as a target. To promote cloud tags to primary tags, use OpenPipeline."* The [Azure (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-azure) and [Google Cloud (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-gcp) pages say the same for subscriptions and projects.</sub>
 
 ### Enrichment via Host Tags
 
@@ -235,7 +237,7 @@ For dedicated infrastructure, set these as **host tags** — at OneAgent install
 3. `dt.cost.product=<product>` — For product tracking
 4. `primary_tags.<key>=<value>` — For custom enrichment
 
-The docs name host tags for each of these: *"OneAgent host tags: Add dt.security_context=<value> as a host tag during installation or via Deployment Status."* and *"You can also set dt.cost.costcenter and dt.cost.product directly as host tags during OneAgent installation or via the central primary Grail tag configuration."* For `primary_tags.*` the distinction is now enforced: from OneAgent 1.345, host-level primary tags are derived from host tags only, and values set as host properties stop being promoted (see **ORGNZ-99** row 60a).
+The docs name host tags for each of these: *"OneAgent host tags: Add dt.security_context=<value> as a host tag during installation or via Deployment Status."* and *"You can also set dt.cost.costcenter and dt.cost.product directly as host tags during OneAgent installation or via the central primary Grail tag configuration."* For `primary_tags.*` the distinction is now enforced: from OneAgent 1.345 ([OneAgent 1.345 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-345)), host-level primary tags are derived from host tags only, and values set as host properties stop being promoted (see **ORGNZ-99** row 60a).
 
 > <sub>**Sources:** [Configure security context (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-security-context), [Configure cost allocation (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-cost-allocation).</sub>
 
@@ -268,13 +270,13 @@ The variable definition is a DQL query. The columns in the result set determine 
 | Rule | Detail |
 |------|--------|
 | Maximum values in dropdown | 15,000 (a 5 MB byte cap also applies) |
-| Selected values per segment | 100 maximum |
+| Selected values per segment | 100 maximum (classic entities only; not Smartscape on Grail) |
 | Wildcard | Allowed **after** variable name: `$cluster*` (starts-with) |
 | No wildcard in names | Variable names and values cannot contain `*` |
 | Permissions | Users must have read access to entities queried by the variable DQL |
-| Empty dropdown | Usually means the user lacks permission for the variable query |
+| Empty dropdown | Most likely a custom policy missing `app-engine:apps:run` on `dynatrace.segments.management` (the default Standard, Pro and Admin User policies include it). Otherwise, the user lacks permission for the variable query |
 
-> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — *"15,000 values in the variable dropdown (5 MB byte cap also applies)"*.</sub>
+> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — *"15,000 values in the variable dropdown (5 MB byte cap also applies)"*; *"For classic entities, various limits apply. These limits don't apply to Smartscape on Grail."*; [Variables in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables) — *"An empty or incomplete variable dropdown when using a dynamic segment is a likely sign that the app-engine permissions are missing from the user's custom policy."*; *"The default Dynatrace access policies (Standard User, Pro User, and Admin User) already include both permissions."*</sub>
 
 > **SaaS 1.347 — staged tenant rollout from 09/16/2026:** segment variable queries move from the consuming app's context to the Segments app's. Once the change reaches your tenant, *"variable queries succeed even when the consuming app lacks the required data scopes"*, provided users hold `ALLOW app-engine:apps:run WHERE shared:app-id = 'dynatrace.segments.management'` — without it, *"variable queries will fall back to the old behavior."* Until then, the two permission rows above describe the working behaviour. Source: [What's new in SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347).
 
@@ -357,7 +359,7 @@ Where `$k8s.namespace.name` references the primary variable (first column) and `
 
 **Wildcard with variables** — Use `$variable*` to match prefixes:
 
-```
+```text
 Filter: dt.host_group.id = $platform*
 ```
 
@@ -490,7 +492,7 @@ After creating the segments, validate they filter correctly across:
 
 ### Selections across apps
 
-The segment docs say segments filter data *"across apps"*. They do not document whether a selection carries over when you move from one app to the next, and **pinned** selections are per app: *"Pinned segment selections are unique per app"*. In community practice, teams check how each app they use handles the active selection before building an investigation flow that depends on it.
+The segment docs say segments filter data *"across apps"*. Dynatrace documents carry-over from Infrastructure & Operations to Logs, Clouds, Kubernetes and Services (SaaS 1.346). For other paths it is not documented, and **pinned** selections are per app: *"Pinned segment selections are unique per app"*. In community practice, teams check how each app they use handles the active selection before building an investigation flow that depends on it.
 
 ### App Support Matrix
 
@@ -507,7 +509,7 @@ The segment docs say segments filter data *"across apps"*. They do not document 
 | **Kubernetes** (Explorer) | Yes | Segment selector in the Explorer |
 | **Logs, SLOs, Site Reliability Guardian** | Not on the documented list | The getting-started pages say *"Support for segments in further apps will follow."* Check the app's segment selector in your tenant |
 
-> <sub>**Sources:** [Analyze monitoring data with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-analyze-monitoring-data) — app list (Dashboards, Notebooks, Problems, Workflows, Distributed Tracing, Discovery & Coverage) and pins as quoted, [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — Services and Smartscape, [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters) — Kubernetes Explorer, Problems and Services.</sub>
+> <sub>**Sources:** [Analyze monitoring data with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-analyze-monitoring-data) — app list (Dashboards, Notebooks, Problems, Workflows, Distributed Tracing, Discovery & Coverage) and pins as quoted, [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — Services and Smartscape, [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters) — Kubernetes Explorer, Problems and Services, [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — *"Your active filters, timeframe, and segments carry over automatically, so you land in the target app with your context already applied."*</sub>
 
 ### Dashboard Segment Behavior
 
@@ -529,7 +531,7 @@ The segment docs say segments filter data *"across apps"*. They do not document 
 | **1 include per data type** | Cannot have two `logs` include blocks | Combine conditions with `OR` within a single include |
 | **Max 20 includes per segment** | Hard limit on rule count | Consolidate rules; use variables for flexibility |
 | **Max 10 expressions per filter** | Limits filter complexity | Use OpenPipeline to pre-enrich data with simpler filter fields |
-| **Variable dropdown empty** | Users without entity read permissions see empty dropdown | Ensure variable DQL targets entities the user can read |
+| **Variable dropdown empty** | Users whose custom policy lacks `app-engine:apps:run` on `dynatrace.segments.management`, or who lack entity read permissions, see an empty dropdown | Grant that permission (§4); ensure variable DQL targets entities the user can read |
 
 <a id="troubleshooting-and-performance"></a>
 
@@ -539,7 +541,7 @@ The segment docs say segments filter data *"across apps"*. They do not document 
 
 | Symptom | Likely Cause | Fix |
 |---------|-------------|-----|
-| Empty variable dropdown | Missing read permissions for the data the variable DQL queries | Grant `storage:entities:read` (and `storage:<table>:read` for any other data object the variable DQL reads). Once SaaS 1.347 reaches your tenant, also `app-engine:apps:run` on `dynatrace.segments.management` (§4) |
+| Empty variable dropdown | Most likely a custom policy missing `app-engine:apps:run` on `dynatrace.segments.management` (§4); otherwise, missing read permissions for the data the variable DQL queries | Grant `app-engine:apps:run` on `dynatrace.segments.management` (the default policies include it), and `storage:entities:read` (and `storage:<table>:read` for any other data object the variable DQL reads) |
 | Segment shows no data | Filter field not enriched on signal data | Verify enrichment with audit queries from Section 3 |
 | Segment filters entities but not logs | An `Entities` include doesn't apply to signals | Use a `Data (all types)` include, which applies to signals and nodes |
 | Unexpected data included | OR logic combining values | Review filter condition logic within the include |
@@ -550,8 +552,8 @@ The segment docs say segments filter data *"across apps"*. They do not document 
 
 Every segment filter condition is injected into every query the user runs. Keep conditions simple:
 
-1. **Prefer Primary Grail Fields** — They are indexed and optimized for filtering
-2. **Use exact matches** — `=` is faster than `starts-with`
+1. **Prefer Primary Grail Fields** — Dynatrace enriches them automatically on all signals
+2. **Use exact matches** — prefer exact values where you know them; they are simpler to review
 3. **Minimize expressions** — Fewer conditions = better query performance
 4. **Use OpenPipeline pre-processing** — If conditions would be complex, pre-enrich a simple field (like `dt.security_context`) and filter on that instead
 5. **Narrow scope first** — Start with the most restrictive condition in AND combinations
@@ -643,7 +645,7 @@ curl -s "$DT_ENV/platform/storage/filter-segments/v1/filter-segments/<uid>?add-f
 
 Create a segment by sending a body of that shape with `POST` to the collection path — the SDK's `createFilterSegment`, which needs `storage:filter-segments:write`, plus `storage:filter-segments:share` when `isPublic` is `true`.
 
-> **Auth scheme:** Platform Tokens (`dt0s16.*` / `dt0s01.*`) require the `Bearer` header; classic API Tokens (`dt0c01.*`) require `Authorization: Api-Token`. Mixing schemes returns 401 even with all the right scopes — see AUTOM-04 §3 for the routing rules.
+> **Auth scheme:** Platform Tokens (`dt0s16.*`) require the `Bearer` header; classic API Tokens (`dt0c01.*`) require `Authorization: Api-Token`. Mixing schemes returns 401 even with all the right scopes — see AUTOM-04 §3 for the routing rules.
 
 ### Manage via Terraform
 
@@ -708,7 +710,7 @@ Content-Type: application/json
 
 > **Corrected 09/24/2026.** Earlier versions showed a `segments: [{ "segmentId": … }]` field. The query service does not define that field, so a request built from it runs **unfiltered** — IAM still applies, but the segment does not.
 
-The Grail query engine merges the segment's include filters into the executing query before scanning — same effect as if the filters had been hand-written into the DQL.
+The Grail query engine merges the segment's include filters into the executing query before scanning — same effect as if the filters had been hand-written into the DQL. Sub-queries are the exception: *"Sub-queries in `join`, `lookup`, and `in` blocks execute outside the segment execution context and return unfiltered results."*
 
 ### Where the API call happens
 
@@ -737,7 +739,7 @@ Verified on the validation tenant 09/24/2026: `fetch logs, from:-1h | summarize 
 
 Because segments are query context, **a segment's effective behavior depends on who is calling**. The same segment applied by a user with `storage:logs:read` on bucket A returns rows from bucket A; applied by a user without that scope, the same segment returns nothing from bucket A. Segments do not bypass IAM — they layer on top of it. This is the §9 "Segments filters entities but not logs" troubleshooting story restated as a design principle.
 
-> <sub>**Sources:** [Segments in DQL queries (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries), [Grail service overview (Dynatrace Developer)](https://developer.dynatrace.com/develop/platform-services/services/grail-service/), [Grail storage query SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/).</sub>
+> <sub>**Sources:** [Segments in DQL queries (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries), [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits), [Grail service overview (Dynatrace Developer)](https://developer.dynatrace.com/develop/platform-services/services/grail-service/), [Grail storage query SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/).</sub>
 
 <a id="davis-problem-segment-include-shape"></a>
 
@@ -760,7 +762,7 @@ Build it in the Segments app with one include:
 |-----------------------|--------|
 | `events` | `event.kind = "DAVIS_PROBLEM" AND k8s.namespace.name = "checkout-prod"` |
 
-Name it `ns-checkout-prod-problems` and set visibility to *Anyone in the environment* (`isPublic: true` in the Filter Segments API, §10). The scoping field is chosen by coverage on problem records, not by what logs carry — see *Validating the include* below; the docs' own example scopes on `cloud.region`. In the segment filter `=` is fine even though `k8s.namespace.name` is an array on problems: segment conditions support *"fields and values of type `STRING`, and `ARRAY_OR_STRINGS`"*. It is DQL `==` in a validation query that misses arrays.
+Name it `ns-checkout-prod-problems` and set visibility to *Anyone in the environment* (`isPublic: true` in the Filter Segments API, §10). The scoping field is chosen by coverage on problem records, not by what logs carry — see *Validating the include* below; the docs' own example scopes on `cloud.region`, which the semantic dictionary marks `deprecated` in favor of `aws.region`, `azure.location` and `gcp.region` (read 11/30/2026). In the segment filter `=` is fine even though `k8s.namespace.name` is an array on problems: segment conditions support *"fields and values of type `STRING`, and `ARRAY_OR_STRINGS`"*. It is DQL `==` in a validation query that misses arrays.
 
 In the Problems app, only the `events` include does any work: *"Segment filters are directly applied to the problem Grail records. Consequently, no entity filters are applied to the problem unless the entity ID is chosen as a primary field of the filtered problem."* Drop the `events` include and the problem feed stops filtering. Entity includes alone are not enough.
 

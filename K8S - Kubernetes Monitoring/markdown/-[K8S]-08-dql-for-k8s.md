@@ -1,6 +1,6 @@
 # K8S-08: DQL Queries for Kubernetes
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 8 of 14 | **Created:** January 2026 | **Last Updated:** 11/20/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 8 of 14 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 ## Advanced Query Patterns for Kubernetes Data
 This notebook provides a comprehensive reference of DQL queries for Kubernetes monitoring. From basic entity queries to complex performance analysis, these patterns help you extract insights from your Kubernetes data.
@@ -25,7 +25,7 @@ This notebook provides a comprehensive reference of DQL queries for Kubernetes m
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Kubernetes monitoring |
-| **Permissions** | `storage:metrics:read`, `storage:logs:read`, `storage:events:read`, `storage:spans:read`, `storage:smartscape:read` |
+| **Permissions** | `storage:metrics:read`, `storage:logs:read`, `storage:events:read`, `storage:spans:read`, `storage:smartscape:read`, `storage:buckets:read` |
 | **Knowledge** | K8S-01 through K8S-07 |
 | **Data** | Active Kubernetes cluster monitored |
 
@@ -317,7 +317,7 @@ fetch logs, from: now() - 24h
 ## 4. Trace Queries
 ### Span Queries for Kubernetes Services
 
-> **`duration` is a duration type — compare it against a duration literal (`1s`, `500ms`), never a nanosecond integer.** `duration > 1000000000` is a type mismatch: it raises only a `DATATYPE_MISMATCH` warning, evaluates to null, and the filter silently drops every span. Spans also have no `timestamp` field — their time fields are `start_time` and `end_time`.
+> **`duration` is a duration type — compare it against a duration literal (`1s`, `500ms`), never a nanosecond integer.** `duration > 1000000000` is a type mismatch: it returns zero matches with no warning at all (the response's `notifications` list is empty), so the filter silently drops every span. Spans also have no `timestamp` field — their time fields are `start_time` and `end_time`.
 
 ```dql
 // Service response times in K8s (server spans)
@@ -335,17 +335,18 @@ fetch spans, from:-1h
 
 ```dql
 // Error rate by service
-// Three things to get right here, each of which fails silently:
+// Four things to get right here, each of which fails silently:
 //   1. The field is span.status_code (stable). otel.status_code does not exist.
 //   2. Values are LOWERCASE — "error", not "ERROR".
 //   3. span.status_code is NULL on almost every successful span, so derive
 //      successes as total - errors rather than counting a non-error value.
+//   4. An HTTP 5xx server span can carry no span status, so count 5xx too.
 fetch spans, from:-1h
 | filter span.kind == "server"
 | filter isNotNull(k8s.namespace.name)
 | summarize {
     total = count(),
-    errors = countIf(span.status_code == "error")
+    errors = countIf(span.status_code == "error" or http.response.status_code >= 500)
   }, by:{k8s.namespace.name, dt.service.name}
 | fieldsAdd successes = total - errors
 | fieldsAdd errorRate = round(100.0 * errors / total, decimals: 2)
@@ -531,7 +532,7 @@ This notebook provided DQL query patterns for:
 ## References
 
 - [Dynatrace Query Language (DQL) reference (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [smartscapeNodes command (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
+- [DQL Smartscape commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/smartscape-commands)
 - [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
 - [Kubernetes app — workloads + namespaces views (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app)
 - [Davis Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)

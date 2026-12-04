@@ -1,6 +1,6 @@
 # WEBRUM-09: Migrating USQL to DQL
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 9 of 10 | **Created:** July 2026 | **Last Updated:** 10/31/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 9 of 10 | **Created:** July 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -39,7 +39,7 @@ The useful surprise is on the left: classic RUM on Grail preserves the USQL fiel
 |-------------|---------|
 | **Dynatrace Environment** | SaaS with Grail |
 | **RUM data** | At least one application reporting real-user sessions |
-| **Permissions** | `storage:user.sessions:read` and `storage:user.events:read` |
+| **Permissions** | `storage:user.sessions:read`, `storage:user.events:read` and `storage:buckets:read` |
 | **Prior reading** | WEBRUM-01 (fundamentals), WEBRUM-04 (session analysis) |
 
 > **On the validation status of the queries in this notebook.** The field names on both sides are sourced from primary references — the USQL/classic column from the Dynatrace **User sessions API** documentation, the New RUM column from a live query against `dt.semantic_dictionary.models` on a Dynatrace tenant (07/23/2026). Both are authoritative for *what the fields are called*.
@@ -190,13 +190,13 @@ Under New RUM the event-type models each expose their own fields — `rum_except
 
 **Added in SaaS 1.348 (rollout from 10/12/2026, staged — verify on your tenant):** `userExperienceScore` maps to `experience.score` (`experimental`). `city` / `continent` / `region` map to `geo.city.name` / `geo.continent.name` / `geo.region.name` on `user.events`; on `user.sessions`, verify on your tenant. Until these reach you, section 8's working paths apply.
 
-**Fields with no direct New RUM equivalent in the session model:** `matchingConversionGoals`, `newUser`, `numberOfRageClicks`. See [section 8](#what-does-not-translate).
+**Fields with no direct New RUM equivalent in the session model:** `matchingConversionGoals`, `newUser` (see `characteristics.is_new_user` on `user.events`), `numberOfRageClicks`. See [section 8](#what-does-not-translate).
 
-**Bounce.** Dynatrace defines a bounced session as *"A session with only one user action or navigation"*. The rest of this series counts it as `user_action_count == 1`, which keeps sessions with zero user actions out of the bounce count; compare the result with the **Bounced Sessions** filter in Users & Sessions before treating the two as identical.
+**Bounce.** Dynatrace defines a bounced session as *"A session with only one user action or navigation"*. The rest of this series counts it as `user_action_count == 1`, which keeps sessions with zero user actions out of the bounce count; compare the result with the **Bounced Sessions** filter in Users & Sessions before treating the two as identical. Semantic Dictionary 1.352 adds `characteristics.is_bounce` (`experimental`) for Dynatrace's rule; check that it is populated on your tenant before using it in place of `user_action_count == 1` (see **WEBRUM-04** § 5).
 
 **New RUM adds** counters USQL had no equivalent for: `navigation_count`, `page_summary_count`, `request_count`, `user_interaction_count`, `view_summary_count`, and a broken-out error family (`error.exception_count`, `error.http_4xx_count`, `error.http_5xx_count`, `error.csp_violation_count`, `error.anr_count`).
 
-> <sub>**Sources:** [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — *"Weighted average Experience Score for the user session"*; [User session structure (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/rum/user-sessions/user-session-structure) for the USQL column; live query of `dt.semantic_dictionary.models` (model `rum.user_session`, Dynatrace tenant, 07/23/2026) for the New RUM column; [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-sessions-web) — *"A session with only one user action or navigation is tagged as bounced."*</sub>
+> <sub>**Sources:** [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — *"Weighted average Experience Score for the user session"*; [User session structure (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/rum/user-sessions/user-session-structure) for the USQL column; live query of `dt.semantic_dictionary.models` (model `rum.user_session`, Dynatrace tenant, 07/23/2026) for the New RUM column; [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-sessions-web) — *"A session with only one user action or navigation is tagged as bounced."*; [Semantic Dictionary 1.352 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-352) — *"Added User session characteristics.is_bounce"*.</sub>
 
 > **`device.type` is being removed from the user-session model (Semantic Dictionary 1.348, released 08/25/2026).** A migrated USQL `device` query that lands on `device.type` stops resolving once 1.348 reaches your tenant.
 >
@@ -212,7 +212,7 @@ Under New RUM the event-type models each expose their own fields — `rum_except
 | USQL (`useraction`) | Classic RUM on Grail | New RUM |
 |---|---|---|
 | `name` | `action.name` | `interaction.name` / `ui_element.name` |
-| `type` | `action.type` | `characteristics.has_*` flags (`has_page_summary`, `has_navigation`, `has_request`, …) — not `characteristics.classifier` |
+| `type` | `action.type` | `user_action.type` (`hard_navigation` / `soft_navigation` / `same_view` / `api`) on `characteristics.has_user_action == true` events |
 | `duration` | `duration` | `duration` |
 | `application` | `application` | `frontend.name` |
 | `largestContentfulPaint` | `largestContentfulPaint` | `web_vitals.largest_contentful_paint` |
@@ -226,11 +226,11 @@ Under New RUM the event-type models each expose their own fields — `rum_except
 
 Request-shaped actions (USQL `type == 'Xhr'`) map onto the `rum_request` model, which exposes `http.request.method`, `http.response.status_code`, and `http.response.reason_phrase` — none of which existed as USQL user-action fields.
 
-> **Select `user.events` with the `characteristics.has_*` flags, not `characteristics.classifier`.** The User events semantic-dictionary page describes `characteristics.classifier` as the single characteristic picked by priority when an event has several, and says it is *"Used for internal optimization when storing the data and not intended for query usage."* **Semantic Dictionary 1.349** (published 09/04/2026) removes it from the user-event models, with a **staged tenant rollout** — a tenant that has not reached 1.349 still returns the field, so a classifier filter keeps working until the change arrives and then silently matches nothing. The stable flags (`has_page_summary`, `has_navigation`, `has_error`, `has_request`, …) are the documented selectors and work on both sides of the change. **Semantic Dictionary 1.350** (published 09/21/2026) re-lists `characteristics.classifier` under the Basic user-event model, still `experimental`, and the User events page still calls it *"not intended for query usage"* — so the flags above remain the selectors.
+> **Select `user.events` with the `characteristics.has_*` flags, not `characteristics.classifier`.** The User events semantic-dictionary page describes `characteristics.classifier` as the single characteristic picked by priority when an event has several, and says it is *"Used for internal optimization when storing the data and not intended for query usage."* **Semantic Dictionary 1.349** (published 09/04/2026) removes it from the individual user-event models. The stable flags (`has_page_summary`, `has_navigation`, `has_error`, `has_request`, …) are the documented selectors. **Semantic Dictionary 1.350** (published 09/21/2026) re-lists `characteristics.classifier` under the Basic user-event model, still `experimental`, and the User events page still calls it *"not intended for query usage"* — so the flags above remain the selectors.
 >
 > The flags can **overlap** where the classifier picked one winner. A navigation that also carried an error was classified `error`, so `classifier == "navigation"` silently dropped it; `characteristics.has_navigation == true` keeps it. On the validation tenant (24 h, 09/28/2026) that is **7,387** navigations against **6,235** — the 1,152 recovered page loads have full navigation timing. For page summaries the two filters select the same 7,268 events.
 
-> <sub>**Sources:** [User session structure (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/rum/user-sessions/user-session-structure) for the documented user-action fields; live query of `dt.semantic_dictionary.models` (models `rum_user_action`, `rum_request`, `rum_exception`, `rum_crash`, Dynatrace tenant, 07/23/2026) for the New RUM column; [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*; [Semantic Dictionary changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-349), [Semantic Dictionary changelog 1.350 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-350). **Dictionary:** models `rum_page_summary` / `rum_navigation` list `characteristics.has_page_summary` / `characteristics.has_navigation`, read 09/28/2026.</sub>
+> <sub>**Sources:** [User session structure (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/rum/user-sessions/user-session-structure) for the documented user-action fields; live query of `dt.semantic_dictionary.models` (models `rum_user_action`, `rum_request`, `rum_exception`, `rum_crash`, Dynatrace tenant, 07/23/2026) for the New RUM column; [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*; [Semantic Dictionary changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-349), [Semantic Dictionary changelog 1.350 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-350). **Dictionary:** models `rum_page_summary` / `rum_navigation` list `characteristics.has_page_summary` / `characteristics.has_navigation`, read 09/28/2026. [User events: user actions (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions) — *"hard_navigation The user action was triggered by a hard navigation (full page load)"*, *"same_view The user action was triggered by a user interaction, followed by an XHR or fetch request"*; on the validation tenant (24 h, 11/29/2026) user-action events split by `user_action.type` returned `hard_navigation` 6,598 and `same_view` 1,218.</sub>
 
 <a id="worked-conversions"></a>
 ## 7. Worked Conversions
@@ -266,7 +266,8 @@ fetch user.sessions, from:-24h
 //   browserFamily -> browser.name     osFamily -> os.name
 //   application -> frontend.name (stable; an array on user.sessions, so expand it before grouping)
 //                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name
+//   country/city/continent -> geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
+//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
 //   screen.width|height -> browser.window.width|height
 //   dom.interactive.time -> performance.dom_interactive
 //   load.event.time -> performance.load_event_end
@@ -366,9 +367,10 @@ fetch user.events, from:-24h
 | `matchingConversionGoals` | Not in the New RUM session model | Conversion goals are a classic-application construct; express the goal as a filter on the action or as a business event |
 | `userExperienceScore` | `experience.score` (`experimental`), SaaS 1.348, staged tenant rollout | Verify the field has reached your tenant. Until then, deriving an Apdex-style classification from duration thresholds remains the working path |
 | `city` / `continent` / `region` | `geo.city.name` / `geo.continent.name` / `geo.region.name` on `user.events` | SaaS 1.348, staged tenant rollout. On `user.sessions`, verify on your tenant: the 1.348 note says all events and sessions, while the session model page lists only `geo.country.iso_code`. Until then, country-level granularity on sessions remains the working path |
-| `newUser` | Not in the New RUM session model | Derive from user-id first-seen, or track as a session property |
+| `newUser` | Not on `user.sessions`; on `user.events` as `characteristics.is_new_user` (`experimental`) | `fetch user.events \| filter characteristics.is_new_user == true`, then count distinct `dt.rum.session.id`. Verify the field is populated on your tenant; until it is, derive from user-id first-seen, or track as a session property |
 | `numberOfRageClicks` / `numberOfRageTaps` | No rage-click field or event model in the dictionary (10/31/2026) | See WEBRUM-05 § 6 |
-| `KEYS` / `CONDITION` | No DQL equivalent | `KEYS` was USQL property discovery; use `fieldsSummary` or the Semantic Dictionary |
+| `KEYS` | No DQL equivalent | `KEYS` was USQL property discovery; use `fieldsSummary` or the Semantic Dictionary |
+| `CONDITION` | `countIf()` for the `COUNT` case | `CONDITION(COUNT(*), WHERE <condition>)` becomes `countIf(<condition>)`, as in section 7's error-session query |
 
 **Two behavioural differences worth knowing before you trust a result:**
 
@@ -377,7 +379,7 @@ fetch user.events, from:-24h
 
 **If `fetch user.sessions` returns nothing at all**, work through section 2 before assuming a field name is wrong — an unpopulated bucket, a missing `storage:user.sessions:read` scope, and a wrong field name all produce an empty result set, and only one of them is a query problem.
 
-> <sub>**Sources:** [Custom queries, segmentation, and aggregation of session data (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data) — `FUNNEL` limits, closed-session constraint, `KEYS`/`CONDITION`; live query of `dt.semantic_dictionary.models` for the absent-field determinations; [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — *"Weighted average Experience Score for the user session"*; [Dynatrace SaaS release notes 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start on Oct 12, 2026"*; *"The following new attributes are available across all RUM events and sessions"*. **Dictionary:** no field containing `rage` on any `user.events` or `user.sessions` model, read 10/31/2026 (control: the same filter returned `characteristics.classifier` on 20 models).</sub>
+> <sub>**Sources:** [Custom queries, segmentation, and aggregation of session data (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data) — `FUNNEL` limits, closed-session constraint, `KEYS`/`CONDITION`; live query of `dt.semantic_dictionary.models` for the absent-field determinations; [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — *"Weighted average Experience Score for the user session"*; [Dynatrace SaaS release notes 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start on Oct 12, 2026"*; *"The following new attributes are available across all RUM events and sessions"*; [Aggregation functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/aggregation-functions) — `countIf`: *"Counts the number of records that match the condition."*; [Navigation-related events (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related) — *"A new user event indicates that the end user accessed the frontend for the first time"*. **Dictionary:** `characteristics.is_new_user` (`experimental`, models `rum_basic` and `rum_new_user`), read 12/02/2026; no field containing `rage` on any `user.events` or `user.sessions` model, read 10/31/2026 (control: the same filter returned `characteristics.classifier` on 20 models).</sub>
 
 <a id="summary-and-next-steps"></a>
 ## 9. Summary and Next Steps

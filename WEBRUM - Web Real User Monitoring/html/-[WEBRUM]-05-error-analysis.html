@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-05: Error Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>JavaScript errors are among the most impactful issues affecting web application user experience. A single unhandled exception can break page functionality, prevent form submissions, or cause entire features to stop working. Dynatrace RUM captures JavaScript errors, XHR/fetch errors, and custom errors in real-time, enabling you to quantify error impact on real users.</p>
@@ -184,7 +184,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code></td>
+<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Previous Notebook</strong></td>
@@ -294,7 +294,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 //   browserFamily -&gt; browser.name     osFamily -&gt; os.name
 //   application -&gt; frontend.name (stable; an array on user.sessions, so expand it before grouping)
 //                  primary_tags.application exists only if your OpenPipeline adds it (corrected 10/14/2026)
-//   country/city/continent -&gt; geo.country.name / geo.city.name / geo.continent.name
+//   country/city/continent -&gt; geo.country.name / geo.city.name / geo.continent.name (SaaS 1.348, staged
+//                             rollout; until it reaches your tenant, group by geo.country.iso_code)
 //   screen.width|height -&gt; browser.window.width|height
 //   dom.interactive.time -&gt; performance.dom_interactive
 //   load.event.time -&gt; performance.load_event_end
@@ -414,6 +415,7 @@ fetch user.sessions, from:-24h
 fetch user.events, from:-24h
 | filter characteristics.has_error == true
 | filter error.type == &quot;request&quot;
+| filter in(performance.initiator_type, {&quot;fetch&quot;, &quot;xmlhttprequest&quot;})   // XHR and fetch only (corrected 11/22/2026)
 | summarize {error_count = count(),
     affected_sessions = countDistinct(dt.rum.session.id)},
     by:{error.reason, page.detected_name}
@@ -424,6 +426,7 @@ fetch user.events, from:-24h
 fetch user.events, from:-24h
 | filter characteristics.has_error == true
 | filter error.type == &quot;request&quot;
+| filter in(performance.initiator_type, {&quot;fetch&quot;, &quot;xmlhttprequest&quot;})   // XHR and fetch only (corrected 11/22/2026)
 | makeTimeseries error_count = count(), interval:1h
 </code></pre>
 <p><a id="rage-clicks"></a></p>

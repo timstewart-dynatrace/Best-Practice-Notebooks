@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/31/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>This notebook consolidates every actionable best practice from the WEBRUM series (notebooks 01-08) into a single definitive reference. Each practice specifies the exact setting, value, or action to take — no hedging, no &quot;it depends.&quot; Practices are organized by category and prioritized as Critical, Recommended, or Optional.</p>
+<p>This notebook consolidates every actionable best practice from the WEBRUM series (notebooks 01-08) into a single reference of recommended starting settings. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment. Practices are organized by category and prioritized as Critical, Recommended, or Optional.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -185,7 +185,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:metrics:read</code>, <code>storage:entities:read</code></td>
+<td><code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:metrics:read</code>, <code>storage:entities:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Previous Notebooks</strong></td>
@@ -314,7 +314,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>13</td>
-<td>Use <code>dtrum.enterAction()</code> / <code>dtrum.leaveAction()</code> for custom actions</td>
+<td>Use <code>dtrum.enterAction()</code> / <code>dtrum.leaveAction()</code> (RUM Classic) or <code>dynatrace.userActions.create()</code> / <code>.complete()</code> (New RUM, experimental) for custom actions</td>
 <td>Wrap business-critical interactions in manual RUM actions when auto-detection is insufficient</td>
 <td>Recommended</td>
 <td>WEBRUM-02</td>
@@ -322,7 +322,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>14</td>
 <td>Validate SPA instrumentation after setup</td>
-<td>Query for <code>user_action.type == &quot;soft_navigation&quot;</code> (route changes) and <code>&quot;same_view&quot;</code> (XHR) actions — if an SPA shows only <code>hard_navigation</code>, SPA monitoring is misconfigured</td>
+<td>Query for <code>user_action.type == &quot;soft_navigation&quot;</code> (route changes a user interaction triggered) and <code>&quot;same_view&quot;</code> (XHR) actions — if an SPA shows only <code>hard_navigation</code>, SPA monitoring is misconfigured</td>
 <td>Critical</td>
 <td>WEBRUM-02</td>
 </tr>
@@ -513,7 +513,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>37</td>
 <td>Monitor the DOM Interactive to Load Event gap</td>
-<td>A large gap indicates excessive sub-resource loading; target &lt; 2 seconds</td>
+<td>A large gap indicates excessive sub-resource loading; compare each page against your own baseline and reduce the gap with lazy loading and async scripts</td>
 <td>Recommended</td>
 <td>WEBRUM-06</td>
 </tr>
@@ -570,7 +570,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>43</td>
 <td>Monitor XHR/fetch errors separately from JS errors</td>
-<td>Filter <code>characteristics.has_failed_request == true</code> (or <code>error.type == &quot;request&quot;</code>) to isolate backend API failures</td>
+<td>Filter <code>characteristics.has_failed_request == true</code> (or <code>error.type == &quot;request&quot;</code>), keeping <code>performance.initiator_type</code> in <code>fetch</code> / <code>xmlhttprequest</code>, to isolate backend API failures</td>
 <td>Recommended</td>
 <td>WEBRUM-05</td>
 </tr>
@@ -627,7 +627,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>49</td>
 <td>Set Session Replay default masking to &quot;Mask user input&quot;</td>
-<td><strong>Settings &gt; Session Replay &gt; Data privacy &gt; Default masking level</strong>: <strong>Mask user input</strong></td>
+<td>Application settings → <strong>General settings &gt; Data privacy &gt; Session Replay &gt; Content masking preferences</strong>: <strong>Mask user input</strong></td>
 <td>Critical</td>
 <td>WEBRUM-07</td>
 </tr>
@@ -712,7 +712,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>59</td>
 <td>Define custom session properties for business context</td>
-<td>Configure <strong>Settings &gt; Web and mobile monitoring &gt; Session and user action properties</strong> with: <code>session_properties.user_id</code>, <code>session_properties.plan_type</code>, <code>session_properties.cart_value</code>, <code>session_properties.ab_variant</code></td>
+<td>Allow-list each key in the frontend's <strong>Settings &gt; Capture properties</strong> (Experience Vitals; unlisted properties are dropped at ingest), then report: <code>session_properties.user_id</code>, <code>session_properties.plan_type</code>, <code>session_properties.cart_value</code>, <code>session_properties.ab_variant</code></td>
 <td>Critical</td>
 <td>WEBRUM-04</td>
 </tr>
@@ -733,7 +733,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>62</td>
 <td>Track entry and exit pages</td>
-<td>Use <code>takeFirst(page.detected_name)</code> and <code>takeLast(page.detected_name)</code> on page summaries grouped by <code>dt.rum.session.id</code> to map user journeys</td>
+<td>Use <code>takeFirst(page.detected_name)</code> and <code>takeLast(page.detected_name)</code> on page summaries grouped by <code>dt.rum.session.id</code>, after <code>sort start_time asc</code> to map user journeys</td>
 <td>Recommended</td>
 <td>WEBRUM-04</td>
 </tr>
@@ -845,8 +845,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>76</td>
-<td>Use metric event evaluation window of 15 minutes</td>
-<td><strong>Settings &gt; Anomaly detection &gt; Metric events</strong>: evaluation window <strong>15m</strong>, sliding window <strong>5m</strong></td>
+<td>Use a metric event sliding window of 15 samples</td>
+<td><strong>Settings &gt; Anomaly detection &gt; Metric events</strong>: sliding window <strong>15</strong> one-minute samples, violating samples <strong>5</strong></td>
 <td>Recommended</td>
 <td>WEBRUM-08</td>
 </tr>

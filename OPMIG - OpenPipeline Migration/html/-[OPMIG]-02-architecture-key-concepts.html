@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-02: OpenPipeline Migration Guide: Part 2</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/06/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Architecture &amp; Key Concepts</h2>
 <hr />
@@ -173,7 +173,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>✅ Understand the complete OpenPipeline data flow architecture</li>
 <li>✅ Learn detailed processing stage execution order</li>
 <li>✅ Master DPL (Dynatrace Pattern Language) fundamentals</li>
-<li>✅ <strong>Know ALL OpenPipeline limits in comprehensive detail</strong></li>
+<li>✅ <strong>Know the OpenPipeline limits that matter most for migration</strong></li>
 <li>✅ Understand processor types and capabilities</li>
 <li>✅ <strong>Learn entity field availability timeline</strong></li>
 <li>✅ Explore your pipeline configuration with DQL</li>
@@ -207,13 +207,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Data Flow Architecture</h2>
 <p>Understanding how data flows through OpenPipeline is essential for designing effective pipelines.</p>
 <h3>Complete Data Flow</h3>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMzYwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iaW5nZXN0R3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMzYjgyZjY7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzI1NjNlYjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InByZUdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMDZiNmQ0O3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwODkxYjI7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyb3V0ZUdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojOGI1Y2Y2O3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiM3YzNhZWQ7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwcm9jZXNzR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmNTllMGI7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6I2Q5NzcwNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN0b3JlR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNlZjQ0NDQ7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6I2RjMjYyNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJvcFNoYWRvdyI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjIiIGR5PSIyIiBzdGREZXZpYXRpb249IjMiIGZsb29kLW9wYWNpdHk9IjAuMiIvPgogICAgPC9maWx0ZXI+CiAgICA8bWFya2VyIGlkPSJvcEFycm93IiBtYXJrZXJXaWR0aD0iMTAiIG1hcmtlckhlaWdodD0iNyIgcmVmWD0iOSIgcmVmWT0iMy41IiBvcmllbnQ9ImF1dG8iPgogICAgICA8cG9seWdvbiBwb2ludHM9IjAgMCwgMTAgMy41LCAwIDciIGZpbGw9IiM2NDc0OGIiLz4KICAgIDwvbWFya2VyPgogIDwvZGVmcz4KCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzNjAiIGZpbGw9IiNmOGY5ZmEiIHJ4PSIxMCIvPgoKICA8dGV4dCB4PSI0MDAiIHk9IjI4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzMzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5PcGVuUGlwZWxpbmUgRGF0YSBGbG93PC90ZXh0PgogIDx0ZXh0IHg9IjQwMCIgeT0iNDgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzY0NzQ4YiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NCBzdGFnZXMgKyBvcHRpb25hbCBwcmUtcHJvY2Vzc2luZyBvbiBjdXN0b20gc291cmNlczwvdGV4dD4KCiAgPCEtLSBTdGFnZSAxOiBJbmdlc3QgLS0+CiAgPHJlY3QgeD0iMzAiIHk9IjcwIiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjExMCIgcng9IjgiIGZpbGw9InVybCgjaW5nZXN0R3JhZCkiIGZpbHRlcj0idXJsKCNvcFNoYWRvdykiLz4KICA8dGV4dCB4PSIxMDAiIHk9IjEwMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjEuIElOR0VTVDwvdGV4dD4KICA8dGV4dCB4PSIxMDAiIHk9IjEyMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkJ1aWx0LWluPC90ZXh0PgogIDx0ZXh0IHg9IjEwMCIgeT0iMTM0IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UmVhZHktbWFkZTwvdGV4dD4KICA8dGV4dCB4PSIxMDAiIHk9IjE0OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkN1c3RvbTwvdGV4dD4KICA8dGV4dCB4PSIxMDAiIHk9IjE2NiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmR0Lm9wZW5waXBlbGluZS5zb3VyY2U8L3RleHQ+CgogIDwhLS0gUHJlLXByb2Nlc3NpbmcgZG90dGVkIGNhbGxvdXQgYm94IChjdXN0b20gb25seSwgb3B0aW9uYWwpIC0tPgogIDxyZWN0IHg9IjE4MCIgeT0iODAiIHdpZHRoPSIxNDAiIGhlaWdodD0iNjAiIHJ4PSI4IiBmaWxsPSJ1cmwoI3ByZUdyYWQpIiBmaWx0ZXI9InVybCgjb3BTaGFkb3cpIiBzdHJva2U9IiMwODkxYjIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNCAzIi8+CiAgPHRleHQgeD0iMjUwIiB5PSIxMDAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QUkUtUFJPQ0VTUzwvdGV4dD4KICA8dGV4dCB4PSIyNTAiIHk9IjExNiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihjdXN0b20gc291cmNlcyBvbmx5LDwvdGV4dD4KICA8dGV4dCB4PSIyNTAiIHk9IjEyOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPm9wdGlvbmFsKTwvdGV4dD4KCiAgPCEtLSBBcnJvdyBJbmdlc3QgLT4gUHJlUHJvY2VzcyAoZGFzaGVkLCBvcHRpb25hbCkgLS0+CiAgPHBhdGggZD0iTTE3MCwxMTAgTDE4MCwxMTAiIHN0cm9rZT0iIzA2YjZkNCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI29wQXJyb3cpIiBzdHJva2UtZGFzaGFycmF5PSIzIDIiLz4KICA8IS0tIEFycm93IFByZVByb2Nlc3MgLT4gUm91dGluZyAtLT4KICA8cGF0aCBkPSJNMzIwLDExMCBMMzM1LDExMCIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjb3BBcnJvdykiLz4KICA8IS0tIERpcmVjdCBhcnJvdyBJbmdlc3QgLT4gUm91dGluZyAoc2tpcCBwcmUtcHJvY2VzcykgLS0+CiAgPHBhdGggZD0iTTE3MCwxNjAgUTI2MCwyMDAgMzM1LDE2MCIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjb3BBcnJvdykiLz4KICA8dGV4dCB4PSIyNTIiIHk9IjIwMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiM2NDc0OGIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihidWlsdC1pbiAvIHJlYWR5LW1hZGU6IHNraXAgcHJlLXByb2Nlc3MpPC90ZXh0PgoKICA8IS0tIFN0YWdlIDI6IFJvdXRpbmcgLS0+CiAgPHJlY3QgeD0iMzQ1IiB5PSI3MCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMTAiIHJ4PSI4IiBmaWxsPSJ1cmwoI3JvdXRlR3JhZCkiIGZpbHRlcj0idXJsKCNvcFNoYWRvdykiLz4KICA8dGV4dCB4PSI0MDUiIHk9IjEwMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjIuIFJPVVRJTkc8L3RleHQ+CiAgPHRleHQgeD0iNDA1IiB5PSIxMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5EeW5hbWljIChEUUwpPC90ZXh0PgogIDx0ZXh0IHg9IjQwNSIgeT0iMTM0IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U3RhdGljIChjdXN0b20pPC90ZXh0PgogIDx0ZXh0IHg9IjQwNSIgeT0iMTQ4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Rmlyc3QgbWF0Y2hpbmc8L3RleHQ+CiAgPHRleHQgeD0iNDA1IiB5PSIxNjIiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5yb3V0ZTwvdGV4dD4KCiAgPCEtLSBBcnJvdyBSb3V0aW5nIC0+IFByb2Nlc3NpbmcgLS0+CiAgPHBhdGggZD0iTTQ2NSwxMjUgTDQ4NSwxMjUiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI29wQXJyb3cpIi8+CgogIDwhLS0gU3RhZ2UgMzogUHJvY2Vzc2luZyAod2lkZXIsIGhvbGRzIGFsbCBwcm9jZXNzb3IgY2F0ZWdvcmllcykgLS0+CiAgPHJlY3QgeD0iNDkwIiB5PSI3MCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxODAiIHJ4PSI4IiBmaWxsPSJ1cmwoI3Byb2Nlc3NHcmFkKSIgZmlsdGVyPSJ1cmwoI29wU2hhZG93KSIvPgogIDx0ZXh0IHg9IjU3MCIgeT0iMTAwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+My4gUFJPQ0VTU0lORzwvdGV4dD4KICA8dGV4dCB4PSI1NzAiIHk9IjExOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOTUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5NYXNrICYjODIyNjsgRHJvcDwvdGV4dD4KICA8dGV4dCB4PSI1NzAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOTUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5UcmFuc2Zvcm0gLyBQYXJzZTwvdGV4dD4KICA8dGV4dCB4PSI1NzAiIHk9IjE0NiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOTUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5BZGQvUmVtb3ZlL1JlbmFtZTwvdGV4dD4KICA8dGV4dCB4PSI1NzAiIHk9IjE2NiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOTUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Db3VudGVyIC8gVmFsdWUgLzwvdGV4dD4KICA8dGV4dCB4PSI1NzAiIHk9IjE4MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOTUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5IaXN0b2dyYW0gKFByZXZpZXcpPC90ZXh0PgogIDx0ZXh0IHg9IjU3MCIgeT0iMjAwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlNtYXJ0c2NhcGUgbm9kZS9lZGdlPC90ZXh0PgogIDx0ZXh0IHg9IjU3MCIgeT0iMjE0IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkJpemV2ZW50IC8gU0RMQyAvIERhdmlzPC90ZXh0PgogIDx0ZXh0IHg9IjU3MCIgeT0iMjM0IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNvc3QgJiM4MjI2OyBzZWN1cml0eV9jb250ZXh0PC90ZXh0PgoKICA8IS0tIEFycm93IFByb2Nlc3NpbmcgLT4gU3RvcmUgLS0+CiAgPHBhdGggZD0iTTY1MCwxNjAgTDY3MCwxNjAiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI29wQXJyb3cpIi8+CgogIDwhLS0gU3RhZ2UgNDogU3RvcmUgLS0+CiAgPHJlY3QgeD0iNjc1IiB5PSIxMDAiIHdpZHRoPSIxMTUiIGhlaWdodD0iMTIwIiByeD0iOCIgZmlsbD0idXJsKCNzdG9yZUdyYWQpIiBmaWx0ZXI9InVybCgjb3BTaGFkb3cpIi8+CiAgPHRleHQgeD0iNzMyIiB5PSIxMzAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj40LiBTVE9SRTwvdGV4dD4KICA8dGV4dCB4PSI3MzIiIHk9IjE1MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkdyYWlsIGJ1Y2tldHM8L3RleHQ+CiAgPHRleHQgeD0iNzMyIiB5PSIxNjQiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5CdWNrZXQgYXNzaWdubWVudDwvdGV4dD4KICA8dGV4dCB4PSI3MzIiIHk9IjE3OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk5vLXN0b3JhZ2Ugb3B0aW9uPC90ZXh0PgogIDx0ZXh0IHg9IjczMiIgeT0iMTk4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UmV0ZW50aW9uPC90ZXh0PgoKICA8IS0tIEtleSBQcmluY2lwbGVzIC0tPgogIDxyZWN0IHg9IjMwIiB5PSIyNjUiIHdpZHRoPSI3NjAiIGhlaWdodD0iODAiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjQwMCIgeT0iMjg4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzMzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5LZXkgUHJpbmNpcGxlczwvdGV4dD4KCiAgPHJlY3QgeD0iNTAiIHk9IjI5OCIgd2lkdGg9IjE3MCIgaGVpZ2h0PSI0MCIgcng9IjYiIGZpbGw9IiNkYmVhZmUiLz4KICA8dGV4dCB4PSIxMzUiIHk9IjMxOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFlNDBhZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UHJlLXN0b3JhZ2UgcHJvY2Vzc2luZzwvdGV4dD4KICA8dGV4dCB4PSIxMzUiIHk9IjMzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiMxZTQwYWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFsbCB0cmFuc2Zvcm1zIGJlZm9yZSBwZXJzaXN0ZW5jZTwvdGV4dD4KCiAgPHJlY3QgeD0iMjM1IiB5PSIyOTgiIHdpZHRoPSIxNzAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjZmVmM2M3Ii8+CiAgPHRleHQgeD0iMzIwIiB5PSIzMTgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM5MjQwMGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkZpcnN0IG1hdGNoaW5nIHJvdXRlPC90ZXh0PgogIDx0ZXh0IHg9IjMyMCIgeT0iMzMyIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzkyNDAwZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RXh0cmFjdGlvbiBpbiBhdCBtb3N0IDUgcGlwZWxpbmVzPC90ZXh0PgoKICA8cmVjdCB4PSI0MjAiIHk9IjI5OCIgd2lkdGg9IjE3MCIgaGVpZ2h0PSI0MCIgcng9IjYiIGZpbGw9IiNkMWZhZTUiLz4KICA8dGV4dCB4PSI1MDUiIHk9IjMxOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzA0Nzg1NyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U2VjdXJpdHkgZmlyc3Q8L3RleHQ+CiAgPHRleHQgeD0iNTA1IiB5PSIzMzIiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5IiBmaWxsPSIjMDQ3ODU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5PcmRlciBtYXNraW5nIGZpcnN0IGluIFByb2Nlc3Npbmc8L3RleHQ+CgogIDxyZWN0IHg9IjYwNSIgeT0iMjk4IiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjQwIiByeD0iNiIgZmlsbD0iI2ZjZTdmMyIvPgogIDx0ZXh0IHg9IjY5MCIgeT0iMzE4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjOWQxNzRkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5FbnRpdHkgZGV0ZWN0aW9uPC90ZXh0PgogIDx0ZXh0IHg9IjY5MCIgeT0iMzMyIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzlkMTc0ZCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+ZHQuZW50aXR5LiogYWRkZWQgYWZ0ZXIgUHJvY2Vzc2luZzwvdGV4dD4KPC9zdmc+Cg==" alt="OpenPipeline Architecture" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMzYwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iaW5nZXN0R3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMzYjgyZjY7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzI1NjNlYjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InByZUdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMDZiNmQ0O3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMwODkxYjI7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyb3V0ZUdyYWQiIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojOGI1Y2Y2O3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiM3YzNhZWQ7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJwcm9jZXNzR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNmNTllMGI7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6I2Q5NzcwNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN0b3JlR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNlZjQ0NDQ7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6I2RjMjYyNjtzdG9wLW9wYWNpdHk6MSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJvcFNoYWRvdyI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjIiIGR5PSIyIiBzdGREZXZpYXRpb249IjMiIGZsb29kLW9wYWNpdHk9IjAuMiIvPgogICAgPC9maWx0ZXI+CiAgICA8bWFya2VyIGlkPSJvcEFycm93IiBtYXJrZXJXaWR0aD0iMTAiIG1hcmtlckhlaWdodD0iNyIgcmVmWD0iOSIgcmVmWT0iMy41IiBvcmllbnQ9ImF1dG8iPgogICAgICA8cG9seWdvbiBwb2ludHM9IjAgMCwgMTAgMy41LCAwIDciIGZpbGw9IiM2NDc0OGIiLz4KICAgIDwvbWFya2VyPgogIDwvZGVmcz4KCiAgPHJlY3Qgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzNjAiIGZpbGw9IiNmOGY5ZmEiIHJ4PSIxMCIvPgoKICA8dGV4dCB4PSI0MDAiIHk9IjI4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzMzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5PcGVuUGlwZWxpbmUgRGF0YSBGbG93PC90ZXh0PgogIDx0ZXh0IHg9IjQwMCIgeT0iNDgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzY0NzQ4YiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+NCBzdGFnZXMgKyBvcHRpb25hbCBwcmUtcHJvY2Vzc2luZyBvbiBjdXN0b20gc291cmNlczwvdGV4dD4KCiAgPCEtLSBTdGFnZSAxOiBJbmdlc3QgLS0+CiAgPHJlY3QgeD0iMzAiIHk9IjcwIiB3aWR0aD0iMTQwIiBoZWlnaHQ9IjExMCIgcng9IjgiIGZpbGw9InVybCgjaW5nZXN0R3JhZCkiIGZpbHRlcj0idXJsKCNvcFNoYWRvdykiLz4KICA8dGV4dCB4PSIxMDAiIHk9IjEwMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjEuIElOR0VTVDwvdGV4dD4KICA8dGV4dCB4PSIxMDAiIHk9IjEyMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkJ1aWx0LWluPC90ZXh0PgogIDx0ZXh0IHg9IjEwMCIgeT0iMTM0IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UmVhZHktbWFkZTwvdGV4dD4KICA8dGV4dCB4PSIxMDAiIHk9IjE0OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkN1c3RvbTwvdGV4dD4KICA8dGV4dCB4PSIxMDAiIHk9IjE2NiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC44NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmR0Lm9wZW5waXBlbGluZS5zb3VyY2U8L3RleHQ+CgogIDwhLS0gUHJlLXByb2Nlc3NpbmcgZG90dGVkIGNhbGxvdXQgYm94IChjdXN0b20gb25seSwgb3B0aW9uYWwpIC0tPgogIDxyZWN0IHg9IjE4MCIgeT0iODAiIHdpZHRoPSIxNDAiIGhlaWdodD0iNjAiIHJ4PSI4IiBmaWxsPSJ1cmwoI3ByZUdyYWQpIiBmaWx0ZXI9InVybCgjb3BTaGFkb3cpIiBzdHJva2U9IiMwODkxYjIiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iNCAzIi8+CiAgPHRleHQgeD0iMjUwIiB5PSIxMDAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5QUkUtUFJPQ0VTUzwvdGV4dD4KICA8dGV4dCB4PSIyNTAiIHk9IjExNiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihjdXN0b20gc291cmNlcyBvbmx5LDwvdGV4dD4KICA8dGV4dCB4PSIyNTAiIHk9IjEyOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPm9wdGlvbmFsKTwvdGV4dD4KCiAgPCEtLSBBcnJvdyBJbmdlc3QgLT4gUHJlUHJvY2VzcyAoZGFzaGVkLCBvcHRpb25hbCkgLS0+CiAgPHBhdGggZD0iTTE3MCwxMTAgTDE4MCwxMTAiIHN0cm9rZT0iIzA2YjZkNCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI29wQXJyb3cpIiBzdHJva2UtZGFzaGFycmF5PSIzIDIiLz4KICA8IS0tIEFycm93IFByZVByb2Nlc3MgLT4gUm91dGluZyAtLT4KICA8cGF0aCBkPSJNMzIwLDExMCBMMzM1LDExMCIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjb3BBcnJvdykiLz4KICA8IS0tIERpcmVjdCBhcnJvdyBJbmdlc3QgLT4gUm91dGluZyAocHJlLXByb2Nlc3Npbmcgbm90IGNvbmZpZ3VyYWJsZSkgLS0+CiAgPHBhdGggZD0iTTE3MCwxNjAgUTI2MCwyMDAgMzM1LDE2MCIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjb3BBcnJvdykiLz4KICA8dGV4dCB4PSIyNTIiIHk9IjIwMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiM2NDc0OGIiIHRleHQtYW5jaG9yPSJtaWRkbGUiPihidWlsdC1pbiAvIHJlYWR5LW1hZGU6IG5vdCBjb25maWd1cmFibGUpPC90ZXh0PgoKICA8IS0tIFN0YWdlIDI6IFJvdXRpbmcgLS0+CiAgPHJlY3QgeD0iMzQ1IiB5PSI3MCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMTAiIHJ4PSI4IiBmaWxsPSJ1cmwoI3JvdXRlR3JhZCkiIGZpbHRlcj0idXJsKCNvcFNoYWRvdykiLz4KICA8dGV4dCB4PSI0MDUiIHk9IjEwMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjIuIFJPVVRJTkc8L3RleHQ+CiAgPHRleHQgeD0iNDA1IiB5PSIxMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5EeW5hbWljIChEUUwpPC90ZXh0PgogIDx0ZXh0IHg9IjQwNSIgeT0iMTM0IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U3RhdGljIChub3QgYnVpbHQtaW4pPC90ZXh0PgogIDx0ZXh0IHg9IjQwNSIgeT0iMTQ4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Rmlyc3QgbWF0Y2hpbmc8L3RleHQ+CiAgPHRleHQgeD0iNDA1IiB5PSIxNjIiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5yb3V0ZTwvdGV4dD4KCiAgPCEtLSBBcnJvdyBSb3V0aW5nIC0+IFByb2Nlc3NpbmcgLS0+CiAgPHBhdGggZD0iTTQ2NSwxMjUgTDQ4NSwxMjUiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI29wQXJyb3cpIi8+CgogIDwhLS0gU3RhZ2UgMzogUHJvY2Vzc2luZyAod2lkZXIsIGhvbGRzIGFsbCBwcm9jZXNzb3IgY2F0ZWdvcmllcykgLS0+CiAgPHJlY3QgeD0iNDkwIiB5PSI3MCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxODAiIHJ4PSI4IiBmaWxsPSJ1cmwoI3Byb2Nlc3NHcmFkKSIgZmlsdGVyPSJ1cmwoI29wU2hhZG93KSIvPgogIDx0ZXh0IHg9IjU3MCIgeT0iMTAwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+My4gUFJPQ0VTU0lORzwvdGV4dD4KICA8dGV4dCB4PSI1NzAiIHk9IjExOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOTUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5NYXNrICYjODIyNjsgRHJvcDwvdGV4dD4KICA8dGV4dCB4PSI1NzAiIHk9IjEzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOTUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5UcmFuc2Zvcm0gLyBQYXJzZTwvdGV4dD4KICA8dGV4dCB4PSI1NzAiIHk9IjE0NiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOTUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5BZGQvUmVtb3ZlL1JlbmFtZTwvdGV4dD4KICA8dGV4dCB4PSI1NzAiIHk9IjE2NiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOTUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Db3VudGVyIC8gVmFsdWUgLzwvdGV4dD4KICA8dGV4dCB4PSI1NzAiIHk9IjE4MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOTUpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5IaXN0b2dyYW0gKFByZXZpZXcpPC90ZXh0PgogIDx0ZXh0IHg9IjU3MCIgeT0iMjAwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlNtYXJ0c2NhcGUgbm9kZS9lZGdlPC90ZXh0PgogIDx0ZXh0IHg9IjU3MCIgeT0iMjE0IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkJpemV2ZW50IC8gU0RMQyAvIERhdmlzPC90ZXh0PgogIDx0ZXh0IHg9IjU3MCIgeT0iMjM0IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45NSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkNvc3QgJiM4MjI2OyBzZWN1cml0eV9jb250ZXh0PC90ZXh0PgoKICA8IS0tIEFycm93IFByb2Nlc3NpbmcgLT4gU3RvcmUgLS0+CiAgPHBhdGggZD0iTTY1MCwxNjAgTDY3MCwxNjAiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI29wQXJyb3cpIi8+CgogIDwhLS0gU3RhZ2UgNDogU3RvcmUgLS0+CiAgPHJlY3QgeD0iNjc1IiB5PSIxMDAiIHdpZHRoPSIxMTUiIGhlaWdodD0iMTIwIiByeD0iOCIgZmlsbD0idXJsKCNzdG9yZUdyYWQpIiBmaWx0ZXI9InVybCgjb3BTaGFkb3cpIi8+CiAgPHRleHQgeD0iNzMyIiB5PSIxMzAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj40LiBTVE9SRTwvdGV4dD4KICA8dGV4dCB4PSI3MzIiIHk9IjE1MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkdyYWlsIGJ1Y2tldHM8L3RleHQ+CiAgPHRleHQgeD0iNzMyIiB5PSIxNjQiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5CdWNrZXQgYXNzaWdubWVudDwvdGV4dD4KICA8dGV4dCB4PSI3MzIiIHk9IjE3OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuOSkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk5vLXN0b3JhZ2Ugb3B0aW9uPC90ZXh0PgogIDx0ZXh0IHg9IjczMiIgeT0iMTk4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC45KSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UmV0ZW50aW9uPC90ZXh0PgoKICA8IS0tIEtleSBQcmluY2lwbGVzIC0tPgogIDxyZWN0IHg9IjMwIiB5PSIyNjUiIHdpZHRoPSI3NjAiIGhlaWdodD0iODAiIHJ4PSI4IiBmaWxsPSIjZmZmIiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMiIvPgogIDx0ZXh0IHg9IjQwMCIgeT0iMjg4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzMzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5LZXkgUHJpbmNpcGxlczwvdGV4dD4KCiAgPHJlY3QgeD0iNTAiIHk9IjI5OCIgd2lkdGg9IjE3MCIgaGVpZ2h0PSI0MCIgcng9IjYiIGZpbGw9IiNkYmVhZmUiLz4KICA8dGV4dCB4PSIxMzUiIHk9IjMxOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFlNDBhZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UHJlLXN0b3JhZ2UgcHJvY2Vzc2luZzwvdGV4dD4KICA8dGV4dCB4PSIxMzUiIHk9IjMzMiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjkiIGZpbGw9IiMxZTQwYWYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkFsbCB0cmFuc2Zvcm1zIGJlZm9yZSBwZXJzaXN0ZW5jZTwvdGV4dD4KCiAgPHJlY3QgeD0iMjM1IiB5PSIyOTgiIHdpZHRoPSIxNzAiIGhlaWdodD0iNDAiIHJ4PSI2IiBmaWxsPSIjZmVmM2M3Ii8+CiAgPHRleHQgeD0iMzIwIiB5PSIzMTgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiM5MjQwMGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkZpcnN0IG1hdGNoaW5nIHJvdXRlPC90ZXh0PgogIDx0ZXh0IHg9IjMyMCIgeT0iMzMyIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzkyNDAwZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+RXh0cmFjdGlvbiBpbiBhdCBtb3N0IDUgcGlwZWxpbmVzPC90ZXh0PgoKICA8cmVjdCB4PSI0MjAiIHk9IjI5OCIgd2lkdGg9IjE3MCIgaGVpZ2h0PSI0MCIgcng9IjYiIGZpbGw9IiNkMWZhZTUiLz4KICA8dGV4dCB4PSI1MDUiIHk9IjMxOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzA0Nzg1NyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+U2VjdXJpdHkgZmlyc3Q8L3RleHQ+CiAgPHRleHQgeD0iNTA1IiB5PSIzMzIiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSI5IiBmaWxsPSIjMDQ3ODU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5PcmRlciBtYXNraW5nIGZpcnN0IGluIFByb2Nlc3Npbmc8L3RleHQ+CgogIDxyZWN0IHg9IjYwNSIgeT0iMjk4IiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjQwIiByeD0iNiIgZmlsbD0iI2ZjZTdmMyIvPgogIDx0ZXh0IHg9IjY5MCIgeT0iMzE4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjOWQxNzRkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5FbnRpdHkgZGV0ZWN0aW9uPC90ZXh0PgogIDx0ZXh0IHg9IjY5MCIgeT0iMzMyIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iOSIgZmlsbD0iIzlkMTc0ZCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+ZHQuZW50aXR5LiogYWRkZWQgYWZ0ZXIgUHJvY2Vzc2luZzwvdGV4dD4KPC9zdmc+Cg==" alt="OpenPipeline Architecture" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Stage | Components | Description |
 |-------|------------|-------------|
 | **Ingest** | OneAgent, Generic API, OTLP, Custom (built-in / ready-made / custom sources) | Data entry points; source recorded in `dt.openpipeline.source` |
-| **Pre-processing** *(custom sources only, optional)* | Source-level DQL transform | Normalize raw data into a common shape before routing |
-| **Routing** | Dynamic matchers (DQL) or static assignment (custom sources) | Each record takes the first matching route; extraction in at most 5 pipelines (pipeline groups) |
+| **Pre-processing** *(configurable on custom sources only)* | Source-level DQL transform | Normalize raw data into a common shape before routing |
+| **Routing** | Dynamic matchers (DQL) or static assignment (ready-made and custom sources) | Each record takes the first matching route; extraction in at most 5 pipelines (pipeline groups) |
 | **Pipeline** | Fixed sequence of stages: **Processing** (DQL, Add/Remove/Rename fields, Drop record, GeoIP lookup (Early Access), Inline lookup) → Smartscape node → Smartscape edge → Permission → Product allocation → Cost allocation → **Bucket assignment** → **Metric extraction** → **Davis** → **Data extraction** | Masking, dropping, parsing and transformation all happen in the first stage (Processing); the extraction stages run after bucket assignment |
 | **Storage** | Grail bucket chosen by the Bucket assignment stage (or not stored — No storage assignment), retention per bucket | Persist to a Grail bucket, or skip retention with the No storage assignment processor |
 -->
@@ -247,14 +247,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Built-in</strong></td>
 <td>OpenPipeline (view-only)</td>
-<td>No</td>
+<td>Not configurable (Dynatrace applies built-in pre-processing on some sources)</td>
 <td>Dynamic only</td>
 </tr>
 <tr>
 <td><strong>Ready-made</strong></td>
 <td>Extensions</td>
-<td>No</td>
-<td>Dynamic only</td>
+<td>Not configurable (Dynatrace applies built-in pre-processing on some sources)</td>
+<td>Dynamic or static</td>
 </tr>
 <tr>
 <td><strong>Custom</strong></td>
@@ -286,7 +286,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Configuration</strong></td>
-<td>Dynamic routing rules with matching conditions, or static assignment for custom sources</td>
+<td>Dynamic routing rules with matching conditions, or static assignment for ready-made and custom sources</td>
 </tr>
 <tr>
 <td><strong>Order</strong></td>
@@ -306,7 +306,7 @@ dt.openpipeline.source == &quot;oneagent&quot;
 </code></pre>
 <p>Matchers accept a subset of DQL — use <code>matchesPhrase</code> (whole tokens or phrases) or <code>matchesValue</code> with <code>*</code> wildcards (any substring, e.g. <code>matchesValue(content, &quot;*/health*&quot;)</code>); <code>contains()</code> and <code>in()</code> are not enabled in matchers and the configuration will not save. Validate a matcher before saving it. (<code>contains()</code> remains valid <em>inside</em> a DQL processor definition — only matcher positions reject it.)</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a> — <em>&quot;With Dynatrace powered by Grail, you can use Dynatrace Query Language (DQL) functions and logical operators in matchers.&quot;</em> The page documents <code>matchesPhrase</code>, <code>matchesValue</code>, <code>isNull</code>/<code>isNotNull</code> and <code>duration</code>; <code>contains()</code> rejected by the OpenPipeline matcher validator with <em>The function <code>contains()</code> isn't enabled.</em> (09/28/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a> — <em>&quot;With Dynatrace powered by Grail, you can use Dynatrace Query Language (DQL) functions and logical operators in matchers.&quot;</em> The page documents <code>matchesPhrase</code>, <code>matchesValue</code>, <code>isNull</code>/<code>isNotNull</code> and <code>duration</code>; <code>contains()</code> rejected by the OpenPipeline matcher validator with <em>The function <code>contains()</code> isn't enabled.</em> (09/28/2026). <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow">Data flow in OpenPipeline (DT docs)</a> — ingest-source types table, <em>&quot;Routing option Dynamic Dynamic, static Dynamic, static&quot;</em> (built-in, ready-made, custom), <em>&quot;Pre-processing Not configurable Not configurable Configurable&quot;</em> and <em>&quot;Applied by Dynatrace, on selected ingest sources. Available as read-only as follows:&quot;</em>, and <em>&quot;Typically, a ready-made ingest source routes records to the generated pipeline via static routing, however dynamic routing is supported as well.&quot;</em> (re-read 11/30/2026).</sub></p>
 </blockquote>
 <h3>Stage 4: Pipeline — the Processing stage first</h3>
 <p>A pipeline is a fixed sequence of stages (full table in <a href="#understanding-processing-order">Understanding Processing Order</a>). The first stage, <strong>Processing</strong>, holds the processors that edit the record:</p>
@@ -449,7 +449,8 @@ dt.openpipeline.source == &quot;oneagent&quot;
 | fieldsAdd environment = &quot;production&quot;
 
 // Conditional value
-| fieldsAdd severity = if(loglevel == &quot;ERROR&quot;, &quot;critical&quot;, else: &quot;normal&quot;)
+// SEVERE, CRITICAL, ALERT, FATAL and EMERGENCY are error levels too; loglevel == &quot;ERROR&quot; alone misses them
+| fieldsAdd severity = if(in(loglevel, {&quot;ERROR&quot;, &quot;SEVERE&quot;, &quot;CRITICAL&quot;, &quot;ALERT&quot;, &quot;FATAL&quot;, &quot;EMERGENCY&quot;}), &quot;critical&quot;, else: &quot;normal&quot;)
 
 // Computed value
 | fieldsAdd message_length = stringLength(content)
@@ -679,7 +680,7 @@ Result: All DEBUG logs are dropped before storage
 <hr />
 <p><a id="complete-openpipeline-limits-reference"></a></p>
 <h2>Complete OpenPipeline Limits Reference</h2>
-<p>This comprehensive reference contains ALL OpenPipeline limits you need to know for planning your migration.</p>
+<p>This reference collects the OpenPipeline limits that matter most for planning your migration. It is not the full list; the OpenPipeline limits page (Sources) has every limit.</p>
 <h3>Data Size &amp; Volume Limits</h3>
 <table>
 <thead>
@@ -711,24 +712,29 @@ Result: All DEBUG logs are dropped before storage
 <td>Attribute value <strong>truncated</strong></td>
 </tr>
 <tr>
-<td><strong>Max field name length</strong></td>
-<td>255 characters †</td>
-<td>Field creation fails</td>
+<td><strong>Attribute key length (logs)</strong></td>
+<td>100 bytes</td>
+<td>Not stated on the LMA limits page</td>
 </tr>
 <tr>
-<td><strong>Max string field length</strong></td>
-<td>32 KB †</td>
-<td>Content truncated</td>
+<td><strong>Attribute value length (logs)</strong></td>
+<td>32 kB</td>
+<td>Not stated on the LMA limits page</td>
 </tr>
 <tr>
-<td><strong>Max array size</strong></td>
-<td>1000 elements †</td>
-<td>Array truncated</td>
+<td><strong>Values per attribute (logs)</strong></td>
+<td>32 values</td>
+<td>Not stated on the LMA limits page</td>
 </tr>
 <tr>
 <td><strong>Max nesting depth (log records)</strong></td>
 <td>5 levels</td>
 <td><em>&quot;The maximum number of levels ingested with nested objects&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Log schema validation (after processing)</strong></td>
+<td><code>timestamp</code> must exist (string or numerical, within the ingestion range); <code>content</code> must exist (string)</td>
+<td>Record is <strong>dropped</strong>: <em>&quot;If the schema is not valid, the log is dropped.&quot;</em> A processor that removes <code>content</code> or moves <code>timestamp</code> out of range drops the record</td>
 </tr>
 </tbody>
 </table>
@@ -800,8 +806,13 @@ Result: All DEBUG logs are dropped before storage
 <td>Not adjusted (the adjustment doesn't apply to spans)</td>
 </tr>
 <tr>
-<td><strong>Events</strong></td>
+<td><strong>Events, system events</strong></td>
 <td>Ingest time minus 24 hours</td>
+<td><strong>Adjusted</strong> to ingest time + 10 min</td>
+</tr>
+<tr>
+<td><strong>Davis events, security events</strong></td>
+<td>Ingest time minus 1 hour</td>
 <td><strong>Adjusted</strong> to ingest time + 10 min</td>
 </tr>
 <tr>
@@ -852,9 +863,9 @@ Result: All DEBUG logs are dropped before storage
 </thead>
 <tbody>
 <tr>
-<td><strong>Max custom pipelines</strong></td>
+<td><strong>Max pipelines (all types)</strong></td>
 <td>100 pipelines</td>
-<td>Per configuration scope (logs, spans, etc.)</td>
+<td>Per configuration scope; includes custom (standalone and member), built-in and base pipelines</td>
 </tr>
 <tr>
 <td><strong>Max pipeline groups</strong></td>
@@ -979,7 +990,7 @@ Result: All DEBUG logs are dropped before storage
 <tbody>
 <tr>
 <td><strong>Max custom buckets</strong></td>
-<td>80 by default; 250 from SaaS 1.346 (staged tenant rollout from 08/25/2026)</td>
+<td>250 by default from SaaS 1.346 (tenant rollout from 08/25/2026); 80 before it</td>
 <td>Per environment. The upgrade guide still states 80, the Grail <em>organize data</em> page and the 1.346 release note state 250 — check which default your tenant has before planning to either number</td>
 </tr>
 <tr>
@@ -993,14 +1004,14 @@ Result: All DEBUG logs are dropped before storage
 <td>Per custom bucket</td>
 </tr>
 <tr>
-<td><strong>Bucket name length</strong></td>
-<td>100 characters †</td>
-<td>Alphanumeric + underscore</td>
+<td><strong>Bucket name</strong></td>
+<td>3–100 characters</td>
+<td>Starts with a letter; lowercase letters, digits, underscores and hyphens</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning">Data partitioning — upgrade best practices (DT docs)</a> — <em>&quot;The default bucket limit per environment is 80 buckets, which is typically sufficient for up to 5 TB/day per table.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Organize data (DT docs)</a> — <em>&quot;The default limit per environment is 250 custom buckets.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">SaaS 1.346 (DT docs)</a> — <em>&quot;Dynatrace now supports up to 250 custom Grail buckets by default&quot;</em>. Retention: <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Organize data (DT docs)</a> — <em>&quot;For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning">Data partitioning — upgrade best practices (DT docs)</a> — <em>&quot;The default bucket limit per environment is 80 buckets, which is typically sufficient for up to 5 TB/day per table.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Organize data (DT docs)</a> — <em>&quot;The default limit per environment is 250 custom buckets.&quot;</em>, <em>&quot;Unique bucket name. It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">SaaS 1.346 (DT docs)</a> — <em>&quot;Dynatrace now supports up to 250 custom Grail buckets by default&quot;</em>. Retention: <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Organize data (DT docs)</a> — <em>&quot;For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week.&quot;</em></sub></p>
 </blockquote>
 <h3>Rate Limits</h3>
 <table>
@@ -1043,6 +1054,7 @@ dt.entity.cloud_application, dt.entity.cloud_application_instance (and the cloud
 dt.entity.custom_device, dt.entity.aws_lambda_function, dt.entity.&lt;genericEntityType&gt;
 dt.source_entity
 dt.kubernetes.cluster.id, dt.kubernetes.cluster.name, k8s.cluster.name
+dt.loadtest.custom_entity.enriched_custom_device_name
 dt.env_vars.dt_tags
 dt.process.name  (classic pipelines only — use dt.process_group.detected_name before Processing)
 </code></pre>
@@ -1059,7 +1071,7 @@ dt.process.name  (classic pipelines only — use dt.process_group.detected_name 
 </blockquote>
 <p>The limits page does not publish a general ban on creating <code>dt.*</code> fields, but that namespace belongs to the Dynatrace semantic dictionary. In community practice, custom fields use your own prefix (or none) so they never collide with a field Dynatrace adds later.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>Restricted fields</em>: <em>&quot;The following fields can be viewed-only; editing via OpenPipeline is not supported.&quot;</em>; <em>&quot;The following fields are added after the Processing stage when Dynatrace runs its entity detection.&quot;</em> (list read 10/02/2026); <em>Metric configuration scope</em>: <em>&quot;Fields excluded from dynamic route matching conditions and in the Processing stage&quot;</em> — <code>dt.entity.*</code> (read 10/14/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>Restricted fields</em>: <em>&quot;The following fields can be viewed-only; editing via OpenPipeline is not supported.&quot;</em>; <em>&quot;The following fields are added after the Processing stage when Dynatrace runs its entity detection.&quot;</em> (list read 11/21/2026); <em>Metric configuration scope</em>: <em>&quot;Fields excluded from dynamic route matching conditions and in the Processing stage&quot;</em> — <code>dt.entity.*</code> (read 10/14/2026).</sub></p>
 </blockquote>
 <h3>Workarounds for Common Limit Issues</h3>
 <table>
@@ -1100,10 +1112,10 @@ dt.process.name  (classic pipelines only — use dt.process_group.detected_name 
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes.&quot;</em>; <em>&quot;The request payload size maximum limit is 10 MB per configuration scope.&quot;</em>; <em>&quot;Once the available processing memory is exhausted, the record is dropped.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>Nested objects</em>: 5 levels; <em>Number of log attributes</em>: 500.</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;Events, Business Events, System events The ingest time minus 24 hours&quot;</em>; <em>&quot;Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour&quot;</em>; pipelines: <em>&quot;For all pipeline types, including custom pipelines used as standalone or as member pipelines, built-in pipelines, and base pipelines.&quot;</em>; <em>&quot;If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes.&quot;</em>; <em>&quot;A processed log record is persisted only if all the following field conditions are satisfied. If the schema is not valid, the log is dropped.&quot;</em>; <em>&quot;The request payload size maximum limit is 10 MB per configuration scope.&quot;</em>; <em>&quot;Once the available processing memory is exhausted, the record is dropped.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>Nested objects</em>: 5 levels; <em>Number of log attributes</em>: 500; <em>&quot;Attribute key 100 bytes The key of an attribute value&quot;</em>; <em>&quot;Attribute value length 32 kB The maximum length of an attribute value&quot;</em>; <em>&quot;Values per attribute 32 values The maximum number of individual values an attribute can contain&quot;</em> (read 11/21/2026).</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/shortlink/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>&quot;For environments created after Dynatrace version 1.348 was released, the default log age limit is 72 hours.&quot;</em> <em>&quot;For environments created before Dynatrace version 1.348 was released, the default log age limit is 24 hours. The limit can be increased to 72 hours on request.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/shortlink/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em> <em>&quot;For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours. The limit can be increased to 72 hours on request.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <hr />
@@ -1223,7 +1235,7 @@ Extraction: Dimensions: app_tier, dt.entity.service  ✅
 </tr>
 <tr>
 <td><code>status</code></td>
-<td>Status string (alternative to loglevel)</td>
+<td>Severity group derived from <code>loglevel</code> (ERROR, WARN, INFO, NONE). <code>status == &quot;ERROR&quot;</code> also counts <code>SEVERE</code> and other error-level values, so use it to count errors</td>
 </tr>
 <tr>
 <td><code>log.source</code></td>
@@ -1235,6 +1247,9 @@ Extraction: Dimensions: app_tier, dt.entity.service  ✅
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Dictionary:</strong> <code>status</code> on <code>log.general</code> (<code>experimental</code>), read 11/29/2026: derived from the log level; allowed values INFO, WARN, ERROR and NONE. <strong>Derived:</strong> on a live tenant 11/29/2026 (2 h), <code>status == &quot;ERROR&quot;</code> returned 257,692 records, the sum of <code>loglevel == &quot;ERROR&quot;</code> (126,827) and <code>loglevel == &quot;SEVERE&quot;</code> (130,865).</sub></p>
+</blockquote>
 <h3>Entity Context Fields</h3>
 <table>
 <thead>
@@ -1373,11 +1388,11 @@ fetch logs, from: now() - 24h
 </tr>
 <tr>
 <td><strong>Source Types</strong></td>
-<td>Built-in / Ready-made / Custom — only custom sources support pre-processing and static routing</td>
+<td>Built-in / Ready-made / Custom — only custom sources support configurable pre-processing; ready-made and custom sources support static routing</td>
 </tr>
 <tr>
 <td><strong>Routing</strong></td>
-<td>Dynamic (DQL matcher) or static (custom sources only)</td>
+<td>Dynamic (DQL matcher) or static (ready-made and custom sources)</td>
 </tr>
 <tr>
 <td><strong>Processing Order</strong></td>

@@ -1,6 +1,6 @@
 # OTEL-05: Metrics Instrumentation
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 5 of 8 | **Created:** January 2026 | **Last Updated:** 10/02/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 5 of 8 | **Created:** January 2026 | **Last Updated:** 11/30/2026
 
 ## Creating Custom Metrics with OpenTelemetry
 OpenTelemetry metrics provide quantitative measurements of your application's behavior over time. This notebook covers metric types, instrumentation patterns, and integration with Dynatrace.
@@ -72,11 +72,21 @@ OpenTelemetry metrics provide quantitative measurements of your application's be
 ```python
 from opentelemetry import metrics
 from opentelemetry.sdk.metrics import MeterProvider
-from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
+from opentelemetry.sdk.metrics import Counter, Histogram, ObservableCounter, ObservableUpDownCounter, UpDownCounter
+from opentelemetry.sdk.metrics.export import AggregationTemporality, PeriodicExportingMetricReader
 from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
 
 # Setup
-exporter = OTLPMetricExporter(endpoint="http://collector:4317")
+exporter = OTLPMetricExporter(
+    endpoint="http://collector:4317",
+    preferred_temporality={  # the SDK default is cumulative, which Dynatrace does not ingest
+        Counter: AggregationTemporality.DELTA,
+        UpDownCounter: AggregationTemporality.CUMULATIVE,
+        Histogram: AggregationTemporality.DELTA,
+        ObservableCounter: AggregationTemporality.DELTA,
+        ObservableUpDownCounter: AggregationTemporality.CUMULATIVE,
+    },
+)
 reader = PeriodicExportingMetricReader(exporter, export_interval_millis=60000)
 provider = MeterProvider(metric_readers=[reader])
 metrics.set_meter_provider(provider)
@@ -105,6 +115,10 @@ active_requests = meter.create_up_down_counter(
     unit="1"
 )
 ```
+
+> **Send delta temporality.** The OTLP metric exporter defaults to cumulative temporality, and Dynatrace does not ingest cumulative counters or histograms. The `preferred_temporality` map above is the one Dynatrace's Python walkthrough uses. Alternatively, set the `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` environment variable to `DELTA`.
+>
+> <sub>**Sources:** [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*, [Python manual instrumentation (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/walkthroughs/python/python-manual), [OTLP metrics exporter (opentelemetry.io)](https://opentelemetry.io/docs/specs/otel/metrics/sdk_exporters/otlp/).</sub>
 
 > **Keep the semantic-convention unit.** `http.server.request.duration` is defined as a **Histogram in seconds (`s`)**. Auto-instrumentation libraries emit it in seconds; a hand-written instrument with the same name in milliseconds puts two units under one metric key, and every average or percentile across services becomes meaningless. Use your own metric name if you need different units.
 >
@@ -422,8 +436,9 @@ metric_relabel_configs:
   - source_labels: [__name__]
     regex: (myapp_.*|webservice_.*|process_.+|go_.+|jvm_.+|http_server_requests_.+|up)
     action: keep
-  # Keep only labels that downstream queries actually use
-  - regex: (le|method|status_code|route|pod|namespace|cluster|service_name)
+  # Keep only labels that downstream queries actually use.
+  # __name__ holds the metric name: without it every scrape fails.
+  - regex: (__name__|le|quantile|method|status_code|route|pod|namespace|cluster|service_name)
     action: labelkeep
 ```
 
@@ -527,6 +542,8 @@ provider = MeterProvider(metric_readers=[reader])
 This path is rarer in greenfield Dynatrace deployments — it preserves the Prometheus scrape contract at the cost of duplicating the metric pipeline.
 
 > <sub>**Sources:**</sub>
+> - <sub>[Prometheus configuration (prometheus.io)](https://prometheus.io/docs/prometheus/latest/configuration/configuration/) — *"`labelkeep`: Match `regex` against all label names. Any label that does not match will be removed from the set of labels."*; *"Care must be taken with `labeldrop` and `labelkeep` to ensure that metrics are still uniquely labeled once the labels are removed."*</sub>
+> - <sub>[scrape.go (Prometheus GitHub)](https://raw.githubusercontent.com/prometheus/prometheus/main/scrape/scrape.go) — *"missing metric name (%s label)"*, returned when a sample has no `__name__` after relabeling</sub>
 > - <sub>[Prometheus Receiver (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/receiver/prometheusreceiver)</sub>
 > - <sub>[k8sattributes processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor)</sub>
 > - <sub>[Cumulative to Delta processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor)</sub>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-06: Logs and Events</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 10/28/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Integrating Logs with OpenTelemetry</h2>
 <p>OpenTelemetry logs bridge traditional logging with distributed tracing, enabling correlation between log events and traces. This notebook covers log instrumentation, correlation, and best practices.</p>
@@ -290,9 +290,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Python Logging Bridge</h3>
 <pre><code class="language-python">import logging
 from opentelemetry import _logs
-from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
+from opentelemetry.sdk._logs import LoggerProvider
 from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
 from opentelemetry.exporter.otlp.proto.grpc._log_exporter import OTLPLogExporter
+from opentelemetry.instrumentation.logging import LoggingInstrumentor
 
 # Setup OTel logs
 logger_provider = LoggerProvider()
@@ -300,14 +301,9 @@ exporter = OTLPLogExporter(endpoint=&quot;http://collector:4317&quot;)
 logger_provider.add_log_record_processor(BatchLogRecordProcessor(exporter))
 _logs.set_logger_provider(logger_provider)
 
-# Bridge to Python logging
-handler = LoggingHandler(
-    level=logging.INFO,
-    logger_provider=logger_provider
-)
-
-# Attach to standard logger
-logging.getLogger().addHandler(handler)
+# Bridge to Python logging: attaches a LoggingHandler for the global
+# logger provider to the root logger (opentelemetry-instrumentation-logging)
+LoggingInstrumentor().instrument()
 logging.getLogger().setLevel(logging.INFO)
 
 # Use standard logging - logs go to OTel
@@ -315,6 +311,9 @@ logger = logging.getLogger(__name__)
 logger.info(&quot;Application started&quot;)
 logger.error(&quot;Connection failed&quot;, extra={&quot;host&quot;: &quot;db.example.com&quot;})
 </code></pre>
+<blockquote>
+<p><strong>SDK 1.40.0+:</strong> <code>LoggingHandler</code> in <code>opentelemetry-sdk</code> is deprecated in favor of the <code>opentelemetry-instrumentation-logging</code> package (0.61b0+), whose <code>LoggingInstrumentor</code> installs the handler, as above. On an SDK older than 1.40.0, attach <code>opentelemetry.sdk._logs.LoggingHandler(logger_provider=logger_provider)</code> to the root logger instead.</p>
+</blockquote>
 <h3>Java Log4j Bridge</h3>
 <pre><code class="language-xml">&lt;!-- pom.xml --&gt;
 &lt;dependency&gt;
@@ -333,6 +332,12 @@ logger.error(&quot;Connection failed&quot;, extra={&quot;host&quot;: &quot;db.ex
     &lt;/Root&gt;
 &lt;/Loggers&gt;
 </code></pre>
+<p>The appender <em>&quot;needs access to an <code>OpenTelemetry</code> instance. This must be set programmatically during application startup&quot;</em>:</p>
+<pre><code class="language-java">OpenTelemetryAppender.install(openTelemetrySdk);
+</code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-java-instrumentation/main/instrumentation/log4j/log4j-appender-2.17/library/README.md">log4j-appender-2.17 library README (OpenTelemetry GitHub)</a> — <em>&quot;In order to function, <code>OpenTelemetryAppender</code> needs access to an <code>OpenTelemetry</code> instance. This must be set programmatically during application startup as follows:&quot;</em>; <a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/main/CHANGELOG.md">opentelemetry-python CHANGELOG (OpenTelemetry GitHub)</a> — <em>&quot;<code>opentelemetry-sdk</code>: deprecate <code>LoggingHandler</code> in favor of <code>opentelemetry-instrumentation-logging</code>&quot;</em> (Version 1.40.0/0.61b0); <a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-python-contrib/main/instrumentation/opentelemetry-instrumentation-logging/src/opentelemetry/instrumentation/logging/__init__.py">opentelemetry-instrumentation-logging (OpenTelemetry GitHub)</a> — <em>&quot;automatically instruments Python logging system with an handler to convert log messages into OpenTelemetry logs&quot;</em></sub></p>
+</blockquote>
 <p><a id="log-trace-correlation"></a></p>
 <h2>3. Log-Trace Correlation</h2>
 <h3>Automatic Correlation</h3>
@@ -415,9 +420,8 @@ fetch logs, from:-1h
 
   # Filter debug logs
   filter:
-    logs:
-      log_record:
-        - 'severity_number &gt; 0 and severity_number &lt; 9'  # Drop TRACE and DEBUG; keep logs with no severity (0 = UNSPECIFIED)
+    log_conditions:  # collector-contrib v0.146.0+; older: logs: log_record: without the log. prefix
+      - 'log.severity_number &gt; 0 and log.severity_number &lt; 9'  # Drop TRACE and DEBUG; keep logs with no severity (0 = UNSPECIFIED)
 
 service:
   pipelines:

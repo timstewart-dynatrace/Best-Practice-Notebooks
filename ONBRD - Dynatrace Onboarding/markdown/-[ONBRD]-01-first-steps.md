@@ -1,6 +1,6 @@
 # ONBRD-01: Getting Started: Your First Steps in Dynatrace
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 11/13/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/01/2026
 
 ## Finding Your Way Around
 Welcome to Dynatrace. This notebook helps you get oriented in your new environment—where to find things, how to navigate, and what to do first.
@@ -22,6 +22,7 @@ Welcome to Dynatrace. This notebook helps you get oriented in your new environme
 
 - Access credentials for your Dynatrace tenant
 - A modern web browser (Chrome, Firefox, Edge, Safari)
+- Grail read permissions for the queries: `storage:events:read` (problems), `storage:entities:read` (`dt.entity.*`), `storage:logs:read`, plus `storage:buckets:read` (required with every table permission)
 
 ### 2026 Defaults for New Customers
 
@@ -67,7 +68,7 @@ Your tenant ID is the first part of your Dynatrace URL. For example:
 
 > **Note:** If your organization is setting up SAML/SSO, see **ONBRD-02: IAM and Authentication** before inviting additional users.
 
-> **New tenant or trial?** QuickStart → **Add data** opens Auto Discovery — *"We recommend Auto Discovery, the default when you select Add data"* — where a CLI (`dtwiz`) *"Recommends the optimal ingestion method for your environment (ranked suggestions)"* and deploys it ([QuickStart guide (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/quickstart-guide)). For production rollouts, follow ONBRD-03 to ONBRD-05.
+> **New tenant or trial?** QuickStart → **Add data** opens the **Automatic (CLI)** tab — *"We recommend Automatic (CLI) (the default)"* — where a CLI (`dtwiz`) *"Recommends the optimal ingestion method for your environment (ranked suggestions)"* and deploys it ([QuickStart guide (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/quickstart-guide)). For production rollouts, follow ONBRD-03 to ONBRD-05.
 
 <a id="understanding-the-navigation"></a>
 ## 2. Understanding the Navigation
@@ -170,11 +171,11 @@ Before deploying OneAgent, check if any data is already flowing. Run these queri
 
 ```dql
 // Count entities by type - see what's been discovered
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | summarize host_count = count()
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "HOST"
+//   smartscapeNodes "HOST", from:-7d
 //   | summarize host_count = count()
 // Caveat: Smartscape reflects CURRENT live topology and can report fewer entities
 // than the classic entity store; for a pre-migration discovery inventory keep the
@@ -183,7 +184,7 @@ fetch dt.entity.host
 
 ```dql
 // List all discovered hosts
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | fields entity.name, state
 | sort entity.name
 | limit 50
@@ -198,13 +199,13 @@ fetch dt.entity.host
 
 ```dql
 // Check for any services
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | fields entity.name, serviceType
 | sort entity.name
 | limit 50
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "SERVICE"
+//   smartscapeNodes "SERVICE", from:-7d
 //   | fields name, dt.service_detection.version, dt.service.sdv1_type
 //   | sort name
 //   | limit 50

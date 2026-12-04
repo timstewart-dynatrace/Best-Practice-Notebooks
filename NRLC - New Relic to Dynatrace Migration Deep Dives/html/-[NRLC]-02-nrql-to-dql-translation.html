@@ -148,11 +148,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-02: NRQL → DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/31/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Query translation is the technical core of any New Relic → Dynatrace migration. NRQL is SQL-like and declarative; DQL is pipeline-based. A direct string substitution doesn't work — the structure, source resolution, and time semantics all differ. This deep dive covers the <strong>architecture and behavior of the open-source <a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a> compiler</strong> (292 tested patterns, AST-based), the translation surface it covers, the confidence scoring it produces, the gaps it flags for manual review, and the patterns to recognize when reading its output.</p>
-<p>The TypeScript <code>nrql-engine</code> and the Python compiler in <code>Dynatrace-NewRelic/compiler/</code> are <strong>pinned to each other via the Phase 19b regression suite</strong> (<code>test_phase19b_engine_parity.py</code> in CI) — drift on either side trips the test. Both expose the same 292-pattern surface with identical confidence scoring.</p>
+<p>The TypeScript <code>nrql-engine</code> and the Python compiler in <code>Dynatrace-NewRelic/compiler/</code> share three compiler items pinned by the <strong>Phase 19b regression suite</strong> (<code>test_phase19b_engine_parity.py</code> in CI): shorthand expansion, Kubernetes metric overrides plus the entity-field map, and DQL-fixer rule coverage. The suite does not pin the translation patterns. The two compilers share the confidence bands (§4) but not the scoring formulas.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -193,7 +193,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h2>Engine Support (Phase 19b)</h2>
-<p>The compiler is exposed through three projects (all pinned to the same 292-pattern surface via Phase 19b):</p>
+<p>The compiler is exposed through three projects (Phase 19b pins shorthand expansion, Kubernetes metric overrides and DQL-fixer coverage between the Python compiler and <code>nrql-engine</code>):</p>
 <table>
 <thead>
 <tr>
@@ -212,14 +212,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Translate + auto-fix + post-processing</td>
-<td><code>migrate.py convert --file queries.txt</code> (wraps compile + DQLFixer + Phase 19 apdex/compare/rate/percentage uplift)</td>
+<td><code>migrate.py convert &quot;&lt;nrql&gt;&quot;</code> (one query; for a file of queries use <code>migrate.py compile --file …</code> or <code>migrate.py batch --file …</code>; wraps compile + DQLFixer + Phase 19 apdex/compare/rate/percentage uplift)</td>
 </tr>
 <tr>
-<td>Validate syntax only</td>
+<td>Validate against a live tenant (needs <code>DYNATRACE_ENVIRONMENT_URL</code> and <code>DYNATRACE_OAUTH_TOKEN</code>; with only <code>DYNATRACE_API_TOKEN</code> the tool prints <em>&quot;Live validation skipped&quot;</em> and validates nothing; <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/registry/environment.py">registry/environment.py (migration utilities GitHub)</a>)</td>
 <td><code>migrate.py compile --validate</code></td>
 </tr>
 <tr>
-<td>Shorthand pre-expand (<code>Distributed*</code>, <code>Mobile*</code>, <code>Lambda*</code>, etc.)</td>
+<td>Shorthand pre-expand (<code>averageDuration</code>, <code>apdexScore</code>, <code>errorRate</code>, <code>throughput</code>, etc.)</td>
 <td><code>compiler/shorthands.py</code> (9 patterns; Phase 19b)</td>
 </tr>
 <tr>
@@ -262,7 +262,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p><a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a> replaced an early 2,197-line regex translator with a proper compiler. The result: 292 tested translation patterns, <strong>1,200+ unit tests in the Python orchestrator (post-Phase-24)</strong>, and the ability to translate complex queries that the regex tool silently produced wrong DQL for. Phase 19b added a CI parity job (<code>test_phase19b_engine_parity.py</code>) that pins the Python compiler to the TS <code>nrql-engine</code> — drift on either side trips the test.</p>
+<p><a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a> replaced an early 2,197-line regex translator with a proper compiler. The result: 292 tested translation patterns, <strong>1,200+ unit tests in the Python orchestrator (post-Phase-24)</strong>, and the ability to translate complex queries that the regex tool silently produced wrong DQL for. Phase 19b added a CI parity job (<code>test_phase19b_engine_parity.py</code>) that pins three compiler items (shorthand expansion, Kubernetes metric overrides plus the entity-field map, DQL-fixer rule coverage) between the Python compiler and the TS <code>nrql-engine</code> — drift on either side trips the test.</p>
 <p><a id="pipeline"></a></p>
 <h2>2. Compiler Pipeline</h2>
 <pre><code>NRQL string
@@ -292,7 +292,7 @@ Output: { dql, confidence, notes[], warnings[], fixes[] }
   fixes: string[];             // applied auto-fixes
 }
 </code></pre>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5OUlFMIOKGkiBEUUwgQ29tcGlsZXIgUGlwZWxpbmU8L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSI2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMyI+QVNULWJhc2VkIMK3IDI5MiBwYXR0ZXJucyDCtyBjb25maWRlbmNlLXNjb3JlZCBvdXRwdXQ8L3RleHQ+CgogIDxkZWZzPgogICAgPG1hcmtlciBpZD0ibnIzYXJyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjEwIiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAwIEwgMTAgNSBMIDAgMTAgeiIgZmlsbD0iIzczQkUyOCIvPgogICAgPC9tYXJrZXI+CiAgPC9kZWZzPgoKICA8IS0tIElucHV0IC0tPgogIDxyZWN0IHg9IjMwIiB5PSIyMDAiIHdpZHRoPSIxMjAiIGhlaWdodD0iODAiIGZpbGw9IiMzMzQxNTUiIHN0cm9rZT0iIzY0NzQ4QiIgcng9IjYiLz4KICA8dGV4dCB4PSI5MCIgeT0iMjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5OUlFMIHN0cmluZzwvdGV4dD4KICA8dGV4dCB4PSI5MCIgeT0iMjUyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5TRUxFQ1QgY291bnQoKik8L3RleHQ+CiAgPHRleHQgeD0iOTAiIHk9IjI2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+RlJPTSBUcmFuc2FjdGlvbjwvdGV4dD4KCiAgPCEtLSBQaXBlbGluZSBzdGFnZXMgKDUgYm94ZXMgaW4gbWlkZGxlKSAtLT4KICA8ZyBmb250LXNpemU9IjExIj4KICAgIDxyZWN0IHg9IjE4MCIgeT0iMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjMTQ5NkZGIiBvcGFjaXR5PSIwLjIiIHN0cm9rZT0iIzE0OTZGRiIgcng9IjYiLz4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMTQyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXdlaWdodD0iNzAwIj5MZXhlcjwvdGV4dD4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj50b2tlbnM8L3RleHQ+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjE3NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+U0VMRUNULCBjb3VudCwgKiwgLi4uPC90ZXh0PgoKICAgIDxyZWN0IHg9IjE4MCIgeT0iMjAwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjQTc4QkZBIiBvcGFjaXR5PSIwLjIiIHN0cm9rZT0iI0E3OEJGQSIgcng9IjYiLz4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMjIyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRERENkZFIiBmb250LXdlaWdodD0iNzAwIj5QYXJzZXI8L3RleHQ+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjI0MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+cmVjdXJzaXZlIGRlc2NlbnQ8L3RleHQ+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjI1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+4oaSIEFTVDwvdGV4dD4KCiAgICA8cmVjdCB4PSIxODAiIHk9IjI4MCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzIyRDNFRSIgb3BhY2l0eT0iMC4yIiBzdHJva2U9IiMyMkQzRUUiIHJ4PSI2Ii8+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjMwMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyIgZm9udC13ZWlnaHQ9IjcwMCI+RW1pdHRlcjwvdGV4dD4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMzIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5BU1Qg4oaSIERRTDwvdGV4dD4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMzM0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj4yOTIgcGF0dGVybnM8L3RleHQ+CgogICAgPHJlY3QgeD0iMzQwIiB5PSIxNjAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNjAiIGZpbGw9IiM3M0JFMjgiIG9wYWNpdHk9IjAuMiIgc3Ryb2tlPSIjNzNCRTI4IiByeD0iNiIvPgogICAgPHRleHQgeD0iNDAwIiB5PSIxODIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEOUY5OUQiIGZvbnQtd2VpZ2h0PSI3MDAiPlZhbGlkYXRvcjwvdGV4dD4KICAgIDx0ZXh0IHg9IjQwMCIgeT0iMjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5zeW50YXggY2hlY2s8L3RleHQ+CiAgICA8dGV4dCB4PSI0MDAiIHk9IjIxNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+dGVuYW50IHZhbGlkYXRpb248L3RleHQ+CgogICAgPHJlY3QgeD0iMzQwIiB5PSIyNDAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNjAiIGZpbGw9IiNGRkI4MDAiIG9wYWNpdHk9IjAuMiIgc3Ryb2tlPSIjRkZCODAwIiByeD0iNiIvPgogICAgPHRleHQgeD0iNDAwIiB5PSIyNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRUYzQzciIGZvbnQtd2VpZ2h0PSI3MDAiPkF1dG8tZml4ZXI8L3RleHQ+CiAgICA8dGV4dCB4PSI0MDAiIHk9IjI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+bmFtZWQgcGFyYW1zPC90ZXh0PgogICAgPHRleHQgeD0iNDAwIiB5PSIyOTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPmR1cmF0aW9uIGxpdGVyYWxzPC90ZXh0PgogIDwvZz4KCiAgPCEtLSBBcnJvd3MgLS0+CiAgPGcgc3Ryb2tlPSIjNzNCRTI4IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPGxpbmUgeDE9IjE1MCIgeTE9IjI0MCIgeDI9IjE4MCIgeTI9IjE1MCIgbWFya2VyLWVuZD0idXJsKCNucjNhcnIpIi8+CiAgICA8bGluZSB4MT0iMjQwIiB5MT0iMTgwIiB4Mj0iMjQwIiB5Mj0iMjAwIiBtYXJrZXItZW5kPSJ1cmwoI25yM2FycikiLz4KICAgIDxsaW5lIHgxPSIyNDAiIHkxPSIyNjAiIHgyPSIyNDAiIHkyPSIyODAiIG1hcmtlci1lbmQ9InVybCgjbnIzYXJyKSIvPgogICAgPGxpbmUgeDE9IjMwMCIgeTE9IjMxMCIgeDI9IjM0MCIgeTI9IjI3MCIgbWFya2VyLWVuZD0idXJsKCNucjNhcnIpIi8+CiAgICA8bGluZSB4MT0iNDAwIiB5MT0iMjIwIiB4Mj0iNDAwIiB5Mj0iMjQwIiBtYXJrZXItZW5kPSJ1cmwoI25yM2FycikiLz4KICAgIDxsaW5lIHgxPSI0NjAiIHkxPSIyNzAiIHgyPSI1MDAiIHkyPSIyNzAiIG1hcmtlci1lbmQ9InVybCgjbnIzYXJyKSIvPgogIDwvZz4KCiAgPCEtLSBPdXRwdXQgLS0+CiAgPHJlY3QgeD0iNTEwIiB5PSIyMDAiIHdpZHRoPSIxODAiIGhlaWdodD0iMTIwIiBmaWxsPSIjMzM0MTU1IiBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMiIgcng9IjYiLz4KICA8dGV4dCB4PSI2MDAiIHk9IjIyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCI+Q29tcGlsZVJlc3VsdDwvdGV4dD4KICA8dGV4dCB4PSI1MjUiIHk9IjI0NCIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+ZHFsOiAiZmV0Y2ggc3BhbnMuLi4iPC90ZXh0PgogIDx0ZXh0IHg9IjUyNSIgeT0iMjYwIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5jb25maWRlbmNlOiBISUdIPC90ZXh0PgogIDx0ZXh0IHg9IjUyNSIgeT0iMjc2IiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5zY29yZTogOTU8L3RleHQ+CiAgPHRleHQgeD0iNTI1IiB5PSIyOTIiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPm5vdGVzOiBbLi4uXTwvdGV4dD4KICA8dGV4dCB4PSI1MjUiIHk9IjMwOCIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+Zml4ZXM6IFsuLi5dPC90ZXh0PgoKICA8IS0tIENvbmZpZGVuY2UgYnJlYWtkb3duIChyaWdodCBzaWRlKSAtLT4KICA8dGV4dCB4PSI4MDAiIHk9IjEyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+Q29uZmlkZW5jZTwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMCI+CiAgICA8cmVjdCB4PSI3MTAiIHk9IjE0MCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjNzNCRTI4IiByeD0iNSIvPgogICAgPHRleHQgeD0iNzI1IiB5PSIxNTgiIGZpbGw9IiM4NkVGQUMiIGZvbnQtd2VpZ2h0PSI3MDAiPkhJR0ggKDkw4oCTMTAwKTwvdGV4dD4KICAgIDx0ZXh0IHg9IjcyNSIgeT0iMTczIiBmaWxsPSIjOTRBM0I4Ij5TYW1wbGUtdmFsaWRhdGUgNeKAkzEwJTwvdGV4dD4KCiAgICA8cmVjdCB4PSI3MTAiIHk9IjE5MCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjRkZCODAwIiByeD0iNSIvPgogICAgPHRleHQgeD0iNzI1IiB5PSIyMDgiIGZpbGw9IiNGRUYzQzciIGZvbnQtd2VpZ2h0PSI3MDAiPk1FRElVTSAoNjDigJM4OSk8L3RleHQ+CiAgICA8dGV4dCB4PSI3MjUiIHk9IjIyMyIgZmlsbD0iIzk0QTNCOCI+MTAwJSByZXZpZXcgZHVyaW5nIGR1YWwtcnVuPC90ZXh0PgoKICAgIDxyZWN0IHg9IjcxMCIgeT0iMjQwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNERTM1MEIiIHJ4PSI1Ii8+CiAgICA8dGV4dCB4PSI3MjUiIHk9IjI1OCIgZmlsbD0iI0ZFQ0FDQSIgZm9udC13ZWlnaHQ9IjcwMCI+TE9XICgw4oCTNTkpPC90ZXh0PgogICAgPHRleHQgeD0iNzI1IiB5PSIyNzMiIGZpbGw9IiM5NEEzQjgiPkhhbmQtdHJhbnNsYXRlOyBkbyBub3QgYXV0by1pbXBvcnQ8L3RleHQ+CiAgPC9nPgoKICA8dGV4dCB4PSI4MDAiIHk9IjMyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj5FdmVyeSBzdGFnZSBmZWVkczwvdGV4dD4KICA8dGV4dCB4PSI4MDAiIHk9IjMzNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj50aGUgY29tcGlsZSByZXN1bHQ8L3RleHQ+CgogIDwhLS0gQm90dG9tIG5vdGUgLS0+CiAgPHJlY3QgeD0iMTgwIiB5PSIzODAiIHdpZHRoPSI1NDAiIGhlaWdodD0iODAiIGZpbGw9IiMwRjE3MkEiIHN0cm9rZT0iIzMzNDE1NSIgcng9IjUiLz4KICA8dGV4dCB4PSI0NTAiIHk9IjQwMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCI+V2h5IGEgY29tcGlsZXIsIG5vdCByZWdleDwvdGV4dD4KICA8dGV4dCB4PSI0NTAiIHk9IjQyMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMCI+TmVzdGVkIGZ1bmN0aW9uIGNhbGxzIMK3IG9wZXJhdG9yIHByZWNlZGVuY2Ugwrcgc3VicXVlcmllcyDCtyB0aW1lIHNlbWFudGljcyDCtyBGQUNFVCBDQVNFUyB3aXRoIG5lc3RlZCBpZigpPC90ZXh0PgogIDx0ZXh0IHg9IjQ1MCIgeT0iNDM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQ0JENUUxIiBmb250LXNpemU9IjEwIj5hbGwgcmVxdWlyZSBBU1QgdHJhdmVyc2FsLiBUaGUgMiwxOTctbGluZSByZWdleCBwcmVkZWNlc3NvciBwcm9kdWNlZCBzaWxlbnQgd3JvbmcgRFFMLjwvdGV4dD4KCiAgPHRleHQgeD0iNDY1IiB5PSI0ODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPk9wZW4gc291cmNlOiBnaXRodWIuY29tL3RpbXN0ZXdhcnQtZHluYXRyYWNlL25ycWwtZW5naW5lPC90ZXh0Pgo8L3N2Zz4K" alt="NRQL → DQL Compiler Pipeline" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5OUlFMIOKGkiBEUUwgQ29tcGlsZXIgUGlwZWxpbmU8L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSI2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMyI+QVNULWJhc2VkIMK3IDI5MiBwYXR0ZXJucyDCtyBjb25maWRlbmNlLXNjb3JlZCBvdXRwdXQ8L3RleHQ+CgogIDxkZWZzPgogICAgPG1hcmtlciBpZD0ibnIzYXJyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjEwIiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAwIEwgMTAgNSBMIDAgMTAgeiIgZmlsbD0iIzczQkUyOCIvPgogICAgPC9tYXJrZXI+CiAgPC9kZWZzPgoKICA8IS0tIElucHV0IC0tPgogIDxyZWN0IHg9IjMwIiB5PSIyMDAiIHdpZHRoPSIxMjAiIGhlaWdodD0iODAiIGZpbGw9IiMzMzQxNTUiIHN0cm9rZT0iIzY0NzQ4QiIgcng9IjYiLz4KICA8dGV4dCB4PSI5MCIgeT0iMjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5OUlFMIHN0cmluZzwvdGV4dD4KICA8dGV4dCB4PSI5MCIgeT0iMjUyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5TRUxFQ1QgY291bnQoKik8L3RleHQ+CiAgPHRleHQgeD0iOTAiIHk9IjI2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+RlJPTSBUcmFuc2FjdGlvbjwvdGV4dD4KCiAgPCEtLSBQaXBlbGluZSBzdGFnZXMgKDUgYm94ZXMgaW4gbWlkZGxlKSAtLT4KICA8ZyBmb250LXNpemU9IjExIj4KICAgIDxyZWN0IHg9IjE4MCIgeT0iMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjMTQ5NkZGIiBvcGFjaXR5PSIwLjIiIHN0cm9rZT0iIzE0OTZGRiIgcng9IjYiLz4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMTQyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXdlaWdodD0iNzAwIj5MZXhlcjwvdGV4dD4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj50b2tlbnM8L3RleHQ+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjE3NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+U0VMRUNULCBjb3VudCwgKiwgLi4uPC90ZXh0PgoKICAgIDxyZWN0IHg9IjE4MCIgeT0iMjAwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjQTc4QkZBIiBvcGFjaXR5PSIwLjIiIHN0cm9rZT0iI0E3OEJGQSIgcng9IjYiLz4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMjIyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRERENkZFIiBmb250LXdlaWdodD0iNzAwIj5QYXJzZXI8L3RleHQ+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjI0MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+cmVjdXJzaXZlIGRlc2NlbnQ8L3RleHQ+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjI1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+4oaSIEFTVDwvdGV4dD4KCiAgICA8cmVjdCB4PSIxODAiIHk9IjI4MCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzIyRDNFRSIgb3BhY2l0eT0iMC4yIiBzdHJva2U9IiMyMkQzRUUiIHJ4PSI2Ii8+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjMwMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyIgZm9udC13ZWlnaHQ9IjcwMCI+RW1pdHRlcjwvdGV4dD4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMzIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5BU1Qg4oaSIERRTDwvdGV4dD4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMzM0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj4yOTIgcGF0dGVybnM8L3RleHQ+CgogICAgPHJlY3QgeD0iMzQwIiB5PSIxNjAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNjAiIGZpbGw9IiM3M0JFMjgiIG9wYWNpdHk9IjAuMiIgc3Ryb2tlPSIjNzNCRTI4IiByeD0iNiIvPgogICAgPHRleHQgeD0iNDAwIiB5PSIxODIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEOUY5OUQiIGZvbnQtd2VpZ2h0PSI3MDAiPlZhbGlkYXRvcjwvdGV4dD4KICAgIDx0ZXh0IHg9IjQwMCIgeT0iMjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5zeW50YXggY2hlY2s8L3RleHQ+CiAgICA8dGV4dCB4PSI0MDAiIHk9IjIxNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+dGVuYW50IHZhbGlkYXRpb248L3RleHQ+CgogICAgPHJlY3QgeD0iMzQwIiB5PSIyNDAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNjAiIGZpbGw9IiNGRkI4MDAiIG9wYWNpdHk9IjAuMiIgc3Ryb2tlPSIjRkZCODAwIiByeD0iNiIvPgogICAgPHRleHQgeD0iNDAwIiB5PSIyNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRUYzQzciIGZvbnQtd2VpZ2h0PSI3MDAiPkF1dG8tZml4ZXI8L3RleHQ+CiAgICA8dGV4dCB4PSI0MDAiIHk9IjI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+bmFtZWQgcGFyYW1zPC90ZXh0PgogICAgPHRleHQgeD0iNDAwIiB5PSIyOTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPmR1cmF0aW9uIGxpdGVyYWxzPC90ZXh0PgogIDwvZz4KCiAgPCEtLSBBcnJvd3MgLS0+CiAgPGcgc3Ryb2tlPSIjNzNCRTI4IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPGxpbmUgeDE9IjE1MCIgeTE9IjI0MCIgeDI9IjE4MCIgeTI9IjE1MCIgbWFya2VyLWVuZD0idXJsKCNucjNhcnIpIi8+CiAgICA8bGluZSB4MT0iMjQwIiB5MT0iMTgwIiB4Mj0iMjQwIiB5Mj0iMjAwIiBtYXJrZXItZW5kPSJ1cmwoI25yM2FycikiLz4KICAgIDxsaW5lIHgxPSIyNDAiIHkxPSIyNjAiIHgyPSIyNDAiIHkyPSIyODAiIG1hcmtlci1lbmQ9InVybCgjbnIzYXJyKSIvPgogICAgPGxpbmUgeDE9IjMwMCIgeTE9IjMxMCIgeDI9IjM0MCIgeTI9IjI3MCIgbWFya2VyLWVuZD0idXJsKCNucjNhcnIpIi8+CiAgICA8bGluZSB4MT0iNDAwIiB5MT0iMjIwIiB4Mj0iNDAwIiB5Mj0iMjQwIiBtYXJrZXItZW5kPSJ1cmwoI25yM2FycikiLz4KICAgIDxsaW5lIHgxPSI0NjAiIHkxPSIyNzAiIHgyPSI1MDAiIHkyPSIyNzAiIG1hcmtlci1lbmQ9InVybCgjbnIzYXJyKSIvPgogIDwvZz4KCiAgPCEtLSBPdXRwdXQgLS0+CiAgPHJlY3QgeD0iNTEwIiB5PSIyMDAiIHdpZHRoPSIxODAiIGhlaWdodD0iMTIwIiBmaWxsPSIjMzM0MTU1IiBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMiIgcng9IjYiLz4KICA8dGV4dCB4PSI2MDAiIHk9IjIyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCI+Q29tcGlsZVJlc3VsdDwvdGV4dD4KICA8dGV4dCB4PSI1MjUiIHk9IjI0NCIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+ZHFsOiAiZmV0Y2ggc3BhbnMuLi4iPC90ZXh0PgogIDx0ZXh0IHg9IjUyNSIgeT0iMjYwIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5jb25maWRlbmNlOiBISUdIPC90ZXh0PgogIDx0ZXh0IHg9IjUyNSIgeT0iMjc2IiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5zY29yZTogOTU8L3RleHQ+CiAgPHRleHQgeD0iNTI1IiB5PSIyOTIiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPm5vdGVzOiBbLi4uXTwvdGV4dD4KICA8dGV4dCB4PSI1MjUiIHk9IjMwOCIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+Zml4ZXM6IFsuLi5dPC90ZXh0PgoKICA8IS0tIENvbmZpZGVuY2UgYnJlYWtkb3duIChyaWdodCBzaWRlKSAtLT4KICA8dGV4dCB4PSI4MDAiIHk9IjEyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+Q29uZmlkZW5jZTwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMCI+CiAgICA8cmVjdCB4PSI3MTAiIHk9IjE0MCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjNzNCRTI4IiByeD0iNSIvPgogICAgPHRleHQgeD0iNzI1IiB5PSIxNTgiIGZpbGw9IiM4NkVGQUMiIGZvbnQtd2VpZ2h0PSI3MDAiPkhJR0ggKDgw4oCTMTAwKTwvdGV4dD4KICAgIDx0ZXh0IHg9IjcyNSIgeT0iMTczIiBmaWxsPSIjOTRBM0I4Ij5TYW1wbGUtdmFsaWRhdGUgNeKAkzEwJTwvdGV4dD4KCiAgICA8cmVjdCB4PSI3MTAiIHk9IjE5MCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjRkZCODAwIiByeD0iNSIvPgogICAgPHRleHQgeD0iNzI1IiB5PSIyMDgiIGZpbGw9IiNGRUYzQzciIGZvbnQtd2VpZ2h0PSI3MDAiPk1FRElVTSAoNTDigJM3OSk8L3RleHQ+CiAgICA8dGV4dCB4PSI3MjUiIHk9IjIyMyIgZmlsbD0iIzk0QTNCOCI+MTAwJSByZXZpZXcgZHVyaW5nIGR1YWwtcnVuPC90ZXh0PgoKICAgIDxyZWN0IHg9IjcxMCIgeT0iMjQwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNERTM1MEIiIHJ4PSI1Ii8+CiAgICA8dGV4dCB4PSI3MjUiIHk9IjI1OCIgZmlsbD0iI0ZFQ0FDQSIgZm9udC13ZWlnaHQ9IjcwMCI+TE9XICgw4oCTNDkpPC90ZXh0PgogICAgPHRleHQgeD0iNzI1IiB5PSIyNzMiIGZpbGw9IiM5NEEzQjgiPkhhbmQtdHJhbnNsYXRlOyBkbyBub3QgYXV0by1pbXBvcnQ8L3RleHQ+CiAgPC9nPgoKICA8dGV4dCB4PSI4MDAiIHk9IjMyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj5FdmVyeSBzdGFnZSBmZWVkczwvdGV4dD4KICA8dGV4dCB4PSI4MDAiIHk9IjMzNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj50aGUgY29tcGlsZSByZXN1bHQ8L3RleHQ+CgogIDwhLS0gQm90dG9tIG5vdGUgLS0+CiAgPHJlY3QgeD0iMTgwIiB5PSIzODAiIHdpZHRoPSI1NDAiIGhlaWdodD0iODAiIGZpbGw9IiMwRjE3MkEiIHN0cm9rZT0iIzMzNDE1NSIgcng9IjUiLz4KICA8dGV4dCB4PSI0NTAiIHk9IjQwMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCI+V2h5IGEgY29tcGlsZXIsIG5vdCByZWdleDwvdGV4dD4KICA8dGV4dCB4PSI0NTAiIHk9IjQyMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMCI+TmVzdGVkIGZ1bmN0aW9uIGNhbGxzIMK3IG9wZXJhdG9yIHByZWNlZGVuY2Ugwrcgc3VicXVlcmllcyDCtyB0aW1lIHNlbWFudGljcyDCtyBGQUNFVCBDQVNFUyB3aXRoIG5lc3RlZCBpZigpPC90ZXh0PgogIDx0ZXh0IHg9IjQ1MCIgeT0iNDM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQ0JENUUxIiBmb250LXNpemU9IjEwIj5hbGwgcmVxdWlyZSBBU1QgdHJhdmVyc2FsLiBUaGUgMiwxOTctbGluZSByZWdleCBwcmVkZWNlc3NvciBwcm9kdWNlZCBzaWxlbnQgd3JvbmcgRFFMLjwvdGV4dD4KCiAgPHRleHQgeD0iNDY1IiB5PSI0ODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPk9wZW4gc291cmNlOiBnaXRodWIuY29tL3RpbXN0ZXdhcnQtZHluYXRyYWNlL25ycWwtZW5naW5lPC90ZXh0Pgo8L3N2Zz4K" alt="NRQL → DQL Compiler Pipeline" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Stage | Output |
 |-------|--------|
@@ -306,7 +306,7 @@ For environments where SVG doesn't render
 -->
 <p><a id="surface"></a></p>
 <h2>3. Translation Surface</h2>
-<p><strong>Supported NRQL clauses:</strong> <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, <code>FACET</code>, <code>TIMESERIES</code>, <code>LIMIT</code>, <code>ORDER BY</code>, <code>COMPARE WITH</code>, <code>SINCE</code>, <code>UNTIL</code></p>
+<p><strong>Supported NRQL clauses:</strong> <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, <code>FACET</code>, <code>TIMESERIES</code>, <code>LIMIT</code>, <code>ORDER BY</code>, <code>COMPARE WITH</code></p>
 <p><strong>Supported aggregations:</strong> <code>count</code>, <code>average</code>/<code>avg</code>, <code>sum</code>, <code>min</code>, <code>max</code>, <code>uniqueCount</code>, <code>percentile</code>, <code>latest</code>, <code>earliest</code>, <code>uniques</code>, <code>median</code>, <code>stddev</code>, <code>rate</code>, <code>percentage</code>, <code>cdfPercentage</code>, <code>filter</code>, <code>histogram</code>, <code>funnel</code>, <code>apdex</code> (with caveats)</p>
 <p><strong>Supported expressions:</strong></p>
 <ul>
@@ -318,9 +318,10 @@ For environments where SVG doesn't render
 </ul>
 <p><strong>Partial / produces warnings:</strong></p>
 <ul>
-<li><code>apdex()</code> — emits DQL with TODO marker; threshold needs config</li>
+<li><code>SINCE</code> / <code>UNTIL</code> — parsed, but dropped from the output; add <code>from:</code> / <code>to:</code> by hand (§8)</li>
+<li><code>apdex()</code> — decomposed into <code>countIf()</code> buckets (satisfied, plus tolerating × 0.5, over the count) with a compiler warning; check the threshold</li>
 <li><code>bytecountestimate()</code> — no DQL equivalent; recommend reformulation</li>
-<li><code>funnel()</code> — multi-stage; emitted as nested append/join with manual review note</li>
+<li><code>funnel()</code> — multi-stage; emitted as one <code>countIf()</code> per step, with conversion rates and a compiler warning</li>
 </ul>
 <p><strong>Not supported:</strong></p>
 <ul>
@@ -342,17 +343,17 @@ For environments where SVG doesn't render
 <tbody>
 <tr>
 <td><strong>HIGH</strong></td>
-<td>90–100</td>
+<td>80–100</td>
 <td>Pattern fully covered; structural and semantic equivalence</td>
 </tr>
 <tr>
 <td><strong>MEDIUM</strong></td>
-<td>60–89</td>
+<td>50–79</td>
 <td>Translation correct in common case; edge cases (NULLs, empty sets, time boundaries) need spot-check</td>
 </tr>
 <tr>
 <td><strong>LOW</strong></td>
-<td>0–59</td>
+<td>0–49</td>
 <td>Manual review required; one or more constructs lack a direct equivalent</td>
 </tr>
 </tbody>
@@ -380,7 +381,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><code>SLIDE BY</code></td>
-<td>LOW: the compiler emits <code>rolling()</code>, and DQL has no such function (<code>UNKNOWN_FUNCTION</code>). Rewrite it by hand per §8</td>
+<td>Not lowered enough: the compiler deducts 10 points for its one SLIDE BY warning, so a query with no other issue scores 90 (<strong>HIGH</strong>; <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/compiler/compiler.py">compiler.py (migration utilities GitHub)</a>), yet the output fails. It emits <code>rolling()</code>, and DQL has no such function (<code>UNKNOWN_FUNCTION</code>). Review every SLIDE BY translation whatever its score, and rewrite it by hand per §8</td>
 </tr>
 <tr>
 <td>Nested <code>if()</code> in <code>FACET CASES</code></td>
@@ -398,7 +399,7 @@ For environments where SVG doesn't render
 </table>
 <h3>Acting on Confidence</h3>
 <ul>
-<li><strong>HIGH</strong> → trust the translation; sample-validate 5–10% during dual-run</li>
+<li><strong>HIGH</strong> → trust the translation; sample-validate 5–10% during dual-run. Confidence does not cover the request-root filter: add it to compiled <code>Transaction</code> queries first (§6)</li>
 <li><strong>MEDIUM</strong> → 100% review during dual-run; verify edge cases</li>
 <li><strong>LOW</strong> → hand-translate or reformulate the requirement; do not auto-import</li>
 </ul>
@@ -421,10 +422,10 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 </code></pre>
 <p><strong>DQL:</strong></p>
 <pre><code class="language-dql">fetch spans, from:-1h
-| filter isNotNull(endpoint.name) and isNotNull(http.response.status_code)
+| filter isNotNull(endpoint.name)
 | summarize success_pct = 100.0 * countIf(http.response.status_code == 200) / count()
 </code></pre>
-<p>Confidence: <strong>HIGH (95)</strong> only when the status field is mapped. Dynatrace spans carry the HTTP status as <code>http.response.status_code</code> (<code>stable</code>, type <code>long</code>) — map NR <code>httpResponseCode</code> / <code>http.statusCode</code> / <code>status</code> to it. A literal translation to <code>status == 200</code> or <code>http.status_code == 200</code> runs without error and returns 0% or close to it: neither field is in the semantic dictionary, and on the validation tenant, over request spans, they gave 0% and 13.5% where <code>http.response.status_code</code> gave 89.6% (10/05/2026).</p>
+<p>Confidence: <strong>HIGH (95)</strong> only when the status field is mapped. Dynatrace spans carry the HTTP status as <code>http.response.status_code</code> (<code>stable</code>, type <code>long</code>) — map NR <code>httpResponseCode</code> / <code>http.statusCode</code> / <code>status</code> to it. A literal translation to <code>status == 200</code> or <code>http.status_code == 200</code> runs without error and returns 0% or close to it: neither is a span field in the semantic dictionary, and on the validation tenant, over request spans, they gave 0% and 1.7% where <code>http.response.status_code</code> gave 76.5% (12/01/2026). Keep every request span in the denominator: NR <code>percentage()</code> returns <em>&quot;the percentage of a target data set that matches some condition&quot;</em> (<a href="https://docs.newrelic.com/docs/nrql/nrql-syntax-clauses-functions/">NRQL functions (New Relic docs)</a>), and here the target data set is every <code>Transaction</code>, including those with no HTTP status. Adding <code>isNotNull(http.response.status_code)</code> to the filter shrinks the denominator; on the same data it raised the result to 89.9%.</p>
 <h3>Rate (decomposed)</h3>
 <p><strong>NRQL:</strong></p>
 <pre><code class="language-sql">SELECT rate(count(*), 1 minute) FROM Transaction
@@ -432,9 +433,10 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 <p><strong>DQL:</strong></p>
 <pre><code class="language-dql">fetch spans, from:-1h
 | filter isNotNull(endpoint.name)
-| makeTimeseries requests = count(), interval:1m
+| summarize requests = count()
+| fieldsAdd requests_per_min = requests / 60.0
 </code></pre>
-<p>Confidence: <strong>HIGH (90)</strong> — NRQL <code>rate(count, N)</code> is structurally a per-interval count. Over event data DQL expresses it with <code>makeTimeseries</code>; <code>timeseries</code> reads stored metrics and needs a metric key (<code>timeseries count = count()</code> fails with <em>missing: metricKey</em>). For request counts, <code>timeseries requests = sum(dt.service.request.count, rollup: sum), interval:1m, from:-1h</code> reads the same rate from the service metric.</p>
+<p>Confidence: <strong>HIGH (90)</strong> — without <code>TIMESERIES</code>, New Relic returns one rate averaged over the window, so the DQL divides the window's count by its length in minutes (60 for one hour; <code>60.0</code> avoids integer division). With <code>TIMESERIES</code>, NRQL <code>rate(count, N)</code> is a per-interval count: over event data DQL expresses it with <code>makeTimeseries requests = count(), interval:1m</code>; <code>timeseries</code> reads stored metrics and needs a metric key (<code>timeseries count = count()</code> fails with <em>missing: metricKey</em>). For request counts, <code>timeseries requests = sum(dt.service.request.count, rollup: sum), interval:1m, from:-1h</code> reads the same rate from the service metric.</p>
 <h3>COMPARE WITH (time-shifted append)</h3>
 <p><strong>NRQL:</strong></p>
 <pre><code class="language-sql">SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
@@ -450,6 +452,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
   ]
 </code></pre>
 <p>Confidence: <strong>MEDIUM (75)</strong> — verify the time alignment; DT default behavior on <code>append</code> may need a join for visualization.</p>
+<p>The compiler does not produce these windows: for event and span queries it drops <code>SINCE</code> and always builds the previous window as <code>from:now()-&lt;shift&gt;-1h, to:now()-&lt;shift&gt;</code>, one hour, whatever the query's window (metric <code>timeseries</code> queries get <code>shift:</code> instead, §8) (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/compiler/emitter.py">emitter.py (migration utilities GitHub)</a>). Replace both windows with the ones in this example.</p>
 <h3>Subquery via lookup</h3>
 <p><strong>NRQL:</strong></p>
 <pre><code class="language-sql">SELECT count(*) FROM PageView WHERE userAgent IN (SELECT name FROM BotList)
@@ -542,6 +545,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 </tr>
 </tbody>
 </table>
+<p><strong>The compiler does not add the request-root filter.</strong> A compiled <code>FROM Transaction</code> query reads every span: add <code>filter isNotNull(endpoint.name)</code> to it, whatever its confidence. Over one hour on the validation tenant, <code>fetch spans</code> returned 249,521 spans against 77,038 request roots, about 3.2× (11/23/2026). A compiled <code>FROM TransactionError</code> query filters on <code>request.is_failed == true</code>; on the validation tenant every such span was a request root (3,642 of 3,642, 11/23/2026).</p>
 <p>The compiler picks the <code>fetch</code> source from a built-in lookup. There is no CLI flag to override it — if your NR custom event lands in a different DT data object, edit the translated DQL.</p>
 <p><a id="function-mapping"></a></p>
 <h2>7. Function Mapping (Aggregations)</h2>
@@ -602,7 +606,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 <tr>
 <td><code>latest(field)</code></td>
 <td><code>takeLast(field)</code></td>
-<td>with <code>sort start_time desc</code> on spans, <code>sort timestamp desc</code> on logs, if needed</td>
+<td>with <code>sort start_time asc</code> on spans, <code>sort timestamp asc</code> on logs (after a descending sort <code>takeLast</code> returns the oldest value)</td>
 </tr>
 <tr>
 <td><code>earliest(field)</code></td>
@@ -616,8 +620,8 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 </tr>
 <tr>
 <td><code>rate(count(*), 1 minute)</code></td>
-<td><code>makeTimeseries count(), interval:1m</code></td>
-<td>structural rewrite; <code>timeseries</code> needs a metric key</td>
+<td><code>summarize n = count()</code> then <code>fieldsAdd per_min = n / &lt;window in minutes&gt;.0</code>; with <code>TIMESERIES</code>, <code>makeTimeseries count(), interval:1m</code></td>
+<td>without <code>TIMESERIES</code> NR returns one value averaged over the window; <code>timeseries</code> needs a metric key</td>
 </tr>
 <tr>
 <td><code>percentage(count(*), WHERE x)</code></td>
@@ -636,12 +640,12 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 </tr>
 <tr>
 <td><code>apdex(field, t:N)</code></td>
-<td>flagged TODO; manual config</td>
+<td><code>countIf()</code> buckets, with a compiler warning; check the threshold</td>
 <td>DT uses Apdex via Dynatrace Intelligence or custom DQL</td>
 </tr>
 <tr>
 <td><code>funnel(...)</code></td>
-<td>flagged; nested append/join skeleton</td>
+<td>one <code>countIf()</code> per step, with a compiler warning</td>
 <td>manual review</td>
 </tr>
 <tr>
@@ -679,7 +683,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 </tr>
 <tr>
 <td><code>TIMESERIES MAX</code></td>
-<td>omit <code>interval:</code> — <code>makeTimeseries</code> / <code>timeseries</code> choose the interval automatically (<code>interval: auto</code> does not parse)</td>
+<td><code>bins:366</code> — NRQL's bucket maximum. DQL rounds to a nearby interval (3 minutes over 1 day, where NRQL gives 4). Omitting <code>interval:</code> lets <code>makeTimeseries</code> / <code>timeseries</code> choose a much coarser interval (10 minutes over 1 day), which corresponds to <code>TIMESERIES AUTO</code> (<code>interval: auto</code> does not parse)</td>
 </tr>
 <tr>
 <td><code>TIMESERIES 5 minutes SLIDE BY 1 minute</code></td>
@@ -695,10 +699,10 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 <pre><code class="language-dql">timeseries current = sum(dt.service.request.count, rollup: sum), from:-1d, interval:1h
 | append [timeseries previous = sum(dt.service.request.count, rollup: sum), from:-1d, interval:1h, shift:-168h]
 </code></pre>
-<p>The compiler normalizes all time expressions to absolute or relative DQL forms. A common gotcha: NRQL's default time window (1 hour) differs from DQL's defaults; the compiler always emits an explicit <code>from:</code> to avoid this.</p>
+<p>The compiler converts <code>TIMESERIES</code> intervals and <code>COMPARE WITH</code> shifts, not the query window. A common gotcha: NRQL's default time window (1 hour) differs from DQL's defaults; the compiler drops <code>SINCE</code>/<code>UNTIL</code>, so add <code>from:</code>/<code>to:</code> yourself using the table above, or let the dashboard timeframe apply.</p>
 <p><a id="gaps"></a></p>
 <h2>9. Unsupported NRQL — What to Do</h2>
-<p>When the compiler emits LOW confidence or a TODO marker:</p>
+<p>When the compiler emits LOW confidence or a warning:</p>
 <table>
 <thead>
 <tr>
@@ -709,12 +713,12 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 </thead>
 <tbody>
 <tr>
-<td>Translation contains <code>// TODO: APDEX_THRESHOLD</code></td>
-<td>NRQL <code>apdex(field, t:0.5)</code> — threshold doesn't translate</td>
+<td>Warning <code>apdex(t:…) decomposed into multi-step</code></td>
+<td>NRQL <code>apdex(field, t:0.5)</code> — the threshold becomes fixed <code>countIf()</code> duration buckets</td>
 <td>Configure DT Apdex calculation separately or use Dynatrace Intelligence SLO with target value</td>
 </tr>
 <tr>
-<td>Translation contains <code>// TODO: FUNNEL_STAGES</code></td>
+<td>Warning <code>FUNNEL decomposed into N countIf() steps</code></td>
 <td>Multi-stage funnel</td>
 <td>Emit per-stage metrics + custom DQL with <code>lookup</code> chain</td>
 </tr>
@@ -785,8 +789,8 @@ python3 migrate.py batch --file all-queries.csv
 npm run cli -- excel dashboards.xlsx --output dashboards-dql.xlsx
 </code></pre>
 <h3>Notebook output</h3>
-<p>The translator can emit a Dynatrace notebook from a <code>*_ast_test.json</code> file. It does not read a CSV:</p>
-<pre><code class="language-bash">npm run cli -- notebook dashboard_ast_test.json -o migrated-dashboard.ipynb
+<p>The translator can emit Dynatrace notebook JSON (not a Jupyter <code>.ipynb</code>) from a <code>*_ast_test.json</code> file. It does not read a CSV:</p>
+<pre><code class="language-bash">npm run cli -- notebook dashboard_ast_test.json -o migrated-dashboard_notebook.json
 </code></pre>
 <h3>Dynatrace Migration Assistant (<code>dynatrace-dma</code>) Home</h3>
 <p>The <a href="https://github.com/dynatrace-dma"><code>dynatrace-dma</code></a> GitHub organization is the upstream <strong>Dynatrace Migration Assistant</strong> home for source-platform migration tooling. It already hosts:</p>
@@ -801,14 +805,16 @@ npm run cli -- excel dashboards.xlsx --output dashboards-dql.xlsx
 <pre><code>NRQL → [compile] → DQL → [syntax validate] → [tenant validate] → [behavioral validate]
 </code></pre>
 <ol>
-<li><strong>Syntax validate</strong> — the engine's <code>DQLSyntaxValidator</code> runs offline pattern checks and makes no network call. With a tenant, <code>DTEnvironmentRegistry.validate_dql_syntax</code> submits the query to <code>POST /platform/storage/query/v1/query:execute</code>.</li>
+<li><strong>Syntax validate</strong> — the engine's <code>DQLSyntaxValidator</code> runs offline pattern checks and makes no network call. With a tenant and <code>DYNATRACE_OAUTH_TOKEN</code> set, <code>DTEnvironmentRegistry.validate_dql_syntax</code> submits the query to <code>POST /platform/storage/query/v1/query:execute</code>.</li>
 <li><strong>Tenant validate</strong> — <code>DTEnvironmentRegistry</code> checks that referenced metrics and entities exist in the target tenant. Buckets and OpenPipeline enrichment attributes are not in the registry, so check those by hand (NRLC-08 §3).</li>
 <li><strong>Behavioral validate</strong> — run both NRQL (against NR) and translated DQL (against DT) over the same time window and compare result shape and magnitudes.</li>
 </ol>
 <h3>Auto-fix</h3>
 <p>When syntax validation fails, the engine attempts safe corrections before reporting failure:</p>
 <ul>
-<li>Field name normalization (camelCase ↔ snake_case for known mappings)</li>
+<li>Field-name mapping for a short list of known fields: a backticked camelCase Kubernetes name such as <code>k8s.podName</code> becomes <code>k8s.pod.name</code> (likewise the container, cluster, namespace, deployment and node names)</li>
+<li>Operator normalization: <code>&lt;&gt;</code> → <code>!=</code>, <code>=</code> → <code>==</code>, <code>AND</code> / <code>OR</code> / <code>NOT</code> → lowercase, <code>IS NULL</code> / <code>IS NOT NULL</code> → <code>isNull()</code> / <code>isNotNull()</code></li>
+<li>NRQL template variables: <code>{{var}}</code> → <code>$var</code></li>
 </ul>
 <p>Applied fixes are returned in <code>result.fixes[]</code> so reviewers can see what changed.</p>
 <h2>Summary</h2>

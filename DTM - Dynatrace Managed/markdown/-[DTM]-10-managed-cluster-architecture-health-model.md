@@ -1,6 +1,6 @@
 # DTM-10: Managed Cluster Architecture and Health Model
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 10 — Managed Cluster Architecture and Health Model | **Created:** September 2026 | **Last Updated:** 11/11/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 10 — Managed Cluster Architecture and Health Model | **Created:** September 2026 | **Last Updated:** 11/30/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -99,7 +99,7 @@ Four data stores sit on each node's disk, each under its own path. Their health,
 | Store | Install parameter | Default path under `/var/opt/dynatrace-managed` | Replicated? | Backed up? |
 |-------|-------------------|-----------------------------------|-------------|------------|
 | **Metrics repository** (Cassandra) | `CASSANDRA_DATASTORE_PATH` | `/cassandra` | Yes | **Partly** — daily snapshot that excludes 1-minute and 5-minute data and the most frequently changing column families (see below) |
-| **Elasticsearch store** | `ELASTICSEARCH_DATASTORE_PATH` | `/elasticsearch` | Yes | Yes — incremental, every 2 h by default |
+| **Elasticsearch store** | `ELASTICSEARCH_DATASTORE_PATH` | `/elasticsearch` | Yes | Yes — incremental, every 2 h by default; Log Monitoring events only when *"Include backup of Log Monitoring events"* is selected, and user sessions can be excluded |
 | **Transactions store** | `SERVER_DATASTORE_PATH` | `/server/tenantData` | **No** — distributed | **No** |
 | **Session replay store** | `SERVER_REPLAY_DATASTORE_PATH` | `/server/replayData` | **No** — *"Dynatrace Managed loses only the data stored on that node, such as distributed traces and session replays."* | Not stated |
 
@@ -183,11 +183,11 @@ Five places report cluster health. They overlap, but each has a job the others c
 
 ### 6.1 Cluster Management Console (CMC)
 
-The first stop for a human. *"Home displays the Dynatrace Managed deployment overview, with a graphical representation of your deployment at a glance."* It also shows the date and storage location of the **last backup**. *"Deployment status provides an overview of your Cluster infrastructure"* — expand a node's row for its details. **Events** *"lists log events by message and timestamp."* **Audit log** *"lists events triggered by the cluster and selected configuration changes for all environments"*, but only *"changes related to cluster-wide configuration, licensing, storage quota, and permissions"*. Environment-level entries come from the Audit Logs API. To test the Mission Control link on demand, open the **Licensing** page and select **Check Mission Control connection** in the upper-right corner.
+The first stop for a human. *"Home displays the Dynatrace Managed deployment overview, with a graphical representation of your deployment at a glance."* It also shows the date and storage location of the **last backup**. *"Deployment status provides an overview of your Cluster infrastructure"* — expand a node's row for its details. **Events** *"lists log events by message and timestamp."* **Audit log** *"lists events triggered by the cluster and selected configuration changes for all environments"*, but only *"changes related to cluster-wide configuration, licensing, storage quota, and permissions"*. Environment-level entries come from the Audit Logs API. To test the Mission Control link on demand, open the **Licensing** page, open its menu (horizontal dots) and select **Check Mission Control connection**.
 
 ### 6.2 Cluster event notifications
 
-The built-in alarm system (§7). Recipients are set in CMC under **Settings > Emails > Email notifications**; delivery needs an SMTP server under **Settings > Emails > SMTP server**. The same page holds the **emergency contacts**, who *"receive notifications from Dynatrace product experts in the event of catastrophic Managed Cluster states"*.
+The built-in alarm system (§7). Recipients are set in CMC under **Settings > Emails > Email notifications**; how mail is delivered (your SMTP server, with or without Mission Control as fallback, or Mission Control alone) is set under **Settings > Emails > SMTP server**. The same page holds the **emergency contacts**, who *"receive notifications from Dynatrace product experts in the event of catastrophic Managed Cluster states"*.
 
 Each cluster event has two delivery columns in the docs: **Email notification** and **MC notification** (Mission Control). They differ event by event — some always email, some never do, and some are *Configurable*, which *"means that you can turn the email notification for that event on or off through the Settings API"* through the `builtin:cluster-events-notification-settings` schema at `/api/cluster/v2/settings/objects`. When no settings object exists, *"all notifications trigger an email to configured recipients"* — that default applies to the configurable events, not to events whose email column is *No*. **The page contradicts itself, though.** Its own example under *"If the items list is empty, the default value is used"* sets `transactionStorageTruncation` and `adaptiveLoadReductionActivated` to `sendEmail: false`. Don't rely on either reading: create the settings object explicitly (§9, step 3).
 
@@ -197,7 +197,7 @@ Each cluster event has two delivery columns in the docs: **Email notification** 
 
 | Option | What you get | The catch |
 |--------|--------------|-----------|
-| **Local self-monitoring** | An environment named `Local-Self-Monitoring` with `dsfm:` metrics and a **Cluster health self-monitoring** dashboard that shows *"an indicator of whether the Managed Cluster has sufficient capacity for the current load"*; it *"does not count toward license consumption"* | *"available only for Dynatrace Managed customers using Davis data units (DDUs) licensing"*. A Dynatrace blog says otherwise: *"A dedicated self-monitoring Dynatrace environment called Local self-monitoring is now enabled by default on all Dynatrace Managed Clusters."* Check your CMC |
+| **Local self-monitoring** | An environment named `Local-Self-Monitoring` with `dsfm:` metrics and a **Cluster health self-monitoring** dashboard that shows *"an indicator of whether the Managed Cluster has sufficient capacity for the current load"*; it *"does not count toward license consumption"* | The docs disagree. The local self-monitoring page: *"available only for Dynatrace Managed customers using Davis data units (DDUs) licensing"*. The self-monitoring overview: *"Each Managed Cluster includes a dedicated local self-monitoring environment that keeps all data on-premises."* The hosted self-monitoring page: *"All Managed Clusters have a local self-monitoring environment with internal metrics."* A Dynatrace blog sides with the second two: *"A dedicated self-monitoring Dynatrace environment called Local self-monitoring is now enabled by default on all Dynatrace Managed Clusters."* Check your CMC |
 | **Hosted (premium) self-monitoring** | Data from the per-node Full-Stack OneAgents in a Dynatrace-hosted environment | *"only available and included in Enterprise Success and Support subscriptions"* |
 | **Private self-monitoring** | Your own environment monitoring the cluster, including cross-cluster setups (*"have a pre-production Managed Cluster monitor a production Managed Cluster, and vice versa"*) | *"requires installing OneAgent on your Cluster nodes, which consumes Dynatrace licenses"* |
 
@@ -231,6 +231,7 @@ In community practice, the external check is a poll of the first call that alert
 
 > <sub>**Sources:**</sub>
 > - <sub>[Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console)</sub>
+> - <sub>[Configure SMTP server connection (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-smtp-server-connection) — *"SMTP server with Mission Control fallback (default setting)"*; *"Select this to have MC send all email."*</sub>
 > - <sub>[Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications)</sub>
 > - <sub>[Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference)</sub>
 > - <sub>[Proactive self-monitoring for Dynatrace Managed (Dynatrace blog)](https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/)</sub>
@@ -293,7 +294,7 @@ One inconsistency to watch: the multi-data-center page says in one section that 
 2. **Separate the volumes.** Put Cassandra, Elasticsearch and transaction storage on separate disk volumes, never on NFS/CIFS.
 3. **Make the alarms land.** Configure the SMTP server (**Settings > Emails > SMTP server**), set CMC email recipients to a monitored, shared destination, fill in the emergency contacts, and confirm a message arrives. Then create the `builtin:cluster-events-notification-settings` object with `sendEmail: true` for every configurable §7 event — don't rely on the default, because the docs disagree on whether truncation and Adaptive Load Reduction email when no object exists (§6.2).
 4. **Read what doesn't email.** Review the CMC **Events** list at least weekly for the events that are never emailed — backup problems first.
-5. **Know your self-monitoring option.** Work out whether you have local (DDU), hosted (Enterprise Success) or private (license-consuming) self-monitoring, and bookmark the dashboard you'd actually open.
+5. **Know your self-monitoring option.** Work out whether you have local (check your CMC; the docs disagree on whether it needs DDU licensing), hosted (Enterprise Success) or private (license-consuming) self-monitoring, and bookmark the dashboard you'd actually open.
 6. **Add one external check.** Poll `/api/v1.0/onpremise/cluster` from outside the cluster and alert on any node not `RUNNING`.
 7. **Walk the layers weekly, bottom-up**: nodes → storage → capacity → connectivity → lifecycle. The rest of this series is one notebook per layer.
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-08: Multi-Cloud Observability Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers strategies for building unified observability across multiple cloud providers with Dynatrace. You will learn how to create cross-cloud dashboards, establish consistent naming conventions, build unified alerting, compare costs across providers, and implement governance patterns for multi-cloud environments.</p>
@@ -181,7 +181,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:metrics:read</code>, <code>storage:entities:read</code> + <code>storage:smartscape:read</code>, <code>storage:logs:read</code>, <code>storage:buckets:read</code> (Grail IAM permissions)</td>
+<td><code>storage:metrics:read</code>, <code>storage:entities:read</code> + <code>storage:smartscape:read</code>, <code>storage:logs:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code>, <code>storage:buckets:read</code> (Grail IAM permissions)</td>
 </tr>
 <tr>
 <td><strong>Cloud Integrations</strong></td>
@@ -327,7 +327,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><code>dt.entity.aws_lambda_function</code></td>
 <td><code>dt.entity.azure_web_app</code></td>
-<td><code>dt.entity.cloud_application</code></td>
+<td><code>dt.entity.cloud:gcp:cloud_function</code> (Cloud Run: <code>dt.entity.cloud:gcp:cloud_run_revision</code>)</td>
 </tr>
 <tr>
 <td><code>dt.entity.relational_database_service</code></td>
@@ -337,7 +337,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services">AWS integration (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration">Azure Native Dynatrace Service (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform">Google Cloud integration (DT docs)</a> — the provider-specific entity coverage behind both tables. Every entity type in this section was confirmed present in <code>dt.semantic_dictionary.models</code> on 08/27/2026 (the two GCP compute/database types re-checked 09/24/2026). <strong>Dictionary:</strong> note the grain distinction — <code>dt.entity.kubernetes_node</code> (worker nodes, 30 on the validation tenant) is <strong>not</strong> interchangeable with <code>dt.entity.cloud_application_instance</code> (pods, 2,611 over the same window); substituting one for the other over-counts by roughly 87×.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services">AWS integration (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration">Azure Native Dynatrace Service (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform">Google Cloud integration (DT docs)</a> — the provider-specific entity coverage behind both tables. Every entity type in this section was confirmed present in <code>dt.semantic_dictionary.models</code> on 08/27/2026 (the two GCP compute/database types re-checked 09/24/2026; <code>dt.entity.cloud:gcp:cloud_function</code> and <code>…:cloud_run_revision</code> read 11/27/2026). <code>dt.entity.cloud_application</code> is not a GCP serverless type: its dictionary description reads <em>&quot;Kubernetes workloads (e.g., Deployments, Statefulsets, Daemonsets, Jobs, Cronjobs, ...) are modeled as cloud applications.&quot;</em> <strong>Dictionary:</strong> note the grain distinction — <code>dt.entity.kubernetes_node</code> (worker nodes, 30 on the validation tenant) is <strong>not</strong> interchangeable with <code>dt.entity.cloud_application_instance</code> (pods, 2,611 over the same window); substituting one for the other over-counts by roughly 87×.</sub></p>
 </blockquote>
 <p><a id="cross-cloud-queries"></a></p>
 <h2>3. Cross-Cloud Comparison Queries</h2>
@@ -347,9 +347,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 // window (the last 2 hours), which is the current inventory; from:-7d also counts instances that
 // were replaced in the week (85 vs 1,439 EC2 nodes on the validation tenant, 10/02/2026).
 smartscapeNodes {&quot;AWS_EC2_INSTANCE&quot;, &quot;AWS_LAMBDA_FUNCTION&quot;,
-                 &quot;AZURE_MICROSOFT_COMPUTE_VIRTUALMACHINES&quot;, &quot;AZURE_MICROSOFT_WEB_SITES&quot;}
+                 &quot;AZURE_MICROSOFT_COMPUTE_VIRTUALMACHINES&quot;, &quot;AZURE_MICROSOFT_WEB_SITES&quot;,
+                 &quot;GCP_COMPUTE_GOOGLEAPIS_COM_INSTANCE&quot;, &quot;GCP_RUN_GOOGLEAPIS_COM_SERVICE&quot;}
 | summarize {resource_count = count()}, by:{type}
-| fieldsAdd provider = if(startsWith(type, &quot;AWS_&quot;), then: &quot;AWS&quot;, else: &quot;Azure&quot;)
+| fieldsAdd provider = if(startsWith(type, &quot;AWS_&quot;), then: &quot;AWS&quot;,
+                       else: if(startsWith(type, &quot;AZURE_&quot;), then: &quot;Azure&quot;, else: &quot;GCP&quot;))
 | sort provider asc, resource_count desc
 
 // Classic alternative (dt.entity.* is deprecated but still functional): on Clouds-app connections
@@ -529,7 +531,7 @@ fetch logs, from:-6h
 <pre><code class="language-dql">// Active problems grouped by category
 fetch dt.davis.problems, from:-24h
 | filter event.status == &quot;ACTIVE&quot;
-| summarize active_count = countDistinct(event.id), by:{event.category}
+| summarize active_count = countDistinctExact(event.id), by:{event.category}
 | sort active_count desc
 </code></pre>
 <h3>Service Error Rate (Unified)</h3>
@@ -543,9 +545,12 @@ fetch dt.davis.problems, from:-24h
 // Group by dt.service.name (corrected 09/24/2026): service.name is the OTel resource attribute and
 // was null on 75,781 of 82,406 server spans in one hour (09/24/2026), so grouping by it put most of
 // the estate in one null bucket. dt.service.name is the detected service and was set on all of them.
+//
+// Count HTTP 5xx too: some 5xx server spans carry no error status (SPANS-99 § 4). Over 24 h on
+// the validation tenant (12/02/2026) server-span errors went from 1,393 to 1,644 with the 5xx clause.
 fetch spans, from:-1h
 | filter span.kind == &quot;server&quot;
-| summarize {total = count(), errors = countIf(span.status_code == &quot;error&quot;)}, by:{dt.service.name}
+| summarize {total = count(), errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)}, by:{dt.service.name}
 | fieldsAdd error_pct = errors * 100.0 / total
 | filter total &gt; 10
 | sort error_pct desc
@@ -688,7 +693,7 @@ timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24
 <tbody>
 <tr>
 <td><strong>Access control</strong></td>
-<td>Segments by cloud provider + environment; IAM policies per team</td>
+<td>IAM policies per team; segments by cloud provider + environment are views, not access restrictions</td>
 </tr>
 <tr>
 <td><strong>Tagging compliance</strong></td>
@@ -708,6 +713,9 @@ timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility">Segment visibility (DT docs)</a> — <em>&quot;Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission.&quot;</em></sub></p>
+</blockquote>
 <h3>Tagging Compliance Check</h3>
 <pre><code class="language-dql">// Find hosts with no tags (potential compliance issue)
 //
@@ -733,7 +741,7 @@ fetch dt.entity.host, from:-7d
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 // Note: entity tags are not a flat &quot;tags&quot; field on Smartscape (resolve via getNodeField).
 </code></pre>
-<h3>Vulnerability Overview</h3>
+<h3>Problem Breakdown by Category and Status</h3>
 <pre><code class="language-dql">// Problem breakdown by category and status over the last 7 days
 //
 // Corrected 08/12/2026: the old cell filtered `event.category == &quot;SECURITY&quot;`, a value
@@ -743,7 +751,7 @@ fetch dt.entity.host, from:-7d
 // never match&quot;. Application-security findings are NOT Davis problems: they live in the
 // security.events / vulnerability data objects and are covered by the APPSEC series.
 fetch dt.davis.problems, from:-7d
-| summarize problem_count = countDistinct(event.id), by:{event.category, event.status}
+| summarize problem_count = countDistinctExact(event.id), by:{event.category, event.status}
 | sort problem_count desc
 </code></pre>
 <h3>Multi-Cloud Governance Best Practices</h3>

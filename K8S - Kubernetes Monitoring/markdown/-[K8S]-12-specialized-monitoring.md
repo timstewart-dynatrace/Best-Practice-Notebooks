@@ -1,6 +1,6 @@
 # K8S-12: Specialized Monitoring Scenarios
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 11/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 12/03/2026
 
 ## NGINX Ingress, Code-Module Delivery, Resource Tuning, and StatsD Ingestion
 This notebook covers specialized monitoring scenarios including NGINX Ingress Controller instrumentation, how code modules reach pods (image volumes, CSI driver, ephemeral volumes), resource sizing, and StatsD metric ingestion on Kubernetes.
@@ -45,12 +45,14 @@ The NGINX Ingress Controller is often the entry point for all external traffic. 
 
 | Requirement | Details |
 |-------------|----------|
-| OneAgent version | 1.227+ |
+| OneAgent | Running and *"capable of instrumenting the ingress-nginx containers"* before you change the ConfigMap. The page names no minimum OneAgent version |
 | Pod naming | Pod or container name must contain `ingress-nginx-` or `nginx-ingress-` |
 | Architecture | *"ARM64 architecture is not supported."* |
 | Controller type | The official Kubernetes ingress-nginx controller. The F5 NGINX ingress controller is instrumented automatically; derivatives such as Bitnami's are not supported by these steps |
 
 ### Configuration Steps
+
+> **Warning:** *"Ensure that OneAgent is running and capable of instrumenting the ingress-nginx containers when applying changes to the ingress-nginx ConfigMap. If these conditions are not met, NGINX will fail to start."* ([Instrument ingress-nginx (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/instrument-nginx))
 
 **Step 1: Edit the ingress-nginx-controller ConfigMap**
 
@@ -104,7 +106,7 @@ kubectl -n ingress-nginx logs -l app.kubernetes.io/name=ingress-nginx | grep -i 
 ```dql
 // Check if NGINX Ingress spans are arriving
 // dt.service.name, not service.name: service.name is the OpenTelemetry resource attribute and is
-// absent on OneAgent spans (on the validation tenant, 10/02/2026, it was set on 4,258 of 304,602
+// rare on OneAgent spans (on the validation tenant, 10/02/2026, it was set on 4,258 of 304,602
 // spans carrying k8s.namespace.name). dt.service.name is set on every span.
 fetch spans, from:-1h
 | filter contains(dt.service.name, "nginx") or contains(dt.service.name, "ingress")
@@ -161,6 +163,7 @@ The documented migration direction is **CSI → ephemeral**. The Dynatrace how-t
 **Step 1 — Enable migration mode.** The CSI DaemonSet keeps running (so existing mounts can be cleanly unmounted) while new injections switch to ephemeral volumes:
 
 ```bash
+# Helm 4.0+: replace --atomic with --rollback-on-failure
 helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --namespace dynatrace \
   --reset-then-reuse-values \
@@ -186,6 +189,7 @@ kubectl get pods --all-namespaces -o jsonpath='{range .items[?(@.spec.volumes[*]
 **Step 4 — Only then disable the CSI driver.** *"Any pods that still rely on CSI mounts will fail to function after the CSI driver is disabled."* — never set `csidriver.enabled=false` before Step 3 comes back empty:
 
 ```bash
+# Helm 4.0+: replace --atomic with --rollback-on-failure
 helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
   --namespace dynatrace \
   --reset-then-reuse-values \
@@ -195,7 +199,7 @@ helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
 
 Roll it per cluster rather than fleet-wide, and re-check pod-start latency at your busiest node density before committing.
 
-> <sub>Source: [Migrate from CSI driver to ephemeral volumes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/csi-to-ephemeral-volumes), read 09/18/2026.</sub>
+> <sub>Sources: [Migrate from CSI driver to ephemeral volumes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/csi-to-ephemeral-volumes), read 09/18/2026; [full-stack-observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure"*, read 12/01/2026.</sub>
 
 ### CSI Driver Container Structure
 
@@ -552,7 +556,6 @@ env:
 | Requirement | Details |
 |-------------|----------|
 | **API Token** | `metrics.ingest` scope |
-
 | **Environment URL** | `https://<env-id>.live.dynatrace.com` |
 | **Collector Image** | `otel/opentelemetry-collector-contrib` (includes StatsD receiver) |
 
@@ -582,7 +585,7 @@ metrics from:-1h
 |-------|-------|----------|
 | Module load fails | Wrong architecture | ARM64 is not supported |
 | No spans from ingress | Pod name mismatch | Pod or container name must contain `ingress-nginx-` or `nginx-ingress-` |
-| Partial traces | OneAgent version | Upgrade to 1.227+ |
+| Partial traces | OneAgent version | Upgrade OneAgent, and check that the NGINX version your controller ships is listed in [NGINX support (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support/application-software/nginx#nginx-versions) |
 
 ```bash
 # Debug NGINX module loading
@@ -617,11 +620,11 @@ kubectl -n dynatrace logs -l app.kubernetes.io/component=csi-driver -c server
 
 ```bash
 # Check OTel collector logs for StatsD errors
-kubectl logs -l app=otel-collector-statsd --tail=50
+kubectl logs -n monitoring -l app=otel-collector-statsd --tail=50
 
 # Test UDP connectivity to the collector
 kubectl run statsd-test --rm -it --image=busybox -- \
-  sh -c 'echo "test.metric:1|c" | nc -u -w1 otel-collector-statsd 8125'
+  sh -c 'echo "test.metric:1|c" | nc -u -w1 otel-collector-statsd.monitoring.svc.cluster.local 8125'
 ```
 
 ### Resource Exhaustion

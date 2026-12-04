@@ -1,12 +1,12 @@
 # NRLC-02: NRQL → DQL Translation
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 2 of 9 | **Created:** April 2026 | **Last Updated:** 10/31/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 2 of 9 | **Created:** April 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
 Query translation is the technical core of any New Relic → Dynatrace migration. NRQL is SQL-like and declarative; DQL is pipeline-based. A direct string substitution doesn't work — the structure, source resolution, and time semantics all differ. This deep dive covers the **architecture and behavior of the open-source [`nrql-engine`](https://github.com/timstewart-dynatrace/nrql-engine) compiler** (292 tested patterns, AST-based), the translation surface it covers, the confidence scoring it produces, the gaps it flags for manual review, and the patterns to recognize when reading its output.
 
-The TypeScript `nrql-engine` and the Python compiler in `Dynatrace-NewRelic/compiler/` are **pinned to each other via the Phase 19b regression suite** (`test_phase19b_engine_parity.py` in CI) — drift on either side trips the test. Both expose the same 292-pattern surface with identical confidence scoring.
+The TypeScript `nrql-engine` and the Python compiler in `Dynatrace-NewRelic/compiler/` share three compiler items pinned by the **Phase 19b regression suite** (`test_phase19b_engine_parity.py` in CI): shorthand expansion, Kubernetes metric overrides plus the entity-field map, and DQL-fixer rule coverage. The suite does not pin the translation patterns. The two compilers share the confidence bands (§4) but not the scoring formulas.
 
 ---
 
@@ -36,15 +36,15 @@ The TypeScript `nrql-engine` and the Python compiler in `Dynatrace-NewRelic/comp
 
 ## Engine Support (Phase 19b)
 
-The compiler is exposed through three projects (all pinned to the same 292-pattern surface via Phase 19b):
+The compiler is exposed through three projects (Phase 19b pins shorthand expansion, Kubernetes metric overrides and DQL-fixer coverage between the Python compiler and `nrql-engine`):
 
 | Surface | Module / CLI |
 |---------|--------------|
 | Single NRQL query | `migrate.py compile "<nrql>"` or `nrql-translator query` |
 | Batch translation | `migrate.py batch --file queries.csv` or `nrql-translator excel` |
-| Translate + auto-fix + post-processing | `migrate.py convert --file queries.txt` (wraps compile + DQLFixer + Phase 19 apdex/compare/rate/percentage uplift) |
-| Validate syntax only | `migrate.py compile --validate` |
-| Shorthand pre-expand (`Distributed*`, `Mobile*`, `Lambda*`, etc.) | `compiler/shorthands.py` (9 patterns; Phase 19b) |
+| Translate + auto-fix + post-processing | `migrate.py convert "<nrql>"` (one query; for a file of queries use `migrate.py compile --file …` or `migrate.py batch --file …`; wraps compile + DQLFixer + Phase 19 apdex/compare/rate/percentage uplift) |
+| Validate against a live tenant (needs `DYNATRACE_ENVIRONMENT_URL` and `DYNATRACE_OAUTH_TOKEN`; with only `DYNATRACE_API_TOKEN` the tool prints *"Live validation skipped"* and validates nothing; [registry/environment.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/registry/environment.py)) | `migrate.py compile --validate` |
+| Shorthand pre-expand (`averageDuration`, `apdexScore`, `errorRate`, `throughput`, etc.) | `compiler/shorthands.py` (9 patterns; Phase 19b) |
 | DQL auto-fix rules | `validators/dql_fixer.py` (24 methods; Phase 19b one-to-one with TS `dql-fixer.ts`) |
 
 See §1 APM of the [coverage matrix (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md) for the full NRQL event-class → DT data-object mapping (Transaction, Span, Log, Metric, SystemSample, PageView, MobileSession, SyntheticCheck, and custom event types).
@@ -62,7 +62,7 @@ Early translation tools used regular expressions: find `SELECT count(*)`, replac
 | Time expressions | `SINCE 1 day ago UNTIL 1 hour ago` vs. `SINCE bin(now(), 24h)` need semantic awareness |
 | Compound `WHERE` with mixed operators | Operator precedence requires a parser |
 
-[`nrql-engine`](https://github.com/timstewart-dynatrace/nrql-engine) replaced an early 2,197-line regex translator with a proper compiler. The result: 292 tested translation patterns, **1,200+ unit tests in the Python orchestrator (post-Phase-24)**, and the ability to translate complex queries that the regex tool silently produced wrong DQL for. Phase 19b added a CI parity job (`test_phase19b_engine_parity.py`) that pins the Python compiler to the TS `nrql-engine` — drift on either side trips the test.
+[`nrql-engine`](https://github.com/timstewart-dynatrace/nrql-engine) replaced an early 2,197-line regex translator with a proper compiler. The result: 292 tested translation patterns, **1,200+ unit tests in the Python orchestrator (post-Phase-24)**, and the ability to translate complex queries that the regex tool silently produced wrong DQL for. Phase 19b added a CI parity job (`test_phase19b_engine_parity.py`) that pins three compiler items (shorthand expansion, Kubernetes metric overrides plus the entity-field map, DQL-fixer rule coverage) between the Python compiler and the TS `nrql-engine` — drift on either side trips the test.
 
 <a id="pipeline"></a>
 ## 2. Compiler Pipeline
@@ -118,7 +118,7 @@ For environments where SVG doesn't render
 <a id="surface"></a>
 ## 3. Translation Surface
 
-**Supported NRQL clauses:** `SELECT`, `FROM`, `WHERE`, `FACET`, `TIMESERIES`, `LIMIT`, `ORDER BY`, `COMPARE WITH`, `SINCE`, `UNTIL`
+**Supported NRQL clauses:** `SELECT`, `FROM`, `WHERE`, `FACET`, `TIMESERIES`, `LIMIT`, `ORDER BY`, `COMPARE WITH`
 
 **Supported aggregations:** `count`, `average`/`avg`, `sum`, `min`, `max`, `uniqueCount`, `percentile`, `latest`, `earliest`, `uniques`, `median`, `stddev`, `rate`, `percentage`, `cdfPercentage`, `filter`, `histogram`, `funnel`, `apdex` (with caveats)
 
@@ -130,9 +130,10 @@ For environments where SVG doesn't render
 - `WHERE` with `AND` / `OR` / `NOT` / `IN` / `LIKE` / regex
 
 **Partial / produces warnings:**
-- `apdex()` — emits DQL with TODO marker; threshold needs config
+- `SINCE` / `UNTIL` — parsed, but dropped from the output; add `from:` / `to:` by hand (§8)
+- `apdex()` — decomposed into `countIf()` buckets (satisfied, plus tolerating × 0.5, over the count) with a compiler warning; check the threshold
 - `bytecountestimate()` — no DQL equivalent; recommend reformulation
-- `funnel()` — multi-stage; emitted as nested append/join with manual review note
+- `funnel()` — multi-stage; emitted as one `countIf()` per step, with conversion rates and a compiler warning
 
 **Not supported:**
 - `cohort()` — retention analysis is a different DT capability (Dynatrace Intelligence or custom DQL)
@@ -146,9 +147,9 @@ Every translation gets a confidence label and a 0–100 score. The scoring is ru
 
 | Confidence | Score | Meaning |
 |-----------|-------|---------|
-| **HIGH** | 90–100 | Pattern fully covered; structural and semantic equivalence |
-| **MEDIUM** | 60–89 | Translation correct in common case; edge cases (NULLs, empty sets, time boundaries) need spot-check |
-| **LOW** | 0–59 | Manual review required; one or more constructs lack a direct equivalent |
+| **HIGH** | 80–100 | Pattern fully covered; structural and semantic equivalence |
+| **MEDIUM** | 50–79 | Translation correct in common case; edge cases (NULLs, empty sets, time boundaries) need spot-check |
+| **LOW** | 0–49 | Manual review required; one or more constructs lack a direct equivalent |
 
 ### What lowers confidence
 
@@ -157,14 +158,14 @@ Every translation gets a confidence label and a 0–100 score. The scoring is ru
 | Use of `apdex()` | LOW (threshold not portable) |
 | Use of `funnel()` | LOW (multi-stage; manual review) |
 | Subquery with `lookup` | MEDIUM (correctness depends on lookup data) |
-| `SLIDE BY` | LOW: the compiler emits `rolling()`, and DQL has no such function (`UNKNOWN_FUNCTION`). Rewrite it by hand per §8 |
+| `SLIDE BY` | Not lowered enough: the compiler deducts 10 points for its one SLIDE BY warning, so a query with no other issue scores 90 (**HIGH**; [compiler.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/compiler/compiler.py)), yet the output fails. It emits `rolling()`, and DQL has no such function (`UNKNOWN_FUNCTION`). Review every SLIDE BY translation whatever its score, and rewrite it by hand per §8 |
 | Nested `if()` in `FACET CASES` | MEDIUM (emits nested DQL; review structure) |
 | `COMPARE WITH` | MEDIUM (emits append + time-shift; verify alignment) |
 | Standard `SELECT count(*) FROM X WHERE Y FACET Z TIMESERIES` | HIGH |
 
 ### Acting on Confidence
 
-- **HIGH** → trust the translation; sample-validate 5–10% during dual-run
+- **HIGH** → trust the translation; sample-validate 5–10% during dual-run. Confidence does not cover the request-root filter: add it to compiled `Transaction` queries first (§6)
 - **MEDIUM** → 100% review during dual-run; verify edge cases
 - **LOW** → hand-translate or reformulate the requirement; do not auto-import
 
@@ -198,11 +199,11 @@ SELECT percentage(count(*), WHERE status = 200) FROM Transaction
 **DQL:**
 ```dql
 fetch spans, from:-1h
-| filter isNotNull(endpoint.name) and isNotNull(http.response.status_code)
+| filter isNotNull(endpoint.name)
 | summarize success_pct = 100.0 * countIf(http.response.status_code == 200) / count()
 ```
 
-Confidence: **HIGH (95)** only when the status field is mapped. Dynatrace spans carry the HTTP status as `http.response.status_code` (`stable`, type `long`) — map NR `httpResponseCode` / `http.statusCode` / `status` to it. A literal translation to `status == 200` or `http.status_code == 200` runs without error and returns 0% or close to it: neither field is in the semantic dictionary, and on the validation tenant, over request spans, they gave 0% and 13.5% where `http.response.status_code` gave 89.6% (10/05/2026).
+Confidence: **HIGH (95)** only when the status field is mapped. Dynatrace spans carry the HTTP status as `http.response.status_code` (`stable`, type `long`) — map NR `httpResponseCode` / `http.statusCode` / `status` to it. A literal translation to `status == 200` or `http.status_code == 200` runs without error and returns 0% or close to it: neither is a span field in the semantic dictionary, and on the validation tenant, over request spans, they gave 0% and 1.7% where `http.response.status_code` gave 76.5% (12/01/2026). Keep every request span in the denominator: NR `percentage()` returns *"the percentage of a target data set that matches some condition"* ([NRQL functions (New Relic docs)](https://docs.newrelic.com/docs/nrql/nrql-syntax-clauses-functions/)), and here the target data set is every `Transaction`, including those with no HTTP status. Adding `isNotNull(http.response.status_code)` to the filter shrinks the denominator; on the same data it raised the result to 89.9%.
 
 ### Rate (decomposed)
 
@@ -215,10 +216,11 @@ SELECT rate(count(*), 1 minute) FROM Transaction
 ```dql
 fetch spans, from:-1h
 | filter isNotNull(endpoint.name)
-| makeTimeseries requests = count(), interval:1m
+| summarize requests = count()
+| fieldsAdd requests_per_min = requests / 60.0
 ```
 
-Confidence: **HIGH (90)** — NRQL `rate(count, N)` is structurally a per-interval count. Over event data DQL expresses it with `makeTimeseries`; `timeseries` reads stored metrics and needs a metric key (`timeseries count = count()` fails with *missing: metricKey*). For request counts, `timeseries requests = sum(dt.service.request.count, rollup: sum), interval:1m, from:-1h` reads the same rate from the service metric.
+Confidence: **HIGH (90)** — without `TIMESERIES`, New Relic returns one rate averaged over the window, so the DQL divides the window's count by its length in minutes (60 for one hour; `60.0` avoids integer division). With `TIMESERIES`, NRQL `rate(count, N)` is a per-interval count: over event data DQL expresses it with `makeTimeseries requests = count(), interval:1m`; `timeseries` reads stored metrics and needs a metric key (`timeseries count = count()` fails with *missing: metricKey*). For request counts, `timeseries requests = sum(dt.service.request.count, rollup: sum), interval:1m, from:-1h` reads the same rate from the service metric.
 
 ### COMPARE WITH (time-shifted append)
 
@@ -240,6 +242,8 @@ fetch spans, from:-1d
 ```
 
 Confidence: **MEDIUM (75)** — verify the time alignment; DT default behavior on `append` may need a join for visualization.
+
+The compiler does not produce these windows: for event and span queries it drops `SINCE` and always builds the previous window as `from:now()-<shift>-1h, to:now()-<shift>`, one hour, whatever the query's window (metric `timeseries` queries get `shift:` instead, §8) ([emitter.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/compiler/emitter.py)). Replace both windows with the ones in this example.
 
 ### Subquery via lookup
 
@@ -281,6 +285,8 @@ NRQL's `FROM` references NR event classes; DQL's `fetch` references Grail data o
 | `SyntheticCheck` | `fetch dt.synthetic.events` + `filter in(event.type, {"http_monitor_execution", "browser_monitor_execution"})` | For availability, also `filter not(coalesce(execution.retry_on_error, false) and result.state == "FAIL")` — a retried browser failure is otherwise counted twice |
 | Custom event type | `fetch bizevents` or `fetch events` | Depends on ingest mapping |
 
+**The compiler does not add the request-root filter.** A compiled `FROM Transaction` query reads every span: add `filter isNotNull(endpoint.name)` to it, whatever its confidence. Over one hour on the validation tenant, `fetch spans` returned 249,521 spans against 77,038 request roots, about 3.2× (11/23/2026). A compiled `FROM TransactionError` query filters on `request.is_failed == true`; on the validation tenant every such span was a request root (3,642 of 3,642, 11/23/2026).
+
 The compiler picks the `fetch` source from a built-in lookup. There is no CLI flag to override it — if your NR custom event lands in a different DT data object, edit the translated DQL.
 
 <a id="function-mapping"></a>
@@ -297,15 +303,15 @@ The compiler picks the `fetch` source from a built-in lookup. There is no CLI fl
 | `percentile(field, 95)` | `percentile(field, 95)` | DQL uses positional; NRQL uses positional |
 | `median(field)` | `median(field)` | |
 | `stddev(field)` | `stddev(field)` | on a duration field use `stddev(duration / 1ms)` — `stddev(duration)` returns 0 with no warning |
-| `latest(field)` | `takeLast(field)` | with `sort start_time desc` on spans, `sort timestamp desc` on logs, if needed |
+| `latest(field)` | `takeLast(field)` | with `sort start_time asc` on spans, `sort timestamp asc` on logs (after a descending sort `takeLast` returns the oldest value) |
 | `earliest(field)` | `takeFirst(field)` | |
 | `uniques(field)` | `collectDistinct(field)` | |
-| `rate(count(*), 1 minute)` | `makeTimeseries count(), interval:1m` | structural rewrite; `timeseries` needs a metric key |
+| `rate(count(*), 1 minute)` | `summarize n = count()` then `fieldsAdd per_min = n / <window in minutes>.0`; with `TIMESERIES`, `makeTimeseries count(), interval:1m` | without `TIMESERIES` NR returns one value averaged over the window; `timeseries` needs a metric key |
 | `percentage(count(*), WHERE x)` | `100.0 * countIf(x) / count()` | |
 | `filter(count(*), WHERE x)` | `countIf(x)` | |
 | `histogram(field, ...)` | `summarize ..., by:{bin(field, N)}` | bucket-based; on a duration use a duration width, e.g. `bin(duration, 100ms)` (`bin` has no `width:` parameter) |
-| `apdex(field, t:N)` | flagged TODO; manual config | DT uses Apdex via Dynatrace Intelligence or custom DQL |
-| `funnel(...)` | flagged; nested append/join skeleton | manual review |
+| `apdex(field, t:N)` | `countIf()` buckets, with a compiler warning; check the threshold | DT uses Apdex via Dynatrace Intelligence or custom DQL |
+| `funnel(...)` | one `countIf()` per step, with a compiler warning | manual review |
 | `cohort(...)` | unsupported | use Dynatrace Intelligence or custom DQL |
 
 <a id="time-mapping"></a>
@@ -317,7 +323,7 @@ The compiler picks the `fetch` source from a built-in lookup. There is no CLI fl
 | `SINCE 1 day ago UNTIL 1 hour ago` | `from:-1d, to:-1h` |
 | `SINCE '2026-04-14 00:00:00'` | `from:"2026-04-14T00:00:00Z"` |
 | `TIMESERIES 5 minutes` | `interval:5m` |
-| `TIMESERIES MAX` | omit `interval:` — `makeTimeseries` / `timeseries` choose the interval automatically (`interval: auto` does not parse) |
+| `TIMESERIES MAX` | `bins:366` — NRQL's bucket maximum. DQL rounds to a nearby interval (3 minutes over 1 day, where NRQL gives 4). Omitting `interval:` lets `makeTimeseries` / `timeseries` choose a much coarser interval (10 minutes over 1 day), which corresponds to `TIMESERIES AUTO` (`interval: auto` does not parse) |
 | `TIMESERIES 5 minutes SLIDE BY 1 minute` | no direct equivalent. For counts and sums, query at the slide step and sum a moving window: `interval:1m` then `fieldsAdd c_5m = arrayMovingSum(c, 5)` (the first four points cover partial windows). A sliding average or percentile has no exact equivalent — review by hand. `bin()` produces fixed, non-overlapping buckets, not a sliding window |
 | `COMPARE WITH 1 week ago` | the **same window, shifted back 168 h**: `timeseries …, shift:-168h` in an `append` for metrics, or a second `fetch` whose `from:` / `to:` are both moved back 168 h (`SINCE 1 day ago` → `from:-192h, to:-168h`, as in §5). Not `from:-2w, to:-1w`, which compares a whole week against a one-day window |
 
@@ -328,17 +334,17 @@ timeseries current = sum(dt.service.request.count, rollup: sum), from:-1d, inter
 | append [timeseries previous = sum(dt.service.request.count, rollup: sum), from:-1d, interval:1h, shift:-168h]
 ```
 
-The compiler normalizes all time expressions to absolute or relative DQL forms. A common gotcha: NRQL's default time window (1 hour) differs from DQL's defaults; the compiler always emits an explicit `from:` to avoid this.
+The compiler converts `TIMESERIES` intervals and `COMPARE WITH` shifts, not the query window. A common gotcha: NRQL's default time window (1 hour) differs from DQL's defaults; the compiler drops `SINCE`/`UNTIL`, so add `from:`/`to:` yourself using the table above, or let the dashboard timeframe apply.
 
 <a id="gaps"></a>
 ## 9. Unsupported NRQL — What to Do
 
-When the compiler emits LOW confidence or a TODO marker:
+When the compiler emits LOW confidence or a warning:
 
 | Symptom | Cause | Action |
 |---------|-------|--------|
-| Translation contains `// TODO: APDEX_THRESHOLD` | NRQL `apdex(field, t:0.5)` — threshold doesn't translate | Configure DT Apdex calculation separately or use Dynatrace Intelligence SLO with target value |
-| Translation contains `// TODO: FUNNEL_STAGES` | Multi-stage funnel | Emit per-stage metrics + custom DQL with `lookup` chain |
+| Warning `apdex(t:…) decomposed into multi-step` | NRQL `apdex(field, t:0.5)` — the threshold becomes fixed `countIf()` duration buckets | Configure DT Apdex calculation separately or use Dynatrace Intelligence SLO with target value |
+| Warning `FUNNEL decomposed into N countIf() steps` | Multi-stage funnel | Emit per-stage metrics + custom DQL with `lookup` chain |
 | Compiler returns `success: false` | Unparseable NRQL (likely malformed or uses a private NR feature) | Hand-translate; capture in gap-analysis |
 | LOW confidence on subquery | `lookup` target not validated against Grail | Check that the looked-up data exists as queryable Grail content |
 | LOW confidence on custom event type | Source mapping unknown | Add a source mapping override or route the data via OpenPipeline first |
@@ -387,10 +393,10 @@ npm run cli -- excel dashboards.xlsx --output dashboards-dql.xlsx
 
 ### Notebook output
 
-The translator can emit a Dynatrace notebook from a `*_ast_test.json` file. It does not read a CSV:
+The translator can emit Dynatrace notebook JSON (not a Jupyter `.ipynb`) from a `*_ast_test.json` file. It does not read a CSV:
 
 ```bash
-npm run cli -- notebook dashboard_ast_test.json -o migrated-dashboard.ipynb
+npm run cli -- notebook dashboard_ast_test.json -o migrated-dashboard_notebook.json
 ```
 
 
@@ -412,7 +418,7 @@ Translation alone doesn't guarantee correctness. The full loop is:
 NRQL → [compile] → DQL → [syntax validate] → [tenant validate] → [behavioral validate]
 ```
 
-1. **Syntax validate** — the engine's `DQLSyntaxValidator` runs offline pattern checks and makes no network call. With a tenant, `DTEnvironmentRegistry.validate_dql_syntax` submits the query to `POST /platform/storage/query/v1/query:execute`.
+1. **Syntax validate** — the engine's `DQLSyntaxValidator` runs offline pattern checks and makes no network call. With a tenant and `DYNATRACE_OAUTH_TOKEN` set, `DTEnvironmentRegistry.validate_dql_syntax` submits the query to `POST /platform/storage/query/v1/query:execute`.
 2. **Tenant validate** — `DTEnvironmentRegistry` checks that referenced metrics and entities exist in the target tenant. Buckets and OpenPipeline enrichment attributes are not in the registry, so check those by hand (NRLC-08 §3).
 3. **Behavioral validate** — run both NRQL (against NR) and translated DQL (against DT) over the same time window and compare result shape and magnitudes.
 
@@ -420,7 +426,9 @@ NRQL → [compile] → DQL → [syntax validate] → [tenant validate] → [beha
 
 When syntax validation fails, the engine attempts safe corrections before reporting failure:
 
-- Field name normalization (camelCase ↔ snake_case for known mappings)
+- Field-name mapping for a short list of known fields: a backticked camelCase Kubernetes name such as `k8s.podName` becomes `k8s.pod.name` (likewise the container, cluster, namespace, deployment and node names)
+- Operator normalization: `<>` → `!=`, `=` → `==`, `AND` / `OR` / `NOT` → lowercase, `IS NULL` / `IS NOT NULL` → `isNull()` / `isNotNull()`
+- NRQL template variables: `{{var}}` → `$var`
 
 Applied fixes are returned in `result.fixes[]` so reviewers can see what changed.
 

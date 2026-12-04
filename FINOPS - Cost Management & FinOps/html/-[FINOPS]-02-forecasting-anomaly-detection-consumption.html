@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FINOPS-02: Forecasting and Anomaly Detection on DPS Consumption</h1>
 <blockquote>
-<p><strong>Series:</strong> FINOPS — Cost Management &amp; FinOps | <strong>Reference:</strong> 02 — Forecasting and Anomaly Detection on DPS Consumption | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> FINOPS — Cost Management &amp; FinOps | <strong>Reference:</strong> 02 — Forecasting and Anomaly Detection on DPS Consumption | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 11/28/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Knowing <em>current</em> consumption (covered in FINOPS-01) is operational. Knowing <em>projected</em> consumption — and being alerted when the trajectory breaks — is what turns FinOps from a monthly report into a daily control loop. This entry walks through both the native Dynatrace surfaces (Account Management Cost Monitors and Budget Alerts) and the in-tenant DIY surfaces (Davis Predictive AI on <code>dt.billing.*</code> series, plus Workflow-driven burn-rate alerts).</p>
@@ -189,7 +189,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:metrics:read</code> for <code>timeseries dt.billing.*</code> queries; <code>davis:analyzers:execute</code> for <code>timeseries-forecast</code> and <code>seasonal-baseline-anomaly-detector</code>; <code>automation:workflows:write</code> for workflow-based burn-rate alerts; account-level admin or finance role for Cost Monitors and Budget Alerts configuration.</td>
+<td><code>storage:system:read</code> and <code>storage:buckets:read</code> for the <code>fetch dt.system.events</code> queries; <code>storage:metrics:read</code> for <code>timeseries dt.billing.*</code> queries; <code>davis:analyzers:execute</code> for <code>timeseries-forecast</code> and <code>seasonal-baseline-anomaly-detector</code>; <code>automation:workflows:write</code> for workflow-based burn-rate alerts; account-level admin or finance role for Cost Monitors and Budget Alerts configuration.</td>
 </tr>
 <tr>
 <td><strong>FINOPS-01 understanding</strong></td>
@@ -201,6 +201,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">iam-policystatements (DT docs)</a> — <code>storage:system:read</code>: <em>&quot;Grants permission to read records from all system tables&quot;</em>; <code>storage:buckets:read</code>: <em>&quot;Required additionally to a table permission.&quot;</em></sub></p>
+</blockquote>
 <p><a id="short-answer"></a></p>
 <h2>1. Short Answer</h2>
 <table>
@@ -237,7 +240,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Day-over-day or week-over-week comparison</td>
-<td>DIY — DQL with two parallel time ranges; pattern in <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language"><code>dt-dql-essentials</code></a> skill.</td>
+<td>DIY — one DQL fetch over both periods, split by timestamp; pattern in § 5.</td>
 </tr>
 </tbody>
 </table>
@@ -366,28 +369,25 @@ fetch dt.system.events, from:-30d
 | fieldsAdd gib = toDouble(billed_bytes) / 1073741824
 | makeTimeseries daily_gib = sum(gib), by:{ usage.bucket }, interval:24h
 </code></pre>
-<p><strong>Worked example — week-over-week comparison via two parallel time ranges:</strong></p>
+<p><strong>Worked example — week-over-week comparison in one fetch, split by timestamp:</strong></p>
 <pre><code class="language-dql">// Week-over-week log-ingest comparison — this week vs last week
-fetch dt.system.events, from:-14d, to:-7d
+// Corrected 11/20/2026: one fetch over 14 days, split by timestamp. The earlier form started from
+// last week and looked up this week, so a bucket new this week never appeared and a bucket that
+// stopped got a null delta. Now a new bucket has last_week_gib = 0 and a null delta_pct; a stopped
+// bucket reads -100.
+fetch dt.system.events, from:-14d
 | filter event.kind == &quot;BILLING_USAGE_EVENT&quot;
 | filter event.type == &quot;Log Management &amp; Analytics - Ingest &amp; Process&quot;
 | dedup event.id
-| summarize { last_week_gib = sum(toDouble(billed_bytes)) / 1073741824 }, by:{ usage.bucket }
-| lookup [
-    fetch dt.system.events, from:-7d
-    | filter event.kind == &quot;BILLING_USAGE_EVENT&quot;
-    | filter event.type == &quot;Log Management &amp; Analytics - Ingest &amp; Process&quot;
-    | dedup event.id
-    | summarize { this_week_gib = sum(toDouble(billed_bytes)) / 1073741824 }, by:{ usage.bucket }
-  ], sourceField:usage.bucket, lookupField:usage.bucket
-| fieldsAdd this_week_gib = lookup.this_week_gib
-| fieldsAdd delta_pct = round((this_week_gib - last_week_gib) / last_week_gib * 100, decimals: 1)
+| fieldsAdd gib = toDouble(billed_bytes) / 1073741824, this_week = timestamp &gt;= now() - 7d
+| summarize { last_week_gib = sum(if(not(this_week), gib, else: 0.0)), this_week_gib = sum(if(this_week, gib, else: 0.0)) }, by:{ usage.bucket }
+| fieldsAdd delta_pct = if(last_week_gib &gt; 0, round((this_week_gib - last_week_gib) / last_week_gib * 100, decimals: 1))
 | fields usage.bucket, last_week_gib, this_week_gib, delta_pct
 | sort delta_pct desc
 </code></pre>
-<p>Buckets with high positive <code>delta_pct</code> are growing fast and merit a closer look. The pattern generalizes to month-over-month (<code>from:-60d, to:-30d</code> and <code>from:-30d</code>), day-over-day (1d), or any other comparison window.</p>
+<p>Buckets with high positive <code>delta_pct</code> are growing fast and merit a closer look. A bucket that is new this week has <code>last_week_gib = 0</code> and a null <code>delta_pct</code>: read it from <code>this_week_gib</code>. A bucket that stopped reads <code>-100</code>. The pattern generalizes to month-over-month (<code>from:-60d</code> split at <code>now() - 30d</code>), day-over-day (<code>from:-2d</code> split at <code>now() - 1d</code>), or any other comparison window.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL <code>makeTimeseries</code> (DT docs)</a>. The week-over-week <code>lookup</code> pattern is canonical in <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language"><code>dynatrace-dql-examples</code></a> (parameter-level optimization recipes). Both queries are syntactically valid; execution-dependent on having ≥14 days of tenant history. The daily trend query re-executed 10/05/2026 with <code>interval:24h</code> (no notifications; <code>1d</code> raised a deprecated-calendar-duration notice).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL <code>makeTimeseries</code> (DT docs)</a>. The week-over-week query re-executed 11/20/2026 as a single fetch split by timestamp (no notifications); over a 90-day window split at 45 days it returned a bucket new in the second half that the earlier two-range <code>lookup</code> form dropped. Both queries are syntactically valid; execution-dependent on having ≥14 days of tenant history. The daily trend query re-executed 10/05/2026 with <code>interval:24h</code> (no notifications; <code>1d</code> raised a deprecated-calendar-duration notice).</sub></p>
 </blockquote>
 <p><a id="davis-forecast"></a></p>
 <h2>6. DIY — Davis Predictive AI on <code>dt.billing.*</code></h2>
@@ -433,7 +433,7 @@ timeseries hourlyUsage = sum(dt.billing.full_stack_monitoring.usage, rate:1h),
 <ol>
 <li><strong>Trigger:</strong> Schedule — daily at a consistent time (e.g., 09:00 in the platform team's time zone).</li>
 <li><strong>Task 1 — DQL query:</strong> week-over-week per-bucket comparison (the §5 pattern).</li>
-<li><strong>Task 2 — Filter / threshold:</strong> select buckets with <code>delta_pct &gt; 50%</code> (a configurable threshold).</li>
+<li><strong>Task 2 — Filter / threshold:</strong> select buckets with <code>delta_pct &gt; 50%</code> (a configurable threshold), plus new buckets (<code>last_week_gib == 0 and this_week_gib &gt; 0</code>), whose <code>delta_pct</code> is null.</li>
 <li><strong>Task 3 — Notify:</strong> post to Slack / email with the list, linking back to the FINOPS-01 §10 attribution query for drill-down.</li>
 </ol>
 <h3>Recipe — capability-level Davis-forecast workflow</h3>
@@ -513,9 +513,9 @@ timeseries {
 <p><strong>Step 4 — Tune the threshold:</strong></p>
 <p>Start with the analyzer's default tolerance. After the first 2-4 alerts, judge whether each was actionable: a true cost spike, or a known event (a planned rollout, a synthetic-test enable, a one-time job)? Adjust threshold + add filter conditions (e.g., &quot;ignore Tuesday 02:00-04:00 when the weekly cleanup job runs&quot;) to suppress known patterns.</p>
 <p><strong>Step 5 — Pair with bucket-level attribution:</strong></p>
-<p>Capability-level anomaly tells you something is up; FINOPS-01 §10 (per-cost-center attribution) tells you <em>which</em> bucket or team is driving it. Dynatrace's own cost-spike tutorial runs the same two steps: identify the capability, then attribute the spike to the entity, dashboard, workflow, or detector behind it — followed by the conversation with the owning team.</p>
+<p>Capability-level anomaly tells you something is up; FINOPS-01 §10 (per-cost-center attribution) tells you <em>which</em> bucket or team is driving it. Dynatrace's own cost-spike guide ends at the same attribution step: Dynatrace Assist analyzes the consumption behind the cost event and <em>&quot;tells you what caused the spike, for example, the specific host, application, query, dashboard, or workflow responsible&quot;</em> (a preview for selected customers) — followed by the conversation with the owning team.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage-your-costs/control/investigate-a-spike">Trace a cost spike to its root cause (DT docs)</a> — <em>&quot;Identify which DPS capability is driving a cost spike&quot;</em>, then <em>&quot;Attribute the spike to the responsible entity, dashboard, workflow, or detector.&quot;</em> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline">Seasonal baseline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows (DT docs)</a>. The Step 1 input query re-executed 10/05/2026 with grouped aggregations and <code>24h</code> (29 daily points, no notifications); aligned to midnight 11/20/2026 (<code>from:-28d@d, to:@d</code>: 28 complete days, no notifications).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage-your-costs/control/investigate-a-spike">Trace a cost spike to its root cause (DT docs)</a> — <em>&quot;Dynatrace Assist analyzes the consumption behind the cost event and tells you what caused the spike, for example, the specific host, application, query, dashboard, or workflow responsible.&quot;</em>; <em>&quot;Starting a root cause analysis from cost event notifications is available as a preview for selected customers.&quot;</em> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline">Seasonal baseline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows (DT docs)</a>. The Step 1 input query re-executed 10/05/2026 with grouped aggregations and <code>24h</code> (29 daily points, no notifications); aligned to midnight 11/20/2026 (<code>from:-28d@d, to:@d</code>: 28 complete days, no notifications).</sub></p>
 </blockquote>
 <p><a id="native-vs-diy"></a></p>
 <h2>10. When to Use Native vs DIY</h2>

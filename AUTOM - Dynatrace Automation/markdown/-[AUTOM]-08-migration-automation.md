@@ -1,6 +1,6 @@
 # AUTOM-08: Migration Automation
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 11/20/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 11/29/2026
 
 Configuration migration is the process of transferring Dynatrace settings from one environment to another. This is common in tenant consolidation, Managed-to-SaaS migration, and disaster recovery scenarios.
 
@@ -116,7 +116,7 @@ Plan extra time for:
 
 ```bash
 # Set source environment
-export DT_SOURCE_URL="https://source-tenant.live.dynatrace.com"
+export DT_SOURCE_URL="https://<source-env-id>.apps.dynatrace.com"   # platform URL: required with --platform-token
 export DT_SOURCE_TOKEN="<your-source-api-token>"
 export DT_SOURCE_PLATFORM_TOKEN="<your-source-platform-token>"
 
@@ -131,9 +131,11 @@ monaco download \
 
 The platform token is what brings SLOs (`slo-v2`), workflows, documents, Grail buckets and segments into the export — the `--oauth-client-id` / `--oauth-client-secret` pair is the alternative. **Drop it and the export skips every platform type**: an access token alone does not reach the Platform APIs. Monaco prints one `WARN` line per skipped type (`Skipped downloading … due to missing OAuth credentials`) and the download still succeeds, so the gap is easy to miss in a long log. Only a download that requests a *single* platform type with one `--only-*` flag fails outright.
 
+Use the platform URL (`https://<env-id>.apps.dynatrace.com`) whenever a platform token or OAuth client is configured. With a classic `.live.` URL, Monaco stops with *"does not look like a Dynatrace Platform URL"* or *"failed to parse classic environment response payload"*. The `.live.` form works only for a run that authenticates with an access token alone.
+
 The download writes a `manifest.yaml` at the top of `migration-export/` and the configs into a `project/` sub-folder (the default `--project` name).
 
-Sources: [download_configs.go @ v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_configs.go), [download_command.go @ v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_command.go).
+Sources: [download_configs.go @ v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_configs.go), [download_command.go @ v2.30.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/cmd/monaco/download/download_command.go), [metadata.go @ v2.31.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/pkg/client/metadata/metadata.go) — *"does not look like a Dynatrace Platform URL (expected pattern: https://<env-id>.apps.dynatrace.com)"*.
 
 ### Step 2: Review and Clean
 
@@ -195,7 +197,7 @@ Sources: [Manage resources — auth section (DT docs)](https://docs.dynatrace.co
 
 ```bash
 # Set target environment
-export DT_TARGET_URL="https://target-tenant.live.dynatrace.com"
+export DT_TARGET_URL="https://<target-env-id>.apps.dynatrace.com"   # platform URL: required with a platform token
 export DT_TARGET_TOKEN="<your-target-api-token>"
 export DT_TARGET_PLATFORM_TOKEN="<your-target-platform-token>"
 
@@ -263,7 +265,7 @@ The export utility is **not a separate download** — it is the provider binary 
 
 ```bash
 # Linux / macOS
-./terraform-provider-dynatrace -export [-ref] [-migrate] [-import-state] [-id] [-flat] [-exclude] [<resourcename>[=<id>]]
+./terraform-provider-dynatrace -export [-ref] [-migrate] [-import-state] [-id] [-flat] [-exclude] [-admin-access] [<resourcename>[=<id>]]
 
 # Windows
 terraform-provider-dynatrace.exe -export [options] [<resourcename>[=<id>]]
@@ -274,7 +276,7 @@ Credentials are supplied through **environment variables**, not command-line arg
 | Variable | Required | Purpose |
 |----------|----------|---------|
 | `DYNATRACE_ENV_URL` | Yes | Source tenant endpoint |
-| `DYNATRACE_API_TOKEN` | Yes | API token for the source tenant |
+| `DYNATRACE_API_TOKEN` | One credential is required | API token for the source tenant. The export needs at least one of an API token, a platform token, Workload Identity Federation or an OAuth client, not this one specifically |
 | `DT_CLIENT_ID` / `DT_CLIENT_SECRET` / `DT_ACCOUNT_ID` (OAuth client), or `DYNATRACE_PLATFORM_TOKEN` | For platform resources | Workflows, segments, documents and platform SLOs are read through the platform APIs, which an API token alone does not reach |
 | `DYNATRACE_TARGET_FOLDER` | No | Output directory (default: `./configuration`) |
 
@@ -297,7 +299,9 @@ For tenant-to-tenant moves (Managed to SaaS, or consolidation) use `-migrate` ra
 | **Bulk** | `./terraform-provider-dynatrace -export -migrate` | Target tenant is fresh, with no configuration to preserve |
 | **Iterative** | `./terraform-provider-dynatrace -export -migrate -datasources <resourcename>` | Target already holds configuration you must not overwrite |
 
-Export with the environment pointed at the source, then repoint it at the target to apply. The migration guide also documents source-scoped variables (`DYNATRACE_SOURCE_ENV_URL`, `DYNATRACE_SOURCE_API_TOKEN`) so both endpoints can be held at once.
+Export with the environment pointed at the source, then repoint it at the target to apply. The provider also reads source-scoped variables (`DYNATRACE_SOURCE_ENV_URL`, `DYNATRACE_SOURCE_API_TOKEN`), *"the URL of the source Dynatrace environment for migration"* and its token, so both endpoints can be held at once.
+
+Add `-admin-access` to an export that must include OpenPipeline configuration created by other users: it exports *"OpenPipeline resources of all owners, not just the current user's"* and *"Requires the settings:objects:admin permission."*
 
 > **Entity IDs do not survive the move.** A migrated OneAgent can register as a *new* entity in the target, which silently breaks any configuration pinned to an entity ID. Re-check everything that references a specific entity after apply — this is the single most common post-migration surprise.
 
@@ -308,15 +312,16 @@ Output defaults to a **module structure** — one directory per resource family 
 ```text
 configuration/
 ├── main.tf
-├── providers.tf
-├── dynatrace_automation_workflow/   # only when named explicitly — excluded by default
-│   └── *.tf
-├── dynatrace_segment/              # only when named explicitly — excluded by default
-│   └── *.tf
-├── dynatrace_document/             # only when named explicitly — excluded by default
-│   └── *.tf
-├── dynatrace_management_zone_v2/   # classic — present only while the source still has them
-│   └── *.tf
+├── ___providers___.tf
+├── modules/
+│   ├── automation_workflow/   # only when named explicitly — excluded by default
+│   │   └── *.tf
+│   ├── segment/               # only when named explicitly — excluded by default
+│   │   └── *.tf
+│   ├── document/              # only when named explicitly — excluded by default
+│   │   └── *.tf
+│   └── management_zone_v2/    # classic — present only while the source still has them
+│       └── *.tf
 ├── .flawed/              # deprecated configs requiring modification before apply
 └── .requires_attention/  # items missing essentials (e.g. credential payloads the API cannot return)
 ```
@@ -351,7 +356,7 @@ Adding `-import-state` to the original export runs `terraform init` and imports 
 
 The full `-export` flag reference lives in **AUTOM-04 §8**. The end-to-end Managed-to-SaaS Terraform walkthrough — export, triage, repoint, apply, verify — is in **M2S-95 LAB**, and is not repeated here.
 
-Sources: [Terraform export utility (DT docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/terraform/guides/export-utility) — *"These files are moved to .requires_attention"*; [Terraform migration guide (DT docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/terraform/guides/migration); [automation_workflow resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md) — *"This resource is excluded by default in the export utility"* (the `segment`, `document` and `platform_slo` pages say the same); [Provider configuration (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"The Dynatrace platform token used for platform APIs."*
+Sources: [Terraform CLI commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands) — *"Export OpenPipeline resources of all owners, not just the current user's."*; [Terraform export utility (DT docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/terraform/guides/export-utility) — *"These files are moved to .requires_attention"*; [export/initialize.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/initialize.go) — *"enable migration output. mutually exclusive with -ref"*; [config/config.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/provider/config/config.go) — *"No API Token, Platform Token, Workload Identity Federation, or OAuth has been specified for export."*; [envutils/env_vars.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/provider/envutils/env_vars.go) — *"DynatraceSourceEnvURL is the URL of the source Dynatrace environment for migration."*; [automation_workflow resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md) — *"This resource is excluded by default in the export utility"* (the `segment`, `document` and `platform_slo` pages say the same); [Provider configuration (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"The Dynatrace platform token used for platform APIs."*; export source (Dynatrace GitHub): [module.go](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/module.go) writes each resource type to `modules/<type>`, [enums.go](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/enums.go) strips the `dynatrace_` prefix from the folder name, and [environment.go](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/environment.go) writes `main.tf` and `___providers___.tf`
 
 ---
 
@@ -394,7 +399,7 @@ Dynatrace sanctions **three** approaches for Managed-to-SaaS configuration migra
 | Backup/Restore | Monaco or Terraform | |
 | GitOps workflow | Monaco or Terraform | |
 
-Whichever path you pick, one set of settings **never** migrates automatically and must be recreated by hand: extension and cloud credential configurations (AWS, Azure, GCP, Cloud Foundry, Kubernetes), access tokens and personal access tokens, problem-notification integrations (Jira, OpsGenie, PagerDuty, and the rest), mobile symbolication and JavaScript error settings, request naming and merged services, multi-dimensional analysis saved views, account management (users, groups, permissions), tags and custom entity names, and process-grouping rules — which must be migrated *before* the upgrade, not after. Budget for this explicitly: it is the remainder from §1 that takes most of the effort.
+Whichever path you pick, some settings **never** migrate automatically and must be recreated by hand, including: extension and cloud credential configurations (AWS, Azure, GCP, Cloud Foundry, Kubernetes), access tokens and personal access tokens, problem-notification integrations (Jira, OpsGenie, PagerDuty, and the rest), mobile symbolication and JavaScript error settings, request naming and merged services, multi-dimensional analysis saved views, account management (users, groups, permissions), tags and custom entity names, and process-grouping rules — which must be migrated *before* the upgrade, not after. This is a selection: the page's *Settings that require manual migration* list is longer (it also names the credential vault, custom devices, remote environments, and key requests and their references, among others), so use that list as your checklist. Budget for this explicitly: it is the remainder from §1 that takes most of the effort.
 
 Source: [Migrate configuration (DT docs)](https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration).
 
@@ -444,7 +449,7 @@ Run these DQL queries on the target tenant to verify entity counts:
 
 ```dql
 // Verify synthetic monitors — all three monitor types, Smartscape form (preferred for new queries)
-smartscapeNodes "BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITOR", from:-7d
+smartscapeNodes {"BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITOR"}, from:-7d
 | summarize total = count(), by:{type}
 
 // from:-7d matters: without it, smartscapeNodes returns only monitor nodes refreshed in the
@@ -458,11 +463,11 @@ smartscapeNodes "BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITOR
 // comparing source and target.
 //
 // Classic form — still functional, and a genuine fallback (one query per type):
-//   fetch dt.entity.synthetic_test        // browser
+//   fetch dt.entity.synthetic_test, from:-7d        // browser
 //   | summarize total = count()
 //
 // dt.entity.synthetic_test maps to the BROWSER_MONITOR Smartscape node type. Both forms
-// returned the same monitor count when live-verified 07/30/2026, so either works today;
+// returned the same monitor count over the same window (119 browser monitors, from:-7d, 11/29/2026), so either works today;
 // dt.entity.* is deprecated, so prefer the Smartscape form for anything new. Note that
 // dt.entity.* is a lookback view: with a wide window (from:-30d) it also counts monitors
 // deleted inside that window, while smartscapeNodes counts current nodes (re-verified 09/18/2026).
@@ -615,7 +620,6 @@ AUTOM-09 (Terraform GitOps setup recipe) and the appendix LABs (95–98) follow.
 - [Terraform Provider](https://registry.terraform.io/providers/dynatrace-oss/dynatrace)
 - [Dynatrace API Reference](https://docs.dynatrace.com/docs/dynatrace-api)
 - [Terraform export utility (DT docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/terraform/guides/export-utility)
-- [Terraform migration guide (DT docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/terraform/guides/migration)
 - [Migrate configuration — Managed to SaaS (DT docs)](https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg)
 - **M2S series** — for Managed-to-SaaS specific guidance, including the **M2S-95 LAB** Terraform migration walkthrough
 - **DTM series** — the Managed source cluster: run the DTM-99 health-check checklist before exporting configuration from it

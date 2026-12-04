@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-05: PagerDuty &amp; ServiceNow Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Incident Management Automation</h2>
 <p>Integrate Dynatrace workflows with enterprise incident management platforms. This notebook covers PagerDuty and ServiceNow integration patterns, bi-directional sync, and incident lifecycle management.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>automation:workflows:write</code>; <code>storage:events:read</code> for the workflow actor (Problem trigger). To create connections: <code>settings:objects:read</code>, <code>settings:objects:write</code> and <code>settings:schemas:read</code> on the connector's schema (for example <code>app:dynatrace.pagerduty:events-connection</code>). In <strong>Workflows &gt; Settings &gt; Authorization settings</strong>: <code>app-settings:objects:read</code> (both connectors), plus <code>state:app-states:read</code>, <code>state:app-states:write</code> and <code>state:app-states:delete</code> for PagerDuty</td>
+<td><code>automation:workflows:write</code>; <code>storage:events:read</code> for the workflow actor (Problem trigger). To create connections: <code>settings:objects:read</code>, <code>settings:objects:write</code> and <code>settings:schemas:read</code> on the connector's schema (for example <code>app:dynatrace.pagerduty:events-connection</code>). In <strong>Workflows &gt; Settings &gt; Authorization settings</strong>: <code>app-settings:objects:read</code> (both connectors), plus <code>state:app-states:read</code>, <code>state:app-states:write</code> and <code>state:app-states:delete</code> for PagerDuty. To run this notebook's queries: <code>storage:system:read</code> and <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>PagerDuty</strong></td>
@@ -404,6 +404,7 @@ input:
 <p><strong>In Dynatrace:</strong></p>
 <ul>
 <li>Go to <strong>Settings</strong> → <strong>Connections</strong> → <strong>ServiceNow</strong></li>
+<li>Select the <strong>Tables API</strong> tab</li>
 <li>Select <strong>Connection</strong></li>
 <li>Enter:
 <ul>
@@ -445,7 +446,7 @@ input:
 <p>There is no API-key option for this connector. Store the chosen credential in the connection, never inline in a workflow task.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector">Set up ServiceNow Connector (DT docs)</a> — <em>&quot;Read resolution codes (table sys_choice , element close_code )&quot;</em>, <em>&quot;Either use basic authentication or OAuth client credentials.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector">Set up ServiceNow Connector (DT docs)</a> — <em>&quot;Go to Settings &gt; Connections &gt; ServiceNow. Select the Tables API tab.&quot;</em>, <em>&quot;Read resolution codes (table sys_choice , element close_code )&quot;</em>, <em>&quot;Either use basic authentication or OAuth client credentials.&quot;</em></sub></p>
 </blockquote>
 <p><a id="servicenow-workflow-tasks"></a></p>
 <h2>5. ServiceNow Workflow Tasks</h2>
@@ -583,7 +584,7 @@ input:
 <td>2 (Medium)</td>
 </tr>
 <tr>
-<td>4 (Warning) — events only, never on a problem</td>
+<td>4 (Warning) — on a problem when a Davis event processor sets it (SaaS 1.350)</td>
 <td>3 (Low)</td>
 </tr>
 <tr>
@@ -714,7 +715,7 @@ export default async function () {
 </code></pre>
 <p>Dynatrace's own ServiceNow sample passes <code>event()[&quot;event.id&quot;]</code> as the <code>problemId</code> of the problems API in a Problem-triggered workflow; the comment call takes the same ID.</p>
 <blockquote>
-<p><strong>Deprecation — Dynatrace API 1.349 (staged tenant rollout from 10/27/2026).</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349">API 1.349 changelog (DT docs)</a> marks the Environment API v2 <code>/problems</code> endpoints deprecated, including <em>&quot;POST /problems/{problemId}/comments Deprecated&quot;</em>, and names no successor. Verify it has reached your tenant; until then the current guidance remains the working path.</p>
+<p><strong>Deprecation — Dynatrace API 1.349 (staged tenant rollout from 10/27/2026).</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349">API 1.349 changelog (DT docs)</a> marks the Environment API v2 <code>/problems</code> endpoints deprecated, including <em>&quot;POST /problems/{problemId}/comments Deprecated&quot;</em>, and names no successor. The <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">client-classic-environment-v2 SDK (Dynatrace Developer)</a> reference for <code>problemsClient.createComment</code> says <em>&quot;This endpoint is deprecated. Use Annotation events instead.&quot;</em> Verify it has reached your tenant; until then the current guidance remains the working path.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml">wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)</a> — <em>&quot;{problemId: davisEvent['event.id'], fields: 'impactAnalysis'}&quot;</em>.</sub></p>

@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-04: Cross-Platform Frameworks</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 11/11/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>Cross-platform frameworks like Flutter and React Native let teams ship to iOS and Android from a single codebase. Dynatrace provides dedicated plugins for these frameworks that bridge into the native mobile SDKs, giving you auto-instrumentation, crash reporting, and custom action tracking without writing platform-specific monitoring code. (Session Replay is not available for cross-platform frameworks -- see MOBL-08.)</p>
+<p>Cross-platform frameworks like Flutter and React Native let teams ship to iOS and Android from a single codebase. Dynatrace provides dedicated plugins for these frameworks that bridge into the native mobile SDKs, giving you auto-instrumentation, crash reporting, and custom action tracking without writing platform-specific monitoring code. (Session Replay for Flutter and React Native is available as a preview on Latest Dynatrace with DPS licensing; it is not available for Cordova, Xamarin or .NET MAUI -- see MOBL-08.)</p>
 <p>This notebook walks through instrumenting <strong>Flutter</strong>, <strong>React Native</strong>, <strong>Cordova</strong>, <strong>Xamarin</strong>, and <strong>.NET MAUI</strong> apps with Dynatrace. You will learn how each plugin integrates, how configuration bridging works under the hood, and how to choose the right approach for your stack.</p>
 <hr />
 <h2>Table of Contents</h2>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>Mobile app settings</code> write access; <code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:smartscape:read</code> for the queries</td>
+<td><code>Mobile app settings</code> write access; <code>storage:user.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:smartscape:read</code>, <code>storage:buckets:read</code> for the queries</td>
 </tr>
 <tr>
 <td><strong>Flutter</strong></td>
@@ -188,7 +188,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>React Native</strong></td>
-<td>React Native 0.72+ with Node.js 18+ (for RN sections)</td>
+<td>React Native 0.62+ with Node.js 16+ (plugin README; for RN sections)</td>
 </tr>
 <tr>
 <td><strong>Mobile App</strong></td>
@@ -200,17 +200,21 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md">react-native-plugin README (unpkg)</a> — <em>&quot;React Native v0.62 or newer&quot;</em>; <em>&quot;NodeJS 16.0.0+ since our dependencies require NodeJS 16.0.0&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="sdk-comparison"></a></p>
 <h2>1. SDK Comparison</h2>
 <p>Dynatrace offers dedicated plugins for the most popular cross-platform frameworks. Each plugin wraps the native iOS and Android mobile SDKs, exposing framework-specific APIs and auto-instrumentation hooks.</p>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDIwIj4KICA8ZGVmcz4KICAgIDxmaWx0ZXIgaWQ9InNoYWRvdyIgeD0iLTIlIiB5PSItMiUiIHdpZHRoPSIxMDQlIiBoZWlnaHQ9IjEwNCUiPgogICAgICA8ZmVEcm9wU2hhZG93IGR4PSIxIiBkeT0iMiIgc3RkRGV2aWF0aW9uPSIzIiBmbG9vZC1vcGFjaXR5PSIwLjE1Ii8+CiAgICA8L2ZpbHRlcj4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmx1ZUdyYWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0OTZmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwYTY0YmMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InB1cnBsZUdyYWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzYzNjZmMSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM0ZjQ2ZTUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im9yYW5nZUdyYWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2Y5NzMxNiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlYTU4MGMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdyZWVuR3JhZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMjJjNTVlIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE2YTM0YSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CgogIDwhLS0gQmFja2dyb3VuZCAtLT4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQyMCIgcng9IjEyIiByeT0iMTIiIGZpbGw9IiNmOGY5ZmEiLz4KCiAgPCEtLSBUaXRsZSAtLT4KICA8dGV4dCB4PSI0MDAiIHk9IjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMWUyOTNiIj5Dcm9zcy1QbGF0Zm9ybSBTREsgQ29tcGFyaXNvbjwvdGV4dD4KCiAgPCEtLSBDZW50ZXIgc3VidGl0bGUgLS0+CiAgPHRleHQgeD0iNDAwIiB5PSI2OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmaWxsPSIjNDc1NTY5Ij5BbGwgYnJpZGdlIHRvIG5hdGl2ZSBpT1MvQW5kcm9pZCBTREtzPC90ZXh0PgoKICA8IS0tIFJvdyAxIC0tPgogIDwhLS0gRmx1dHRlciAodG9wLWxlZnQpIC0tPgogIDxyZWN0IHg9IjgwIiB5PSI5NSIgd2lkdGg9IjI5MCIgaGVpZ2h0PSIxMTAiIHJ4PSIxMCIgcnk9IjEwIiBmaWxsPSJ1cmwoI2JsdWVHcmFkKSIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiLz4KICA8dGV4dCB4PSIyMjUiIHk9IjEzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiI+Rmx1dHRlcjwvdGV4dD4KICA8dGV4dCB4PSIyMjUiIHk9IjE1NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjZGJlYWZlIj5EYXJ0PC90ZXh0PgogIDx0ZXh0IHg9IjIyNSIgeT0iMTc1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNkYmVhZmUiPk5hdmlnYXRpb24gYXV0by1kZXRlY3Q8L3RleHQ+CgogIDwhLS0gUmVhY3QgTmF0aXZlICh0b3AtcmlnaHQpIC0tPgogIDxyZWN0IHg9IjQzMCIgeT0iOTUiIHdpZHRoPSIyOTAiIGhlaWdodD0iMTEwIiByeD0iMTAiIHJ5PSIxMCIgZmlsbD0idXJsKCNwdXJwbGVHcmFkKSIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiLz4KICA8dGV4dCB4PSI1NzUiIHk9IjEzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiI+UmVhY3QgTmF0aXZlPC90ZXh0PgogIDx0ZXh0IHg9IjU3NSIgeT0iMTU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiNlMGU3ZmYiPkpTIC8gVFM8L3RleHQ+CiAgPHRleHQgeD0iNTc1IiB5PSIxNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iI2UwZTdmZiI+RmV0Y2gvWEhSIGF1dG8tZGV0ZWN0PC90ZXh0PgoKICA8IS0tIFJvdyAyIC0tPgogIDwhLS0gQ29yZG92YSAoYm90dG9tLWxlZnQpIC0tPgogIDxyZWN0IHg9IjgwIiB5PSIyMzAiIHdpZHRoPSIyOTAiIGhlaWdodD0iMTEwIiByeD0iMTAiIHJ5PSIxMCIgZmlsbD0idXJsKCNvcmFuZ2VHcmFkKSIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiLz4KICA8dGV4dCB4PSIyMjUiIHk9IjI2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiI+Q29yZG92YTwvdGV4dD4KICA8dGV4dCB4PSIyMjUiIHk9IjI5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjZmZmN2VkIj5XZWJWaWV3LWJhc2VkPC90ZXh0PgogIDx0ZXh0IHg9IjIyNSIgeT0iMzEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNmZmY3ZWQiPkxpbWl0ZWQgaW5zdHJ1bWVudGF0aW9uPC90ZXh0PgoKICA8IS0tIFhhbWFyaW4vLk5FVCBNQVVJIChib3R0b20tcmlnaHQpIC0tPgogIDxyZWN0IHg9IjQzMCIgeT0iMjMwIiB3aWR0aD0iMjkwIiBoZWlnaHQ9IjExMCIgcng9IjEwIiByeT0iMTAiIGZpbGw9InVybCgjZ3JlZW5HcmFkKSIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiLz4KICA8dGV4dCB4PSI1NzUiIHk9IjI2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiI+WGFtYXJpbiAvIC5ORVQgTUFVSTwvdGV4dD4KICA8dGV4dCB4PSI1NzUiIHk9IjI5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjZGNmY2U3Ij5DIzwvdGV4dD4KICA8dGV4dCB4PSI1NzUiIHk9IjMxMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjZGNmY2U3Ij5QbGF0Zm9ybSB2aWV3czwvdGV4dD4KCiAgPCEtLSBMZWdlbmQgYmFyIC0tPgogIDxyZWN0IHg9IjAiIHk9IjM3MCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSI1MCIgcng9IjAiIHJ5PSIwIiBmaWxsPSIjZTJlOGYwIi8+CiAgPHJlY3QgeD0iMCIgeT0iNDEwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjEwIiByeD0iMCIgcnk9IjEyIiBmaWxsPSIjZTJlOGYwIi8+CiAgPHRleHQgeD0iNDAwIiB5PSI0MDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzQ3NTU2OSI+Q3Jvc3MtcGxhdGZvcm0gZnJhbWV3b3JrcyB1c2UgcGxhdGZvcm0tc3BlY2lmaWMgYnJpZGdlcyB0byB0aGUgbmF0aXZlIER5bmF0cmFjZSBTREsuPC90ZXh0Pgo8L3N2Zz4=" alt="Cross-Platform SDK Comparison" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgNDIwIj4KICA8ZGVmcz4KICAgIDxmaWx0ZXIgaWQ9InNoYWRvdyIgeD0iLTIlIiB5PSItMiUiIHdpZHRoPSIxMDQlIiBoZWlnaHQ9IjEwNCUiPgogICAgICA8ZmVEcm9wU2hhZG93IGR4PSIxIiBkeT0iMiIgc3RkRGV2aWF0aW9uPSIzIiBmbG9vZC1vcGFjaXR5PSIwLjE1Ii8+CiAgICA8L2ZpbHRlcj4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iYmx1ZUdyYWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzE0OTZmZiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwYTY0YmMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InB1cnBsZUdyYWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzYzNjZmMSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM0ZjQ2ZTUiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im9yYW5nZUdyYWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2Y5NzMxNiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlYTU4MGMiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9ImdyZWVuR3JhZCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMjJjNTVlIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzE2YTM0YSIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CgogIDwhLS0gQmFja2dyb3VuZCAtLT4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjQyMCIgcng9IjEyIiByeT0iMTIiIGZpbGw9IiNmOGY5ZmEiLz4KCiAgPCEtLSBUaXRsZSAtLT4KICA8dGV4dCB4PSI0MDAiIHk9IjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMWUyOTNiIj5Dcm9zcy1QbGF0Zm9ybSBTREsgQ29tcGFyaXNvbjwvdGV4dD4KCiAgPCEtLSBDZW50ZXIgc3VidGl0bGUgLS0+CiAgPHRleHQgeD0iNDAwIiB5PSI2OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEzIiBmaWxsPSIjNDc1NTY5Ij5BbGwgYnJpZGdlIHRvIG5hdGl2ZSBpT1MvQW5kcm9pZCBTREtzPC90ZXh0PgoKICA8IS0tIFJvdyAxIC0tPgogIDwhLS0gRmx1dHRlciAodG9wLWxlZnQpIC0tPgogIDxyZWN0IHg9IjgwIiB5PSI5NSIgd2lkdGg9IjI5MCIgaGVpZ2h0PSIxMTAiIHJ4PSIxMCIgcnk9IjEwIiBmaWxsPSJ1cmwoI2JsdWVHcmFkKSIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiLz4KICA8dGV4dCB4PSIyMjUiIHk9IjEzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiI+Rmx1dHRlcjwvdGV4dD4KICA8dGV4dCB4PSIyMjUiIHk9IjE1NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjZGJlYWZlIj5EYXJ0PC90ZXh0PgogIDx0ZXh0IHg9IjIyNSIgeT0iMTc1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNkYmVhZmUiPk5hdmlnYXRpb24gYXV0by1kZXRlY3Q8L3RleHQ+CgogIDwhLS0gUmVhY3QgTmF0aXZlICh0b3AtcmlnaHQpIC0tPgogIDxyZWN0IHg9IjQzMCIgeT0iOTUiIHdpZHRoPSIyOTAiIGhlaWdodD0iMTEwIiByeD0iMTAiIHJ5PSIxMCIgZmlsbD0idXJsKCNwdXJwbGVHcmFkKSIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiLz4KICA8dGV4dCB4PSI1NzUiIHk9IjEzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiI+UmVhY3QgTmF0aXZlPC90ZXh0PgogIDx0ZXh0IHg9IjU3NSIgeT0iMTU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiNlMGU3ZmYiPkpTIC8gVFM8L3RleHQ+CiAgPHRleHQgeD0iNTc1IiB5PSIxNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iI2UwZTdmZiI+RmV0Y2gvWEhSIGF1dG8tZGV0ZWN0PC90ZXh0PgoKICA8IS0tIFJvdyAyIC0tPgogIDwhLS0gQ29yZG92YSAoYm90dG9tLWxlZnQpIC0tPgogIDxyZWN0IHg9IjgwIiB5PSIyMzAiIHdpZHRoPSIyOTAiIGhlaWdodD0iMTEwIiByeD0iMTAiIHJ5PSIxMCIgZmlsbD0idXJsKCNvcmFuZ2VHcmFkKSIgZmlsdGVyPSJ1cmwoI3NoYWRvdykiLz4KICA8dGV4dCB4PSIyMjUiIHk9IjI2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2ZmZmZmZiI+Q29yZG92YTwvdGV4dD4KICA8dGV4dCB4PSIyMjUiIHk9IjI5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjZmZmN2VkIj5XZWJWaWV3LWJhc2VkPC90ZXh0PgogIDx0ZXh0IHg9IjIyNSIgeT0iMzEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNmZmY3ZWQiPkxpbWl0ZWQgaW5zdHJ1bWVudGF0aW9uPC90ZXh0PgoKICA8IS0tIFhhbWFyaW4gKGJvdHRvbS1yaWdodCkgLS0+CiAgPHJlY3QgeD0iNDMwIiB5PSIyMzAiIHdpZHRoPSIyOTAiIGhlaWdodD0iMTEwIiByeD0iMTAiIHJ5PSIxMCIgZmlsbD0idXJsKCNncmVlbkdyYWQpIiBmaWx0ZXI9InVybCgjc2hhZG93KSIvPgogIDx0ZXh0IHg9IjU3NSIgeT0iMjY1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmZmZmZmIj5YYW1hcmluPC90ZXh0PgogIDx0ZXh0IHg9IjU3NSIgeT0iMjkwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiNkY2ZjZTciPkMjPC90ZXh0PgogIDx0ZXh0IHg9IjU3NSIgeT0iMzEwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiNkY2ZjZTciPkVuZCBvZiBzdXBwb3J0OyB1c2UgLk5FVCBNQVVJPC90ZXh0PgoKICA8IS0tIExlZ2VuZCBiYXIgLS0+CiAgPHJlY3QgeD0iMCIgeT0iMzcwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjUwIiByeD0iMCIgcnk9IjAiIGZpbGw9IiNlMmU4ZjAiLz4KICA8cmVjdCB4PSIwIiB5PSI0MTAiIHdpZHRoPSI4MDAiIGhlaWdodD0iMTAiIHJ4PSIwIiByeT0iMTIiIGZpbGw9IiNlMmU4ZjAiLz4KICA8dGV4dCB4PSI0MDAiIHk9IjQwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjNDc1NTY5Ij5Dcm9zcy1wbGF0Zm9ybSBmcmFtZXdvcmtzIHVzZSBwbGF0Zm9ybS1zcGVjaWZpYyBicmlkZ2VzIHRvIHRoZSBuYXRpdmUgRHluYXRyYWNlIFNESy48L3RleHQ+Cjwvc3ZnPg==" alt="Cross-Platform SDK Comparison" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Framework | Auto-Instrumentation | Crash Reporting | Session Replay | Custom Actions | Maturity |
 |-----------|---------------------|-----------------|----------------|----------------|----------|
-| Flutter | Navigation, HTTP | Yes | Not available | Yes | High |
-| React Native | Navigation, Fetch/XHR | Yes | Not available | Yes | High |
+| Flutter | Navigation, HTTP | Yes | Preview (Latest Dynatrace + DPS) | Yes | High |
+| React Native | Navigation, Fetch/XHR | Yes | Preview (Latest Dynatrace + DPS) | Yes | High |
 | Cordova | WebView | Yes | Not available | Yes | Moderate |
 | Xamarin | Platform views | Yes | Not available | Yes | End of support (May 2025) |
+| .NET MAUI | User actions, lifecycle events, web requests | Yes | Not available | Yes | Supported; successor to Xamarin |
 For environments where SVG doesn't render
 -->
 <table>
@@ -221,6 +225,7 @@ For environments where SVG doesn't render
 <th>React Native</th>
 <th>Cordova</th>
 <th>Xamarin</th>
+<th>.NET MAUI</th>
 </tr>
 </thead>
 <tbody>
@@ -230,6 +235,7 @@ For environments where SVG doesn't render
 <td>Navigation, Fetch/XHR</td>
 <td>WebView</td>
 <td>Platform views</td>
+<td>User actions, lifecycle events, web requests</td>
 </tr>
 <tr>
 <td>Crash reporting</td>
@@ -237,16 +243,19 @@ For environments where SVG doesn't render
 <td>Yes</td>
 <td>Yes</td>
 <td>Yes</td>
+<td>Yes</td>
 </tr>
 <tr>
 <td>Session replay</td>
-<td>Not available</td>
+<td>Preview (Latest Dynatrace + DPS)</td>
+<td>Preview (Latest Dynatrace + DPS)</td>
 <td>Not available</td>
 <td>Not available</td>
 <td>Not available</td>
 </tr>
 <tr>
 <td>Custom actions</td>
+<td>Yes</td>
 <td>Yes</td>
 <td>Yes</td>
 <td>Yes</td>
@@ -258,15 +267,19 @@ For environments where SVG doesn't render
 <td>High</td>
 <td>Moderate</td>
 <td>End of support (May 2025); migrate to .NET MAUI</td>
+<td>Supported; successor to Xamarin</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
 <p><strong>Note:</strong> Flutter and React Native are the most actively developed plugins with the broadest feature coverage. Cordova remains supported. <strong>Xamarin is past end of support</strong>: Dynatrace deprecated its Xamarin NuGet package in May 2024 and ended support in May 2025, and recommends the <strong>.NET MAUI</strong> NuGet package instead (§6).</p>
 </blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-flutter">Session Replay for Flutter (DT docs)</a> — <em>&quot;Session Replay for Flutter is available as a preview.&quot;</em>, <em>&quot;The preview is available to customers with Latest Dynatrace and DPS licensing.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-react-native">Session Replay for React Native (DT docs)</a> — <em>&quot;Session Replay for React Native is available as a preview.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic">Session Replay Classic (DT docs)</a> — <em>&quot;is not supported on Cordova, React Native, Flutter, Xamarin, and .NET MAUI&quot;</em> (the Flutter and React Native preview pages above are newer); <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/cross-platform-frameworks/maui">.NET MAUI (DT docs)</a> — <em>&quot;Supported features Auto-instrumentation User actions Lifecycle events Web requests Crashes Manual instrumentation Custom actions&quot;</em></sub></p>
+</blockquote>
 <p><a id="flutter-setup"></a></p>
 <h2>2. Flutter Setup</h2>
-<p>The Dynatrace Flutter plugin (<code>dynatrace_flutter_plugin</code>) integrates into your Flutter project via <code>pubspec.yaml</code> and auto-starts based on a configuration file at the project root.</p>
+<p>The Dynatrace Flutter plugin (<code>dynatrace_flutter_plugin</code>) integrates into your Flutter project via <code>pubspec.yaml</code>, is configured from <code>dynatrace.config.yaml</code> at the project root, and starts when you call <code>Dynatrace().start(...)</code> or <code>Dynatrace().startWithoutWidget()</code>.</p>
 <h3>Step 1: Add the Dependency</h3>
 <p>In <code>pubspec.yaml</code>:</p>
 <pre><code class="language-yaml">dependencies:
@@ -300,10 +313,13 @@ MaterialApp(
 </code></pre>
 <p><code>Dynatrace().startWithoutWidget(); runApp(MyApp());</code> is the documented alternative when you cannot wrap the root widget.</p>
 <blockquote>
+<p><strong>User opt-in is on by default.</strong> <em>&quot;By default, the user opt-in mode is activated in the configuration. This means that OneAgent only sends a limited number of actions until you change the privacy mode.&quot;</em> Set the privacy mode from your consent flow (<strong>MOBL-09</strong>) before you expect full data.</p>
+</blockquote>
+<blockquote>
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions kept a plain <code>runApp()</code> (&quot;SDK auto-starts based on dynatrace.config file&quot;) and showed a <code>dynatrace: configurations: android: applicationId:</code> YAML layout. Neither matches the plugin: the app must call <code>Dynatrace().start(...)</code>, and the config file holds per-platform <code>config:</code> strings.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a> — <em>&quot;void main() =&gt; Dynatrace().start(MyApp());&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a> — <em>&quot;void main() =&gt; Dynatrace().start(MyApp());&quot;</em>, <em>&quot;The Flutter plugin starts only when you directly call it via start() or startWithoutWidget().&quot;</em>, <em>&quot;By default, the user opt-in mode is activated in the configuration.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Tip:</strong> The instrumentation wizard of your frontend shows the Application ID and Beacon URL for each platform. Use exactly what it gives you for the Android and iOS sections.</p>
@@ -315,7 +331,15 @@ MaterialApp(
 <pre><code class="language-bash">npm install @dynatrace/react-native-plugin
 npx instrumentDynatrace
 </code></pre>
-<p>The <code>instrumentDynatrace</code> command modifies your native project files (Gradle for Android, Podfile for iOS) to integrate the Dynatrace mobile agent.</p>
+<p>The <code>instrumentDynatrace</code> command modifies your native project files (<code>build.gradle</code> for Android, <code>*.plist</code> for iOS) to integrate the Dynatrace mobile agent. <strong>iOS with CocoaPods:</strong> after <code>npm install</code>, run <code>pod install</code> in your <code>ios</code> directory to add the Dynatrace dependency to your Xcode project.</p>
+<p><strong>Register the Babel plugin.</strong> The plugin README's recommended way to add auto-instrumentation is the Dynatrace Babel plugin in <code>babel.config.js</code>, which handles the auto-instrumentation of your React Native code at build time:</p>
+<pre><code class="language-javascript">// babel.config.js
+module.exports = {
+  // ...your existing presets
+  plugins: [/* ...your existing plugins */ '@dynatrace/react-native-plugin/instrumentation/BabelPluginDynatrace'],
+};
+</code></pre>
+<p>With Metro 0.72 or newer, or Expo 44 or newer (babel-preset-expo 9.0.0 or newer), the README also requires the Dynatrace jsx-runtime in <code>babel.config.js</code>; copy that block from the README's <em>React automatic runtime</em> section.</p>
 <h3>Step 2: Configuration File</h3>
 <p>Create <code>dynatrace.config.js</code> at the project root (the instrumentation wizard of your mobile app generates it). The <code>android.config</code> string is a Dynatrace Android Gradle plugin block, so the IDs sit inside <code>autoStart { }</code> exactly as in MOBL-03 §3:</p>
 <pre><code class="language-javascript">// dynatrace.config.js
@@ -369,22 +393,22 @@ module.exports = {
 <td><code>false</code></td>
 </tr>
 <tr>
-<td><code>lifecycleUpdate</code></td>
+<td><code>lifecycle.includeUpdate</code> (inside <code>react</code>; <code>lifecycleUpdate</code> in a manual startup)</td>
 <td>Also report update cycles on lifecycle actions (creates many more actions)</td>
 <td><code>false</code></td>
 </tr>
 <tr>
-<td><code>userOptIn</code></td>
+<td><code>userOptIn</code> (not in <code>react</code>: <code>userOptIn true</code> in the <code>android.config</code> block, <code>&lt;key&gt;DTXUserOptIn&lt;/key&gt;&lt;true/&gt;</code> in <code>ios.config</code>)</td>
 <td>Privacy mode: user consent must be queried and set before data is collected</td>
 <td><code>false</code></td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://www.npmjs.com/package/@dynatrace/react-native-plugin">@dynatrace/react-native-plugin README (npm)</a> — <em>&quot;lifecycleUpdate boolean false Decide if you want to see update cycles on lifecycle actions as well.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://www.npmjs.com/package/@dynatrace/react-native-plugin">@dynatrace/react-native-plugin README (npm)</a> — <em>&quot;lifecycleUpdate boolean false Decide if you want to see update cycles on lifecycle actions as well.&quot;</em>; <a href="https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md">react-native-plugin README (unpkg)</a> — <em>&quot;Here is a list of all the counterparts for the options that can be used with a manual startup.&quot;</em> That table maps <code>lifecycleUpdate</code> to React <code>lifecycle.includeUpdate</code>, and <code>userOptIn</code> to Android <code>userOptIn</code> and iOS <code>DTXUserOptIn</code> with no React key. Same README — <em>&quot;If you use pods, you need to go into your ios directory and execute pod install to install the new Dynatrace dependency to your xCode project.&quot;</em>; <em>&quot;This plugin handles the auto-instrumentation of your React Native code at build time.&quot;</em>; <em>&quot;The code shown above is the new and recommended way to add our auto-instrumentation to your project by adding the babel plugin directly.&quot;</em>; <em>&quot;Whenever you change your configuration in dynatrace.config.js please use react-native start --reset-cache option.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
-<p><strong>Important:</strong> After changing <code>dynatrace.config.js</code>, re-run <code>npx instrumentDynatrace</code> to apply the updated configuration to native project files.</p>
+<p><strong>Important:</strong> After changing <code>dynatrace.config.js</code>, re-run <code>npx instrumentDynatrace</code> to apply the updated configuration to native project files, and start Metro with <code>react-native start --reset-cache</code> so cached files don't mix old and new configuration.</p>
 </blockquote>
 <p><a id="config-bridging"></a></p>
 <h2>4. Configuration Bridging</h2>
@@ -476,10 +500,10 @@ smartscapeNodes &quot;FRONTEND&quot;
 <h3>Event Volume by Application</h3>
 <p>Check the volume of mobile events flowing into Dynatrace, grouped by application (<code>frontend.name</code>) in the Grail <code>user.events</code> store, with one count per event type taken from the <code>characteristics.has_*</code> flags. This helps confirm that your cross-platform instrumentation is actively reporting data. The flags can overlap (a failed request is both a request and an error), so the columns need not add up to the total.</p>
 <blockquote>
-<p><strong>Correction (11/11/2026).</strong> Earlier revisions grouped by <code>characteristics.classifier</code>, which the User events dictionary page describes as <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em> <strong>Semantic Dictionary 1.349</strong> removes it from the user-event models; a tenant that has not reached the change still returns it, so a classifier query works until the change arrives and then silently matches nothing.</p>
+<p><strong>Correction (11/11/2026).</strong> Earlier revisions grouped by <code>characteristics.classifier</code>, which the User events dictionary page describes as <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em> <strong>Semantic Dictionary 1.349</strong> removes it from the user-event models, and Semantic Dictionary 1.350 re-lists it under the Basic user-event model; the User events page still calls it not intended for query usage, so select with the <code>has_*</code> flags.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events">User events (DT docs)</a> — <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em>; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-349">Semantic Dictionary changelog 1.349 (DT docs)</a>. <strong>Dictionary:</strong> <code>characteristics.classifier</code> (<code>experimental</code>), <code>characteristics.has_*</code> (<code>stable</code>), read 11/11/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events">User events (DT docs)</a> — <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em>; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-349">Semantic Dictionary changelog 1.349 (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-350">Semantic Dictionary changelog 1.350 (DT docs)</a>. <strong>Dictionary:</strong> <code>characteristics.classifier</code> (<code>experimental</code>), <code>characteristics.has_*</code> (<code>stable</code>), read 11/11/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Event volume by application, one count per event characteristic
 // (has_* flags, not characteristics.classifier -- corrected 11/11/2026)
@@ -558,10 +582,10 @@ fetch user.sessions, from:-24h
 </tr>
 <tr>
 <td><strong>Session replay needed</strong></td>
+<td>Preview (Latest Dynatrace + DPS)</td>
+<td>Preview (Latest Dynatrace + DPS)</td>
 <td>Not available</td>
-<td>Not available</td>
-<td>Not available</td>
-<td>Not available -- Session Replay is native iOS/Android only (MOBL-08)</td>
+<td>Not available (MOBL-08)</td>
 </tr>
 <tr>
 <td><strong>Team expertise</strong></td>
@@ -598,7 +622,7 @@ fetch user.sessions, from:-24h
 <ul>
 <li><strong>SDK landscape</strong>: Flutter and React Native plugins are the most mature; Cordova remains supported; Xamarin is past end of support (migrate to .NET MAUI).</li>
 <li><strong>Flutter integration</strong>: Add the <code>dynatrace_flutter_plugin</code> dependency, apply <code>dynatrace.config.yaml</code> with <code>dart run dynatrace_flutter_plugin</code>, and start with <code>Dynatrace().start(MyApp())</code>.</li>
-<li><strong>React Native integration</strong>: Install <code>@dynatrace/react-native-plugin</code>, run <code>npx instrumentDynatrace</code>, and configure via <code>dynatrace.config.js</code>.</li>
+<li><strong>React Native integration</strong>: Install <code>@dynatrace/react-native-plugin</code> (then <code>pod install</code> on iOS), register the Dynatrace Babel plugin in <code>babel.config.js</code>, run <code>npx instrumentDynatrace</code>, and configure via <code>dynatrace.config.js</code>.</li>
 <li><strong>Configuration bridging</strong>: Cross-platform plugins delegate to native iOS/Android SDKs. Each platform needs its own Application ID.</li>
 <li><strong>Symbolication</strong>: React Native requires source map upload for readable crash stack traces.</li>
 <li><strong>Other frameworks</strong>: Cordova and .NET MAUI are supported; Xamarin reached end of support in May 2025.</li>

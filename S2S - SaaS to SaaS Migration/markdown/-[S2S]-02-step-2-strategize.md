@@ -1,6 +1,6 @@
 # S2S-02: Step 2 — Strategize: Define Your Migration Approach
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 10/24/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.
 
@@ -63,6 +63,8 @@ The SaaS-to-SaaS migration follows the same proven three-phase, nine-step framew
 
 ### Time Investment by Phase
 
+In community practice, the phases take roughly these durations — planning estimates, not documented figures. Verify them against your own estate.
+
 | Phase | Typical Duration | Effort Level |
 |-------|-----------------|-------------|
 | Plan | 2-4 weeks | Medium — analysis and decision-making |
@@ -75,7 +77,7 @@ The SaaS-to-SaaS migration follows the same proven three-phase, nine-step framew
 
 ## 2. Migration Approach Selection
 
-The single most consequential decision in your migration is the approach. Choose based on environment size, risk tolerance, and operational constraints.
+The single most consequential decision in your migration is the approach. Choose based on environment size, risk tolerance, and operational constraints. The host-count bands and typical durations in this section are community-practice rules of thumb, not documented thresholds — verify them against your own estate.
 
 ### Three Approaches
 
@@ -173,7 +175,7 @@ Regardless of which approach you choose, the migration must follow this exact 11
 
 | # | Operation | Why This Order | Covered In |
 |---|-----------|---------------|------------|
-| 1 | **Assess** — Inventory source tenant | Cannot plan what you don't know | Step 4: Prepare |
+| 1 | **Assess** — Inventory source tenant | Cannot plan what you don't know | Step 1: Discover |
 | 2 | **Provision** — Target SaaS tenant and access (SSO/IAM) | Target must exist before anything moves | Step 4: Prepare |
 | 3 | **Export** — Configuration from source tenant | Need config before import | Step 4: Prepare |
 | 4 | **Migrate** — Configuration to target tenant | Settings must be in place before agents report | Step 5: Execute |
@@ -239,7 +241,7 @@ Both tenants are cloud-hosted, which makes parallel operation easier than M2S bu
 | **Double licensing** | Both tenants consume DPS during parallel period — coordinate with Dynatrace account team |
 | **Duration** | Per wave: from a wave's cutover until its hosts have enough history in the target (measure it — **FAQ-25** §5); the source stays readable for its bucket retention |
 | **Agent dual-reporting** | OneAgent cannot report to two tenants — use phased waves, not dual-send |
-| **Cloud integrations** | Each environment needs its own connection and credentials. For Azure, do **not** leave the same subscription on two connections: *"Do not onboard Azure subscriptions already monitored by the classic Azure integration, and avoid monitoring the same subscription across multiple Azure connections—both increase the risk of API throttling and service interruptions."* ([Create your first Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-an-azure-connection)) — plan a switch per subscription, not a long overlap |
+| **Cloud integrations** | Each environment needs its own connection and credentials. For Azure, do **not** leave the same subscription on two connections: *"Do not onboard Azure subscriptions already monitored by the classic Azure integration, and avoid monitoring the same subscription across multiple Azure connections—both increase the risk of API throttling and service interruptions."* ([Create your first Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection)) — plan a switch per subscription, not a long overlap |
 
 ### Items That Cannot Be Exported
 
@@ -371,6 +373,8 @@ Build your timeline working backward from the desired source tenant decommission
 
 ### Milestone Durations
 
+In community practice, the milestones take roughly these durations — planning estimates, not documented figures. Re-plan from your own measurements after the first wave.
+
 | Milestone | Duration | Notes |
 |-----------|---------|-------|
 | **Plan** (Steps 1-3) | 2-4 weeks | Front-load planning — rushed planning causes failed execution |
@@ -431,9 +435,9 @@ In community practice, a consistent pattern emerges — a planning heuristic, no
 |----------|------|
 | Settings 2.0 (all schemas) | Monaco `monaco download` / `monaco deploy` |
 | Dashboards and Notebooks | Monaco (documents type) |
-| SLO definitions | Monaco (settings type) |
+| SLO definitions | Monaco (`slo-v2` type, Monaco 2.22.0+) |
 | Notification rules | Monaco (settings type) |
-| Workflows and automations | Monaco (automations type) |
+| Workflows and automations | Monaco (`automation` type) |
 | OpenPipeline processing rules | Monaco (settings type, `builtin:openpipeline.*` schemas — Monaco 2.31.0 removed the `openpipeline` type) |
 | Grail bucket definitions | Monaco (bucket type) |
 | Segments | Monaco (segment type) |

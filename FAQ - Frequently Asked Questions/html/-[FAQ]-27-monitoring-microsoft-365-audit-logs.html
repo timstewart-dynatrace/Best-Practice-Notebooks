@@ -148,16 +148,16 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-27: How Do I Get Microsoft 365 Audit Logs Into Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 27 — Microsoft 365 Audit Logs Into Dynatrace | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 27 — Microsoft 365 Audit Logs Into Dynatrace | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The request usually arrives as one line — &quot;get the O365 audit logs into Dynatrace&quot; — and the design that comes back is usually one pipeline: a collector polls the Office 365 Management Activity API and posts everything to the Dynatrace log ingest API. That design is half right. Three things about this integration change it:</p>
 <ul>
 <li><strong>There is a Microsoft 365 extension on the Dynatrace Hub, and it is not an audit feed.</strong> It runs on an ActiveGate and produces service-health, usage and license metrics. Its documentation says it reads audit logs only to count users and that no change logs are recorded or exported. Installing it is worthwhile for those metrics; it does not answer the audit question.</li>
 <li><strong>Microsoft Entra ID sign-ins already have a documented Dynatrace route.</strong> Entra ID diagnostic settings stream to an Event Hub, Azure log forwarding sends them to Dynatrace, and OpenPipeline has a built-in bundle for them. Collecting the same sign-ins a second time through the Management Activity API is duplication, not coverage.</li>
-<li><strong>The workload audit — Exchange, SharePoint and OneDrive, Teams and the rest, DLP — has no documented Dynatrace route.</strong> A ready-made OpenTelemetry Collector receiver exists, but its current version misses rules this entry depends on (§ 8.1). Either way, you run and own a collector. It has to cope with a feed that Microsoft delivers late, out of order and with duplicates, against an ingest API that drops records stamped more than 24 hours in the past.</li>
+<li><strong>The workload audit — Exchange, SharePoint and OneDrive, Teams and the rest, DLP — has no documented Dynatrace route.</strong> A ready-made OpenTelemetry Collector receiver exists, but its current version misses rules this entry depends on (§ 8.1). Either way, you run and own a collector. It has to cope with a feed that Microsoft delivers late, out of order and with duplicates, against an ingest API that drops records older than its log age limit (24 hours on environments created before SaaS 1.348, 72 hours on newer ones).</li>
 </ul>
-<p>That last pairing is the expensive one. A collector that stamps each record with its event time works on the first day and then loses records quietly — after any outage longer than a day, and whenever Microsoft is late. Nothing errors: the ingest API answers <code>200</code> instead of <code>204</code>, and the records are gone.</p>
+<p>That last pairing is the expensive one. A collector that stamps each record with its event time works on the first day and then loses records quietly — after any outage longer than the log age limit, and whenever Microsoft is late. Nothing errors: the ingest API answers <code>200</code> instead of <code>204</code>, and the records are gone.</p>
 <p>This entry is the third <strong>worked example of FAQ-19</strong>, after Zscaler (<strong>FAQ-20</strong>) and Box (<strong>FAQ-23</strong>). The generic decisions — signal classes, route choice, extract-then-discard, bucket isolation — are made there; here they are made for Microsoft 365.</p>
 <blockquote>
 <p><strong>A note on the code and the DQL in this entry.</strong> Both collectors (§ 9 and § 10) were checked against Microsoft's Management Activity API reference and exercised against mocked Microsoft and Dynatrace endpoints on 10/27/2026 — pagination, duplicate removal, the timestamp rule, the partial-ingest stop and the 7-day gap check. <strong>They have not been run against a live Microsoft 365 tenant.</strong> Run them against a test tenant before production. The assessment of the <code>m365</code> Collector receiver in § 8.1 comes from reading its v1.2.0 source on 10/29/2026; it was not run either. The parse and duplicate queries (§ 13.1, § 13.2) run against synthetic records with <code>data record(...)</code> at zero bytes scanned; the rest read real logs and are billed as queries — each scanned up to about a gigabyte on the validation tenant with no Microsoft 365 data present, so keep their timeframes short and scope them to your bucket once it exists. All queries were executed against a live tenant on 10/27/2026.</p>
@@ -443,7 +443,7 @@ fetch logs, from:-1h
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/shortlink/lma-limits">Log ingestion limits (DT docs)</a> — <em>&quot;The event is dropped if it contains a timestamp older than the configured log age limit.&quot;</em> <em>&quot;For environments created in Dynatrace version 1.348+, the default log age limit is 72 hours.&quot;</em> <em>&quot;For environments created in Dynatrace version 1.347 and earlier, the default log age limit is 24 hours.&quot;</em> <em>&quot;The limit can be increased to 72 hours on request.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/shortlink/lma-limits">Log ingestion limits (DT docs)</a> — <em>&quot;The event is dropped if it contains a timestamp older than the configured log age limit.&quot;</em> <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em> <em>&quot;For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours.&quot;</em> <em>&quot;The limit can be increased to 72 hours on request.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs">POST ingest logs (DT docs)</a> — <em>&quot;Only a part of input events were ingested due to event invalidity.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a> — <em>&quot;up to 72 hours in the past&quot;</em>; rollout start 10/12/2026, re-read 10/27/2026</sub></li>
 <li><sub><a href="https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api">Troubleshooting the Management Activity API (Microsoft Learn)</a> — <em>&quot;Content is available to fetch via the API for 7 days after the notification of the content availability.&quot;</em></sub></li>
@@ -1703,7 +1703,7 @@ fetch logs, from:-6h
 <tr>
 <td>2</td>
 <td><strong><code>timestamp = CreationTime</code> on every record</strong></td>
-<td>Works for a day; records vanish after any outage over 24 h</td>
+<td>Works for a day; records vanish after any outage longer than the log age limit (24 or 72 h)</td>
 <td>Event time only under 23 h; always send <code>m365.creation_time</code> (§ 5)</td>
 </tr>
 <tr>

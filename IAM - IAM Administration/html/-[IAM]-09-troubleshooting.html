@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-09: Troubleshooting Access Issues</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 9 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/08/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 9 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
 <h2>Systematic Diagnosis of IAM Problems</h2>
 <p>Access issues are among the most common support requests. This notebook provides a systematic methodology for diagnosing and resolving IAM-related problems including permission denials, policy conflicts, and boundary issues.</p>
@@ -335,8 +335,8 @@ Environment Information:
 </tr>
 <tr>
 <td>&quot;Forbidden&quot;</td>
-<td>Boundary restriction</td>
-<td>Boundary config</td>
+<td>Missing permission or token scope; a boundary on the granting binding can also leave no access</td>
+<td>Policy assignments and token scopes, then the binding's boundary</td>
 </tr>
 <tr>
 <td>&quot;Not Found&quot;</td>
@@ -360,6 +360,9 @@ Environment Information:
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">IAM policy boundaries (DT docs)</a> — <em>&quot;it further restricts the existing policy, which can also result in no access for the user&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="permission-denied-debugging"></a></p>
 <h2>3. Permission Denied Debugging</h2>
 <p>When users receive &quot;Access Denied&quot; or &quot;Forbidden&quot; errors.</p>
@@ -384,7 +387,7 @@ Environment Information:
 </ol>
 <p><strong>Step 4: Check Boundaries</strong></p>
 <ol>
-<li>Review boundaries assigned to groups</li>
+<li>Review the boundaries on each policy binding of the user's groups</li>
 <li>Verify boundaries include target resources</li>
 <li>Check boundary conditions</li>
 </ol>
@@ -424,7 +427,7 @@ Environment Information:
 <tr>
 <td>Missing environment</td>
 <td>Can't access env</td>
-<td>Add env to policy scope</td>
+<td>Bind the policy at that environment (or at account level)</td>
 </tr>
 </tbody>
 </table>
@@ -641,11 +644,14 @@ Data returned
 </tr>
 <tr>
 <td>Session expired</td>
-<td>Session settings</td>
-<td>Extend session duration</td>
+<td>SSO session timeout (1 hour)</td>
+<td>Sign in again; the Dynatrace SSO session timeout is not configurable</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Session timeout is 1 hour and is not configurable.&quot;</em></sub></p>
+</blockquote>
 <h3>SAML Debugging</h3>
 <p><strong>Check SAML Response:</strong></p>
 <ol>
@@ -748,12 +754,12 @@ Data returned
 <li>Add missing scopes if needed</li>
 </ol>
 <p><strong>Step 3: Test with curl</strong></p>
-<pre><code class="language-bash"># Connectivity smoke test — pick an endpoint that survives the Gen3 upgrade
+<pre><code class="language-bash"># Connectivity smoke test
 curl -H &quot;Authorization: Api-Token &lt;TOKEN&gt;&quot; \
   https://&lt;env&gt;.live.dynatrace.com/api/v2/settings/schemas
 </code></pre>
 <blockquote>
-<p><strong>Do not use <code>/api/v2/entities</code> for this test.</strong> It is flagged blocked at upgrade, so on a latest-Dynatrace tenant it fails for a reason that has nothing to do with the token — sending you to debug scopes and expiry when the endpoint itself is gone. <code>/api/v2/settings/schemas</code> carries forward and needs only <code>settings.read</code>, which makes it a cleaner probe. To check an entity actually resolves, use DQL (<code>smartscapeNodes</code>) rather than the classic Entities API — see FAQ entry 16.</p>
+<p><strong>Do not use <code>/api/v2/entities</code> for this test.</strong> The <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/entity-v2">Monitored entities API (DT docs)</a> page says <em>&quot;Classic entity queries and the classic Monitored entities API should no longer be used&quot;</em>, so a failure there may have nothing to do with the token. <code>/api/v2/settings/schemas</code> needs only <code>settings.read</code>, which makes it a cleaner probe. To check an entity actually resolves, use DQL (<code>smartscapeNodes</code>) rather than the classic Entities API — see FAQ entry 16.</p>
 </blockquote>
 <h3>OAuth Client Issues</h3>
 <table>
@@ -860,6 +866,8 @@ fetch dt.system.events, from:-7d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter in(event.type, {&quot;POST&quot;, &quot;PUT&quot;, &quot;PATCH&quot;, &quot;DELETE&quot;, &quot;CREATE&quot;, &quot;UPDATE&quot;}) and contains(resource, &quot;iam&quot;)
 | filter not startsWith(resource, &quot;/lookups/&quot;)
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == &quot;POST&quot; and contains(resource, &quot;/organizational-levels/&quot;))
 | fields timestamp, user.id, event.type, resource
 | sort timestamp desc
 | limit 25
@@ -1047,6 +1055,10 @@ DATA
 <tr>
 <td><strong>96: Python IAM Provisioning (LAB)</strong></td>
 <td>Step-by-step Account Management API provisioning in Python</td>
+</tr>
+<tr>
+<td><strong>97: IAM Permission Reference</strong></td>
+<td>What each permission grants, persona matrix</td>
 </tr>
 <tr>
 <td><strong>99: Best Practice Summary</strong></td>

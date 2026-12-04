@@ -1,6 +1,6 @@
 # FAQ-12: Coming from Another Tool — How Partial Enablement Handicaps Your Dynatrace Coverage
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 12 — Coming from Another Tool: How Partial Enablement Handicaps Your Coverage | **Created:** July 2026 | **Last Updated:** 11/18/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 12 — Coming from Another Tool: How Partial Enablement Handicaps Your Coverage | **Created:** July 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -33,7 +33,7 @@ This entry goes **down the list of items that migration customers most commonly 
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS on the Dynatrace Platform Subscription (DPS). Discovery mode is DPS-only. |
-| **Permissions** | Environment settings access to review monitoring modes and process-group monitoring rules; `storage:*:read` scopes for the coverage-audit DQL in §5. |
+| **Permissions** | Environment settings access to review monitoring modes and process-group monitoring rules; `storage:*:read` table scopes plus `storage:buckets:read` for the coverage-audit DQL in §5. |
 | **Audience** | Platform / Observability Lead (primary); application owners and executives deciding coverage scope. |
 | **Related series** | FAQ-03 (OneAgent and OpenTelemetry), ADOPT (maturity + staged enablement — ADOPT-06 operationalizes this entry), FINOPS (cost side of the same decision), ONBRD (deployment), APPSEC (code-module dependency). |
 
@@ -69,7 +69,8 @@ OneAgent runs in one of three modes per host. What each provides, per the offici
 | Host criticality / basic monitoring | ✓ | ✓ | ✓ |
 | Host process details | — | ✓ | ✓ |
 | Detailed disk / network / memory analysis | — | ✓ | ✓ |
-| **Tracing and profiling** | — | — | ✓ |
+| **Tracing** | — | — | ✓ |
+| **Profiling** | opt-in | opt-in | ✓ |
 | Process injection | — | opt-out (on by default; Java backing services + runtime metrics only) | ✓ |
 | Log Management | opt-in | opt-in | opt-in |
 | Application Security | opt-in (detection *limited*) | opt-in (detection *limited*) | opt-in |
@@ -81,7 +82,7 @@ Three load-bearing details behind the checkmarks:
 - **Discovery mode** provides *"basic metrics enabling you to discover your hosts and processes and learn the potential to extend your monitoring"* — inventory, not observability. It is available only on DPS (billed under Foundation & Discovery), and its purpose is deliberate: cover the long tail of the estate cheaply so you can see what deserves an upgrade.
 - **Log Management reads *opt-in* in every mode, yet the OneAgent log module is on by default.** The modes page does not define the label. The log ingestion page says *"Dynatrace log monitoring is enabled by default but only controls the OneAgent log module capability"* and *"The only required step after OneAgent installation is to review default ingest rules or create custom log ingest rules"* — so the module discovers logs out of the box, and which of them are stored is what you opt into (FAQ-08).
 
-> <sub>**Sources:** [OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes) — capability matrix (*Process injection* is marked opt-out for Infrastructure and blank for Discovery; *Log Management* and *Application Security* opt-in in all three) and all quoted phrases; [Log ingestion via OneAgent (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa) — the two log-module quotes; [Enable OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/enable-monitoring-modes); [Application & Infrastructure Observability overview — DPS (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability) — Full-Stack / Infrastructure / Foundation & Discovery billing split; [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) — the *Support overview* marks third-party and code-level vulnerability detection as limited in Infrastructure and Discovery. **Derived:** the Log Management reading combines the matrix label with the two log-module quotes.</sub>
+> <sub>**Sources:** [OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes) — capability matrix (*Process injection* is marked opt-out for Infrastructure and blank for Discovery; *Profiling* opt-in for Infrastructure and Discovery; *Log Management* and *Application Security* opt-in in all three) and all quoted phrases; [Profiling (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/profiling) — *"Infrastructure or Discovery: Activate Observability for Developers"*; [Log ingestion via OneAgent (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa) — the two log-module quotes; [Enable OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/enable-monitoring-modes); [Application & Infrastructure Observability overview — DPS (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability) — Full-Stack / Infrastructure / Foundation & Discovery billing split; [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) — the *Support overview* marks third-party and code-level vulnerability detection as limited in Infrastructure and Discovery. **Derived:** the Log Management reading combines the matrix label with the two log-module quotes.</sub>
 
 <a id="cascade"></a>
 ## 3. The Dependency Cascade — Why Layers Multiply
@@ -119,7 +120,7 @@ Work down this list against your own estate. Each row: the operating habit the p
 
 ### 4.1 Full-Stack mode (vs. "we hand-picked apps for the APM agent")
 
-Legacy APM charged per instrumented app, so curating the list was cost discipline. In Dynatrace the mode ladder (§2) is the cost control — curating by *withholding Full-Stack* instead means: no tracing/profiling, no automatic service detection, no code-level visibility on the withheld hosts, **and only limited Application Security detection** on them (Runtime Application Protection still runs — §4.9). **Silently degraded:** Davis RCA and Smartscape wherever the un-covered hosts sit in a dependency chain — the gap spreads beyond the hosts themselves.
+Legacy APM charged per instrumented app, so curating the list was cost discipline. In Dynatrace the mode ladder (§2) is the cost control — curating by *withholding Full-Stack* instead means: no tracing, no profiling unless Observability for Developers is activated, no automatic service detection, no code-level visibility on the withheld hosts, **and only limited Application Security detection** on them (Runtime Application Protection still runs — §4.9). **Silently degraded:** Davis RCA and Smartscape wherever the un-covered hosts sit in a dependency chain — the gap spreads beyond the hosts themselves.
 
 ### 4.2 Deep monitoring per process group (vs. "we disabled the agent on sensitive processes")
 
@@ -153,7 +154,7 @@ Naming-convention semantics don't survive contact with Kubernetes, autoscaling, 
 
 The scanner sees what *could* be vulnerable; RVA sees what is **loaded and reachable in running processes**, RAP blocks attacks in-flight. Application Security runs in every monitoring mode, but it **degrades** outside Full-Stack: third-party and code-level vulnerability detection are *limited*, and the risk context that comes from Full-Stack topology — public exposure, reachable data assets — is reduced, so the Dynatrace Security Score falls back to the CVSS base score rather than reflecting your environment (APPSEC-01 §3). Runtime Application Protection is available in all three modes. Decide AppSec depth *inside* the Full-Stack decision (§8), because a Full-Stack upgrade needs process restarts before the fuller detection applies.
 
-> <sub>**Sources:** [Process deep monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/process-groups/configuration/pg-monitoring) — quoted deep-monitoring scope; [OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes); [Application Security monitoring modes (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) — *Support overview*: third-party and code-level detection marked limited in Infrastructure and Discovery, Runtime Application Protection in all three; [OpenPipeline processing (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"Sampling might be applied to trace data before it's processed, according to Adaptive Traffic Management for distributed tracing."* **Derived:** the habit framing and silent-degradation calls are synthesis over the documented per-capability prerequisites; mechanics defer to ALERT-02 / AIOPS-02</sub>
+> <sub>**Sources:** [Process deep monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/process-groups/configuration/pg-monitoring) — quoted deep-monitoring scope; [OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes); [Profiling (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/profiling) — *"Infrastructure or Discovery: Activate Observability for Developers"*; [Application Security monitoring modes (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) — *Support overview*: third-party and code-level detection marked limited in Infrastructure and Discovery, Runtime Application Protection in all three; [OpenPipeline processing (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"Sampling might be applied to trace data before it's processed, according to Adaptive Traffic Management for distributed tracing."* **Derived:** the habit framing and silent-degradation calls are synthesis over the documented per-capability prerequisites; mechanics defer to ALERT-02 / AIOPS-02</sub>
 
 <a id="coverage-audit"></a>
 ## 5. Auditing Your Current Coverage with DQL

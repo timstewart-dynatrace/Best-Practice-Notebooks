@@ -148,9 +148,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/06/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
 </blockquote>
-<p>Definitive best practice settings for migrating from classic logs to OpenPipeline. Each entry specifies the exact configuration.</p>
+<p>Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -223,7 +223,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Maintain <code>logs.ingest</code> token scope</td>
-<td>Metric and event extraction run inside the pipeline and need no extra ingest scope; configuring pipelines needs <code>settings:read</code> / <code>settings:write</code></td>
+<td>Metric and event extraction run inside the pipeline and need no extra ingest scope; configuring pipelines needs <code>settings:objects:read</code> / <code>settings:objects:write</code></td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -370,7 +370,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Bucket naming</td>
-<td><code>&lt;environment&gt;_&lt;purpose&gt;_logs</code> — max 100 chars, alphanumeric + underscore</td>
+<td><code>&lt;environment&gt;_&lt;purpose&gt;_logs</code> — 3–100 characters, starting with a letter; lowercase letters, digits, underscores and hyphens only; the name can't be changed later</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -380,7 +380,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Drop health check logs</td>
-<td><code>matchesValue(content, &quot;*/health*&quot;) OR matchesValue(content, &quot;*/ready*&quot;) OR matchesValue(content, &quot;*/metrics*&quot;)</code> — measure the share first (<code>contains()</code> is not enabled in matchers)</td>
+<td><code>(matchesValue(content, &quot;*/health*&quot;) OR matchesValue(content, &quot;*/ready*&quot;) OR matchesValue(content, &quot;*/metrics*&quot;)) AND NOT (status == &quot;ERROR&quot;)</code> — measure the share first (<code>contains()</code> is not enabled in matchers)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -400,6 +400,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">Data storage management (DT docs)</a> — <em>&quot;It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens. The bucket name can't be edited or changed at a later time.&quot;</em></sub></p>
+</blockquote>
 <p><a id="processing-parsing"></a></p>
 <h2>5. Processing &amp; Parsing</h2>
 <table>
@@ -529,7 +532,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>CVV codes</td>
-<td><code>('cvv='|'cvc='|'CVV='|'CVC=') [0-9]{3,4}</code> → <code>cvv=[REDACTED]</code></td>
+<td><code>&lt;&lt;(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+</code> → <code>[REDACTED]</code>, key kept. Matches <code>cvv=123</code>, <code>cvv: 123</code> and JSON <code>&quot;credit_card_cvv&quot;:123</code></td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -539,7 +542,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>IP addresses (GDPR)</td>
-<td>Built-in <code>IPADDR</code> matcher, bounded: <code>!&lt;&lt;[0-9A-Za-z:.-] IPADDR !&gt;&gt;[0-9A-Za-z-]</code> → <code>[IP_REDACTED]</code>. Unbounded, it rewrites part of an ARN such as <code>us-east-1::</code></td>
+<td>Built-in <code>IPADDR</code> matcher, bounded: <code>!&lt;&lt;[0-9A-Za-z.-] IPADDR !&gt;&gt;[0-9A-Za-z-]</code> → <code>[IP_REDACTED]</code>. Unbounded, it rewrites part of an ARN such as <code>us-east-1::</code></td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -559,7 +562,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Passwords</td>
-<td><code>&lt;&lt;(('password' | 'PASSWORD' | 'Password' | 'passwd' | 'pwd') '=') NSPACE</code> → <code>[REDACTED]</code>; in URLs <code>'password=' [^&amp;\s]+</code></td>
+<td><code>&lt;&lt;(('password' | 'PASSWORD' | 'Password' | 'passwd' | 'pwd') '=') NSPACE</code> → <code>[REDACTED]</code>; in URLs <code>'password=' [^&amp; \t\r\n]+</code> (<code>\s</code> in a DPL class matches a literal <code>s</code>)</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -698,12 +701,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Timestamp window</td>
-<td>Logs: 72h past for environments created after SaaS 1.348, 24h for older ones (72h on request). Metrics: 1h past. Future timestamps &gt;10 min are <strong>adjusted</strong> to ingest time + 10 min, not dropped (spans excepted)</td>
+<td>Logs: 72h past for environments created in SaaS 1.348+, 24h for older ones (72h on request). Metrics, Davis events and security events: 1h past. Future timestamps &gt;10 min are <strong>adjusted</strong> to ingest time + 10 min, not dropped (spans excepted)</td>
 <td>Critical</td>
 </tr>
 <tr>
 <td>Max fields per record</td>
-<td>Logs: 5 levels of nested objects, 500 attributes per record, 32 KB per log attribute. Array limits are not on the limits page — verify in your tenant</td>
+<td>Logs: 5 levels of nested objects, 500 attributes per record, 32 KB per log attribute. 32 values per attribute</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -714,7 +717,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>Nested objects</em>: 5 levels; <em>Number of log attributes</em>: 500; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes.&quot;</em>; <em>&quot;The request payload size maximum limit is 10 MB per configuration scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>Nested objects</em>: 5 levels; <em>Number of log attributes</em>: 500; <em>&quot;Values per attribute 32 values The maximum number of individual values an attribute can contain&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour&quot;</em>; <em>&quot;If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes.&quot;</em>; <em>&quot;The request payload size maximum limit is 10 MB per configuration scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="dql-cookbook"></a></p>

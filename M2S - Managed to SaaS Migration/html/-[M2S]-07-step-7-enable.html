@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-07: Step 7 — Enable: User Enablement and Communication</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/17/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <p>A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.</p>
 <blockquote>
@@ -518,7 +518,7 @@ fetch user.sessions, from:-24h
 </blockquote>
 <h3>Hands-On Training: First DQL Queries</h3>
 <p>Use these queries in training sessions to give users immediate hands-on experience with the SaaS platform:</p>
-<pre><code class="language-dql">// Training query 1: Explore recent log data (replaces USQL session queries)
+<pre><code class="language-dql">// Training query 1: Explore recent log data
 fetch logs, from:-1h
 | summarize logCount = count(), by:{loglevel}
 | sort logCount desc
@@ -531,6 +531,7 @@ fetch dt.davis.problems, from:-24h
 | limit 10
 </code></pre>
 <pre><code class="language-dql">// Training query 3: Host CPU overview (replaces Managed data explorer)
+// PaaS hosts (paasVendorType set, for example AWS_ECS_FARGATE) report no dt.host.cpu.usage and do not appear here
 timeseries avgCpu = avg(dt.host.cpu.usage), from:-1h, by:{dt.entity.host}
 | fieldsAdd avgCpuValue = arrayAvg(avgCpu)
 | sort avgCpuValue desc
@@ -1108,7 +1109,7 @@ fetch dt.entity.service, from:-24h
 <li><a href="https://community.dynatrace.com/">Dynatrace Community</a> — Peer support and shared best practices</li>
 <li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">DQL Documentation</a> — Full DQL reference</li>
 <li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks">Notebooks Documentation</a> — Interactive data exploration</li>
-<li><a href="https://docs.dynatrace.com/docs/deliver">Workflows Documentation</a> — AutomationEngine for alerting and remediation</li>
+<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows Documentation</a> — AutomationEngine for alerting and remediation</li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management">IAM Documentation</a> — User and access management in SaaS</li>
 </ul>
 <hr />

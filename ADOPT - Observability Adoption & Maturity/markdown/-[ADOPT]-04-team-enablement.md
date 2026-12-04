@@ -1,6 +1,6 @@
 # ADOPT-04: Team Enablement
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 4 of 6 | **Created:** March 2026 | **Last Updated:** 10/23/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 4 of 6 | **Created:** March 2026 | **Last Updated:** 11/26/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ Technology alone does not drive observability maturity — people do. This noteb
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | Dynatrace SaaS (Grail). The exercises do not apply to Dynatrace Managed, which has no Grail. |
-| **Permissions** | `storage:logs:read`, `storage:metrics:read`, `storage:entities:read`, `storage:events:read` |
+| **Permissions** | `storage:logs:read`, `storage:metrics:read`, `storage:entities:read`, `storage:events:read`, `storage:buckets:read` |
 | **Audience** | Engineering managers, platform team leads, learning & development |
 | **Context** | Completed ADOPT-01 (maturity model) and ADOPT-02 (platform health) assessments |
 
@@ -231,7 +231,7 @@ fetch dt.entity.service, from:-24h
 // Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
 // the classic entity store; for a pre-migration discovery inventory keep the classic query above.
 // Field maps: serviceType -> dt.service.sdv1_type; entity.name -> name.
-// dt.service.sdv1_type is set only when dt.service_detection.version is 1; on SDv2 services it is null — add dt.service_detection.version to the by: list to see which applies.
+// dt.service.sdv1_type is set only when dt.service_detection.version is 1; on SDv2 services it is null — add dt.service_detection.version to the fieldsAdd list to see which applies.
 ```
 
 ### Exercise 2: "What happened in the last hour?"

@@ -1,6 +1,6 @@
 # DBMON-99: Best Practice Summary
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 11/20/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
 
 ## Overview
 
@@ -34,7 +34,7 @@ This notebook consolidates every actionable best practice for Dynatrace database
 | **Dynatrace Environment** | Dynatrace SaaS with Grail (Managed has no Grail, so these DQL cells do not run there) |
 | **OneAgent** | Deployed on all application hosts making database, cache, and messaging calls |
 | **ActiveGate** | Environment ActiveGate for Extensions 2.0 (remote DB metrics), or — SQL extensions only, Dynatrace 1.346+ (staged rollout; verify it has reached your tenant) — SQL Extension Executor on Kubernetes via Dynatrace Operator 1.8+ |
-| **Permissions** | `storage:spans:read`, `storage:entities:read`, `storage:metrics:read` |
+| **Permissions** | `storage:spans:read`, `storage:entities:read`, `storage:metrics:read`, `storage:buckets:read` |
 | **Prior Reading** | DBMON-01 through DBMON-06 for full context |
 
 <a id="oneagent-instrumentation"></a>
@@ -144,7 +144,7 @@ This notebook consolidates every actionable best practice for Dynatrace database
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|--------------|----------------|----------|----------|
 | 37b | Confirm StackExchange.Redis instrumentation on .NET workloads | OneAgent 1.337 added StackExchange.Redis coverage for .NET applications. Verify your .NET services produce `db.system == "redis"` spans. | **Recommended** | Coverage |
-| 37c | Confirm ServiceStack.Redis instrumentation on .NET workloads | Forthcoming / rolling out with **OneAgent 1.343** (released 07/28/2026): tracing support added for **ServiceStack.Redis** in .NET applications. Rollout is **per agent fleet, not per tenant** — **verify the OneAgent version installed on the hosts concerned** (the tenant version is not the agent version), then confirm those services produce `db.system == "redis"` spans. On **OneAgent 1.342 and earlier** only StackExchange.Redis is auto-instrumented, and ServiceStack.Redis calls produce no database spans | **Recommended** | Coverage |
+| 37c | Confirm ServiceStack.Redis instrumentation on .NET workloads | Forthcoming / rolling out with **OneAgent 1.343** (released 07/28/2026): tracing support added for **ServiceStack.Redis** in .NET applications, and only with **Advanced .NET Instrumentation Mode** enabled (opt-in, OneAgent 1.341+). Rollout is **per agent fleet, not per tenant** — **verify the OneAgent version installed on the hosts concerned** (the tenant version is not the agent version), then confirm those services produce `db.system == "redis"` spans. On **OneAgent 1.342 and earlier** only StackExchange.Redis is auto-instrumented, and ServiceStack.Redis calls produce no database spans | **Recommended** | Coverage |
 
 *In community practice these thresholds are the values teams converge on as starting points — Dynatrace publishes none of them. Treat each as a first guess to tune against your own baseline, not a recommended setting.*
 
@@ -192,7 +192,7 @@ This notebook consolidates every actionable best practice for Dynatrace database
 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|--------------|----------------|----------|----------|
-| 55 | Build a unified health overview tile | Single query: group by `db.system`, show `total_calls`, `avg_ms`, `p95_ms`, `error_rate_pct`, `slow_rate_pct` | **Critical** | Dashboard |
+| 55 | Build a unified health overview tile | Single query: group by `db.system`, show `total_calls`, `avg_ms`, `p95_ms`, `error_rate_pct`, `slow_rate_pct`; latency and slow rate over statements only (drop `CONNECT`, `COMMIT`, `PREPARE`, `RESULTSET`) | **Critical** | Dashboard |
 | 56 | Include a "total database calls" single-value tile | `fetch spans, from:-1h \| filter isNotNull(db.system) \| summarize total_db_calls = count()` | **Critical** | Dashboard |
 | 57 | Add "top 10 heaviest services" table tile | Group by `dt.service.name` with `call_count`, `avg_ms`, `error_count` (`dt.entity.service` is deprecated in the semantic dictionary) | **Critical** | Dashboard |
 | 58 | Show P50 vs P95 vs P99 trend chart | 6h timeseries at 5m intervals; three lines on one chart reveals tail latency divergence | **Critical** | Dashboard |
@@ -269,7 +269,7 @@ This notebook consolidates every actionable best practice for Dynatrace database
 |---|--------------|----------------|----------|----------|
 | 91 | Use `event.status` / `event.start` / `event.end` on `dt.davis.problems` | NOT `status` / `end_time` (recurring authoring bug). Status values are `"ACTIVE"` and `"CLOSED"` (not `"OPEN"`). For duration: `(event.end - event.start) / 1m` (NOT `event.end - timestamp` — `timestamp` is record-write time, not problem-open time). | **Critical** | DQL |
 | 92 | Prefer `smartscapeNodes "<TYPE>"` for new entity queries | Modern Smartscape topology query: `smartscapeNodes "SERVICE"`, `smartscapeNodes "HOST"`, etc. Legacy `fetch dt.entity.<type>` still works on hybrid tenants but is deprecated. | **Recommended** | DQL |
-| 93 | Wrap multiple `summarize` aggregations in `{}` | When summarizing 2+ aggregations, wrap them: `summarize { a = count(), b = avg(x) }, by: {field}`. Unwrapped aggregations combined with `by:` raise a `PARAMETERS_SHOULD_BE_GROUPED` INFO notification; without `by:` they raise none (tenant-verified 10/14/2026). The query runs either way — wrap them for consistency. | **Recommended** | DQL |
+| 93 | Wrap multiple `summarize` aggregations in `{}` | When summarizing 2+ aggregations, wrap them: `summarize { a = count(), b = avg(x) }, by: {field}`. Unwrapped aggregations combined with `by:` raise a `PARAMETERS_SHOULD_BE_GROUPED` INFO notification; without `by:` they raise none (tenant-verified 10/14/2026). `makeTimeseries` differs: 2+ unbraced aggregations with `interval:` raise the same INFO even without `by:` (tenant-verified 11/21/2026). The query runs either way — wrap them for consistency. | **Recommended** | DQL |
 
 <a id="see-also"></a>
 
@@ -288,7 +288,7 @@ DBMON covers database monitoring foundations. These topic series cover adjacent 
 | **Bucket strategy** (`default_database_monitoring` and custom DB buckets) | ORGNZ | 11 |
 | **IAM administration** (bucket-scoped policies for DB-team access) | IAM | 16 |
 | **Tagging strategy** (host-group + ownership tagging for DBs) | FAQ-01, FAQ-02 | 2+ |
-| **Configuration automation** (Monaco/Terraform for extension deployment) | AUTOM | 14 |
+| **Configuration automation** (Monaco/Terraform configuration as code) | AUTOM | 14 |
 | **OpenTelemetry integration** (OTel-instrumented DBs) | OTEL | 9 |
 | **Cloud DB integrations** (RDS, Aurora, Cosmos DB, Cloud SQL) | CLOUD | 9 |
 

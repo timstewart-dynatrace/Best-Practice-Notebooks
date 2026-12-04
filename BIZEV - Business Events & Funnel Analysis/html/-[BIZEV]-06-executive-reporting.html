@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-06: Executive Reporting</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/25/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Executive stakeholders need a clear, business-focused view of platform health — not infrastructure metrics and log counts. This notebook demonstrates how to build executive-ready queries that combine technical and business signals, create SLA/SLO tracking from a business perspective, design queries suitable for scheduled report workflows, and present data in formats that non-technical audiences can immediately understand. The queries here are designed to populate dashboards and automated reports.</p>
@@ -179,7 +179,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:bizevents:read</code>, <code>storage:events:read</code>, <code>storage:metrics:read</code></td>
+<td><code>storage:bizevents:read</code>, <code>storage:events:read</code>, <code>storage:metrics:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -303,7 +303,8 @@ fetch bizevents, from:-7d
            failed = countIf(event.type == &quot;com.myapp.payment.failed&quot;)}
 | fieldsAdd success_rate = round(toDouble(successful) / toDouble(total) * 100, decimals: 3),
            slo_target = 99.5,
-           slo_met = if(toDouble(successful) / toDouble(total) * 100 &gt;= 99.5, then: &quot;YES&quot;, else: &quot;NO&quot;)
+           slo_met = if(total == 0, then: &quot;NO DATA&quot;,
+                     else: if(toDouble(successful) / toDouble(total) * 100 &gt;= 99.5, then: &quot;YES&quot;, else: &quot;NO&quot;))
 </code></pre>
 <pre><code class="language-dql">// Event ingestion continuity — NOT availability. Counts the hours in the last 7 days
 // with and without at least one business event. An empty hour is a quiet period or broken
@@ -389,7 +390,7 @@ fetch dt.davis.problems, from:-7d
 | filter dt.davis.is_duplicate == false
 | summarize {active = countIf(event.status == &quot;ACTIVE&quot;),
            closed_today = countIf(event.status == &quot;CLOSED&quot; and event.end &gt; bin(now(), 24h)),
-           total_week = count()}
+           total_week = countIf(event.start &gt;= now() - 7d)}   // records are selected by last update; count problems that opened this week
 </code></pre>
 <p><a id="weekly-business-review-queries"></a></p>
 <h2>6. Weekly Business Review Queries</h2>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-03: Group Architecture and Design</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/10/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
 </blockquote>
 <h2>Designing Scalable Group Structures</h2>
 <p>Groups are the foundation of access management. A well-designed group architecture simplifies administration, improves security, and scales with your organization.</p>
@@ -468,9 +468,9 @@ All groups are peers: no nesting, no inheritance between groups. A user in sever
 </table>
 <h3>IdP Group Attribute</h3>
 <p>Configure your IdP to send groups in the SAML assertion:</p>
-<p><strong>Azure AD (Entra ID):</strong></p>
-<pre><code>Claim name: groups
-Source attribute: user.assignedgroups
+<p><strong>Azure AD (Entra ID):</strong> Enterprise application → <strong>Single sign-on</strong> → <strong>User Attributes &amp; Claims</strong> → <strong>Add a group claim</strong>, then choose which groups to emit (for example <strong>Groups assigned to the application</strong>).</p>
+<pre><code class="language-text">Group attribute: http://schemas.microsoft.com/ws/2008/06/identity/claims/groups
+Values sent: group ObjectIds (not group names): enter these as SAML Group Attribute Values
 </code></pre>
 <p><strong>Okta:</strong></p>
 <pre><code>Attribute: groups
@@ -481,7 +481,7 @@ Value: Matches regex: dt-.*
 Value: Member Of (filtered)
 </code></pre>
 <h3>Mapping Configuration in Dynatrace</h3>
-<p>Mapping is set <strong>on each Dynatrace group</strong>: Account Management → <strong>Identity &amp; access management</strong> → <strong>Group management</strong> → the group's <strong>Edit</strong> pane → <strong>SAML Group Attribute Value</strong>. Enter the value(s) your IdP sends in the groups attribute — typically an identifier such as an LDAP ID, not the group's display name. One group can list several values (many-to-one), and the same value can be entered on several groups (one-to-many).</p>
+<p>Mapping is set <strong>on each Dynatrace group</strong>: Account Management → <strong>Identity &amp; access management</strong> → <strong>Group management</strong> → the group's <strong>Edit</strong> pane → <strong>SAML Group Attribute Value</strong>. Enter the value(s) your IdP sends in the groups attribute — typically an identifier such as an LDAP ID, not the group's display name. One group can list several values (many-to-one), and the same value can be entered on several groups (one-to-many). The groups attribute's name is set once, as <strong>Federated</strong> in the SAML configuration's attribute mapping (<strong>IAM-02</strong>).</p>
 <p><strong>Example Mappings:</strong></p>
 <table>
 <thead>
@@ -509,7 +509,7 @@ Value: Member Of (filtered)
 <p><strong>⚠️ Converting a LOCAL group to SAML removes all its members.</strong> Adding a SAML Group Attribute Value to an existing local group switches it to SAML and drops every current user assignment — plan the cutover per group and confirm the IdP sends the value first.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;This typically isn't a group display name.&quot;</em>, <em>&quot;Switching a LOCAL group to SAML removes all user assignments to that group.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;This typically isn't a group display name.&quot;</em>, <em>&quot;Switching a LOCAL group to SAML removes all user assignments to that group.&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/idp-specific/saml-azure">SAML with Microsoft Entra ID (DT docs)</a> — <em>&quot;groups are identified with an ObjectId, not a group name&quot;</em>, <a href="https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-fed-group-claims">Group claims (Microsoft Learn)</a> — <em>&quot;Select Add a group claim.&quot;</em></sub></p>
 </blockquote>
 <p><a id="group-lifecycle-management"></a></p>
 <h2>5. Group Lifecycle Management</h2>
@@ -615,8 +615,8 @@ Value: Member Of (filtered)
 <p><a id="separation-of-duties"></a></p>
 <h2>6. Separation of Duties</h2>
 <blockquote>
-<p><strong>No read-only IAM role yet.</strong> Dynatrace briefly announced a read-only <code>View users and groups</code> role in the SaaS 1.346 release notes; the page's changelog records that entry as removed on 09/01/2026. Until such a role ships, give inspection-only staff <code>account-viewer</code>, and route IAM change review through the account audit log (IAM-07).</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>.</sub></p>
+<p><strong>No read-only IAM role yet.</strong> Dynatrace briefly announced a read-only <code>View users and groups</code> role in the SaaS 1.346 release notes; the page's changelog records that entry as removed on 09/01/2026. Until such a role ships, no account permission is documented as read-only IAM access: the Account Management permissions table marks IAM and IAM OAuth clients <em>Not applicable</em> under <strong>View account</strong> and under <strong>View and manage account and billing information</strong>, and <em>Applicable</em> only under <strong>View and manage users and groups</strong>, which also manages them. Route IAM change review through the account audit log (IAM-07), which needs the <code>account-company-info</code> role.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/account-management-permissions">Account Management permissions (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Audit logs (DT docs)</a> — <em>&quot;To view the Audit logs page, you need the account-company-info role.&quot;</em></sub></p>
 </blockquote>
 <p>Design your group structure to enforce separation of duties and reduce risk.</p>
 <h3>Key Separations</h3>
@@ -765,8 +765,8 @@ dt-tier3-viewers (all environments, view only)
 <h2>8. Group Assessment Queries</h2>
 <p>Use these queries to understand your current group usage.</p>
 <blockquote>
-<p><strong>Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.</strong> <em>&quot;Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings&quot;</em> — <em>&quot;Administrators can view these logs in Account Management &gt; Settings &gt; Audit log&quot;</em>, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says <em>&quot;The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded.&quot;</em> The query below shows IAM API calls made <strong>through this environment</strong> — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled <code>/lookups/iam_*</code> file uploads are excluded by the query. Account-level group and policy changes are recorded in the account audit log.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account Management audit logs (DT docs)</a>.</sub></p>
+<p><strong>Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.</strong> <em>&quot;Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings&quot;</em> — <em>&quot;Administrators can view these logs in Account Management &gt; Settings &gt; Audit log&quot;</em>, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says <em>&quot;The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded.&quot;</em> The query below shows IAM API calls made <strong>through this environment</strong> — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled <code>/lookups/iam_*</code> file uploads and read-only user and group list calls (POST to <code>…/organizational-levels/…</code>, which the IAM API documents as <em>&quot;Get active users from organizational level Required scope: iam:users:read&quot;</em>) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account Management audit logs (DT docs)</a>, <a href="https://developer.dynatrace.com/develop/sdks/client-iam/">client-iam SDK (Dynatrace Developer)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// IAM API activity in this environment — recent calls
 // Data object corrected 08/12/2026. The Dynatrace audit trail is NOT in `logs`: this cell used
@@ -784,6 +784,8 @@ fetch dt.system.events, from:-30d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter in(event.type, {&quot;POST&quot;, &quot;PUT&quot;, &quot;PATCH&quot;, &quot;DELETE&quot;, &quot;CREATE&quot;, &quot;UPDATE&quot;}) and contains(resource, &quot;iam&quot;)
 | filter not startsWith(resource, &quot;/lookups/&quot;)
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == &quot;POST&quot; and contains(resource, &quot;/organizational-levels/&quot;))
 | fields timestamp, user.id, event.type, resource, event.outcome
 | sort timestamp desc
 | limit 50
@@ -804,6 +806,8 @@ fetch dt.system.events, from:-90d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter in(event.type, {&quot;POST&quot;, &quot;PUT&quot;, &quot;PATCH&quot;, &quot;DELETE&quot;, &quot;CREATE&quot;, &quot;UPDATE&quot;}) and contains(resource, &quot;iam&quot;)
 | filter not startsWith(resource, &quot;/lookups/&quot;)
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == &quot;POST&quot; and contains(resource, &quot;/organizational-levels/&quot;))
 | fields timestamp, user.id, event.type, resource, event.outcome
 | sort timestamp desc
 | limit 50
@@ -824,6 +828,8 @@ fetch dt.system.events, from:-7d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter in(event.type, {&quot;POST&quot;, &quot;PUT&quot;, &quot;PATCH&quot;, &quot;DELETE&quot;, &quot;CREATE&quot;, &quot;UPDATE&quot;}) and contains(resource, &quot;iam&quot;)
 | filter not startsWith(resource, &quot;/lookups/&quot;)
+// POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
+| filter not(event.type == &quot;POST&quot; and contains(resource, &quot;/organizational-levels/&quot;))
 | summarize changes = count(), by:{user.id, event.type}
 | sort changes desc
 | limit 25

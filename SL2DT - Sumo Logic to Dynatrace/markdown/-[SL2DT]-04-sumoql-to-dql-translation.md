@@ -1,6 +1,6 @@
 # SL2DT-04: SumoQL → DQL Translation
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 11/04/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 11/29/2026
 
 ## Overview
 
@@ -32,7 +32,7 @@ This is the largest engineering effort in the migration — a typical customer h
 | **Audience** | Core migration engineers + app-team reviewers |
 | **Skill reference** | `sumoql-to-dql` SKILL.md + mapping-tables.md + examples.md |
 | **Inputs** | Inventory from SL2DT-02 (dashboards.json, monitors.json, searches.json, fers.json) |
-| **Dynatrace access** | Platform Token with `storage:buckets:read` + `storage:logs:read` + `storage:events:read` + `storage:metrics:read` for validation |
+| **Dynatrace access** | Platform Token with `storage:buckets:read` + `storage:logs:read` + `storage:events:read` + `storage:metrics:read` + `storage:entities:read` (Example 4 host lookup) for validation |
 | **Tools** | Python 3 for batch translation scripts; optionally a purpose-built migration tool (not yet published) |
 
 <a id="outputs"></a>

@@ -1,6 +1,6 @@
 # ALERT-02: Choosing and Building Detection
 
-> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 02 of 05 | **Created:** June 2026 | **Last Updated:** 10/23/2026
+> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 02 of 05 | **Created:** June 2026 | **Last Updated:** 11/28/2026
 
 ## Overview
 
@@ -144,7 +144,7 @@ The rigorous version of this makes the observation window explicit rather than i
 |------------------|-------------|
 | Tune OOTB Davis | AIOPS-02 §1–§3 |
 | Custom anomaly detector | AIOPS-02 §4 (analyzer, tuning knobs, event template) |
-| Metric events / schemas as code | AIOPS-02 §6, AUTOM-05/06 |
+| Metric events / schemas as code | AIOPS-02 §6, AUTOM-03/04 |
 | OpenPipeline-derived metric | OPIPE, FAQ-09 |
 | SLO burn-rate | SLO-02 (SLI), SLO-04 (alerting) |
 

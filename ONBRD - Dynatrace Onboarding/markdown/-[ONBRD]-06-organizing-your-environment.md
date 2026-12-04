@@ -1,6 +1,6 @@
 # ONBRD-06: Organizing Your Environment
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 11/16/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/01/2026
 
 ## Tags, Segments, and Naming Conventions
 As your Dynatrace environment grows, organization becomes critical. This notebook covers how to structure your environment with tags, segments, and naming conventions for maintainability and access control.
@@ -24,6 +24,7 @@ As your Dynatrace environment grows, organization becomes critical. This noteboo
 - Admin or Configurator access to Dynatrace
 - Entities discovered (hosts, services)
 - Understanding of your organizational structure
+- Grail read permissions for the queries: `storage:entities:read` (`dt.entity.*`), `storage:logs:read`, `storage:spans:read`, `storage:smartscape:read` (`smartscapeNodes`), plus `storage:buckets:read` (required with every table permission)
 
 ### OneAgent Attribute Enrichment (OneAgent 1.333+)
 
@@ -88,7 +89,7 @@ Without organization, Dynatrace environments become difficult to manage:
 |-------|---------|
 | Policies & Permissions | Access control via IAM |
 | Segments | DQL-based data filtering |
-| Tags | Flexible grouping, set at source |
+| Tags (primary tags, host properties, cloud tags) | Flexible grouping, set at source |
 | Naming Conventions | Consistency, discoverability |
 | Entities | Hosts, services, processes |
 -->
@@ -196,6 +197,8 @@ An EC2 instance is tagged `team=checkout`. An AWS tag rule for `team` adds `aws.
 ### Kubernetes Labels
 
 Namespace and workload names are set on Kubernetes telemetry. Labels reach signals only through ingest enrichment rules (Dynatrace Operator 1.10+ with `metadataEnrichment` enabled in the DynaKube). Namespace-label rules need Operator 1.10+ and ActiveGate 1.343+; workload and pod rule types need Operator 1.11+ and ActiveGate 1.347+ and are rolling out.
+
+The rules also need *"The new enrichment schema turned on for the scope you want to configure"*. Until then, *"rules you create here have no effect until you opt in"*, and the settings page *"doesn't warn you"*. To opt in, go to **Settings → Kubernetes Telemetry Enrichment** for the cluster or environment scope and turn on **Use new unified enrichment settings** ([Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment)).
 
 | K8s Metadata | DQL Field |
 |--------------|-----------|
@@ -480,8 +483,8 @@ In this notebook, you learned:
 - [DQL Reference](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
 - [OneAgent Attribute Enrichment](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment)
 - [Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment) — *"Primary tag is not available as a target for cloud rules."*
-- [Define tags and metadata for hosts (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/hosts-classic/configuration/define-tags-and-metadata-for-hosts)
-- [OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface) — *"For versions earlier than 1.189, use a host metadata configuration file."*
+- [Define tags and metadata for hosts (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/hosts-classic/configuration/define-tags-and-metadata-for-hosts) — *"To automate the addition of metadata to your hosts using OneAgent versions 1.189+, use command-line parameters. For earlier versions, use the host metadata configuration file."*
+- [OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface)
 - [Include data in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes) — *"Querying for data not explicitly referenced by any include of the selected segment, will lead to empty results."*
 - [Segments for Kubernetes clusters (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters)
 - [Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337)

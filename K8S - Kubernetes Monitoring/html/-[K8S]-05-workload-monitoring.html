@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-05: Workload Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 5 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 10/15/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 5 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Application-Level Observability in Kubernetes</h2>
 <p>Workload monitoring focuses on the application layer: deployments, pods, containers, and the services they provide. This notebook covers monitoring Kubernetes workloads from deployment health to service performance.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:metrics:read</code>, <code>storage:spans:read</code>, <code>storage:logs:read</code>, <code>storage:events:read</code>, <code>storage:smartscape:read</code></td>
+<td><code>storage:metrics:read</code>, <code>storage:spans:read</code>, <code>storage:logs:read</code>, <code>storage:events:read</code>, <code>storage:smartscape:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>
@@ -299,12 +299,12 @@ smartscapeNodes &quot;K8S_DEPLOYMENT&quot;
 <tbody>
 <tr>
 <td><strong>Available Replicas</strong></td>
-<td>Pods passing readiness</td>
+<td>Pods Ready for at least <code>minReadySeconds</code></td>
 <td>Equals desired</td>
 </tr>
 <tr>
 <td><strong>Ready Replicas</strong></td>
-<td>Pods passing all probes</td>
+<td>Pods with the Ready condition</td>
 <td>Equals desired</td>
 </tr>
 <tr>
@@ -319,6 +319,9 @@ smartscapeNodes &quot;K8S_DEPLOYMENT&quot;
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/deployment-v1/">Deployment v1 API (kubernetes.io)</a> — <code>availableReplicas</code>: <em>&quot;Total number of available non-terminating pods (ready for at least minReadySeconds) targeted by this deployment.&quot;</em>; <code>readyReplicas</code>: <em>&quot;Total number of non-terminating pods targeted by this Deployment with a Ready Condition.&quot;</em></sub></p>
+</blockquote>
 <p>Dynatrace records the Deployment conditions as the metric <code>dt.kubernetes.workload.conditions</code> (dimensions <code>workload_condition</code>, boolean <code>condition_status</code>). A workload whose <code>Available</code> condition is false has fewer available replicas than its minimum — the query below lists them.</p>
 <h3>Rollout Monitoring</h3>
 <p>During deployments, monitor:</p>
@@ -537,7 +540,7 @@ timeseries avgThrottled = avg(dt.containers.cpu.throttled_time), from:-1h, by:{d
 <tr>
 <td><strong>Errors</strong></td>
 <td>Error rate, types</td>
-<td><code>countIf(span.status_code == &quot;error&quot;)</code></td>
+<td><code>countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)</code></td>
 </tr>
 <tr>
 <td><strong>Saturation</strong></td>
@@ -587,11 +590,12 @@ fetch spans, from:-1h
 // The field is span.status_code (stable). otel.status_code does not exist.
 // Values are lowercase (&quot;error&quot;), and the field is NULL on successful spans —
 // so successes must be derived as total - errors, never counted directly.
+// An HTTP 5xx server span can carry no span status, so count 5xx as errors too.
 fetch spans, from:-1h
 | filter span.kind == &quot;server&quot;
 | summarize {
     total = count(),
-    errors = countIf(span.status_code == &quot;error&quot;)
+    errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)
   }, by:{dt.entity.service}
 | fieldsAdd successes = total - errors
 | fieldsAdd errorRate = round(100.0 * errors / total, decimals: 2)
@@ -705,7 +709,7 @@ fetch spans, from:-1h
 </table>
 <pre><code class="language-dql">// Application error logs by namespace
 fetch logs, from:-1h
-| filter loglevel == &quot;ERROR&quot; or loglevel == &quot;SEVERE&quot;
+| filter status == &quot;ERROR&quot;
 | filter isNotNull(k8s.namespace.name)
 | summarize errorCount = count(), by:{k8s.namespace.name}
 | sort errorCount desc
@@ -822,7 +826,7 @@ timeseries mem = sum(dt.kubernetes.container.memory_working_set, rollup: avg), f
 <ul>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability">Full observability deployment (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/application-observability">Application observability deployment (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability">Application observability deployment (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app">Kubernetes app — workloads view (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic">Container platform monitoring — Classic (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/application-observability/services">Service monitoring (DT docs)</a></li>

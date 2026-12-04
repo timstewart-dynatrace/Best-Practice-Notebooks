@@ -1,6 +1,6 @@
 # OTEL-07: Dynatrace OTLP Integration
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 11/11/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/02/2026
 
 ## Complete Setup for OpenTelemetry with Dynatrace
 This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.
@@ -134,19 +134,19 @@ Authorization: Api-Token <your-full-token>
 
 ### Token Type and Auth Scheme
 
-The `Api-Token` scheme above is for **classic API Tokens** (prefix `dt0c01.*`). **Platform Tokens** (prefix `dt0u01.*` for user tokens, `dt0s16.*` for service-user tokens) use `Bearer ${TOKEN}` instead:
+The `Api-Token` scheme above is for **classic API Tokens** (prefix `dt0c01.*`). **Platform Tokens** (prefix `dt0s16.*`) use `Bearer ${TOKEN}` instead:
 
 ```
 # Classic API Token
 Authorization: Api-Token dt0c01.XXXXXXXX...
 
 # Platform Token (Gen3-preferred)
-Authorization: Bearer dt0u01.XXXXXXXX...
+Authorization: Bearer dt0s16.XXXXXXXX...
 ```
 
 Using the wrong scheme returns **401 Unauthorized** even when the token has the correct scopes — a frequent first-deployment failure mode. Platform Tokens are preferred in Gen3 environments because they support fine-grained scopes via IAM policies. For OTLP ingest both token types work, with different scopes: a Platform Token needs `openpipeline:traces:ingest`, `openpipeline:metrics:ingest` and `openpipeline:logs:ingest`; a classic token needs the scopes in the table above.
 
-> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) — *"To authenticate, use a platform token with `Bearer` in the `Authorization` HTTP header."* *"The required scopes are `openpipeline:logs:ingest`, `openpipeline:metrics:ingest`, and `openpipeline:traces:ingest`."*; [API authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication) — `openTelemetryTrace.ingest`: *"Grants permission to ingest OpenTelemetry traces."*</sub>
+> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) — *"To authenticate, use a platform token with `Bearer` in the `Authorization` HTTP header."* *"The required scopes are `openpipeline:logs:ingest`, `openpipeline:metrics:ingest`, and `openpipeline:traces:ingest`."*; [API authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication) — `openTelemetryTrace.ingest`: *"Grants permission to ingest OpenTelemetry traces."* *"dt0s16 Platform Token enabling programmatic access to Dynatrace platform services."*</sub>
 
 <a id="collector-configuration"></a>
 ## 3. Collector Configuration
@@ -159,7 +159,7 @@ Using the wrong scheme returns **401 Unauthorized** even when the token has the 
 image: otel/opentelemetry-collector-contrib:latest
 
 # Production - the Dynatrace distribution, pinned (see §1 for what Dynatrace Support covers)
-image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:v0.48.0
+image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0
 
 # Test setups - Contrib, pinned (Dynatrace recommends Contrib for testing only)
 image: otel/opentelemetry-collector-contrib:0.151.0
@@ -186,7 +186,7 @@ processors:
   
   memory_limiter:
     check_interval: 1s
-    limit_mib: 800
+    limit_mib: 800       # Sized for a 1Gi container (Production row below); lower it, or use limit_percentage, for smaller limits
     spike_limit_mib: 200
 
   # Add service.name if missing
@@ -536,7 +536,7 @@ In community practice, placement tends to follow the table below — confirm it 
 | Signal type | Preferred path | Why |
 |-------------|----------------|-----|
 | Host CPU / memory / disk / network | OneAgent (DynaKube) | Auto-discovers; tightly integrated with the Smartscape host entity |
-| Process-level metrics, process group detection | OneAgent where installed; otherwise Collector `hostmetrics` + the OpenTelemetry Host Monitoring extension | OneAgent detects process groups automatically; the extension generates host and process entities from Collector data |
+| Process-level metrics, process group detection | OneAgent where installed; otherwise Collector `hostmetrics` + the OpenTelemetry Host Monitoring extension + its OpenPipeline dynamic route | OneAgent detects process groups automatically; the extension generates host and process entities from Collector data |
 | Application traces (OneAgent-supported language) | OneAgent | Auto-instrumentation, no code change |
 | Application traces (unsupported language or fine-grained custom) | OTel SDK → Collector → OTLP | OTel covers languages OneAgent does not |
 | Prometheus-exposed metrics from third-party / business apps | OTel Collector `prometheus` receiver → OTLP | Scales horizontally with a Target Allocator; a Dynatrace Prometheus extension (run on a OneAgent host or remotely on an ActiveGate) is the alternative when you want host-context enrichment |
@@ -604,12 +604,13 @@ Configure OTel to use W3C propagation explicitly — some SDKs default to other 
 ```python
 from opentelemetry.propagate import set_global_textmap
 from opentelemetry.propagators.composite import CompositePropagator
-from opentelemetry.propagators.w3c.traceparent import W3CTraceparentPropagator
-from opentelemetry.propagators.w3c.tracestate import W3CTracestatePropagator
+from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
+from opentelemetry.baggage.propagation import W3CBaggagePropagator
 
+# Same as the Python SDK default (OTEL_PROPAGATORS=tracecontext,baggage)
 set_global_textmap(CompositePropagator([
-    W3CTraceparentPropagator(),
-    W3CTracestatePropagator()
+    TraceContextTextMapPropagator(),
+    W3CBaggagePropagator()
 ]))
 ```
 
@@ -631,6 +632,7 @@ Practical notes:
 - **Know which Collector Bindplane runs, and what its support covers.** *"Bindplane uses the Dynatrace Bindplane OTel Collector by default, or you can bring your own OpAMP-compatible OTel Collector."* The Dynatrace OTel Collector support statement in §1 covers *"only the components and their versions that are included in the Dynatrace OTel Collector."* The full Dynatrace Bindplane OTel Collector ships components the Dynatrace OTel Collector does not — `metricstatsprocessor` and `metricextractprocessor` from `dynatrace-bindplane-otel-contrib`, for example — and those fall outside that statement.
 
 > <sub>**Sources:**</sub>
+> - <sub>[propagate/__init__.py (OpenTelemetry Python GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-python/main/opentelemetry-api/src/opentelemetry/propagate/__init__.py) — *"setting OTEL_PROPAGATORS to tracecontext,baggage (which is the default value)"*; `TraceContextTextMapPropagator` is in `opentelemetry/trace/propagation/tracecontext.py`, `W3CBaggagePropagator` in `opentelemetry/baggage/propagation`</sub>
 > - <sub>[k8sattributes processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/k8sattributesprocessor)</sub>
 > - <sub>[Cumulative to Delta processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor) — *"Non-monotonic sums are excluded."*</sub>
 > - <sub>[Configure OTLP Metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics)</sub>
@@ -646,7 +648,7 @@ Practical notes:
 > - <sub>**Derived:** §9.6 support boundary combines the Dynatrace OTel Collector support statement with the two manifests.</sub>
 > - <sub>[Dynatrace to acquire Bindplane (Dynatrace press release, 04/08/2026)](https://www.dynatrace.com/news/press-release/dynatrace-to-acquire-bindplane/) — *"today announced it has signed a definitive agreement to acquire Bindplane"*</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — *"The `dt.bindplane.*` namespace is now reserved exclusively for Bindplane."*</sub>
-> - <sub>[OpenTelemetry Host Monitoring extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/opentelemetry-host-monitoring) — *"This extension automatically generates entities for hosts and their running processes."*</sub>
+> - <sub>[OpenTelemetry Host Monitoring extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/opentelemetry-host-monitoring) — *"This extension automatically generates entities for hosts and their running processes."* and *"To generate Smartscape nodes, set up an OpenPipeline dynamic route."*</sub>
 > - <sub>[Prometheus data source (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/develop-your-extensions/data-sources/prometheus-extensions) — *"For high-volume Prometheus scraping in Kubernetes, and for new deployments, consider the OpenTelemetry Collector"*</sub>
 
 ---

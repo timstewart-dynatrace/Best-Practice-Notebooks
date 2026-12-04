@@ -1,6 +1,6 @@
 # S2S-94 LAB: Retiring AWS for Azure — Moving the Environment and the Workloads
 
-> **Series:** S2S — SaaS to SaaS Migration | **Reference:** 94 — AWS-to-Azure Cloud Retirement LAB | **Created:** September 2026 | **Last Updated:** 10/06/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Reference:** 94 — AWS-to-Azure Cloud Retirement LAB | **Created:** September 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -119,7 +119,7 @@ The target needs **both** connections during the window: AWS for the workloads t
 | 2.5 | Remove the AWS integration from the source once the target shows the same accounts | Source stops polling AWS |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Create your first Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-an-azure-connection) — *"Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads."*</sub>
+> - <sub>[Create your first Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection) — *"Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads."*</sub>
 > - <sub>[AWS Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding) — *"All AWS connection creation methods are powered by CloudFormation as Infrastructure-as-Code (IaC) engine."*</sub>
 
 <a id="phase-3-agent-waves"></a>
@@ -157,7 +157,7 @@ Over the window, the `aws` rows should shrink and the `azure` rows grow; the sum
 | AWS CloudWatch logs | Source's forwarder or Firehose streams | Firehose streams from the target's AWS connection | Switch per log group with its workload's wave; retire at AWS decommission |
 | Azure resource / activity logs | Classic log forwarder, if any | Event Hubs ingest on the target | Switch per subscription with 2.2–2.3 |
 | Azure resource events | — | Event Grid system topics | Enable per subscription |
-| Classic Azure log forwarder (if kept as fallback) | Direct via Cluster API, or through an ActiveGate | Redeployed against the target | *"Logs older than 24 hours are rejected"* — switch within the change window; a forwarder repointed after a longer gap cannot backfill |
+| Classic Azure log forwarder (if kept as fallback) | Direct via Cluster API, or through an ActiveGate | Redeployed against the target | *"Logs older than 24 hours are rejected"* — switch within the change window; a forwarder repointed after a longer gap cannot backfill. Targets created on or after SaaS 1.348 default to 72 hours (Log limits); plan on 24 unless checked |
 
 OpenPipeline rules and bucket routing that match on AWS log sources need Azure equivalents before the Azure ingest starts, or those records land in the default buckets (**S2S-07**).
 
@@ -165,6 +165,7 @@ OpenPipeline rules and bucket routing that match on AWS log sources need Azure e
 > - <sub>[AWS Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding) — *"Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis."*</sub>
 > - <sub>[Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-onboarding) — *"Subscribe Azure resources to Event Grid system topics and forward resource lifecycle events such as blob creation and deletion, resource group changes, and service health alerts to Dynatrace."*</sub>
 > - <sub>[Set up the Azure log forwarder (DT docs, Dynatrace Classic)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure) — *"Logs older than 24 hours are rejected (considered too old by the Dynatrace log ingest endpoint)."*</sub>
+> - <sub>[Log limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."*</sub>
 
 <a id="phase-5-validate"></a>
 ## 7. Phase 5 — Validate the Dual-Cloud Window
