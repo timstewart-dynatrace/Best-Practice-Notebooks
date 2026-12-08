@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-08: JavaScript &amp; HTTP Actions</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Custom Code and API Integration</h2>
 <p>When built-in actions aren't enough, use JavaScript and HTTP requests for custom integrations. This notebook covers the JavaScript SDK, HTTP request patterns, and common integration scenarios.</p>
@@ -338,7 +338,7 @@ export default async function () {
 }
 </code></pre>
 <blockquote>
-<p><strong>Most problems name no root cause.</strong> On the validation tenant over seven days (10/06/2026), 3,348 of 4,241 problems carried neither <code>root_cause_entity_id</code> nor its replacement <code>root_cause.smartscape_entity</code>, so check the field before you use it. The upgrade guide states that <em>&quot;root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities.&quot;</em> <code>getEntity</code> takes a classic entity ID; WFLOW-07 §1 has a helper that reads the Smartscape field first and falls back to the classic one.</p>
+<p><strong>Most problems name no root cause.</strong> On the validation tenant over seven days (10/06/2026), 3,348 of 4,241 problems carried neither <code>root_cause_entity_id</code> nor its replacement <code>root_cause.smartscape_entity</code> (7,454 of 8,102 on 12/06/2026), so check the field before you use it. The upgrade guide states that <em>&quot;root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities.&quot;</em> <code>getEntity</code> takes a classic entity ID; WFLOW-07 §1 has a helper that reads the Smartscape field first and falls back to the classic one.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide: alert notifications (DT docs)</a> — <em>&quot;Dynatrace Intelligence does not populate a root cause for every problem, particularly early in the lifecycle or for externally ingested events.&quot;</em>; <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">client-classic-environment-v2 SDK (Dynatrace Developer)</a>.</sub></p>
@@ -728,7 +728,7 @@ export default async function () {
 <p><a id="working-with-data"></a></p>
 <h2>6. Working with Data</h2>
 <h3>Transform DQL Results</h3>
-<p>Group errors by service on spans, not logs. On the validation tenant (10/06/2026), <code>dt.service.name</code> was set on every span in a 15-minute sample and on none of 116,843 error logs in an hour; <code>dt.entity.service</code> was on 236 of them. Error logs group by <code>dt.source_entity</code> or <code>dt.entity.host</code> instead.</p>
+<p>Group errors by service on spans, not logs. On the validation tenant (10/06/2026), <code>dt.service.name</code> was set on every span in a 15-minute sample and on none of 116,843 error logs in an hour; <code>dt.entity.service</code> was on 236 of them. Error logs group by <code>dt.smartscape.host</code> instead. The semantic dictionary marks <code>dt.entity.host</code> and <code>dt.source_entity</code> <code>deprecated</code> and <code>dt.smartscape.host</code> <code>stable</code> (read 12/04/2026). On the validation tenant, <code>dt.smartscape.host</code> was set on exactly the error logs that carry <code>dt.entity.host</code> (56,836 of 128,087 in an hour, 12/04/2026).</p>
 <pre><code class="language-javascript">import { queryExecutionClient } from '@dynatrace-sdk/client-query';
 
 // runQuery() as defined in §2
@@ -811,14 +811,14 @@ export default async function () {
   if (entityId.startsWith('SERVICE-')) {
     query = `
       fetch spans, from: now() - 1h
-      | filter dt.entity.service == &quot;${entityId}&quot;
+      | filter dt.smartscape.service == toSmartscapeId(&quot;${entityId}&quot;)
       | filter http.response.status_code &gt;= 500
       | summarize errors = count()
     `;
   } else if (entityId.startsWith('HOST-')) {
     query = `
       fetch logs, from: now() - 1h
-      | filter dt.entity.host == &quot;${entityId}&quot;
+      | filter dt.smartscape.host == toSmartscapeId(&quot;${entityId}&quot;)
       | filter status == &quot;ERROR&quot;
       | summarize errors = count()
     `;

@@ -1,6 +1,6 @@
 # NR2DT-00: Tenant Prerequisites — Minimum Setup Before Migration
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 11/03/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -41,7 +41,7 @@ These five items shape the target Dynatrace tenant. They do not all have to be *
 
 **Recommended Approach:** decide bucket naming, retention, and pricing model before any logs flow. Use a single `<org>_` prefix so IAM policies can scope with one `storage:bucket-name startsWith "<org>_"` condition.
 
-**Consideration:** buckets are immutable once created — names cannot be changed and retention can only be adjusted within limits. There is also a per-environment default limit of 250 custom buckets from SaaS 1.346 (staged tenant rollout from 08/25/2026; 80 before it) — *"The default limit per environment is 250 custom buckets."* ([How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data)); design with that ceiling in mind. Buckets are a scenario-driven mechanism (compliance retention, hard cost partitioning, hostile multi-tenancy) — not the general data-access mechanism. For general access scoping, prefer `dt.security_context` (§1.3).
+**Consideration:** buckets are immutable once created — names cannot be changed and retention can only be adjusted within limits. There is also a per-environment default limit of 250 custom buckets from SaaS 1.346 (tenant rollout from 08/25/2026; 80 before it) — *"The default limit per environment is 250 custom buckets."* ([How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data)); design with that ceiling in mind. Buckets are a scenario-driven mechanism (compliance retention, hard cost partitioning, hostile multi-tenancy) — not the general data-access mechanism. For general access scoping, prefer `dt.security_context` (§1.3).
 
 **Trade-offs of Deferring:** logs land in the `default_logs` bucket; later re-routing breaks dashboards that filter on bucket and forces a re-validation pass.
 
@@ -51,11 +51,11 @@ These five items shape the target Dynatrace tenant. They do not all have to be *
 
 ### 1.2 Host Group Taxonomy
 
-**Recommended Approach:** group hosts by ownership × environment (e.g., `prod-app-payments`, `nonprod-app-payments`). Set the host group at OneAgent install time via `oneagentctl --set-host-group`.
+**Recommended Approach:** group hosts by ownership × environment (e.g., `prod-app-payments`, `nonprod-app-payments`). Set the host group at OneAgent install time with the installer's `--set-host-group` parameter (on an existing installation, `oneagentctl --set-host-group` changes it).
 
 **Consideration:** retroactively re-grouping hosts breaks history-based thresholds, IAM scoping, and any automation keyed on host group. OneAgent 1.333+ can set primary Grail tags at the source — `--set-host-tag` at install time, or `oneagentctl --set-host-tag` on an existing installation — and the key carries the `primary_tags.` prefix (`primary_tags.team`, `primary_tags.cost_center`, `primary_tags.env`); a bare `team=…` key is not a primary Grail tag. Prefer this over OpenPipeline post-processing where possible.
 
-> <sub>**Sources:** [Primary Grail tags on OneAgent (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"Primary Grail field and tag enrichment requires OneAgent version 1.333+."*, read 11/03/2026.</sub>
+> <sub>**Sources:** [Host groups (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/hosts-classic/configuration/organize-your-environment-using-host-groups) — *"To assign a host to a host group when you install OneAgent, use the --set-host-group parameter"*, read 12/08/2026; [Primary Grail tags on OneAgent (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"Primary Grail field and tag enrichment requires OneAgent version 1.333+."*, read 11/03/2026.</sub>
 
 **Trade-offs of Deferring:** a single all-hosts default group breaks per-environment alerting, blocks IAM scoping, and forces a post-migration re-tagging sweep.
 

@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>This notebook consolidates every actionable best practice from the DASH series (DASH-01 through DASH-07) into a single definitive reference. Each practice specifies exactly what to set, with no ambiguity. Use this as a checklist when building, auditing, or reviewing Dynatrace dashboards.</p>
+<p>This notebook consolidates every actionable best practice from the DASH series (DASH-01 through DASH-07) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment. Use this as a checklist when building, auditing, or reviewing Dynatrace dashboards.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -798,8 +798,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>70</td>
-<td>Provide an &quot;All&quot; option on every variable</td>
-<td>Let users remove the filter to see aggregate data</td>
+<td>Turn on Multi-select where users need several values at once</td>
+<td>Users can select several values at once; filter tiles with <code>in(field, array($var))</code> (practice 69)</td>
 <td>Recommended</td>
 <td>DASH-06</td>
 </tr>
@@ -898,7 +898,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>82</td>
 <td>Use <code>filterOut</code> instead of <code>not</code> for negation filters</td>
-<td><code>filterOut loglevel == &quot;NONE&quot;</code> is faster than <code>filter not loglevel == &quot;NONE&quot;</code></td>
+<td><code>filterOut loglevel == &quot;NONE&quot;</code> keeps records with no <code>loglevel</code>; <code>filter not loglevel == &quot;NONE&quot;</code> drops them. Per <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/filtering-commands">filtering commands (DT docs)</a>: <em>&quot;filterOut x keeps records where x is null. filter not x removes records where x is null.&quot;</em></td>
 <td>Recommended</td>
 <td>DASH-04</td>
 </tr>

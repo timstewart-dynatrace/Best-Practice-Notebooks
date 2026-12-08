@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-12: Specialized Monitoring Scenarios</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 12 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 12 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>NGINX Ingress, Code-Module Delivery, Resource Tuning, and StatsD Ingestion</h2>
 <p>This notebook covers specialized monitoring scenarios including NGINX Ingress Controller instrumentation, how code modules reach pods (image volumes, CSI driver, ephemeral volumes), resource sizing, and StatsD metric ingestion on Kubernetes.</p>
@@ -286,15 +286,17 @@ kubectl -n ingress-nginx logs -l app.kubernetes.io/name=ingress-nginx | grep -i 
 <p><strong>Note:</strong> No DynaKube changes are required for NGINX monitoring - only the ConfigMap edit and pod restart.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/instrument-nginx">Instrument ingress-nginx (DT docs)</a> — <em>&quot;The pod or container name must contain the substring ingress-nginx- or nginx-ingress- to ensure proper instrumentation of the NGINX binary.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/instrument-nginx">Instrument ingress-nginx (DT docs)</a> — <em>&quot;The pod or container name must contain the substring ingress-nginx- or nginx-ingress- to ensure proper instrumentation of the NGINX binary.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-enrichment">Connect log data to traces (DT docs)</a> — Step 3's <code>[!dt …]</code> format and variables, <em>&quot;dt.trace_id=$dt_trace_id,dt.span_id=$dt_span_id,dt.trace_sampled=$dt_trace_sampled&quot;</em>, and <em>&quot;You can enrich your logs using NGINX ingress with Kubernetes in two steps&quot;</em>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Check if NGINX Ingress spans are arriving
-// dt.service.name, not service.name: service.name is the OpenTelemetry resource attribute and is
-// rare on OneAgent spans (on the validation tenant, 10/02/2026, it was set on 4,258 of 304,602
-// spans carrying k8s.namespace.name). dt.service.name is set on every span.
+// Filter on dt.agent.module.type, which OneAgent sets to &quot;nginx&quot; on spans from its NGINX module
+// (stable in the semantic dictionary, read 12/08/2026). Matching dt.service.name text misses NGINX
+// services named after the application: on the validation tenant (12/08/2026) a name match returned
+// 0 spans over 30 days while this filter found 4 NGINX services. The ingress controller appears
+// under the namespace and workload you deployed it to (ingress-nginx in the steps above).
 fetch spans, from:-1h
-| filter contains(dt.service.name, &quot;nginx&quot;) or contains(dt.service.name, &quot;ingress&quot;)
-| summarize count = count(), by:{dt.service.name, span.name}
+| filter dt.agent.module.type == &quot;nginx&quot;
+| summarize count = count(), by:{k8s.namespace.name, k8s.workload.name, dt.service.name}
 | sort count desc
 | limit 20
 </code></pre>
@@ -429,7 +431,7 @@ helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
 <td>Low overhead</td>
 </tr>
 <tr>
-<td><code>livenessprobe</code></td>
+<td><code>liveness-probe</code></td>
 <td>Health checking</td>
 <td>Minimal</td>
 </tr>

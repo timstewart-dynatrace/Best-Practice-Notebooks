@@ -1,6 +1,6 @@
 # OPMIG-02: OpenPipeline Migration Guide: Part 2
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Architecture & Key Concepts
 ---
@@ -12,7 +12,7 @@
 3. [Pipeline Types](#pipeline-types)
 4. [Processor Types](#processor-types)
 5. [Dynatrace Pattern Language (DPL)](#dynatrace-pattern-language-dpl)
-6. [Complete OpenPipeline Limits Reference](#complete-openpipeline-limits-reference)
+6. [OpenPipeline Limits Reference](#complete-openpipeline-limits-reference)
 7. [Entity Field Availability Timeline](#entity-field-availability-timeline)
 8. [Key Fields & Metadata](#key-fields-metadata)
 9. [Exploring Your Pipeline Configuration](#exploring-your-pipeline-configuration)
@@ -40,8 +40,10 @@ By the end of this notebook, you will:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail — OpenPipeline runs in the SaaS environment; Managed is not covered by this series |
-| **API Access** | `logs.read` token scope for DQL validation |
+| **API Access** | `storage:logs:read` and `storage:spans:read`, with `storage:buckets:read`, for DQL validation |
 | **Knowledge** | OPMIG-01 or familiarity with Classic log ingestion concepts |
+
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"* and *"spans storage:spans:read fetch"*.</sub>
 
 ---
 
@@ -59,13 +61,13 @@ Understanding how data flows through OpenPipeline is essential for designing eff
 | **Ingest** | OneAgent, Generic API, OTLP, Custom (built-in / ready-made / custom sources) | Data entry points; source recorded in `dt.openpipeline.source` |
 | **Pre-processing** *(configurable on custom sources only)* | Source-level DQL transform | Normalize raw data into a common shape before routing |
 | **Routing** | Dynamic matchers (DQL) or static assignment (ready-made and custom sources) | Each record takes the first matching route; extraction in at most 5 pipelines (pipeline groups) |
-| **Pipeline** | Fixed sequence of stages: **Processing** (DQL, Add/Remove/Rename fields, Drop record, GeoIP lookup (Early Access), Inline lookup) → Smartscape node → Smartscape edge → Permission → Product allocation → Cost allocation → **Bucket assignment** → **Metric extraction** → **Davis** → **Data extraction** | Masking, dropping, parsing and transformation all happen in the first stage (Processing); the extraction stages run after bucket assignment |
+| **Pipeline** | Fixed sequence of stages: **Processing** (DQL, Add/Remove/Rename fields, Drop record, GeoIP lookup (Early Access), Inline lookup) → Smartscape node → Smartscape edge → Permission → Product allocation → Cost allocation → **Bucket assignment** → **Metric extraction** → **Alerts** (Davis before SaaS 1.351) → **Data extraction** | Masking, dropping, parsing and transformation all happen in the first stage (Processing); the extraction stages run after bucket assignment |
 | **Storage** | Grail bucket chosen by the Bucket assignment stage (or not stored — No storage assignment), retention per bucket | Persist to a Grail bucket, or skip retention with the No storage assignment processor |
 -->
 
-> **Stage model (verified 09/24/2026):** data flows Ingest → Routing → pipeline → Storage, with optional pre-processing on custom sources. Inside a pipeline, per *Processing in OpenPipeline*, *"The sequence of stages is fixed for all pipelines and cannot be modified."* Masking, dropping, parsing and transformation are processors in the first stage, **Processing**; **Bucket assignment** comes seventh, and **Metric extraction**, **Davis** and **Data extraction** run after it. The diagram's Processing box stands for that whole stage sequence.
+> **Stage model (verified 09/24/2026):** data flows Ingest → Routing → pipeline → Storage, with optional pre-processing on custom sources. Inside a pipeline, per *Processing in OpenPipeline*, *"The sequence of stages is fixed for all pipelines and cannot be modified."* Masking, dropping, parsing and transformation are processors in the first stage, **Processing**; **Bucket assignment** comes seventh, and **Metric extraction**, **Alerts** (Davis before SaaS 1.351) and **Data extraction** run after it. The diagram's Processing box stands for that whole stage sequence.
 >
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage table, in execution order.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage table, in execution order; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*</sub>
 
 ### Key Principles
 
@@ -92,7 +94,7 @@ Records enter via an ingest source. The source is recorded as `dt.openpipeline.s
 
 ### Stage 2: Pre-processing *(optional, custom sources only)*
 
-A DQL transform applied to records from a custom source *before* routing. Use this to normalize raw data from third-party shippers into a common shape that all downstream pipelines can consume.
+A DQL transform applied to records from a custom source *before* routing. Use this to normalize raw data from third-party shippers into a common shape that all downstream pipelines can consume. Custom ingest sources exist only in event configuration scopes, so this stage is not available for logs: normalize log data in the pipeline's Processing stage (Stage 4).
 
 ### Stage 3: Routing
 
@@ -107,7 +109,7 @@ The routing stage determines which pipeline(s) process each incoming record.
 | **Fallback** | Unmatched data takes the default route (classic pipeline for logs and business events) |
 
 **Matching Condition Examples:**
-```
+```text
 k8s.namespace.name == "production"
 log.source == "nginx"
 matchesPhrase(content, "payment")
@@ -116,7 +118,7 @@ dt.openpipeline.source == "oneagent"
 
 Matchers accept a subset of DQL — use `matchesPhrase` (whole tokens or phrases) or `matchesValue` with `*` wildcards (any substring, e.g. `matchesValue(content, "*/health*")`); `contains()` and `in()` are not enabled in matchers and the configuration will not save. Validate a matcher before saving it. (`contains()` remains valid *inside* a DQL processor definition — only matcher positions reject it.)
 
-> <sub>**Sources:** [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline) — *"With Dynatrace powered by Grail, you can use Dynatrace Query Language (DQL) functions and logical operators in matchers."* The page documents `matchesPhrase`, `matchesValue`, `isNull`/`isNotNull` and `duration`; `contains()` rejected by the OpenPipeline matcher validator with *The function `contains()` isn't enabled.* (09/28/2026). [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — ingest-source types table, *"Routing option Dynamic Dynamic, static Dynamic, static"* (built-in, ready-made, custom), *"Pre-processing Not configurable Not configurable Configurable"* and *"Applied by Dynatrace, on selected ingest sources. Available as read-only as follows:"*, and *"Typically, a ready-made ingest source routes records to the generated pipeline via static routing, however dynamic routing is supported as well."* (re-read 11/30/2026).</sub>
+> <sub>**Sources:** [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline) — *"With Dynatrace powered by Grail, you can use Dynatrace Query Language (DQL) functions and logical operators in matchers."* The page documents `matchesPhrase`, `matchesValue`, `isNull`/`isNotNull` and `duration`; `contains()` rejected by the OpenPipeline matcher validator with *The function `contains()` isn't enabled.* (09/28/2026). [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — ingest-source types table, *"Routing option Dynamic Dynamic, static Dynamic, static"* (built-in, ready-made, custom), *"Pre-processing Not configurable Not configurable Configurable"* and *"Applied by Dynatrace, on selected ingest sources. Available as read-only as follows:"*, and *"Typically, a ready-made ingest source routes records to the generated pipeline via static routing, however dynamic routing is supported as well."* (re-read 11/30/2026), and *"Custom ingest sources are available only within event configuration scopes, excluding Davis problems and Davis events."* (re-read 12/08/2026). **Derived:** Stage 2 does not apply to logs, which are not an event scope.</sub>
 
 ### Stage 4: Pipeline — the Processing stage first
 
@@ -160,13 +162,13 @@ The storage stage routes data to Grail buckets. Use the **No storage assignment*
 
 The **default pipeline** is a built-in pipeline. It *"processes unassigned incoming data for storage"* — every record no route matches — and sends it to the configuration scope's default bucket so it is *"not unintentionally dropped."* It is view-only: you cannot add processors to it. Processing you need on unmatched data belongs in a custom pipeline behind an explicit route.
 
-**Logs and business events are the exception.** The default pipeline, in the docs' words, is *"not available for log and business event configuration scopes where the Classic pipeline is available."* There, records that fall through to the default route are processed by the **classic pipeline** and carry the pipeline id `logs:default` (or `bizevents:default`) in `dt.openpipeline.pipelines`. The query [in the exploration section](#exploring-your-pipeline-configuration) counts them; OPMIG-09 uses the same id to measure how much traffic has not been migrated yet.
+**Logs and business events are the exception.** The default pipeline, in the docs' words, is *"not available for log and business event configuration scopes where the Classic pipeline is available."* There, records that fall through to the default route are processed by the **classic pipeline** and carry the pipeline id `logs:default` (or `bizevents:default`) in `dt.openpipeline.pipelines`. The query [in the exploration section](#exploring-your-pipeline-configuration) counts them; OPMIG-09 uses the same id to measure how much traffic has not been migrated yet. For new accounts created from September 2026 the Classic pipeline is not available, and processing with the Classic pipeline will be deactivated in a future release (no date published).
 
 Technology parsing for common formats is not a pipeline type. It is the **Technology bundle** processor, which you add to a custom pipeline (see [Processor Types](#processor-types)).
 
 > 💡 **Best Practice:** Create focused pipelines for specific use cases rather than one large pipeline with complex conditionals.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — pipeline-type table; *"The default pipeline is a built-in pipeline that processes unassigned incoming data for storage."*, *"not available for log and business event configuration scopes where the Classic pipeline is available."*; [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"Data that doesn't match is processed by the default route and continues to be processed by the classic pipeline until you turn off the rules."*</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — pipeline-type table; *"The default pipeline is a built-in pipeline that processes unassigned incoming data for storage."*, *"not available for log and business event configuration scopes where the Classic pipeline is available."*, *"For new accounts created from September 2026, classic pipeline is not available."*, *"Processing with the classic pipeline will be deactivated in a future release."*; [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"Data that doesn't match is processed by the default route and continues to be processed by the classic pipeline until you turn off the rules."*</sub>
 
 ---
 
@@ -174,7 +176,7 @@ Technology parsing for common formats is not a pipeline type. It is the **Techno
 ## Processor Types
 ### DQL Processor
 
-The DQL processor uses DQL commands to transform data. Available commands:
+The DQL processor uses DQL commands to transform data. Commonly used commands (the DQL commands page lists the full set, which also includes `fields`, `fieldsKeep`, `fieldsFlatten` and `jsonExtract`):
 
 | Command | Purpose | Example |
 |---------|---------|----------|
@@ -203,7 +205,7 @@ The DQL processor uses DQL commands to transform data. Available commands:
 
 Removes records matching specified conditions:
 
-```
+```text
 Matching Condition: loglevel == "DEBUG"
 Result: All DEBUG logs are dropped before storage
 ```
@@ -212,7 +214,7 @@ Result: All DEBUG logs are dropped before storage
 
 The **Technology bundle** processor *"matches records for the selected technology and processes them according to predefined context-sensitive processing statements."* Pick the technology (for example a web server, a runtime or a syslog source) and the bundle parses its records for you. The fields each bundle produces are defined by the bundle, not by you — open the processor's preview on a sample record to see exactly which fields it adds before you write anything downstream that depends on them.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — processor table, *Technology bundle*.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — processor table, *Technology bundle*. [DQL commands in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-commands) — *"This page provides a list of OpenPipeline DQL commands grouped by category."*</sub>
 
 ---
 
@@ -295,7 +297,7 @@ DPL is a powerful pattern matching language used in the `parse` command.
 ---
 
 <a id="complete-openpipeline-limits-reference"></a>
-## Complete OpenPipeline Limits Reference
+## OpenPipeline Limits Reference
 This reference collects the OpenPipeline limits that matter most for planning your migration. It is not the full list; the OpenPipeline limits page (Sources) has every limit.
 
 ### Data Size & Volume Limits
@@ -477,7 +479,7 @@ Understanding WHEN entity fields become available is critical for pipeline desig
 ### Practical Examples
 
 #### ❌ WRONG - Cannot route based on entity
-```
+```text
 Dynamic Route:
   Condition: dt.entity.service == "SERVICE-123"  ❌ FAILS
   
@@ -493,7 +495,7 @@ Why: Entity fields not available during processing
 ```
 
 #### ✅ CORRECT - Use entity in metric extraction
-```
+```text
 Metric Extraction:
   Key: log.request.duration
   Value: duration_ms
@@ -503,7 +505,7 @@ Why: Entity fields available in extraction stage
 ```
 
 #### ✅ CORRECT - Use entity for bucket routing
-```
+```text
 Bucket Routing (in Storage stage):
   Condition: dt.entity.service == "CRITICAL-SERVICE"
   Bucket: critical_logs  ✅ WORKS
@@ -514,24 +516,23 @@ Why: Entity fields available in storage stage
 ### Design Patterns
 
 **Pattern 1: Route by source, extract metrics by entity**
-```
+```text
 Routing: log.source == "payment-service"  (uses source field)
 Processing: Parse payment data
 Extraction: Create metric with dt.entity.service dimension  ✅
 ```
 
 **Pattern 2: Enrich with custom field, then use entity**
-```
+```text
 Processing: fieldsAdd app_tier = "frontend"  (custom field)
 Extraction: Dimensions: app_tier, dt.entity.service  ✅
 ```
 
 **Pattern 3: Cannot mix entity with routing**
-```
-❌ Route based on entity → Use workaround:
-   - Route based on source/content patterns instead
-   - Use service name string (not entity ID) if available
-```
+
+❌ Routing on an entity field fails. Use a workaround:
+- Route based on source/content patterns instead
+- Use service name string (not entity ID) if available
 
 ---
 
@@ -594,6 +595,8 @@ fetch logs, from: now() - 24h
 ```dql
 // Analyze which pipelines are processing your logs
 // Helps verify routing is working correctly
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {record_count = count()}, by: {dt.openpipeline.pipelines}
@@ -611,6 +614,8 @@ fetch logs, from: now() - 24h
 ```dql
 // Analyze pipeline processing by source and pipeline
 // Shows the relationship between sources and pipelines
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {record_count = count()}, by: {dt.openpipeline.source, dt.openpipeline.pipelines}
@@ -629,6 +634,8 @@ fetch spans, from: now() - 24h
 ```dql
 // View pipeline processing over time
 // Helps identify volume patterns and processing trends
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | filter isNotNull(dt.openpipeline.pipelines)
 | makeTimeseries {record_count = count()}, by: {dt.openpipeline.pipelines}, interval: 1h
@@ -652,7 +659,7 @@ fetch logs, from: now() - 24h
 
 Two orders are in play, and only one of them is yours to choose:
 
-1. **The stage sequence is fixed.** Per *Processing in OpenPipeline*, *"The sequence of stages is fixed for all pipelines and cannot be modified."* Every pipeline runs **Processing** → Smartscape node → Smartscape edge → Permission → Product allocation → Cost allocation → **Bucket assignment** → **Metric extraction** → **Davis** → **Data extraction**. Masking, dropping, parsing and transformation are all processors in the first stage; there is no separate masking or filtering stage, and the extraction stages run *after* bucket assignment.
+1. **The stage sequence is fixed.** Per *Processing in OpenPipeline*, *"The sequence of stages is fixed for all pipelines and cannot be modified."* Every pipeline runs **Processing** → Smartscape node → Smartscape edge → Permission → Product allocation → Cost allocation → **Bucket assignment** → **Metric extraction** → **Alerts** (Davis before SaaS 1.351) → **Data extraction**. SaaS 1.351 renamed stage 9 and its processor in the UI only (staged rollout from 11/11/2026): tenants not yet upgraded still show the **Davis** stage and the **Davis event** processor. Masking, dropping, parsing and transformation are all processors in the first stage; there is no separate masking or filtering stage, and the extraction stages run *after* bucket assignment.
 2. **Processor order within a stage is the order you configure** — *"each processor output becomes the input for the next one."*
 
 ![Processing Stage Order](images/processing-order.png)
@@ -668,13 +675,13 @@ Two orders are in play, and only one of them is yours to choose:
 | 6 | Cost allocation | DPS cost allocation – cost center (first match only) |
 | 7 | Bucket assignment | Bucket assignment, No storage assignment (first match only) |
 | 8 | Metric extraction | Counter / value / histogram metric (sampling-aware variants on spans) |
-| 9 | Davis | Davis event |
+| 9 | Alerts (Davis before SaaS 1.351) | Alerts (Davis event before SaaS 1.351) |
 | 10 | Data extraction | Business event, software development lifecycle event |
 -->
 
 > 💡 **Tip:** Masking is not automatically first. Inside the Processing stage, place masking processors **before** any processor that copies, parses or extracts from the sensitive field — a processor listed ahead of the masking processor sees the raw value. Records reach Bucket assignment and storage only after the whole Processing stage has run. The platform enforces the stage sequence in the diagram; the order inside Processing is yours.
 >
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage table, in execution order; *"The processor order in the stage; each processor output becomes the input for the next one."*</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage table, in execution order; *"The processor order in the stage; each processor output becomes the input for the next one."*; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only."*</sub>
 
 ---
 
@@ -687,7 +694,7 @@ Two orders are in play, and only one of them is yours to choose:
 | **Pre-storage** | All processing happens before data is persisted |
 | **Source Types** | Built-in / Ready-made / Custom — only custom sources support configurable pre-processing; ready-made and custom sources support static routing |
 | **Routing** | Dynamic (DQL matcher) or static (ready-made and custom sources) |
-| **Processing Order** | Fixed stages: Processing (mask, drop, parse, transform — in the order you list them) → Smartscape node/edge → Permission → Product and cost allocation → Bucket assignment → Metric extraction → Davis → Data extraction |
+| **Processing Order** | Fixed stages: Processing (mask, drop, parse, transform — in the order you list them) → Smartscape node/edge → Permission → Product and cost allocation → Bucket assignment → Metric extraction → Alerts (Davis before SaaS 1.351) → Data extraction |
 | **Entity Detection** | Happens AFTER processing, BEFORE most extraction processors run |
 | **Multi-pipeline** | One route per record; pipeline groups add base pipelines; extraction in at most 5 pipelines (`/reference/limits`) |
 | **DPL** | Powerful pattern language for parsing |

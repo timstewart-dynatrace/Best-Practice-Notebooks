@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <p>Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -281,7 +281,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Watch the default route</td>
-<td>Unmatched records take the default route — the classic pipeline (<code>logs:default</code>) for logs and business events, the view-only built-in default pipeline elsewhere. High volume there = missing routes</td>
+<td>Unmatched records take the default route — the classic pipeline (<code>logs:default</code>) for logs and business events, the view-only built-in default pipeline elsewhere. High volume there = missing routes. Classic processing <em>&quot;will be deactivated in a future release&quot;</em> (<a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a>)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -469,7 +469,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>Rate metric</td>
-<td>Counter: <code>log.api.request_rate</code> with dimensions <code>method</code>, <code>path</code>, <code>status_category</code>, <code>service.name</code></td>
+<td>Counter: <code>log.api.request_rate</code> with dimensions <code>method</code>, <code>endpoint</code>, <code>status_category</code>, <code>service.name</code></td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -532,7 +532,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>CVV codes</td>
-<td><code>&lt;&lt;(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+</code> → <code>[REDACTED]</code>, key kept. Matches <code>cvv=123</code>, <code>cvv: 123</code> and JSON <code>&quot;credit_card_cvv&quot;:123</code></td>
+<td><code>&lt;&lt;(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+</code> → <code>[REDACTED]</code>, key kept. Matches <code>cvv=123</code>, <code>cvv: 123</code> and JSON <code>&quot;credit_card_cvv&quot;:123</code></td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -615,7 +615,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>HIPAA</td>
-<td>Bucket <code>hipaa_phi_logs</code>, 2555 days (7 years), mask patient IDs/SSNs/DOB/MRNs</td>
+<td>Bucket <code>hipaa_phi_logs</code>, 2,190–2,555 days (45 CFR §164.316(b)(2) requires 6 years for required documentation; 7 is a common rounding), mask patient IDs/SSNs/DOB/MRNs</td>
 <td>Critical</td>
 </tr>
 <tr>

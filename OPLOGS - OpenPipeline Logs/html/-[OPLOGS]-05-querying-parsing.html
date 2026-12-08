@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-05: Querying &amp; Parsing Logs</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>DQL Fundamentals and DPL Pattern Matching</h2>
 <p>This notebook covers DQL query syntax, filtering, string matching, and DPL (Dynatrace Pattern Language) for extracting structured data from logs.</p>
@@ -191,7 +191,7 @@ summarize n = count(), by:{<field1>}
 ↓
 sort n desc
 ↓
-limit 100
+limit 10
 
 Each stage processes data sequentially through the pipeline.
 -->
@@ -300,7 +300,7 @@ fetch logs, from: now() - 24h, to: now() - 12h
 </tbody>
 </table>
 <blockquote>
-<p>Compare durations with duration literals — <code>5s</code>, <code>100ms</code> — never a bare number: <code>duration &lt; 1000</code> compares an integer with a duration and silently matches nothing.</p>
+<p>Compare durations with duration literals — <code>5s</code>, <code>100ms</code> — never a bare number: <code>duration &lt; 1000</code> compares an integer with a duration: it matches nothing, and Grail returns only a type-mismatch warning.</p>
 </blockquote>
 <pre><code class="language-dql">// Filter error logs: status == &quot;ERROR&quot; groups SEVERE, ERROR, CRITICAL, ALERT, FATAL, EMERGENCY
 // (loglevel == &quot;ERROR&quot; alone misses SEVERE and the rest)

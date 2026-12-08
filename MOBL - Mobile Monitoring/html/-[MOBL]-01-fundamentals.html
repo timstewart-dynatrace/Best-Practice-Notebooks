@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-01: Mobile Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces Dynatrace mobile Real User Monitoring (RUM) -- the architecture, supported platforms, mobile entity types, and how beacon data flows from device to Grail. Whether you're a mobile developer instrumenting an app or an SRE analyzing mobile performance, this is your starting point.</p>
@@ -433,7 +433,7 @@ For environments where SVG doesn't render
 <td>.NET MAUI</td>
 <td>Dynatrace.OneAgent.MAUI</td>
 <td>C#</td>
-<td>Platform views</td>
+<td>User actions, lifecycle events, web requests</td>
 </tr>
 <tr>
 <td>Xamarin</td>
@@ -472,6 +472,9 @@ For environments where SVG doesn't render
 </table>
 <blockquote>
 <p><strong>Note:</strong> Auto-instrumentation coverage varies by platform and mechanism. UIKit and Android Views are instrumented at runtime/bytecode level; SwiftUI needs the build-time SwiftUI instrumentor (MOBL-02 §5); Jetpack Compose is auto-instrumented by default from Android Gradle plugin 8.271 (MOBL-03 §5).</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/cross-platform-frameworks/maui">.NET MAUI (DT docs)</a> — the .NET MAUI row's features: <em>&quot;Supported features Auto-instrumentation User actions Lifecycle events Web requests Crashes&quot;</em></sub></p>
 </blockquote>
 <p><a id="mobile-entity-types"></a></p>
 <h2>4. Mobile Entity Types</h2>
@@ -519,7 +522,7 @@ For environments where SVG doesn't render
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions of this table said actions, sessions and requests are business events (<code>bizevents</code>). That data model does not exist; see MOBL-10 §1 for the mapping and the semantic-dictionary evidence.</p>
 </blockquote>
 <blockquote>
-<p><strong>Correction (07/30/2026).</strong> Earlier revisions of this notebook named the mobile application entity <code>dt.entity.device_application</code> in prose. <strong>That entity type does not exist.</strong> <code>verify_dql</code> reports <code>The entity type dt.entity.device_application wasn't found</code> — and then still reports the statement valid, so the query runs and returns zero rows, which is indistinguishable from &quot;this environment has no mobile applications&quot;. The only <code>device_application</code> types that exist are <code>dt.entity.device_application_method</code> and <code>dt.entity.device_application_method_group</code> (RUM action-level types, not the app). The correct classic type is <strong><code>dt.entity.mobile_application</code></strong>, which every code cell in this notebook already used — the error was confined to the narrative. Treat a <code>wasn't found</code> warning from <code>verify_dql</code> as a blocking failure, not advice.</p>
+<p><strong>Correction (07/30/2026).</strong> Earlier revisions of this notebook named the mobile application entity <code>dt.entity.device_application</code> in prose. <strong>That entity type does not exist.</strong> Query verification (for example <code>dtctl verify query</code>) reports <code>The entity type dt.entity.device_application wasn't found</code> — and then still reports the statement valid, so the query runs and returns zero rows, which is indistinguishable from &quot;this environment has no mobile applications&quot;. The only <code>device_application</code> types that exist are <code>dt.entity.device_application_method</code> and <code>dt.entity.device_application_method_group</code> (RUM action-level types, not the app). The correct classic type is <strong><code>dt.entity.mobile_application</code></strong>, which every code cell in this notebook already used — the error was confined to the narrative. Treat a <code>wasn't found</code> warning from query verification as a blocking failure, not advice.</p>
 </blockquote>
 <h3>Querying Mobile App Entities</h3>
 <p>Two surfaces answer this question, and <strong>Smartscape is now the preferred one</strong>. SaaS 1.344 (released 07/27/2026, with a <strong>staged tenant rollout from 07/29/2026</strong>) migrated the Digital Experience apps — Experience Vitals, Users &amp; Sessions, Error Inspector, Synthetic — so that their queries and filters &quot;primarily use <code>dt.smartscape.*</code> entities, instead of <code>dt.entity.*</code> and <code>dt.rum.application.*</code>&quot;. Verify 1.344 has reached your tenant before relying on the UI change; the <code>FRONTEND</code> node type itself is queryable via DQL independently of it.</p>
@@ -662,7 +665,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <p>Follow these steps to set up mobile monitoring for your application:</p>
 <ol>
 <li>
-<p><strong>Create a mobile frontend</strong> -- create the frontend in <strong>Experience Vitals</strong> with the Frontend creation wizard. A frontend already monitored with RUM Classic needs <strong>RUM</strong> turned on in its <strong>Settings &gt; Enablement and cost control</strong>. The Grail <code>user.events</code> / <code>user.sessions</code> queries throughout this series read the data RUM sends; MOBL-02 / MOBL-03 have the step-by-step.</p>
+<p><strong>Create a mobile frontend</strong> -- create the frontend in <strong>Experience Vitals</strong> with the Frontend creation wizard. A frontend already monitored with RUM Classic needs <strong>RUM</strong> turned on in its <strong>Settings &gt; Enablement and cost control</strong>, and RUM needs OneAgent for Android or iOS 8.329+ (user actions 8.343+). The Grail <code>user.events</code> / <code>user.sessions</code> queries throughout this series read the data RUM sends; MOBL-02 / MOBL-03 have the step-by-step.</p>
 </li>
 <li>
 <p><strong>Integrate the SDK</strong> -- Add the Dynatrace mobile SDK to your app's build system (CocoaPods/SPM for iOS, Gradle for Android, npm for React Native, pub (<code>pubspec.yaml</code>) for Flutter). Follow the platform-specific setup guide.</p>
@@ -692,6 +695,9 @@ smartscapeNodes &quot;FRONTEND&quot;
 <p><strong>Create dashboards and alerts</strong> -- Build dashboards for crash rate, app launch time, and network errors. For alerting, use <strong>Davis anomaly detectors</strong> for detection and <strong>Workflows</strong> for notification routing, rather than classic alerting profiles. The <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting">upgrade guide (DT docs)</a> says: <em>&quot;For each classic alerting profile, translate the filter logic (management zone filters, severity thresholds, and tag-based rules) into equivalent workflow trigger conditions.&quot;</em> See ALERT-01 for the target architecture and MOBL-11 §5 for a mobile crash-rate detector.</p>
 </li>
 </ol>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends">enable-rum-for-android-frontends (DT docs)</a> — <em>&quot;The OneAgent for Mobile version is OneAgent for Android version 8.329+.&quot;</em> and <em>&quot;user actions require OneAgent for Android version 8.343+&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends">enable-rum-for-ios-frontends (DT docs)</a> — <em>&quot;The OneAgent for Mobile version is OneAgent for iOS version 8.329+.&quot;</em> and <em>&quot;user actions require OneAgent for iOS version 8.343+&quot;</em></sub></p>
+</blockquote>
 <h3>Verify Your Mobile App Configuration</h3>
 <p>Run this query to confirm your mobile applications are configured and visible in Dynatrace:</p>
 <pre><code class="language-dql">// Mobile app inventory overview

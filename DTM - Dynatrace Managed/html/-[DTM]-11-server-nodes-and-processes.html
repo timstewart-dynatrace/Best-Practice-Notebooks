@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-11: Server Nodes and Processes</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 11 — Server Nodes and Processes | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 11 — Server Nodes and Processes | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -229,7 +229,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="node-inventory"></a></p>
 <h2>2. Node Inventory and Operation State</h2>
 <h3>2.1 In the Cluster Management Console</h3>
-<p><em>&quot;Deployment status provides an overview of your Cluster infrastructure.&quot;</em> Expand a node's row for its details. Dead nodes don't vanish at once: <em>&quot;Dynatrace Managed shows dead and removed nodes for seven days&quot;</em>. A node that dropped out overnight is therefore still visible in the morning.</p>
+<p><em>&quot;Deployment status provides an overview of your Managed Cluster infrastructure.&quot;</em> Expand a node's row for its details. Dead nodes don't vanish at once: <em>&quot;Dynatrace Managed shows dead and removed nodes for seven days&quot;</em>. A node that dropped out overnight is therefore still visible in the morning.</p>
 <h3>2.2 Through the Cluster API</h3>
 <p>All four calls below are v1 and need the <code>ServiceProviderAPI</code> permission. DTM-10 §6.4 shows the request format.</p>
 <table>
@@ -504,7 +504,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td>Changing a node's IP</td>
-<td><em>&quot;your cluster must have at least three nodes&quot;</em>, and <em>&quot;No, you can change only one node at a time.&quot;</em></td>
+<td><em>&quot;your Managed Cluster must have at least three nodes&quot;</em>, and <em>&quot;No, you can change only one node at a time.&quot;</em></td>
 </tr>
 <tr>
 <td>Adding a node</td>
@@ -514,7 +514,7 @@ For environments where SVG doesn't render
 </table>
 <p>The reason is the copy count from DTM-10: <em>&quot;Dynatrace Managed continues to operate after the loss of one node.&quot;</em> A second node out, whether planned or not, leaves the cluster below what it was built to tolerate. Before taking a node down, confirm that every other node is healthy (§2, §3).</p>
 <h3>5.3 Draining a node without stopping it</h3>
-<p>To stop a node processing monitoring data without removing it, use the first step of the removal flow: <em>&quot;Select Disable OneAgent traffic to stop monitoring data processing on the node. If you want to temporarily exclude the node from a cluster, stop here and enable the node later.&quot;</em> Disabling OneAgent traffic sets the node to <em>&quot;idle mode&quot;</em>, and the docs give two ways to do it: <em>&quot;To configure OneAgent traffic or web UI traffic on a Cluster node, follow the steps for the Cluster Management Console or the Cluster REST API.&quot;</em> The API route is <code>POST /api/v1.0/onpremise/cluster/configuration</code>, which <em>&quot;configures cluster nodes responsibilities&quot;</em> through each node's <code>agent</code> and <code>webUI</code> flags. While agent traffic is off, the node's <code>agent</code> flag in <code>GET /onpremise/cluster/configuration</code> should therefore read <code>false</code>.</p>
+<p>To stop a node processing monitoring data without removing it, use the first step of the removal flow: <em>&quot;Select Disable OneAgent traffic to stop monitoring data processing on the node. If you want to temporarily exclude the node from a Managed Cluster, stop here and enable the node later.&quot;</em> Disabling OneAgent traffic sets the node to <em>&quot;idle mode&quot;</em>, and the docs give two ways to do it: <em>&quot;To configure OneAgent traffic or web UI traffic on a Cluster node, follow the steps for the Cluster Management Console or the Cluster REST API.&quot;</em> The API route is <code>POST /api/v1.0/onpremise/cluster/configuration</code>, which <em>&quot;configures cluster nodes responsibilities&quot;</em> through each node's <code>agent</code> and <code>webUI</code> flags. While agent traffic is off, the node's <code>agent</code> flag in <code>GET /onpremise/cluster/configuration</code> should therefore read <code>false</code>.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
@@ -727,9 +727,9 @@ For environments where SVG doesn't render
 <li><strong>Escalate with evidence.</strong> Collect a diagnostic archive and open a support case.</li>
 </ol>
 <p><strong>Diagnostic archive.</strong> In the CMC, <em>&quot;On the Dynatrace Managed Home page, open the menu (three dots) and select Run Cluster diagnostics.&quot;</em>. <em>&quot;By default, seven days of data is collected for analysis.&quot;</em>, packed into a <code>SupportArchive&lt;ID&gt;</code> ZIP with per-node folders (<code>autoupdater</code>, <code>config</code>, <code>log</code>, <code>managed-logs</code>, <code>nginx-error-logs</code>). Download it promptly: <em>&quot;all diagnostic data is deleted automatically after 30 days&quot;</em>.</p>
-<p><strong>Log locations the docs actually give:</strong> <code>/var/opt/dynatrace-managed/log/elasticsearch/*</code> and <code>/var/opt/dynatrace-managed/log/cassandra/*</code>, plus <code>/var/log/dynatrace/install.log</code> for installer operations. The docs name further logs (<code>nodekeeper.0.0.log</code>, <code>server.log</code>) without their directories. The diagnostic archive collects them for you.</p>
+<p><strong>Log locations the docs actually give:</strong> <code>/var/opt/dynatrace-managed/log/elasticsearch/*</code> and <code>/var/opt/dynatrace-managed/log/cassandra/*</code>, plus <code>/var/log/dynatrace/install.log</code> for installer operations. The docs name further logs (<code>nodekeeper.0.0.log</code>, <code>server.log</code>) without their exact directories. The storage-location page puts the <em>&quot;Logs of all Dynatrace Managed components, services, and tools&quot;</em> under <code>LOG_PATH</code> (<code>DATASTORE_PATH/log</code>, by default <code>/var/opt/dynatrace-managed/log</code>). The diagnostic archive collects them for you.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/diagnostic-archives-for-managed-installations">Diagnostic archives for Managed installations (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover">Multi-data center failover (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/ip-reconfiguration">Reconfigure a node's IP address (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference">Event notification reference (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/adaptive-data-retention">Adaptive data retention (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/diagnostic-archives-for-managed-installations">Diagnostic archives for Managed installations (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover">Multi-data center failover (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/ip-reconfiguration">Reconfigure a node's IP address (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference">Event notification reference (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/adaptive-data-retention">Adaptive data retention (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/change-storage-location">Change storage location (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="doc-gaps"></a></p>
 <h2>10. What the Documentation Does Not Say</h2>
@@ -751,7 +751,7 @@ For environments where SVG doesn't render
 <td>The community-posted <code>EMERGENCY</code> state describes it only as <em>an emergency situation, e.g. low memory</em> (§2); treat it as a capacity alarm (DTM-15)</td>
 </tr>
 <tr>
-<td>A Managed troubleshooting page, or the directories of <code>server.log</code> and the Nodekeeper logs (the one Server-side path found is <code>&lt;datastore_dir&gt;/log/server/audit.rest.proxy.log</code>, on the Mission Control data-exchange page)</td>
+<td>A Managed troubleshooting page, or the exact directories of <code>server.log</code> and the Nodekeeper logs (the storage-location page places all component logs under <code>LOG_PATH</code>, <code>DATASTORE_PATH/log</code>; the one Server-side path found is <code>&lt;datastore_dir&gt;/log/server/audit.rest.proxy.log</code>, on the Mission Control data-exchange page)</td>
 <td>Use the diagnostic archive</td>
 </tr>
 <tr>
@@ -762,7 +762,7 @@ For environments where SVG doesn't render
 </table>
 <p>Two documentation quirks to be aware of. The <code>get-cluster-nodes-configuration-current-status</code> page's own <code>curl</code> example calls <code>/configuration</code>, while its Request URL is <code>/configuration/status</code> (use the latter). The node-script page's sample output predates the current install paths (§3).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-nodes-configuration-current-status">Get cluster nodes configuration current status (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-info-known-servers">Get cluster information about known cluster nodes (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-data-exchange">Mission Control data exchange (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities">Configure Cluster capabilities (DT docs)</a>. <strong>Observed 09/28/2026:</strong> none of the five gaps then listed was filled; the single-node restart gap was removed on 10/14/2026 because the OS-patch page documents it (§5.1). The four remaining gaps are not filled anywhere in the 140 pages under <code>/managed/managed-cluster/</code> and <code>/managed/dynatrace-api/cluster-api/</code> (crawled and searched for <code>operationState</code> values, restart procedures, <code>emergency</code>, log paths and troubleshooting pages).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-nodes-configuration-current-status">Get cluster nodes configuration current status (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-info-known-servers">Get cluster information about known cluster nodes (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-data-exchange">Mission Control data exchange (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities">Configure Cluster capabilities (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/change-storage-location">Change storage location (DT docs)</a>. <strong>Observed 09/28/2026:</strong> none of the five gaps then listed was filled; the single-node restart gap was removed on 10/14/2026 because the OS-patch page documents it (§5.1). The four remaining gaps are not filled anywhere in the 140 pages under <code>/managed/managed-cluster/</code> and <code>/managed/dynatrace-api/cluster-api/</code> (crawled and searched for <code>operationState</code> values, restart procedures, <code>emergency</code>, log paths and troubleshooting pages).</sub></p>
 </blockquote>
 <p><a id="recommendation"></a></p>
 <h2>11. Recommended Approach</h2>

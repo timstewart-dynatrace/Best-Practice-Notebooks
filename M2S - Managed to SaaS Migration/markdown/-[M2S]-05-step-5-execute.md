@@ -1,6 +1,6 @@
 # M2S-05: Step 5 — Execute: Migrate Configuration and Agents
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.
 
@@ -77,9 +77,7 @@ Configurations must be migrated **before** redirecting OneAgents. When agents st
 
 ### Migration Order Principle
 
-```
-Configurations FIRST → OneAgents SECOND → Validation AFTER EACH
-```
+**Configurations first → OneAgents second → validation after each.**
 
 ### SaaS Upgrade Assistant Workflow
 
@@ -99,10 +97,12 @@ The SaaS Upgrade Assistant supports **Smart Selective Import**, which allows you
 | **Dependency awareness** | Automatically identifies prerequisite configurations |
 | **Incremental deployment** | Deploy one configuration type at a time |
 | **Preview before deploy** | Review every change before it takes effect |
-| **Conflict detection** | Flags configurations that already exist in SaaS |
+| **Deploy troubleshooting** | Marks failed and skipped configurations, with error messages to fix them |
 | **Rollback visibility** | CSV reports show exactly what was deployed |
 
-> **Important:** Always preview changes before deploying. The SaaS Upgrade Assistant shows a diff of what will be created or modified in your SaaS environment.
+> **Important:** When you edit a configuration in the SaaS Upgrade Assistant, preview the change before you deploy it. The preview shows your edit. The documentation does not describe a comparison against what already exists in your SaaS tenant.
+
+> <sub>**Sources:** [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — *"Troubleshoot failed and skipped configurations with ease thanks to error messages"*, *"leverage preview changes to make sure the update is correct"*.</sub>
 
 <a id="configuration-wave-deployment"></a>
 
@@ -348,6 +348,8 @@ The `oneagentctl` reconfigure method above applies to **host-based OneAgents** (
 | **Cloud Run — Java / Node.js / Python** (OneAgent) | OneAgent connection parameters (`DT_TENANT`, `DT_TENANTTOKEN`, `DT_CONNECTION_POINT`) are stored in **Secret Manager**: update the secrets for the new tenant and deploy a new revision | The new revision *is* both the redirect and the re-injection |
 | **Cloud Run — other runtimes / OTLP apps** | Repoint the OTLP exporter endpoint and API token, then deploy a new revision | New revision |
 
+> <sub>**Sources:** [Migrate Dynatrace Operator to a new environment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-dto-to-tenant) — *"starting with Dynatrace Operator version 1.3.0, editing spec.apiUrl is not allowed"*.</sub>
+
 > **Key difference from VMs:** On containerized and serverless surfaces the redirect and the deep-code re-injection are the **same action** — the rolled pods or the new revision. There is no separate "now also restart your applications" step the way there is on a VM, because the workload is recreated from scratch on every deploy.
 
 **Cloud Run runtime caveat:** the Cloud Run setup page gives OneAgent build steps for **Java, Node.js and Python** (Python added 10/28/2026); other runtimes report via **OTLP** rather than OneAgent — verify current runtime support before planning the redirect. If your images were built with the earlier setup, which passed tenant values as build arguments, rebuild them with the current steps. Cloud Run instances appear on the **Hosts** page, and first-generation execution environments do not expose CPU/memory metrics.
@@ -511,7 +513,7 @@ For each failed configuration:
 
 Archive all deploy result CSVs for compliance and audit purposes:
 
-```
+```text
 deploy-results/
   wave-1-foundation-YYYY-MM-DD.csv
   wave-2-instrumentation-YYYY-MM-DD.csv

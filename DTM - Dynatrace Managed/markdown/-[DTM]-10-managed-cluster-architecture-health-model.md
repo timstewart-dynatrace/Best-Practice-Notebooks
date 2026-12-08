@@ -1,6 +1,6 @@
 # DTM-10: Managed Cluster Architecture and Health Model
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 10 — Managed Cluster Architecture and Health Model | **Created:** September 2026 | **Last Updated:** 11/30/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 10 — Managed Cluster Architecture and Health Model | **Created:** September 2026 | **Last Updated:** 12/07/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -111,7 +111,7 @@ Five layout rules come straight from the docs, and each one is a health rule in 
 4. **Keep data off the root volume.** *"Don't store Dynatrace data on the root volume"* — resizing it later is harder.
 5. **Exclude the data paths from antivirus.** *"Exclude data storage paths from antivirus scanning to prevent data consistency issues"*.
 
-The metrics backup is narrower than "daily snapshot" suggests: *"Dynatrace excludes the most frequently changing column families (excluded column families comprise about 80% of total storage) in addition to 1-minute and 5-minute resolution data."* A restore brings back configuration and longer-term metrics, not your recent high-resolution history. DTM-12 covers what that means in practice.
+The metrics backup is narrower than "daily snapshot" suggests: *"Dynatrace excludes the most frequently changing column families (excluded column families comprise about 80 percent of total storage) in addition to 1-minute and 5-minute resolution data."* A restore brings back configuration and longer-term metrics, not your recent high-resolution history. DTM-12 covers what that means in practice.
 
 The size ceiling that matters most: *"Keep the Long-term Metrics Store data below 2 TB per node."* and *"Dynatrace Managed raises a warning cluster event when the data on a node exceeds 2 TB, and a severe cluster event when it exceeds 4 TB."* Both thresholds have their own cluster event (§7).
 
@@ -183,7 +183,7 @@ Five places report cluster health. They overlap, but each has a job the others c
 
 ### 6.1 Cluster Management Console (CMC)
 
-The first stop for a human. *"Home displays the Dynatrace Managed deployment overview, with a graphical representation of your deployment at a glance."* It also shows the date and storage location of the **last backup**. *"Deployment status provides an overview of your Cluster infrastructure"* — expand a node's row for its details. **Events** *"lists log events by message and timestamp."* **Audit log** *"lists events triggered by the cluster and selected configuration changes for all environments"*, but only *"changes related to cluster-wide configuration, licensing, storage quota, and permissions"*. Environment-level entries come from the Audit Logs API. To test the Mission Control link on demand, open the **Licensing** page, open its menu (horizontal dots) and select **Check Mission Control connection**.
+The first stop for a human. *"Home displays the Dynatrace Managed deployment overview, with a graphical representation of your deployment at a glance."* It also shows the date and storage location of the **last backup**. *"Deployment status provides an overview of your Managed Cluster infrastructure"* — expand a node's row for its details. **Events** *"lists log events by message and timestamp."* **Audit log** *"lists events triggered by the Managed Cluster and selected configuration changes for all environments"*, but only *"changes related to cluster-wide configuration, licensing, storage quota, and permissions"*. Environment-level entries come from the Audit Logs API. To test the Mission Control link on demand, open the **Licensing** page, open its menu (horizontal dots) and select **Check Mission Control connection**.
 
 ### 6.2 Cluster event notifications
 
@@ -227,7 +227,7 @@ In community practice, the external check is a poll of the first call that alert
 
 ### 6.5 Mission Control — what Dynatrace sees
 
-*"All communication between a Managed Cluster and Mission Control is encrypted and initiated only by the Cluster."* The health check runs *"Once every 2 minutes"* and carries, per node, *"node ID, node IP address, node state, server state"* and, among other fields, *"CPU statistics, memory statistics, storage statistics"*. This is what lets Dynatrace support act proactively, and why a cluster that can't reach Mission Control is harder to support (DTM-14).
+*"All communication between a Managed Cluster and Mission Control is encrypted and initiated only by the Managed Cluster."* The health check runs *"Once every 2 minutes"* and carries, per node, *"node ID, node IP address, node state, server state"* and, among other fields, *"CPU statistics, memory statistics, storage statistics"*. This is what lets Dynatrace support act proactively, and why a cluster that can't reach Mission Control is harder to support (DTM-14).
 
 > <sub>**Sources:**</sub>
 > - <sub>[Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console)</sub>
@@ -281,7 +281,7 @@ A health model is only as good as its thresholds. These were searched for in the
 | **A defined list of CMC node states** | Passing mentions only — nodes *"marked as Offline in the Cluster Management Console"* (backup and restore) and a Deployment status page listing *"all nodes healthy"* (recover from a backup) — plus the Cluster API's `operationState` field, with `"RUNNING"` as the documented example value. A Dynatrace product manager posted the full list of 12 values in 2020 ([state of nodes (Dynatrace community)](https://community.dynatrace.com/t/state-of-nodes/19542); DTM-11 §2) |
 | **A Cluster API v2 endpoint for node health** | Nothing — v2 covers environments, tokens, users, remote access, license, Log Monitoring and Synthetic nodes. Node status is v1 only |
 | **Disk-usage percentage thresholds** for Cassandra or Elasticsearch | The *Insufficient disk space* event and the 2 TB / 4 TB metrics-store ceilings. Community KB articles add Elasticsearch's upstream watermarks and Cassandra's compaction headroom (DTM-12 §6, DTM-13 §5) |
-| **Which store holds Davis problems and events** | Nothing in the docs. A Dynatrace product manager's 2019 forum answer puts them in Elasticsearch ([what are the different type of data (Dynatrace community)](https://community.dynatrace.com/t/what-are-the-different-type-of-data/21768)). By contrast, RUM Classic user sessions and Log Monitoring data are documented: *"Data is stored in Elasticsearch store at DATASTORE_PATH/elasticsearch."* The backup-sizing page agrees: *"user sessions might take up to 99% of total Elasticsearch storage"* (DTM-13) |
+| **Which store holds Davis problems and events** | Nothing in the docs. A Dynatrace product manager's 2019 forum answer puts them in Elasticsearch ([what are the different type of data (Dynatrace community)](https://community.dynatrace.com/t/what-are-the-different-type-of-data/21768)). By contrast, RUM Classic user sessions and Log Monitoring data are documented: *"Data is stored in Elasticsearch store at DATASTORE_PATH/elasticsearch."* The backup-sizing page agrees: *"user sessions might take up to 99 percent of total Elasticsearch storage"* (DTM-13) |
 
 One inconsistency to watch: the multi-data-center page says in one section that the cluster *"maintains two copies of this data"* and in another that *"PHA stores three copies of all configuration data, metrics, and user sessions in each DC."* Confirm your replication posture with Dynatrace support before relying on a copy count across sites.
 

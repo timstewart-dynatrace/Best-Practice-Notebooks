@@ -1,6 +1,6 @@
 # MZ2POL-01: Introduction - Why Migrate from Management Zones
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/01/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -258,7 +258,7 @@ Segments are not an access-control mechanism and are not a routing mechanism. An
 5. **Cutover**: Transition users to new model
 6. **Cleanup**: Remove deprecated MZ configurations
 
-> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the **Minimum duration** option and the `dt.duration_marker` field quoted above.</sub>
+> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the **Minimum duration** option and the `dt.duration_marker` field quoted above; [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the Problem-trigger filtering, primary_tags and delay/update/severity quotes.</sub>
 
 <a id="choose-your-reading-path"></a>
 ## 6. Choose Your Reading Path

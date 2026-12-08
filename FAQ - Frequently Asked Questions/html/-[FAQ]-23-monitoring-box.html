@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-23: How Do I Monitor Box With Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 23 — Monitoring Box With Dynatrace | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 23 — Monitoring Box With Dynatrace | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Box holds the documents. That is the whole reason this integration comes up: the audit trail of who opened, downloaded, shared, and deleted them is a compliance artifact, and it lives in a system nobody in the observability team administers. The request usually arrives phrased as a logging problem — &quot;we need Box logs in Dynatrace&quot; — and is answered as though the only open question were which ingestion endpoint to point at.</p>
@@ -962,7 +962,7 @@ export default async function () {
 <li><sub><a href="https://developer.dynatrace.com/develop/reference/javascript-runtime/">JavaScript runtime limits (Dynatrace Developer)</a></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/sdks/client-state/">client-state SDK (Dynatrace Developer)</a> — exports the <code>isNotFound</code> type guard (checked in <code>@dynatrace-sdk/client-state</code> 1.11.0 typings, 09/28/2026)</sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/guides/security/manage-secrets/">Manage secrets (Dynatrace Developer)</a> — <em>&quot;Ensure to use the AppEngine scope for your credentials.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;The following credential settings are required. The AppEngine scope is selected. Allow access without app context is turned on. The workflow actor has access to the credential.&quot;</em>; <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;The AppEngine scope is selected for the credential. Allow access without app context is turned on for the credential. The workflow actor has access to the credential.&quot;</em>; <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/platform-services/services/state-service/">State service (Dynatrace Developer)</a> — <em>&quot;These states are only accessible from their respective apps and can't be accessed using a different app or ad-hoc functions.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow">Create a simple workflow (DT docs)</a> — <em>&quot;You can use all available actions to create a simple workflow except Run JavaScript&quot;</em></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">Credential vault client (Dynatrace Developer)</a></sub></li>
@@ -1602,7 +1602,7 @@ fetch logs, from:-7d
 <p>Because Box retains the streaming feed for only two weeks, your detection window for a collector outage is <em>shorter than two weeks</em>. Alert on it.</p>
 <h3>13.1 The staleness query — and the bug in the obvious version</h3>
 <p>The natural way to write this check has a defect worth seeing, because it fails in the exact direction that hurts.</p>
-<pre><code>| fieldsAdd collector_status = if(minutes_since_last &gt; 15, &quot;STALLED&quot;, else: &quot;OK&quot;)
+<pre><code class="language-dql">| fieldsAdd collector_status = if(minutes_since_last &gt; 15, &quot;STALLED&quot;, else: &quot;OK&quot;)
 </code></pre>
 <p>When the collector has <strong>never</strong> run, <code>last_event</code> is null, so <code>now() - last_event</code> is null, <code>round(null)</code> is null, and <code>null &gt; 15</code> evaluates false — landing on <strong><code>&quot;OK&quot;</code></strong>. The health check reports healthy precisely when there is no data at all. Verified against a live tenant on 08/25/2026: this form returned <code>collector_status: &quot;OK&quot;</code> alongside <code>events: 0</code>.</p>
 <p>Test the record count explicitly:</p>

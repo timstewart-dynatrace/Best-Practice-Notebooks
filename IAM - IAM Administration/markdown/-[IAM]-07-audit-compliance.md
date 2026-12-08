@@ -1,6 +1,6 @@
 # IAM-07: Audit Logging and Compliance
 
-> **Series:** IAM — IAM Administration | **Notebook:** 7 of 12 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 7 of 12 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Meeting Regulatory and Security Requirements
 Audit logging is essential for compliance (SOC2, SOX, HIPAA, PCI-DSS) and security operations. This notebook covers querying audit logs, building compliance reports, and conducting access reviews.
@@ -373,9 +373,11 @@ SOC2 requires evidence of access controls and monitoring.
 // Corrected 09/24/2026: this cell queried `fetch logs | filter matchesPhrase(log.source, "audit")`,
 // which matches nothing on most tenants, or unrelated file-based audit logs (for example database
 // .aud files). Platform audit records are AUDIT_EVENT records in dt.system.events.
+// Classic-app sign-ins write two LOGIN events (API_GATEWAY and CLASSIC_LOGIN, SaaS 1.349); keep one per sign-in.
 fetch dt.system.events, from:-90d
 | filter event.kind == "AUDIT_EVENT"
 | filter event.type == "LOGIN" and event.outcome == "success"
+| filter event.provider == "API_GATEWAY"
 | summarize {last_login = takeMax(timestamp), login_count = count()}, by:{user.id}
 | sort last_login desc
 | limit 500
@@ -469,7 +471,10 @@ fetch dt.system.events, from:-30d
 // It was 1,149 of 2,314 matching events over 30 days on the validation tenant.
 // The settings service also records changes with event.provider == "SETTINGS", where resource is the
 // settings object rather than an API path, so this filter does not select them.
+// Corrected 12/06/2026: app-state saves (/platform/state/v1/user-app-states/) are UI bookkeeping,
+// as in the cells above. They were 119 of 778 matching events over 30 days on the validation tenant.
 | filter not contains(resource, "effective-permissions")
+     and not startsWith(resource, "/platform/state/v1/user-app-states/")
 | fields timestamp, user.id, event.type, resource, event.outcome
 | sort timestamp desc
 | limit 50
@@ -661,9 +666,11 @@ Create dashboards for ongoing compliance monitoring.
 // Corrected 09/24/2026: this cell queried `fetch logs | filter matchesPhrase(log.source, "audit")`,
 // which matches nothing on most tenants, or unrelated file-based audit logs (for example database
 // .aud files). Platform audit records are AUDIT_EVENT records in dt.system.events.
+// Classic-app sign-ins write two LOGIN events (API_GATEWAY and CLASSIC_LOGIN, SaaS 1.349); keep one per sign-in.
 fetch dt.system.events, from:-30d
 | filter event.kind == "AUDIT_EVENT"
 | filter event.type == "LOGIN" and event.outcome == "success"
+| filter event.provider == "API_GATEWAY"
 | makeTimeseries logins = count(), interval:24h
 ```
 

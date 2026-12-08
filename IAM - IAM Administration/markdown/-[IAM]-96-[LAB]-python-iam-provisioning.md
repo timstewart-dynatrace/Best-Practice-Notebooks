@@ -1,6 +1,6 @@
 # IAM-96 LAB: Python IAM Provisioning from Scratch — Raw Account Management API
 
-> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 11/29/2026 | **Verified live:** 07/16/2026 — every sample response below is a real API response
+> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/07/2026 | **Verified live:** 07/16/2026 — every sample response below is a real API response
 
 ## Overview
 
@@ -164,7 +164,7 @@ GROUP_UUID = resp.json()[0]["uuid"]
 <a id="step-3-create-the-parameterized-policy"></a>
 ## Step 3 — Create the parameterized policy
 
-One policy for ALL teams: the `${bindParam:team}` placeholders get resolved per binding (Step 5). Statement rules that matter (all live-verified — see IAM-04): **no wildcards**, comma-lists allowed, **reads** can be condition-scoped, storage **writes** cannot. `storage:buckets:read` is its own line because the policy reference says it is *"Required additionally to a table permission"* — the table reads alone are not enough, and the security-context condition still decides which records match.
+One policy for ALL teams: the `${bindParam:team}` placeholders get resolved per binding (Step 5). Statement rules that matter (all live-verified — see IAM-04): **no wildcards**, comma-lists allowed, **reads** can be condition-scoped, storage **record writes** cannot (lookup-file writes take `storage:file-path`). `storage:buckets:read` is its own line because the policy reference says it is *"Required additionally to a table permission"* — the table reads alone are not enough, and the security-context condition still decides which records match.
 
 ```python
 statement = """\
@@ -226,6 +226,8 @@ POLICY_UUID = resp.json()["uuid"]
 ```
 
 ✅ **Checkpoint:** HTTP 201; the `statements[]` array shows your WHERE clause as a structured condition with the **literal** `${bindParam:team}` value — the placeholder survives until binding time.
+
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
 
 <a id="step-4-create-the-boundary"></a>
 ## Step 4 — Create the boundary
@@ -395,7 +397,7 @@ print(r1.status_code, r2.status_code, r3.status_code)
 | 401 | Unauthorized | Token expired (5-min lifetime) | Re-run Step 1 |
 | 400 | `payload.map is not a function` | Group POST got an object | Wrap payload in `[{...}]` |
 | 400 | `ALLOW or DENY must be followed by a permission...` | Wildcard in statement | No wildcards — enumerate permissions |
-| 400 | `Invalid condition name for permission storage:logs:write` | WHERE on a storage write | Storage writes take no conditions |
+| 400 | `Invalid condition name for permission storage:logs:write` | WHERE on a storage write | Record writes (`logs`, `metrics`, `events`) take no conditions |
 | 400 | `such binding already exists` | Re-posting identical binding | That's convergence — treat as success (Step 7) |
 | 400 | on policy DELETE | Policy still bound | Delete the group first (Step 8 order) |
 

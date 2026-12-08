@@ -148,12 +148,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-05: Optimization Roadmap</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/12/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An optimization roadmap translates maturity assessment results and success metrics into a prioritized plan of action. This notebook covers monthly milestone planning, the distinction between quick wins and strategic investments, cost optimization opportunities (bucket management, sampling, retention tuning), automation candidates, and methods for measuring the return on observability investment. The roadmap framework is designed to be adapted to any organization's size and pace.</p>
 <blockquote>
-<p><strong>OneAgent primary-field enrichment (OneAgent 1.333+):</strong> OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with the primary Grail fields <code>dt.security_context</code>, <code>dt.cost.costcenter</code> and <code>dt.cost.product</code>, and with primary tags such as <code>primary_tags.environment</code>. The values travel with the data into OpenPipeline routing, bucket assignment and record-level permissions, with no processing rule needed. Set them at install time or on an existing host with <code>--set-host-tag</code> (for example <code>oneagentctl --set-host-tag=&quot;dt.cost.costcenter=12345&quot;</code>), or per process with <code>DT_TAGS</code>. See <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent (DT docs)</a>.</p>
+<p><strong>OneAgent primary-field enrichment (OneAgent 1.333+):</strong> OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with the primary Grail fields <code>dt.security_context</code>, <code>dt.cost.costcenter</code> and <code>dt.cost.product</code>, and with primary tags such as <code>primary_tags.environment</code>. The values travel with the data and are the foundation for OpenPipeline routing, bucket assignment and Grail permissions, with no additional configuration needed. Set them at install time or on an existing host with <code>--set-host-tag</code> (for example <code>oneagentctl --set-host-tag=&quot;dt.cost.costcenter=12345&quot;</code>), or per process with <code>DT_TAGS</code>. See <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">Primary Grail fields and tags enrichment through OneAgent (DT docs)</a>.</p>
 </blockquote>
 <h3>Dynatrace Version Support Policy</h3>
 <table>
@@ -263,7 +263,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Principle 1: Start with Impact, Not Complexity</h3>
 <p>Prioritize actions by their impact on reliability and team productivity, not by their technical sophistication. A simple alerting cleanup can reduce MTTR more than a complex automation workflow.</p>
 <h3>Principle 2: Measure Before and After</h3>
-<p>Every initiative on the roadmap should have a measurable outcome tied to the success metrics defined in ADOPT-03 (MTTR, MTTD, noise ratio, etc.).</p>
+<p>Every initiative on the roadmap should have a measurable outcome tied to the success metrics defined in ADOPT-03 (MTTR, MTTD, short-lived problem share, etc.).</p>
 <h3>Principle 3: Quick Wins Build Momentum</h3>
 <p>Early, visible wins build organizational trust in the observability investment. Prioritize 2-3 quick wins in the first month.</p>
 <h3>Principle 4: Budget for Learning</h3>
@@ -335,7 +335,7 @@ fetch dt.entity.host, from:-24h
 | sort host_count desc
 | limit 20
 
-// No Smartscape equivalent: the OneAgent version is not a Smartscape HOST node field.
+// Smartscape equivalent (ONEAGENT node, not HOST): smartscapeNodes &quot;ONEAGENT&quot;, from:-24h | summarize hostCount = count(), by:{dt.agent.module.version}
 </code></pre>
 <h3>2.3 Dashboard Consolidation</h3>
 <p><strong>Goal:</strong> Replace ad-hoc dashboards with standardized templates.</p>
@@ -365,7 +365,7 @@ fetch dt.entity.host, from:-24h
 <li>Configure OpenPipeline routing to direct data to appropriate buckets</li>
 <li>Set retention policies per bucket based on compliance and cost requirements</li>
 </ul>
-<pre><code class="language-dql">// Analyze log volume by source to inform bucket strategy
+<pre><code class="language-dql">// Count log records by source to inform bucket strategy
 fetch logs, from:-24h
 | summarize {record_count = count()}, by:{log.source}
 | sort record_count desc
@@ -377,7 +377,7 @@ fetch logs, from:-24h
 <ul>
 <li>Identify the 10 services with the highest business impact</li>
 <li>Define availability and latency SLOs for each</li>
-<li>Build burn-rate alerting for each SLO as described in SLO-04 — a native burn-rate alert announced for SaaS 1.347 was withdrawn from the release notes, so plan to build it</li>
+<li>Build burn-rate alerting for each SLO as described in SLO-04 — the <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">SLO documentation</a> has you add a burn-rate line to the SLI and evaluate it with a custom alert, so plan to build it</li>
 <li>Create an SLO dashboard for leadership visibility</li>
 </ul>
 <h3>3.4 IAM Policy Implementation</h3>
@@ -431,7 +431,7 @@ fetch logs, from:-24h
 <h2>5. Cost Optimization Opportunities</h2>
 <p>Cost optimization is not about reducing observability — it is about ensuring every byte of data delivers value. The following queries help identify opportunities.</p>
 <h3>5.1 High-Volume Log Sources</h3>
-<p>Identify the sources generating the most log data. High-volume sources are candidates for filtering, sampling, or reduced retention.</p>
+<p>Identify the sources generating the most log records. Record count is a proxy: log ingest is billed by volume in GiB, so confirm cost with the billed-GiB query in <strong>ADOPT-02</strong> § 6.2. High-volume sources are candidates for filtering, sampling, or reduced retention.</p>
 <pre><code class="language-dql">// Top 15 log sources by record count in the last 7 days
 fetch logs, from:-7d
 | summarize {record_count = count()}, by:{log.source}

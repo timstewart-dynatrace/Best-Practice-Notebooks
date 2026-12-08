@@ -148,11 +148,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-03: Dashboard Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dashboards are the highest-volume migration artifact and the most user-visible. This deep dive covers the structural differences between NR dashboards and DT documents, the conversion behavior of the <code>DashboardTransformer</code>, the widget-level translation pipeline, the gaps you should plan for (variables, dynamic content), and the validation pattern.</p>
-<p><strong>Phase 19 widget parity</strong> — funnel composites (<code>countIf</code> per stage + <code>funnelEmulation: true</code>), native honeycomb for heatmap, event-feed table with canonical sort + <code>eventFeedMode</code>, cascading variables with <code>dependsOn</code>, dashboard permissions (public read / public read-write / private), and saved filter sets via <code>savedViews</code> all land automatically via <code>migrate.py migrate --components dashboards</code>. <strong>Phase 24</strong> added <code>saved_filter_notebook_transformer</code> for NR Data Apps → DT <code>type=='notebook'</code> Documents (markdown + DQL cells).</p>
+<p><strong>Phase 19 widget parity</strong> — native honeycomb for heatmap, event-feed table with canonical sort + <code>eventFeedMode</code>, and dashboard permissions (public read / public read-write / private) land automatically via <code>migrate.py migrate --components dashboards</code>. Funnel tiles, variable queries and defaults, cascading-variable dependencies and saved filter sets do not: rebuild them by hand (§4, §6). <strong>Phase 24</strong> added <code>saved_filter_notebook_transformer</code> for NR Data Apps → DT <code>type=='notebook'</code> Documents (markdown + DQL cells).</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -222,7 +222,7 @@ SELECT percentage(count(*), WHERE httpResponseCode = 200) FROM Transaction
 | filter isNotNull(endpoint.name)
 | summarize success_pct = 100.0 * countIf(http.response.status_code == 200) / count()
 </code></pre>
-<p>Map NR <code>httpResponseCode</code> to <code>http.response.status_code</code>. <code>http.status_code</code> is not a Dynatrace span field; a widget built on it runs and shows a near-zero percentage. Keep every request span in the denominator, as NR does for every <code>Transaction</code>: requests with no HTTP status count as not matching. Filtering them out first raises the result (70.2% to 88.8% on the validation tenant, 11/20/2026).</p>
+<p>Map NR <code>httpResponseCode</code> to <code>http.response.status_code</code>. <code>http.status_code</code> is not a Dynatrace span field; a widget built on it still runs but shows a lower, wrong percentage, because it counts only spans from instrumentation that sets that older name (14.9% against 74.9% for <code>http.response.status_code</code> over request spans on the validation tenant, 12/07/2026). Keep every request span in the denominator, as NR does for every <code>Transaction</code>: requests with no HTTP status count as not matching. Filtering them out first raises the result (70.2% to 88.8% on the validation tenant, 11/20/2026).</p>
 <h3>COMPARE WITH (week-over-week)</h3>
 <pre><code class="language-sql">-- NRQL
 SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
@@ -268,8 +268,8 @@ SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
 </tr>
 <tr>
 <td>COMPARE WITH</td>
-<td>MEDIUM</td>
-<td>Verify time alignment after migration</td>
+<td>HIGH by score (one warning, −10, plus −5)</td>
+<td>Verify time alignment after migration, whatever the score</td>
 </tr>
 <tr>
 <td>Subquery with <code>lookup</code></td>
@@ -278,13 +278,13 @@ SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
 </tr>
 <tr>
 <td><code>apdex()</code> widget</td>
-<td>LOW</td>
-<td>Configure DT Apdex separately</td>
+<td>HIGH by score (one warning, −10)</td>
+<td>Configure DT Apdex separately, whatever the score</td>
 </tr>
 <tr>
 <td><code>funnel()</code> widget</td>
-<td>LOW</td>
-<td>Manual reformulation</td>
+<td>HIGH by score (one warning, −10)</td>
+<td>Manual reformulation, whatever the score</td>
 </tr>
 </tbody>
 </table>
@@ -455,8 +455,8 @@ SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
 </tr>
 <tr>
 <td><code>viz.funnel</code></td>
-<td><strong><code>barChart</code> composite with <code>countIf</code> per stage + <code>funnelEmulation: true</code></strong></td>
-<td>Phase 19 — upgraded from markdown placeholder</td>
+<td><code>barChart</code> placeholder (<code>funnelEmulation: true</code>)</td>
+<td>The emitted DQL does not parse (quoted stage names, untranslated NRQL predicates, fixed <code>bizevents</code> source); rebuild each funnel by hand</td>
 </tr>
 <tr>
 <td>Custom Nerdpack widget</td>
@@ -476,7 +476,7 @@ SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
 | APM Condition | Dynatrace Intelligence Adaptive Baseline | manual review |
 | Synthetic (4 types) | HTTP/Browser/Multi-step (3 types) | scripted browser is manual |
 | SLO | SLO (SLO app) | metric expression must match |
-| Workload | OpenPipeline enrichment + IAM policy condition on enriched attribute | rules-based |
+| Workload | OpenPipeline enrichment + IAM policy bucket or `dt.security_context` condition | rules-based |
 | Notification Channel | Workflow task (connector / HTTP) | **NRLC-04** |
 | Drop Rule | OpenPipeline Drop record processor | NRQL → DQL matching condition |
 | Log Parsing Rule (Grok) | OpenPipeline DPL parser | **NRLC-07** |
@@ -505,12 +505,12 @@ For environments where SVG doesn't render
 <tr>
 <td><code>enum</code> (static list)</td>
 <td><code>csv</code> variable</td>
-<td>direct</td>
+<td>values are <strong>not</strong> carried; re-enter them</td>
 </tr>
 <tr>
 <td><code>nrql</code> (query-driven)</td>
 <td><code>query</code> variable</td>
-<td>the NRQL is carried over unchanged; translate it to DQL by hand</td>
+<td>the query arrives <strong>empty</strong>; rebuild it in DQL</td>
 </tr>
 <tr>
 <td><code>string</code> (free text)</td>
@@ -520,13 +520,14 @@ For environments where SVG doesn't render
 <tr>
 <td><code>default value</code></td>
 <td><code>defaultValue</code> field</td>
-<td>direct</td>
+<td>not carried; set it by hand</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Gotchas:</strong></p>
 <ul>
-<li><strong>Cascading variables</strong> (variable B depends on variable A) work in DT; the transformer emits <code>dependsOn</code> automatically from the <code>{{varName}}</code> references in each variable's query.</li>
+<li><strong>Cascading variables</strong> (variable B depends on variable A) work in DT, but the transformer's <code>dependsOn</code> is always empty because the variable query is not carried; set dependencies by hand.</li>
+<li><strong>Why values are lost:</strong> the export requests <code>nrqlQuery { query }</code>, <code>items</code> and <code>defaultValues</code>, while the transformer reads <code>nrql</code> / <code>query</code> and <code>defaultValue</code>, and the export never requests saved filters, so <code>savedViews</code> is always empty (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/clients/newrelic_client.py">newrelic_client.py @ 78cbfce (migration utilities GitHub)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/dashboard_transformer.py">dashboard_transformer.py @ 78cbfce (migration utilities GitHub)</a>).</li>
 <li><strong>Multi-select variables</strong> translate, but the DQL must use <code>in()</code> filter syntax instead of NRQL's <code>IN</code>.</li>
 <li><strong>Variable interpolation in queries</strong> changes from <code>{{varName}}</code> (NRQL) to <code>$varName</code> or <code>$(varName)</code> (DT — schema-version dependent).</li>
 </ul>
@@ -567,6 +568,7 @@ For environments where SVG doesn't render
 </table>
 <p><strong>Tier 1 needs both checks, not just the API response.</strong> A document the API <em>accepts</em> can still fail dashboard validation at render time — API acceptance means the document was stored, not that it draws. For a bulk transformer run that distinction is the whole game: a systematic defect in the transformer produces the same malformed tile in every dashboard it touches, and if the only gate is the HTTP status code, N dashboards ship unusable with N successful <code>2xx</code> responses in the log. <strong>Sample-open imported dashboards even when every call returned 2xx</strong> — the failure mode is silent by construction.</p>
 <p>This got sharper with <strong>SaaS 1.346</strong> (staged tenant rollout from 08/25/2026 — verify whether it has reached your tenant) (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>). Before 1.346, a dashboard failing validation still loaded and showed validation warnings, so a defect surfaced as a warning nobody read. Once 1.346 reaches your tenant it does not load at all, and Dynatrace names <strong>API- and AI-authored</strong> dashboards as the most affected population — which is exactly what a transformer emits. The tiered strategy below is unchanged; what changed is that a skipped Tier 1 open now produces a dead dashboard rather than a noisy one.</p>
+<p>Notebooks need the open-check too. With <strong>SaaS 1.349</strong> (staged tenant rollout from 10/27/2026 — verify whether it has reached your tenant), <em>&quot;Dynatrace now validates notebook JSON when you upload or open a notebook&quot;</em>, and for <em>&quot;Notebooks with invalid sections: The valid sections are displayed and the invalid ones are omitted&quot;</em> (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">What's new in Dynatrace SaaS 1.349 (DT docs)</a>). The notebook still opens, and <em>&quot;The error notification lists the affected sections&quot;</em> (<a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks">Notebooks (DT docs)</a>). <code>saved_filter_notebook_transformer</code> is not wired into <code>migrate.py</code>, so a run creates no notebooks. If you upload notebooks built from its output yourself, nobody opens them during the upload, so that notification only appears when someone opens one: open each one and check for a validation notification.</p>
 <p><strong>Recommended:</strong> run Tier 3 on a 10–20% sample of dashboards. Full visual review is rarely cost-justified; sampling catches systemic issues (transformer bugs) without exhaustive manual work. Tier 1's open-and-check is cheaper than Tier 3's side-by-side comparison, so sample it more aggressively — or exhaustively on the first transformer run against a new dashboard family.</p>
 <h2>Summary</h2>
 <p>Dashboard migration is mostly mechanical — the transformer handles widgets, layout, variables, and queries. The non-mechanical work is:</p>

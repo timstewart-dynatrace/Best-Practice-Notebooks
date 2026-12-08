@@ -1,6 +1,6 @@
 # AUTOM-95 LAB: Terraform IAM Management
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 12/02/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -82,11 +82,12 @@ Verify scope names in the OAuth client creation UI — Dynatrace has occasionall
 
 1. Open `https://account.dynatrace.com` in your browser
 2. **Identity & Access Management** → **OAuth clients** → **Create client**
-3. Description: e.g. `terraform-iam-management`
-4. Grant the four scopes from the table above
-5. Click **Create**
-6. **Copy the Client ID and Client Secret immediately** — the secret is shown once and cannot be retrieved later. Store in a password manager / secret vault.
-7. Note your **Account UUID** from the browser URL on `account.dynatrace.com`
+3. Under **Grant type**, select **Client credentials**, and provide the **Subject user email**. Per the OAuth clients page, it *"needs to be an active user, and either a service user or any user with account-user-management permission."*
+4. Description: e.g. `terraform-iam-management`
+5. Grant the four scopes from the table above
+6. Click **Create**
+7. **Copy the Client ID and Client Secret immediately** — the secret is shown once and cannot be retrieved later. Store in a password manager / secret vault.
+8. Note your **Account UUID** from the browser URL on `account.dynatrace.com`
 
 Background reading: [OAuth clients (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/oauth-clients).
 
@@ -607,7 +608,7 @@ Per the [`dynatrace_iam_policy_bindings_v2` resource docs (Dynatrace provider do
 Three consequences:
 
 1. **If you remove a `policy {}` block from a `bindings_v2` resource**, that policy is **unbound** from the group at the next apply.
-2. **If someone adds a policy via the UI**, your next Terraform apply will **remove it**. This is a Dynatrace API behavior, not a Terraform one.
+2. **If someone adds a policy via the UI**, your next Terraform apply will **remove it**. The provider documents this for `bindings_v2`: it *"re-assigns all policies bound to a group"*.
 3. **There is a brief window during apply where the group has zero policies attached** — plan apply timing accordingly for production.
 
 For groups whose policy set is partly Terraform-managed and partly UI-managed, bring every assignment under Terraform. The V1 resource (`dynatrace_iam_policy_bindings`) is no escape hatch: it writes through the same Account Management endpoint, which *"overwrites an existing set of policies"* ([PUT bindings of a user group (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/bindings/put-group-bindings)). Both binding resources replace the group's policy set at their level.
@@ -934,7 +935,7 @@ Consolidated from §§ 4 through 14. Save this section for quick reference.
 | 2 | `terraform validate` accepts invalid DSL | The provider treats `statement_query` as an opaque string; Dynatrace parses at apply | Check statements against the IAM policy reference before writing (§6, §8) |
 | 3 | `settings:objects:delete` doesn't exist | DSL verb sets are per-service, not regular (verified: 133-policy dump returned 0 occurrences) | Use `settings:objects:read` + `settings:objects:write`; add `settings:objects:admin` only for ownership bypass — alone it grants nothing |
 | 4 | `document:type = "dashboard"` WHERE predicate isn't supported | Each statement accepts only the conditions the IAM policy reference lists for it; `document:documents:*` lists none | Control document access per document (ownership, direct and environment shares) — not by policy condition or boundary |
-| 5 | `bindings_v2` re-assigns **all** policies on each apply | Documented Dynatrace API behavior, not a Terraform bug | Every policy that should remain bound must be in the bindings_v2 config |
+| 5 | `bindings_v2` re-assigns **all** policies on each apply | Documented provider behavior (*"re-assigns all policies bound to a group"*), not a bug | Every policy that should remain bound must be in the bindings_v2 config |
 | 6 | UI-added policies get wiped by next Terraform apply | Same as #5 | Make Terraform the single writer of IAM; UI is read-only |
 | 7 | Brief window during apply where group has zero policies | Re-assignment isn't atomic | Schedule applies during low-impact windows for production |
 | 8 | HTTP 400 with no error body | Provider may not surface Dynatrace's error response | `TF_LOG=DEBUG` + `DYNATRACE_LOG_HTTP=<file>` (§15); `DYNATRACE_HTTP_RESPONSE` was removed in provider v1.101.0 |

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-05: AI Models — Causal, Predictive, and Generative</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Behind every Dynatrace Intelligence surface there's a specific model doing specific work. This notebook names the models, explains what each one is responsible for, and answers the questions admins ask about them: where do they live, what do they cost, and what is (or is not) bring-your-own.</p>
@@ -243,8 +243,11 @@ For environments where SVG doesn't render
 <p><strong>The single biggest differentiator</strong> of Dynatrace AI vs. correlation-based AIOps tools.</p>
 <p>Causal AI does not run a statistical model over symptom signals to guess at co-occurrence. It walks the Smartscape topology graph and uses the dependency edges to attribute symptoms to upstream causes. Two events on dependent entities go into one problem; two events on independent entities stay separate.</p>
 <p><strong>Inputs:</strong> the Davis event stream (<code>dt.davis.events</code>) plus the live Smartscape graph.</p>
-<p><strong>Output:</strong> records in <code>dt.davis.problems</code>, each with a <code>root_cause_entity_id</code> and an array of <code>affected_entity_ids</code>.</p>
+<p><strong>Output:</strong> records in <code>dt.davis.problems</code>, each with a root-cause node in <code>root_cause.smartscape_entity</code> and an array of <code>smartscape.affected_entities</code>. These replace the deprecated <code>root_cause_entity_id</code> / <code>root_cause_entity_name</code> and <code>affected_entity_ids</code>, which still work and fill problems the Smartscape fields leave empty.</p>
 <p><strong>Operator's job:</strong> make Smartscape complete. Tag entities, instrument every service, declare custom dependencies where auto-discovery doesn't reach.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade from Classic problem notification to simple workflows (DT docs)</a> — <em>&quot;root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities&quot;</em></sub></p>
+</blockquote>
 <p><a id="predictive"></a></p>
 <h2>3. Predictive AI — Baselines and Forecasts</h2>
 <p>Predictive AI is a <strong>family of statistical models</strong> wrapped as Davis analyzers. Each model is purpose-built; each is callable directly from MCP, and all but novelty detection also run from the <strong>Davis AI</strong> panel of a Notebooks or Dashboards section (AIOPS-02 § 7).</p>
@@ -302,7 +305,7 @@ For environments where SVG doesn't render
 <h2>4. Seasonal Baseline</h2>
 <p>Worth a closer look because it's where most teams underuse the platform.</p>
 <p>Seasonal baseline learns the metric's recurring patterns — daily and weekly patterns, trained on the last 14 days. Detection considers the <em>expected value at this time of week</em>, not just &quot;is the metric high.&quot;</p>
-<p><strong>The use case:</strong> any metric that varies with business activity. Login traffic peaks at 8 AM and noon. Database write volume peaks at end-of-month. ETL job durations peak on Sunday night. A static threshold or even an auto-adaptive baseline misses these — they see the seasonal peak as either noise or as the new normal.</p>
+<p><strong>The use case:</strong> any metric that varies with business activity. Login traffic peaks at 8 AM and noon. Order volume dips every weekend. ETL job durations peak on Sunday night. A static threshold or even an auto-adaptive baseline misses these — they see the seasonal peak as either noise or as the new normal.</p>
 <p><strong>Common mistake:</strong> applying seasonal baseline to a metric that doesn't have seasonality. The model still produces output, but validation falls back to a simple model whose calculated interval stays constant over time.</p>
 <p>Below is an example that exercises the analyzer engine — pick a metric you know has weekly seasonality (host CPU on a business-hours app, for instance) and feed it in.</p>
 <pre><code class="language-dql">// Hourly host CPU for the last 14 days, per host
@@ -322,10 +325,18 @@ timeseries cpu = avg(dt.host.cpu.usage),
 <li><strong>Dynatrace Assist</strong> — chat surface across the product</li>
 <li><strong>Agentic AI (SaaS 1.346)</strong> — Assist's embedded conversation starters <em>&quot;can reason over tools and your live environment data to investigate and analyze&quot;</em>, and once the agentic AI prerequisites are met the Assist chat runs in agentic mode by default too (AIOPS-04 §1)</li>
 </ol>
-<p><strong>What you don't get:</strong> model selection, fine-tuning on customer data, prompt-template customization. Dynatrace chooses the vendor models; the data-handling terms are the ones on the privacy page cited below — prompts go to LLMs hosted by enterprise vendors, and the DQL generation model is trained on internally generated data rather than customer data.</p>
+<p><strong>What you don't get:</strong> model selection or fine-tuning on customer data. Dynatrace chooses the vendor models; the data-handling terms are the ones on the privacy page cited below — prompts go to LLMs hosted by enterprise vendors, and the DQL generation model is trained on internally generated data rather than customer data.</p>
 <p><strong>What you do get:</strong> vector-based grounding over Dynatrace docs and (via problem context) your own observability data when the assistant is invoked from a problem. AIOPS-04 §7 walks through what that page says about where prompts go and what is retained.</p>
+<p><strong>What you can shape:</strong> the responses. Personalization (SaaS 1.344) takes your profile and custom instructions — <em>&quot;the more specific your profile and custom instructions, the more relevant Assist's answers&quot;</em> — and the Knowledge Base app (SaaS 1.351, rollout from 11/11/2026; verify it has reached your tenant) lets you <em>&quot;create your own custom skills&quot;</em>, which <em>&quot;give Dynatrace Assist more context about your environment&quot;</em>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy">Agentic and generative AI data privacy and security (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started">Get started with agentic and generative AI (DT docs)</a> — <em>&quot;both Dynatrace Assist and embedded conversation starters run in agentic AI mode&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy">Agentic and generative AI data privacy and security (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in Dynatrace SaaS 1.351 (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started">Get started with agentic and generative AI (DT docs)</a> — <em>&quot;both Dynatrace Assist and embedded conversation starters run in agentic AI mode&quot;</em></sub></li>
+</ul>
 </blockquote>
 <p><a id="byo"></a></p>
 <h2>6. Bring Your Own Model — What's Possible</h2>
@@ -363,7 +374,7 @@ timeseries cpu = avg(dt.host.cpu.usage),
 <tr>
 <td>Dynatrace AI app (community)</td>
 <td>Varies</td>
-<td>Community apps can wrap external models — see AIOPS-06</td>
+<td>Community apps can wrap external models</td>
 </tr>
 </tbody>
 </table>

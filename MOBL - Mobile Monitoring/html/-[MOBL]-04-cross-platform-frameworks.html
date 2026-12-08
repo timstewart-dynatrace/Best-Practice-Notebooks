@@ -615,7 +615,7 @@ fetch user.sessions, from:-24h
 <li><strong>Starting a new cross-platform project?</strong> Choose Flutter or React Native. Both have first-class Dynatrace support with the broadest feature coverage.</li>
 <li><strong>Migrating from Cordova?</strong> Move to React Native for a smoother transition since both use JavaScript. The Dynatrace plugin API is similar.</li>
 <li><strong>Migrating from Xamarin?</strong> Move to .NET MAUI and the <code>Dynatrace.OneAgent.MAUI</code> package; the Xamarin package is past end of support.</li>
-<li><strong>Need the deepest auto-instrumentation?</strong> Flutter and React Native offer the most comprehensive out-of-the-box instrumentation, including navigation tracking, HTTP call monitoring, and crash reporting without manual code changes.</li>
+<li><strong>Need the deepest auto-instrumentation?</strong> Flutter and React Native offer the most comprehensive out-of-the-box instrumentation, including navigation tracking, HTTP call monitoring, and crash reporting. On Flutter some of it still takes code: navigation needs <code>DynatraceNavigationObserver</code> (Flutter Step 3), HTTP calls go through the plugin's wrapper client (<em>&quot;Our Flutter plugin provides a wrapper over Dart's http client.&quot;</em>), and taps and gestures in the Flutter layer need the manual instrumentation API (<em>&quot;this implementation will be required to capture actions based on Flutter layer, i.e. widgets like buttons or gestures/user input&quot;</em>, <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a>).</li>
 </ul>
 <h2>Summary</h2>
 <p>In this notebook you learned:</p>

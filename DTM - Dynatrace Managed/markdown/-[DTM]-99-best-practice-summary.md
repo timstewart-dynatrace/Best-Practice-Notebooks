@@ -1,6 +1,6 @@
 # DTM-99: Best Practice Summary and Health-Check Checklist
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 99 — Best Practice Summary and Health-Check Checklist | **Created:** September 2026 | **Last Updated:** 12/04/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 99 — Best Practice Summary and Health-Check Checklist | **Created:** September 2026 | **Last Updated:** 12/07/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -67,7 +67,7 @@ Across all five, the most important habit is reading CMC **Events**. Many of the
 | Check | How | Healthy |
 |-------|-----|---------|
 | Cassandra ring | `cassandra-nodetool.sh status` | *"Verify that all nodes display UN before proceeding to the next step."*; `Load` roughly even |
-| Metrics store size | `du -sh` on each node | *"Keep the Long-term Metrics Store below 2 TB per node."* |
+| Metrics store size | `du -sh` on each node | *"Keep the Long-term Metrics Store data below 2 TB per node."* |
 | Elasticsearch | `_cluster/health` | `"status" : "green"` (`yellow` only on a one-node cluster) |
 | Retention settings | CMC → Environments → Storage settings | Each environment above the 35-day user-session default is a deliberate choice |
 
@@ -118,7 +118,7 @@ The health checklist runs weekly. These checks run once when a cluster is built,
 | Properties | Customizations survive updates | Changes in `custom.settings` on every node, copy under change control | DTM-02 §2 |
 | Email | Alerts reach people | Own SMTP server with SSL/TLS or STARTTLS required, test message received, recipients and emergency contacts set | DTM-02 §3 |
 | Mission Control | Support relationship | Reporting preferences and remote-access scope and role chosen deliberately | DTM-02 §4 |
-| Sign-in | Local accounts | LDAP or SSO connected; 12-character minimum; concurrent-session limits and automatic sign-out set | DTM-02 §6, DTM-03 §4 |
+| Sign-in | Accounts and sessions | LDAP or SSO connected; 12-character minimum for local accounts; concurrent-session limits and automatic sign-out set | DTM-02 §6, DTM-03 §4 |
 | Privileges | Root elevation | Agreed elevation method; Dynatrace service user's password expiry monitored | DTM-02 §7 |
 | Backups | Turned on | Off-site NFSv4 target, persistent mount, scope chosen | DTM-02 §9, DTM-16 |
 | Environments | Boundaries and limits | Separate environments only where limits, retention, settings or visibility differ; quotas and retention set on purpose | DTM-03 §2–§3 |
@@ -275,7 +275,7 @@ The Managed documentation is the primary source for this series. These are the m
 
 | Resource | Type | Useful for |
 |----------|------|-----------|
-| [ActiveGate self-monitoring metrics](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-sfm-metrics) | Dynatrace docs | The 80 `dsfm:active_gate.*` keys (DTM-14) |
+| [ActiveGate self-monitoring metrics](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-sfm-metrics) | Dynatrace docs | The 81 `dsfm:active_gate.*` keys (DTM-14) |
 | [Proactive self-monitoring for Dynatrace Managed](https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/) | Dynatrace blog | Reading the capacity indicator (DTM-15) |
 | [Premium High Availability and turnkey disaster recovery](https://www.dynatrace.com/news/blog/premium-high-availability-and-turnkey-disaster-recovery-for-dynatrace-managed-early-adopter/) | Dynatrace blog | Node-loss tolerance by cluster size (DTM-10) |
 | [Managed 1.348 release notes](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) | Dynatrace docs | The built-in self-monitoring dashboard that replaced the end-of-life Self-Monitoring (Managed) Hub extension (DTM-15) |

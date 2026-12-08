@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-03: Composition and Error Budgets</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A single SLI rarely captures a service's health, and a raw SLI percentage is a weak alert signal. This notebook covers the two ideas that make SLOs operationally useful: the <strong>error budget</strong> (and its <strong>burn rate</strong>), and <strong>composition</strong> — combining SLIs into composite and weighted SLOs. The burn-rate query here is validated against a live tenant; the weighted-global calculation is worked end to end with an honest note on what Dynatrace does and does not compute for you.</p>
@@ -282,9 +282,10 @@ timeseries {
 </tbody>
 </table>
 <p>Multiply each target by its weight, sum, then divide by the sum of the weights:</p>
-<pre><code>(99 × 1.5) + (99.5 × 1) + (98 × 0.75)   148.5 + 99.5 + 73.5     321.5
-─────────────────────────────────────  = ───────────────────  = ───── = 98.92%
-          1.5 + 1 + 0.75                        3.25              3.25
+<pre><code class="language-text">((99 × 1.5) + (99.5 × 1) + (98 × 0.75)) / (1.5 + 1 + 0.75)
+  = (148.5 + 99.5 + 73.5) / 3.25
+  = 321.5 / 3.25
+  = 98.92%
 </code></pre>
 <p>The global SLO is <strong>98.92%</strong> — the overall measure weighted by each service's importance.</p>
 <blockquote>

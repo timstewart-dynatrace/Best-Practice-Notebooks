@@ -1,10 +1,10 @@
 # WFLOW-99: Best Practice Summary
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 11/30/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
-This notebook consolidates every actionable best practice from the WFLOW series (notebooks 01-09 and the WFLOW-94 and WFLOW-95 LABs) into definitive tables organized by category. Each best practice includes the exact setting or value to use, a priority rating, and the source notebook.
+This notebook consolidates every actionable best practice from the WFLOW series (notebooks 01-09 and the WFLOW-94 and WFLOW-95 LABs) into tables of recommended starting settings, organized by category. Each best practice gives a concrete setting or value to start from, a priority rating, and the source notebook; adjust it to your environment.
 
 ---
 
@@ -95,13 +95,13 @@ This notebook consolidates every actionable best practice from the WFLOW series 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---------------|-----------------|----------|--------|
 | 1 | Structure messages: Severity + Title + Key metrics + Link | Line 1: severity indicator + title; Line 2: impact; Line 3: affected entities; Line 4: action link | Critical | WFLOW-06 |
-| 2 | Use severity-coded visual indicators | Slack, keyed on `event.severity`: `:red_circle:` 1 Critical, `:large_orange_circle:` 2 Major, `:large_yellow_circle:` 3 Minor, `:large_blue_circle:` 4 Warning (Davis events only; problems carry 1–3) | Critical | WFLOW-06 |
+| 2 | Use severity-coded visual indicators | Slack, keyed on `event.severity`: `:red_circle:` 1 Critical, `:large_orange_circle:` 2 Major, `:large_yellow_circle:` 3 Minor, `:large_blue_circle:` 4 Warning (problems can carry 4 or 5 when a Davis event processor sets that severity, SaaS 1.350) | Critical | WFLOW-06 |
 | 3 | Use Slack Block Kit for rich messages | Block Kit JSON in `message` with `messageFormat: slack_format`; the action has no separate `blocks` input. A double quote in a resolved value breaks the JSON, so send a test message | Recommended | WFLOW-03, WFLOW-06 |
 | 4 | Use Teams Adaptive Cards v1.4 | Card JSON (`type: AdaptiveCard`, `version: "1.4"`, `FactSet`, `TextBlock`, `Action.OpenUrl`) in `message` with the default `msteams_format`, or a `selectTemplate` card. Use Dynatrace expressions; Adaptive Card templating is not supported | Recommended | WFLOW-03, WFLOW-06 |
 | 5 | Always include a link to the Dynatrace problem | `<{{ problem_link() }}\|View in Dynatrace>` (Slack) or `Action.OpenUrl` (Teams). `problem_link()` evaluates only under a Problem trigger | Critical | WFLOW-03 |
 | 6 | Use dictionary mapping for severity-to-emoji | `{{ {1: ":red_circle:", ...}.get(event().get("event.severity") \| int(5), ":white_circle:") }}` | Recommended | WFLOW-06 |
 | 7 | Limit affected entities shown to 3-5 | Read Smartscape names first and fall back to the deprecated classic IDs, which are better populated today: `(event().get("smartscape.affected_entities") or []) \| map(attribute="name") \| join(", ") or event()["affected_entity_ids"] \| join(", ")`. Slice to `[:3]` with an overflow indicator | Recommended | WFLOW-05, WFLOW-06 |
-| 8 | Read optional fields with `.get()` | `(event().get("root_cause.smartscape_entity") or {}).get("name", "not yet determined")`. Most problems name no root cause (79% had neither `root_cause.smartscape_entity` nor the deprecated `root_cause_entity_id` over 7 days on a validation tenant, 10/06/2026), and a bracket read of a missing field fails the task with *Undefined variables* | Critical | WFLOW-02, WFLOW-03, WFLOW-07 |
+| 8 | Read optional fields with `.get()` | `(event().get("root_cause.smartscape_entity") or {}).get("name", "not yet determined")`. Most problems name no root cause (79% had neither `root_cause.smartscape_entity` nor the deprecated `root_cause_entity_id` over 7 days on a validation tenant, 10/06/2026; 92% on 12/06/2026), and a bracket read of a missing field fails the task with *Undefined variables* | Critical | WFLOW-02, WFLOW-03, WFLOW-07 |
 | 9 | Truncate long strings | `{{ event()["event.name"] \| truncate(50) }}` | Recommended | WFLOW-06 |
 | 10 | Enrich notifications with DQL data | A JavaScript task before the notification task runs `queryExecutionClient.queryExecute()` and polls with `queryPoll()` until the query finishes; skip it when the problem names no root cause | Optional | WFLOW-06, WFLOW-08 |
 | 11 | Test templates before production | An On-Demand workflow with a JavaScript mock event using the `dt.davis.problems` field names. `problem_link()` renders only under a Problem trigger, so confirm the link on a real problem. A template that fails to evaluate shows up as `Error evaluating` on the `WORKFLOW_EXECUTION` record | Critical | WFLOW-06 |
@@ -149,7 +149,7 @@ This notebook consolidates every actionable best practice from the WFLOW series 
 | 2 | Enforce time-window guardrails | A `custom` condition on the remediation task, weekdays 06:00–22:00 in a named time zone (`now("Europe/Vienna")`), with `else: SKIP` | Critical | WFLOW-07 |
 | 3 | Implement cooldown periods | 30 minutes minimum between remediation actions on the same entity | Critical | WFLOW-07 |
 | 4 | Capture pre-remediation state for rollback | Record current state before executing any change | Critical | WFLOW-07 |
-| 5 | Gate every action on a root-cause entity | Read `root_cause.smartscape_entity` first, fall back to the deprecated `root_cause_entity_id`, and end with a "skipped" result when neither is present. Most problems name none (79% over 7 days on a validation tenant) | Critical | WFLOW-07, WFLOW-08 |
+| 5 | Gate every action on a root-cause entity | Read `root_cause.smartscape_entity` first, fall back to the deprecated `root_cause_entity_id`, and end with a "skipped" result when neither is present. Most problems name none (79% over 7 days on a validation tenant, 10/06/2026; 92% on 12/06/2026) | Critical | WFLOW-07, WFLOW-08 |
 | 6 | Require human approval for production remediation | Slack **Request approval** action (copy its ID from the action picker) with a 30-minute task timeout; test what a Decline and a timeout leave before gating on it. Auto-approve only when a primary tag positively marks the problem non-production, so a missing tag fails closed to approval | Critical | WFLOW-03, WFLOW-07 |
 | 7 | Auto-remediate only well-defined scenarios | Pod crash loops: yes (restart the workload); Disk space 90%: yes (cleanup); Database deadlocks: no (investigate); Security incidents: no (human judgment) | Critical | WFLOW-07 |
 | 8 | Remediate through connectors | Kubernetes Connector **Rollout restart resource** on the one workload the problem names (it has no rollback action; leave rollback to your CD tooling), and AWS Connector **Reboot instances** after resolving the instance ID from Smartscape. A Run JavaScript task cannot import npm client libraries by name | Recommended | WFLOW-07 |

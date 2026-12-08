@@ -1,6 +1,6 @@
 # M2S-02: Step 2 — Strategize: Define Your Migration Approach
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 2 of 9 | **Phase:** Plan | **Step:** Strategize | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 With your discovery complete, it's time to turn inventory into action. This notebook helps you select a migration approach, sequence your operations, assess risks, and build a timeline that earns stakeholder confidence.
 
@@ -239,7 +239,7 @@ These are the non-obvious factors that derail migrations when overlooked.
 |---------------|--------|
 | **Security approvals** | Firewall change requests may require weeks of lead time |
 | **SSO/SAML configuration** | IdP must sign the **entire SAML message**, not just the assertion — Microsoft Entra signs only the assertion by default (M2S-04 § 3) |
-| **SSO federation** | Dynatrace documents **SAML 2.0** federation (plus SCIM provisioning) for SaaS — confirm your IdP can federate via SAML |
+| **SSO federation** | Dynatrace documents **SAML 2.0** federation (plus SCIM provisioning) for SaaS, and LDAP directories via SCIM ([Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information): *"SSO with SAML/SCIM; LDAP via SCIM"*) — confirm your IdP can federate via SAML |
 | **Outbound email (SMTP)** | SaaS sends email only through the Dynatrace email service, no custom SMTP ([Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information)) — route to an internal relay via a webhook or Workflow action if required |
 | **API token rotation** | New tokens needed for SaaS — update all automation and integrations |
 | **Data residency** | Confirm SaaS tenant region meets compliance requirements |
@@ -266,8 +266,7 @@ fetch dt.entity.host, from:-24h
 | summarize {hostCount = count()}, by:{version}
 | sort hostCount desc
 
-// No Smartscape equivalent: installerVersion (OneAgent version) is not a Smartscape node
-// field, so this version distribution stays on the classic entity store.
+// Smartscape equivalent: smartscapeNodes "ONEAGENT", from:-24h | summarize hostCount = count(), by:{dt.agent.module.version} | sort hostCount desc
 // from:-24h: without it dt.entity.* counts only entities seen in the default 2-hour window.
 
 ```
@@ -356,8 +355,8 @@ fetch dt.entity.host, from:-24h
 | fieldsAdd target = "<YOUR_DISCOVERY_COUNT>", coverage = "Compare totalHosts to target"
 
 // Smartscape equivalent: smartscapeNodes "HOST", from:-24h | summarize totalHosts = count()
-// For validating against a discovery inventory keep the classic count (FAQ-16 explains why the
-// two surfaces can disagree).
+// For validating against a discovery inventory keep the classic count (the two surfaces can
+// disagree on counts).
 
 ```
 
@@ -488,7 +487,7 @@ Do not proceed to Step 3 (Design) until all items are confirmed.
 
 ## Next Step
 
-> **M2S-03: Step 3 — Design** — Create your target SaaS architecture, including network topology, ActiveGate placement, IAM model, and configuration mapping.
+> **M2S-03: Step 3 — Design** — Create your target SaaS architecture, including network topology, ActiveGate placement, and IAM model.
 
 ---
 

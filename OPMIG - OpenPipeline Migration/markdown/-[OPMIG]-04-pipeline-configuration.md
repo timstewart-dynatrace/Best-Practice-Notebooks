@@ -1,6 +1,6 @@
 # OPMIG-04: OpenPipeline Migration Guide: Part 4
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Pipeline Configuration Fundamentals
 ---
@@ -61,11 +61,13 @@ SaaS 1.337 deprecated certain Configuration API endpoints: *"Many Configuration 
 | Log dpp rules | `builtin:logmonitoring.log-dpp-rules` | **Replaced by OpenPipeline** |
 | Log timestamp configuration | `builtin:logmonitoring.timestamp-configuration` | Not on the removed-schemas list |
 
+These are four of the log-monitoring schemas. The removed-schemas list also covers `builtin:logmonitoring.log-events` (*Log events*, **Removed**), `builtin:logmonitoring.schemaless-log-metric` (*Log metrics*, **Replaced by OpenPipeline**), `builtin:logmonitoring.log-security-context-rules` (*Log Security Context*, **Replaced by OpenPipeline**) and `builtin:logmonitoring.log-buckets-rules` (*Log buckets*, **Replaced by Grail bucket assignment**). Check automation that touches log events, log metrics, security context or bucket rules against that list too.
+
 > **Settings v2 is the right destination for the API move, but not the end of the journey for two of these four schemas.** The sprint-1.337 guidance above is about *which API surface* to call — and on that axis it stands. On the separate upgrade axis, Dynatrace's list of Settings schemas removed in Latest Dynatrace marks log processing (`log-dpp-rules`) *Replaced by OpenPipeline* and log custom attributes *Removed*, and *"None of the schemas on this page are visible in Latest Dynatrace."* The other two schemas are not on that list.
 >
 > So: if you are moving automation off the Configuration API *today*, Settings v2 is the correct target and this table is the mapping. If you are planning the Gen3 migration, do not stop here — retarget log processing onto OpenPipeline rather than rebuilding it as Settings v2 objects you will migrate again; the list names no replacement for log custom attributes. See OPMIG §5–§7 for the pipeline equivalents.
 >
-> <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*</sub>
+> <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; Log Monitoring table rows *"builtin:logmonitoring.log-events Log events Removed"*, *"builtin:logmonitoring.schemaless-log-metric Log metrics Replaced by OpenPipeline"*, *"builtin:logmonitoring.log-security-context-rules Log Security Context Replaced by OpenPipeline"* and *"builtin:logmonitoring.log-buckets-rules Log buckets Replaced by Grail bucket assignment"* (re-read 12/08/2026).</sub>
 
 If your migration tooling reaches into the Configuration API for any of these, switch to the Settings v2 endpoints in Environment API v2 (see **AUTOM-02 § Sprint 1.337** for general patterns and **AUTOM-04 (Terraform)** for `dynatrace_settings` resource usage).
 
@@ -98,17 +100,10 @@ If the endpoint is not available in your environment, the manual rebuild describ
 ## Accessing OpenPipeline Settings - Detailed Guide
 ### Navigation Path
 
-**From Dynatrace Home:**
-```
-1. Click ☰ (hamburger menu) in top-left
-2. Scroll to "Manage" section
-3. Click "Settings"
-4. In left sidebar, expand "Process and contextualize"
-5. Click "OpenPipeline"
-```
+Go to **Settings > Process and contextualize > OpenPipeline** and select a configuration scope (for example, **Logs**).
 
 **Direct URL:**
-```
+```text
 https://{your-environment}.apps.dynatrace.com/ui/settings/openpipeline
 ```
 
@@ -162,6 +157,10 @@ The dropdown at the top lets you switch between data types:
 - Monitor source health
 - Troubleshoot ingestion issues
 
+> **SaaS 1.352 (staged rollout from 12/01/2026): data flow view.** *"A new Sankey diagram on each configuration scope page (for example, Logs, Traces, and Events) traces records from the ingest source through routing and the pipeline to the destination"*, and you can *"Hover over any node or edge to see the exact record count"*. Verify the release has reached your tenant; until then, the tabs above remain the working path.
+>
+> <sub>**Sources:** [tutorial-configure-processing (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/get-started/tutorial-configure-processing) — *"Go to Settings > Process and contextualize > OpenPipeline and select a configuration scope."*; [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"A new Sankey diagram on each configuration scope page"*</sub>
+
 ---
 
 <a id="step-by-step-creating-your-first-pipeline"></a>
@@ -192,7 +191,7 @@ Let's walk through creating a complete pipeline for nginx access logs.
 4. Select **DQL** from processor types
 
 **Configuration:**
-```
+```text
 Name: Parse nginx access log
 
 Matching condition:
@@ -221,7 +220,7 @@ parse content, "IPADDR:client_ip SPACE '-' SPACE LD:user SPACE '[' LD:log_time '
 2. Select **DQL**
 
 **Configuration:**
-```
+```text
 Name: Add environment tags
 
 Matching condition:
@@ -249,7 +248,7 @@ The last branch tests `status_code` again, so a line the parse did not match get
 2. Click **[+ Metric]**
 
 **Configuration for Request Count:**
-```
+```text
 Metric type: Counter
 Metric key: log.nginx.request_count
 
@@ -266,7 +265,7 @@ isNotNull(status_code)
 4. Click **[+ Metric]** again for bytes metric
 
 **Configuration for Response Size:**
-```
+```text
 Metric type: Value
 Metric key: log.nginx.response_bytes
 Value field: bytes
@@ -302,7 +301,7 @@ isNotNull(bytes)
 2. Click **[+ Dynamic route]**
 
 **Configuration:**
-```
+```text
 Name: Route nginx logs
 
 Matching condition:
@@ -382,10 +381,12 @@ fieldsAdd error_type = if(contains(message, "NullPointerException"), "NPE",
 - **Counter:** `log.java.request_count` (dimensions: level, thread)
 
 **Event Extraction:**
-Davis stage → **Davis event** processor:
+Alerts stage → **Alerts** processor (named Davis stage → Davis event processor before SaaS 1.351; staged rollout from 11/11/2026, so tenants not yet upgraded still show the old names):
 - **Event name:** `Error in {class}: {error_type}`
 - **Event properties:** `event.type = CUSTOM_ALERT` (the Davis stage docs list `event.type` as recommended)
 - **Matching:** `level == "ERROR"`
+
+> <sub>**Sources:** [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only."*</sub>
 
 **Storage:** `default_logs` (35 days)
 
@@ -406,7 +407,7 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A
 
 **Processor 2: Mask CVV**
 ```dql
-fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+", replacement: "[REDACTED]")
+fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+", replacement: "[REDACTED]")
 ```
 
 **Processor 3: Parse Payment Data**
@@ -490,12 +491,12 @@ Each pipeline has these configuration sections:
 | **Product / Cost allocation** | DPS cost allocation | First match only |
 | **Bucket assignment** | Choose the Grail bucket | Bucket assignment, No storage assignment (first match only) |
 | **Metric extraction** | Create metrics from records | Counter, Value, Histogram metric |
-| **Davis** | Raise Davis events | Davis event |
+| **Alerts** (Davis before SaaS 1.351) | Raise Davis events | Alerts (Davis event before SaaS 1.351) |
 | **Data extraction** | Create new records | Business event, SDLC event |
 
 The stage order is fixed; only the processor order *within* a stage is yours (see OPMIG-02 § Understanding Processing Order).
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage and processor table.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage and processor table. [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
 
 > **Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).** The **Inline lookup** processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving `dt.security_context`. Separately, any field named with the **`dt.temp`** prefix is available throughout processing but is **not persisted to Grail**, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Inline lookup is listed for logs, generic and SDLC events, security events, business events, spans, metrics, user events and user sessions, not for Davis events or Davis problems. Temporary fields are available to later processors in the same pipeline. Verify each has reached your tenant before designing against it.
 
@@ -531,9 +532,7 @@ When adding a processor, you configure:
 **Example**: Create a pipeline for nginx access logs
 
 #### Step 1: Navigate to OpenPipeline
-```
-Settings → Process and contextualize → OpenPipeline → Logs
-```
+In **Settings**, go to **Process and contextualize > OpenPipeline** and select the **Logs** configuration scope.
 
 #### Step 2: Create Pipeline
 1. Click **+ Pipeline**
@@ -547,7 +546,7 @@ Settings → Process and contextualize → OpenPipeline → Logs
    - **Name**: `Parse nginx access log`
    - **Matching condition**: `matchesValue(content, "*HTTP*")`
    - **Processor definition**:
-   ```
+   ```text
    parse content, "IPADDR:client_ip SPACE '-' SPACE LD:user SPACE '[' LD:log_time ']' SPACE '\"' LD:method SPACE LD:path SPACE LD:protocol '\"' SPACE INT:status_code SPACE INT:bytes"
    ```
 
@@ -571,32 +570,32 @@ Click **Save** to store the configuration.
 The DQL processor is the most flexible. Here are common patterns:
 
 #### Add Static Fields
-```
+```text
 fieldsAdd environment = "production"
 | fieldsAdd application = "web-frontend"
 ```
 
 #### Add Conditional Fields
-```
+```text
 fieldsAdd severity = if(in(loglevel, {"ERROR", "SEVERE", "CRITICAL", "ALERT", "FATAL", "EMERGENCY"}), "critical", 
                      else: if(loglevel == "WARN", "warning", 
                      else: "normal"))
 ```
 
 #### Parse with DPL Pattern
-```
+```text
 parse content, "LD? 'userId=' LD:user_id ','"
 ```
 
 Start the pattern with `LD?` unless the field always begins with your literal — `parse` anchors at the start of the field and returns null otherwise.
 
 #### Remove Sensitive Fields
-```
+```text
 fieldsRemove password, secret_key, api_token
 ```
 
 #### Rename Fields for Standardization
-```
+```text
 fieldsRename standardized_name = old_field_name
 ```
 
@@ -653,7 +652,7 @@ Dynamic routing sends data to specific pipelines based on matching conditions.
 |------|-----------|--------|
 | 1 | Route 1 matches? | → Pipeline A (if yes) |
 | 2 | Route 2 matches? | → Pipeline B (if yes) |
-| 3 | No match | → Default Pipeline |
+| 3 | No match | → Default route (the Classic pipeline for logs and business events where it is available; otherwise the default pipeline) |
 
 Key: Routes are evaluated in order. First match wins.
 -->
@@ -752,15 +751,18 @@ After configuring pipelines, verify they're working correctly with these queries
 
 ```dql
 // Verify logs are being processed by your new pipeline
-// Replace 'your-pipeline-name' with your actual pipeline name
+// dt.openpipeline.pipelines holds pipeline IDs (logs:pipeline_<name>_<n>), not display names.
+// Replace 'your-pipeline-id' with your pipeline's ID; the routing-distribution query below lists them.
 fetch logs, from: now() - 1h
-| filter contains(toString(dt.openpipeline.pipelines), "your-pipeline-name")
+| filter contains(toString(dt.openpipeline.pipelines), "your-pipeline-id")
 | summarize {processed_count = count()}
 | fieldsAdd status = if(processed_count > 0, "✅ Pipeline is processing logs", else: "⚠️ No logs processed yet")
 ```
 
 ```dql
 // Check routing distribution across all pipelines
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | summarize {record_count = count()}, by: {dt.openpipeline.pipelines}
 | sort record_count desc
@@ -769,6 +771,8 @@ fetch logs, from: now() - 1h
 ```dql
 // Verify parsing is extracting expected fields
 // Check for a specific field that should be parsed
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {
@@ -780,8 +784,9 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Sample recent logs from your pipeline to inspect parsed fields
+// Replace 'your-pipeline-id' with the pipeline ID (logs:pipeline_<name>_<n>), not its display name
 fetch logs, from: now() - 1h
-| filter contains(toString(dt.openpipeline.pipelines), "your-pipeline-name")
+| filter contains(toString(dt.openpipeline.pipelines), "your-pipeline-id")
 | limit 10
 ```
 
@@ -798,6 +803,8 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Monitor pipeline processing over time
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | filter isNotNull(dt.openpipeline.pipelines)
 | makeTimeseries {record_count = count()}, by: {dt.openpipeline.pipelines}, interval: 1h
@@ -805,6 +812,8 @@ fetch logs, from: now() - 24h
 
 ```dql
 // Verify bucket routing is working
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {record_count = count()}, by: {dt.openpipeline.pipelines, dt.system.bucket}
@@ -820,14 +829,14 @@ Here's a complete example of a production pipeline configuration:
 ### Pipeline: `payment-service-logs`
 
 **Routing Condition:**
-```
+```text
 k8s.namespace.name == "payments" OR log.source == "payment-service"
 ```
 
 **Processors (in order):**
 
 1. **Mask Credit Cards** (Masking)
-   - Matching: `true` — run the mask on every record. A `matchesPhrase(content, "card")` matcher skips `cardNumber=…` and `creditcard: …` lines, because *"If the query ends with a word character, the succeeding character must be a non-word character."* ([DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql-matcher-in-openpipeline))
+   - Matching: `true` — run the mask on every record. A `matchesPhrase(content, "card")` matcher skips `cardNumber=…` and `creditcard: …` lines, because *"If the query ends with a word character, the succeeding character must be a non-word character."* ([DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline))
    - Definition: `fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "****-****-****-****")` — `replacePattern` takes a DPL pattern, not a regular expression. The `!<<` / `!>>` bounds stop `CREDITCARD` matching digit runs inside UUIDs, which it otherwise rewrites (OPMIG-08)
 
 2. **Drop Health Checks** (Drop)

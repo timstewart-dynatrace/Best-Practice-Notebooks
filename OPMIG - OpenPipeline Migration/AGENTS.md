@@ -16,7 +16,7 @@ Read only the file(s) matching the question. All paths are under `markdown/`.
 | When the question is about… | Read |
 |---|---|
 | Why migrate off classic log processing, classic-vs-OpenPipeline differences, API endpoint compatibility, readiness assessment, headline limits | `-[OPMIG]-01-introduction-why-migrate.md` |
-| Data-flow architecture, processing-stage execution order, pipeline/processor types, DPL fundamentals, the complete limits reference | `-[OPMIG]-02-architecture-key-concepts.md` |
+| Data-flow architecture, processing-stage execution order, pipeline/processor types, DPL fundamentals, the migration-relevant limits (not the full list) | `-[OPMIG]-02-architecture-key-concepts.md` |
 | Discovering the current log landscape, volume analysis, source inventory, priority scoring matrix, defining migration waves, sensitive-data assessment | `-[OPMIG]-03-migration-assessment-planning.md` |
 | Creating pipelines step-by-step, configuring processors, dynamic routing setup, testing with sample data | `-[OPMIG]-04-pipeline-configuration.md` |
 | Routing strategies, Grail bucket design, multi-tier bucket architectures, cost-optimization ROI, bucket governance and access control | `-[OPMIG]-05-routing-buckets.md` |

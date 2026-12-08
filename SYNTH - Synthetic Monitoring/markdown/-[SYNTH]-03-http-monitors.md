@@ -1,6 +1,6 @@
 # SYNTH-03: HTTP Monitors
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 3 of 6 | **Created:** December 2025 | **Last Updated:** 12/03/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 3 of 6 | **Created:** December 2025 | **Last Updated:** 12/04/2026
 
 ## Lightweight API and Endpoint Monitoring
 This notebook covers HTTP monitors for API health checks, endpoint validation, and multi-step API workflows using the latest Dynatrace platform.
@@ -90,8 +90,11 @@ Content-Type: application/json
 Accept: application/json
 Authorization: Bearer <token>
 X-API-Key: <key>
-User-Agent: Dynatrace Synthetic
 ```
+
+No `User-Agent` header is needed to identify the monitor: Dynatrace appends `DynatraceSynthetic/{version}` to every user agent, including a custom one. Set one only when the target requires it, and never put `DynatraceSynthetic/` in it, which is reserved for Dynatrace.
+
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified."*, *"Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use."*</sub>
 
 ```dql
 // List all HTTP monitors

@@ -1,6 +1,6 @@
 # SPANS-06: Security Analysis with Spans
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/07/2026
 
 ## Protecting Distributed Traces and Ensuring Compliance
 This notebook demonstrates how to use span data for security analysis, audit for sensitive data exposure, and ensure compliance with regulations.
@@ -39,13 +39,13 @@ Distributed traces can inadvertently capture sensitive information:
 ![Span Security](images/06-span-security.png)
 
 <!--MARKDOWN_TABLE_ALTERNATIVE
-| Risk Area | Examples | Mitigation |
-|-----------|----------|------------|
-| URLs (`url.path`, `url.query` / `url.full`) | User IDs, emails, tokens | Use http.route, mask PII |
-| Headers | Auth tokens, cookies | Drop sensitive headers |
-| DB Queries (`db.query.text`) | User data in WHERE | Parameterize queries |
-| Errors | Stack traces with context | Truncate/filter |
-| Custom Attrs | Business data | Evaluate per case |
+| PII in Spans: common exposure points (audit regularly) | OpenPipeline: data processing (configure before ingestion) | Access Control: protection layers (least privilege principle) |
+|--------------------------------------------------------|-----------------------------------------------------------|----------------------------------------------------------------|
+| `url.path` / `url.query` / `url.full` | Mask sensitive fields | Bucket-level permissions |
+| `db.query.text` with values | Drop specific attributes | Field-level restrictions |
+| `span.name` with user IDs | Redact patterns (SSN, CC) | Data segments |
+| Custom attributes | Hash identifiers | IAM policies |
+| Error messages | Route to secure buckets | Audit logging |
 
 PII audit query: fetch spans, from:-1h | filter contains(url.query, "email", caseSensitive: false) or contains(url.query, "password", caseSensitive: false) or contains(url.query, "token", caseSensitive: false)
 -->
@@ -60,10 +60,11 @@ PII audit query: fetch spans, from:-1h | filter contains(url.query, "email", cas
 | `db.query.text` (was `db.statement`) | SQL with user data | Parameterize or mask |
 | `span.events` → `exception.message` / `exception.stack_trace` | Values in exception text | Mask or limit capture |
 | Request attributes / custom attributes | Business data | Evaluate case by case |
+| `client.ip` | The end user's IP address (personal data) | Keep *Mask end-user IP addresses and GPS coordinates* on: server-side monitoring masks client IPs by default |
 
 Exceptions are recorded as **span events**, not span fields: on the validation tenant 6,004 spans in an hour carried an `exception` event with `exception.message` and `exception.stack_trace` inside `span.events`, while a top-level `exception.stacktrace` field has no dictionary row and was set on none.
 
-> <sub>**Dictionary:** `url.path`, `url.query`, `url.full`, `db.query.text`, `exception.message`, `http.request.header.__key__` (all `stable`); no row for `exception.stacktrace` or `messaging.payload`, read 10/02/2026 (control: `exception.message` returned a row).</sub>
+> <sub>**Dictionary:** `url.path`, `url.query`, `url.full`, `db.query.text`, `exception.message`, `http.request.header.__key__` (all `stable`); no row for `exception.stacktrace` or `messaging.payload`, read 10/02/2026 (control: `exception.message` returned a row); `client.ip` (`experimental`, tagged `sensitive-spans`), read 12/04/2026. [Personal data captured by Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/personal-data-captured-by-dynatrace) lists client IP addresses as captured and masked by default; [Configure global privacy settings (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/configure-global-privacy-settings) — *"With the Mask end-user IP addresses and GPS coordinates option turned on, Dynatrace masks end-user IP addresses and GPS coordinates captured by Real User Monitoring and server-side monitoring."*</sub>
 
 ---
 
@@ -127,7 +128,8 @@ fetch spans, from:-1h
 
 ```dql
 // Field names corrected 08/12/2026 — pre-1.0 OpenTelemetry database semconv names had been
-// used throughout, and every one of them is null on Grail spans. They fail SILENTLY: a filter on a
+// used throughout, and none of them has a row in the semantic dictionary (older OTel
+// instrumentations may still emit db.statement). They fail SILENTLY: a filter on a
 // non-existent field matches nothing and a summarize groups everything under null, so these cells
 // returned empty or single-null-group results without ever erroring.
 //   db.operation         -> db.operation.name    (stable; set on 50,379 of 57,295 db spans)
@@ -138,16 +140,17 @@ fetch spans, from:-1h
 //   fetch dt.semantic_dictionary.fields | filter startsWith(name, "db.") | fields name, stability
 // Find database queries that might contain sensitive data (contains() is case-sensitive by default, so match case-insensitively)
 fetch spans, from:-1h
-| filter isNotNull(db.query.text)
-| filter contains(db.query.text, "password", caseSensitive: false) or
-        contains(db.query.text, "ssn", caseSensitive: false) or
-        contains(db.query.text, "credit", caseSensitive: false) or
-        contains(db.query.text, "email", caseSensitive: false) or
-        contains(db.query.text, "phone", caseSensitive: false)
+| fieldsAdd stmt = coalesce(db.query.text, db.statement)
+| filter isNotNull(stmt)
+| filter contains(stmt, "password", caseSensitive: false) or
+        contains(stmt, "ssn", caseSensitive: false) or
+        contains(stmt, "credit", caseSensitive: false) or
+        contains(stmt, "email", caseSensitive: false) or
+        contains(stmt, "phone", caseSensitive: false)
 | fields dt.service.name,
          db.system,
          db.namespace,
-         db.query.text
+         stmt
 | limit 20
 ```
 
@@ -172,7 +175,7 @@ fetch spans, from:-1h
 | summarize {
     total_spans = count(),
     has_url = countIf(isNotNull(url.path)),
-    has_db_statement = countIf(isNotNull(db.query.text)),
+    has_db_statement = countIf(isNotNull(db.query.text) or isNotNull(db.statement)),
     has_exception = countIf(iAny(span.events[][span_event.name] == "exception"))
   }
 | fieldsAdd url_percent = (has_url * 100.0) / total_spans
@@ -584,7 +587,7 @@ fetch spans, from:-1h
 | summarize {
     total_spans = count(),
     spans_with_url = countIf(isNotNull(url.path)),
-    spans_with_db_query = countIf(isNotNull(db.query.text)),
+    spans_with_db_query = countIf(isNotNull(db.query.text) or isNotNull(db.statement)),
     spans_with_errors = countIf(span.status_code == "error"),
     auth_failures = countIf(
         (contains(span.name, "auth", caseSensitive: false) or contains(span.name, "login", caseSensitive: false)) and

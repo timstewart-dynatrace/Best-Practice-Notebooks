@@ -1,6 +1,6 @@
 # MOBL-10: DQL for Mobile Analytics
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -193,6 +193,10 @@ fetch user.events, from:-24h
 | `duration > 5s` | Poor — investigate immediately |
 
 > **Tip:** The query already splits by `os.name`. To compare start types (cold, warm, hot), inspect the app-start events in your tenant for the start-type field before grouping on it. Compare `duration` with duration literals (`duration > 2s`), never with a bare number.
+
+> **OneAgent for Mobile 8.347 (released 08/28/2026).** The agent *"caps inflated cold app-start durations so you see realistic warm-start timings"* and tracks *"an app start user action on every app launch"* (MOBL-05 §2). Builds on 8.347 or later can therefore report shorter launch times and more app-start user actions than earlier builds: re-baseline this chart, and any launch-time target set from it, after those builds ship.
+
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-347) — both quotes above. **Derived:** the re-baseline advice follows from the capped durations and the added app-start action.</sub>
 
 <a id="device-os-segmentation"></a>
 

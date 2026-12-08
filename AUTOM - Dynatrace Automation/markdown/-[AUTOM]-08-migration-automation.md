@@ -1,6 +1,6 @@
 # AUTOM-08: Migration Automation
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 11/29/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/05/2026
 
 Configuration migration is the process of transferring Dynatrace settings from one environment to another. This is common in tenant consolidation, Managed-to-SaaS migration, and disaster recovery scenarios.
 
@@ -419,33 +419,14 @@ Source: [Migrate configuration (DT docs)](https://docs.dynatrace.com/managed/sho
 
 ### Post-Migration Validation
 
-Run these DQL queries on the target tenant to verify entity counts:
+> **Note:** `fetch dt.settings` is NOT a valid DQL data object. Settings objects must be queried via the Settings API (`GET /api/v2/settings/objects`), not DQL. To count management zones and auto-tagging rules on the target, list each schema's objects:
 
-> **Note:** `fetch dt.settings` is NOT a valid DQL data object. Settings objects must be queried via the Settings API (`GET /api/v2/settings/objects`), not DQL. The cells below document the correct approach.
-
-```dql
-// Count management zones
-// NOTE: fetch dt.settings is NOT a valid DQL data object.
-// Settings objects cannot be queried via DQL.
-// Use the Settings API instead:
-//   GET /api/v2/settings/objects?schemaIds=<schemaId>
-// Example:
-//   GET /api/v2/settings/objects?schemaIds=builtin:management-zones
-//   GET /api/v2/settings/objects?schemaIds=builtin:tags.auto-tagging
-
+```http
+GET /api/v2/settings/objects?schemaIds=builtin:management-zones
+GET /api/v2/settings/objects?schemaIds=builtin:tags.auto-tagging
 ```
 
-```dql
-// Count auto-tagging rules
-// NOTE: fetch dt.settings is NOT a valid DQL data object.
-// Settings objects cannot be queried via DQL.
-// Use the Settings API instead:
-//   GET /api/v2/settings/objects?schemaIds=<schemaId>
-// Example:
-//   GET /api/v2/settings/objects?schemaIds=builtin:management-zones
-//   GET /api/v2/settings/objects?schemaIds=builtin:tags.auto-tagging
-
-```
+Run this DQL query on the target tenant to verify entity counts:
 
 ```dql
 // Verify synthetic monitors — all three monitor types, Smartscape form (preferred for new queries)
@@ -470,7 +451,9 @@ smartscapeNodes {"BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITO
 // returned the same monitor count over the same window (119 browser monitors, from:-7d, 11/29/2026), so either works today;
 // dt.entity.* is deprecated, so prefer the Smartscape form for anything new. Note that
 // dt.entity.* is a lookback view: with a wide window (from:-30d) it also counts monitors
-// deleted inside that window, while smartscapeNodes counts current nodes (re-verified 09/18/2026).
+// deleted inside that window. Like dt.entity.*, smartscapeNodes returns every node seen in
+// the query timeframe, including nodes that ended inside it (re-verified 12/05/2026), so use
+// the same from: on both.
 //
 // Two things to know before porting a synthetic query:
 //   - Clickpath steps are a SEPARATE node type (BROWSER_MONITOR_STEP), not fields of the

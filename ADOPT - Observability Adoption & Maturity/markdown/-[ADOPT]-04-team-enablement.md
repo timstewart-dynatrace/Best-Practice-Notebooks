@@ -1,6 +1,6 @@
 # ADOPT-04: Team Enablement
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 4 of 6 | **Created:** March 2026 | **Last Updated:** 11/26/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 4 of 6 | **Created:** March 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -224,11 +224,12 @@ fetch dt.entity.service, from:-24h
 | limit 25
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "SERVICE"
+//   smartscapeNodes "SERVICE", from:-24h
 //   | fieldsAdd name, dt.service.sdv1_type
 //   | sort name asc
 //   | limit 25
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration discovery inventory keep the classic query above.
 // Field maps: serviceType -> dt.service.sdv1_type; entity.name -> name.
 // dt.service.sdv1_type is set only when dt.service_detection.version is 1; on SDv2 services it is null — add dt.service_detection.version to the fieldsAdd list to see which applies.
@@ -263,10 +264,10 @@ fetch dt.davis.problems, from:-24h
 | sort event.start desc
 ```
 
-### Exercise 5: "How much log data are we ingesting?"
+### Exercise 5: "How many log records are we ingesting?"
 
 ```dql
-// Log ingestion volume over the last 24 hours by source
+// Log records over the last 24 hours by source (records, not billed GiB)
 fetch logs, from:-24h
 | summarize record_count = count(), by:{log.source}
 | sort record_count desc

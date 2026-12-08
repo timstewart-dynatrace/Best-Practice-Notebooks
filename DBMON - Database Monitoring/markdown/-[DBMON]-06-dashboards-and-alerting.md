@@ -1,6 +1,6 @@
 # DBMON-06: Dashboards and Alerting
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ This notebook covers building database monitoring dashboards and configuring ale
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail (Managed has no Grail, so these DQL cells do not run there) |
 | **OneAgent** | Deployed on application hosts with database clients |
-| **Permissions** | `storage:spans:read`, `storage:metrics:read`, `storage:entities:read`, `storage:buckets:read` |
+| **Permissions** | `storage:spans:read`, `storage:metrics:read`, `storage:entities:read`, `storage:logs:read`, `storage:buckets:read` |
 | **Data** | Active database traffic across monitored services |
 | **Prior Reading** | DBMON-01 through DBMON-05 for context on database monitoring techniques |
 
@@ -44,7 +44,7 @@ Effective database monitoring revolves around a small set of key performance ind
 | **Response Time (P95)** | Query latency at the 95th percentile | Timeseries chart | > 500ms sustained |
 | **Error Rate** | Percentage of failed database calls | Single value + trend | > 1% of total calls |
 | **Throughput** | Queries per second | Timeseries chart | Sudden drop > 50% |
-| **Slow Query Count** | Queries exceeding threshold | Counter + list | > 10 per 5min window |
+| **Slow Query Count** | Queries exceeding threshold | Counter + list | > 2 per 1-minute interval (about 10 per 5 minutes) |
 | **Connection Errors** | Timeout and refused connections | Counter | Any occurrence |
 | **Top Queries by Time** | Highest-impact query patterns | Table | Total time > SLO budget |
 
@@ -153,13 +153,14 @@ fetch spans, from:-6h
 Database errors (connection timeouts, deadlocks, constraint violations) should trigger alerts when they exceed normal baseline levels.
 
 ```dql
-// Alert query: Database error rate per 5-minute window
+// Alert query: Database error rate per 1-minute window
+// Notebook preview only: remove from:-1h when you paste this into the custom alert
 fetch spans, from:-1h
 | filter isNotNull(db.system)
 | makeTimeseries {
     total = count(),
     errors = countIf(span.status_code == "error", default:0)
-  }, by:{db.system}, interval:5m
+  }, by:{db.system}, interval:1m
 ```
 
 ```dql
@@ -221,6 +222,7 @@ Log-space alert query — databases whose transaction log crossed 80% in the win
 
 ```dql
 // Alert query: transaction logs above 80% utilization (SQL Server extension)
+// Notebook preview only: remove from:-24h when you paste this into the custom alert
 timeseries logUsedPct = avg(`sql-server.databases.log.percentUsed`), from:-24h
 | fieldsAdd worst = arrayMax(logUsedPct)
 | filter worst > 80
@@ -306,15 +308,16 @@ Slow query alerts detect when query performance degrades beyond acceptable thres
 
 **Fixed thresholds:** a custom alert does not have to be adaptive. Its alert condition also takes a threshold value you set manually, so the same DQL queries cover fixed-threshold cases. Classic **metric events** are not a route for these span queries: they are metric-based, and custom alerts are the DQL path that extends them. An existing metric event can be transformed into a custom alert.
 
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*; [Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/configure-a-simple-ad) — *"To manually create or edit a simple custom alert configuration, you can use Anomaly Detection or Settings."* and *"Because Anomaly Detection is deprecated, we recommend using Settings instead."*, *"You can also choose the desired threshold value and the Unit of your value manually."* and *"Metric events enhance anomaly detection, expanding them beyond out-of-the-box use cases into metric-based events. With the power of DQL, you can extend this reach further."* **Derived:** that metric events do not take `fetch spans` DQL follows from their being metric-based.</sub>
+> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*; [Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/configure-a-simple-ad) — *"To manually create or edit a simple custom alert configuration, you can use Anomaly Detection or Settings."* and *"Because Anomaly Detection is deprecated, we recommend using Settings instead."*, *"You can also choose the desired threshold value and the Unit of your value manually."* and *"Metric events enhance anomaly detection, expanding them beyond out-of-the-box use cases into metric-based events. With the power of DQL, you can extend this reach further."*; [anomaly-detection-dql-best-practice (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query"* and *"When you use the timeseries or makeTimeseries command, we highly recommend using interval: 1m . Otherwise, the custom alert might not work."* (the alert queries' `interval:1m` and preview comments). **Derived:** that metric events do not take `fetch spans` DQL follows from their being metric-based.</sub>
 
 ```dql
-// Alert query: Slow query count per 5-minute window (> 500ms threshold)
+// Alert query: Slow query count per 1-minute window (> 500ms threshold)
+// Notebook preview only: remove from:-1h when you paste this into the custom alert
 fetch spans, from:-1h
 | filter isNotNull(db.system)
 | filter not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"}))  // statements only (DBMON-01 § 4)
 | filter duration > 500ms
-| makeTimeseries slow_count = count(), by:{db.system}, interval:5m
+| makeTimeseries slow_count = count(), by:{db.system}, interval:1m
 ```
 
 ```dql
@@ -334,12 +337,13 @@ fetch spans, from:-15m
 
 ```dql
 // Alert query: P95 response time exceeding SLO threshold
+// Notebook preview only: remove from:-6h when you paste this into the custom alert
 fetch spans, from:-6h
 | filter isNotNull(db.system)
 | filter not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"}))  // statements only (DBMON-01 § 4)
 | makeTimeseries p95_ms = percentile(duration / 1ms, 95),
                  by:{db.system, server.address},
-                 interval:5m
+                 interval:1m
 ```
 
 ### Slow Query Alert Thresholds

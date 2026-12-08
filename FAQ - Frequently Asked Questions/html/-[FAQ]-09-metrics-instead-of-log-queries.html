@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-09: When Should I Query a Metric Instead of Raw Logs?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 09 — When to Query a Metric Instead of Raw Logs | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 11/09/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 09 — When to Query a Metric Instead of Raw Logs | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Logs are where the detail lives — the exact line, the stack trace, the request that failed. But most of what teams build <em>on top of</em> logs isn't detail; it's a number over time: <em>how many errors per minute, what's the p95 of this endpoint, is the 5xx rate climbing.</em> Those questions get answered by running a <code>fetch logs</code> aggregation, and when that aggregation sits behind a dashboard tile or an alert, it runs again and again — every refresh, every evaluation interval, forever.</p>
@@ -312,7 +312,7 @@ timeseries sum(log.request.count), from:-24h, by:{status}
 // Replace &quot;prod&quot; with your namespace.
 fetch logs, from:-1h
 | filter k8s.namespace.name == &quot;prod&quot; and status == &quot;ERROR&quot;
-| summarize errors = count(), by:{dt.entity.host}
+| summarize errors = count(), by:{k8s.node.name}
 </code></pre>
 <p>The first query is what belongs behind a tile that thousands of people load and a detector that fires every minute. The second is what you run when something broke and you need to see it. Both are correct — for their job. The anti-pattern is putting the <em>second</em> shape behind a dashboard, where it quietly re-scans logs forever.</p>
 <p>A quick test for any existing tile or alert: <strong>if its query has a <code>fetch logs … | summarize</code> shape and it lives somewhere that re-runs on a schedule, it's a candidate to move to a metric.</strong></p>

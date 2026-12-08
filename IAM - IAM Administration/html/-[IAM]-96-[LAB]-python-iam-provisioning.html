@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-96 LAB: Python IAM Provisioning from Scratch — Raw Account Management API</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 96 — Python IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 11/29/2026 | <strong>Verified live:</strong> 07/16/2026 — every sample response below is a real API response</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 96 — Python IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/07/2026 | <strong>Verified live:</strong> 07/16/2026 — every sample response below is a real API response</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab: build the complete IAM chain — <strong>group → parameterized policy → boundary → binding</strong> — from scratch in Python, using nothing but <code>requests</code> and the Account Management REST API. No SDK, no pre-built tool: every call is shown raw, with the <strong>actual response</strong> the API returned, so you can validate your own results against each step.</p>
@@ -324,7 +324,7 @@ GROUP_UUID = resp.json()[0][&quot;uuid&quot;]
 <p>✅ <strong>Checkpoint:</strong> response is an array with one object; save its <code>uuid</code>. <code>owner: &quot;LOCAL&quot;</code> means the group is managed here (SAML-federated groups show <code>&quot;SAML&quot;</code>).</p>
 <p><a id="step-3-create-the-parameterized-policy"></a></p>
 <h2>Step 3 — Create the parameterized policy</h2>
-<p>One policy for ALL teams: the <code>${bindParam:team}</code> placeholders get resolved per binding (Step 5). Statement rules that matter (all live-verified — see IAM-04): <strong>no wildcards</strong>, comma-lists allowed, <strong>reads</strong> can be condition-scoped, storage <strong>writes</strong> cannot. <code>storage:buckets:read</code> is its own line because the policy reference says it is <em>&quot;Required additionally to a table permission&quot;</em> — the table reads alone are not enough, and the security-context condition still decides which records match.</p>
+<p>One policy for ALL teams: the <code>${bindParam:team}</code> placeholders get resolved per binding (Step 5). Statement rules that matter (all live-verified — see IAM-04): <strong>no wildcards</strong>, comma-lists allowed, <strong>reads</strong> can be condition-scoped, storage <strong>record writes</strong> cannot (lookup-file writes take <code>storage:file-path</code>). <code>storage:buckets:read</code> is its own line because the policy reference says it is <em>&quot;Required additionally to a table permission&quot;</em> — the table reads alone are not enough, and the security-context condition still decides which records match.</p>
 <pre><code class="language-python">statement = &quot;&quot;&quot;\
 ALLOW environment:roles:viewer;
 ALLOW app-engine:apps:run;
@@ -380,6 +380,9 @@ POLICY_UUID = resp.json()[&quot;uuid&quot;]
 }
 </code></pre>
 <p>✅ <strong>Checkpoint:</strong> HTTP 201; the <code>statements[]</code> array shows your WHERE clause as a structured condition with the <strong>literal</strong> <code>${bindParam:team}</code> value — the placeholder survives until binding time.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>storage:buckets:read</code>: <em>&quot;Required additionally to a table permission.&quot;</em></sub></p>
+</blockquote>
 <p><a id="step-4-create-the-boundary"></a></p>
 <h2>Step 4 — Create the boundary</h2>
 <p>One standalone boundary per team, hardcoded scope (the policy carries the parameterized scope; the boundary is the defense-in-depth layer — IAM-05):</p>
@@ -540,7 +543,7 @@ print(r1.status_code, r2.status_code, r3.status_code)
 <td>400</td>
 <td><code>Invalid condition name for permission storage:logs:write</code></td>
 <td>WHERE on a storage write</td>
-<td>Storage writes take no conditions</td>
+<td>Record writes (<code>logs</code>, <code>metrics</code>, <code>events</code>) take no conditions</td>
 </tr>
 <tr>
 <td>400</td>

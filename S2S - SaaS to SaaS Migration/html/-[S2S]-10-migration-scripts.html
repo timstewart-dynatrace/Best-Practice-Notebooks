@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-10: Migration Scripts</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Reusable scripts for SaaS-to-SaaS configuration export. They download Monaco, export the source tenant's configuration with a short-lived read-only token, and leave a timestamped export folder that you review, commit to Git, and <strong>deploy directly to the target with <code>monaco deploy</code></strong>. As an option, the same scripts also package the export as a <code>.tar.gz</code> for the SaaS Upgrade Assistant (SUA) on the target — a field practice, not a documented SaaS-source path (§1). Both Bash (macOS/Linux/WSL) and PowerShell (Windows) versions are provided.</p>
@@ -265,8 +265,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 ├── exportMetadata.json
 └── export/
     └── project_&lt;source-tenant-id&gt;/
-        ├── alerting-profile/
-        ├── auto-tag/
+        ├── builtinalerting.profile/
+        ├── builtintags.auto-tagging/
         ├── dashboard/
         └── ... (one folder per configuration type)
 </code></pre>

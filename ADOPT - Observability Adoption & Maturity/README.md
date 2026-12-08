@@ -12,7 +12,7 @@ Framework for assessing and advancing Dynatrace observability adoption across th
 ## Notebook Lineup
 1. [Observability Maturity Model](markdown/-[ADOPT]-01-maturity-model.md) — Five-level maturity framework for assessing your organization's observability evolution
 2. [Platform Health Assessment](markdown/-[ADOPT]-02-platform-health-assessment.md) — Evaluating current state, identifying gaps, and assessing readiness for advancement
-3. [Success Metrics](markdown/-[ADOPT]-03-success-metrics.md) — Defining KPIs, measuring adoption progress, and quantifying business value
+3. [Success Metrics](markdown/-[ADOPT]-03-success-metrics.md) — MTTD and problem-duration baselines, problem-count trends, alert quality, and a deployment-correlated change failure rate
 4. [Team Enablement](markdown/-[ADOPT]-04-team-enablement.md) — Training strategies, organizational structure, and role-based enablement
 5. [Optimization Roadmap](markdown/-[ADOPT]-05-optimization-roadmap.md) — Building a multi-phase adoption roadmap with clear milestones and dependencies
 6. [Maximizing Platform Value — Coverage Audit and Staged Enablement](markdown/-[ADOPT]-06-maximizing-value-staged-enablement.md) — Coverage audit DQL workflow, staged enablement waves, and value gates — the program that operationalizes FAQ-12's habit-to-handicap matrix

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-10: Advanced Segment Definitions</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook is a deep-dive into the mechanics of creating effective segment definitions in Dynatrace Grail. While <strong>ORGNZ-08</strong> introduced segments, their structure, and design patterns, this notebook focuses on the practical details: filter condition syntax, data type include rules, metadata enrichment for segments, advanced variable patterns, and troubleshooting techniques.</p>
@@ -231,8 +231,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Prefix match with wildcard <code>*</code></td>
 </tr>
 <tr>
-<td><code>IN</code></td>
-<td><code>k8s.namespace.name IN (&quot;prod&quot;, &quot;staging&quot;)</code></td>
+<td><code>in</code></td>
+<td><code>k8s.namespace.name in (&quot;prod&quot;, &quot;staging&quot;)</code></td>
 <td>Match any value in list</td>
 </tr>
 </tbody>
@@ -243,7 +243,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li>The underlying operator set is <strong><code>=</code> and <code>in()</code></strong> only. <code>starts-with</code>, <code>contains</code>, and <code>ends-with</code> are not separate operators — they are expressed by placing a <strong>wildcard <code>*</code> inside the value</strong> (<code>&quot;prefix*&quot;</code>, <code>&quot;*text*&quot;</code>, <code>&quot;*suffix&quot;</code>).</li>
 <li><strong>Signal data includes</strong> (logs, spans, events, metrics) accept wildcards freely, so all three matching modes are available.</li>
-<li><strong>Classic entity includes</strong> (<code>dt.entity.*</code>; legacy, avoid in new segments, §2): <code>entity.name</code> supports <strong>starts-with only</strong> (<code>entity.name = &quot;payment*&quot;</code>); contains and ends-with are not supported on any classic-entity property, and other entity <em>properties</em> support exact <code>equals</code> only. The <a href="https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits">Segment limits (DT docs)</a> page: <em>&quot;starts-with, contains, and ends-with are not supported&quot;</em>, <em>&quot;entity.name supports starts-with&quot;</em>, <em>&quot;Other properties only support equals&quot;</em>. Tag conditions test <strong>membership in the tag set</strong> rather than a substring, so verify tag-based entity includes against your own tenant.</li>
+<li><strong>Classic entity includes</strong> (<code>dt.entity.*</code>; legacy, avoid in new segments, §2): <code>entity.name</code> supports <strong>starts-with only</strong> (<code>entity.name = &quot;payment*&quot;</code>); contains and ends-with are not supported on any classic-entity property, and other entity <em>properties</em> support exact <code>equals</code> only. The <a href="https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits">Segment limits (DT docs)</a> page: <em>&quot;starts-with, contains, and ends-with are not supported&quot;</em>, <em>&quot;The only exception is entity.name, which supports starts-with&quot;</em>, <em>&quot;Other properties only support equals&quot;</em>. Tag conditions test <strong>membership in the tag set</strong> rather than a substring, so verify tag-based entity includes against your own tenant.</li>
 <li>An asterisk may follow a variable name in a starts-with condition — <code>foo = $bar*</code>.</li>
 </ul>
 <p>For cross-signal consistency, prefer prefix-based naming conventions (e.g., <code>prod-web-tier</code> not <code>web-tier-prod</code>) so <code>starts-with</code> works everywhere.</p>
@@ -854,8 +854,8 @@ Entities:          type = &quot;SERVICE&quot; AND id in ($dt.smartscape.service)
 </tbody>
 </table>
 <blockquote>
-<p><strong>Note:</strong> the documented way to use a variable with a wildcard is a trailing one, <code>$var*</code> (<em>&quot;Asterisks are allowed to follow variable names in conditions for starts-with&quot;</em>). That works for the dimension at the front of the name, here platform. A variable inside or at the end of a value (<code>contains</code> / <code>ends-with</code>) is not a documented form. For app and stage, set them as primary Grail tags at the source and build those variables from the tags, or order the name so the dimension you filter on comes first. Always test with the segment preview before deploying.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits">Segment limits (DT docs)</a> — as quoted.</sub></p>
+<p><strong>Note:</strong> the documented way to use a variable with a wildcard is a trailing one, <code>$var*</code> (<em>&quot;Asterisks are allowed to follow variable names in conditions for starts-with&quot;</em>). That works for the dimension at the front of the name, here platform. A variable inside or at the end of a value (<code>contains</code> / <code>ends-with</code>) is documented for the filter field (<em>&quot;You can place the * before, after, or on both sides of a variable.&quot;</em>), but the Segment limits page names only the trailing <code>$var*</code>, so test it in the segment preview before relying on it in a segment. For app and stage, set them as primary Grail tags at the source and build those variables from the tags, or order the name so the dimension you filter on comes first. Always test with the segment preview before deploying.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits">Segment limits (DT docs)</a> — as quoted, <a href="https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/ui-filter-field">Filter field (DT docs)</a> — as quoted.</sub></p>
 </blockquote>
 <h3>Step 4: Validate Across Signal Types</h3>
 <p>After creating the segments, validate they filter correctly across:</p>

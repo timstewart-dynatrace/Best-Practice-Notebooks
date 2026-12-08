@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-03: Step 3 — Design: Target Tenant Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With discovery complete (Step 1) and a migration strategy selected (Step 2), this step designs the target tenant architecture. Good design prevents the most painful migration failures — naming collisions, broken data pipelines, overprivileged access, and orphaned integrations. Every design decision made here becomes a deployment instruction in Step 4 (Prepare).</p>
@@ -369,9 +369,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 // audit records are structured events in `dt.system.events` with event.kind == &quot;AUDIT_EVENT&quot;.
 // Group, policy, boundary and binding changes are ACCOUNT-level. They are not in an
 // environment's audit events; review them in Account Management &gt; Settings &gt; Audit log.
+// Classic-app sign-ins write two LOGIN events (API_GATEWAY and CLASSIC_LOGIN, SaaS 1.349); keep one per sign-in.
 fetch dt.system.events, from:-30d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter event.type == &quot;LOGIN&quot; and event.outcome == &quot;success&quot;
+| filter event.provider == &quot;API_GATEWAY&quot;
 | summarize {logins = count(), last_login = takeMax(timestamp)}, by:{user.id}
 | sort logins desc
 | limit 20

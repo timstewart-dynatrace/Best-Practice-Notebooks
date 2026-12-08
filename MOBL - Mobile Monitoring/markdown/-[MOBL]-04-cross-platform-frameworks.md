@@ -368,7 +368,7 @@ Use the following decision matrix to determine the best instrumentation path for
 - **Starting a new cross-platform project?** Choose Flutter or React Native. Both have first-class Dynatrace support with the broadest feature coverage.
 - **Migrating from Cordova?** Move to React Native for a smoother transition since both use JavaScript. The Dynatrace plugin API is similar.
 - **Migrating from Xamarin?** Move to .NET MAUI and the `Dynatrace.OneAgent.MAUI` package; the Xamarin package is past end of support.
-- **Need the deepest auto-instrumentation?** Flutter and React Native offer the most comprehensive out-of-the-box instrumentation, including navigation tracking, HTTP call monitoring, and crash reporting without manual code changes.
+- **Need the deepest auto-instrumentation?** Flutter and React Native offer the most comprehensive out-of-the-box instrumentation, including navigation tracking, HTTP call monitoring, and crash reporting. On Flutter some of it still takes code: navigation needs `DynatraceNavigationObserver` (Flutter Step 3), HTTP calls go through the plugin's wrapper client (*"Our Flutter plugin provides a wrapper over Dart's http client."*), and taps and gestures in the Flutter layer need the manual instrumentation API (*"this implementation will be required to capture actions based on Flutter layer, i.e. widgets like buttons or gestures/user input"*, [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin)).
 
 ## Summary
 

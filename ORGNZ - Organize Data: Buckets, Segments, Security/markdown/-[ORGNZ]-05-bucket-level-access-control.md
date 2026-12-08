@@ -1,6 +1,6 @@
 # ORGNZ-05: Bucket-Level Access Control
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 11/30/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -54,7 +54,7 @@ ALLOW storage:logs:read;  // Then allow table access
 
 | Step | Purpose | Example |
 |------|---------|----------|
-| 1. Bucket access | Define which buckets | `storage:buckets:read WHERE bucket-name = 'x'` |
+| 1. Bucket access | Define which buckets | `storage:buckets:read WHERE storage:bucket-name = 'x'` |
 | 2. Table access | Define which data types | `storage:logs:read`, `storage:metrics:read` |
 
 

@@ -1,6 +1,6 @@
 # MZ2POL-09: Migrating Management Zone-Scoped Alerting and Notifications
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 10 of 17 | **Created:** July 2026 | **Last Updated:** 11/26/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 10 of 17 | **Created:** July 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -32,7 +32,7 @@ An alerting profile scoped to a Management Zone decides who gets paged. When the
 | Requirement | Details |
 |-------------|---------|
 | **Environment** | Dynatrace Gen3 SaaS with Grail |
-| **Permissions** | Workflow creation; Settings read for alerting-profile export; IAM policy authoring for §7 |
+| **Permissions** | Workflow creation; Settings read for alerting-profile export; IAM policy authoring for §7; for the §4 and §9 DQL cells, `storage:events:read` plus `storage:buckets:read` |
 | **Non-prod tenant** | **Required** for §8 — the deletion test must not be run first in production |
 | **Prior reading** | **MZ2POL-01** §5 (the MZ-job-to-successor mapping) · **MZ2POL-03** (assessment) · **MZ2POL-05** (the filtering job, for contrast) |
 | **Companion series** | **WFLOW-02** (trigger configuration) · **WFLOW-04** (routing patterns) · **ALERT-01** (alerting architecture) · **ALERT-03** (destinations and cost) |
@@ -241,7 +241,7 @@ All of these compile into one matching expression, *"limited to 1,000 characters
 | **One simple workflow per team/channel** | = destination count | ✅ Recommended |
 | One workflow branching to all teams | 1 | ❌ Single point of failure; multi-step billing; hard to review |
 
-A **simple** workflow — one trigger, one notification action — avoids the workflow-hour consumption that multi-step workflows incur. Adding an HTTP action or branching logic can move it into the billed category. ALERT-03 covers that boundary; re-verify the current billing rule against your contract before committing to a fleet size.
+A **simple** workflow — one trigger, one notification action — avoids the workflow-hour consumption that multi-step workflows incur. That one action can be an HTTP Request: the [simple workflow page (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow) says *"A simple workflow is limited to only one task"* and *"You can use all available actions to create a simple workflow except Run JavaScript"* (or Run workflow); its comparison table also excludes Approval Request. A second task, branching logic, or one of those three actions moves it into the billed category. ALERT-03 covers that boundary; re-verify the current billing rule against your contract before committing to a fleet size.
 
 ### Do not route on the management-zone payload field
 
@@ -264,7 +264,7 @@ One thing gets worse: three destinations lose their native connector. Duration-b
 
 An alerting profile can delay notification until a problem has been open longer than *N* minutes (`delayInMinutes`). Teams use it to suppress transient blips.
 
-**The workflow model does have an equivalent — the trigger's Minimum duration option.** The problem trigger's **Minimum duration** option (renamed from **Delay** in 08/2026) postpones *"the trigger until the problem has been open for at least the configured duration"* — 5, 10, 15, 30, 60, 120, 240, 1440, or 10080 minutes, evaluated on `dt.duration_marker`, and *"the trigger fires once when the threshold is crossed on the active phase"* — and where the filter also detects the closed phase, *"the trigger will additionally fire once when the problem is closed"*
+**The workflow model does have an equivalent — the trigger's Minimum duration option.** The problem trigger's **Minimum duration** option (renamed from **Delay** in 08/2026) postpones *"the trigger until the problem has been open for at least the configured duration"* — 5, 10, 15, 30, 60, 120, 240, 1440, or 10080 minutes, evaluated on `dt.duration_marker`, and *"The trigger fires once when the threshold is crossed on the active phase"* — and where the filter also detects the closed phase, *"the trigger will additionally fire once when the problem is closed"*
 
 > **The documentation now agrees (09/17/2026).** Until 09/07/2026 the alert-notification upgrade guide said the classic **Duration** filter had no alternative, and this section treated duration suppression as the migration's one hard regression. The guide was rewritten. It now lists `dt.duration_marker` as *"How long the problem has been open, as a stepped threshold"*, says *"The delay, update, and severity capabilities described in this guide exist only on the workflow trigger."*, and names *"separate profiles created purely to vary the delay"* among the Classic constraints that no longer exist.
 
@@ -304,7 +304,7 @@ Documented connector mapping:
 
 **Opsgenie moves to the Jira Service Management connector.** Atlassian is retiring Opsgenie in favour of Jira Service Management (JSM), and Dynatrace ships a [Jira Service Management Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/jira-service-management): *"The Jira Service Management Connector integrates Workflows with Jira Service Management (JSM) to automate the creation, enrichment, acknowledgment, and closing of alerts."* The [alert-notification upgrade guide (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) now agrees: *"Opsgenie is being retired by Atlassian and replaced by Jira Service Management (JSM). Use Jira Service Management Connector or HTTP Request."*
 
-Each of the three becomes an HTTP-action rebuild: reconstruct the payload against the destination's current API, store credentials in the vault, and accept that the workflow may now count as multi-step for billing.
+Each of the three becomes an HTTP-action rebuild: reconstruct the payload against the destination's current API, store credentials in the vault, and keep it to that single HTTP Request task if it should stay a simple workflow — a second task (a Run JavaScript step to build the payload, say) moves it into the billed category.
 
 Rebuild the payload against the destination's current API contract — do not port the old webhook body verbatim.
 
@@ -314,7 +314,7 @@ Some people were added to an MZ-scoped email profile purely for awareness, not a
 
 > **Problems app personal notifications — deprecated from SaaS 1.347.** SaaS 1.347 (staged tenant rollout from 09/16/2026) deprecates them: *"Personal problem notifications in Problems, are deprecated. You can no longer create new ones, and existing notifications continue to work but prompt you to turn them off. The recommended alternative is Workflows."* Verify your tenant's version. Before 1.347 reaches your tenant, a personal subscription still works for an awareness-only recipient; after it, that recipient needs a simple email workflow of their own. Either way, do not plan an MZ migration around **new** personal subscriptions. (The Problems app page still describes the feature without a deprecation note — the release note is the newer source.)
 
-> <sub>**Sources:** [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app) — *"The email notification is directly triggered within OpenPipeline, meaning only simple filters can be applied."* [SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"For each personal problem notification you rely on, build a simple workflow in Workflows that sends you email alerts for problems, then turn off the corresponding personal problem notification in Problems."*</sub>
+> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the Minimum duration and active/closed-phase quotes; [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app) — *"The email notification is directly triggered within OpenPipeline, meaning only simple filters can be applied."* [SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"For each personal problem notification you rely on, build a simple workflow in Workflows that sends you email alerts for problems, then turn off the corresponding personal problem notification in Problems."*</sub>
 
 <a id="visibility"></a>
 ## 7. Problem Visibility Is a Separate Axis
@@ -443,17 +443,17 @@ fetch events, from: -7d
 
 A problem with no security context cannot be filtered for visibility and may not route as expected:
 
-Executed against a validation tenant over 7 days on 07/31/2026, the top rows were:
+Executed against a validation tenant over 7 days on 07/31/2026, the top rows were (one team name replaced with `Team A`):
 
 | `dt.security_context` | problem-event records |
 |---|---:|
 | *(null)* | 2,319,333 |
 | `ENV \| Prod` | 147,055 |
-| `Elevate \| Prod \| Monitoring Team` | 77,689 |
-| `Elevate \| Prod` | 73,533 |
+| `Team A \| Prod \| Monitoring Team` | 77,689 |
+| `Team A \| Prod` | 73,533 |
 | `Prod All (old)` | 73,522 |
 
-**Read the unit before you read the numbers.** `fetch events | filter event.kind == "DAVIS_PROBLEM"` returns the raw problem-event stream — many records per problem, one for each state update over its life — so these are *records*, not distinct problems. On the same tenant and window, `fetch dt.davis.problems` returned 3,318 rows against 2,480,695 problem-event records: an over-count of roughly 750×. That is fine for a *relative* comparison across contexts, which is what this baseline is for, and badly wrong if you quote it as a problem count to anyone. ALERT-99 §3 sets out all three Davis surfaces and which question each answers.
+**Read the unit before you read the numbers.** `fetch events | filter event.kind == "DAVIS_PROBLEM"` returns the raw problem-event stream — many records per problem, one for each state update over its life — so these are *records*, not distinct problems. On the same tenant and window, `fetch dt.davis.problems` returned 3,318 rows against 2,480,695 problem-event records: an over-count of roughly 750×. The ratio depends on the tenant and the window: the same 7-day comparison on 12/05/2026 gave 86,745 problem-event records against 8,110 problems, roughly 11×. That is fine for a *relative* comparison across contexts, which is what this baseline is for, and badly wrong if you quote it as a problem count to anyone. ALERT-99 §3 sets out all three Davis surfaces and which question each answers.
 
 Note also the shape of that top row: the largest bucket by far is the one with **no security context at all**.
 

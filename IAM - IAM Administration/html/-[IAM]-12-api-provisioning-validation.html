@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-12: API Provisioning &amp; Validation Scripts</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook collects the shell scripts and DQL queries needed to <strong>provision</strong>, <strong>validate</strong>, and <strong>troubleshoot</strong> a persona-based IAM model via the Dynatrace Account Management API.</p>
@@ -1467,13 +1467,13 @@ fetch dt.system.buckets
 <td>400</td>
 <td>&quot;Invalid condition name for permission storage:logs:write : storage:bucket-name&quot;</td>
 <td>WHERE condition on a storage WRITE permission</td>
-<td>Storage writes accept no conditions — grant unscoped or control via OpenPipeline</td>
+<td><code>storage:logs:write</code>, <code>storage:metrics:write</code> and <code>storage:events:write</code> accept no conditions — grant unscoped or control via OpenPipeline (<code>storage:files:write</code> takes <code>storage:file-path</code>)</td>
 </tr>
 <tr>
 <td>400</td>
 <td>&quot;Invalid permission name: spans:write / bizevents:write / buckets:write for service storage&quot;</td>
 <td>Permission doesn't exist</td>
-<td>Only <code>logs</code>, <code>metrics</code>, <code>events</code> have storage <code>:write</code>; spans/bizevents are ingest-only</td>
+<td>Record writes exist only for <code>logs</code>, <code>metrics</code>, <code>events</code>; spans/bizevents are ingest-only</td>
 </tr>
 <tr>
 <td>400</td>

@@ -1,6 +1,6 @@
 # ALERT-01: End-to-End Alerting Architecture
 
-> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 01 of 05 | **Created:** June 2026 | **Last Updated:** 12/03/2026
+> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 01 of 05 | **Created:** June 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -84,7 +84,7 @@ Each step down costs more to build and maintain. Staying as high as possible is 
 > - <sub>[Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 > - <sub>[Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics) — *"Querying metrics with the DQL timeseries command is included with Metrics - Ingest & Process, regardless of where the query originates"*</sub>
 > - <sub>[Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"instead of the custom alert running 60 times per hour at the default 1-minute interval, it runs only once per hour."*</sub>
-> - <sub>[Service-level objectives (DT docs)](https://docs.dynatrace.com/docs/deliver/service-level-objectives) — *"Dynatrace SLOs are defined using DQL, allowing you to determine the SLI based on your chosen data"*; burn-rate alerting: *"create a custom alert and enter your SLI as a DQL query"*</sub>
+> - <sub>[Service-level objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives) — *"Dynatrace SLOs are defined using DQL, allowing you to determine the SLI based on your chosen data"*; burn-rate alerting: *"create a custom alert and enter your SLI as a DQL query"*</sub>
 > - <sub>**Derived:** the SLO row applies the metrics-consumption quote to an SLI written as a `timeseries` query</sub>
 
 ### A noise control on the routing side

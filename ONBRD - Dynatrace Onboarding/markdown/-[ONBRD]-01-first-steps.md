@@ -1,6 +1,6 @@
 # ONBRD-01: Getting Started: Your First Steps in Dynatrace
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/01/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Finding Your Way Around
 Welcome to Dynatrace. This notebook helps you get oriented in your new environment—where to find things, how to navigate, and what to do first.
@@ -78,11 +78,10 @@ Dynatrace uses a left-hand navigation menu organized by function. The platform i
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Area | Description |
 |------|-------------|
-| Search (Cmd+K) | Quick access to anything |
-| Apps Menu | Platform capabilities (Dashboards, Notebooks, Problems, etc.) |
-| Main Content | Workspace for analysis and monitoring |
-| Settings | Configuration options |
-| Account Management | Users, tokens, permissions |
+| Quick Search (Cmd+K or Ctrl+K) | Find anything |
+| Apps Menu (Dock) | Default and pinned apps, such as Dashboards, Notebooks, Problems, Logs, Hosts and Services |
+| Active App | The highlighted item shows the current view |
+| Content | Main workspace |
 -->
 
 ### Quick Search
@@ -177,7 +176,8 @@ fetch dt.entity.host, from:-7d
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
 //   smartscapeNodes "HOST", from:-7d
 //   | summarize host_count = count()
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities
 // than the classic entity store; for a pre-migration discovery inventory keep the
 // classic query above.
 ```
@@ -209,7 +209,8 @@ fetch dt.entity.service, from:-7d
 //   | fields name, dt.service_detection.version, dt.service.sdv1_type
 //   | sort name
 //   | limit 50
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities
 // than the classic entity store; for a pre-migration discovery inventory keep the
 // classic query above.
 // Field maps: serviceType -> dt.service.sdv1_type (SDv1 services only; null on SDv2

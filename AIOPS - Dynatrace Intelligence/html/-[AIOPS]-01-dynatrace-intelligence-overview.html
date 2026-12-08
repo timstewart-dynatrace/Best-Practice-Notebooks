@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-01: Dynatrace Intelligence Overview</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Dynatrace Intelligence</strong> is the umbrella over the platform's AI capabilities. Three categories work together — Causal AI grounds every analysis in topology, Predictive AI projects metrics forward, Generative AI translates between natural language and DQL.</p>
@@ -331,7 +331,7 @@ fetch dt.davis.events, from:-1h
 | summarize signal_count = count(), by:{event.category}
 | sort signal_count desc
 </code></pre>
-<p><strong>Reading the result:</strong> Compare the two queries. The signal-to-problem ratio is the Causal AI compression factor — the higher the ratio, the more noise the platform is keeping off your alerting plate. Compute the compression factor from the non-INFO/WARNING categories only; the full stream on a tenant with observation-mode detectors is dominated by events that never become problems.</p>
+<p><strong>Reading the result:</strong> Read the two queries as a snapshot of activity, not as a ratio: the first counts problems that are open now, the second every Davis event in the last hour, so their windows and grain differ. On a tenant with observation-mode detectors, most of that event stream is INFO and WARNING events that never become problems. For the Causal AI compression ratio, compare problem-eligible signals with problems over the same window and interval, as the signal-to-problem pair in <strong>AIOPS-07</strong> § 5 does — the higher that ratio, the more noise the platform is keeping off your alerting plate.</p>
 <blockquote>
 <p><strong>Note on data objects:</strong> <code>dt.davis.problems</code> carries grouped problems (<code>event.kind == &quot;DAVIS_PROBLEM&quot;</code>). <code>dt.davis.events</code> carries raw signals (<code>event.kind == &quot;DAVIS_EVENT&quot;</code>). They are sibling streams. <code>fetch dt.davis.events | filter event.kind == &quot;DAVIS_PROBLEM&quot;</code> returns zero rows — <strong>not because the form was deprecated, but because it filters the wrong table</strong>: <code>dt.davis.events</code> has only ever carried <code>DAVIS_EVENT</code>. It is a category error, so there is no migration to look for; use <code>fetch dt.davis.problems</code> for problem-shaped queries. Verified 08/27/2026: over 7 days <code>dt.davis.events</code> returned 206,023 rows, all <code>DAVIS_EVENT</code>, and 0 when filtered to <code>DAVIS_PROBLEM</code>, while <code>dt.davis.problems</code> returned 2,774.</p>
 </blockquote>

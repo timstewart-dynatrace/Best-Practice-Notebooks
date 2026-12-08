@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-01: Synthetic Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 1 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 1 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Understanding Proactive Availability and Performance Testing</h2>
 <p>This notebook introduces Dynatrace Synthetic Monitoring, which enables proactive testing of application availability, functionality, and performance from locations around the world.</p>
@@ -508,12 +508,22 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><code>monitor.name</code></td>
 <td>string</td>
-<td>Monitor display name</td>
+<td>Monitor display name. Deprecated: <em>&quot;Replaced with dt.synthetic.monitor.name&quot;</em></td>
+</tr>
+<tr>
+<td><code>dt.synthetic.monitor.name</code></td>
+<td>string</td>
+<td>Monitor display name (replaces <code>monitor.name</code>)</td>
 </tr>
 <tr>
 <td><code>step.name</code></td>
 <td>string</td>
-<td>Step display name</td>
+<td>Step display name. Deprecated: <em>&quot;Replaced with dt.synthetic.step.name&quot;</em></td>
+</tr>
+<tr>
+<td><code>dt.synthetic.step.name</code></td>
+<td>string</td>
+<td>Step display name (replaces <code>step.name</code>)</td>
 </tr>
 <tr>
 <td><code>dt.entity.http_check</code></td>
@@ -552,6 +562,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<p>The queries in this series still use <code>monitor.name</code> and <code>step.name</code>. On the validation tenant on 12/04/2026, the old and replacement fields carried the same values on every record. Verify that on your tenant before switching a query.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic">synthetic model (DT docs)</a> — <code>monitor.name</code> <em>&quot;Replaced with dt.synthetic.monitor.name&quot;</em>, <code>step.name</code> <em>&quot;Replaced with dt.synthetic.step.name&quot;</em>. <strong>Dictionary:</strong> <code>monitor.name</code> (<code>deprecated</code>), <code>step.name</code> (<code>deprecated</code>), <code>dt.synthetic.monitor.name</code> (<code>experimental</code>), <code>dt.synthetic.step.name</code> (<code>experimental</code>), read 12/04/2026.</sub></p>
+</blockquote>
 <h3>Path 3 — Entity definitions (classic tables and their Smartscape equivalents)</h3>
 <p><strong>Entity tables</strong> (<code>fetch dt.entity.synthetic_test</code>, <code>fetch dt.entity.http_check</code>, <code>fetch dt.entity.synthetic_location</code>) hold monitor and location <em>definitions</em> — use them to enumerate configured monitors and resolve names. They still exist and still return rows, but DQL queries against them are now documented as deprecated: <em>&quot;Queries against classic synthetic entities in DQL are deprecated. They remain supported for as long as Dynatrace Classic is supported, so you can adopt the new model at your own pace.&quot;</em></p>
 <p>Each of them now also has a <strong>Smartscape node type</strong>, and that is the preferred surface. SaaS 1.344 (released 07/27/2026, with a <strong>staged tenant rollout from 07/29/2026</strong>) moved the Digital Experience apps — Synthetic among them — so their queries and filters &quot;primarily use <code>dt.smartscape.*</code> entities, instead of <code>dt.entity.*</code>&quot;. Verify 1.344 has reached your tenant before relying on the app-side change; the node types themselves are already queryable via DQL regardless, and cost nothing to read (Smartscape queries scan 0 bytes).</p>
@@ -566,13 +580,23 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><code>dt.entity.synthetic_test</code> (browser monitors)</td>
-<td><code>BROWSER_MONITOR</code> <strong>plus <code>BROWSER_MONITOR_STEP</code></strong></td>
-<td><code>dt.smartscape.browser_monitor</code> / <code>..._step</code></td>
+<td><code>BROWSER_MONITOR</code></td>
+<td><code>dt.smartscape.browser_monitor</code></td>
+</tr>
+<tr>
+<td><code>dt.entity.synthetic_test_step</code> (browser monitor steps)</td>
+<td><code>BROWSER_MONITOR_STEP</code></td>
+<td><code>dt.smartscape.browser_monitor_step</code></td>
 </tr>
 <tr>
 <td><code>dt.entity.http_check</code></td>
-<td><code>HTTP_MONITOR</code> <strong>plus <code>HTTP_MONITOR_STEP</code></strong></td>
-<td><code>dt.smartscape.http_monitor</code> / <code>..._step</code></td>
+<td><code>HTTP_MONITOR</code></td>
+<td><code>dt.smartscape.http_monitor</code></td>
+</tr>
+<tr>
+<td><code>dt.entity.http_check_step</code></td>
+<td><code>HTTP_MONITOR_STEP</code></td>
+<td><code>dt.smartscape.http_monitor_step</code></td>
 </tr>
 <tr>
 <td><code>dt.entity.multiprotocol_monitor</code></td>
@@ -586,17 +610,17 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p>Two rows in that table cannot be guessed from the classic name, and both fail silently if you guess wrong:</p>
+<p>One row in that table cannot be guessed from the classic name, and it fails silently if you guess wrong. The step rows need a different query shape:</p>
 <ul>
 <li><strong><code>multiprotocol_monitor</code> was renamed, not transliterated.</strong> The node type is <code>NETWORK_AVAILABILITY_MONITOR</code>. <code>smartscapeNodes &quot;MULTIPROTOCOL_MONITOR&quot;</code> does <strong>not</strong> raise an error — it returns zero rows, which reads exactly like &quot;this environment has no network monitors&quot;.</li>
-<li><strong><code>synthetic_test</code> splits into two node types.</strong> Clickpath steps are their own nodes (<code>BROWSER_MONITOR_STEP</code>), joined to the monitor by a <code>contains</code> edge (or <code>belongs_to</code> from the step's side) — they are not attributes of the monitor record. Any query that treated <code>step.name</code> as a field of the test needs a <code>traverse</code> on Smartscape. The same applies to <code>HTTP_MONITOR_STEP</code>.</li>
+<li><strong>Steps are their own node types, as they were their own classic entities</strong> (<code>synthetic_test_step</code>, <code>http_check_step</code>). Clickpath steps are <code>BROWSER_MONITOR_STEP</code> nodes, joined to the monitor by a <code>contains</code> edge (or <code>belongs_to</code> from the step's side) — they are not attributes of the monitor record. Any query that treated <code>step.name</code> as a field of the test needs a <code>traverse</code> on Smartscape. The same applies to <code>HTTP_MONITOR_STEP</code>.</li>
 </ul>
 <p>Two smaller conveniences: the node's <strong><code>name</code> field is already the display name</strong>, so the <code>entityName()</code> resolution step that classic entity queries needed disappears; and every node carries <strong><code>id_classic</code></strong> (<code>SYNTHETIC_TEST-*</code>, <code>HTTP_CHECK-*</code>, <code>SYNTHETIC_LOCATION-*</code>), which is the join key between migrated and unmigrated queries during the transition.</p>
 <blockquote>
 <p><strong>Migration mechanics</strong> — for the general rules on classifying a query before migrating it (dimension-first for mass data, <code>smartscapeNodes</code> only for entity-list queries), the type and construct mapping, <code>traverse</code>, and the <code>id_classic</code> bridge, see <strong>FAQ-16: Migrating Classic Entity Selectors to Smartscape</strong>.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">Dynatrace SaaS release notes 1.344 (DT docs)</a> — &quot;All latest Dynatrace queries and filters in the above apps now primarily use <code>dt.smartscape.*</code> entities, instead of <code>dt.entity.*</code> and <code>dt.rum.application.*</code>&quot;; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-smartscape">Synthetic monitors in Smartscape (DT docs)</a> — the deprecation quoted above; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic">synthetic model (DT docs)</a> — the <code>network_availability_monitor_execution</code> event type. <strong>Dictionary:</strong> <code>dt.smartscape.browser_monitor</code> (<code>BROWSER_MONITOR</code> ← <code>dt.entity.synthetic_test</code>), <code>dt.smartscape.http_monitor</code> (<code>HTTP_MONITOR</code> ← <code>dt.entity.http_check</code>), <code>dt.smartscape.network_availability_monitor</code> (<code>NETWORK_AVAILABILITY_MONITOR</code> ← <code>dt.entity.multiprotocol_monitor</code>), <code>dt.smartscape.synthetic_location</code> (<code>SYNTHETIC_LOCATION</code> ← <code>dt.entity.synthetic_location</code>), plus <code>dt.smartscape.browser_monitor_step</code> / <code>dt.smartscape.http_monitor_step</code>, read from <code>dt.semantic_dictionary.models</code> (<code>data_object == &quot;smartscape.nodes&quot;</code>, <code>classic_models</code> expanded) 09/28/2026. Observed on a live tenant 09/28/2026: <code>smartscapeNodes &quot;MULTIPROTOCOL_MONITOR&quot;</code> returned 0 rows with no error, while <code>smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;</code> returned 4 — the two &quot;cannot be guessed&quot; traps are observed consequences of that mapping, not documented warnings.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">Dynatrace SaaS release notes 1.344 (DT docs)</a> — &quot;All latest Dynatrace queries and filters in the above apps now primarily use <code>dt.smartscape.*</code> entities, instead of <code>dt.entity.*</code> and <code>dt.rum.application.*</code>&quot;; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-smartscape">Synthetic monitors in Smartscape (DT docs)</a> — the deprecation quoted above; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic">synthetic model (DT docs)</a> — the <code>network_availability_monitor_execution</code> event type. <strong>Dictionary:</strong> <code>dt.smartscape.browser_monitor</code> (<code>BROWSER_MONITOR</code> ← <code>dt.entity.synthetic_test</code>), <code>dt.smartscape.http_monitor</code> (<code>HTTP_MONITOR</code> ← <code>dt.entity.http_check</code>), <code>dt.smartscape.network_availability_monitor</code> (<code>NETWORK_AVAILABILITY_MONITOR</code> ← <code>dt.entity.multiprotocol_monitor</code>), <code>dt.smartscape.synthetic_location</code> (<code>SYNTHETIC_LOCATION</code> ← <code>dt.entity.synthetic_location</code>), <code>dt.smartscape.browser_monitor_step</code> (<code>BROWSER_MONITOR_STEP</code> ← <code>dt.entity.synthetic_test_step</code>), <code>dt.smartscape.http_monitor_step</code> (<code>HTTP_MONITOR_STEP</code> ← <code>dt.entity.http_check_step</code>; step mappings re-read 12/03/2026), read from <code>dt.semantic_dictionary.models</code> (<code>data_object == &quot;smartscape.nodes&quot;</code>, <code>classic_models</code> expanded) 09/28/2026. Observed on a live tenant 09/28/2026: <code>smartscapeNodes &quot;MULTIPROTOCOL_MONITOR&quot;</code> returned 0 rows with no error, while <code>smartscapeNodes &quot;NETWORK_AVAILABILITY_MONITOR&quot;</code> returned 4 — the &quot;cannot be guessed&quot; trap is an observed consequence of that mapping, not a documented warning.</sub></p>
 </blockquote>
 <h3>Access scoping: security context on monitors</h3>
 <p>Synthetic access in Latest Dynatrace is scoped by <strong>security context</strong> values set on monitors — the role management zones played in Classic. <em>&quot;A monitor supports a maximum of 10 security context values.&quot;</em> IAM policies then condition Synthetic permissions on those values, and the data permissions on the same values:</p>

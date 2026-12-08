@@ -1,6 +1,6 @@
 # OTEL-07: Dynatrace OTLP Integration
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/07/2026
 
 ## Complete Setup for OpenTelemetry with Dynatrace
 This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.
@@ -81,7 +81,7 @@ Dynatrace provides its own **Collector distribution** with verified, production-
 >
 > If you need a component the Dynatrace distribution does not ship, the same page lists the OpenTelemetry Collector Builder for building your own Collector — *"When you need to fully customize the Collector instance and only run the components required for your use case."* A Builder setup gets the same limited support, so components outside the Dynatrace distribution are not covered.
 
-> <sub>**Sources:** [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"Dynatrace provides limited support for Core, Contrib, and Builder setups."*</sub>
+> <sub>**Sources:** [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"Dynatrace provides limited support for Core, Contrib, and Builder setups."*, [OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) — *"gRPC is not supported. API calls need to use HTTP."*, *"Binary format must be used."*</sub>
 
 ### Environment ID
 
@@ -159,6 +159,8 @@ Using the wrong scheme returns **401 Unauthorized** even when the token has the 
 image: otel/opentelemetry-collector-contrib:latest
 
 # Production - the Dynatrace distribution, pinned (see §1 for what Dynatrace Support covers)
+# 0.48.0 is the series' validated baseline. Each minor version is supported for
+# three months, so pin a currently supported one in production.
 image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0
 
 # Test setups - Contrib, pinned (Dynatrace recommends Contrib for testing only)
@@ -507,6 +509,8 @@ fetch spans, from:-1h
 | Request rejected over payload format | JSON payload — *"Binary format must be used"* | Send binary protobuf (`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`) |
 | Partial data | Network timeout | Check batch size, retry config |
 
+> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) — *"Binary format must be used."*</sub>
+
 <a id="hybrid-with-oneagent"></a>
 ## 9. Coexistence with OneAgent and DynaKube
 
@@ -593,11 +597,7 @@ OTLP from a Collector uses `Authorization: Api-Token ${TOKEN}` (classic) or `Aut
 
 OneAgent and OTel both support W3C Trace Context, so a request that crosses agent boundaries produces a single trace in Dynatrace:
 
-```
-Service A (OneAgent) → Service B (OTel) → Service C (OneAgent)
-                 ↓                  ↓
-            Dynatrace traces show complete path
-```
+For example, a request that passes from Service A (OneAgent) to Service B (OTel) to Service C (OneAgent) shows its complete path in one Dynatrace trace.
 
 Configure OTel to use W3C propagation explicitly — some SDKs default to other formats:
 
@@ -616,7 +616,7 @@ set_global_textmap(CompositePropagator([
 
 ### 9.6. Managing Collector Fleets with Bindplane
 
-Once a team runs more than a handful of OTel Collectors, the work shifts from writing one configuration to keeping many of them consistent. Dynatrace documents **Bindplane** for that job: *"a unified telemetry pipeline to manage OpenTelemetry Collector fleets centrally"*. It manages collectors remotely over OpAMP, the open protocol for collector management, and it fits the open-foundation model this series follows. The same fleet can *"send data to multiple backends simultaneously, including Dynatrace and Splunk."* Dynatrace announced an agreement to acquire Bindplane on 04/08/2026.
+Once a team runs more than a handful of OTel Collectors, the work shifts from writing one configuration to keeping many of them consistent. Dynatrace documents **Bindplane** for that job: *"a telemetry pipeline management solution for centralizing collection, transformation, and routing of metrics, logs, and traces into Dynatrace and other destinations"*. It manages collectors remotely over OpAMP, the open protocol for collector management, and it fits the open-foundation model this series follows. The same fleet can *"send data to multiple backends simultaneously, including Dynatrace and Splunk."* Dynatrace announced an agreement to acquire Bindplane on 04/08/2026.
 
 | Question | Where Bindplane fits |
 |----------|----------------------|
@@ -638,7 +638,7 @@ Practical notes:
 > - <sub>[Configure OTLP Metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics)</sub>
 > - <sub>[Dynatrace Operator (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator)</sub>
 > - <sub>[About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — *"The Dynatrace backend exclusively works with delta values and requires the respective aggregation temporality."*; *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*</sub>
-> - <sub>[Bindplane (DT docs)](https://docs.dynatrace.com/docs/ingest-from/bindplane) — *"Bindplane is a unified telemetry pipeline to manage OpenTelemetry Collector fleets centrally"*; *"Collectors can send data to multiple backends simultaneously, including Dynatrace and Splunk."*; *"Bindplane uses the Dynatrace Bindplane OTel Collector by default, or you can bring your own OpAMP-compatible OTel Collector."*</sub>
+> - <sub>[Bindplane (DT docs)](https://docs.dynatrace.com/docs/ingest-from/bindplane) — *"Bindplane is a telemetry pipeline management solution for centralizing collection, transformation, and routing of metrics, logs, and traces into Dynatrace and other destinations."*; *"Collectors can send data to multiple backends simultaneously, including Dynatrace and Splunk."*; *"Bindplane uses the Dynatrace Bindplane OTel Collector by default, or you can bring your own OpAMP-compatible OTel Collector."*</sub>
 > - <sub>[Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
 > - <sub>[Dynatrace OTel Collector manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/main/manifest.yaml)</sub>
 > - <sub>[Dynatrace Bindplane OTel Collector manifest v1.2.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-bindplane-otel-collector/blob/v1.2.0/manifests/dynatrace-bindplane-otel-collector/manifest.yaml)</sub>

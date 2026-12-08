@@ -1,6 +1,6 @@
 # DASH-05: Engineering Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -37,9 +37,9 @@ Engineering dashboards rely heavily on span data. Spans provide the most granula
 
 Every query in this section selects a transaction kind by hand, with `filter span.kind == "server"`. That is how you write the *tile* query, and it does not change. What changed is the exploratory pass that comes before it.
 
-> **Forthcoming/rolling out (SaaS 1.344): the Services app's new Explorer view (Early Access) filters by transaction kind and technology stack.** Published 07/27/2026, staged tenant rollout from 07/29/2026 — verify whether it has reached your tenant. The Explorer view gains filtering by **transaction kind** (HTTP, RPC, Messaging, Database) and by technology stack, plus support for primary Grail fields and tags as filter dimensions.
+> **SaaS 1.344 (rollout from 07/29/2026): the Services app's new Explorer view (Early Access) filters by transaction kind and technology stack.** It is an Early Access view — check that your tenant shows it. The Explorer view gains filtering by **transaction kind** (HTTP, RPC, Messaging, Database) and by technology stack, plus support for primary Grail fields and tags as filter dimensions.
 >
-> The practical effect is on the scoping round-trip, not on the tile. Narrowing to "the messaging services in this stack" used to mean writing a query, reading it, adjusting the filter, and re-running — before you knew which services you were even building a tile for. Now that pass happens in the app: scope there interactively, confirm the shape of the result, then carry the confirmed filter into the tile query. `span.kind` remains how the tile expresses it either way, so nothing below needs rewriting — and if 1.344 has not reached your tenant, the DQL-first exploratory loop is unchanged and still works.
+> The practical effect is on the scoping round-trip, not on the tile. Narrowing to "the messaging services in this stack" used to mean writing a query, reading it, adjusting the filter, and re-running — before you knew which services you were even building a tile for. Now that pass happens in the app: scope there interactively, confirm the shape of the result, then carry the confirmed filter into the tile query. `span.kind` remains how the tile expresses it either way, so nothing below needs rewriting — and if the Explorer (Early Access) view is not available on your tenant, the DQL-first exploratory loop is unchanged and still works.
 >
 > <sub>**Sources:** [SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — *"Finding the services you care about in the new Explorer (Early Access) view for Services just got easier"*; *"Transaction kind: HTTP, RPC, Messaging, or Database queries"*; *"The new Explorer (Early Access) view in Services now filters and segments by primary Grail fields and primary Grail tags"*.</sub>
 
@@ -106,7 +106,8 @@ fetch spans, from:-1h
 
 ```dql
 // Field names corrected 08/12/2026 — pre-1.0 OpenTelemetry database semconv names had been
-// used throughout, and every one of them is null on Grail spans. They fail SILENTLY: a filter on a
+// used throughout, and none of them has a row in the semantic dictionary (older OTel
+// instrumentations may still emit db.statement). They fail SILENTLY: a filter on a
 // non-existent field matches nothing and a summarize groups everything under null, so these cells
 // returned empty or single-null-group results without ever erroring.
 //   db.operation         -> db.operation.name    (stable; set on 50,379 of 57,295 db spans)

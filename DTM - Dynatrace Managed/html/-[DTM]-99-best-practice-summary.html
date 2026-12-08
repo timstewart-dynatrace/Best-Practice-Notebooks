@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-99: Best Practice Summary and Health-Check Checklist</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 99 — Best Practice Summary and Health-Check Checklist | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 99 — Best Practice Summary and Health-Check Checklist | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -267,7 +267,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>Metrics store size</td>
 <td><code>du -sh</code> on each node</td>
-<td><em>&quot;Keep the Long-term Metrics Store below 2 TB per node.&quot;</em></td>
+<td><em>&quot;Keep the Long-term Metrics Store data below 2 TB per node.&quot;</em></td>
 </tr>
 <tr>
 <td>Elasticsearch</td>
@@ -444,8 +444,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Sign-in</td>
-<td>Local accounts</td>
-<td>LDAP or SSO connected; 12-character minimum; concurrent-session limits and automatic sign-out set</td>
+<td>Accounts and sessions</td>
+<td>LDAP or SSO connected; 12-character minimum for local accounts; concurrent-session limits and automatic sign-out set</td>
 <td>DTM-02 §6, DTM-03 §4</td>
 </tr>
 <tr>
@@ -946,7 +946,7 @@ For environments where SVG doesn't render
 <tr>
 <td><a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-sfm-metrics">ActiveGate self-monitoring metrics</a></td>
 <td>Dynatrace docs</td>
-<td>The 80 <code>dsfm:active_gate.*</code> keys (DTM-14)</td>
+<td>The 81 <code>dsfm:active_gate.*</code> keys (DTM-14)</td>
 </tr>
 <tr>
 <td><a href="https://www.dynatrace.com/news/blog/proactive-self-monitoring-ensures-seamless-operations-for-dynatrace-managed-at-scale/">Proactive self-monitoring for Dynatrace Managed</a></td>

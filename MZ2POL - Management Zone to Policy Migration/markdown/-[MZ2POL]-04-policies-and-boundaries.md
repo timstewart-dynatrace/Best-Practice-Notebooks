@@ -1,6 +1,6 @@
 # MZ2POL-04: Policies and Boundaries
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/03/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -182,7 +182,7 @@ There is **no built-in "Viewer" policy** — compose read-only access from a pla
 | Policy | Use Case |
 |--------|----------|
 | **All Grail data read access** | Unrestricted read across all Grail tables and buckets |
-| **Read Logs** / **Read Spans** / **Read Metrics** / **Read Events** / **Read BizEvents** / **Read Entities** | Granular read, one policy per table (each includes the matching `storage:buckets:read`) |
+| **Read Logs** / **Read Spans** / **Read Metrics** / **Read Events** / **Read BizEvents** / **Read Entities** | Granular read, one policy per data type (each record-table policy includes the matching `storage:buckets:read`; Read Entities grants `storage:entities:read` and `storage:smartscape:read`) |
 | **Read System Events** | The `dt.system.events` table — audit, billing and other system events |
 | **Read Security Events** / **Read Sensitive Data** / **Read User Replays** | Security events, sensitive fieldsets, session replays |
 
@@ -240,7 +240,7 @@ Not every operator applies to every attribute — the syntax page says so direct
 | `environment:management-zone` (on `environment:roles:*`) | `IN`, `startsWith`, `NOT startsWith`, `=`, `!=`, `MATCH` |
 | `settings:schemaId` | `IN`, `=`, `!=`, `startsWith`, `NOT startsWith` |
 
-> <sub>**Sources:** [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:logs:read`: *"storage:dt.security_context - Custom field for security context."*, [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Can be a multi-value field and startsWith will evaluate for any matching value."*</sub>
+> <sub>**Sources:** [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:logs:read`: *"storage:dt.security_context - Custom field for security context."*, [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Can be a multi-value field and startsWith will evaluate for any matching value."*, [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Policy boundaries support all conditions that are available in the IAM reference"*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — the word-separator wildcard guidance</sub>
 
 > **Place wildcards next to a word separator.** Dynatrace's guidance is to put the `*` immediately before or after a separator character — `-`, `_`, `.`, or `/` — because `MATCH("db-tech-*")` evaluates more efficiently than `MATCH("db-tech*")`. This is a performance rule rather than a correctness one, but it has a design consequence worth acting on: **build your `dt.security_context` values with explicit separators between dimensions** rather than running them together. A structured value such as `plat:k8s/comp:db/bu:digital/app:easytrade` gives every transversal team a boundary that lands cleanly on a separator, while a concatenated value like `k8sdbdigitaleasytrade` does not.
 >
@@ -391,7 +391,7 @@ ALLOW environment:roles:viewer
 
 `storage:buckets:read` is *"Required additionally to a table permission"* — without it the table permission returns nothing. It accepts only `storage:table-name`, `storage:bucket-name` and `storage:query-consumption` as conditions, never `storage:dt.security_context`, so scope it by table or bucket; the record condition on the table permission does the team scoping.
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."* and *"Be aware that the management zones referenced in your boundaries only apply to policy statements that support management zones."*, [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — classic statements inside *Standard User* and *Read Logs*.</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."* and *"Be aware that the management zones referenced in your boundaries only apply to policy statements that support management zones."*, [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — classic statements inside *Standard User* and *Read Logs*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
 ---
 
 ---
@@ -557,10 +557,10 @@ When migrating from Management Zones, leverage **Primary Grail Fields** for cons
 | Limit | Value | Impact |
 |-------|-------|--------|
 | **Default scan limit** | 500 GB (`scanLimitGBytes`; `-1` reads the whole timeframe) | Limits how much data a query reads in its timeframe |
-| **Maximum records returned** | 1,000 | Use aggregations for larger datasets |
-| **Maximum response payload** | 1 MB | Large result sets may be truncated |
+| **Records returned** | 1,000 by default; the caller can request more | Use aggregations for larger datasets |
+| **Response size** | Can be capped by the client or the API call | Large result sets may be truncated |
 
-> <sub>**Sources:** [DQL data source commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands) — *"The default value is 500GB unless specified otherwise. If set to -1, all data available in the query time range is analyzed."*</sub>
+> <sub>**Sources:** [DQL data source commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands) — *"The default value is 500GB unless specified otherwise. If set to -1, all data available in the query time range is analyzed."* **Tenant observation** (12/06/2026): a `fetch logs` query with no record limit set returned 1,000 records and the notification `API_RECORDS_LIMIT_ADDED` ("Your result has been limited to 1000."); with the record limit raised, 20,000 records (about 8 MB) came back untruncated. No docs page found states a fixed record or payload maximum.</sub>
 
 ### Default Bucket Retentions
 
@@ -622,17 +622,22 @@ environment:management-zone IN ("Frontend-Team");
 - Users see all data within the MZ
 
 **After (Policy + Bucket + Boundary):**
+
+Group `Checkout-Team` (SAML from AD) binds one policy, *Checkout Data Access*, with one boundary.
+
+Policy *Checkout Data Access*:
+```text
+ALLOW storage:buckets:read WHERE storage:bucket-name IN ("checkout_logs", "checkout_spans", "checkout_metrics");
+ALLOW storage:logs:read WHERE storage:bucket-name = "checkout_logs";
+ALLOW storage:spans:read WHERE storage:bucket-name = "checkout_spans";
+ALLOW storage:metrics:read WHERE storage:bucket-name = "checkout_metrics";
 ```
-Group: Checkout-Team (SAML from AD)
-├── Policy: Checkout Data Access
-│   ├── ALLOW storage:buckets:read WHERE storage:bucket-name IN ("checkout_logs", "checkout_spans", "checkout_metrics");
-│   ├── ALLOW storage:logs:read WHERE storage:bucket-name = "checkout_logs";
-│   ├── ALLOW storage:spans:read WHERE storage:bucket-name = "checkout_spans";
-│   └── ALLOW storage:metrics:read WHERE storage:bucket-name = "checkout_metrics";
-└── Boundary:
-    storage:bucket-name IN ("checkout_logs", "checkout_spans", "checkout_metrics");
-    storage:dt.security_context MATCH ("checkout");
-    environment:management-zone IN ("Checkout-Team");
+
+Boundary:
+```text
+storage:bucket-name IN ("checkout_logs", "checkout_spans", "checkout_metrics");
+storage:dt.security_context MATCH ("checkout");
+environment:management-zone IN ("Checkout-Team");
 ```
 
 The `storage:buckets:read` line is not optional: it is *"Required additionally to a table permission"*, and a table permission on its own reads nothing.
@@ -650,7 +655,7 @@ Security context is set on the data, at the source — MZ2POL-10 §5 has the ful
 
 Auto-tagging rules do **not** set it on Grail data: they *"have no effect on Smartscape on Grail"*. The entity-side *Grail Security Context* mapping can copy management-zone names onto entities, but data records *"do not inherit the management zones of that entity"* — and MZ-derived contexts stop matching for scoped settings (MZ2POL-12 §5).
 
-> <sub>**Sources:** [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app."*, [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*</sub>
+> <sub>**Sources:** [Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app."*, [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
 
 ### Security Context Naming Strategy
 

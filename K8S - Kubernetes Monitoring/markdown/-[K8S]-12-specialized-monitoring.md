@@ -1,6 +1,6 @@
 # K8S-12: Specialized Monitoring Scenarios
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## NGINX Ingress, Code-Module Delivery, Resource Tuning, and StatsD Ingestion
 This notebook covers specialized monitoring scenarios including NGINX Ingress Controller instrumentation, how code modules reach pods (image volumes, CSI driver, ephemeral volumes), resource sizing, and StatsD metric ingestion on Kubernetes.
@@ -101,16 +101,18 @@ kubectl -n ingress-nginx logs -l app.kubernetes.io/name=ingress-nginx | grep -i 
 
 > **Note:** No DynaKube changes are required for NGINX monitoring - only the ConfigMap edit and pod restart.
 
-> <sub>**Sources:** [Instrument ingress-nginx (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/instrument-nginx) — *"The pod or container name must contain the substring ingress-nginx- or nginx-ingress- to ensure proper instrumentation of the NGINX binary."*</sub>
+> <sub>**Sources:** [Instrument ingress-nginx (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/instrument-nginx) — *"The pod or container name must contain the substring ingress-nginx- or nginx-ingress- to ensure proper instrumentation of the NGINX binary."*; [Connect log data to traces (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-enrichment) — Step 3's `[!dt …]` format and variables, *"dt.trace_id=$dt_trace_id,dt.span_id=$dt_span_id,dt.trace_sampled=$dt_trace_sampled"*, and *"You can enrich your logs using NGINX ingress with Kubernetes in two steps"*.</sub>
 
 ```dql
 // Check if NGINX Ingress spans are arriving
-// dt.service.name, not service.name: service.name is the OpenTelemetry resource attribute and is
-// rare on OneAgent spans (on the validation tenant, 10/02/2026, it was set on 4,258 of 304,602
-// spans carrying k8s.namespace.name). dt.service.name is set on every span.
+// Filter on dt.agent.module.type, which OneAgent sets to "nginx" on spans from its NGINX module
+// (stable in the semantic dictionary, read 12/08/2026). Matching dt.service.name text misses NGINX
+// services named after the application: on the validation tenant (12/08/2026) a name match returned
+// 0 spans over 30 days while this filter found 4 NGINX services. The ingress controller appears
+// under the namespace and workload you deployed it to (ingress-nginx in the steps above).
 fetch spans, from:-1h
-| filter contains(dt.service.name, "nginx") or contains(dt.service.name, "ingress")
-| summarize count = count(), by:{dt.service.name, span.name}
+| filter dt.agent.module.type == "nginx"
+| summarize count = count(), by:{k8s.namespace.name, k8s.workload.name, dt.service.name}
 | sort count desc
 | limit 20
 ```
@@ -211,7 +213,7 @@ The CSI Driver DaemonSet runs **5 containers** in a sidecar pattern:
 | `server` | Main CSI plugin | Core functionality |
 | `provisioner` | Volume provisioning | Highest resource needs |
 | `registrar` | Node registration | Low overhead |
-| `livenessprobe` | Health checking | Minimal |
+| `liveness-probe` | Health checking | Minimal |
 
 <a id="csi-driver-resource-configuration"></a>
 ## 3. CSI Driver Resource Configuration

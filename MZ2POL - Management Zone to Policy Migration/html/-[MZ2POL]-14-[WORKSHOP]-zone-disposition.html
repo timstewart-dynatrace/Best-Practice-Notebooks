@@ -148,12 +148,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-14: Zone Disposition Workshop</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> Bonus Workshop | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> Bonus Workshop | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A management-zone migration stalls on decisions, not on configuration. Somebody has to say which zones die, which job each surviving zone does, what the team and stage values are, who sets them, and what each group may see. This workshop is a structured way to get those decisions made by the people who own them, in one series of working sessions, with every decision written into a table the build work can use.</p>
 <blockquote>
-<p><strong>Workshop Format:</strong> a hands-on planning exercise that turns MZ2POL-00 and -03 output into the inputs MZ2POL-10, -11, -12, -05 and -09 need. It does not build anything. MZ2POL-95 LAB is the worked example: the same sessions applied to a fictional eight-zone estate.</p>
+<p><strong>Workshop Format:</strong> a hands-on planning exercise that turns MZ2POL-00 and -03 output into the inputs MZ2POL-10, -11, -12, -05 and -09 need. It does not build anything. MZ2POL-95 LAB is the worked example: the same sessions applied to a fictional estate of seven zones and one alerting profile.</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -465,9 +465,9 @@ For environments where SVG doesn't render
 <ul>
 <li><strong>Every domain covered.</strong> A zone-only boundary on a default policy leaves Grail unscoped; a Grail-only boundary on Standard User leaves classic pages unscoped (MZ2POL-12 §4.2).</li>
 <li><strong>One boundary per binding</strong> for team scope; shared data as an extra value on the same condition, not a second boundary (MZ2POL-12 §4.1).</li>
-<li><strong>No unscoped data policy</strong> in any group a team member also belongs to (§3).</li>
+<li><strong>No unscoped data policy</strong> in any group a team member also belongs to (MZ2POL-12 §3).</li>
 <li><strong><code>MATCH</code></strong> on <code>storage:dt.security_context</code> wherever events are in scope.</li>
-<li><strong>Settings</strong> scoped by edge-set security context or <code>settings:schemaId</code> — not by zones (§5).</li>
+<li><strong>Settings</strong> scoped by edge-set security context or <code>settings:schemaId</code> — not by zones (MZ2POL-12 §5).</li>
 <li><strong>Zone line and settings line together are unverified.</strong> Both apply to <code>settings:objects:read</code> / <code>write</code>, and Dynatrace does not document whether two different condition names on one permission are ANDed. Record the boundary as <em>to be dry-run</em>: resolve a pilot user's settings permissions with <code>effectivepermissions:dry-run</code> before the boundary is bound to a real group, or put the zone line in a separate classic-only binding (MZ2POL-12 §4.2).</li>
 </ul>
 <p><a id="session-6"></a></p>

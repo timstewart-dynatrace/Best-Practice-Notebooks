@@ -1,6 +1,6 @@
 # IAM-06: User Lifecycle and Provisioning
 
-> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Automating User Management at Scale
 Manual user management doesn't scale. This notebook covers user lifecycle automation including SCIM provisioning, JIT access, service accounts, token management, and inviting external users from other domains.
@@ -68,11 +68,11 @@ Users have a lifecycle from creation to deactivation. Effective management requi
 ## 2. SCIM Provisioning
 SCIM (System for Cross-domain Identity Management) automatically syncs users and groups from your IdP to Dynatrace.
 
-> **Breaking (SaaS 1.347 — staged tenant rollout from 09/16/2026): `GET /Users` pagination is now RFC-compliant.** Verbatim: *"The SCIM `GET /Users` endpoint now interprets `startIndex` as the absolute, 1-based index of the first result, per RFC 7644."*
+> **Breaking (SaaS 1.347, rollout from 09/16/2026): `GET /Users` pagination is RFC-compliant.** Verbatim: *"The SCIM `GET /Users` endpoint now interprets `startIndex` as the absolute, 1-based index of the first result, per RFC 7644."*
 >
 > **A client that passed a page number silently reads the wrong window.** Under the old interpretation `startIndex=2` meant "the second page"; under RFC 7644 it means "start at record 2". The request still returns `200` with a well-formed body, so the failure surfaces as users that never sync rather than as an error — the same silent shape that makes provisioning bugs hard to attribute.
 >
-> If you drive SCIM through a commercial IdP connector (Entra ID, Okta), it is almost certainly already RFC-compliant and needs no change. **The population at risk is hand-rolled sync scripts**, which is exactly what a page-number loop looks like. Convert to `startIndex = (page - 1) * count + 1` and reconcile a full user list after the rollout reaches your tenant.
+> The note names no client type as exempt: *"If your SCIM client relied on the previous page-number behavior of startIndex, update it to pass absolute record indexes."* Check every client, commercial IdP connectors (Entra ID, Okta) included. **Hand-rolled sync scripts are the likeliest to be affected**, since a page-number loop is exactly what one looks like. Convert to `startIndex = (page - 1) * count + 1` and reconcile a full user list after the rollout reaches your tenant.
 
 
 ![SCIM Provisioning Flow](images/06-scim-provisioning-flow.png)
@@ -407,11 +407,11 @@ Everything above concerns **API tokens**. The **tenant token** is a different cr
 | **Rotation blast radius** | The consumers you updated | Every agent reporting to the environment |
 | **"Done" means** | Your applications still work | Every agent has picked up the new token |
 
-**Forthcoming / rolling out (API 1.344).** Dynatrace API 1.344 (published 07/15/2026, rollout from 07/29/2026) adds **`GET /tenantTokenRotation/status`** to Environment API v2 — verify it has reached your tenant before scripting against it.
+**API 1.344 (rollout from 07/29/2026).** Dynatrace API 1.344 (published 07/15/2026) added **`GET /tenantTokenRotation/status`** to Environment API v2 — check that your tenant is on 1.344 or later before scripting against it.
 
 The point of the endpoint is that it makes a rotation **auditable rather than assumed**. Rotating a tenant token is a two-state affair: the new token is issued, and then agents pick it up on their own schedule. Without a status surface you retire the old token on faith. With it you can confirm the fleet has converged *before* treating the old token as retired — which is exactly the evidence an auditor asks for, and the check that prevents a stranded agent from going dark.
 
-**Until it reaches your tenant, the pre-1.344 working path is unchanged:** verify rotation from the deployment surface — check the Deployment Status page and confirm agents reconnect and keep reporting after the rotation, rather than inferring success from the absence of complaints. Keep that check even once the endpoint is available; it is the one that tells you an agent is *monitoring*, not merely *authenticated*.
+**On a tenant still below 1.344, the pre-1.344 working path is unchanged:** verify rotation from the deployment surface — check the Deployment Status page and confirm agents reconnect and keep reporting after the rotation, rather than inferring success from the absence of complaints. Keep that check even once the endpoint is available; it is the one that tells you an agent is *monitoring*, not merely *authenticated*.
 
 ### Monitoring Token Usage
 

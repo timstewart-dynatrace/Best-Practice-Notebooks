@@ -1,6 +1,6 @@
 # ONBRD-09: Setting Up Alerts
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 11/30/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Getting Notified When Things Go Wrong
 Dynatrace's DAVIS AI automatically detects problems, but you need to configure where those alerts go. This notebook covers the Workflows app for modern alerting and notification routing.
@@ -240,6 +240,8 @@ Entity IDs never contain names, so match on `affected_entity_names`. In a DQL ma
 // Additional custom filter query — route checkout team alerts
 matchesValue(affected_entity_names, "*checkout*")
 ```
+
+> **Deprecated field.** The semantic dictionary marks `affected_entity_names` as deprecated: *"This field is deprecated and will be removed in the future. Use smartscape.affected_entities instead."* ([Dynatrace Intelligence semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/davis)). On the validation tenant (12/08/2026, last 7 days) the classic field was still set on every problem, and `smartscape.affected_entities` on about 37% of them. Check both fields on your own problems before you move a routing filter to the new one.
 
 ### Routing by Problem Category
 

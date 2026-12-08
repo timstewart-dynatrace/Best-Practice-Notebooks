@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-05: Step 5 — Execute: Migrate Configuration and Agents</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <p>With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.</p>
 <blockquote>
@@ -293,8 +293,7 @@ For environments where SVG doesn't render
 <h2>1. Configuration Migration Strategy</h2>
 <p>Configurations must be migrated <strong>before</strong> redirecting OneAgents. When agents start reporting to SaaS, they need to find the correct service detection rules, tagging rules, and monitoring settings already in place. Without this, you lose visibility during the transition.</p>
 <h3>Migration Order Principle</h3>
-<pre><code>Configurations FIRST → OneAgents SECOND → Validation AFTER EACH
-</code></pre>
+<p><strong>Configurations first → OneAgents second → validation after each.</strong></p>
 <h3>SaaS Upgrade Assistant Workflow</h3>
 <ol>
 <li><strong>Export</strong> — Download the configuration archive from Managed Cluster Management Console</li>
@@ -327,8 +326,8 @@ For environments where SVG doesn't render
 <td>Review every change before it takes effect</td>
 </tr>
 <tr>
-<td><strong>Conflict detection</strong></td>
-<td>Flags configurations that already exist in SaaS</td>
+<td><strong>Deploy troubleshooting</strong></td>
+<td>Marks failed and skipped configurations, with error messages to fix them</td>
 </tr>
 <tr>
 <td><strong>Rollback visibility</strong></td>
@@ -337,7 +336,10 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><strong>Important:</strong> Always preview changes before deploying. The SaaS Upgrade Assistant shows a diff of what will be created or modified in your SaaS environment.</p>
+<p><strong>Important:</strong> When you edit a configuration in the SaaS Upgrade Assistant, preview the change before you deploy it. The preview shows your edit. The documentation does not describe a comparison against what already exists in your SaaS tenant.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT docs)</a> — <em>&quot;Troubleshoot failed and skipped configurations with ease thanks to error messages&quot;</em>, <em>&quot;leverage preview changes to make sure the update is correct&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="configuration-wave-deployment"></a></p>
 <h2>2. Configuration Wave Deployment</h2>
@@ -833,6 +835,9 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 </tbody>
 </table>
 <blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-dto-to-tenant">Migrate Dynatrace Operator to a new environment (DT docs)</a> — <em>&quot;starting with Dynatrace Operator version 1.3.0, editing spec.apiUrl is not allowed&quot;</em>.</sub></p>
+</blockquote>
+<blockquote>
 <p><strong>Key difference from VMs:</strong> On containerized and serverless surfaces the redirect and the deep-code re-injection are the <strong>same action</strong> — the rolled pods or the new revision. There is no separate &quot;now also restart your applications&quot; step the way there is on a VM, because the workload is recreated from scratch on every deploy.</p>
 </blockquote>
 <p><strong>Cloud Run runtime caveat:</strong> the Cloud Run setup page gives OneAgent build steps for <strong>Java, Node.js and Python</strong> (Python added 10/28/2026); other runtimes report via <strong>OTLP</strong> rather than OneAgent — verify current runtime support before planning the redirect. If your images were built with the earlier setup, which passed tenant values as build arguments, rebuild them with the current steps. Cloud Run instances appear on the <strong>Hosts</strong> page, and first-generation execution environments do not expose CPU/memory metrics.</p>
@@ -1036,7 +1041,7 @@ fetch dt.entity.host, from:-2h
 </table>
 <h3>Archiving Deploy Results</h3>
 <p>Archive all deploy result CSVs for compliance and audit purposes:</p>
-<pre><code>deploy-results/
+<pre><code class="language-text">deploy-results/
   wave-1-foundation-YYYY-MM-DD.csv
   wave-2-instrumentation-YYYY-MM-DD.csv
   wave-3-monitoring-YYYY-MM-DD.csv

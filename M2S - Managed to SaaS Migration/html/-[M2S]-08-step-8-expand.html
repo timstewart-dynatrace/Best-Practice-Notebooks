@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-08: Step 8 — Expand: Adopt New SaaS Capabilities</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <p>With the migration complete and integrations reconnected, the real value of moving to SaaS begins. Dynatrace SaaS includes an entire generation of capabilities that were never available in Managed — Grail, Notebooks, OpenPipeline, Dynatrace Assist, AppEngine, and AutomationEngine. This notebook provides a structured approach to adopting each capability, with a recommended timeline that avoids overwhelming teams while ensuring steady progress.</p>
 <blockquote>
@@ -544,7 +544,7 @@ fetch logs, from:-15m
 <tr>
 <td><strong>Data transformation</strong></td>
 <td>Normalize, rename, and restructure fields</td>
-<td>Not available</td>
+<td>Log processing rules (Logs Classic)</td>
 </tr>
 <tr>
 <td><strong>Metric extraction</strong></td>
@@ -554,10 +554,13 @@ fetch logs, from:-15m
 <tr>
 <td><strong>Drop rules</strong></td>
 <td>Discard noisy or irrelevant data before storage</td>
-<td>Not available</td>
+<td>Log ingest rules with the <em>Exclude from storage</em> rule type (Logs Classic)</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/log-processing">Log processing (DT Managed docs)</a> — <em>&quot;allows you to add, transform, or remove&quot;</em>; <a href="https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/acquire-log-data/log-storage">Log storage (DT Managed docs)</a> — <em>&quot;Alternatively, you can select the Exclude from storage rule type.&quot;</em></sub></p>
+</blockquote>
 <h3>Configuration Steps</h3>
 <ol>
 <li><strong>Navigate to OpenPipeline</strong> — Settings &gt; OpenPipeline (or search in the SaaS UI)</li>

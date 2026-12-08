@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-03: Alert Notification Basics</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Sending Notifications with Workflows</h2>
 <p>The most common workflow use case is sending alert notifications to Slack, Microsoft Teams, and email. This notebook covers setting up connections, configuring notification tasks, and best practices for effective alerting.</p>
@@ -202,16 +202,36 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="notification-architecture"></a></p>
 <h2>1. Notification Architecture</h2>
 <h3>How Workflow Notifications Work</h3>
-<pre><code>Trigger (Detected Problem, Schedule, etc.)
-            ↓
-    Workflow Executes
-            ↓
-    Notification Task
-            ↓
-    Connection (credentials)
-            ↓
-    External Service (Slack, Teams, Email)
-</code></pre>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Trigger (Detected Problem, Schedule, etc.)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Workflow executes</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Notification task</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Connection (credentials)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>External service (Slack, Teams, Email)</td>
+</tr>
+</tbody>
+</table>
 <h3>Components</h3>
 <table>
 <thead>
@@ -410,7 +430,7 @@ input:
 <pre><code class="language-yaml">name: send_teams_alert
 action: dynatrace.msteams:send-message
 input:
-  connectionId: teams-production    # the Teams connection's ID in an exported workflow
+  connectionId: teams-production    # key as in Dynatrace's sample export; the action docs name this input &quot;Connection&quot;
   messageFormat: dynatrace_markdown # converts each Markdown element to a card element
   message: |
     **Problem Detected**
@@ -739,7 +759,7 @@ fetch dt.system.events, from:-24h
 | filter event.kind == &quot;WORKFLOW_EVENT&quot;
 | filter event.type == &quot;ACTION_EXECUTION&quot;
 | filter dt.automation_engine.state.is_final == true
-| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.servicenow&quot;})
+| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.msteams&quot;, &quot;dynatrace.servicenow&quot;})
 | summarize executions = count(), by:{dt.automation_engine.action.app, dt.automation_engine.state}
 | sort executions desc
 </code></pre>
@@ -766,7 +786,7 @@ fetch dt.system.events, from:-24h
 fetch dt.system.events, from:-7d
 | filter event.kind == &quot;WORKFLOW_EVENT&quot;
 | filter event.type == &quot;ACTION_EXECUTION&quot;
-| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.servicenow&quot;})
+| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.msteams&quot;, &quot;dynatrace.servicenow&quot;})
 | filter dt.automation_engine.state.is_final == true
 | summarize {total = count(), succeeded = countIf(dt.automation_engine.state == &quot;SUCCESS&quot;)}, by:{dt.automation_engine.action.function}
 | fieldsAdd success_pct = round(succeeded * 100.0 / total, decimals: 1)
@@ -796,7 +816,7 @@ fetch dt.system.events, from:-7d
 fetch dt.system.events, from:-24h
 | filter event.kind == &quot;WORKFLOW_EVENT&quot;
 | filter event.type == &quot;ACTION_EXECUTION&quot;
-| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.servicenow&quot;})
+| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.msteams&quot;, &quot;dynatrace.servicenow&quot;})
 | filter dt.automation_engine.state == &quot;ERROR&quot;
 | fields timestamp, dt.automation_engine.action.function, dt.automation_engine.task.name, dt.automation_engine.state_info
 | sort timestamp desc

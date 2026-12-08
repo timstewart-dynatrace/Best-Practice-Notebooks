@@ -1,6 +1,6 @@
 # WEBRUM-09: Migrating USQL to DQL
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 9 of 10 | **Created:** July 2026 | **Last Updated:** 12/03/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 9 of 10 | **Created:** July 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -192,6 +192,10 @@ Under New RUM the event-type models each expose their own fields — `rum_except
 
 **Fields with no direct New RUM equivalent in the session model:** `matchingConversionGoals`, `newUser` (see `characteristics.is_new_user` on `user.events`), `numberOfRageClicks`. See [section 8](#what-does-not-translate).
 
+**New vs returning users (SaaS 1.352, rolling out).** SaaS 1.352 (rollout started 12/01/2026, staged) classifies each user session as coming from a new or a returning user, queryable as `user.recurrence`. Verify it has reached your tenant before relying on it; until then, the `characteristics.is_new_user` path above remains the working path.
+
+> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"You can now see whether each user session comes from a new or a returning user."* and *"Query user.recurrence with Dynatrace Query Language (DQL) to segment your analytics and build dashboards."*</sub>
+
 **Bounce.** Dynatrace defines a bounced session as *"A session with only one user action or navigation"*. The rest of this series counts it as `user_action_count == 1`, which keeps sessions with zero user actions out of the bounce count; compare the result with the **Bounced Sessions** filter in Users & Sessions before treating the two as identical. Semantic Dictionary 1.352 adds `characteristics.is_bounce` (`experimental`) for Dynatrace's rule; check that it is populated on your tenant before using it in place of `user_action_count == 1` (see **WEBRUM-04** § 5).
 
 **New RUM adds** counters USQL had no equivalent for: `navigation_count`, `page_summary_count`, `request_count`, `user_interaction_count`, `view_summary_count`, and a broken-out error family (`error.exception_count`, `error.http_4xx_count`, `error.http_5xx_count`, `error.csp_violation_count`, `error.anr_count`).
@@ -349,13 +353,16 @@ fetch user.events, from:-24h
 | sort p90_lcp desc
 
 // --- New RUM ---
+// A Load action maps to a page summary (WEBRUM-01), and the docs' web-vitals queries read page
+// summaries. web_vitals.* is a duration; the lcp.start_time fallback is already in milliseconds.
 // fetch user.events, from:-24h
-// | filter characteristics.has_user_action == true
-// | filter isNotNull(web_vitals.largest_contentful_paint)
-// | summarize {avg_lcp = avg(web_vitals.largest_contentful_paint),
-//     p90_lcp = percentile(web_vitals.largest_contentful_paint, 90)},
+// | filter characteristics.has_page_summary == true
+// | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
+// | filter isNotNull(lcp_ms)
+// | summarize {avg_lcp_ms = avg(lcp_ms),
+//     p90_lcp_ms = percentile(lcp_ms, 90)},
 //     by:{frontend.name}
-// | sort p90_lcp desc
+// | sort p90_lcp_ms desc
 ```
 
 <a id="what-does-not-translate"></a>
@@ -367,7 +374,7 @@ fetch user.events, from:-24h
 | `matchingConversionGoals` | Not in the New RUM session model | Conversion goals are a classic-application construct; express the goal as a filter on the action or as a business event |
 | `userExperienceScore` | `experience.score` (`experimental`), SaaS 1.348, staged tenant rollout | Verify the field has reached your tenant. Until then, deriving an Apdex-style classification from duration thresholds remains the working path |
 | `city` / `continent` / `region` | `geo.city.name` / `geo.continent.name` / `geo.region.name` on `user.events` | SaaS 1.348, staged tenant rollout. On `user.sessions`, verify on your tenant: the 1.348 note says all events and sessions, while the session model page lists only `geo.country.iso_code`. Until then, country-level granularity on sessions remains the working path |
-| `newUser` | Not on `user.sessions`; on `user.events` as `characteristics.is_new_user` (`experimental`) | `fetch user.events \| filter characteristics.is_new_user == true`, then count distinct `dt.rum.session.id`. Verify the field is populated on your tenant; until it is, derive from user-id first-seen, or track as a session property |
+| `newUser` | Not on `user.sessions`; on `user.events` as `characteristics.is_new_user` (`experimental`) | `fetch user.events \| filter characteristics.is_new_user == true`, then count distinct `dt.rum.session.id`. Verify the field is populated on your tenant; until it is, derive from user-id first-seen, or track as a session property. SaaS 1.352 (staged rollout from 12/01/2026) adds `user.recurrence` for new vs returning sessions; verify it on your tenant |
 | `numberOfRageClicks` / `numberOfRageTaps` | No rage-click field or event model in the dictionary (10/31/2026) | See WEBRUM-05 § 6 |
 | `KEYS` | No DQL equivalent | `KEYS` was USQL property discovery; use `fieldsSummary` or the Semantic Dictionary |
 | `CONDITION` | `countIf()` for the `COUNT` case | `CONDITION(COUNT(*), WHERE <condition>)` becomes `countIf(<condition>)`, as in section 7's error-session query |

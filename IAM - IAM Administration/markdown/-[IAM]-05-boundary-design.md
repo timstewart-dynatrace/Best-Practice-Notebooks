@@ -1,6 +1,6 @@
 # IAM-05: Boundary Design Patterns
 
-> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Controlling Data Visibility with Boundaries
 Boundaries determine **what data** users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.
@@ -295,8 +295,10 @@ These fields are automatically enriched from infrastructure metadata and provide
 | Limit | Value | Impact |
 |-------|-------|--------|
 | **Maximum data scanned** | 500 GB | Limits queryable time window |
-| **Maximum records returned** | 1,000 | Use aggregations for larger datasets |
-| **Maximum response payload** | 1 MB | Large result sets may be truncated |
+| **Records returned** | 1,000 by default; the caller can request more | Use aggregations for larger datasets |
+| **Response size** | Can be capped by the client or the API call | Large result sets may be truncated |
+
+> <sub>**Tenant observation** (12/06/2026): a `fetch logs` query with no record limit set returned 1,000 records and the notification *"Your result has been limited to 1000."* (`API_RECORDS_LIMIT_ADDED`); with the record limit raised, 20,000 records (about 8 MB) came back untruncated. No docs page found states a fixed record or payload maximum.</sub>
 
 ### Default Bucket Retentions
 

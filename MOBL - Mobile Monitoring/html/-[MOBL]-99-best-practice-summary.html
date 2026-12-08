@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the MOBL series (notebooks 01 through 12) into a single, definitive reference. Each best practice specifies the exact setting or value to use, its priority level, and which category it belongs to. Use this as a checklist when instrumenting, configuring, and operating Dynatrace native mobile monitoring.</p>
@@ -212,7 +212,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>0</td>
 <td>Turn on the New Real User Monitoring Experience</td>
-<td>Environment: Settings &gt; Collect and capture &gt; Real User Monitoring &gt; Enablement and cost control &gt; Mobile &gt; <strong>Enable RUM</strong>; frontend: Settings &gt; Enablement and cost control &gt; <strong>New Real User Monitoring Experience</strong>. Without it the <code>user.events</code> / <code>user.sessions</code> queries return nothing</td>
+<td>Environment: Settings &gt; Collect and capture &gt; Real User Monitoring &gt; Enablement and cost control &gt; Mobile &gt; turn on <strong>RUM</strong>; frontend: the frontend's <strong>Settings</strong> tab &gt; Enablement and cost control &gt; turn on <strong>RUM</strong>. Needs OneAgent for Mobile 8.329+ (user actions 8.343+). Without it the <code>user.events</code> / <code>user.sessions</code> queries return nothing</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-02, MOBL-03</td>
 </tr>
@@ -275,7 +275,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>9</td>
 <td>For Flutter: use the downloaded <code>dynatrace.config.yaml</code> at project root</td>
-<td>Apply it with <code>dart run dynatrace_flutter_plugin</code>, and start with <code>Dynatrace().start(MyApp())</code></td>
+<td>Apply it with <code>dart run dynatrace_flutter_plugin</code>, and start with <code>Dynatrace().start(MyApp())</code>; user opt-in mode is on by default — apply privacy options from your consent flow (MOBL-04, MOBL-09)</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-04</td>
 </tr>
@@ -295,6 +295,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends">enable-rum-for-android-frontends (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends">enable-rum-for-ios-frontends (DT docs)</a> (row 0) — <em>&quot;Under Enablement and cost control , turn on RUM .&quot;</em>, <em>&quot;user actions require OneAgent for iOS version 8.343+&quot;</em>; <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a> (row 9) — <em>&quot;By default, the user opt-in mode is activated in the configuration.&quot;</em></sub></p>
+</blockquote>
 <p><a id="crash-reporting-symbolication"></a></p>
 <h2>2. Crash Reporting &amp; Symbolication</h2>
 <p>Best practices for ensuring crash data is complete, readable, and actionable.</p>
@@ -419,7 +422,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>3</td>
 <td>Always call <code>leaveAction()</code> in a finally block</td>
-<td>Forgetting to close an action inflates duration metrics and orphans child events</td>
+<td>Forgetting to close an action loses it (a custom action still open after 9 minutes is discarded) and orphans child events</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-03, MOBL-05</td>
 </tr>
@@ -834,7 +837,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>4</td>
-<td>Set default time range to 24 hours with presets for 1h, 6h, 24h, 7d</td>
+<td>Set the dashboard's default timeframe to 24 hours; viewers switch to 1h, 6h or 7d with the dashboard's own timeframe control</td>
 <td>Covers most operational use cases without excessive data scanning</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-11</td>
@@ -877,7 +880,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>10</td>
 <td>Tag mobile app entities with <code>app-type: mobile</code></td>
-<td>Enables the Problem trigger's affected-entity tag filter for mobile-specific problems (or use the custom filter <code>matchesValue(affected_entity_ids, &quot;MOBILE_APPLICATION-*&quot;)</code>)</td>
+<td>Enables the Problem trigger's affected-entity tag filter for mobile-specific problems (or use the custom filter <code>matchesValue(affected_entity_ids, &quot;MOBILE_APPLICATION-*&quot;)</code>; deprecated field, prefer the tag filter)</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-11</td>
 </tr>
@@ -897,6 +900,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Dictionary:</strong> <code>affected_entity_ids</code> (<code>deprecated</code>, on <code>davis.problem</code> and <code>davis.event</code>), read 12/07/2026 (row 10).</sub></p>
+</blockquote>
 <p><a id="sdk-performance-optimization"></a></p>
 <h2>9. SDK Performance Optimization</h2>
 <p>Best practices for minimizing SDK overhead on battery, network, and CPU.</p>
@@ -986,7 +992,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>5</td>
 <td>For long-running actions, manage lifecycle explicitly</td>
-<td>Call <code>leaveAction()</code> in completion handler or <code>finally</code> block; do not rely on auto-close timeout</td>
+<td>Call <code>leaveAction()</code> in completion handler or <code>finally</code> block; do not rely on auto-close timeout; a custom action left open longer than 9 minutes is discarded (MOBL-12 § 2)</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-12</td>
 </tr>

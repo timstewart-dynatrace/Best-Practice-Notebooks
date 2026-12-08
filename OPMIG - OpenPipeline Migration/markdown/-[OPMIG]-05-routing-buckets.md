@@ -1,6 +1,6 @@
 # OPMIG-05: Dynamic Routing & Bucket Management
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ---
 
@@ -132,7 +132,7 @@ Route based on log level for tiered retention:
 
 Combine multiple criteria for precise routing:
 
-```
+```text
 k8s.namespace.name == "production" AND log.source == "payment-service"
 ```
 
@@ -160,7 +160,7 @@ Run `fetch dt.system.buckets | filter startsWith(name, "default_")` to see the b
 | Use Case | Bucket Strategy | Retention |
 |----------|-----------------|----------|
 | **Compliance/Audit** | `audit_logs` | 365+ days |
-| **Financial Data** | `financial_logs` | 90 days |
+| **Financial Data** | `financial_logs` | 365+ days (PCI DSS 10.5.1) |
 | **Security Events** | `security_logs` | 180 days |
 | **Development Logs** | `dev_logs` | 7 days |
 | **Debug/Trace** | `debug_logs` | 3 days |
@@ -192,7 +192,7 @@ Each pipeline can route data to a specific bucket:
 | Rule | Behavior |
 |------|----------|
 | **First match only** | The first Bucket assignment processor whose condition matches decides the bucket |
-| **No storage assignment** | The record runs through every later stage (metric, Davis, data extraction) and is then not stored |
+| **No storage assignment** | The record runs through every later stage (metric, Alerts (formerly Davis), data extraction) and is then not stored |
 | **No processor matched** | In community practice the record lands in the scope's default bucket (`default_logs`) — confirm with the bucket queries below |
 
 > ⚠️ **Important:** A record is stored at most **once**, in one bucket. Bucket assignment is first-match-only, so order the processors from most specific to least specific.
@@ -206,7 +206,7 @@ Custom buckets are created in **Storage Management**, for events, security event
 - **Retention period**: 1–3,657 days
 - **Metric interval**: metrics buckets only
 
-> <sub>**Sources:** [Data storage management (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"With Storage Management, you can create custom buckets for events, security events, bizevents, logs, spans, and metrics."*, *"It has to be between 3-100 characters long and has to start with a letter."*, *"Retention period between 1-3657 days"*.</sub>
+> <sub>**Sources:** [Data storage management (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"Create custom buckets for events, security events, bizevents, logs, spans, and metrics."*, *"It has to be between 3-100 characters long and has to start with a letter."*, *"Retention period between 1-3657 days"*. [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
 
 ---
 
@@ -409,7 +409,7 @@ TOTAL:     $1,080/month (but non-compliant!)
 
 **Key Insight:** Sometimes optimization increases cost but ensures compliance. The cost of non-compliance (fines, audits) far exceeds storage costs.
 
-> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — DPS expansion, *"This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."*; [Davis data units (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units) — *"Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform."*</sub>
+> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."*; [Davis data units (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units) — *"Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform."*</sub>
 
 ---
 
@@ -512,7 +512,7 @@ Different organizations need different bucket architectures based on their scale
 | **Ephemeral** | `ephemeral_logs` | 7 days | DEBUG, health checks | 20-30% |
 
 **Routing Configuration:**
-```
+```text
 Route 1 (Critical):
   Condition: status == "ERROR" OR 
              matchesValue(log.source, "*security*") OR 
@@ -559,7 +559,7 @@ Route 3 (Standard, catch-all — last in the list):
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Priority | Check | Destinations |
 |----------|-------|--------------|
-| 1st | Compliance | Payment → payment_logs (1 yr, PCI-DSS), Audit → audit_logs (365d, SOC 2), Healthcare → phi_logs (7 yrs, HIPAA) |
+| 1st | Compliance | Payment → payment_logs (1 yr, PCI-DSS), Audit → audit_logs (365d, SOC 2), Healthcare → phi_logs (6–7 yrs, HIPAA) |
 | 2nd | Environment | Production → prod_logs (35d), Staging → staging_logs (14d), Development → dev_logs (7d) |
 | 3rd | Severity | ERROR/FATAL → Keep, WARN/INFO → Keep, DEBUG/TRACE → DROP or 3-day bucket |
 -->
@@ -646,7 +646,7 @@ People read log buckets; only the pipeline writes to them. Bucket access is ther
 
 #### Pattern 2: Least Privilege by Environment
 
-```
+```text
 Development Team:
   - READ access to dev_logs
   - READ access to staging_logs
@@ -728,7 +728,7 @@ Access:     IAM policy — healthcare IT + compliance officers only
 #### GDPR
 
 **Special Considerations:**
-- **Right to Erasure:** Logs with EU citizen PII must be deletable on request — Grail supports record deletion via API, which must be enabled as a capability in your DPS
+- **Right to Erasure:** Logs with EU citizen PII must be deletable on request — Grail supports record deletion via API (deleting spans additionally needs the trace query entitlement, a DPS capability)
 - **Data Minimization:** Only collect necessary personal data
 - **Retention Limits:** Cannot retain personal data longer than necessary
 
@@ -740,14 +740,14 @@ Erasure:    Record deletion API, driven by your erasure-request process
 Residency:  Set by the tenant's hosting region — a bucket cannot change where data is stored
 ```
 
-> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"Creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period."*, *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*, *"Shortening the retention period on update requests will delete the data that is over the new period."*; [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."* PCI DSS v4.0.1 Requirement 10.5.1 and 45 CFR §164.316(b)(2) are cited from the standards themselves.</sub>
+> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"Creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period."*, *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*, *"Shortening the retention period on update requests will delete the data that is over the new period."*; [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"The record deletion API is primarily designed to help users remove selected records containing sensitive data."*, *"To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."* PCI DSS v4.0.1 Requirement 10.5.1 and 45 CFR §164.316(b)(2) are cited from the standards themselves.</sub>
 
 ### Bucket Naming Conventions
 
 **Recommended Pattern:** `<environment>_<purpose>_logs`
 
 Examples:
-```
+```text
 prod_app_logs
 prod_error_logs
 prod_security_logs
@@ -828,14 +828,14 @@ ephemeral_healthcheck_logs
 ### Example 1: Environment-Based Routing
 
 **Route 1: Production Logs**
-```
+```text
 Condition: k8s.namespace.name == "production" OR k8s.namespace.name == "prod"
 Pipeline: production-logs
 Bucket: production_logs (35 days)
 ```
 
 **Route 2: Development Logs**
-```
+```text
 Condition: k8s.namespace.name == "development" OR k8s.namespace.name == "dev"
 Pipeline: development-logs
 Bucket: dev_logs (7 days)
@@ -844,7 +844,7 @@ Bucket: dev_logs (7 days)
 ### Example 2: Severity-Based Routing
 
 **Route 1: Error Logs (high value)**
-```
+```text
 Condition: status == "ERROR"
 Pipeline: error-logs
 Bucket: error_logs (90 days)
@@ -852,7 +852,7 @@ Processing: Parse stack traces, enrich with service info
 ```
 
 **Route 2: Debug Logs (low value)**
-```
+```text
 Condition: loglevel == "DEBUG" OR loglevel == "TRACE"
 Pipeline: debug-logs
 Processing: DROP all (or route to 3-day bucket)
@@ -861,7 +861,7 @@ Processing: DROP all (or route to 3-day bucket)
 ### Example 3: Compliance Routing
 
 **Route 1: Audit Logs**
-```
+```text
 Condition: matchesValue(log.source, "*audit*") OR matchesPhrase(content, "authentication")
 Pipeline: audit-logs
 Bucket: audit_logs (365 days)

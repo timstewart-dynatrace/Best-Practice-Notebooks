@@ -1,6 +1,6 @@
 # MOBL-03: Android SDK Setup (Kotlin & Jetpack Compose)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 11/30/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -209,7 +209,7 @@ The Dynatrace Gradle plugin automatically instruments the following interactions
 
 | Category | What Is Captured | Notes |
 |----------|------------------|-------|
-| **Activity lifecycle** | `onCreate`, `onResume`, `onPause`, `onDestroy` | Load actions generated per Activity |
+| **Activity lifecycle** | `onCreate`, `onStart`, `onResume`: the time of each lifecycle state until the Activity is visible (app start, activity display, activity redisplay) | Shown as lifecycle events in the user action waterfall |
 | **Fragment lifecycle** | Fragment attach, detach, view creation | Visible as child actions |
 | **Button clicks** | `View.OnClickListener` events | Captured with view ID and text |
 | **Jetpack Compose** | `Modifier.clickable`, `combinedClickable`, `toggleable`, `swipeable`, `pullRefresh`, `Slider`/`RangeSlider`, `HorizontalPager` | Enabled by default from plugin 8.271 |
@@ -226,6 +226,8 @@ The Dynatrace Gradle plugin automatically instruments the following interactions
 4. **Beacons:** Collected data is sent to the Dynatrace cluster via the beacon URL.
 
 > **Note:** Auto-instrumentation covers both `View`-based layouts (XML + Activities/Fragments) and Jetpack Compose. Jetpack Compose auto-instrumentation is enabled by default from Dynatrace Android Gradle plugin 8.271. See the next section for when manual actions still help.
+
+> <sub>**Sources:** [Configure monitoring capabilities (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities) — Activity lifecycle row: *"For activities, Dynatrace reports the time of each entered lifecycle state until the activity is visible."* and *"If available, the timestamps of lifecycle callbacks are displayed in the user action waterfall analysis and are marked as a lifecycle event."*</sub>
 
 <a id="jetpack-compose"></a>
 ## 5. Jetpack Compose Integration
@@ -434,13 +436,15 @@ If no data appears:
 
 | Check | Action |
 |-------|--------|
-| **RUM on the frontend** | Frontend created in Experience Vitals; a RUM Classic frontend needs RUM turned on (Section 1) — with it off, `user.events` stays empty for this app |
+| **RUM on the frontend** | Frontend created in Experience Vitals; a RUM Classic frontend needs RUM turned on (Section 1) — with it off, `user.events` stays empty for this app; RUM needs OneAgent for Android 8.329+, and user actions 8.343+ — on an older agent the user-action query above returns no rows |
 | **Application ID** | Verify it matches the Dynatrace mobile app configuration |
 | **Beacon URL** | Confirm the URL is reachable from the device/emulator |
 | **Network access** | Ensure the device has internet connectivity |
 | **Plugin applied** | Verify `com.dynatrace.instrumentation` appears in Gradle sync output |
 | **Build variant** | Confirm the correct variant config (debug vs. release) is active |
 | **userOptIn** | If set to `true`, OneAgent collects nothing until the app calls `Dynatrace.applyUserPrivacyOptions(UserPrivacyOptions.builder().withDataCollectionLevel(DataCollectionLevel.USER_BEHAVIOR)...build())` after the user consents (MOBL-09 §3) |
+
+> <sub>**Sources:** [enable-rum-for-android-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends) — *"The OneAgent for Mobile version is OneAgent for Android version 8.329+."* and *"user actions require OneAgent for Android version 8.343+"*</sub>
 
 ---
 

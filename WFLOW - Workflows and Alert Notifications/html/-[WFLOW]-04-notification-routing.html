@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-04: Advanced Notification Routing</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Intelligent Alert Routing</h2>
 <p>Not all alerts should go to everyone. This notebook covers conditional routing based on severity, team ownership, time of day, and escalation patterns.</p>
@@ -731,11 +731,32 @@ export default async function () {
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build">Build workflows — Task options (DT docs)</a> — <em>&quot;The default Wait is 0 second and max value is 86400 seconds.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-actions">PagerDuty Connector actions (DT docs)</a> — <em>&quot;Trigger, acknowledge, or resolve an alert in PagerDuty using the Events API v2&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Problem and event triggers (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Multi-Tier Escalation</h3>
-<pre><code>0 min  → Slack channel notification
-15 min → Email to team lead
-30 min → PagerDuty to on-call
-60 min → PagerDuty to manager
-</code></pre>
+<table>
+<thead>
+<tr>
+<th>Elapsed</th>
+<th>Notification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 min</td>
+<td>Slack channel notification</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Email to team lead</td>
+</tr>
+<tr>
+<td>30 min</td>
+<td>PagerDuty to on-call</td>
+</tr>
+<tr>
+<td>60 min</td>
+<td>PagerDuty to manager</td>
+</tr>
+</tbody>
+</table>
 <p><a id="multi-channel-strategy"></a></p>
 <h2>7. Multi-Channel Strategy</h2>
 <h3>Recommended Channel Matrix</h3>
@@ -891,7 +912,7 @@ fetch dt.system.events, from:-7d
 fetch dt.system.events, from:-7d
 | filter event.kind == &quot;WORKFLOW_EVENT&quot;
 | filter event.type == &quot;ACTION_EXECUTION&quot;
-| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.servicenow&quot;})
+| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.msteams&quot;, &quot;dynatrace.servicenow&quot;})
 | filter dt.automation_engine.state.is_final == true
 | summarize executions = count(), by:{dt.automation_engine.action.app, dt.automation_engine.action.function}
 | sort executions desc

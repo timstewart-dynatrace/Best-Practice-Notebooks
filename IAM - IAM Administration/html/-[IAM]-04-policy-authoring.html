@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-04: Policy Authoring and Management</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Mastering Dynatrace Policy Syntax</h2>
 <p>Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can perform. This notebook provides a comprehensive guide to policy authoring, from basic syntax to advanced patterns.</p>
@@ -190,7 +190,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>SaaS 1.337: <code>frontend.name</code> as a permission field</h3>
-<p>SaaS 1.337 added <code>frontend.name</code> as a condition for metrics, RUM and Smartscape data, so access can be scoped per frontend without splitting buckets. The condition is <code>storage:frontend.name</code> on each table permission, and the policy reference lists <code>=</code>, <code>IN</code>, <code>startsWith</code> and <code>MATCH</code> for it:</p>
+<p>SaaS 1.337 added <code>frontend.name</code> as a condition for metrics and Smartscape data, so access can be scoped per frontend without splitting buckets. The condition is <code>storage:frontend.name</code> on each table permission, and the policy reference lists <code>=</code>, <code>IN</code>, <code>startsWith</code> and <code>MATCH</code> for it:</p>
 <pre><code class="language-text">ALLOW storage:metrics:read WHERE storage:frontend.name IN (&quot;checkout-web&quot;, &quot;account-web&quot;);
 ALLOW storage:user.events:read WHERE storage:frontend.name IN (&quot;checkout-web&quot;, &quot;account-web&quot;);
 ALLOW storage:user.sessions:read WHERE storage:frontend.name MATCH (&quot;checkout-web&quot;, &quot;account-web&quot;);
@@ -209,7 +209,10 @@ ALLOW storage:user.sessions:read WHERE storage:frontend.name MATCH (&quot;checko
 <h2>1. Policy Fundamentals</h2>
 <p>Policies define <strong>what actions</strong> users can perform. They're separate from boundaries (which control <strong>what data</strong> users can see).</p>
 <blockquote>
-<p><strong>One policy language for all authorization.</strong> Dynatrace's security policies are the single configuration surface for <em>every</em> authorization requirement — environment access, Grail data access, and AppEngine capabilities alike. What used to be split between classic <em>roles</em> (RBAC — &quot;viewer&quot;, &quot;admin&quot;) and attribute-based permissions is now unified: classic roles are expressed as <code>environment:roles:*</code> permissions inside the same <code>ALLOW</code> grammar as <code>storage:*</code> and <code>app-engine:*</code>. There is no separate RBAC subsystem to manage — one policy, one language, optionally scoped by <code>WHERE</code> conditions or boundaries.</p>
+<p><strong>One policy language for all authorization.</strong> Dynatrace's security policies are the single configuration surface for <em>every</em> authorization requirement — environment access, Grail data access, and AppEngine capabilities alike. What used to be split between classic <em>roles</em> (RBAC — &quot;viewer&quot;, &quot;admin&quot;) and attribute-based permissions is now unified: classic roles are expressed as <code>environment:roles:*</code> permissions inside the same <code>ALLOW</code> grammar as <code>storage:*</code> and <code>app-engine:*</code>. Within policies it is one language, optionally scoped by <code>WHERE</code> conditions or boundaries. Role-based permissions have not gone away, though, and boundaries do not reach them: <em>&quot;Policy boundaries can only be assigned to policies, they are not compatible with role-based permissions.&quot;</em></p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — <em>&quot;Policy boundaries can only be assigned to policies, they are not compatible with role-based permissions.&quot;</em></sub></p>
 </blockquote>
 <h3>Policy Scope Levels</h3>
 <table>
@@ -333,7 +336,7 @@ ALLOW storage:user.sessions:read WHERE storage:frontend.name MATCH (&quot;checko
 </tbody>
 </table>
 <blockquote>
-<p><strong>Also live-verified — storage WRITE permissions accept no WHERE conditions.</strong> <code>ALLOW storage:logs:write WHERE storage:bucket-name = &quot;x&quot;</code> is rejected (<code>Invalid condition name for permission storage:logs:write</code>). Storage writes are all-or-nothing: only <code>storage:logs:write</code>, <code>storage:metrics:write</code>, <code>storage:events:write</code> exist (<code>storage:spans:write</code> and <code>storage:bizevents:write</code> do <strong>not</strong>), and none can be scoped by <code>WHERE</code>. Scope <em>reads</em> with conditions; grant <em>writes</em> unscoped and only to trusted ingest paths — or control ingest via OpenPipeline instead. (Settings writes are different: <code>settings:objects:write</code> <strong>does</strong> accept <code>settings:schemaId</code> and <code>settings:dt.security_context</code> conditions.)</p>
+<p><strong>Also live-verified — storage WRITE permissions accept no WHERE conditions.</strong> <code>ALLOW storage:logs:write WHERE storage:bucket-name = &quot;x&quot;</code> is rejected (<code>Invalid condition name for permission storage:logs:write</code>). Record writes are all-or-nothing: only <code>storage:logs:write</code>, <code>storage:metrics:write</code>, <code>storage:events:write</code> exist (<code>storage:spans:write</code> and <code>storage:bizevents:write</code> do <strong>not</strong>), and none can be scoped by <code>WHERE</code>. Lookup files are the exception: <code>storage:files:write</code> accepts <code>storage:file-path</code> (see § 4). Scope <em>reads</em> with conditions; grant <em>writes</em> unscoped and only to trusted ingest paths — or control ingest via OpenPipeline instead. (Settings writes are different: <code>settings:objects:write</code> <strong>does</strong> accept <code>settings:schemaId</code> and <code>settings:dt.security_context</code> conditions.)</p>
 </blockquote>
 <h3>Multiple Statements</h3>
 <p>Combine statements to build complete policies:</p>
@@ -929,7 +932,7 @@ ALLOW settings:objects:read, settings:schemas:read;
 <p><strong>Recommended (parameterized):</strong> One policy bound per team via binding parameters. Boundary field standardized on <code>dt.security_context</code> (Gen3 universal scoping field). See <strong>IAM REFERENCE.md § Policy Parameterization and Boundary Standardization</strong>.</p>
 </blockquote>
 <pre><code>// Parameterized — one policy template, bound per team via binding parameters.
-// Reads are condition-scoped; storage writes cannot take WHERE conditions
+// Reads are condition-scoped; record writes (logs, metrics, events) cannot take WHERE conditions
 // (live-verified) — grant them separately and unscoped only where justified.
 ALLOW storage:buckets:read;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,

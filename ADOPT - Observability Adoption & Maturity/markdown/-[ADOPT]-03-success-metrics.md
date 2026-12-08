@@ -1,10 +1,10 @@
 # ADOPT-03: Success Metrics
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 3 of 6 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 3 of 6 | **Created:** March 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
-What gets measured gets improved. This notebook defines the key success metrics for an observability practice: Mean Time to Detect (MTTD), Mean Time to Resolve (MTTR), change failure rate, problem count trends, and alert noise ratio. For each metric, we provide a baseline DQL query, explain how to interpret results, and describe how to track improvement over time. These metrics translate observability investment into language that leadership understands.
+What gets measured gets improved. This notebook defines the key success metrics for an observability practice: Mean Time to Detect (MTTD), Mean Time to Resolve (MTTR), change failure rate, problem count trends, and alert-quality signals (short-lived and in-maintenance problem shares). For each metric, we provide a baseline DQL query, explain how to interpret results, and describe how to track improvement over time. These metrics translate observability investment into language that leadership understands.
 
 ---
 
@@ -42,7 +42,7 @@ Success metrics serve three purposes:
 |---------|----------|----------|
 | **Operational improvement** | SRE / Platform teams | MTTR reduced from 45 min to 12 min |
 | **Business justification** | Leadership / Finance | 60% fewer customer-impacting incidents |
-| **Continuous improvement** | All teams | Alert noise ratio decreased from 65% to 15% |
+| **Continuous improvement** | All teams | Short-lived problem share decreased from 65% to 15% |
 
 The DORA (DevOps Research and Assessment) metrics are the most widely used delivery benchmarks, and leadership will often ask for them. Use them carefully: DORA's stability metrics measure **deployments** — *change fail rate* is "the ratio of deployments that require immediate intervention following a deployment", and the metric once called MTTR "was renamed and redefined as failed deployment recovery time", which counts only recovery from a failed change. Dynatrace problem data covers every anomaly, whatever caused it. § 3 and § 6 say where the two line up and where they do not.
 
@@ -151,7 +151,7 @@ fetch dt.davis.problems, from:-7d
 | sort median_mttr desc
 ```
 
-> **Benchmarks.** Resist putting a DORA band next to this number. DORA's recovery benchmarks apply to failed deployment recovery time — recovery from a change that needed immediate intervention — and DORA publishes its benchmarks in its State of DevOps research. Set targets against your own 30-day baseline (§ 7), and if you need a DORA figure, compute it from deployment-correlated problems as in § 6.2.
+> **Benchmarks.** Resist putting a DORA band next to this number. DORA's recovery benchmarks apply to failed deployment recovery time — recovery from a change that needed immediate intervention. Set targets against your own 30-day baseline (§ 7), and if you need a DORA figure, compute it from deployment-correlated problems as in § 6.2.
 
 <a id="problem-trends"></a>
 
@@ -163,8 +163,11 @@ Tracking the total number of problems over time reveals whether your environment
 
 ```dql
 // Weekly problem trend over the last 30 days, bucketed by problem start
+// The first and last bars usually cover partial weeks: the 30-day window rarely starts on a bin boundary, and the current week is still running. Compare whole weeks only.
 fetch dt.davis.problems, from:-30d
 | filter dt.davis.is_duplicate == false
+// Keep only problems that started inside the window; older long-running problems would add bars for earlier weeks.
+| filter event.start >= now() - 30d
 | summarize {problem_count = count()}, by:{week_start = bin(event.start, 168h)}
 | sort week_start asc
 ```
@@ -326,7 +329,7 @@ fetch events, from:-7d
 
 ```
 
-> **Benchmarks.** DORA publishes change-fail-rate benchmarks in its State of DevOps research — take the current figures from [dora.dev](https://dora.dev/research/) rather than from a table copied into a notebook. The proxy above counts any problem on a deployed entity within the window, so it will read higher than a rate based on deliberate rollback or hotfix decisions.
+> **Benchmarks.** If you compare with DORA figures, take them from DORA's current [research](https://dora.dev/research/) rather than from a table copied into a notebook. The proxy above counts any problem on a deployed entity within the window, so it will read higher than a rate based on deliberate rollback or hotfix decisions.
 
 <a id="establishing-baselines"></a>
 

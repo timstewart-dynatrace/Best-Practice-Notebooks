@@ -1,6 +1,6 @@
 # SPANS-01: Spans & Distributed Tracing Fundamentals
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/07/2026
 
 ## Understanding the Building Blocks of Observability
 
@@ -115,12 +115,12 @@ Every span contains these essential fields:
 
 | Attribute | Type | Description |
 |-----------|------|-------------|
-| `dt.service.name` | string | Dynatrace service name from service detection — present on every span |
+| `dt.service.name` | string | Dynatrace service name from service detection (or an OpenPipeline renaming rule, SaaS 1.351+) — present on every span |
 | `dt.smartscape.service` | smartscape ID | Service ID for joins (`dt.entity.service` is the `deprecated` predecessor) |
-| `service.name` | string | Logical service name set by OpenTelemetry SDKs — rare on OneAgent spans (0.3% over 7 days on the validation tenant, 12/02/2026) |
+| `service.name` | string | Logical service name set by OpenTelemetry SDKs — rare on OneAgent spans (about 1% in one hour on the validation tenant, 12/07/2026) |
 | `service.namespace` | string | Optional OpenTelemetry grouping that scopes `service.name` (`experimental`) |
 
-> **Which service field?** On the validation tenant, `dt.service.name` was set on all 322,799 spans in an hour and `service.name` on 21,586 (6.7%) — mostly the OpenTelemetry ones. Grouping by `service.name` puts almost every OneAgent span in one null row, so this series uses `dt.service.name`. Names are not unique, though: on the validation tenant `dt.service.name == "frontend"` covered **4** different services (and `image-provider` 2), from different applications. Where identity matters — error counts per service, dependency maps — group by `dt.smartscape.service`, or by both.
+> **Which service field?** On the validation tenant (12/07/2026, one hour), `dt.service.name` was set on all 614,397 spans and `service.name` on 286,791 (47%): every OpenTelemetry span, but only about 1% of OneAgent spans (3,574 of 331,180). Grouping by `service.name` puts almost every OneAgent span in one null row, so this series uses `dt.service.name`. Names are not unique, though: on the validation tenant `dt.service.name == "frontend"` covered **4** different services (and `image-provider` 2), from different applications. Where identity matters — error counts per service, dependency maps — group by `dt.smartscape.service`, or by both.
 
 ### Status Attributes
 
@@ -131,7 +131,7 @@ Every span contains these essential fields:
 
 Because unset is stored as a missing field, `span.status_code != "error"` does not count successes — on the validation tenant 307,312 of 318,628 spans in an hour had no status at all, against 240 `ok` and 11,076 `error`. Count failures with `span.status_code == "error"` and derive successes as total minus errors.
 
-> <sub>**Sources:** [Trace semantic conventions (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/trace) — *"The span status is only present if it is explicitly set to error or ok."* **Dictionary:** `trace.id`/`span.id`/`span.parent_id` (`stable`, `uid`), `duration` (`stable`, `duration`), `span.status_code` (`stable`), `span.status_message` (`experimental`), `dt.service.name` (`stable`), `service.name` (`stable`), `service.namespace` (`experimental`), `dt.entity.service` (`deprecated`), read 10/02/2026.</sub>
+> <sub>**Sources:** [Trace semantic conventions (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/trace) — *"The span status is only present if it is explicitly set to error or ok."*, [SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"To rename dt.service.name, use OpenPipeline to add a span-processing renaming step."* **Dictionary:** `trace.id`/`span.id`/`span.parent_id` (`stable`, `uid`), `duration` (`stable`, `duration`), `span.status_code` (`stable`), `span.status_message` (`experimental`), `dt.service.name` (`stable`), `service.name` (`stable`), `service.namespace` (`experimental`), `dt.entity.service` (`deprecated`), read 10/02/2026.</sub>
 
 <a id="span-kinds"></a>
 ## 4. Span Kinds

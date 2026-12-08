@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-16: How Do I Migrate Classic Entity Selectors to Smartscape?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 16 — Migrating Classic Entity Selectors to Smartscape | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 16 — Migrating Classic Entity Selectors to Smartscape | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><code>dt.entity.*</code>, <code>classicEntitySelector()</code>, <code>entityName()</code>, and <code>entityAttr()</code> are deprecated in favour of Smartscape — <code>smartscapeNodes</code>, <code>smartscapeEdges</code>, and <code>traverse</code>. The legacy forms still run, but they are on a support window rather than open-ended: SaaS 1.334 (rollout from 03/10/2026) states that classic queries <em>&quot;remain fully supported for the next year&quot;</em>. There is no published removal date yet, so plan the migration inside that window rather than waiting for something to break.</p>
@@ -471,12 +471,12 @@ timeseries avg(dt.host.cpu.usage), from:-1h, by:{dt.smartscape.host},
 </blockquote>
 <p><a id="a-verified-before-and-after"></a></p>
 <h2>4. A Verified Before-and-After</h2>
-<p>Situation 3 — list the hosts in a host group. Both queries below were executed against the same tenant and returned <strong>the same four host IDs</strong>.</p>
+<p>Situation 3 — list the hosts in a host group. Both queries below were executed against the same tenant and returned <strong>the same four host IDs</strong>. Replace <code>&lt;your-host-group&gt;</code> with one of your own host groups before you run them.</p>
 <p>First the classic form:</p>
 <pre><code class="language-dql">// CLASSIC — deprecated, still functional.
 // classicEntitySelector() carries the predicate; hostGroupName is a classic attribute.
 fetch dt.entity.host
-| filter in(id, classicEntitySelector(&quot;type(HOST),hostGroupName(esa-k8s-playground)&quot;))
+| filter in(id, classicEntitySelector(&quot;type(HOST),hostGroupName(&lt;your-host-group&gt;)&quot;))
 | fields id, entity.name, hostGroupName
 | sort entity.name asc
 </code></pre>
@@ -484,7 +484,7 @@ fetch dt.entity.host
 <pre><code class="language-dql">// SMARTSCAPE — the migration target.
 // The selector predicate becomes a plain filter on a node field.
 smartscapeNodes &quot;HOST&quot;
-| filter dt.host_group.id == &quot;esa-k8s-playground&quot;
+| filter dt.host_group.id == &quot;&lt;your-host-group&gt;&quot;
 | fields id, name, dt.host_group.id
 | sort name asc
 </code></pre>
@@ -499,18 +499,18 @@ smartscapeNodes &quot;HOST&quot;
 <tbody>
 <tr>
 <td>Classic <code>entity.name</code></td>
-<td><code>[esa-k8s-playground] - ip-192-168-8-164.ec2.internal</code></td>
+<td><code>[prod-web] - ip-10-0-0-1.ec2.internal</code></td>
 </tr>
 <tr>
 <td>Smartscape <code>name</code></td>
-<td><code>ip-192-168-8-164.ec2.internal</code></td>
+<td><code>ip-10-0-0-1.ec2.internal</code></td>
 </tr>
 </tbody>
 </table>
 <p>Classic host names are <strong>prefixed with the host group in square brackets</strong>; Smartscape names are not. Anything downstream that matches on the name string — a dashboard filter, a regex, a <code>contains()</code>, a report join — will silently stop matching after migration even though the entity set is identical.</p>
 <p><strong>Check the values, not just the row count.</strong> A migration that returns the right number of rows can still return different strings in them.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> both queries executed against a Dynatrace tenant, 07/23/2026 — 4 records each, identical <code>id</code> sets, differing <code>name</code> values as shown.</sub></p>
+<p><sub><strong>Sources:</strong> both queries executed against a Dynatrace tenant, 07/23/2026 and again 12/08/2026 — 4 records each, identical <code>id</code> sets, differing <code>name</code> values in the pattern shown (host group and host names here are illustrative).</sub></p>
 </blockquote>
 <p><a id="topology-navigation"></a></p>
 <h2>5. Topology Navigation</h2>

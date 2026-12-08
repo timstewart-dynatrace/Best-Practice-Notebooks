@@ -1,6 +1,6 @@
 # NR2DT-02: Step 2 — Strategize
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 2 of 10 | **Created:** April 2026 | **Last Updated:** 10/05/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 2 of 10 | **Created:** April 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -107,7 +107,7 @@ Each wave has a go/no-go gate, named **W0–W7**. Each *step* notebook (NR2DT-01
 | **W2 — Synthetics** | Migrated synthetics meet SLA continuity? | Availability ±0.5% during dual-run |
 | **W3 — Alerts** | Dual-alert volume aligned? | DT vs NR alert count within ±10% over 1–2 weeks |
 | **W4 — SLOs** | SLI math equivalent? | 7-day SLI delta ≤ 0.5% (NR vs DT, computed by hand — see NR2DT-06) |
-| **W5 — Logs** | Log volumes, parsing, drops in line? | Volume ±5%; parsed fields present; drops working |
+| **W5 — Logs** | Log volumes, parsing, drops in line? | Volume matches NR once dropped classes are excluded, every gap explained; parsed fields present; drops working |
 | **W6 — Cutover Ready** | Parallel-run period long enough? | ≥ 2 weeks of clean dual operation |
 | **W7 — Decommission** | All stakeholders confirm? | Sign-offs documented; rollback plan still valid |
 

@@ -1,6 +1,6 @@
 # IAM-03: Group Architecture and Design
 
-> **Series:** IAM — IAM Administration | **Notebook:** 3 of 12 | **Created:** January 2026 | **Last Updated:** 11/30/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 3 of 12 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Designing Scalable Group Structures
 Groups are the foundation of access management. A well-designed group architecture simplifies administration, improves security, and scales with your organization.
@@ -51,7 +51,7 @@ Groups are assigned:
 
 Users get their Dynatrace permissions from the groups they belong to — there is no direct policy assignment to a user. Temporary or break-glass access is therefore a **group membership** change (see the break-glass group in Section 6), which keeps every grant visible in group membership and the account audit log.
 
-> <sub>**Sources:** [Group management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-group-management) — *"users inherit the Dynatrace access permissions that are assigned to the Dynatrace groups they belong to."*</sub>
+> <sub>**Sources:** [Group management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-group-management) — *"users inherit the Dynatrace access permissions that are assigned to the Dynatrace groups they belong to."* and *"Description (max length is 255 characters)"*</sub>
 
 <a id="group-hierarchy-patterns"></a>
 ## 2. Group Design Patterns
@@ -300,9 +300,9 @@ See **IAM-07: Audit Logging and Compliance** for access review automation.
 <a id="separation-of-duties"></a>
 ## 6. Separation of Duties
 
-> **No read-only IAM role yet.** Dynatrace briefly announced a read-only `View users and groups` role in the SaaS 1.346 release notes; the page's changelog records that entry as removed on 09/01/2026. Until such a role ships, no account permission is documented as read-only IAM access: the Account Management permissions table marks IAM and IAM OAuth clients *Not applicable* under **View account** and under **View and manage account and billing information**, and *Applicable* only under **View and manage users and groups**, which also manages them. Route IAM change review through the account audit log (IAM-07), which needs the `account-company-info` role.
+> **No read-only IAM role yet.** Account Management has three account-level permissions, and none is documented as read-only IAM access: the Account Management permissions table marks IAM and IAM OAuth clients *Not applicable* under **View account** and under **View and manage account and billing information**, and *Applicable* only under **View and manage users and groups**, which also manages them. Route IAM change review through the account audit log (IAM-07), which needs the `account-company-info` role.
 >
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346), [Account Management permissions (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/account-management-permissions), [Audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"To view the Audit logs page, you need the account-company-info role."*</sub>
+> <sub>**Sources:** [Account Management permissions (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/account-management-permissions), [Audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"To view the Audit logs page, you need the account-company-info role."*</sub>
 
 Design your group structure to enforce separation of duties and reduce risk.
 

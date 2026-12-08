@@ -1,6 +1,6 @@
 # MOBL-07: Network Request Monitoring
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -82,14 +82,16 @@ Understanding the network conditions under which requests are made is critical f
 ![Network Request Waterfall](images/network-request-waterfall.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Phase | Description | Typical Duration |
-|-------|-------------|------------------|
-| DNS Lookup | Resolves domain to IP address | 1-50ms (WiFi), 50-200ms (cellular) |
-| TCP Connect | Establishes TCP connection | 10-50ms (WiFi), 50-300ms (cellular) |
-| TLS Handshake | Negotiates secure connection | 20-100ms (WiFi), 100-500ms (cellular) |
-| Request Sent | Transmits request payload | Varies by payload size |
-| Waiting (TTFB) | Server processing time | Varies by backend logic |
-| Response Received | Downloads response payload | Varies by response size and bandwidth |
+| Phase | Description | Example (200 ms request) |
+|-------|-------------|--------------------------|
+| DNS Lookup | Resolves domain to IP address | 20 ms |
+| TCP Connect | Establishes TCP connection | 30 ms |
+| TLS Handshake | Negotiates secure connection | 40 ms |
+| Request Sent | Transmits request payload | 15 ms |
+| Waiting (TTFB) | Server processing time | 60 ms (biggest bottleneck) |
+| Response Received | Downloads response payload | 35 ms |
+
+A diagnostic model of request phases. Mobile request events record the total duration, not each phase.
 For environments where SVG doesn't render
 -->
 
@@ -218,11 +220,13 @@ fetch user.events, from:-1h
 
 ### Trace Coverage of Mobile Requests
 
-Measure how many mobile requests were linked to a backend distributed trace: a request event that carries `trace.id` was linked. A low rate points at backends that are not instrumented, or at app builds older than 8.333. To see the backend side, collect the `trace.id` values and query `fetch spans | filter in(trace.id, ...)`.
+Measure how many mobile requests carry W3C trace context. Per the linking docs, *"When the trace context is set successfully, RUM populates the trace.id and span.id fields on the corresponding request event"*, so `trace.id` on the event shows that the context was set, not that a backend captured the trace. A low rate points at app builds older than 8.333, or at HTTP stacks the SDK does not instrument automatically (library table above); `request.trace_context_hint` *"indicates whether and why the W3C trace context headers were set on the request."* To see the backend side, collect the `trace.id` values and query `fetch spans | filter in(trace.id, ...)`.
+
+> <sub>**Sources:** [frontend-backend-linking (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/concepts/frontend-backend-linking)</sub>
 
 ```dql
 // Trace coverage of mobile-originated requests
-// A request that carries trace.id was linked to backend distributed tracing
+// A request carries trace.id when the SDK set the W3C trace context on it
 // (OneAgent for Mobile 8.333+ injects W3C traceparent / tracestate headers).
 fetch user.events, from:-2h
 | filter in(dt.rum.agent.type, {"android", "ios"}) and characteristics.has_request
@@ -342,7 +346,7 @@ Continue to **MOBL-08: Session Replay for Mobile** to see how Session Replay rec
 ## References
 
 - [Dynatrace Mobile App Monitoring](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications)
-- [Dynatrace Mobile SDK Documentation](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-hybrid-app)
+- [instrument-hybrid-app (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-hybrid-app)
 - [Distributed tracing (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing)
 - [Dynatrace Query Language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
 

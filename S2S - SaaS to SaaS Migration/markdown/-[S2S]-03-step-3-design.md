@@ -1,6 +1,6 @@
 # S2S-03: Step 3 — Design: Target Tenant Architecture
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 11/30/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/02/2026
 
 ## Overview
 
@@ -114,9 +114,11 @@ Before designing target IAM, understand the current access model. Groups, polici
 // audit records are structured events in `dt.system.events` with event.kind == "AUDIT_EVENT".
 // Group, policy, boundary and binding changes are ACCOUNT-level. They are not in an
 // environment's audit events; review them in Account Management > Settings > Audit log.
+// Classic-app sign-ins write two LOGIN events (API_GATEWAY and CLASSIC_LOGIN, SaaS 1.349); keep one per sign-in.
 fetch dt.system.events, from:-30d
 | filter event.kind == "AUDIT_EVENT"
 | filter event.type == "LOGIN" and event.outcome == "success"
+| filter event.provider == "API_GATEWAY"
 | summarize {logins = count(), last_login = takeMax(timestamp)}, by:{user.id}
 | sort logins desc
 | limit 20

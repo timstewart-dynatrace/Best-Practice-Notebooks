@@ -1,6 +1,6 @@
 # S2S-10: Migration Scripts
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 10 | **Created:** April 2026 | **Last Updated:** 12/03/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 10 | **Created:** April 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
@@ -79,8 +79,8 @@ configurationExport-YYYY-MM-DD_HH-MM-SS/
 ├── exportMetadata.json
 └── export/
     └── project_<source-tenant-id>/
-        ├── alerting-profile/
-        ├── auto-tag/
+        ├── builtinalerting.profile/
+        ├── builtintags.auto-tagging/
         ├── dashboard/
         └── ... (one folder per configuration type)
 ```

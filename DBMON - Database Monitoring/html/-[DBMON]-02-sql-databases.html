@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-02: SQL Database Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook focuses on monitoring relational SQL databases with Dynatrace. You will learn how to analyze query performance for PostgreSQL, MySQL, Microsoft SQL Server, and Oracle databases. We cover slow query detection, operation-level breakdowns, connection monitoring, and response time analysis using distributed trace spans.</p>
@@ -184,7 +184,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>storage:spans:read</code>, <code>storage:entities:read</code>, <code>storage:buckets:read</code></td>
+<td><code>storage:spans:read</code>, <code>storage:entities:read</code>, <code>storage:metrics:read</code>, <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Data</strong></td>
@@ -308,7 +308,7 @@ fetch spans, from:-6h
 </code></pre>
 <p><a id="slow-query-detection"></a></p>
 <h2>3. Slow Query Detection</h2>
-<p>Slow queries are the most common cause of database-related performance problems. A query is considered &quot;slow&quot; relative to its own baseline or an absolute threshold. We use both approaches below.</p>
+<p>In community practice, slow queries are among the most frequently reported causes of database-related performance problems; verify against your own data. A query is considered &quot;slow&quot; relative to its own baseline or an absolute threshold. We use both approaches below.</p>
 <pre><code class="language-dql">// dt.service.name: dt.entity.service is deprecated in the semantic dictionary (dt.service.name is stable).
 // Detect slow queries — calls exceeding 500ms
 fetch spans, from:-1h

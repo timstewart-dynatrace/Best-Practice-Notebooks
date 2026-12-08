@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-06: AI Integrations and Agentic Workflows</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dynatrace Intelligence is not a closed system. The same AI capabilities are available via Workflow tasks (for in-platform automation) and via the Dynatrace MCP server (for external IDEs, CLI agents, and bring-your-own AI orchestration).</p>
@@ -209,10 +209,14 @@ For environments where SVG doesn't render
 <td><strong>For external LLMs</strong></td>
 <td>Provider credentials (OpenAI / Anthropic / Bedrock / Vertex) configured as Dynatrace credentials</td>
 </tr>
+<tr>
+<td><strong>For the generative AI tutorials (§2–§3)</strong></td>
+<td><code>davis-copilot:conversations:execute</code> permission, and a DPS license that includes AI Units capabilities</td>
+</tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;storage:spans:read Grants permission to read records from the spans-table&quot;</em> and <em>&quot;storage:metrics:read Grants permission to read timeseries from the metrics-table&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;storage:spans:read Grants permission to read records from the spans-table&quot;</em> and <em>&quot;storage:metrics:read Grants permission to read timeseries from the metrics-table&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/dynatrace-generative-ai-in-workflows-dql">Generative AI in workflows: DQL cost (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/generative-ai-in-workflows-examples">Generative AI in workflows: examples (DT docs)</a> — prerequisites: <em>&quot;Conversational recommender ( ALLOW davis-copilot:conversations:execute; ) permission.&quot;</em> and <em>&quot;DPS license that includes AI Units capabilities.&quot;</em></sub></p>
 </blockquote>
 <p><a id="surfaces"></a></p>
 <h2>1. Three Integration Surfaces</h2>
@@ -224,7 +228,7 @@ For environments where SVG doesn't render
 <p><strong>Adjacent capability — AI Observability (monitoring <em>your own</em> GenAI apps).</strong> Distinct from the three Dynatrace-Intelligence integration surfaces above: <strong>AI Observability</strong> ingests GenAI / LLM telemetry from your <em>own</em> applications as OpenTelemetry spans. It reads Dynatrace's native <code>gen_ai.*</code> attributes — so OpenTelemetry instrumentation that follows the GenAI semantic conventions and OneAgent's Python GenAI auto-instrumentation (Bedrock / OpenAI / Azure OpenAI / LangChain, OneAgent 1.339+) flow straight in. For OpenTelemetry-based ingestion the AI Observability page now recommends <strong>OpenInference</strong> (the Arize AI standard), and <strong>OpenLLMetry reaches end of support on January 31, 2027</strong> (corrected 11/11/2026 — this paragraph previously listed OpenLLMetry as a native path). OpenInference uses its own <code>llm.*</code> attributes: enable native <code>gen_ai.*</code> emission where the instrumentor supports it (<code>OPENINFERENCE_ENABLE_GENAI_SEMCONV=true</code>), and normalize the remaining attributes with an OTel Collector that bundles the <code>genainormalizer</code> processor. Prerequisites: a DPS license with Traces powered by Grail, OTLP ingestion enabled, and a platform token with the <code>openpipeline:traces:ingest</code> scope, or a Classic access token with the Ingest OpenTelemetry traces (<code>openTelemetryTrace.ingest</code>) scope.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability/get-started/openinference">Get started with OpenInference and AI Observability (DT docs)</a> — <em>&quot;Enable native GenAI semantic-convention emission when the instrumentor supports it. Otherwise, normalize the OpenInference attributes with an OTel Collector.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability">AI Observability (DT docs)</a> — <em>&quot;For OpenTelemetry-based ingestion, use OpenInference.&quot;</em>, <em>&quot;OpenLLMetry reaches end of support on January 31, 2027.&quot;</em> (read 11/11/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability/get-started/openinference">Get started with OpenInference and AI Observability (DT docs)</a> — <em>&quot;Enable native GenAI semantic-convention emission when the instrumentor supports it. Otherwise, normalize the OpenInference attributes with an OTel Collector.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/dynatrace-for-ai-observability">AI Observability (DT docs)</a> — <em>&quot;For OpenTelemetry-based ingestion, use OpenInference.&quot;</em>, <em>&quot;OpenLLMetry reaches end of support on January 31, 2027.&quot;</em> (read 11/11/2026), <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-339">OneAgent 1.339 (DT docs)</a> — <em>&quot;OneAgent now provides automatic instrumentation for Python applications that use AWS Bedrock, OpenAI, Azure OpenAI, and LangChain.&quot;</em></sub></p>
 </blockquote>
 <p><a id="ai-observability"></a></p>
 <h3>1a. AI Observability: monitoring your own GenAI applications</h3>
@@ -347,7 +351,7 @@ fetch dt.system.query_executions, from:-7d
 </code></pre>
 <p>Drop <code>user.email</code> from the <code>by:</code> clause and add <code>query_string</code> (truncated) to surface the biggest individual queries. Then pass the top queries to a Dynatrace Intelligence generative AI task in the same workflow for a plain-English explanation and optimization suggestion — the pattern in the <em>Optimize DQL cost with Workflows</em> tutorial. (The MCP <code>explain-dql</code> tool does the same job for an external agent. Inside a workflow, the agentic Run agent action works <em>&quot;by using Dynatrace agentic tools&quot;</em> and needs <code>mcp-gateway:servers:invoke</code>.)</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/dynatrace-generative-ai-in-workflows-dql">Optimize DQL cost with Workflows (DT docs)</a> — tutorial built on Dynatrace Intelligence (Preview). <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-intelligence-integrations/dynatrace-intelligence-run-agent-workflows">Run agents in Workflows (DT docs)</a> — <em>&quot;ensure that you have the following permissions: ai:operator:execute mcp-gateway:servers:invoke mcp-gateway:servers:read document:documents:read. Depending on the tools you use, you might need additional permissions.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/dynatrace-generative-ai-in-workflows-dql">Optimize DQL cost with Workflows (DT docs)</a>. <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-intelligence-integrations/dynatrace-intelligence-run-agent-workflows">Run agents in Workflows (DT docs)</a> — <em>&quot;ensure that you have the following permissions: ai:operator:execute mcp-gateway:servers:invoke mcp-gateway:servers:read document:documents:read. Depending on the tools you use, you might need additional permissions.&quot;</em></sub></p>
 </blockquote>
 <p><a id="wf-summary"></a></p>
 <h2>3. Workflow Tutorial: Summarize Open Problems</h2>
@@ -361,12 +365,13 @@ fetch dt.system.query_executions, from:-7d
 <li><strong>Post</strong> — Slack / Teams / email notification</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/generative-ai-in-workflows-examples">Summarize open problems with Workflows (DT docs)</a> — tutorial built on Dynatrace Intelligence (Preview).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/generative-ai-in-workflows-examples">Summarize open problems with Workflows (DT docs)</a>. The tutorial shows the per-problem form, not a schedule: <em>&quot;From Event triggers, select a Problem trigger.&quot;</em>; <em>&quot;When a new problem is opened, the workflow will automatically run and the Dynatrace Intelligence generative AI response will be sent to your email.&quot;</em> The scheduled digest above is this notebook's own variant, built on the same generative AI workflow action.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Active and recently-closed problems for a daily digest
 fetch dt.davis.problems, from:-24h
+| fieldsAdd root_cause = coalesce(root_cause.smartscape_entity[name], root_cause_entity_name)
 | fields display_id, event.name, event.category, event.status,
-         event.start, event.end, root_cause_entity_name
+         event.start, event.end, root_cause
 | sort event.start desc
 | limit 100
 </code></pre>
@@ -384,7 +389,7 @@ fetch dt.davis.problems, from:-24h
 </ol>
 <p>The tutorial is explicit that this is a workflow action, not an MCP call: <em>&quot;To trigger the forecast from a workflow, you need the Analyze data action.&quot;</em> External agents reach the same forecasting capability through the MCP <code>timeseries-forecast</code> tool (§5).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/dynatrace-intelligence-for-workflows">Forecast disk and resource utilization (DT docs)</a> — tutorial built on Dynatrace Intelligence (Preview).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/dynatrace-intelligence-for-workflows">Forecast disk and resource utilization (DT docs)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Disk usage timeseries — input to the forecast analyzer
 // Per host, hourly, last 30 days
@@ -460,6 +465,10 @@ timeseries disk_used = avg(dt.host.disk.used.percent),
 <blockquote>
 <p><strong>Two platform moves in this space (SaaS 1.344 and 1.346).</strong> An <strong>SRE Agent workflow template</strong> ships with 1.344 (rollout from 07/29/2026): production problems trigger automated root-cause analysis and impact annotations. It is a worked instance of exactly the pattern below — detect, analyse, annotate — and lands on the <em>suggest</em> side of the line, annotating rather than acting, which is why it is a reasonable first agentic workflow to adopt. Separately, <strong>Dynatrace Assist gains an agentic mode</strong> in 1.346 (rollout from 08/25/2026), where embedded conversation starters perform live environment analysis rather than answering from documentation; 1.344 added role, expertise-level, language, and tone personalisation. Assist moving from answering to analysing puts it inside the guardrail model below — the Scope, Policy and Audit questions now apply to it, not just to workflows you author. The suggest-mode posture below is unchanged by either.</p>
 <p><sub>Sources: <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a></sub></p>
+</blockquote>
+<blockquote>
+<p><strong>SaaS 1.349 (rollout from 10/27/2026): the SRE Agent as a ready-made agent.</strong> The 1.349 release notes list it under the <strong>Run agent</strong> workflow action: <em>&quot;Run agent: run a ready-made agent as a workflow step, with no prompt to write. The first is the SRE Agent, pre-configured by Dynatrace with its instructions and tool selection.&quot;</em> Verify the release has reached your tenant; until it has, the 1.344 template above remains the working path.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">What's new in Dynatrace SaaS 1.349 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-intelligence-integrations/sre-agent">Set up SRE Agent (DT docs)</a> — <em>&quot;The Site Reliability Engineering (SRE) Agent is a Dynatrace agentic workflow that uses agentic AI to analyze triggered problems&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Run agent workflow action — licensing, permission and limits (Dynatrace 1.347+).</strong> <em>&quot;Starting with Dynatrace version 1.347+, using Dynatrace Intelligence AI outside the Assist UI, Dashboards, and Notebooks is subject to license consumption according to your existing licensing agreement and requires a DPS license that includes AI Units capabilities.&quot;</em> On a non-DPS licensing model, or without that capability, you are <em>&quot;no longer able to use agentic AI workflow actions.&quot;</em> The action needs <code>ai:operator:execute</code> alongside <code>mcp-gateway:servers:invoke</code>, <code>mcp-gateway:servers:read</code> and <code>document:documents:read</code>, and the standard agentic and generative AI limits apply: 50 requests per 15 minutes per user, 150 per 15 minutes across the environment, and 120 seconds per request. A frequently scheduled agent workflow can throttle every other agentic and generative AI use in the environment.</p>

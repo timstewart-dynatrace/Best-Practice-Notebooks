@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-01: Step 1 — Discover: Understand SaaS Differences</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <p>The first step in any Managed-to-SaaS migration is understanding what you are moving to and why. This notebook helps you document the benefits of Dynatrace SaaS for your organization, take inventory of your current Managed environment, and confirm your use cases and goals for the upgrade.</p>
 <blockquote>
@@ -159,7 +159,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <h3>Platform Changes That Affect an M2S Migration</h3>
 <ol>
-<li><strong>Primary Grail fields and tags enriched at the source</strong> (OneAgent 1.333+) — OneAgent can stamp <code>dt.security_context</code>, <code>dt.cost.costcenter</code>, <code>dt.cost.product</code> and <code>primary_tags.*</code> onto every signal it sends. Decide the tag and security-context model in the M2S-03 (Design) step, and set these values in the same <code>oneagentctl</code> call that redirects each agent (M2S-05).</li>
+<li><strong>Primary Grail fields and tags enriched at the source</strong> (OneAgent 1.333+) — OneAgent can stamp <code>dt.security_context</code>, <code>dt.cost.costcenter</code>, <code>dt.cost.product</code> and <code>primary_tags.*</code> onto every signal it sends. Decide the tag and security-context model before the agent migration waves begin, and set these values in the same <code>oneagentctl</code> call that redirects each agent (M2S-05).</li>
 <li><strong>Platform tokens</strong> for new automation. Classic API tokens still work for the classic API paths, but new SaaS pipelines against the platform services should use <code>dt0s16</code> platform tokens (<code>Authorization: Bearer …</code>). Note: <code>dt0s01</code> is a SCIM token for account-level user provisioning — it is NOT a platform-token prefix and should not be used for environment-level automation.</li>
 </ol>
 <p><strong>Extensions review</strong> — if Managed carries custom <strong>Extensions Framework 1.0</strong> extensions, migration to SaaS is the natural moment to rebuild them as <strong>Extensions 2.0</strong>, the current extensions framework. Extensions Framework 1.0 reached end of support on 2025-03-31 (its Python 3.8 variant on 2024-10-31). JMX and PMI extensions on Framework 1.0 were carried past that date as deprecated and now have their own end-of-support date, <strong>July 1, 2027</strong>, after which <em>&quot;they will no longer be supported in SaaS environments.&quot;</em></p>
@@ -426,9 +426,9 @@ fetch dt.entity.host, from:-24h
 | summarize hostCount = count()
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;HOST&quot; | summarize hostCount = count()
-// Caveat: Smartscape counts CURRENT live topology and can report fewer hosts than the
-// classic entity store, which retains monitored hosts not in active topology. For a
+//   smartscapeNodes &quot;HOST&quot;, from:-24h | summarize hostCount = count()
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer hosts than the classic entity store. For a
 // pre-migration discovery inventory, keep the classic entity-store count above.
 </code></pre>
 <pre><code class="language-dql">// Hosts grouped by OS type
@@ -438,9 +438,9 @@ fetch dt.entity.host, from:-24h
 | sort hostCount desc
 
 // Smartscape equivalent (deprecated dt.entity.* still functional):
-//   smartscapeNodes &quot;HOST&quot; | summarize hostCount = count(), by:{os.type} | sort hostCount desc
+//   smartscapeNodes &quot;HOST&quot;, from:-24h | summarize hostCount = count(), by:{os.type} | sort hostCount desc
 // Field map: osType -&gt; os.type (value form also changes, e.g. LINUX -&gt; OS_TYPE_LINUX).
-// The live-topology count caveat from the previous cell applies here too.
+// The count caveat from the previous cell applies here too.
 </code></pre>
 <p><strong>Managed alternative (Entities API v2):</strong></p>
 <pre><code class="language-bash"># Total host count
@@ -454,9 +454,9 @@ fetch dt.entity.service, from:-24h
 | summarize serviceCount = count()
 
 // Smartscape equivalent (deprecated dt.entity.* still functional):
-//   smartscapeNodes &quot;SERVICE&quot; | summarize serviceCount = count()
-// Caveat: Smartscape reflects CURRENT live topology and typically reports fewer services
-// than the classic entity store (short-lived / inactive services are omitted). For a
+//   smartscapeNodes &quot;SERVICE&quot;, from:-24h | summarize serviceCount = count()
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than the classic entity store. For a
 // pre-migration discovery inventory, keep the classic entity-store count above.
 </code></pre>
 <pre><code class="language-dql">// Services grouped by technology
@@ -466,16 +466,15 @@ fetch dt.entity.service, from:-24h
 | sort serviceCount desc
 
 // Smartscape equivalent (deprecated dt.entity.* still functional):
-//   smartscapeNodes &quot;SERVICE&quot; | summarize serviceCount = count(), by:{dt.service.sdv1_type} | sort serviceCount desc
+//   smartscapeNodes &quot;SERVICE&quot;, from:-24h | summarize serviceCount = count(), by:{dt.service.sdv1_type} | sort serviceCount desc
 // Field map: serviceType -&gt; dt.service.sdv1_type (same value labels, e.g. WEB_REQUEST_SERVICE).
 // dt.service.sdv1_type is set only when dt.service_detection.version is 1; on SDv2 services it is null — add dt.service_detection.version to the by: list to see which applies.
-// The live-topology count caveat applies here too.
+// The count caveat applies here too.
 </code></pre>
 <h3>Application Inventory</h3>
-<pre><code class="language-dql">// Count monitored web applications
-smartscapeNodes &quot;FRONTEND&quot;
-| filter frontend.type == &quot;web&quot;
-| summarize appCount = count()
+<pre><code class="language-dql">// Count monitored web and mobile applications
+smartscapeNodes &quot;FRONTEND&quot;, from:-24h
+| summarize appCount = count(), by:{frontend.type}
 
 // Smartscape (preferred, verified 07/2026): dt.entity.application maps to the FRONTEND node,
 // filtered on frontend.type == &quot;web&quot; (mobile apps are the same node with frontend.type ==
@@ -483,8 +482,8 @@ smartscapeNodes &quot;FRONTEND&quot;
 // FRONTEND also carries id_classic holding the APPLICATION-* id, for joining migrated and
 // unmigrated queries. The classic `fetch dt.entity.application` can return 0 even where
 // FRONTEND nodes exist (0 over 30 days on the validation tenant, 11/25/2026, beside 31 web frontends).
-// Use it only to cross-check, never as the count of record. It reads the classic entity store, which can retain entities Smartscape
-// (live topology) no longer lists, so cross-check if the two counts disagree.
+// Use it only to cross-check, never as the count of record. It reads the classic entity store, which can return entities
+// the other surface does not return in the same window, so cross-check if the two counts disagree.
 // Classic fallback: fetch dt.entity.application | summarize appCount = count()
 </code></pre>
 <h3>Synthetic Test Inventory</h3>
@@ -500,12 +499,12 @@ smartscapeNodes {&quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NE
 // multi-protocol monitors NETWORK_AVAILABILITY_MONITOR, private locations SYNTHETIC_LOCATION. This
 // corrects an earlier note here that claimed no Smartscape equivalent existed. Unlike ActiveGate,
 // `fetch dt.entity.synthetic_test` does still work and remains a genuine fallback — it reads the
-// classic entity store, which can retain entities Smartscape (live topology) no longer lists.
+// classic entity store, which can return entities the other surface does not return in the same window.
 // Classic fallback (browser monitors only): fetch dt.entity.synthetic_test, from:-7d | summarize syntheticCount = count()
 </code></pre>
-<pre><code class="language-dql">// Synthetic monitors by type (HTTP, browser, multi-protocol)
-// dt.entity.synthetic_test does not expose a 'type' field in Grail entity store;
-// use dt.synthetic.events to count distinct monitors by execution event type.
+<pre><code class="language-dql">// Synthetic monitors that executed in the last hour, by type (HTTP, browser, multi-protocol).
+// Counts only monitors with executions in the window, so disabled and on-demand monitors (which
+// still need migrating) are missed. Use the Smartscape count above as the inventory of record.
 fetch dt.synthetic.events, from:-1h
 | filter in(event.type, {&quot;http_monitor_execution&quot;, &quot;browser_monitor_execution&quot;, &quot;network_availability_monitor_execution&quot;})
 | summarize testCount = countDistinct(dt.synthetic.monitor.id), by:{event.type}
@@ -530,12 +529,11 @@ fetch dt.entity.host, from:-24h
 | summarize hostCount = count(), by:{installerVersion}
 | sort hostCount desc
 
-// No Smartscape equivalent: installerVersion (OneAgent version) is not a Smartscape node
-// field, so this agent-version distribution stays on the classic entity store.
+// Smartscape equivalent: smartscapeNodes &quot;ONEAGENT&quot;, from:-24h | summarize hostCount = count(), by:{dt.agent.module.version} | sort hostCount desc
 </code></pre>
 <h3>ActiveGate Assessment</h3>
 <pre><code class="language-dql">// ActiveGate inventory
-smartscapeNodes &quot;ACTIVEGATE&quot;
+smartscapeNodes &quot;ACTIVEGATE&quot;, from:-24h
 | summarize activeGateCount = count()
 
 // Correction (verified 07/2026): this cell previously ran `fetch dt.entity.active_gate` and
@@ -915,7 +913,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tr>
 </tbody>
 </table>
-<p><strong>SQL bind-variable capture</strong> is off by default and is a <strong>self-service toggle</strong> — <em>Settings &gt; Server-side service monitoring &gt; Deep monitoring &gt; Database &gt; &quot;Capture SQL bind values&quot;</em> (global, with an optional process-group override), <strong>not</strong> a Support request. It is DPS-gated, consumes additional trace ingress volume (which can lower the overall OneAgent capture rate on SaaS), and literal values in batched statements are always masked. Inventory where it is enabled on Managed so you can reproduce it deliberately — and narrowly — on SaaS.</p>
+<p><strong>SQL bind-variable capture</strong> is off by default and is a <strong>self-service toggle</strong> — <em>Settings &gt; Server-side service monitoring &gt; Deep monitoring &gt; Database &gt; &quot;Capture SQL bind values&quot;</em> (global, with an optional process-group override), <strong>not</strong> a Support request. It is DPS-gated, consumes additional trace ingress volume (which can lower the overall OneAgent capture rate on SaaS), and bind values are masked when a batch (<code>executeBatch()</code>) runs more than one command. Inventory where it is enabled on Managed so you can reproduce it deliberately — and narrowly — on SaaS.</p>
 <p>This setting is on the documented manual-migration list: <em>&quot;Server-side service deep monitoring settings: Capture SQL bind variables&quot;</em> (<a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a>). The SaaS Upgrade Assistant does not carry it over, so re-apply it on SaaS yourself.</p>
 <p><strong>API rate limits</strong> — the Dynatrace API returns <strong>HTTP 429</strong> when request-rate limits are exceeded. Bulk automation during migration (token recreation, configuration import, entity queries) should use backoff/retry rather than tight loops.</p>
 <h3>Settings the SaaS Upgrade Assistant Does Not Carry Over</h3>
@@ -933,12 +931,12 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 <tr>
 <td>Overload prevention — max entry-point PurePaths/traces per process per minute</td>
 <td>Protects against trace floods from a single process</td>
-<td>Record the Managed value; set manually on SaaS</td>
+<td>Record the Managed value. On SaaS, trace volume is governed by Adaptive Traffic Management, which works differently (<em>&quot;The method of Adaptive Traffic Management on Dynatrace SaaS is different from Dynatrace Managed&quot;</em>); review it there</td>
 </tr>
 <tr>
 <td>Overload prevention — max user actions per minute (RUM)</td>
 <td>Caps RUM ingestion spikes</td>
-<td>Record and re-apply manually</td>
+<td>Record and re-apply on SaaS (<em>&quot;Plan to set up RUM overload prevention to match your requirements in your Dynatrace SaaS environment.&quot;</em>)</td>
 </tr>
 </tbody>
 </table>
@@ -957,7 +955,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 <tr>
 <td><strong>SSO federation</strong></td>
 <td>SAML, LDAP</td>
-<td><strong>SAML 2.0</strong> federation (plus SCIM provisioning) is what Dynatrace documents for SaaS</td>
+<td><strong>SAML 2.0</strong> federation (plus SCIM provisioning) is what Dynatrace documents for SaaS; LDAP directories via SCIM</td>
 <td>Plan SAML 2.0 through your IdP; the IdP must sign the <strong>entire SAML message</strong> (M2S-04 § 3).</td>
 </tr>
 <tr>
@@ -987,7 +985,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/adaptive-traffic-management-saas-classic">Adaptive Traffic Management — classic license (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/support-for-sql-bind-variables">Support for SQL bind variables (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/access-saml">SAML SSO (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/email-integration">Email workflow action (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/privacy-rights">Sensitive Data Center (DT docs)</a> — <em>&quot;Sensitive Data Center currently supports export, deletion, and cleanup of Grail logs. Other data types are not supported.&quot;</em>, <a href="https://docs.dynatrace.com/docs/shortlink/record-deletion-in-grail">Record deletion in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/ip-allowlist">IP allow-listing (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/data-security-controls">Data security controls (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/adaptive-traffic-management-saas-classic">Adaptive Traffic Management — classic license (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/support-for-sql-bind-variables">Support for SQL bind variables (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/access-saml">SAML SSO (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/up-plan">up-plan (DT Managed docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a> — <em>&quot;SSO with SAML/SCIM; LDAP via SCIM&quot;</em>, <a href="https://docs.dynatrace.com/docs/shortlink/email-integration">Email workflow action (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/privacy-rights">Sensitive Data Center (DT docs)</a> — <em>&quot;Sensitive Data Center currently supports export, deletion, and cleanup of Grail logs. Other data types are not supported.&quot;</em>, <a href="https://docs.dynatrace.com/docs/shortlink/record-deletion-in-grail">Record deletion in Grail (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/ip-allowlist">IP allow-listing (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/data-security-controls">Data security controls (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="step-completion-checklist"></a></p>
 <h2>7. Step Completion Checklist</h2>
@@ -1037,7 +1035,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 <td>[ ]</td>
 </tr>
 <tr>
-<td>Overload-prevention settings inventoried for manual re-apply on SaaS</td>
+<td>Overload-prevention settings inventoried (RUM limit to re-apply on SaaS; trace limit reviewed against Adaptive Traffic Management)</td>
 <td>[ ]</td>
 </tr>
 <tr>

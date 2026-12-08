@@ -1,6 +1,6 @@
 # S2S-94 LAB: Retiring AWS for Azure — Moving the Environment and the Workloads
 
-> **Series:** S2S — SaaS to SaaS Migration | **Reference:** 94 — AWS-to-Azure Cloud Retirement LAB | **Created:** September 2026 | **Last Updated:** 12/02/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Reference:** 94 — AWS-to-Azure Cloud Retirement LAB | **Created:** September 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
@@ -67,7 +67,7 @@ Choose between the two ways of getting an Azure-hosted environment (the full com
 | Account | Settled with the account team | *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."* |
 | Billing | Your Dynatrace agreement | *"your Dynatrace license consumption becomes a part of your regular Azure bill"* |
 | SSO | SAML — Microsoft Entra ID is a documented IdP | Entra ID; *"The integration works across a single Entra ID environment."* |
-| Azure Cloud Platform Monitoring on it | Documented | **Not stated** — see §9 |
+| Azure Cloud Platform Monitoring on it | Documented | New environments: from SaaS 1.352 (staged rollout from 12/01/2026) — see §9 |
 
 **Runbook:**
 
@@ -81,6 +81,7 @@ Choose between the two ways of getting an Azure-hosted environment (the full com
 > <sub>**Sources:**</sub>
 > - <sub>[Data security controls (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls) — *"Environments hosted on Azure use dedicated Azure storage accounts."*</sub>
 > - <sub>[Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-native-integration) — *"When you purchase Dynatrace SaaS through the Azure Marketplace, your Dynatrace license consumption becomes a part of your regular Azure bill."*</sub>
+> - <sub>[SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring."*</sub>
 
 <a id="phase-1-identity-and-config"></a>
 ## 3. Phase 1 — Identity, Access, and Configuration
@@ -146,7 +147,7 @@ smartscapeNodes "HOST", from:-2h
 | sort provider asc, hosts desc
 ```
 
-Over the window, the `aws` rows should shrink and the `azure` rows grow; the sum across the source and the target should match your discovery baseline (allowing for hosts that were retired rather than migrated).
+Over the window, the `aws` rows should shrink and the `azure` rows grow; the sum across the source and the target should match a discovery baseline taken over the same window (allowing for hosts that were retired rather than migrated). The **S2S-01** baseline reads 7 days, and this query lists only hosts seen in the last 2 hours, so compare against a pre-migration source count taken with this query's 2-hour window. Do not widen this query to match: a host re-pointed within the window is listed in both environments and counted twice.
 
 <a id="phase-4-log-and-event-cutover"></a>
 ## 6. Phase 4 — Log and Event Ingest Cut-over
@@ -257,7 +258,7 @@ Without `from:-7d`, only nodes seen in the default window are returned, and a ho
 
 | Item | Status | What to do |
 |------|--------|-----------|
-| **Azure Cloud Platform Monitoring / Clouds app on an Azure-Native-created environment** | The Azure Native Dynatrace Service page (labelled Dynatrace Classic) does not mention either; read 09/28/2026 | Confirm with Dynatrace before choosing the Azure Native path |
+| **Azure Cloud Platform Monitoring / Clouds app on an Azure-Native-created environment** | The Azure Native Dynatrace Service page (labelled Dynatrace Classic) does not mention either; read 09/28/2026. [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) (staged rollout from 12/01/2026): *"When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring."* It does not mention the Clouds app | Verify SaaS 1.352 has reached your tenant; until then, and for the Clouds app, confirm with Dynatrace before choosing the Azure Native path |
 | **Egress IP addresses of the Azure-hosted cluster** | No primary source found | Request them from Dynatrace; update firewall and webhook allowlists before cutover |
 | **Parallel AWS polling from two environments** | No documented limit or warning found on the AWS onboarding page (the Azure page does warn) | Keep it short; confirm cost and API-quota implications with the account team |
 | **Commercial overlap** (source commitment vs target consumption; Azure Marketplace billing for Azure Native) | Not a documentation question | Settle with the account team in Phase 0 |

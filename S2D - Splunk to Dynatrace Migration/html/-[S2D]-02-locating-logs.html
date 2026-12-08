@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-02: Locating Logs in Dynatrace</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Before migrating Splunk objects such as dashboards, alerts, or reports, it is essential to verify that the log data referenced in these objects is available in Dynatrace.</p>
@@ -157,11 +157,20 @@ sub { font-size: .8em; vertical-align: baseline; }
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Step | Action | Output |
 |---|--------|--------|
-| 1 | Establish Scope | Infrastructure footprint |
-| 2 | Determine Specifics | Required log sources |
-| 3 | Locate in Dynatrace | DQL verification queries |
+| 1 | Establish Scope | Hosts, clusters, namespaces |
+| 2 | Determine Specifics | SPL discovery queries |
+| 3 | Locate in Dynatrace | DQL validation queries |
 | 4 | Configure Ingest | Ingest rules if needed |
-| 5 | Resolve Discrepancies | Troubleshooting steps |
+| 5 | Resolve Issues | Custom sources, timestamps |
+
+Quick reference queries shown in the diagram:
+
+| Purpose | Query line |
+|---|---|
+| VM logs | `filter matchesPhrase(host.name, "server")` |
+| K8s logs | `filter matchesPhrase(k8s.cluster.name, "prod")` |
+| By source | `filter matchesPhrase(log.source, "/var/log")` |
+| Compare | `summarize count = count(), by:{host.name}` |
 For environments where SVG doesn't render
 -->
 <hr />

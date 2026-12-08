@@ -1,6 +1,6 @@
 # M2S-03: Step 3 — Design: Create Target Architecture
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/01/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 With discovery and strategy complete, it's time to design the target architecture for your Dynatrace SaaS environment. This step produces the technical blueprints that guide every subsequent migration activity—network connectivity, ActiveGate topology, security controls, and high availability.
 
@@ -427,7 +427,7 @@ Dynatrace documents SAML 2.0 federation for SaaS user sign-in. If your Managed e
 
 > **Critical:** Your Identity Provider (IdP) must sign the **entire SAML message**, not just the assertion — Dynatrace answers an assertion-only signature with `400 Bad Request`. **Microsoft Entra ID does not do this by default:** its default for most gallery applications is *Sign SAML assertion*. Change the enterprise application's signing option to **Sign SAML response and assertion**.
 >
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"default option set for most of the gallery applications"*; [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information) — SSO and LDAP row, SaaS column: *"SSO with SAML/SCIM; LDAP via SCIM"*.</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"This default option is set for most of the gallery applications."*; [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information) — SSO and LDAP row, SaaS column: *"SSO with SAML/SCIM; LDAP via SCIM"*.</sub>
 
 ### 4.2 Azure Entra ID Considerations
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-04: Service Dependencies &amp; Flow Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Mapping Your Distributed System</h2>
 <p>This notebook teaches you how to use span data to understand service relationships, analyze request flows, and identify critical dependencies in your system.</p>
@@ -181,8 +181,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 | sort span_count desc
 | limit 50
 </code></pre>
+<p>From SaaS 1.351 (rollout from 11/11/2026), an OpenPipeline rule can also rename the service: <em>&quot;To rename dt.service.name, use OpenPipeline to add a span-processing renaming step.&quot;</em> Unlike the earlier service naming rules, <em>&quot;names set through OpenPipeline are written to the underlying data&quot;</em>, so where your team uses such a rule, <code>dt.service.name</code> on stored spans carries the rule's name. Verify the release has reached your tenant before relying on it.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">SaaS 1.337 release notes (DT docs)</a>. <strong>Dictionary:</strong> <code>dt.service.name</code> (<code>stable</code>; described as equal to the Smartscape service node name), read 10/02/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">SaaS 1.337 release notes (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">SaaS 1.351 release notes (DT docs)</a>. <strong>Dictionary:</strong> <code>dt.service.name</code> (<code>stable</code>; described as equal to the Smartscape service node name), read 10/02/2026.</sub></p>
 </blockquote>
 <hr />
 <h3>SaaS 1.344: Frontend nodes in the service dependency graph</h3>
@@ -464,8 +465,8 @@ fetch spans, from:-1h
 </tr>
 <tr>
 <td><strong>Google Cloud Pub/Sub</strong></td>
-<td><strong>Absent from that supported-libraries list</strong></td>
-<td>Context is <strong>not</strong> propagated for you — the trace breaks silently at each hop</td>
+<td><strong>Absent from that supported-libraries list</strong>; the Java client library has its own opt-in OpenTelemetry tracing (<code>setEnableOpenTelemetryTracing(true)</code>)</td>
+<td>With that option on, the Java client injects W3C context into the message attributes. Without it, context is <strong>not</strong> propagated for you — the trace breaks silently at each hop</td>
 </tr>
 </tbody>
 </table>
@@ -477,7 +478,7 @@ fetch spans, from:-1h
 <p><strong>Symptom to look for:</strong> consumer spans that are <em>root</em> spans. If the queries below show healthy producer <strong>and</strong> consumer volume for a destination but the two never appear in one trace, missing context propagation is the usual cause.</p>
 <p><strong>Span links (SaaS 1.348, rollout start 10/12/2026):</strong> <em>&quot;Distributed Tracing now automatically follows OpenTelemetry span links to surface the full trace chain across async messaging boundaries.&quot;</em> When a consumer span carries span links to its producer, <em>&quot;the app automatically loads the upstream producer traces into the waterfall&quot;</em>, so that consumer root span is followed rather than lost. Verify the release has reached your tenant; until then, the propagation guidance above remains the working path.</p>
 <blockquote>
-<p><sub>Auto-instrumentation coverage varies by language and client version — verify for your own runtime rather than assuming. <strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/tracking-transactions">Span and trace context propagation (DT docs)</a>; <a href="https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/supported-libraries.md">OpenTelemetry Java supported libraries (OpenTelemetry GitHub)</a>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a></sub></p>
+<p><sub>Auto-instrumentation coverage varies by language and client version — verify for your own runtime rather than assuming. <strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/tracking-transactions">Span and trace context propagation (DT docs)</a>; <a href="https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/supported-libraries.md">OpenTelemetry Java supported libraries (OpenTelemetry GitHub)</a>; <a href="https://github.com/googleapis/java-pubsub/blob/main/samples/snippets/src/main/java/pubsub/OpenTelemetryPublisherExample.java">OpenTelemetryPublisherExample (googleapis GitHub)</a>, <a href="https://github.com/googleapis/java-pubsub/blob/main/google-cloud-pubsub/src/main/java/com/google/cloud/pubsub/v1/OpenTelemetryPubsubTracer.java">OpenTelemetryPubsubTracer (googleapis GitHub)</a>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Find message producers (services sending async messages)
 fetch spans, from:-1h

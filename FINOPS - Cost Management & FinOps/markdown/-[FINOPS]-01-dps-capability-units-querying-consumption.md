@@ -1,6 +1,6 @@
 # FINOPS-01: DPS Capability Units and Querying Consumption with DQL
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 01 — DPS Capability Units and Querying Consumption with DQL | **Created:** May 2026 | **Last Updated:** 12/01/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 01 — DPS Capability Units and Querying Consumption with DQL | **Created:** May 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -38,13 +38,13 @@
 
 | Requirement | Details |
 |-------------|---------|
-| **Dynatrace Environment** | SaaS on the Dynatrace Platform Subscription (DPS). Most queries also work on Classic licensing — output reflects DPS-equivalent usage. |
+| **Dynatrace Environment** | SaaS on the Dynatrace Platform Subscription (DPS). Classic licensing reports consumption through its own DDU metrics (*"The following metrics are available for retrieving DDU consumption details per pool via the API"*); verify which billing data your tenant has before reusing these queries. |
 | **Permissions** | `storage:system:read` and `storage:buckets:read` for `fetch dt.system.events`; `storage:metrics:read` for the `dt.billing.*` metric series; `account-management` role at the account level for cross-checking against the Subscription portal. |
 | **Audience** | Platform / Observability Lead (primary); Executive / Procurement (TL;DR and §12). |
 | **Related series** | ORGNZ (bucket strategy, retention), OPLOGS (sampling and ingestion control), AUTOM (Cost Allocation app deployment), ADOPT-05 (optimization roadmap and ROI framing). |
 | **Companion FINOPS entries** | FINOPS-02 (forecasting + anomaly detection on consumption), FINOPS-03 (the Cut / Tune / Filter optimization decision framework). |
 
-> <sub>**Sources:** [iam-policystatements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:system:read`: *"Grants permission to read records from all system tables"*; `storage:buckets:read`: *"Required additionally to a table permission."*</sub>
+> <sub>**Sources:** [iam-policystatements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `storage:system:read`: *"Grants permission to read records from all system tables"*; `storage:buckets:read`: *"Required additionally to a table permission."*; [Davis data units (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units).</sub>
 
 <a id="short-answer"></a>
 ## 1. Short Answer
@@ -107,7 +107,7 @@ A common analysis mistake is summing across capabilities — e.g., `total = sum(
 
 The conversion factors (units → subscription currency) are in the rate card attached to the customer's DPS agreement and are also surfaced in the Account Management portal's Cost Overview. They are not exposed via DQL — that's a deliberate separation. DQL gives raw consumption; the portal does the currency math.
 
-> <sub>**Sources:** [Dynatrace Platform Subscription (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-platform-subscription), [DPS Hosts (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-hosts), [DPS Application Security (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appsec), [DPS Log Management (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-log-management), [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics), [DPS Traces (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-traces), [DPS Automation (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-automation), [DPS AppEngine Functions (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appfunctions). The per-capability category taxonomy matches the layout of the official [DPS Usage Details DEMO dashboard](https://docs.dynatrace.com/docs/shortlink/dynatrace-platform-subscription).</sub>
+> <sub>**Sources:** [Dynatrace Platform Subscription (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-platform-subscription), [DPS Hosts (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-hosts), [DPS Application Security (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appsec), [DPS Log Management (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-log-management), [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics), [DPS Traces (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-traces), [DPS Automation (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-automation), [DPS AppEngine Functions (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appfunctions). The per-capability category taxonomy follows the layout of the DPS Usage Details DEMO dashboard, which the docs no longer link (§13).</sub>
 
 <a id="data-surfaces"></a>
 ## 3. Two Data Surfaces — `dt.system.events` and `dt.billing.*`
@@ -213,7 +213,7 @@ timeseries hourlyUsage = sum(dt.billing.full_stack_monitoring.usage, rate:1h),
   from:-24h, interval:1h
 ```
 
-The `rate:1h` parameter normalizes the metric to hourly rate regardless of the underlying ingestion interval. This is the canonical hourly-trend pattern from the official DEMO dashboard.
+The `rate:1h` parameter normalizes the metric to hourly rate regardless of the underlying ingestion interval. This hourly-trend pattern was originally adapted from the DPS Usage Details DEMO dashboard, which the docs no longer link (§13).
 
 **Worked example — all host categories combined for a single hourly comparison:**
 
@@ -298,7 +298,7 @@ fetch dt.system.events, from:-7d
 | sort total_gib desc
 ```
 
-**Worked example — hourly log retention bytes per bucket (the canonical area-chart pattern from the DEMO dashboard):**
+**Worked example — hourly log retention bytes per bucket (an area-chart pattern originally adapted from the DPS Usage Details DEMO dashboard; see §13):**
 
 ```dql
 // Log Retain — hourly bytes per bucket, area-chart input
@@ -330,7 +330,7 @@ fetch dt.system.events, from:-7d
 The account-level equivalent is **Account Management → Subscription → Overview → Cost and usage details → Usage summary → Data Egress**, or the Account Management API `GET /subscriptions/{subscriptionId}/usage`. Because forwarding *is* the cost driver, the optimization levers are *filter before you forward* and *minimize the destination count* — the same shape as the FINOPS-03 Cut / Tune / Filter framework.
 
 
-> <sub>**Sources:** [DPS Log Management (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-log-management), [DPS Events (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-events), [DPS Traces (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-traces), [Data Egress (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/data/dps-data-egress). The hourly-area-chart pattern is lifted verbatim from the [DPS Usage Details DEMO dashboard](https://docs.dynatrace.com/docs/shortlink/dynatrace-platform-subscription) (Log-Retain tile). The Log / Trace / Retain queries are verified live on a SaaS tenant (2026-05-19); the **Data Egress query is doc-cited, not live-validated** — egress was not configured on the validation tenant, so verify the `event.type` and `billed_bytes` shape in your own tenant once forwarding is enabled.</sub>
+> <sub>**Sources:** [DPS Log Management (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-log-management), [DPS Events (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-events), [DPS Traces (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-traces), [Data Egress (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/data/dps-data-egress). The hourly-area-chart pattern was originally adapted from the DPS Usage Details DEMO dashboard's Log-Retain tile, which the docs no longer link (§13). The Log / Trace / Retain queries are verified live on a SaaS tenant (2026-05-19); the **Data Egress query is doc-cited, not live-validated** — egress was not configured on the validation tenant, so verify the `event.type` and `billed_bytes` shape in your own tenant once forwarding is enabled.</sub>
 
 <a id="count-based"></a>
 ## 7. Querying Count-Based Capabilities
@@ -408,7 +408,7 @@ fetch dt.system.events, from:-7d
 
 Metrics ingestion is the most subtle capability because it has **included quotas**. Each GiB of memory monitored under Full-Stack Monitoring grants 900 included metric data points per 15-minute interval; each host monitored under Infrastructure Monitoring grants 1,500. Billable Metrics-Ingest is *only the portion of total data points that exceeds the included allowance*.
 
-This is the canonical query from the official DEMO dashboard — annotated:
+This query was originally adapted from the DPS Usage Details DEMO dashboard, which the docs no longer link (§13). Annotated:
 
 ```dql
 // Metrics-Ingest — billable usage after included-quota subtraction
@@ -449,7 +449,7 @@ fetch dt.system.events, from:-7d
 4. **`kind: leftOuter`** — `other`-source data has no matching included quota; `leftOuter` keeps those rows with `null` included_usage; the next two `fieldsAdd` lines handle that case.
 5. **The 4-hour lag** — Metrics-Ingest's `usage.start` is approximately 4 hours behind `timestamp`. Query timeframes shorter than 4 hours will show incomplete data. Always query at least the last 4 hours.
 
-> <sub>**Sources:** Pattern lifted from the [DPS Usage Details DEMO dashboard](https://docs.dynatrace.com/docs/shortlink/dynatrace-platform-subscription) Metrics tile — verbatim including the `4 * 900` / `4 * 1500` constants. [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics). [Full-Stack Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/full-stack-monitoring) — *"Every contributing GiB of host or application memory adds 900 custom metric data points in each 15-minute interval."* [Infrastructure Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/infrastructure-monitoring) — *"For each host, 1,500 custom metric data points are included in each 15-minute interval."* Re-executed 10/05/2026 (7 days, no notifications): `fullstack` billed 0, `other` billed 43,195,590 data points. The 4-hour lag caveat is verbatim from the demo dashboard's documentation tile. **Softened:** the `900` / `1500` constants are platform-billing-model values that may change in future DPS rate-card revisions — verify against current docs before relying on them in production reporting.</sub>
+> <sub>**Sources:** Pattern originally adapted from the DPS Usage Details DEMO dashboard's Metrics tile, which the docs no longer link (§13); the `900` / `1500` constants are cited below. [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics). [Full-Stack Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/full-stack-monitoring) — *"Every contributing GiB of host or application memory adds 900 custom metric data points in each 15-minute interval."* [Infrastructure Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/infrastructure-monitoring) — *"For each host, 1,500 custom metric data points are included in each 15-minute interval."* Re-executed 10/05/2026 (7 days, no notifications): `fullstack` billed 0, `other` billed 43,195,590 data points. **Derived:** the 4-hour lag caveat comes from the tenant: `timestamp − usage.start` on Metrics - Ingest & Process records (7 days, 2,688 records, 12/05/2026) measured p05 201.8 min, p50 224.9 min, max 247.8 min. **Softened:** the `900` / `1500` constants are platform-billing-model values that may change in future DPS rate-card revisions — verify against current docs before relying on them in production reporting.</sub>
 
 <a id="query-side"></a>
 ## 9. Query-Side Billing — Chargeback by App and User
@@ -622,7 +622,7 @@ If your DQL total deviates from the portal by more than ~15% for the same period
 <a id="bootstrap"></a>
 ## 13. Bootstrap from the Ready-Made Usage Dashboards
 
-Dynatrace ships ready-made **usage dashboards** built on the same billing events this notebook queries: **Usage - Overview** (every rate-card capability, trend, and cost-center breakdown) plus drill-downs — **Usage - Traces**, **Usage - Logs**, **Usage - Metrics**, and **Usage - Full-Stack**. They are the fastest way to get started:
+Dynatrace ships ready-made **usage dashboards** built on the same billing events this notebook queries: **Usage - Overview** (every rate-card capability, trend, and cost-center breakdown) plus drill-downs — **Usage - Traces**, **Usage - Logs**, **Usage - Metrics**, and **Usage - Full-Stack**; category drill-downs **Usage - Real User Monitoring**, **Usage - Synthetic Monitoring** and **Usage - Application Security**; and a dashboard for agentic AI consumption. They are the fastest way to get started:
 
 1. In Dynatrace, go to **Dashboards → Ready-made** and search for **Usage - Overview**. Viewing them needs `storage:system:read`.
 2. Ready-made dashboards are read-only — save a copy to get an editable version in your tenant.
@@ -632,7 +632,7 @@ Dynatrace ships ready-made **usage dashboards** built on the same billing events
 
 The queries in §§5–9 were originally adapted from the tiles of the **DPS Usage Details DEMO dashboard**, which earlier revisions of this entry described as linked from the License overview. That page (re-read 09/28/2026) no longer links it, so treat the ready-made Usage dashboards above as the maintained starting point and cross-check the §§5–9 patterns against their tiles when they change.
 
-> <sub>**Sources:** [Ready-made usage dashboards (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/view/usage-dashboards) — the data *"includes billing usage events and query execution events"*; [Ready-made dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/ready-made-documents/ready-made-dashboards) — *"Save a copy and customize your copy"*.</sub>
+> <sub>**Sources:** [Ready-made usage dashboards (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/view/usage-dashboards) — the data *"includes billing usage events and query execution events"*, *"Usage - Real User Monitoring, Usage - Synthetic Monitoring, and Usage - Application Security: drill-down dashboards for capability categories that combine several rate card capabilities."*, *"and a dashboard for agentic AI consumption"* (read 12/04/2026); [Ready-made dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/ready-made-documents/ready-made-dashboards) — *"Save a copy and customize your copy"*.</sub>
 
 <a id="recommendation"></a>
 ## 14. Recommended Approach

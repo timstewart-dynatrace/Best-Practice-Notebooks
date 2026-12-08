@@ -1,6 +1,6 @@
 # AUTOM-03: Monaco Configuration-as-Code
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 11/21/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/05/2026
 
 Monaco (Monitoring as Code) is Dynatrace's official CLI tool for configuration management. It uses YAML files to define configurations and supports version control, CI/CD integration, and multi-environment deployments.
 
@@ -175,7 +175,7 @@ monaco download \
 ## 3. Project Structure
 ### Recommended Layout
 
-```
+```text
 dynatrace-config/
 ├── manifest.yaml              # Projects and target environments (environmentGroups)
 └── projects/
@@ -331,26 +331,20 @@ configs:
   "name": "{{ .name }}",
   "rules": [
     {
-      "type": "SERVICE",
       "enabled": true,
-      "conditions": [
-        {
-          "key": {
-            "type": "STATIC",
-            "attribute": "SERVICE_TAGS"
-          },
-          "comparisonInfo": {
-            "type": "TAG",
+      "type": "ME",
+      "attributeRule": {
+        "entityType": "SERVICE",
+        "serviceToHostPropagation": false,
+        "serviceToPGPropagation": false,
+        "conditions": [
+          {
+            "key": "SERVICE_TAGS",
             "operator": "EQUALS",
-            "value": {
-              "context": "CONTEXTLESS",
-              "key": "environment",
-              "value": "production"
-            },
-            "negate": false
+            "tag": "environment:production"
           }
-        }
-      ]
+        ]
+      }
     }
   ]
 }
@@ -379,15 +373,30 @@ configs:
   "name": "{{ .name }}",
   "rules": [
     {
-      "type": "SERVICE",
       "enabled": true,
+      "type": "ME",
       "valueFormat": "{Service:DetectedName}",
-      "propagationTypes": ["SERVICE_TO_PROCESS_GROUP_LIKE"],
-      "conditions": []
+      "valueNormalization": "Leave text as-is",
+      "attributeRule": {
+        "entityType": "SERVICE",
+        "serviceToHostPropagation": false,
+        "serviceToPGPropagation": true,
+        "conditions": [
+          {
+            "key": "SERVICE_TAGS",
+            "operator": "TAG_KEY_EQUALS",
+            "tag": "environment"
+          }
+        ]
+      }
     }
   ]
 }
 ```
+
+Both templates use the Settings 2.0 rule shape these schemas accept — rule `type` `ME` with an `attributeRule` holding the entity type, the propagation flags and one to 30 `conditions`. The classic Configuration API shape — rule `type` `SERVICE`, `key: {type, attribute}` plus `comparisonInfo` — is not accepted. AUTOM-02 §4 explains the field rules and how to check a payload with `validateOnly=true` before you deploy it.
+
+> <sub>**Sources:** [Management zones schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones) — rule `type` *"The element has these enums ME DIMENSION SELECTOR"*; [Auto-tagging schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-tags-auto-tagging) — rule `type` *"The element has these enums ME SELECTOR"*; schema definitions vendored in the Terraform provider v1.109.0 (Dynatrace GitHub): [`builtin:management-zones`](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/managementzones/schema.json), [`builtin:tags.auto-tagging`](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/tags/autotagging/schema.json) — `conditions` `minObjects` 1, `tag` required for `*_TAGS` keys, read 12/05/2026.</sub>
 
 ### Using Variables
 
@@ -744,7 +753,7 @@ Monaco configurations for ingesting CI/CD pipeline events via OpenPipeline:
 | Repository | Description |
 |------------|-------------|
 | [monaco-self-paced-exercises](https://github.com/dynatrace-ace/monaco-self-paced-exercises) | 6 structured exercises: install, auto-tag, download, variables, delete/restore, linking configs |
-| [monaco-demo](https://github.com/dt-demos/monaco-demo) | Working GitHub Actions workflow for Monaco deploy with "crawl-walk-run" adoption methodology |
+| [monaco-demo](https://github.com/dt-demos/monaco-demo) | A **Monaco v1** project (`environments.yml` with `{{ .Env.… }}`, `monaco-runner:release-v1.6.0`); Monaco v1 is no longer supported, and Monaco v2 needs the project converted first. Useful for its "crawl-walk-run" adoption approach; for a working v2 pipeline see **AUTOM-97** §11 or **AUTOM-07** §3 |
 
 > **Note:** Monaco v1 (`dynatrace-oss/dynatrace-monitoring-as-code`) is no longer supported. Current Monaco releases have no conversion command: *"The last Monaco version to support the convert command is Monaco version 2.19.0."* Either run Monaco 2.19.0's `convert` per the [migrating to v2 guide (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/guides/migrating-to-v2), or re-run `monaco download` against the source tenant.
 

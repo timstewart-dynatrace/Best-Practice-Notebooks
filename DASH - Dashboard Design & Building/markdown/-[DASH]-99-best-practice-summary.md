@@ -1,10 +1,10 @@
 # DASH-99: Best Practice Summary
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
-This notebook consolidates every actionable best practice from the DASH series (DASH-01 through DASH-07) into a single definitive reference. Each practice specifies exactly what to set, with no ambiguity. Use this as a checklist when building, auditing, or reviewing Dynatrace dashboards.
+This notebook consolidates every actionable best practice from the DASH series (DASH-01 through DASH-07) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment. Use this as a checklist when building, auditing, or reviewing Dynatrace dashboards.
 
 ---
 
@@ -159,7 +159,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 | 67 | Use List variables for fixed sets: namespaces, log levels, environments | Values discovered from actual data via DQL; switch to a DQL variable when the set changes often | Recommended | DASH-06 |
 | 68 | Reference the variable key, not its display name | DQL uses the key, derived from the name with every non-alphanumeric character replaced by `_`. Keep keys lowercase with underscores: `$k8s_namespace`, `$service`, `$environment` | Critical | DASH-06 |
 | 69 | Reference variables in filter clauses | `filter dt.entity.host == $host` for DQL entity variables; `filter k8s.namespace.name == $namespace` for List or Free-text; `filter in(loglevel, array($log_levels))` for multi-select Never wrap `$var` in quotes — the substitution adds them | Critical | DASH-06 |
-| 70 | Provide an "All" option on every variable | Let users remove the filter to see aggregate data | Recommended | DASH-06 |
+| 70 | Turn on Multi-select where users need several values at once | Users can select several values at once; filter tiles with `in(field, array($var))` (practice 69) | Recommended | DASH-06 |
 | 71 | Use the same variable name across all related tiles | Ensures filter propagation: changing the dropdown updates every tile that references it | Critical | DASH-06 |
 | 72 | Chain variables for hierarchical filtering | Second variable's query-based options reference the first variable (e.g., cluster > namespace) | Optional | DASH-06 |
 | 73 | Build Golden Signals template dashboards | One variable-driven template with Latency, Traffic, Errors, Saturation sections. Works for any service | Recommended | DASH-06 |
@@ -178,7 +178,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 | 79 | Executive weekly review refresh | Set to manual | Optional | DASH-02 |
 | 80 | Never set refresh below 1 minute | Aggressive refresh on complex queries causes unnecessary load. Start at 5 min, decrease only if critical | Critical | DASH-02 |
 | 81 | Use `limit` on all top-N queries | Always append `\| limit N` (10-20) to prevent unbounded result sets in tiles | Critical | DASH-04, DASH-05 |
-| 82 | Use `filterOut` instead of `not` for negation filters | `filterOut loglevel == "NONE"` is faster than `filter not loglevel == "NONE"` | Recommended | DASH-04 |
+| 82 | Use `filterOut` instead of `not` for negation filters | `filterOut loglevel == "NONE"` keeps records with no `loglevel`; `filter not loglevel == "NONE"` drops them. Per [filtering commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/filtering-commands): *"filterOut x keeps records where x is null. filter not x removes records where x is null."* | Recommended | DASH-04 |
 
 <a id="sharing-and-permissions"></a>
 

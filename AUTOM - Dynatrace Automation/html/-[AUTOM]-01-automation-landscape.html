@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-01: Automation Landscape</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <p>Dynatrace provides multiple ways to automate configuration management and operational tasks. This series covers all major automation options, helping you choose the right approach for your needs.</p>
 <hr />
@@ -928,7 +928,7 @@ For environments where SVG doesn't render
 <p>Two paths, picked by target:</p>
 <p><strong>Target = Terraform repo (most common for a Terraform shop):</strong></p>
 <ol>
-<li><code>terraform-provider-dynatrace -export</code> — pulls every supported resource directly into HCL. Output lands in <code>DYNATRACE_TARGET_FOLDER</code> (defaults to <code>.configuration/</code>). Use <code>-flat</code> for a single directory; default is a module structure. Use <code>-list-exclusions</code> to see what's excluded by default (notably dashboards — opt in explicitly when you want them). Add <code>-admin-access</code> (requires the <code>settings:objects:admin</code> permission) so OpenPipeline resources owned by other users are exported too — without it only the current user's are.</li>
+<li><code>terraform-provider-dynatrace -export</code> — pulls every supported resource directly into HCL. Output lands in <code>DYNATRACE_TARGET_FOLDER</code>; when it is unset, the provider binary writes to <code>./configuration/</code> (its export code reports <em>&quot;using folder 'configuration' as default&quot;</em>), while the docs page names <code>.configuration</code>. Set the variable to be explicit. Use <code>-flat</code> for a single directory; default is a module structure. Use <code>-list-exclusions</code> to see what's excluded by default (notably dashboards — opt in explicitly when you want them). Add <code>-admin-access</code> (requires the <code>settings:objects:admin</code> permission) so OpenPipeline resources owned by other users are exported too — without it only the current user's are.</li>
 <li>Review and clean up — the export produces <code>.flawed/</code> for deprecated configs and <code>.requires_attention/</code> (the docs page spells it <code>.required_attention</code>; AUTOM-04 § 8 quotes the utility source) for items missing essentials (e.g., credential payloads the API can't return). Triage both.</li>
 <li>Commit to Git as your <em>source-of-truth</em> baseline.</li>
 <li>From here you're on the standard Terraform workflow — <code>terraform plan</code> shows drift vs the tenant; <code>terraform apply</code> reconciles. See AUTOM-04 + AUTOM-09 for the operational layer.</li>
@@ -948,7 +948,8 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands">Dynatrace Terraform provider export utility (DT docs)</a> — <em>&quot;./terraform-provider-dynatrace -export -ref -exclude dynatrace_platform_slo dynatrace_automation_workflow&quot;</em>; <em>&quot;-admin-access : Export OpenPipeline resources of all owners, not just the current user's. Requires the settings:objects:admin permission.&quot;</em>; module-structure vs <code>-flat</code>; <code>.flawed</code> / <code>.requires_attention</code> triage dirs; default exclusions.</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands">Dynatrace Terraform provider export utility (DT docs)</a> — <em>&quot;./terraform-provider-dynatrace -export -ref -exclude dynatrace_platform_slo dynatrace_automation_workflow&quot;</em>; <em>&quot;-admin-access : Export OpenPipeline resources of all owners, not just the current user's. Requires the settings:objects:admin permission.&quot;</em>; module-structure vs <code>-flat</code>; <code>.flawed</code> / <code>.requires_attention</code> triage dirs; default exclusions; <em>&quot;If not set, the default directory .configuration is used.&quot;</em></sub></li>
+<li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/initialize.go"><code>dynatrace/export/initialize.go</code> (Dynatrace GitHub)</a> — <em>&quot;The environment variable DYNATRACE_TARGET_FOLDER has not been set - using folder 'configuration' as default&quot;</em>. <strong>Derived:</strong> the docs page and the binary name different default folders (read 12/04/2026); setting the variable avoids depending on either.</sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/generic_setting.md"><code>dynatrace_generic_setting</code> (Dynatrace GitHub)</a> — <em>&quot;The resource <code>dynatrace_generic_setting</code> covers configuration for Schemas contributed by Custom Platform Apps&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code">Monaco repo README (Dynatrace GitHub)</a> — confirms Monaco and Terraform provider are separate tools; no built-in conversion. <strong>Observed 09/28/2026:</strong> GitHub repository searches for <code>monaco to terraform</code>, <code>monaco terraform dynatrace</code>, <code>dynatrace monaco convert</code> and <code>dynatrace monaco migration</code> returned no Monaco-to-Terraform converter (first checked 05/12/2026). An absence in search results is an observation, not a guarantee — re-check before relying on it.</sub></li>
 </ul>
@@ -964,9 +965,9 @@ For environments where SVG doesn't render
 <ol>
 <li><strong>Install the Terraform CLI</strong> — see <strong>AUTOM-04 §2 Getting Started</strong> for OS-specific install commands.</li>
 <li><strong>Configure the Dynatrace provider</strong> — see <strong>AUTOM-04 §3 Provider Configuration</strong>. Set <code>DYNATRACE_ENV_URL</code> + a Platform Token (<code>dt0s16</code>) for platform resources (workflows, documents, segments, buckets, OpenPipeline). Add a classic API Token (<code>dt0c01</code>) for classic resources — the provider documents that platform tokens cannot be used for them — and for the resources its v1.88.0 release moved to API-token-only (16 resources incl. synthetic and network monitors, SLOs, credentials and network zones; full list in the provider v1.88.0 release notes). IAM resources need an OAuth client. Classic API tokens no longer exist once the environment is on Latest Dynatrace.</li>
-<li><strong>Bulk-export the tenant's existing config to HCL</strong> — run <code>terraform-provider-dynatrace -export</code> (the provider's built-in export utility — <strong>NOT</strong> <code>terraform import</code>, which is per-resource). Output lands in <code>.configuration/</code>; triage <code>.flawed/</code> (deprecated configs) and <code>.requires_attention/</code> (sensitive fields the API can't return) before committing. See <strong>AUTOM-04 §8 Next Steps</strong> for invocation details and <strong>AUTOM-01 §5 bulk-download workflow</strong> for the full triage flow.</li>
+<li><strong>Bulk-export the tenant's existing config to HCL</strong> — run <code>terraform-provider-dynatrace -export</code> (the provider's built-in export utility — <strong>NOT</strong> <code>terraform import</code>, which is per-resource). Output lands in <code>DYNATRACE_TARGET_FOLDER</code>, or <code>./configuration/</code> if unset; triage <code>.flawed/</code> (deprecated configs) and <code>.requires_attention/</code> (sensitive fields the API can't return) before committing. See <strong>AUTOM-04 §8 Next Steps</strong> for invocation details and <strong>AUTOM-01 §5 bulk-download workflow</strong> for the full triage flow.</li>
 <li><strong>Stand up the repo layout</strong> — choose single-repo (<code>modules/</code> + <code>envs/</code>) or two-repo (modules separate from consumer). See <strong>AUTOM-09 §2 Opinionated Repo Layout</strong>.</li>
-<li><strong>Configure the state backend</strong> — S3+DynamoDB, GCS, Azure Storage, or HCP Terraform. See <strong>AUTOM-09 §3 State Backend Setup</strong> for <code>backend.tf</code> examples per backend.</li>
+<li><strong>Configure the state backend</strong> — S3 (native locking with <code>use_lockfile</code>; DynamoDB-based locking is deprecated), GCS, Azure Storage, or HCP Terraform. See <strong>AUTOM-09 §3 State Backend Setup</strong> for <code>backend.tf</code> examples per backend.</li>
 <li><strong>Lock down version constraints</strong> — <code>required_providers</code> + <code>~&gt;</code> constraint discipline. See <strong>AUTOM-09 §4 Provider Configuration and Version Discipline</strong>.</li>
 <li><strong>Modularize repeated patterns</strong> — start with one module per resource family (management-zone, alerting-profile, slo). See <strong>AUTOM-09 §5 Module Strategy</strong>.</li>
 <li><strong>Establish multi-environment promotion</strong> — directory-per-env with shared modules + per-env tfvars. See <strong>AUTOM-09 §6 Multi-Environment Promotion</strong>.</li>
@@ -1029,6 +1030,7 @@ For environments where SVG doesn't render
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases/tag/v1.88.0">Terraform provider v1.88.0 release notes (Dynatrace GitHub)</a> — <em>&quot;For these resources, an API token must be provided&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Monaco manage resources (DT docs)</a> — <em>&quot;Access tokens and platform tokens are not interchangeable.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens to platform tokens (DT docs)</a> — (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
+<li><sub><a href="https://developer.hashicorp.com/terraform/language/backend/s3">S3 backend (HashiCorp)</a> — <em>&quot;DynamoDB-based locking is deprecated and will be removed in a future minor version.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <hr />
@@ -1192,7 +1194,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Governance</strong></td>
-<td>Built-in guardrails for supervised or autonomous operation</td>
+<td>Policy guardrails; built-in agents run approved actions (Preview). Autonomous operation is the announced direction (Perform 2026)</td>
 </tr>
 <tr>
 <td><strong>Use Case</strong></td>
@@ -1201,7 +1203,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><strong>Note:</strong> Dynatrace Intelligence Agents represent a shift from rule-based automation (Workflows, Monaco, Terraform) to AI-driven autonomous operations. They complement existing tools rather than replacing them.</p>
+<p><strong>Note:</strong> Dynatrace Intelligence Agents represent a shift from rule-based automation (Workflows, Monaco, Terraform) to AI-driven operations. The Perform 2026 announcement (01/28/2026) describes a path that <em>&quot;advances them toward autonomous operations while ensuring teams remain firmly in control&quot;</em>. They complement existing tools rather than replacing them.</p>
 </blockquote>
 <h3>Dynatrace MCP Server</h3>
 <p>The <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp">Dynatrace MCP Server</a> implements the Model Context Protocol (MCP), enabling AI assistants (Claude, GitHub Copilot, Amazon Q) to interact with Dynatrace using natural language.</p>
@@ -1266,6 +1268,7 @@ For environments where SVG doesn't render
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence">Dynatrace Intelligence (DT docs)</a> — <em>&quot;Dynatrace Intelligence can propose and run approved actions through agentic workflows and built-in agents operating under policy guardrails&quot;</em> (marked Preview on the page)</sub></li>
+<li><sub><a href="https://www.dynatrace.com/news/press-release/dynatrace-intelligence-redefines-observability/">Dynatrace Intelligence press release (Dynatrace)</a> — <em>&quot;unveiled Dynatrace Intelligence, a new agentic operations system that fuses deterministic and agentic AI&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;Every request to the MCP server needs a bearer token in the authorization header.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/dynatrace-mcp">dynatrace-mcp README (Dynatrace GitHub)</a> — <em>&quot;This repository is deprecated. Version 2.1.2 was the final release — no further updates will be made.&quot;</em></sub></li>
 </ul>

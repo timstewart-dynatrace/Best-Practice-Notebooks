@@ -1,6 +1,6 @@
 # M2S-95 LAB: Terraform for Managed-to-SaaS Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/01/2026
+> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/07/2026
 
 An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.
 
@@ -181,7 +181,7 @@ Dynatrace documents an explicit list of settings that cannot be migrated automat
 |----------|-------|
 | **Identity and access** | Account management — users, groups, permissions, IAM policies |
 | **Notifications** | Problem notifications (Jira, OpsGenie, PagerDuty, Trello, VictorOps, xMatters); push notifications via the Dynatrace mobile app |
-| **Application observability** | Metrics not linked to instances; rage-click configuration; JavaScript error configuration; mobile symbolication; request naming order; merged services; key requests and their references; server-side deep-monitoring exclusions (noisy exceptions, URLs, SQL bind variables) |
+| **Application observability** | Metrics not linked to instances; rage-click configuration; JavaScript error configuration; mobile symbolication; request naming order; merged services; key requests and their references; server-side deep-monitoring settings (real-time updates to Java and PHP services; exclude noisy exceptions; exclude incoming web request URLs; capture SQL bind variables) |
 | **Saved analysis** | Multi-dimensional analysis saved views; Data Explorer saved queries |
 | **Service detection** | Custom service rules order |
 | **Entity management** | Remote environments; custom devices; manually applied entity tags; custom entity names and descriptions, including process groups |
@@ -192,7 +192,7 @@ Dynatrace documents an explicit list of settings that cannot be migrated automat
 
 Grail buckets, segments, OpenPipeline pipelines, Workflows, and Gen3 documents (dashboards and notebooks as documents) have no counterpart on Managed. These are **net-new authorship** on the SaaS side, not migration. They belong to M2S-08 (Expand) and are the reason the M2S journey does not end at cutover.
 
-Bucket design in particular must be settled **before first ingest** (M2S-04 §5) — retention and routing decisions are difficult to unwind once data has landed. ORGNZ covers the design.
+Bucket design in particular must be settled **before first ingest** (M2S-04 §2) — retention and routing decisions are difficult to unwind once data has landed. ORGNZ covers the design.
 
 <a id="exporting"></a>
 ## 4. Exporting from the Managed Cluster
@@ -222,7 +222,7 @@ export DYNATRACE_TARGET_FOLDER="./m2s-export"
 
 ### 4.2 Required API token scopes
 
-Create the source token with exactly these scopes:
+Create the source token with at least these scopes:
 
 | Scope | Covers |
 |-------|--------|
@@ -232,8 +232,11 @@ Create the source token with exactly these scopes:
 | `CaptureRequestData` | Request attributes and data privacy |
 | `credentialVault.read`, `credentialVault.write` | Credential vault objects (metadata only — not secret values) |
 | `networkZones.read`, `networkZones.write` | Network zones |
+| `slo.read`, `slo.write` | SLOs (`dynatrace_slo_v2`) |
 
 > Export is a read operation, but the utility requires the paired write scopes. Grant them on a token that is created for the migration and revoked when it completes.
+
+> <sub>**Sources:** [Export utility (DT docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/terraform/guides/export-utility) — *"Access token with at least the following permissions"*; [dynatrace_slo_v2 (dynatrace-oss GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md) — *"This resource requires the API token scopes Read SLO (slo.read), Write SLO (slo.write)"*.</sub>
 
 ### 4.3 Running the export
 
@@ -393,7 +396,7 @@ This LAB is an appendix, not a tenth step. Every action above belongs to an exis
 <a id="manual-remainder"></a>
 ## 8. The Manual Remainder
 
-M2S-02 discusses the "90/10" shorthand, which it calls folklore rather than a documented ratio: roughly 90% of configuration migrates automatically, and the remaining 10% consumes 90% of the manual effort. Terraform does not change that ratio — it changes *where the 10% shows up*, moving it from the Assistant's deploy-results screen into your repository.
+M2S-02 discusses the "90/10" shorthand, which it calls folklore rather than a documented ratio: roughly 90% of configuration migrates automatically, and the remaining 10% consumes 90% of the manual effort. Whatever the split in your environment, Terraform does not shrink the manual remainder — it changes *where it shows up*, moving it from the Assistant's deploy-results screen into your repository.
 
 Handle each class deliberately:
 
@@ -427,6 +430,7 @@ If the Assistant performed the migration, the target now holds configuration tha
 # Point at the SaaS target and export what is actually there
 export DYNATRACE_ENV_URL="https://{your-tenant}.live.dynatrace.com"
 export DYNATRACE_PLATFORM_TOKEN="$SAAS_PLATFORM_TOKEN"
+export DYNATRACE_API_TOKEN="$SAAS_API_TOKEN"   # classic resources
 export DYNATRACE_HTTP_OAUTH_PREFERENCE=true
 
 # -import-state adopts existing objects into Terraform state
@@ -563,7 +567,7 @@ Rolling back Terraform means reverting the repository to the previous commit and
 | **Redirect method determines config survival** | Uninstall/reinstall generates new entity IDs and silently orphans entity-scoped configuration |
 | **Entity-dependent config applies twice** | Once before discovery, again after — endpoints validate entity existence |
 | **Read `.flawed` and `.requires_attention`** | They are the export utility's inventory of what the migration will not do for you |
-| **The manual remainder is unchanged** | Terraform relocates the 10%, it does not shrink it — but it makes the rebuild permanent |
+| **The manual remainder is unchanged** | Terraform relocates the manual remainder, it does not shrink it — but it makes the rebuild permanent |
 | **Every migration needs section 9** | Even an Assistant-only migration should end with `-import-state` adoption and drift detection |
 
 ### Next Steps

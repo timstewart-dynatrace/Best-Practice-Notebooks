@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-03: NoSQL Database Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>This notebook covers monitoring NoSQL databases with Dynatrace, including document stores (MongoDB, Cosmos DB), key-value stores (DynamoDB), and wide-column stores (Cassandra). You will learn how to analyze operation performance, read/write ratios, collection-level metrics, and replica health using distributed trace spans.</p>
+<p>This notebook covers monitoring NoSQL databases with Dynatrace, including document stores (MongoDB, Cosmos DB), key-value stores (DynamoDB), and wide-column stores (Cassandra). You will learn how to analyze operation performance, read/write ratios, and collection-level metrics using distributed trace spans.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -243,11 +243,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Document Store</td>
 <td><code>couchbase</code></td>
 <td><code>get</code>, <code>upsert</code>, <code>query</code>, <code>search</code></td>
-<td>Memory-first, N1QL query language</td>
+<td>Memory-first, SQL++ query language (formerly N1QL)</td>
 </tr>
 </tbody>
 </table>
 <p>Let's discover which NoSQL databases are active in your environment.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.couchbase.com/server/current/n1ql/n1ql-language-reference/index.html">SQL++ language reference (Couchbase docs)</a> — <em>&quot;The Couchbase implementation of SQL++ was formerly known as N1QL.&quot;</em></sub></p>
+</blockquote>
 <p><em>In community practice the thresholds in this notebook are the values teams converge on as starting points — Dynatrace publishes none of them. Treat each as a first guess to tune against your own baseline, not a recommended setting.</em></p>
 <pre><code class="language-dql">// Field names corrected 08/12/2026 — pre-1.0 OpenTelemetry database semconv names had been
 // used throughout, and none of them has a row in the semantic dictionary (older OTel
@@ -275,7 +278,7 @@ fetch spans, from:-1h
 </code></pre>
 <p><a id="mongodb-monitoring"></a></p>
 <h2>2. MongoDB Monitoring</h2>
-<p>MongoDB is the most widely used document database. Dynatrace captures MongoDB operations through the official MongoDB driver instrumentation, providing visibility into query patterns, collection access, and replica set behavior.</p>
+<p>MongoDB is a document database. Dynatrace captures MongoDB operations through the official MongoDB driver instrumentation, providing visibility into query patterns, collection access, and which server (<code>server.address</code>) each call reached.</p>
 <h3>Key MongoDB Span Attributes</h3>
 <table>
 <thead>
@@ -436,7 +439,7 @@ fetch spans, from:-1h
 </code></pre>
 <pre><code class="language-dql">// Read/Write ratio trend over time — detect shifting workload patterns
 fetch spans, from:-6h
-| filter in(db.system, {&quot;mongodb&quot;, &quot;dynamodb&quot;, &quot;cassandra&quot;, &quot;cosmosdb&quot;})
+| filter in(db.system, {&quot;mongodb&quot;, &quot;dynamodb&quot;, &quot;cassandra&quot;, &quot;cosmosdb&quot;, &quot;couchbase&quot;})
 | fieldsAdd operation = coalesce(db.operation.name, code.function)
 | filter isNotNull(operation)
 | fieldsAdd rw_type = if(

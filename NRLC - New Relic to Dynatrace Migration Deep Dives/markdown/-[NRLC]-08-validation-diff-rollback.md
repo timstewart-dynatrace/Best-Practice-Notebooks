@@ -1,6 +1,6 @@
 # NRLC-08: Validation, Diff & Rollback
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 11/30/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -133,6 +133,8 @@ The `Dynatrace-NewRelic` CLI has **no** NR-vs-DT result comparison. Its `migrate
 python3 migrate.py audit --baseline ./output/transformed/dynatrace_config.json --output drift.json
 ```
 
+> **Known tool behaviour (commit `78cbfce`, the tool's `main` on 12/04/2026):** `audit` matches anomaly detectors on `value.name` ([audit.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/audit.py)), but the detectors the tool imports carry `value.title` and no `name` ([alert_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/alert_transformer.py)). So every migrated detector is reported `DELETED`, its live copy `EXTRA`, and the command exits 1 even after a clean import. Every migrated workflow is reported `DELETED` too: the tool reads the Automation API's workflow list from a `workflows` key, but the API returns it under `results` ([automation_client.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/clients/automation_client.py)). Check migrated detectors and workflows in the tenant directly, and re-check against your checkout of the tool.
+
 The dual-run comparison above is therefore manual: run each NRQL query in New Relic and its DQL translation in Dynatrace over the same window, record both values, and compare them against the tolerances below.
 
 ### Tolerance by Artifact Type
@@ -148,11 +150,7 @@ The dual-run comparison above is therefore manual: run each NRQL query in New Re
 <a id="diff"></a>
 ## 5. Diff Against Live Config
 
-Before importing migrated artifacts, diff them against what already exists in the target DT tenant. This avoids:
-
-- Duplicating dashboards that already exist (e.g., from a previous partial migration)
-- Overwriting tenant admin's customized Workflows
-- Recreating notifications when an existing one matches
+Before importing migrated artifacts, diff them against what already exists in the target DT tenant. This avoids duplicating dashboards that already exist (e.g., from a previous partial migration). The tool's diff looks up existing dashboards only (see below); it does not check Workflows or notifications, so compare those by hand before importing.
 
 ```bash
 # --dry-run is what keeps this read-only: without it, --diff runs after a full import
@@ -177,7 +175,9 @@ Always run `migrate --diff` with `--dry-run` before any full import. `--diff` is
 
 Every migration run generates a **rollback manifest** — a JSON record of every entity created, with enough metadata to reverse the operation.
 
-A full `migrate` run (not `--import-only`) writes it to `<output>/rollback-manifest.json`. Its shape, from the tool's `migration/state.py` (read 10/05/2026):
+A full `migrate` run (not `--import-only`) writes it to `<output>/rollback-manifest.json`. Any later full or `--dry-run` `migrate` run with the same `--output` (for example the §5 `--dry-run --diff`) overwrites it, and a dry run writes an empty manifest without saying so; `--rollback` on that file then has nothing to delete. Copy each wave's manifest elsewhere straight after the import, or give each run its own `--output` ([migrate.py @ 78cbfce (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py), [migration/state.py @ 78cbfce (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/state.py)).
+
+Its shape, from the tool's `migration/state.py` (read 10/05/2026):
 
 ```json
 {

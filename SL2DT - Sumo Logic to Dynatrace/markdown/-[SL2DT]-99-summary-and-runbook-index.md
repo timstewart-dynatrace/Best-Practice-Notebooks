@@ -1,6 +1,6 @@
 # SL2DT-99: Summary & Runbook Index
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 11 of 11 | **Created:** April 2026 | **Last Updated:** 11/04/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 11 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -36,7 +36,7 @@ This notebook is intentionally terse. Each section points to the authoritative d
 
 Sumo-to-Dynatrace in 9 steps + a parallel metrics track + summary:
 
-```
+```text
 01 Overview         → strategy, mental model, anti-patterns
 02 Inventory        → audit-log-driven cut scope
 03 Ingest           → OneAgent + OTel + OpenPipeline + buckets
@@ -55,7 +55,7 @@ Typical duration: **3–6 months** for a mid-size deployment (100–500 active u
 Target outcomes:
 
 - Sumo contract terminated by deadline
-- ≥ 95% monitor + dashboard fidelity
+- ≥ 95% monitor fidelity and ≥ 90% dashboard fidelity (SL2DT-01 § 7)
 - ≥ 40% new monitors using anomaly detection (not static thresholds)
 - Alert noise ≤ Sumo baseline
 
@@ -238,10 +238,10 @@ Scaled to a 6-month mid-size migration. Adjust for your scope.
 |-------|-------|-----------|-----------|
 | 1 | Discovery | Onboarding, inventory pull, audit log + workshops | Taxonomy map, buckets, IAM, tooling |
 | 2 | Wave 1 Ingest | OneAgent rollout, OTel deploy | OpenPipeline + FERs, parity validation |
-| 3 | Wave 2 Core Monitors | Translation pass | Top-10 rebuild, noise tuning |
+| 3 | Wave 2 Core Monitors | Translation pass | Top-10 rebuild, noise tuning, monitor validation |
 | 4 | Wave 3 Dashboards | 5 demo dashboards (core team) | Wave 3 high-usage rebuilds |
 | 5 | Wave 4 App Teams | Train-the-trainer delivery | App-team PRs + core reviews |
-| 6 | Wave 5 Cutover | Final validation, team signoffs | Cutover, 7-day stability window, retro (Sumo decommission at T+30, after month 6 — SL2DT-09) |
+| 6 | Wave 5 Cutover | Final validation, team signoffs, go/no-go decision | Cutover, 7-day stability window, retro (Sumo decommission at T+30, after month 6 — SL2DT-09) |
 For environments where SVG doesn't render
 -->
 

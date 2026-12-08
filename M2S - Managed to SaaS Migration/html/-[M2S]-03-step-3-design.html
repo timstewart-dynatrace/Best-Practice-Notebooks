@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-03: Step 3 — Design: Create Target Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <p>With discovery and strategy complete, it's time to design the target architecture for your Dynatrace SaaS environment. This step produces the technical blueprints that guide every subsequent migration activity—network connectivity, ActiveGate topology, security controls, and high availability.</p>
 <blockquote>
@@ -811,7 +811,7 @@ For environments where SVG doesn't render
 </table>
 <blockquote>
 <p><strong>Critical:</strong> Your Identity Provider (IdP) must sign the <strong>entire SAML message</strong>, not just the assertion — Dynatrace answers an assertion-only signature with <code>400 Bad Request</code>. <strong>Microsoft Entra ID does not do this by default:</strong> its default for most gallery applications is <em>Sign SAML assertion</em>. Change the enterprise application's signing option to <strong>Sign SAML response and assertion</strong>.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response).&quot;</em>; <a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options">Advanced certificate signing options in a SAML token (Microsoft Learn)</a> — <em>&quot;default option set for most of the gallery applications&quot;</em>; <a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a> — SSO and LDAP row, SaaS column: <em>&quot;SSO with SAML/SCIM; LDAP via SCIM&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response).&quot;</em>; <a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options">Advanced certificate signing options in a SAML token (Microsoft Learn)</a> — <em>&quot;This default option is set for most of the gallery applications.&quot;</em>; <a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a> — SSO and LDAP row, SaaS column: <em>&quot;SSO with SAML/SCIM; LDAP via SCIM&quot;</em>.</sub></p>
 </blockquote>
 <h3>4.2 Azure Entra ID Considerations</h3>
 <table>

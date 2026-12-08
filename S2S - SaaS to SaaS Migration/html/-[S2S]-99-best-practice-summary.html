@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>This notebook consolidates <strong>112 actionable best practices</strong> from the S2S series into a single reference organized around the 9-step migration framework. Each practice is definitive: it tells you exactly what to set, when, and why. Use this as a pre-flight checklist and ongoing reference throughout your SaaS-to-SaaS migration.</p>
+<p>This notebook consolidates <strong>112 actionable best practices</strong> from the S2S series into a single reference organized around the 9-step migration framework. Each practice gives a concrete setting to start from, with when and why to apply it; adjust it to your environment. Use this as a pre-flight checklist and ongoing reference throughout your SaaS-to-SaaS migration.</p>
 <p>The S2S series follows a <strong>9-step framework</strong> (Discover through Optimize) supported by an <strong>11-step Order of Operations</strong> that governs execution sequence. When the migration retires a cloud provider — moving the environment to an Azure-hosted cluster <em>and</em> the workloads from AWS to Azure — the appendix LAB <strong>S2S-94</strong> sequences both.</p>
 <h2>The 9-Step Migration Framework</h2>
 <table>
@@ -278,7 +278,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>OneAgent Attribute Enrichment (1.333+):</strong> OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with primary fields (<code>dt.security_context</code>, <code>dt.cost.costcenter</code>, <code>dt.cost.product</code>) and primary tags (<code>primary_tags.environment</code>, <code>primary_tags.team</code>). The values travel with the data into OpenPipeline routing, bucket assignment and record-level permissions. Set them with <code>--set-host-tag</code> at install time or with <code>oneagentctl</code> afterwards, or per process with <code>DT_TAGS</code>. See <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">docs</a>.</p>
+<p><strong>OneAgent Attribute Enrichment (1.333+):</strong> OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with primary fields (<code>dt.security_context</code>, <code>dt.cost.costcenter</code>, <code>dt.cost.product</code>) and primary tags (<code>primary_tags.environment</code>, <code>primary_tags.team</code>). The values travel with the data and are the foundation for OpenPipeline routing, bucket assignment and Grail permissions. Set them with <code>--set-host-tag</code> at install time or with <code>oneagentctl</code> afterwards, or per process with <code>DT_TAGS</code>. See <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">docs</a>.</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>

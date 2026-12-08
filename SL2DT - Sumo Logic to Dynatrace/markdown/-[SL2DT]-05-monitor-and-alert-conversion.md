@@ -1,6 +1,6 @@
 # SL2DT-05: Monitor & Alert Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/02/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -31,8 +31,10 @@ The anti-pattern to avoid: 1:1 static-threshold lift-and-shift. It produces nois
 |-------------|---------|
 | **Audience** | Core migration engineers + app-team reviewers |
 | **Inputs** | `inventory/monitors.json`, translations from SL2DT-04 |
-| **Dynatrace access** | Platform token or OAuth client with `settings:objects:write` (custom alerts are Settings objects), `automation:workflows:write`, and `iam:service-users:use` (custom alerts that run as a service user) or `davis:analyzers:execute`; plus Grail read access to the data each alert queries (for example `storage:buckets:read`, `storage:metrics:read`, `storage:logs:read`, and `storage:events:read` for the § 8 `dt.davis.problems` query) |
-| **Prior reading** | SL2DT-04 for query translations; OPLOGS-09 for log-based alert patterns |
+| **Dynatrace access** | Platform token or OAuth client with `settings:schemas:read`, `settings:objects:read` and `settings:objects:write` (custom alerts are Settings objects), `automation:workflows:write`, and `iam:service-users:use` (custom alerts that run as a service user) or `davis:analyzers:execute`; plus Grail read access to the data each alert queries (for example `storage:buckets:read`, `storage:metrics:read`, `storage:logs:read`, and `storage:events:read` for the § 8 `dt.davis.problems` query) |
+| **Prior reading** | SL2DT-04 for query translations; OPLOGS-99 § 8 (Monitoring & Alerting) for log-based alert patterns |
+
+> <sub>**Sources:** [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api) — *"You need the following permissions to be able to set up custom alerts using API: settings:schemas:read settings:objects:read"*</sub>
 
 <a id="outputs"></a>
 ## 1. What You'll Produce
@@ -132,7 +134,7 @@ The query must return a timeseries (`timeseries` or `makeTimeseries`), set `inte
 ### Sumo outlier → custom alert example
 
 **Sumo:**
-```
+```sumoql
 _sourceCategory=prod/api | timeslice 1m | count | outlier _count window=10 threshold=3
 ```
 
@@ -157,7 +159,7 @@ Log metric keys carry the `log.` prefix. A new log metric has data only for logs
 
 ### Classic path — metric events
 
-Tenants that already manage alerting as classic metric events (`builtin:anomaly-detection.metric-events`) can keep that surface; it evaluates Metrics Classic keys, not DQL. An adaptive or seasonal model there needs a `METRIC_SELECTOR` query definition — *"Metric key based query definitions only support static thresholds"* — and every model needs its full set of sample counts plus an event template. New monitors in this migration should use custom alerts (above).
+Tenants that already manage alerting as classic metric events (`builtin:anomaly-detection.metric-events`) can keep that surface; it evaluates Metrics Classic keys, not DQL. An adaptive or seasonal model there needs a `METRIC_SELECTOR` query definition — *"Metric-key-based query definitions only support static thresholds"* — and every model needs its full set of sample counts plus an event template. New monitors in this migration should use custom alerts (above).
 
 ```json
 {
@@ -404,7 +406,7 @@ Either route reaches ServiceNow only after you add the instance host under **Set
 ### Missing Data Alerts
 
 Sumo:
-```
+```sumoql
 _sourceCategory=prod/heartbeat | count
 | where _count == 0
 ```
@@ -437,11 +439,11 @@ An ungrouped `summarize c = count()` returns one record with `c = 0` when nothin
 ### Change Detection Alerts
 
 Sumo:
-```
+```sumoql
 _sourceCategory=audit | logcompare timeshift=24h
 ```
 
-Dynatrace: Change detection or two-fetch comparison workflow. See OPLOGS-08.
+Dynatrace: Change detection or two-fetch comparison workflow.
 
 ### Multi-Metric Correlation
 

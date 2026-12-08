@@ -1,6 +1,6 @@
 # K8S-11: Multi-Tool Coexistence & Advanced Configuration
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Running Dynatrace Alongside Other Monitoring Tools
 Many organizations run multiple monitoring tools during migrations or for specialized use cases. This notebook covers patterns for running Dynatrace alongside tools like New Relic, Datadog, or Prometheus without conflicts.
@@ -11,6 +11,7 @@ Many organizations run multiple monitoring tools during migrations or for specia
 
 1. [Coexistence Patterns](#coexistence-patterns)
 2. [Opt-In Mode Configuration](#opt-in-mode-configuration)
+   - [2a. OneAgent + OpenTelemetry Auto-Instrumentation Coexistence](#oneagent-otel-injector-coexistence)
 3. [Feature Flags Reference](#feature-flags-reference)
 4. [Build Version Propagation](#build-version-propagation)
 5. [Injection Failure Policy](#injection-failure-policy)
@@ -216,7 +217,7 @@ metadata:
 | `max-csi-mount-attempts` | integer | `10` | CSI driver mount attempts before the pod starts with a dummy volume, unmonitored |
 | `max-csi-mount-timeout` | duration | `10m` | CSI driver mount timeout before the pod starts with a dummy volume, unmonitored |
 
-`k8s-app-enabled` is obsolete: the docs say it was *"Previously used to trigger the creation of the builtin:app-transition.kubernetes settings schema. The schema is no longer available on newer Dynatrace environments, where the Kubernetes app experience is enabled automatically."* Do not set it.
+`k8s-app-enabled` is obsolete: the docs say it was *"Previously used to trigger the creation of the builtin:app-transition.kubernetes settings schema. The schema is no longer available on Latest Dynatrace, where the Kubernetes app experience is enabled automatically."* Do not set it.
 
 ### Recommended Configuration for Coexistence
 
@@ -282,6 +283,8 @@ spec:
 *"Only pod labels are detected, not workload (Deployment/StatefulSet) labels. To update a version, update the pod template and trigger a rollout. Patching labels directly with kubectl label on existing pods has no effect."* The other `app.kubernetes.io/*` labels above are good Kubernetes practice but are not read by this flag. Build label propagation needs webhook injection, so it works with `applicationMonitoring` and `cloudNativeFullStack` only.
 
 > **ActiveGate 1.351 (staged rollout from 12/01/2026).** *"ActiveGate now enriches Kubernetes telemetry with three release metadata fields: deployment.release_version, deployment.release_stage, and deployment.release_product."* *"You can filter and group workload, pod, and namespace metrics, Kubernetes entities, custom resources, and Prometheus metrics by the release that is running."* The note doesn't say which labels the values come from. Verify that your ActiveGates run 1.351 before you rely on these fields; until then, the flag and pod labels above are the working path.
+
+> **SaaS 1.352 (staged rollout from 12/01/2026): release metadata on service metrics.** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352): *"Service metrics now include release metadata: version, stage, and product. Dynatrace takes these values from environment variables ( DT_RELEASE_VERSION, DT_RELEASE_STAGE, DT_RELEASE_PRODUCT) or from recommended Kubernetes labels."* *"You can filter any service metric by release, for example by deployment.release_version, and compare versions or stages side by side."* Verify that 1.352 has reached your tenant before you rely on it; until then, the process-group query below is the working check.
 
 > <sub>**Sources:** [Version detection methods (DT docs)](https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest) — *"Only pod labels are detected, not workload (Deployment/StatefulSet) labels."*, [ActiveGate 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351) — *"ActiveGate now enriches Kubernetes telemetry with three release metadata fields"*</sub>
 

@@ -1,6 +1,6 @@
 # S2D-01: Splunk to Dynatrace Migration - Getting Started
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/01/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -85,7 +85,7 @@ Understanding the fundamental differences between Splunk and Dynatrace is critic
 | **Schema** | Schema-on-read | Schema-on-read with semantic model |
 | **Retention** | Index-based | Bucket-based; retention is set per bucket |
 
-> <sub>**Sources:** [Grail data model (DT docs)](https://docs.dynatrace.com/docs/platform/grail/data-model) — Retention row: *"creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period"*.</sub>
+> <sub>**Sources:** [organize-data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — Retention row: *"creates a new user-defined bucket with a specified name, table type (for example, logs, events, bizevents, spans, or metrics), and retention period"*.</sub>
 
 ### Alerting Model
 

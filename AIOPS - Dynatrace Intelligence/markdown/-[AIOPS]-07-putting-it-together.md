@@ -1,6 +1,6 @@
 # AIOPS-07: Putting It Together — Detect, Investigate, Remediate
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 7 of 8 | **Created:** May 2026 | **Last Updated:** 10/12/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 7 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -73,7 +73,8 @@ Each loop has a metric. Each metric should be on a dashboard.
 **Remediate:** capacity team reviews. Decision is human (do we add disk? archive logs? scale the cluster?). The workflow's job is to *give the team enough lead time* — not to auto-remediate.
 
 ```dql
-// Hosts trending toward disk exhaustion — last 7 days
+// Disks averaging above 70% used over the last 7 days (an average, not a trend;
+// a disk filling fast from a low level is not listed here)
 // (Feed to the forecast analyzer for the 7-day projection.)
 timeseries disk_used = avg(dt.host.disk.used.percent),
   by:{dt.entity.host, dt.entity.disk},
@@ -99,8 +100,9 @@ timeseries disk_used = avg(dt.host.disk.used.percent),
 fetch dt.davis.problems, from:-2h
 | filter event.status == "ACTIVE"
 | filter event.category == "SLOWDOWN" or event.category == "ERROR"
+| fieldsAdd root_cause = coalesce(root_cause.smartscape_entity[name], root_cause_entity_name)
 | fields display_id, event.name, event.category, event.start,
-         root_cause_entity_name, affected_entity_ids
+         root_cause, smartscape.affected_entities, affected_entity_ids
 | sort event.start desc
 | limit 25
 ```
@@ -110,7 +112,7 @@ fetch dt.davis.problems, from:-2h
 
 Subtler than incident response — slow drift, not sudden spike.
 
-**Detect:** seasonal baseline on error rate, evaluated weekly. Drift not visible at the 5-minute resolution but obvious at the 7-day rollup.
+**Detect:** seasonal baseline on error rate (the detector runs every minute); review the 7-day rollup weekly. Drift not visible at the 5-minute resolution but obvious at the 7-day rollup.
 
 **Investigate:** workflow assembles problem-rate trend, deployment-correlation, user-affected-volume. Generative AI summarizes the regression in context.
 
@@ -181,7 +183,7 @@ The broader observability maturity model is **ADOPT-01**; the AIOps stages below
 | **4 — Suggest** | AI-suggested remediation in human-approval mode |
 | **5 — Remediate** | Automated remediation under policy guardrails for known patterns |
 
-Most teams in 2026 sit between stage 2 and stage 3. The investment between 2 and 3 is well-bounded. The investment between 3 and 4 is significant. Between 4 and 5 is a multi-year governance project.
+In community practice, many teams sit between stage 2 and stage 3; place your own team on the table before planning the next step. The investment between 2 and 3 is well-bounded. The investment between 3 and 4 is significant. Between 4 and 5 is a multi-year governance project.
 
 ---
 

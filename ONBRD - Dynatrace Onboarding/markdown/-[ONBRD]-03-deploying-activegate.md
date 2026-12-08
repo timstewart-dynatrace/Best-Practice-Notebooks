@@ -1,6 +1,6 @@
 # ONBRD-03: Deploying ActiveGate
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Your Network Gateway to Dynatrace
 ActiveGate is a lightweight component that routes traffic between your infrastructure and Dynatrace. This notebook covers when you need ActiveGate, how many to deploy, where to place them, and installation steps - including comprehensive Kubernetes deployment options.
@@ -45,10 +45,9 @@ ActiveGate is a proxy and routing component that connects your environment to Dy
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Zone | Component | Connection |
 |------|-----------|------------|
-| DMZ | ActiveGate | → Dynatrace SaaS (443) |
-| Internal | OneAgents | → ActiveGate (9999) |
-| Restricted | OneAgents | → ActiveGate (9999) |
-| Cloud | Extensions | → ActiveGate (9999) |
+| Internal network | OneAgents (hosts 1–3) | → ActiveGate (AG protocol, 9999) |
+| Internal network | Extensions 2.0 | → ActiveGate (dashed: remote extensions are hosted on the ActiveGate) |
+| DMZ | ActiveGate (traffic routing, extensions host) | → Dynatrace SaaS: Grail, Davis AI, alerting (HTTPS, 443) |
 -->
 
 ### ActiveGate Capabilities
@@ -74,7 +73,7 @@ ActiveGate is a proxy and routing component that connects your environment to Dy
 | **ActiveGate** | 9 months | 12 months |
 | **Dynatrace Operator** | Independent release cycle — check [release notes](https://docs.dynatrace.com/docs/whats-new) |
 
-> **Version floor (1.349 release notes).** The OneAgent 1.349 and ActiveGate 1.349 release notes (published 11/05/2026; staged rollout from 11/09/2026) list the oldest supported version as **1.331** (Standard Support) and **1.325** (Enterprise Success and Support) — the floor moves with every release, so re-read it from the current release notes rather than from this table. Separately, **SaaS 1.347** (staged tenant rollout) *rejects* connections from **OneAgent 1.241 and earlier** once it reaches your tenant — those hosts stop reporting rather than merely falling out of support. See **FAQ-04: Managing OneAgent updates on Dynatrace SaaS**. Sources: [OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349), [ActiveGate 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349) — *"With this release, the following are the oldest supported ActiveGate versions."*, [SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."*
+> **Version floor (1.351 release notes).** The OneAgent 1.351 and ActiveGate 1.351 release notes (staged rollout from 12/01/2026) list the oldest supported version as **1.333** (Standard Support) and **1.327** (Enterprise Success and Support); 1.349 listed 1.331 and 1.325 — the floor moves with every release, so re-read it from the current release notes rather than from this table. Separately, **SaaS 1.347** (staged tenant rollout) *rejects* connections from **OneAgent 1.241 and earlier** once it reaches your tenant — those hosts stop reporting rather than merely falling out of support. See **FAQ-04: Managing OneAgent updates on Dynatrace SaaS**. Sources: [OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351), [ActiveGate 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351) — *"Rollout start on Dec 01, 2026"*, [OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349), [ActiveGate 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349) — *"With this release, the following are the oldest supported ActiveGate versions."*, [SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."*
 
 ### Technology Support Levels
 
@@ -251,13 +250,13 @@ Don't skip the extension buffer. For the persistence directory the page warns th
 
 The routing/monitoring ActiveGate matrix changes every few sprints, so **the official requirements pages are the authority** — re-check them before you provision, not just when something breaks: [Linux ActiveGate hardware and system requirements](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements) and [Windows ActiveGate hardware and system requirements](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/windows/windows-activegate-hardware-and-system-requirements).
 
-Currently listed for routing/monitoring ActiveGates (verified 11/11/2026 against the Linux page, updated 07/07/2026, and 10/21/2026 against the Windows page, updated 07/15/2026). Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 have left the matrix: ActiveGate 1.349 lists them under *"The following operating systems are no longer supported since 01 November 2026"*. Architectures vary by distribution: ARM64 and x86-64 throughout, s390 on RHEL, SUSE and Ubuntu 20.04+. Only x86-64 supports every function (see above).
+Currently listed for routing/monitoring ActiveGates (verified 12/07/2026 against the Linux page, updated 07/07/2026, and 10/21/2026 against the Windows page, updated 07/15/2026). Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 have left the matrix: ActiveGate 1.349 lists them under *"The following operating systems are no longer supported since 01 November 2026"*. Architectures vary by distribution: ARM64 and x86-64 throughout, s390 on RHEL, SUSE and Ubuntu 20.04+. Only x86-64 supports every function (see above).
 
 | OS | Supported Versions |
 |----|-------------------|
-| **Red Hat Enterprise Linux** | 8.10, 9.6, 9.7, 9.8, 10.0, 10.1, 10.2 |
-| **Oracle Linux** | 8.10, 9.7, 9.8, 10.1, 10.2 |
-| **Rocky Linux** | 8.10, 9.7, 9.8, 10.1, 10.2 |
+| **Red Hat Enterprise Linux** | 8.10, 9.6, 9.8, 10.0, 10.2 |
+| **Oracle Linux** | 8.10, 9.8, 10.2 |
+| **Rocky Linux** | 8.10, 9.8, 10.2 |
 | **Ubuntu** | 18.04, 20.04, 22.04, 24.04, 26.04 (x86-64); 20.04, 22.04, 24.04, 26.04 (ARM64 / s390) |
 | **Amazon Linux** | 2, 2023 |
 | **SUSE Linux Enterprise Server** | 15.7, 16.0 (16.0 from ActiveGate 1.351) |
@@ -585,7 +584,9 @@ spec:
 > - **Custom cluster name.** A name set with the `automatic-kubernetes-api-monitoring-cluster-name` feature-flag annotation must be moved *"to kubernetesMonitoring.registration.clusterName. Dynatrace Operator does not migrate annotation values automatically."*
 > - **Order.** Add `spec.kubernetesMonitoring` to the routing DynaKube first, and delete the old Kubernetes-monitoring DynaKube only after the `KubernetesMonitoringAvailable` condition returns `True` — *"Deleting the old DynaKube early causes a monitoring gap."*
 >
-> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters), [Size Dynatrace ActiveGates in Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/resource-management/ag-resource-limits), [Consolidate Kubernetes monitoring into a single DynaKube (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/double-dynakube-to-single) — *"The condition returns True when all Kubernetes monitoring resources are ready."*</sub>
+> **Custom CA certificates (known issue, Operator 1.11.1).** The release notes list it: *"If your DynaKube configures both spec.kubernetesMonitoring and spec.trustedCAs, Kubernetes monitoring doesn't use the custom CA certificates from spec.trustedCAs."* If you set `spec.trustedCAs`, keep the two-DynaKube layout above: *"Configure Kubernetes monitoring with the kubernetes-monitoring capability in spec.activeGate instead of spec.kubernetesMonitoring."* The release notes add: *"We plan to fix this issue in a future Dynatrace Operator release."*
+>
+> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters), [Size Dynatrace ActiveGates in Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/resource-management/ag-resource-limits), [Consolidate Kubernetes monitoring into a single DynaKube (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/double-dynakube-to-single) — *"The condition returns True when all Kubernetes monitoring resources are ready."*, [Operator 1.11.1 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1).</sub>
 
 **Install with Operator:**
 
@@ -766,7 +767,7 @@ spec:
 ## 8. Verifying Deployment
 After installation, verify ActiveGate is connected and healthy. ActiveGates surface in Grail as the **`ACTIVEGATE` Smartscape node**, so the queries below work directly in a notebook — no REST call needed.
 
-> **A note on the classic path (ActiveGate 1.343, July 2026):** ActiveGate 1.343 deprecates the classic `GET /api/v2/activeGates` endpoints in favor of this Smartscape node. Separately, ActiveGates have **never** been reachable through DQL `fetch` — there is no `dt.entity.active_gate` entity type in any spelling. Worth knowing precisely how that fails: `fetch dt.entity.active_gate` does not error — it returns **zero rows**, which is indistinguishable from "this environment has no ActiveGates." Treat an empty result from a classic entity fetch as a signal to check the entity type exists at all. `smartscapeNodes "ACTIVEGATE"` is the DQL path. The classic **Entities API v2** selector (`GET /api/v2/entities?entitySelector=type("ENVIRONMENT_ACTIVE_GATE")`) is a different surface from DQL and may still respond during the deprecation period — use it if you need a REST fallback for a tenant that has not yet received 1.343, and migrate the automation on your next maintenance touch.
+> **A note on the classic path (ActiveGate 1.343, July 2026):** ActiveGate 1.343 deprecates the classic `GET /api/v2/activeGates` endpoints in favor of this Smartscape node. Separately, ActiveGates have **never** been reachable through DQL `fetch` — there is no `dt.entity.active_gate` entity type in any spelling. Worth knowing precisely how that fails: `fetch dt.entity.active_gate` does not error — it returns **zero rows** with only an `ENTITY_DATA_OBJECT_UNDEFINED` WARNING (*The entity type dt.entity.active_gate wasn't found.*), easy to miss if you read only the row count. Treat an empty result from a classic entity fetch as a signal to check the entity type exists at all. `smartscapeNodes "ACTIVEGATE"` is the DQL path. The classic **Entities API v2** selector (`GET /api/v2/entities?entitySelector=type("ENVIRONMENT_ACTIVE_GATE")`) is a different surface from DQL and may still respond during the deprecation period — use it if you need a REST fallback for a tenant that has not yet received 1.343, and migrate the automation on your next maintenance touch.
 
 ```dql
 // ActiveGate inventory - every ActiveGate reporting to this environment,

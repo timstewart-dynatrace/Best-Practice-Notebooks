@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-04: Alert &amp; Workflow Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Alerts are the highest-stakes migration artifact — they wake people up. This deep dive covers the structural mismatch between NR alert policies and Gen3 Dynatrace, where alert routing lives in <strong>Workflows</strong> (not the Gen2 Alerting Profile object). It covers how NRQL conditions become anomaly detectors, why APM conditions still merit review even though Phase 17 now auto-converts them, the notification mapping (Workflow tasks instead of standalone Notification Channels), and the dual-alert window pattern that protects on-call during cutover.</p>
@@ -661,6 +661,9 @@ python3 migrate.py audit --baseline ./alerts-run/transformed/dynatrace_config.js
 # 6. Promote to production channels (re-enter secrets in Workflow tasks)
 # 7. Silence NR alerts for the migrated policies
 </code></pre>
+<blockquote>
+<p><strong>Known tool behaviour (commit <code>78cbfce</code>, the tool's <code>main</code> on 12/04/2026):</strong> <code>audit</code> matches anomaly detectors on <code>value.name</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/audit.py">audit.py (migration utilities GitHub)</a>), but the detectors the tool imports carry <code>value.title</code> and no <code>name</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/alert_transformer.py">alert_transformer.py (migration utilities GitHub)</a>). So every migrated detector is reported <code>DELETED</code>, its live copy <code>EXTRA</code>, and the command exits 1 even after a clean import. Every migrated workflow is reported <code>DELETED</code> too: the tool reads the Automation API's workflow list from a <code>workflows</code> key, but the API returns it under <code>results</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/clients/automation_client.py">automation_client.py (migration utilities GitHub)</a>). Check migrated detectors and workflows in the tenant directly, and re-check against your checkout of the tool.</p>
+</blockquote>
 <blockquote>
 <p><strong>Flags checked against <code>migrate.py</code> on the tool's <code>main</code> branch (10/05/2026).</strong> There is no <code>--transform-only</code>: <code>--dry-run</code> runs export and transform, writes <code>&lt;output&gt;/transformed/dynatrace_config.json</code>, and skips the import. <code>--diff</code> takes effect only on a full or dry run — with <code>--import-only</code> it is ignored, and without <code>--dry-run</code> it is computed <em>after</em> the import. <code>--import-only</code> needs <code>--input &lt;dir&gt;</code> and does not write a rollback manifest; a full run writes <code>&lt;output&gt;/rollback-manifest.json</code>. Run <code>python3 migrate.py migrate --help</code> against your checkout before relying on a flag.</p>
 </blockquote>

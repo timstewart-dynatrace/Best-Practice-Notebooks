@@ -1,6 +1,6 @@
 # MZ2POL-12: IAM Reference Architecture for a Former Management-Zone Estate
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 13 of 17 | **Created:** October 2026 | **Last Updated:** 12/03/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 13 of 17 | **Created:** October 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -111,7 +111,7 @@ Two consequences shape the whole architecture:
 | Roles assigned per zone | Default policies bound with a boundary | Dynatrace: *"Make use of default policies whenever possible and define your business-specific access conditions in policy boundaries."* |
 | Entity security context could be derived from zones (Settings > Topology model > Grail Security Context) | Data records *"do not inherit the management zones of that entity"* | An MZ-derived entity security context does nothing for logs, spans or metrics — and stops matching for settings (§5) |
 
-That last row is easy to miss on a real tenant. Dynatrace documents that *"managementZones is the default value for the majority of entity types"* in the Grail Security Context mapping. On the validation tenant (10/13/2026), **every one of 23 classic host entities** had a security context matching one of its management-zone names. Of the 15 that sent logs in the same hour, **none** had a log record whose security context matched any zone name — the entity and its data were scoped by unrelated values.
+That last row is easy to miss on a real tenant. Dynatrace documents that *"managementZones is the default value for the majority of entity types"* in the Grail Security Context mapping. On the validation tenant (10/13/2026), **every one of 23 classic host entities** had a security context matching one of its management-zone names. Of the 15 that sent logs in the same hour, **none** had a log record whose security context matched any zone name — the entity and its data were scoped by unrelated values. Re-run 12/06/2026: 7 of 8 classic host entities had a security context matching a zone name, and none of the 9 hosts that sent logs in the hour had a log record whose security context matched one of its zones.
 
 > <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [Upgrade role-based permissions to Dynatrace IAM policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles) — *"Make use of default policies whenever possible and define your business-specific access conditions in policy boundaries."*, [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules).</sub>
 
@@ -220,11 +220,11 @@ The reverse mistake exists too. A boundary that holds only `storage:` and `setti
 <a id="scoped-settings"></a>
 ## 5. The Scoped-Settings Change
 
-Settings access is the third domain, and it is changing under the migration. Dynatrace's upgrade guide for scoped settings (published 08/29/2026) describes a **breaking change** that applies to settings objects scoped to monitored entities as the Smartscape transition reaches a tenant:
+Settings access is the third domain, and it is changing under the migration. Dynatrace's upgrade guide for scoped settings (published 08/29/2026) describes a **breaking change** that applies to settings objects scoped to monitored entities as the Smartscape transition reaches a tenant. SaaS 1.349 (staged tenant rollout from 10/27/2026) names the version for this change and scopes all of it to Group 3 (Enhanced) environments: *"This update affects only environments belonging to Group 3 (Enhanced). Environments in Group 1 and Group 2 (Standard and New environment baseline, respectively) are not affected."* Verify it has reached your tenant; until then the current guidance remains the working path.
 
 - **Zone conditions stop matching.** *"Because management zones no longer exist, these conditions never match."* That includes `environment:management-zone` on settings statements and *"Security context conditions that are derived from management zones."*
 - **Both directions break.** *"ALLOW statements stop granting access."* and *"DENY statements stop blocking access. Restrictions that relied on these conditions no longer take effect, which can unintentionally widen access."*
-- **Host groups are addressed by name.** `settings:scope = "HOST_GROUP-…"` becomes `settings:scope = "dt.host_group.id:<name>"`; `settings:entity.hostGroup` keeps working. SaaS 1.349 (staged tenant rollout from 10/27/2026) names the version for this change, for Group 3 (Enhanced) environments only (*"Environments in Group 1 and Group 2 (Standard and New environment baseline, respectively) are not affected."*): host groups *"must be addressed by their string-based identifier on both the environment API and in IAM policies."* Verify it has reached your tenant; until then the current guidance remains the working path.
+- **Host groups are addressed by name.** `settings:scope = "HOST_GROUP-…"` becomes `settings:scope = "dt.host_group.id:<name>"`; `settings:entity.hostGroup` keeps working. In SaaS 1.349 terms, host groups *"must be addressed by their string-based identifier on both the environment API and in IAM policies."*
 - **Security context must be set at the edge.** *"if you want IAM conditions to match based on security context, security context must be set at the edge."* Enrichment for all Smartscape nodes is described as planned for a later phase.
 
 Treat this as rolling out: the guide asks you to review policies *"before this change reaches your environment."* Until it reaches yours, existing zone-scoped settings statements keep working; the migration should replace them anyway, because they have no future.
@@ -398,7 +398,7 @@ fetch logs, from:-1h
 | fields table, records, without_sc, invisible_pct
 ```
 
-On the validation tenant: spans and RUM user events 0%, **logs 45.6% and events 67.4%**. Those records are visible only to unscoped users (platform, SRE) — a team scoped by security context loses them. Either enrich the producers (MZ2POL-10, FAQ-26 §5) or add a second record field the team may use, such as `storage:dt.host_group.id`.
+On the validation tenant (10/13/2026): spans and RUM user events 0%, **logs 45.6% and events 67.4%**. Re-run 12/06/2026: logs 25.5%, events 66.1%, spans and RUM user events 0%. Those records are visible only to unscoped users (platform, SRE) — a team scoped by security context loses them. Either enrich the producers (MZ2POL-10, FAQ-26 §5) or add a second record field the team may use, such as `storage:dt.host_group.id`.
 
 **Check 3 — is the entity security context still derived from management zones?** If yes, it scopes classic entity queries today and stops matching for scoped settings after the transition (§5).
 
@@ -413,7 +413,7 @@ fetch dt.entity.host, from:-7d
     sc_matches_an_mz = countIf(sc_from_mz)}
 ```
 
-On the validation tenant: 23 hosts, 23 with a security context, **23 matching a zone name**.
+On the validation tenant (10/13/2026): 23 hosts, 23 with a security context, **23 matching a zone name**. Re-run 12/06/2026: 8 hosts, 7 with a security context, 7 matching a zone name.
 
 **Check 4 — how much of the Smartscape topology carries an edge-set security context?** This bounds what `storage:smartscape:read` and scoped settings can reach today through the security context. From SaaS 1.350 (rollout start 11/04/2026; verify it has reached your tenant), `storage:smartscape:read` can also be scoped by node type with `storage:type` (§1).
 
@@ -427,7 +427,7 @@ smartscapeNodes "*", from:-7d
 | limit 30
 ```
 
-On the validation tenant: containers 53%, Kubernetes pods 42%, processes 14%, and **0% for every cloud resource type** listed (AWS IAM roles, EC2 instances and volumes, Azure locations) and synthetic locations. Cloud resources reach Grail through cloud connections, not OneAgent, so host enrichment never touches them (FAQ-26 §5.4). The zero is real, not a type artefact: re-checked 10/19/2026, every Smartscape node returned `dt.security_context` as an array, and all 174 AWS IAM roles and 93 synthetic locations held an empty one.
+On the validation tenant (10/13/2026): containers 53%, Kubernetes pods 42%, processes 14%, and **0% for every cloud resource type** listed (AWS IAM roles, EC2 instances and volumes, Azure locations) and synthetic locations. Re-run 12/06/2026: containers 96.9%, Kubernetes pods 100%, processes 53.5%, and still 0% for the same cloud resource types and synthetic locations. Cloud resources reach Grail through cloud connections, not OneAgent, so host enrichment never touches them (FAQ-26 §5.4). The zero is real, not a type artefact: re-checked 10/19/2026, every Smartscape node returned `dt.security_context` as an array, and all 174 AWS IAM roles and 93 synthetic locations held an empty one.
 
 > **Never trust a zero here on its own.** A 0% may mean the producer is not enriched, or that the window had no data of that type. Widen the window once, and confirm with a control (a node type or table you know is enriched) before acting on it.
 

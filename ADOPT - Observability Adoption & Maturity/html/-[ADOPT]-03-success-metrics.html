@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-03: Success Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>What gets measured gets improved. This notebook defines the key success metrics for an observability practice: Mean Time to Detect (MTTD), Mean Time to Resolve (MTTR), change failure rate, problem count trends, and alert noise ratio. For each metric, we provide a baseline DQL query, explain how to interpret results, and describe how to track improvement over time. These metrics translate observability investment into language that leadership understands.</p>
+<p>What gets measured gets improved. This notebook defines the key success metrics for an observability practice: Mean Time to Detect (MTTD), Mean Time to Resolve (MTTR), change failure rate, problem count trends, and alert-quality signals (short-lived and in-maintenance problem shares). For each metric, we provide a baseline DQL query, explain how to interpret results, and describe how to track improvement over time. These metrics translate observability investment into language that leadership understands.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -218,7 +218,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Continuous improvement</strong></td>
 <td>All teams</td>
-<td>Alert noise ratio decreased from 65% to 15%</td>
+<td>Short-lived problem share decreased from 65% to 15%</td>
 </tr>
 </tbody>
 </table>
@@ -311,15 +311,18 @@ fetch dt.davis.problems, from:-7d
 | sort median_mttr desc
 </code></pre>
 <blockquote>
-<p><strong>Benchmarks.</strong> Resist putting a DORA band next to this number. DORA's recovery benchmarks apply to failed deployment recovery time — recovery from a change that needed immediate intervention — and DORA publishes its benchmarks in its State of DevOps research. Set targets against your own 30-day baseline (§ 7), and if you need a DORA figure, compute it from deployment-correlated problems as in § 6.2.</p>
+<p><strong>Benchmarks.</strong> Resist putting a DORA band next to this number. DORA's recovery benchmarks apply to failed deployment recovery time — recovery from a change that needed immediate intervention. Set targets against your own 30-day baseline (§ 7), and if you need a DORA figure, compute it from deployment-correlated problems as in § 6.2.</p>
 </blockquote>
 <p><a id="problem-trends"></a></p>
 <h2>4. Problem Count Trends</h2>
 <p>Tracking the total number of problems over time reveals whether your environment is becoming more stable or more volatile. A decreasing trend indicates that root causes are being addressed, not just symptoms.</p>
 <h3>4.1 Weekly Problem Trend</h3>
 <pre><code class="language-dql">// Weekly problem trend over the last 30 days, bucketed by problem start
+// The first and last bars usually cover partial weeks: the 30-day window rarely starts on a bin boundary, and the current week is still running. Compare whole weeks only.
 fetch dt.davis.problems, from:-30d
 | filter dt.davis.is_duplicate == false
+// Keep only problems that started inside the window; older long-running problems would add bars for earlier weeks.
+| filter event.start &gt;= now() - 30d
 | summarize {problem_count = count()}, by:{week_start = bin(event.start, 168h)}
 | sort week_start asc
 </code></pre>
@@ -451,7 +454,7 @@ fetch events, from:-7d
 
 </code></pre>
 <blockquote>
-<p><strong>Benchmarks.</strong> DORA publishes change-fail-rate benchmarks in its State of DevOps research — take the current figures from <a href="https://dora.dev/research/">dora.dev</a> rather than from a table copied into a notebook. The proxy above counts any problem on a deployed entity within the window, so it will read higher than a rate based on deliberate rollback or hotfix decisions.</p>
+<p><strong>Benchmarks.</strong> If you compare with DORA figures, take them from DORA's current <a href="https://dora.dev/research/">research</a> rather than from a table copied into a notebook. The proxy above counts any problem on a deployed entity within the window, so it will read higher than a rate based on deliberate rollback or hotfix decisions.</p>
 </blockquote>
 <p><a id="establishing-baselines"></a></p>
 <h2>7. Establishing Baselines</h2>

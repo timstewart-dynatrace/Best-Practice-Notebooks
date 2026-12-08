@@ -1,6 +1,6 @@
 # DTM-11: Server Nodes and Processes
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 11 — Server Nodes and Processes | **Created:** September 2026 | **Last Updated:** 11/30/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 11 — Server Nodes and Processes | **Created:** September 2026 | **Last Updated:** 12/07/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -65,7 +65,7 @@ This notebook covers how to see node and process state (in the Cluster Managemen
 
 ### 2.1 In the Cluster Management Console
 
-*"Deployment status provides an overview of your Cluster infrastructure."* Expand a node's row for its details. Dead nodes don't vanish at once: *"Dynatrace Managed shows dead and removed nodes for seven days"*. A node that dropped out overnight is therefore still visible in the morning.
+*"Deployment status provides an overview of your Managed Cluster infrastructure."* Expand a node's row for its details. Dead nodes don't vanish at once: *"Dynatrace Managed shows dead and removed nodes for seven days"*. A node that dropped out overnight is therefore still visible in the morning.
 
 ### 2.2 Through the Cluster API
 
@@ -216,14 +216,14 @@ Every documented node operation carries the same rule:
 | OS patches | *"Apply the node operating system update or patch to one node at a time."* After a reboot, the node restarts, *"after which the Dynatrace services resume automatically unless explicitly stopped."* Then: *"Before you install additional patches, stop the Dynatrace services again, because otherwise the Cluster node can accept observability data inconsistently, leading to data gaps and misleading alerts."* |
 | Manual update | *"Since the node that you update isn't operating, it's crucial that you manually update one node at a time."* |
 | Removing a node | *"Remove no more than one node at a time. To avoid data loss, allow 24 hours before removing any subsequent nodes."* Before removing, *"it's recommended that you wait for at least the duration of the transaction storage data retention period (up to 35 days)"*, because that data isn't replicated. Afterwards, *"you must wait 72 hours before installing a new node on a host that shares the same IP"* |
-| Changing a node's IP | *"your cluster must have at least three nodes"*, and *"No, you can change only one node at a time."* |
+| Changing a node's IP | *"your Managed Cluster must have at least three nodes"*, and *"No, you can change only one node at a time."* |
 | Adding a node | *"You can't add more Cluster nodes until synchronization completes."* `cassandra-nodetool.sh status` shows a joining node as `UJ` |
 
 The reason is the copy count from DTM-10: *"Dynatrace Managed continues to operate after the loss of one node."* A second node out, whether planned or not, leaves the cluster below what it was built to tolerate. Before taking a node down, confirm that every other node is healthy (§2, §3).
 
 ### 5.3 Draining a node without stopping it
 
-To stop a node processing monitoring data without removing it, use the first step of the removal flow: *"Select Disable OneAgent traffic to stop monitoring data processing on the node. If you want to temporarily exclude the node from a cluster, stop here and enable the node later."* Disabling OneAgent traffic sets the node to *"idle mode"*, and the docs give two ways to do it: *"To configure OneAgent traffic or web UI traffic on a Cluster node, follow the steps for the Cluster Management Console or the Cluster REST API."* The API route is `POST /api/v1.0/onpremise/cluster/configuration`, which *"configures cluster nodes responsibilities"* through each node's `agent` and `webUI` flags. While agent traffic is off, the node's `agent` flag in `GET /onpremise/cluster/configuration` should therefore read `false`.
+To stop a node processing monitoring data without removing it, use the first step of the removal flow: *"Select Disable OneAgent traffic to stop monitoring data processing on the node. If you want to temporarily exclude the node from a Managed Cluster, stop here and enable the node later."* Disabling OneAgent traffic sets the node to *"idle mode"*, and the docs give two ways to do it: *"To configure OneAgent traffic or web UI traffic on a Cluster node, follow the steps for the Cluster Management Console or the Cluster REST API."* The API route is `POST /api/v1.0/onpremise/cluster/configuration`, which *"configures cluster nodes responsibilities"* through each node's `agent` and `webUI` flags. While agent traffic is off, the node's `agent` flag in `GET /onpremise/cluster/configuration` should therefore read `false`.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Start/stop/restart a node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/start-stop-restart-node), [Start/stop/restart a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/start-stop-restart-cluster)</sub>
@@ -319,9 +319,9 @@ No Managed Cluster troubleshooting page turned up in a 09/28/2026 read of the `/
 
 **Diagnostic archive.** In the CMC, *"On the Dynatrace Managed Home page, open the menu (three dots) and select Run Cluster diagnostics."*. *"By default, seven days of data is collected for analysis."*, packed into a `SupportArchive<ID>` ZIP with per-node folders (`autoupdater`, `config`, `log`, `managed-logs`, `nginx-error-logs`). Download it promptly: *"all diagnostic data is deleted automatically after 30 days"*.
 
-**Log locations the docs actually give:** `/var/opt/dynatrace-managed/log/elasticsearch/*` and `/var/opt/dynatrace-managed/log/cassandra/*`, plus `/var/log/dynatrace/install.log` for installer operations. The docs name further logs (`nodekeeper.0.0.log`, `server.log`) without their directories. The diagnostic archive collects them for you.
+**Log locations the docs actually give:** `/var/opt/dynatrace-managed/log/elasticsearch/*` and `/var/opt/dynatrace-managed/log/cassandra/*`, plus `/var/log/dynatrace/install.log` for installer operations. The docs name further logs (`nodekeeper.0.0.log`, `server.log`) without their exact directories. The storage-location page puts the *"Logs of all Dynatrace Managed components, services, and tools"* under `LOG_PATH` (`DATASTORE_PATH/log`, by default `/var/opt/dynatrace-managed/log`). The diagnostic archive collects them for you.
 
-> <sub>**Sources:** [Diagnostic archives for Managed installations (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/diagnostic-archives-for-managed-installations), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover), [Reconfigure a node's IP address (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/ip-reconfiguration), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Adaptive data retention (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/adaptive-data-retention).</sub>
+> <sub>**Sources:** [Diagnostic archives for Managed installations (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/diagnostic-archives-for-managed-installations), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover), [Reconfigure a node's IP address (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/ip-reconfiguration), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Adaptive data retention (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/adaptive-data-retention), [Change storage location (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/change-storage-location).</sub>
 
 <a id="doc-gaps"></a>
 ## 10. What the Documentation Does Not Say
@@ -332,12 +332,12 @@ Searched for in the Managed documentation on 09/28/2026 and **not found**:
 |-----|-------------------------------------|
 | An official list of `operationState` values | A community-posted list of 12 exists (§2); treat anything other than `RUNNING` as unhealthy |
 | What "memory emergency mode" does to processing | The community-posted `EMERGENCY` state describes it only as *an emergency situation, e.g. low memory* (§2); treat it as a capacity alarm (DTM-15) |
-| A Managed troubleshooting page, or the directories of `server.log` and the Nodekeeper logs (the one Server-side path found is `<datastore_dir>/log/server/audit.rest.proxy.log`, on the Mission Control data-exchange page) | Use the diagnostic archive |
+| A Managed troubleshooting page, or the exact directories of `server.log` and the Nodekeeper logs (the storage-location page places all component logs under `LOG_PATH`, `DATASTORE_PATH/log`; the one Server-side path found is `<datastore_dir>/log/server/audit.rest.proxy.log`, on the Mission Control data-exchange page) | Use the diagnostic archive |
 | A dedicated "disable node" API | The documented route is the `agent` / `webUI` flags on the configuration endpoint (§5.3) |
 
 Two documentation quirks to be aware of. The `get-cluster-nodes-configuration-current-status` page's own `curl` example calls `/configuration`, while its Request URL is `/configuration/status` (use the latter). The node-script page's sample output predates the current install paths (§3).
 
-> <sub>**Sources:** [Get cluster nodes configuration current status (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-nodes-configuration-current-status), [Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-info-known-servers), [Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-data-exchange), [Configure Cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities). **Observed 09/28/2026:** none of the five gaps then listed was filled; the single-node restart gap was removed on 10/14/2026 because the OS-patch page documents it (§5.1). The four remaining gaps are not filled anywhere in the 140 pages under `/managed/managed-cluster/` and `/managed/dynatrace-api/cluster-api/` (crawled and searched for `operationState` values, restart procedures, `emergency`, log paths and troubleshooting pages).</sub>
+> <sub>**Sources:** [Get cluster nodes configuration current status (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-nodes-configuration-current-status), [Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-info-known-servers), [Mission Control data exchange (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-data-exchange), [Configure Cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities), [Change storage location (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/change-storage-location). **Observed 09/28/2026:** none of the five gaps then listed was filled; the single-node restart gap was removed on 10/14/2026 because the OS-patch page documents it (§5.1). The four remaining gaps are not filled anywhere in the 140 pages under `/managed/managed-cluster/` and `/managed/dynatrace-api/cluster-api/` (crawled and searched for `operationState` values, restart procedures, `emergency`, log paths and troubleshooting pages).</sub>
 
 <a id="recommendation"></a>
 ## 11. Recommended Approach

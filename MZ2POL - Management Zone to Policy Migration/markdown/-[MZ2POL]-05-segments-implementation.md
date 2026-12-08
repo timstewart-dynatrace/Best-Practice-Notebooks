@@ -1,6 +1,6 @@
 # MZ2POL-05: Migrating Management Zone Filtering to Segments
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 12/01/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -68,7 +68,7 @@ Most MZ estates contain far more of the filtering kind than teams expect. Run th
 <a id="no-auto-conversion"></a>
 ## 2. There Is No Automatic Conversion
 
-> **There is no automatic Management Zone to Segment conversion.** No button, no API endpoint, no wizard. Unlike Metric Events, which have a supported automatic upgrade path to Anomaly Detectors, Management Zones must be re-expressed as segments by hand.
+> **There is no automatic Management Zone to Segment conversion.** No button, no API endpoint, no wizard. Unlike Metric Events, which have an assisted path (the Anomaly Detection app's **Transform** action converts metric selectors; you then check by hand that the data and tags are present), Management Zones must be re-expressed as segments by hand.
 
 This matters for planning. A 200-zone estate is 200 hand-authored segment definitions unless you consolidate first — and consolidation is usually the right move, because MZ estates typically accumulate zones that no longer have owners or users.
 
@@ -119,7 +119,7 @@ This rule is canonical in **ORGNZ-10** (§ *Best Practice: One Segment Per Dimen
 - Zones with no query activity in the last 90 days: delete rather than convert.
 - Zones that duplicate a dimension already carried by a Primary Grail field (host group, K8s namespace, cloud tags) — those come nearly free via §4.2 and §4.4.
 
-> <sub>**Sources:** [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments), [Segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments), [Monaco configuration type fields (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields) — *"the segment type is supported"* (Monaco CLI 2.19.0+), [dynatrace_segment (Dynatrace Terraform provider)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/segment).</sub>
+> <sub>**Sources:** [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments), [Segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments), [Monaco configuration type fields (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields) — *"the segment type is supported"* (Monaco CLI 2.19.0+), [dynatrace_segment (Dynatrace Terraform provider)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/segment), [Upgrade metric alerting (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/metric-alerting) — *"Only metric selectors are available to transform."*, *"the check can't detect whether the data from the metric is available or the necessary tags are present."*</sub>
 
 ---
 
@@ -432,7 +432,7 @@ Entity includes alone do **not** filter the problem feed. To scope problems, the
 
 If the Management Zone was used to give a team a filtered problem view — a very common use — this is the include that does the work. ORGNZ-10 §12 has the full include shape and a worked example.
 
-> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — classic entities: *"starts-with, contains, and ends-with are not supported"*, *"entity.name supports starts-with"*, *"Other properties only support equals"*, *"Only selected properties (suggested in the filter field) are allowed"*, *"These limits don't apply to Smartscape on Grail."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"This is because matchesValue used in DQL queries, performs better when word separators are present."*, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments), [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app).</sub>
+> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — classic entities: *"starts-with, contains, and ends-with are not supported"*, *"The only exception is entity.name, which supports starts-with"*, *"Other properties only support equals"*, *"Only selected properties (suggested in the filter field) are allowed"*, *"These limits don't apply to Smartscape on Grail."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"This is because matchesValue used in DQL queries, performs better when word separators are present."*, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments), [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app).</sub>
 
 ---
 
@@ -559,8 +559,11 @@ Segments and Management Zones coexist, which makes a staged migration practical.
 | Grail-based apps (Logs, Distributed Traces, Problems, Dashboards, Notebooks, SLOs) | Segments |
 | Services app | Segments: a `Data (all types)` include on a primary Grail field or tag, which reaches service metrics. No `dt.entity.service` include |
 | Smartscape | Segments: a `metrics` variable that collects `dt.smartscape.service` IDs, plus an `Entities` include, `type = "SERVICE" AND id in ($dt.smartscape.service)` |
+| Infrastructure & Operations, Kubernetes, Clouds, Databases | Segments on primary Grail fields and tags, from SaaS 1.348 (staged tenant rollout from 10/12/2026): *"Infrastructure Observability apps support segment filtering by primary Grail fields and tags"*. Verify it has reached your tenant before relying on it |
 | Classic apps | Management Zones — segments do not apply |
 | Alerting profiles | Management Zones, for as long as you keep the profiles. Segment support for alerting profiles is **not** pending — the exit is a problem-triggered workflow, not a segment |
+
+> <sub>**Sources:** [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Infrastructure Observability apps support segment filtering by primary Grail fields and tags"* and *"Rollout start on Oct 12, 2026"*.</sub>
 
 > **Corrected 10/14/2026: no classic include for services.** Earlier versions of this section said to keep a hand-built classic-entity include (typically an `application:$app` tag filter) so that the Services app's default Explorer could be filtered. Dynatrace's Services and Smartscape segment tutorial says the opposite: *"Do not use dt.entity.service in your segments. Instead, use dt.smartscape.service."* Legacy `dt.entity.*` attributes *"might incorrectly filter the service list"*, and the segment editor shows a warning on them.
 >

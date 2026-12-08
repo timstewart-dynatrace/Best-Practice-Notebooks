@@ -1,6 +1,6 @@
 # M2S-08: Step 8 — Expand: Adopt New SaaS Capabilities
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 With the migration complete and integrations reconnected, the real value of moving to SaaS begins. Dynatrace SaaS includes an entire generation of capabilities that were never available in Managed — Grail, Notebooks, OpenPipeline, Dynatrace Assist, AppEngine, and AutomationEngine. This notebook provides a structured approach to adopting each capability, with a recommended timeline that avoids overwhelming teams while ensuring steady progress.
 
@@ -212,9 +212,11 @@ OpenPipeline is the SaaS-exclusive data processing engine that operates at inges
 | **Log enrichment** | Add fields, parse structured data at ingest | Limited custom log attributes |
 | **Data routing** | Route logs to specific Grail buckets by rules | Not available |
 | **PII masking** | Redact sensitive data at ingest | OneAgent-side masking rules (still available on SaaS) |
-| **Data transformation** | Normalize, rename, and restructure fields | Not available |
+| **Data transformation** | Normalize, rename, and restructure fields | Log processing rules (Logs Classic) |
 | **Metric extraction** | Generate metrics from log data | Log metrics (limited) |
-| **Drop rules** | Discard noisy or irrelevant data before storage | Not available |
+| **Drop rules** | Discard noisy or irrelevant data before storage | Log ingest rules with the *Exclude from storage* rule type (Logs Classic) |
+
+> <sub>**Sources:** [Log processing (DT Managed docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/log-processing) — *"allows you to add, transform, or remove"*; [Log storage (DT Managed docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/log-monitoring-classic/acquire-log-data/log-storage) — *"Alternatively, you can select the Exclude from storage rule type."*</sub>
 
 ### Configuration Steps
 

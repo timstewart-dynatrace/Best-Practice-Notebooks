@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-10: Building Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Visualizing Your Data</h2>
 <p>Dashboards provide at-a-glance visibility into your environment's health and performance. This notebook covers dashboard creation, common visualization patterns, and sharing with your team.</p>
@@ -507,7 +507,8 @@ fetch dt.entity.host
 //   smartscapeNodes &quot;HOST&quot;
 //   | summarize count = count(), by: {os.type}
 //   | sort count desc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities
 // than the classic entity store; for a pre-migration discovery inventory keep the
 // classic query above.
 // Field maps: osType -&gt; os.type (LINUX -&gt; OS_TYPE_LINUX).
@@ -616,13 +617,17 @@ fetch dt.davis.problems, from: now() - 24h
 <td><strong>JSON</strong> (<em>Download</em>)</td>
 <td>Backup, migration: <em>&quot;Download writes the dashboard to a JSON file that you can import&quot;</em></td>
 </tr>
+<tr>
+<td><strong>PDF</strong> (<em>Print view</em>, SaaS 1.350)</td>
+<td>Reports for readers without tenant access: <em>&quot;You can export an entire dashboard as a PDF.&quot;</em> <em>&quot;This functionality is available only in Chromium-based browsers, such as Chrome or Edge.&quot;</em> Staged rollout from 11/04/2026; verify it has reached your tenant</td>
+</tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>Edited or generated JSON can stop displaying (SaaS 1.346, staged rollout from 08/25/2026).</strong> <em>&quot;Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them.&quot;</em> It <em>&quot;will mainly affect dashboards created or modified via the API or external AI tools.&quot;</em> Import edited or generated JSON into a test environment first and confirm it displays (DASH-07). Tenants not yet on 1.346 still display such dashboards.</p>
+<p><strong>Edited or generated JSON can stop displaying (SaaS 1.346, staged rollout from 08/25/2026).</strong> <em>&quot;Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them.&quot;</em> It <em>&quot;will mainly affect dashboards created or modified via the API or external AI tools.&quot;</em> Import edited or generated JSON into a test environment first and confirm it displays (DASH-07). Tenants not yet on 1.346 still display such dashboards. From SaaS 1.350 (staged rollout from 11/04/2026), <em>&quot;Dashboard tiles that contain invalid data in the querySettings or davis configuration in their JSON will see those settings removed&quot;</em>, so a dashboard that displays may still have lost tile settings: check them after import. <em>&quot;The old configuration can be recovered from the version history.&quot;</em></p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/share">Share documents (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new">Dashboards (DT docs)</a> — segments, variables and Download; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">SaaS 1.346 (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/share">Share documents (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new">Dashboards (DT docs)</a> — segments, variables and Download; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">SaaS 1.346 (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">SaaS 1.350 (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="next-steps"></a></p>
 <h2>7. Next Steps</h2>

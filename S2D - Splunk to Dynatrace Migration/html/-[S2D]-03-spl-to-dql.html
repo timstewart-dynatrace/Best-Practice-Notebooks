@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-03: SPL to DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a comprehensive guide for translating Splunk SPL (Search Processing Language) queries to Dynatrace DQL (Dynatrace Query Language). While both languages share similar concepts, their syntax and capabilities differ significantly.</p>
@@ -506,7 +506,7 @@ fetch logs, from:-24h
 <tbody>
 <tr>
 <td>String quotes</td>
-<td>Single or double</td>
+<td><code>eval</code> / <code>where</code>: double for literal strings; single quotes mark field names with special characters</td>
 <td>Double only</td>
 </tr>
 <tr>
@@ -559,6 +559,7 @@ fetch logs, from:-24h
 <li><a href="https://help.splunk.com/en/splunk-enterprise/search/search-manual/10.6/search-primer/use-case-and-term-to-match-phrases">Use CASE() and TERM() to match phrases (Splunk docs)</a></li>
 <li><a href="https://help.splunk.com/en/splunk-enterprise/search/search-manual/10.6/expressions-and-predicates/difference-between-and-not">Difference between != and NOT (Splunk docs)</a></li>
 <li><a href="https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/where">where command (Splunk docs)</a></li>
+<li><a href="https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/eval">eval command (Splunk docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

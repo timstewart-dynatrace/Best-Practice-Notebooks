@@ -1,6 +1,6 @@
 # SYNTH-02: Browser Monitors
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 2 of 6 | **Created:** December 2025 | **Last Updated:** 12/03/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 2 of 6 | **Created:** December 2025 | **Last Updated:** 12/04/2026
 
 ## Creating and Optimizing Browser-Based Synthetic Tests
 This notebook covers browser monitors in Dynatrace, including single-URL monitors, browser clickpaths, and performance analysis using the latest Dynatrace platform capabilities.
@@ -122,10 +122,12 @@ smartscapeNodes "BROWSER_MONITOR", from: now() - 7d
 // deprecated ("will be removed in the future") in favor of dt.smartscape.* — Synthetic events model, 09/21/2026.
 // Query availability on its own: combined with duration in one timeseries, monitors that
 // failed every run (and so report no duration) dropped out of the result.
-timeseries availability = avg(dt.synthetic.browser.availability),
+// Execution-weighted: summed availability / number of data points. Averaging the hourly
+// averages "over- or under-weights sparse buckets" (Synthetic monitors in Smartscape).
+timeseries {sumAv = sum(dt.synthetic.browser.availability), dataPoints = sum(dt.synthetic.browser.availability, rollup: count)},
   from: now() - 24h, interval: 1h, by: {dt.smartscape.browser_monitor}
 | fieldsAdd monitor = getNodeName(dt.smartscape.browser_monitor),
-            availability_pct = arrayAvg(availability)
+            availability_pct = arraySum(sumAv) / arraySum(dataPoints)
 | sort availability_pct asc
 
 // Duration (milliseconds), run separately — only monitors with successful runs appear:

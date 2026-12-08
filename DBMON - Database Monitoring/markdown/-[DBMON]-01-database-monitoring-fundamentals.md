@@ -1,6 +1,6 @@
 # DBMON-01: Database Monitoring Fundamentals
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ This notebook introduces how Dynatrace monitors databases across your environmen
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail (Managed has no Grail, so these DQL cells do not run there) |
 | **OneAgent** | Deployed on application hosts making database calls |
-| **Permissions** | `storage:spans:read`, `storage:entities:read`, `storage:metrics:read`, `storage:buckets:read` |
+| **Permissions** | `storage:spans:read`, `storage:entities:read`, `storage:metrics:read`, `storage:logs:read`, `storage:buckets:read` |
 | **Data** | At least 1 hour of application traffic generating database calls |
 
 <a id="how-database-monitoring-works"></a>
@@ -50,9 +50,9 @@ OneAgent captures every database call as a **span** in the distributed trace. Th
 - **`server.address`** — The database server hostname or IP
 - **`server.port`** — The database server port
 
-> **Note:** Dynatrace masks literals in a SQL `WHERE` clause — *"Literals that are part of the WHERE clause of an SQL statement are replaced with *****"*. Parameterized statements (prepared statements, ORMs) already carry placeholders such as `?` or `@p0`, so they group by `db.query.text` cleanly; SQL built with inline values outside the `WHERE` clause (for example `INSERT … VALUES (1, 'x')`) does not.
+> **Note:** Dynatrace masks literals in a SQL `WHERE` clause — *"Literals that are part of the WHERE clause of an SQL statement are replaced with *****"*. Parameterized statements (prepared statements, ORMs) already carry placeholders such as `?` or `@p0`, so they group by `db.query.text` cleanly; SQL built with inline values outside the `WHERE` clause (for example `INSERT … VALUES (1, 'x')`) may not. On the validation tenant (12/06/2026, 24 hours), masked literals appeared as `[L]` rather than `*****` — 9,219 of 734,982 spans with a `db.query.text` contained `[L]` and none contained `*****` — and some literals outside `WHERE` were masked too (an `OUTPUT [L]` clause). [OneAgent 1.349](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) also notes that the SQL normalizer masks literal values *"in certain assignment statements"*. Check the masking token and scope on your own data.
 >
-> <sub>**Sources:** [Personal data captured by Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/personal-data-captured-by-dynatrace) — *"Literals that are part of the WHERE clause of an SQL statement are replaced with ***** , for example, WHERE userId = '*********' ."*</sub>
+> <sub>**Sources:** [Personal data captured by Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/personal-data-captured-by-dynatrace) — *"Literals that are part of the WHERE clause of an SQL statement are replaced with ***** , for example, WHERE userId = '*********' ."*, [OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"Fixed an issue where the SQL normalizer did not mask literal values in certain assignment statements when the literal used a type prefix"*</sub>
 
 ![OneAgent vs ActiveGate Extensions Architecture](images/01-oneagent-vs-extensions-architecture.png)
 <!-- MARKDOWN_TABLE_ALTERNATIVE
@@ -247,9 +247,9 @@ While OneAgent captures database calls from the application side (client spans),
 
 | Component | Role |
 |-----------|------|
-| **ActiveGate** | Hosts the extension runtime. Two deployments: an **Environment ActiveGate** (the classic path), or — for SQL extensions, from Dynatrace 1.346 with Dynatrace Operator 1.8+ — **SQL Extension Executor pods in Kubernetes**, coordinated by the EEC and forwarding through an ActiveGate pod. Dynatrace 1.346 is rolling out to tenants in stages — verify it has reached yours; until then the Environment ActiveGate is the working path. |
+| **ActiveGate** | Hosts the extension runtime. Two deployments: an **Environment ActiveGate** (the classic path), or — for SQL extensions, from Dynatrace 1.346 with Dynatrace Operator 1.8+ — **SQL Extension Executor pods in Kubernetes**, coordinated by the EEC and forwarding through an ActiveGate pod. Dynatrace 1.346 began its tenant rollout on 08/25/2026 — confirm your tenant runs 1.346+; below that version the Environment ActiveGate is the working path. |
 | **Extension Package** | YAML-defined declarative package executed by the Extension Execution Controller (EEC). Most database extensions ship with built-in SQL/Prometheus/SNMP data sources; custom logic can be added via an optional Python data source |
-| **Monitoring Configuration** | Defines connection string, credentials, polling interval, and the destination Grail bucket |
+| **Monitoring Configuration** | Defines connection string, credentials and polling interval; extension logs land in the `default_database_monitoring` bucket (a default rule that cannot be overwritten) |
 | **`default_database_monitoring` bucket** | Where extension logs land by default; reference this bucket in IAM policies for DB-team access scoping (see ORGNZ-02 + IAM-04/05) |
 
 ### Available Extensions
@@ -262,7 +262,7 @@ While OneAgent captures database calls from the application side (client spans),
 | **Oracle** | Sessions, tablespace usage, SGA/PGA memory, redo log waits, library cache hit ratio |
 | **MongoDB** | Connections, operations/sec, document metrics, replica set health, storage engine stats |
 
-> **Note:** the SQL / Prometheus / SNMP data sources these database extensions use run on an **Environment (host-based) ActiveGate**, which remains the working path. **SQL** extensions now have a second option: *Run SQL extensions on Kubernetes* documents Oracle, Microsoft SQL Server, PostgreSQL, MySQL / MariaDB, SAP HANA, IBM Db2 and Generic JDBC running on SQL Extension Executor pods that Dynatrace Operator 1.8+ deploys, with Dynatrace 1.346+ and SQL Extension Executor / EEC 1.345+ as prerequisites. Dynatrace 1.346 reaches tenants through a staged rollout — confirm your tenant version before choosing it. Both pages are cited below; Prometheus and SNMP data sources are not covered by them.
+> **Note:** the SQL / Prometheus / SNMP data sources these database extensions use run on an **Environment (host-based) ActiveGate**, which remains the working path. **SQL** extensions now have a second option: *Run SQL extensions on Kubernetes* documents Oracle, Microsoft SQL Server, PostgreSQL, MySQL / MariaDB, SAP HANA, IBM Db2 and Generic JDBC running on SQL Extension Executor pods that Dynatrace Operator 1.8+ deploys, with Dynatrace 1.346+ and SQL Extension Executor / EEC 1.345+ as prerequisites. Dynatrace 1.346 began its tenant rollout on 08/25/2026 — confirm your tenant version before choosing it. Both pages are cited below; Prometheus and SNMP data sources are not covered by them.
 
 ### Where to Go Deeper
 
@@ -302,7 +302,7 @@ ALLOW storage:logs:read WHERE storage:bucket-name = "default_database_monitoring
 
 ### Dynatrace Database App — Analysis-First Observability
 
-Beyond OneAgent spans and ActiveGate extension metrics, Dynatrace ships a dedicated **Databases app** that layers automated analysis on top of both data sources. Announced 08/04/2026 as available for PostgreSQL and MySQL; the docs page (updated 08/05/2026) now lists monitored vendors *"such as PostgreSQL, MySQL, MSSQL, Oracle, MariaDB, and HanaDB"*. (Neither source applies a **GA** or preview label, so none is used here.) Verify the app is enabled on your tenant before relying on it.
+Beyond OneAgent spans and ActiveGate extension metrics, Dynatrace ships a dedicated **Databases app** that layers automated analysis on top of both data sources. Announced 08/04/2026 as available for PostgreSQL and MySQL; the docs page (updated 11/16/2026) now lists monitored vendors *"such as PostgreSQL, MySQL, MSSQL, Oracle, MariaDB, and HanaDB"*. (Neither source applies a **GA** or preview label, so none is used here.) Verify the app is enabled on your tenant before relying on it.
 
 The announcement describes five analysis areas — configuration, schema, query, execution plan, and a rolled-up **Health Score** — with AI-generated remediation. The health-score concept page documents the score: *"The health score is the weighted average of all checks"*, combined into *"a unified score from 0 to 100"*, and the checks are vendor-specific — *"Dynatrace health checks are vendor-specific, such as PostgreSQL, MySQL, and Microsoft SQL Server"*. The instance list separately shows health as alert state: *"Health highlights instances with critical, warning, or no active alerts"*.
 
@@ -316,7 +316,7 @@ The announcement describes five analysis areas — configuration, schema, query,
 
 Treat the app as a triage front end, not a replacement for the span- and extension-level analysis in this series — the DQL patterns in DBMON-01/05/06 remain the way to build the custom dashboards, alerts, and SLOs the app's UI doesn't cover.
 
-> <sub>**Sources:** [Introducing Intelligent Database Observability (DT blog)](https://www.dynatrace.com/news/blog/introducing-intelligent-database-observability-from-alerts-to-answers-at-scale/) — the announcement is the **only** source for the vendor list (PostgreSQL, MySQL), the five analysis areas and the AI-generated remediation; treat those as announcement-backed, not documentation-backed. [Database health score overview (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/concepts/health-score-overview) — *"The health score is the weighted average of all checks."* [Databases app (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases) — the vendor list *"such as PostgreSQL, MySQL, MSSQL, Oracle, MariaDB, and HanaDB"* and the alert-based Health column, re-read 10/23/2026.</sub>
+> <sub>**Sources:** [Introducing Intelligent Database Observability (DT blog)](https://www.dynatrace.com/news/blog/introducing-intelligent-database-observability-from-alerts-to-answers-at-scale/) — the announcement is the **only** source for the vendor list (PostgreSQL, MySQL), the five analysis areas and the AI-generated remediation; treat those as announcement-backed, not documentation-backed. [Database health score overview (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/concepts/health-score-overview) — *"The health score is the weighted average of all checks."* [Databases app (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases) — the vendor list *"such as PostgreSQL, MySQL, MSSQL, Oracle, MariaDB, and HanaDB"* and the alert-based Health column, re-read 12/07/2026.</sub>
 
 <a id="baseline-database-metrics"></a>
 
@@ -325,7 +325,7 @@ Treat the app as a triage front end, not a replacement for the span- and extensi
 Establishing a performance baseline is essential for detecting anomalies. The following queries help you understand your typical database performance characteristics.
 
 ```dql
-// Database response time baseline — hourly P50, P95, P99 over the last 24 hours
+// Database response time baseline — hourly P50, P95, P99 per database technology (db.system) over the last 24 hours
 fetch spans, from:-24h
 | filter isNotNull(db.system)
 | filter not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"}))  // statements only (DBMON-01 § 4)
@@ -333,7 +333,7 @@ fetch spans, from:-24h
     p50_ms = percentile(duration / 1ms, 50),
     p95_ms = percentile(duration / 1ms, 95),
     p99_ms = percentile(duration / 1ms, 99)
-  }, interval:1h
+  }, by:{db.system}, interval:1h
 ```
 
 ```dql

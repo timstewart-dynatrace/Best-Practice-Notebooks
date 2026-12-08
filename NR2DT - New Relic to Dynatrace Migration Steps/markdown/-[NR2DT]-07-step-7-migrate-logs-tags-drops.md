@@ -1,6 +1,6 @@
 # NR2DT-07: Step 7 — Migrate Logs, Tags & Drop Rules
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 11/20/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -80,7 +80,7 @@ fetch logs, from:-1d
 | sort records desc
 ```
 
-Compare against NR's `SELECT count(*) FROM Log SINCE 1 day ago`. Volumes should match within ±5%.
+Compare against NR's `SELECT count(*) FROM Log SINCE 1 day ago`. Exclude the classes your Dynatrace drop rules discard (NR2DT-03 §5) from the NR count as well: Dynatrace-only drops make the Dynatrace volume lower by design. Investigate any gap you cannot explain.
 
 ### Drop rule effectiveness
 
@@ -138,7 +138,7 @@ fetch logs, from:-1h
 
 - [ ] All log forwarders reconfigured to DT
 - [ ] OpenPipeline parsing, drop, and enrichment rules applied
-- [ ] W5 volume parity validated (±5% vs NR)
+- [ ] W5 volume parity validated against NR (dropped classes excluded, every gap explained)
 - [ ] Drop rules confirmed working (target patterns absent)
 - [ ] Tag enrichment producing expected attributes on ingested data
 

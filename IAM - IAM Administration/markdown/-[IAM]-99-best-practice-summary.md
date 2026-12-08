@@ -1,10 +1,10 @@
 # IAM-99: Best Practice Summary
 
-> **Series:** IAM — IAM Administration | **Notebook:** Bonus Summary | **Created:** March 2026 | **Last Updated:** 12/01/2026
+> **Series:** IAM — IAM Administration | **Notebook:** Bonus Summary | **Created:** March 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
-This notebook distills every actionable best practice from the IAM series (IAM-01 through IAM-12) into a single reference. Each practice is definitive: it states exactly what to configure, at what priority, and in which category. Use this as a pre-deployment checklist and ongoing governance audit sheet.
+This notebook distills every actionable best practice from the IAM series (IAM-01 through IAM-12) into a single reference. Each practice gives a concrete configuration to start from, with its priority and category; adjust it to your environment. Use this as a pre-deployment checklist and ongoing governance audit sheet.
 
 ---
 

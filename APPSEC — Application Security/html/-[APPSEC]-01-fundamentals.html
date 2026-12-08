@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-01: Fundamentals and the Three Pillars of Application Security</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Dynatrace Application Security</strong> is the platform's security data plane in Gen3 SaaS. It rests on three product pillars — Runtime Vulnerability Analytics (RVA), Runtime Application Protection (RAP), and Security Posture Management (SPM) — and on the same Grail foundation that backs observability data. Findings are first-class entities that flow through workflows, dashboards, and Davis CoPilot like any other Dynatrace signal.</p>
@@ -235,7 +235,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td><strong>Security events</strong> (RVA state and change events, RAP detection findings, SPM compliance findings)</td>
+<td><strong>Security events</strong> (RVA state and change events, RAP detection findings, SPM compliance findings, plus any third-party security findings you ingest)</td>
 <td>Grail <code>security.events</code> table</td>
 <td>DQL: <code>fetch security.events</code></td>
 <td>Read-only — triage happens in the Vulnerabilities and Threats &amp; Exploits apps; IAM: <code>storage:security.events:read</code> + <code>storage:buckets:read</code></td>
@@ -261,9 +261,9 @@ fetch security.events, from:-7d
 | sort count desc
 
 </code></pre>
-<p>If that query returns rows, AppSec is producing data. If it returns zero rows, either AppSec is not enabled on the tenant, no vulnerabilities have been detected yet, the OneAgent code module is not attached to your monitored processes, SPM scans have not run in the window, or you lack <code>storage:buckets:read</code>. Widen the window to <code>from:-30d</code> before concluding.</p>
+<p>If that query returns rows, security data is reaching Grail, but not necessarily from AppSec: findings ingested through Security integrations (for example CrowdStrike) are stored in the same table. Add <code>event.provider</code> to the <code>by:{}</code> list to see which source wrote them. If it returns zero rows, either AppSec is not enabled on the tenant, no vulnerabilities have been detected yet, the OneAgent code module is not attached to your monitored processes, SPM scans have not run in the window, or you lack <code>storage:buckets:read</code>. Widen the window to <code>from:-30d</code> before concluding.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> for permission-token names verified verbatim, <a href="https://docs.dynatrace.com/docs/secure/application-security/vulnerability-analytics">Runtime Vulnerability Analytics (DT docs)</a> — <em>&quot;This permissions section refers to the classic Third-Party Vulnerabilities and Security Overview apps, which are deprecated.&quot;</em> <strong>Softened:</strong> the absence of a <code>storage:security_problems:read</code> token reflects the IAM reference as of 10/02/2026; verify in your tenant's policy editor before relying on this gap to inform a policy design.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> for permission-token names verified verbatim, <a href="https://docs.dynatrace.com/docs/secure/application-security/vulnerability-analytics">Runtime Vulnerability Analytics (DT docs)</a> — <em>&quot;This permissions section refers to the classic Third-Party Vulnerabilities and Security Overview apps, which are deprecated.&quot;</em> <strong>Softened:</strong> the absence of a <code>storage:security_problems:read</code> token reflects the IAM reference as of 10/02/2026; verify in your tenant's policy editor before relying on this gap to inform a policy design. Third-party findings: <a href="https://docs.dynatrace.com/docs/secure/threat-observability/security-events-ingest">Security integrations (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/secure/threat-observability/security-events-ingest/ingest-crowdstrike-data">Ingest CrowdStrike data (DT docs)</a> — <em>&quot;Findings are stored as security events alongside vulnerabilities and threats from other sources&quot;</em>. <strong>Dictionary:</strong> <code>event.provider</code> (<code>stable</code>), read 12/04/2026.</sub></p>
 </blockquote>
 <p><a id="deployment-mode"></a></p>
 <h2>3. Deployment-Mode Dependency</h2>
@@ -394,7 +394,7 @@ fetch security.events, from:-7d
 <p><a id="next-steps"></a></p>
 <h2>6. Next Steps</h2>
 <ol>
-<li><strong>Verify AppSec is producing data</strong> — run the <code>fetch security.events</code> query above. If it returns zero rows, work the enablement and deployment-mode questions before continuing.</li>
+<li><strong>Verify AppSec is producing data</strong> — run the <code>fetch security.events</code> query above, and check that the rows come from AppSec rather than an ingested third-party integration. If it returns zero rows, work the enablement and deployment-mode questions before continuing.</li>
 <li><strong>Map your OneAgent coverage</strong> — for each business-critical workload, confirm Full-Stack mode; Infrastructure and Discovery hosts still report findings, but without the environmental DSS adjustment (§ 3).</li>
 <li><strong>Read APPSEC-09 next</strong> — get the permission model right before granting the SOC access to vulnerabilities. Mistakes here are reversible but visible.</li>
 <li><strong>Then read APPSEC-02</strong> — third-party vulnerabilities are usually the loudest finding type at first, so triaging RVA is where most AppSec rollouts start producing measurable signal.</li>

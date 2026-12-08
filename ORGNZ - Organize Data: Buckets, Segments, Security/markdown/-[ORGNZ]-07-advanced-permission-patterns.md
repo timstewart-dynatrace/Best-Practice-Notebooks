@@ -1,6 +1,6 @@
 # ORGNZ-07: Advanced Permission Patterns
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/01/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -159,10 +159,10 @@ Combine bucket and record-level permissions:
 
 ```
 Layer 1: Bucket access
-  ALLOW storage:buckets:read WHERE bucket-name IN ('team_logs', 'shared_logs')
+  ALLOW storage:buckets:read WHERE storage:bucket-name IN ('team_logs', 'shared_logs')
 
 Layer 2: Record filtering
-  ALLOW storage:logs:read WHERE k8s.namespace.name = 'team-namespace'
+  ALLOW storage:logs:read WHERE storage:k8s.namespace.name = 'team-namespace'
 
 Layer 3: Sensitive fields (optional, only for groups that need them)
   ALLOW storage:fieldsets:read WHERE storage:fieldset-name = "<fieldset-name>"
@@ -301,8 +301,8 @@ For environments where SVG doesn't render
 
 | Region | Buckets | Context | Policy |
 |--------|---------|---------|--------|
-| EU | eu_* | region:eu | bucket-name STARTSWITH 'eu_' AND security_context MATCH ('region:eu*') |
-| US | us_* | region:us | bucket-name STARTSWITH 'us_' AND security_context MATCH ('region:us*') |
+| EU | eu_* | region:eu | storage:bucket-name STARTSWITH 'eu_' AND storage:dt.security_context MATCH ('region:eu*') |
+| US | us_* | region:us | storage:bucket-name STARTSWITH 'us_' AND storage:dt.security_context MATCH ('region:us*') |
 
 > **Tip:** Use policy boundaries to define regional restrictions once, then apply the same boundary to all team policies within that region.
 

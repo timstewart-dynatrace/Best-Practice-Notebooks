@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-01: New Relic vs. Dynatrace — Platform Comparison</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This deep dive establishes the conceptual foundation for migrating from New Relic to Dynatrace. Before any tooling, queries, or transformations, a clear understanding of how the two platforms differ in <strong>architecture, ingest model, query language, entity hierarchy, IAM, and pricing</strong> prevents the most common migration mistakes — those that come from assuming the platforms are functionally equivalent.</p>
@@ -163,10 +163,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 </li>
 <li>
-<p><strong>OneAgent primary fields/tags at the source</strong> (<code>dt.security_context</code>, <code>dt.cost.costcenter</code>, <code>dt.cost.product</code> + customer-defined primary tags) — top-level on all signals. Reduces parse-processor work for migrated NR data.</p>
+<p><strong>OneAgent primary fields on AWS Lambda logs and spans</strong> — OneAgent 1.337 adds primary fields set via <code>DT_TAGS</code> to logs and spans from its AWS Lambda deployments. For migrated Lambda workloads, that can reduce parse-processor work; verify against your own data.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337">What's new in OneAgent 1.337 (DT docs)</a> — <em>&quot;Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent.&quot;</em></sub></p>
+</blockquote>
 </li>
 <li>
-<p><strong>Entity API: <code>attributes</code> removed</strong> + <strong>Event API: <code>metadata</code> removed from <code>GET /events</code></strong> (sprint-337 Dynatrace API). Update any conversion-engine code (Dynatrace-NewRelic / nrql-engine / nrql-translator) that parses these properties — the engine repositories are listed in <strong>NRLC-09 §1</strong>.</p>
+<p><strong>Environment API v1: <code>attributes</code> removed from <code>GET /entity/...</code> responses</strong> + <strong><code>metadata</code> removed from <code>GET /events</code></strong> (<a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337">Dynatrace API 1.337 (DT docs)</a> — <em>&quot;Changed Service schema (application/json; charset=utf-8) Removed properties: attributes&quot;</em>). Update any conversion-engine code (Dynatrace-NewRelic / nrql-engine / nrql-translator) that parses these properties — the engine repositories are listed in <strong>NRLC-09 §1</strong>.</p>
 </li>
 </ol>
 <hr />
@@ -329,13 +332,13 @@ For environments where SVG doesn't render
 <h3>Dynatrace</h3>
 <ul>
 <li><strong>OneAgent + ActiveGate + OpenPipeline + Grail</strong> — multiple ingest paths</li>
-<li>Data routed to <strong>named buckets</strong> with tiered retention (14d / 30d / 365d depending on use case)</li>
+<li>Data routed to <strong>named buckets</strong>, each with its own retention period, configured per bucket (for distributed traces, <em>&quot;from 10 days to 10 years&quot;</em>)</li>
 <li>OpenPipeline performs parse, mask, enrich, route, and metric extraction <em>before</em> storage</li>
 <li>Per-bucket pricing: &quot;Retain with Included Queries&quot; or &quot;Usage-based&quot;</li>
 </ul>
 <p><strong>Migration implication:</strong> New Relic's per-data-type retention maps poorly to Dynatrace's per-bucket retention. Plan retention per data class during migration design (see <strong>ORGNZ-02 — Understanding Grail Buckets</strong> and <strong>ORGNZ-99 — Best Practice Summary</strong> for the recommended bucket strategy template).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/data-apis/manage-data/manage-data-retention/">Manage data retention (New Relic docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/data-apis/manage-data/manage-data-retention/">Manage data retention (New Relic docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods">data-retention-periods (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="queries"></a></p>
 <h2>3. Query Languages: NRQL vs. DQL</h2>
@@ -396,7 +399,7 @@ FACET host.hostname TIMESERIES 5 minutes
 </tr>
 <tr>
 <td>Workload</td>
-<td>OpenPipeline enrichment + IAM policy condition on enriched attribute</td>
+<td>OpenPipeline enrichment + IAM policy bucket or <code>dt.security_context</code> condition</td>
 <td>Manual definition; rules-based selectors</td>
 </tr>
 <tr>
@@ -433,9 +436,9 @@ FACET host.hostname TIMESERIES 5 minutes
 <h3>Dynatrace</h3>
 <ul>
 <li><strong>Tenant</strong> (single environment) with <strong>Groups</strong> ↔ <strong>Policies</strong> ↔ <strong>Permissions</strong> model</li>
-<li>IAM policies use ALLOW-WHERE statements with conditions on <code>storage:bucket-name</code>, <code>storage:table-name</code>, and DQL attribute filters</li>
+<li>IAM policies use ALLOW-WHERE statements with record-level conditions from a fixed list per permission, such as <code>storage:bucket-name</code>, <code>storage:k8s.namespace.name</code>, <code>storage:host.name</code> and <code>storage:dt.security_context</code> (<em>&quot;Custom field for security context.&quot;</em>) for custom scoping; arbitrary DQL attributes are not IAM conditions</li>
 <li><strong>Bucket routing</strong> + <strong>OpenPipeline enrichment</strong> define the data boundaries; IAM scopes access to those boundaries</li>
-<li><strong>Policy boundaries</strong> (DT Gen3) constrain what conditions a policy can include</li>
+<li><strong>Policy boundaries</strong> (DT Gen3) further restrict a policy's permissions when the two are bound together to a group</li>
 </ul>
 <table>
 <thead>
@@ -448,12 +451,12 @@ FACET host.hostname TIMESERIES 5 minutes
 <tbody>
 <tr>
 <td>Sub-account isolation</td>
-<td>Tenant + OpenPipeline-enriched data + IAM policy bucket/attribute condition</td>
-<td>Soft isolation via data-level attribute scoping</td>
+<td>Tenant + OpenPipeline-enriched data + IAM policy bucket or <code>dt.security_context</code> condition</td>
+<td>Soft isolation via data-level scoping</td>
 </tr>
 <tr>
 <td>Read only role</td>
-<td>Policy with bucket scope + DQL-attribute conditions</td>
+<td>Policy with bucket scope + record-level conditions (e.g. <code>storage:dt.security_context</code>)</td>
 <td>Fine-grained per-resource (Gen3 pattern)</td>
 </tr>
 <tr>
@@ -465,7 +468,7 @@ FACET host.hostname TIMESERIES 5 minutes
 </table>
 <p><strong>Migration implication:</strong> A NR multi-account setup typically becomes a single DT tenant + an attribute taxonomy applied via OpenPipeline enrichment + bucket-scoped IAM policies. See <strong>FAQ-01 — Host Group Naming Strategy</strong>, <strong>ORGNZ-02 / ORGNZ-99</strong> (Grail bucket strategy), and the <strong>IAM</strong> series (especially IAM-04 / IAM-05 / IAM-11 WORKSHOP) for the design patterns.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/user-management-concepts/">User management concepts (New Relic docs)</a> — <em>&quot;The only standard roles that can be replicated with a custom role are Standard user and Read only&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/user-management-concepts/">User management concepts (New Relic docs)</a> — <em>&quot;The only standard roles that can be replicated with a custom role are Standard user and Read only&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;Custom field for security context.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">iam-policy-boundaries (DT docs)</a> — <em>&quot;Whenever a boundary is selected in combination with a security policy, it further restricts the existing policy&quot;</em></sub></p>
 </blockquote>
 <p><a id="pricing"></a></p>
 <h2>6. Pricing Models</h2>
@@ -592,7 +595,7 @@ FACET host.hostname TIMESERIES 5 minutes
 </tr>
 <tr>
 <td>Workload</td>
-<td>OpenPipeline enrichment + IAM policy condition on enriched attribute</td>
+<td>OpenPipeline enrichment + IAM policy bucket or <code>dt.security_context</code> condition</td>
 <td>NRLC-06</td>
 </tr>
 <tr>

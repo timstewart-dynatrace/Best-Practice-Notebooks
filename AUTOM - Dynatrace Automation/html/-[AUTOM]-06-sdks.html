@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-06: Dynatrace SDKs</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <p>Dynatrace publishes official TypeScript SDK clients (<code>@dynatrace-sdk/*</code>) for programmatic access to the platform, auto-generated from OpenAPI specifications. There is no official Python SDK package — Python automation calls the REST APIs directly.</p>
 <hr />
@@ -296,7 +296,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p>Names are the exports of <code>@dynatrace-sdk/client-query</code> 1.27.0 and <code>@dynatrace-sdk/client-classic-environment-v2</code> 9.1.0 (<a href="https://developer.dynatrace.com/develop/sdks/client-query/">client-query reference (Dynatrace Developer)</a>, <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">client-classic-environment-v2 reference (Dynatrace Developer)</a>); a list call returns <code>nextPageKey</code> for the caller to follow. The API 1.349 changelog lists <em>&quot;GET /events Deprecated&quot;</em> (<a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349">Dynatrace API changelog 1.349 (DT docs)</a>, rollout from 10/27/2026), and <code>client-classic-environment-v2</code> 11.0.0 marks <code>getEvents</code> <em>&quot;This endpoint is deprecated. Use the Grail Query API instead.&quot;</em></p>
+<p>Names are the exports of <code>@dynatrace-sdk/client-query</code> 1.29.0 and <code>@dynatrace-sdk/client-classic-environment-v2</code> 11.0.0, checked 12/05/2026 (<a href="https://developer.dynatrace.com/develop/sdks/client-query/">client-query reference (Dynatrace Developer)</a>, <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">client-classic-environment-v2 reference (Dynatrace Developer)</a>); a list call returns <code>nextPageKey</code> for the caller to follow. The API 1.349 changelog lists <em>&quot;GET /events Deprecated&quot;</em> (<a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349">Dynatrace API changelog 1.349 (DT docs)</a>, rollout from 10/27/2026), and <code>client-classic-environment-v2</code> 11.0.0 marks <code>getEvents</code> <em>&quot;This endpoint is deprecated. Use the Grail Query API instead.&quot;</em></p>
 <hr />
 <p><a id="typescript-sdk"></a></p>
 <h2>2. TypeScript SDK</h2>

@@ -1,12 +1,12 @@
 # NRLC-07: Logs, Tags & Drop Rules
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/01/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
 The cost-optimization layer of the migration. NR's flat retention and ingest-time drop rules become DT's tiered Grail buckets, OpenPipeline filters, and entity tags. This deep dive covers log forwarding patterns, drop rule conversion, log parsing rule (Grok→DPL) translation, and tag taxonomy migration.
 
-**Phase 17 + 18 + 23 + 24 data-side coverage (post-2026-04-15):** the engine now auto-converts a broad surface of data-layer configuration beyond drop/parse/tag:
+**Phase 17 + 18 + 23 + 24 data-side coverage (post-2026-04-15):** the migration utilities now include transformers for a broad surface of data-layer configuration beyond drop/parse/tag. The `migrate` CLI calls none of them (`migrate.py` on `main`, read 12/06/2026), so this layer is not converted by a `migrate` run (see *Tooling for Logs-Only Migration*):
 
 | Capability | Transformer | Phase |
 |-----------|-------------|-------|
@@ -81,7 +81,7 @@ The NR `service` attribute has no fixed Dynatrace counterpart on logs — map it
 NSPACE:client_ip ' - ' DOUBLE:response_ms ' ' TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts
 ```
 
-Tested with `data record(content = "…") | parse content, "…"` on `10.0.0.1 - 123 2026-10-05T12:00:00.123Z`, `10.0.0.1 - 123.5 2026-10-05T12:00:00.004Z` and `api.example.com - 123 2026-10-05T12:00:00.123Z` — all three parse (10/05/2026). The literal translation `IPADDR:client_ip ' - ' INT:response_ms ' ' TIMESTAMP('yyyy-MM-dd''T''HH:mm:ss.SSS'):ts` returns null on all three: `IPADDR` rejects host names (Grok `IPORHOST` accepts them), `INT` rejects decimals (Grok `NUMBER` accepts them), and the timestamp format does not cover the trailing `Z`.
+Tested with `data record(content = "…") | parse content, "…"` on `10.0.0.1 - 123 2026-10-05T12:00:00.123Z`, `10.0.0.1 - 123.5 2026-10-05T12:00:00.004Z` and `api.example.com - 123 2026-10-05T12:00:00.123Z` — all three parse (10/05/2026). The literal translation `IPADDR:client_ip ' - ' INT:response_ms ' ' TIMESTAMP('yyyy-MM-dd''T''HH:mm:ss.SSS'):ts` returns null on all three: `IPADDR` rejects host names (Grok `IPORHOST` accepts them), `INT` rejects decimals (Grok `NUMBER` accepts them), and the timestamp format does not cover the trailing `Z`. The `.SSSZ` timestamp matcher in the converted pattern needs exactly three fraction digits: on `10.0.0.1 - 123 2026-10-05T12:00:00.123456Z` and `10.0.0.1 - 123 2026-10-05T12:00:00Z` every field is null (12/04/2026). The §3 table gives a pattern for mixed fractions.
 
 ### Tag rule (NR entity tag → OpenPipeline enrichment)
 ```yaml
@@ -150,7 +150,7 @@ Both are pattern languages but with different syntax. The `LogParsingTransformer
 |------|-----|
 | `%{IPORHOST:client_ip}` | `NSPACE:client_ip` (or `IPADDR:client_ip` when only IP addresses occur — `IPADDR` rejects host names) |
 | `%{NUMBER:duration_ms}` | `DOUBLE:duration_ms` (`INT` rejects decimals) |
-| `%{TIMESTAMP_ISO8601:timestamp}` | `TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):timestamp` for fractional seconds; `ISO8601:timestamp` matches `2026-10-05T12:00:00Z` but returned null on `2026-10-05T12:00:00.123Z` |
+| `%{TIMESTAMP_ISO8601:timestamp}` | `TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):timestamp` for fractional seconds; `ISO8601:timestamp` matches `2026-10-05T12:00:00Z` but returned null on `2026-10-05T12:00:00.123Z`. `.SSSZ` in turn returns null on 6-digit fractions (`2026-10-05T12:00:00.123456Z`) and on no fraction; for sources that mix them, `(ISO8601:timestamp \| TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):timestamp \| TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSZ'):timestamp)` parsed all three (microseconds truncated to milliseconds; 12/04/2026) |
 | `%{WORD:method}` | `WORD:method` |
 | `%{DATA:rest}` | `LD:rest` |
 | `%{GREEDYDATA:everything}` | `LD:everything` |
@@ -178,7 +178,7 @@ NR has account-wide tags applied to entities. DT has both **entity tags** (appli
 | Workload tag | OpenPipeline enrichment emitting `workload.name = "<value>"` + optional bucket routing |
 | Account-level tag | OpenPipeline enrichment scoped by ingest source / bucket |
 
-*(Note: Gen2 entity tags and auto-tagging rules still exist, but the canonical Gen3 pattern enriches data at ingest so the attribute is queryable in DQL and usable in IAM bucket conditions.)*
+*(Note: Gen2 entity tags and auto-tagging rules still exist, but the canonical Gen3 pattern enriches data at ingest so the attribute is queryable in DQL and can drive bucket routing or `dt.security_context`, which IAM conditions can scope. The attribute itself is not an IAM condition.)*
 
 **Recommended approach:** convert NR tags to **OpenPipeline enrichment rules**. New ingested data automatically receives the attribute as it lands in Grail, so DQL queries and IAM bucket-scoping work without depending on Gen2 entity tagging.
 
@@ -189,7 +189,9 @@ field: environment
 value: prod
 ```
 
-The `TagTransformer` emits one OpenPipeline enrichment rule per unique NR tag pattern. Its matchers use `contains(entity.name, "...")`, which matching conditions reject (§ Embedded Translation Context), so rewrite them with `matchesValue`. (Gen2 auto-tagging is also supported for hybrid tenants but is not the recommended Gen3 approach.)
+The `TagTransformer` emits one OpenPipeline enrichment processor per entity and tag value (`addFields`, or `computeFields` for a `{TAG:…}` template), writing the field `tags.<key>`. Its matchers use `contains(entity.name, "...")`, which matching conditions reject (§ Embedded Translation Context), so rewrite them with `matchesValue`. (Gen2 auto-tagging is also supported for hybrid tenants but is not the recommended Gen3 approach.)
+
+> <sub>**Sources:** [iam-policystatements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"Custom field for security context."*, [tag_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/tag_transformer.py).</sub>
 
 <a id="cost"></a>
 ## 5. Cost Optimization Patterns
@@ -219,7 +221,7 @@ fetch logs, from:-1d
 | sort records desc
 ```
 
-Compare against NR's `SELECT count(*) FROM Log SINCE 1 day ago` for the same window. Volumes should match within ±5%.
+Compare against NR's `SELECT count(*) FROM Log SINCE 1 day ago` for the same window. Run the comparison before you enable the Dynatrace-only drop rules from §5, or exclude the dropped classes from both counts: once those drops are on, Dynatrace volume is lower by design. Investigate any gap you cannot explain.
 
 ### Attribute coverage (before writing a drop rule)
 ```dql

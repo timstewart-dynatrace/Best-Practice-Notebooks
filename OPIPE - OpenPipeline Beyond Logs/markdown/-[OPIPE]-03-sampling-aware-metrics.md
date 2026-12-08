@@ -1,6 +1,6 @@
 # OPIPE-03: Sampling-Aware Metrics
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 11/24/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/04/2026
 
 ## Extracting Accurate Metrics from Sampled Trace Data
 
@@ -44,7 +44,7 @@ For log-derived metrics (which are not affected by sampling), see **OPMIG-07: Me
 | Path | What happens | Reported errors (10K real, 800 errors, 10% sample) |
 |------|--------------|----------------------------------------------------|
 | Trace sampler keeps 10% | 1,000 spans reach OpenPipeline | — |
-| Naive counter | Counts each arriving span = 1 | 80 (undercounts by 10×) |
+| Extrapolation off | Counts each arriving span = 1 | 80 (undercounts by 10×) |
 | Sampling-aware counter | Multiplies by 1 / sampling probability | ~800 (unbiased estimate) |
 -->
 

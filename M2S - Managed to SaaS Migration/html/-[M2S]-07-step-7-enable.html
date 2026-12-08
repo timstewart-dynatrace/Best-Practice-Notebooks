@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-07: Step 7 — Enable: User Enablement and Communication</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <p>A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.</p>
 <blockquote>
@@ -292,7 +292,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <h3>Communication Templates</h3>
 <h4>Pre-Migration Email (Example)</h4>
-<pre><code>Subject: Dynatrace Platform Migration — Moving to SaaS [Timeline]
+<pre><code class="language-text">Subject: Dynatrace Platform Migration — Moving to SaaS [Timeline]
 
 Team,
 
@@ -317,7 +317,7 @@ Training: [Insert schedule link]
 Questions: [Insert support channel]
 </code></pre>
 <h4>Post-Migration Email (Example)</h4>
-<pre><code>Subject: Dynatrace Migration Complete — Your New Platform is Live
+<pre><code class="language-text">Subject: Dynatrace Migration Complete — Your New Platform is Live
 
 Team,
 
@@ -641,7 +641,7 @@ fetch spans, from:-1h
 <ol>
 <li><strong>Log in</strong> — Navigate to <code>https://{tenant}.apps.dynatrace.com</code> and authenticate via SSO</li>
 <li><strong>Navigate</strong> — Use the app launcher (left sidebar) to find Dashboards, Notebooks, Problems, Services</li>
-<li><strong>Run your first query</strong> — Open Notebooks &gt; New Notebook &gt; Add DQL cell &gt; paste:<pre><code>fetch logs, from:-1h | summarize count = count(), by:{loglevel} | sort count desc
+<li><strong>Run your first query</strong> — Open Notebooks &gt; New Notebook &gt; Add DQL cell &gt; paste:<pre><code class="language-dql">fetch logs, from:-1h | summarize count = count(), by:{loglevel} | sort count desc
 </code></pre>
 </li>
 <li><strong>Find your dashboard</strong> — Go to Dashboards and search by name</li>
@@ -827,13 +827,33 @@ fetch spans, from:-1h
 </table>
 <h3>Escalation Path</h3>
 <p>Define a clear escalation path so support requests do not get stuck:</p>
-<pre><code>User question
-  → Slack/Teams channel (platform team triages)
-    → If access issue: IAM admin resolves
-    → If configuration issue: Platform team resolves
-    → If platform bug: Dynatrace Support ticket
-    → If feature request: Backlog (Jira/ServiceNow)
-</code></pre>
+<p>Every user question starts in the Slack/Teams channel, where the platform team triages it:</p>
+<table>
+<thead>
+<tr>
+<th>Issue type</th>
+<th>Resolved by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Access issue</td>
+<td>IAM admin</td>
+</tr>
+<tr>
+<td>Configuration issue</td>
+<td>Platform team</td>
+</tr>
+<tr>
+<td>Platform bug</td>
+<td>Dynatrace Support ticket</td>
+</tr>
+<tr>
+<td>Feature request</td>
+<td>Backlog (Jira/ServiceNow)</td>
+</tr>
+</tbody>
+</table>
 <h3>Transition Support Timeline</h3>
 <p>Support intensity should decrease over time as users become self-sufficient:</p>
 <table>

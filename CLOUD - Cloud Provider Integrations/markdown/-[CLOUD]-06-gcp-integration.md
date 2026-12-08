@@ -1,6 +1,6 @@
 # CLOUD-06: GCP Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -199,10 +199,11 @@ fetch dt.entity.kubernetes_cluster, from:-7d
 | sort entity.name asc
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "K8S_CLUSTER"
+//   smartscapeNodes "K8S_CLUSTER", from:-7d
 //   | fieldsKeep id, name, tags
 //   | sort name asc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 // Note: entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
 ```
@@ -254,14 +255,14 @@ Cloud Logging does not push to Dynatrace directly. Every GCP log path starts at 
 
 For the Clouds-app connection, follow the log setup in the connection's onboarding flow.
 
-> **Forthcoming — SaaS 1.351 (pre-release; rollout planned from 11/11/2026, staged — verify it has reached your tenant):** Dynatrace-provided OpenPipeline log parsers for three Google Cloud log types — **Cloud Audit Logs**, **GKE logs** and **Cloud Run**. The release note does not yet say which ingest path's records they apply to or which fields they write. Until the release is final and documented, the field list in *Find GCP Logs in Grail* below — the fields `dynatrace-gcp-monitor` writes — stays the working reference. Inspect one parsed record before you build queries on new field names.
+> **SaaS 1.351 (rollout started 11/11/2026, staged — verify it has reached your tenant):** Dynatrace-provided OpenPipeline log parsers for three Google Cloud log types — **Cloud Audit Logs**, **GKE logs** and **Cloud Run**. The release note does not say which ingest path's records they apply to or which fields they write. Until that is documented, the field list in *Find GCP Logs in Grail* below — the fields `dynatrace-gcp-monitor` writes — stays the working reference. Inspect one parsed record before you build queries on new field names.
 
 ### Sink Design Rules
 
 | Rule | Consequence |
 |---|---|
 | Organization and folder sinks export child projects only when `includeChildren` is set: *"If the field is true, then log entries from all the projects, folders, and billing accounts contained in the sink's parent resource are also available for export."* | One **aggregated sink** at the organization or folder replaces a sink per project — and one change point for filters |
-| *"If a log entry is matched by both `filter` and one of `exclusion_filters` it will not be exported."* | Exclusions are the cheapest volume control: they act before Pub/Sub bills a byte |
+| *"If a log entry is matched by both `filter` and one of `exclusions` it will not be exported."* | Exclusions are the cheapest volume control: they act before Pub/Sub bills a byte |
 | *"You can't modify or delete the _Required log sink."* | Admin Activity audit logs always stay in Cloud Logging; your Dynatrace sink is an additional copy |
 | *"Except for BigQuery, Data Access audit logs are disabled by default because they can generate large volumes of data."* | Enable them deliberately per service — they are high volume, and a sink cannot export what is never written |
 
@@ -315,7 +316,7 @@ If these return nothing, check in order: the sink's writer identity has `roles/p
 > - <sub>[LogSink REST reference (Google Cloud)](https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/projects.sinks) — *"Until you grant this identity write-access to the destination, log entry exports from this sink will fail."*</sub>
 > - <sub>[Routing and storage overview (Google Cloud)](https://docs.cloud.google.com/logging/docs/routing/overview) — *"You can't modify or delete the _Required log sink."*</sub>
 > - <sub>[Pub/Sub pricing (Google Cloud)](https://cloud.google.com/pubsub/pricing) — *"Pub/Sub service charges are based on usage (the number of published, delivered, or stored bytes)."*</sub>
-> - <sub>[SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — pre-release, *"Rollout start on Nov 11, 2026 (planned)"*; *"Dynatrace now provides log parsers for the following Google Cloud logs:"* Google Cloud Audit Logs, Google Kubernetes Engine (GKE) logs, Cloud Run</sub>
+> - <sub>[SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start on Nov 11, 2026"*; *"Dynatrace now provides log parsers for the following Google Cloud logs:"* Google Cloud Audit Logs, Google Kubernetes Engine (GKE) logs, Cloud Run</sub>
 > - <sub>**Derived:** the log-field list and the audit attributes come from the monitor's log-processing configuration (`src/config_logs`) in the repository above.</sub>
 
 <a id="gke-monitoring"></a>
@@ -336,9 +337,12 @@ GKE runs the same Dynatrace Operator and DynaKube as EKS (CLOUD-03) and AKS (CLO
 
 ### GKE Container Metrics
 
+These queries use the Kubernetes metrics and events the Operator produces. Replace `<your-gke-cluster>` with your cluster's name to scope them to one GKE cluster — without the filter they span every monitored cluster, on any cloud.
+
 ```dql
 // Top 10 container names by CPU, averaged across every replica that shares the name
-timeseries containerCpu = avg(dt.kubernetes.container.cpu_usage), from:-1h, by:{k8s.container.name}
+timeseries containerCpu = avg(dt.kubernetes.container.cpu_usage), from:-1h, by:{k8s.container.name},
+    filter:{k8s.cluster.name == "<your-gke-cluster>"}
 | fieldsAdd avgCpu = arrayAvg(containerCpu)
 | sort avgCpu desc
 | limit 10
@@ -347,7 +351,7 @@ timeseries containerCpu = avg(dt.kubernetes.container.cpu_usage), from:-1h, by:{
 ### GKE Node Utilization
 
 ```dql
-// Node CPU utilization across GKE nodes over the last hour, derived at container grain.
+// Node CPU usage (millicores) across the nodes of one GKE cluster over the last hour, derived at container grain.
 //
 // `dt.kubernetes.node.cpu_usage` and `dt.kubernetes.node.memory_working_set` DO NOT EXIST
 // (verified 08/12/2026 against a full 836-key catalog enumeration). The `dt.kubernetes.node.*`
@@ -359,7 +363,8 @@ timeseries containerCpu = avg(dt.kubernetes.container.cpu_usage), from:-1h, by:{
 //   metrics | filter startsWith(metric.key, "dt.kubernetes") | summarize n = count(), by:{metric.key} | sort metric.key asc
 // (`metrics` takes `from:` with NO leading comma; `summarize` requires an aggregation, and a
 //  bare `metrics | fields metric.key` is capped and will silently under-report the catalog.)
-timeseries used = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-1h, by:{dt.entity.kubernetes_node}
+timeseries used = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-1h, by:{dt.entity.kubernetes_node},
+    filter:{k8s.cluster.name == "<your-gke-cluster>"}
 | fieldsAdd avgCpu = arrayAvg(used)
 | sort avgCpu desc
 | limit 10
@@ -377,7 +382,8 @@ timeseries used = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-1h,
 //      Kubernetes events arrive as DAVIS_EVENT; the discriminator is event.provider.
 //   2. `event.type == "Warning"` — every KUBERNETES_EVENT record carries CUSTOM_INFO
 //      (3,571 of 3,571 checked). The Warning/Normal split is in status ("WARN" / "INFO");
-//      dt.kubernetes.event.important was "true" on every event over 30 days (10/02/2026).
+//      dt.kubernetes.event.important is not that split: over 30 days to 12/08/2026 every WARN
+//      event was "true" and INFO events were both "true" and "false".
 //   3. `event.reason` — null on every record. The real field is dt.kubernetes.event.reason.
 // Each filter was valid syntax that executed cleanly, which is why this survived review.
 // Counted with countDistinctExact(event.id): an open Kubernetes event is re-written about every
@@ -385,6 +391,7 @@ timeseries used = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-1h,
 // distinct events vs 8,259 records in 24 h).
 fetch events, from:-6h
 | filter event.provider == "KUBERNETES_EVENT"
+| filter k8s.cluster.name == "<your-gke-cluster>"
 | filter status == "WARN"
 | summarize event_count = countDistinctExact(event.id), by:{dt.kubernetes.event.reason}
 | sort event_count desc

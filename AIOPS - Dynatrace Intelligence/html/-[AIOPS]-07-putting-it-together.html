@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-07: Putting It Together — Detect, Investigate, Remediate</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 10/12/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The previous six notebooks each focused on one slice of Dynatrace Intelligence. This one composes them into the operational pattern most teams want from AIOps: <strong>Detect → Investigate → Remediate</strong>, with each phase backed by the right AI category.</p>
@@ -224,7 +224,8 @@ For environments where SVG doesn't render
 <p><strong>Detect:</strong> scheduled workflow runs the <strong>Analyze data</strong> action with the <em>Generic Forecast Analysis</em> analyzer against host disk usage. Forecasts 7 days ahead. Branches when any host's projected usage exceeds 85%.</p>
 <p><strong>Investigate:</strong> workflow generates a summary table — which hosts, which volumes, current trajectory, predicted exhaustion date. Posts to capacity-planning channel.</p>
 <p><strong>Remediate:</strong> capacity team reviews. Decision is human (do we add disk? archive logs? scale the cluster?). The workflow's job is to <em>give the team enough lead time</em> — not to auto-remediate.</p>
-<pre><code class="language-dql">// Hosts trending toward disk exhaustion — last 7 days
+<pre><code class="language-dql">// Disks averaging above 70% used over the last 7 days (an average, not a trend;
+// a disk filling fast from a low level is not listed here)
 // (Feed to the forecast analyzer for the 7-day projection.)
 timeseries disk_used = avg(dt.host.disk.used.percent),
   by:{dt.entity.host, dt.entity.disk},
@@ -244,15 +245,16 @@ timeseries disk_used = avg(dt.host.disk.used.percent),
 fetch dt.davis.problems, from:-2h
 | filter event.status == &quot;ACTIVE&quot;
 | filter event.category == &quot;SLOWDOWN&quot; or event.category == &quot;ERROR&quot;
+| fieldsAdd root_cause = coalesce(root_cause.smartscape_entity[name], root_cause_entity_name)
 | fields display_id, event.name, event.category, event.start,
-         root_cause_entity_name, affected_entity_ids
+         root_cause, smartscape.affected_entities, affected_entity_ids
 | sort event.start desc
 | limit 25
 </code></pre>
 <p><a id="scenario-c"></a></p>
 <h2>4. Scenario C: Quality Regression (Error Rate Drift)</h2>
 <p>Subtler than incident response — slow drift, not sudden spike.</p>
-<p><strong>Detect:</strong> seasonal baseline on error rate, evaluated weekly. Drift not visible at the 5-minute resolution but obvious at the 7-day rollup.</p>
+<p><strong>Detect:</strong> seasonal baseline on error rate (the detector runs every minute); review the 7-day rollup weekly. Drift not visible at the 5-minute resolution but obvious at the 7-day rollup.</p>
 <p><strong>Investigate:</strong> workflow assembles problem-rate trend, deployment-correlation, user-affected-volume. Generative AI summarizes the regression in context.</p>
 <p><strong>Remediate:</strong> quality / release team reviews. Decision is human — pin a release? rollback? add a feature flag? The workflow surfaces the data, not the action.</p>
 <pre><code class="language-dql">// Weekly error rate trend by service — last 8 weeks, services with real traffic only
@@ -334,7 +336,7 @@ fetch dt.davis.problems, from:-7d
 </tr>
 </tbody>
 </table>
-<p>Most teams in 2026 sit between stage 2 and stage 3. The investment between 2 and 3 is well-bounded. The investment between 3 and 4 is significant. Between 4 and 5 is a multi-year governance project.</p>
+<p>In community practice, many teams sit between stage 2 and stage 3; place your own team on the table before planning the next step. The investment between 2 and 3 is well-bounded. The investment between 3 and 4 is significant. Between 4 and 5 is a multi-year governance project.</p>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>
 

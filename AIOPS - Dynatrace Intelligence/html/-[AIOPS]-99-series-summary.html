@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-99: Series Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Closing notebook for the AIOPS series. Recaps the seven chapters, indexes the canonical DQL queries, lists the cross-series pointers, and surfaces the next steps for an AIOps initiative.</p>
@@ -236,8 +236,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <pre><code class="language-dql">fetch dt.davis.problems, from:-2h
 | filter event.status == &quot;ACTIVE&quot;
 | sort event.start desc
+| fieldsAdd root_cause = coalesce(root_cause.smartscape_entity[name], root_cause_entity_name)
 | fields display_id, event.name, event.category, event.start,
-         root_cause_entity_name, affected_entity_ids
+         root_cause, smartscape.affected_entities, affected_entity_ids
 | limit 50
 </code></pre>
 <p><strong>Problem category rollup — 7 days:</strong></p>
@@ -295,7 +296,7 @@ fetch dt.davis.events, from:-7d
 fetch dt.davis.problems, from:-7d
 | makeTimeseries problems = count(), interval:24h
 </code></pre>
-<p>Each query above is a text-only copy of one executed in AIOPS-01, AIOPS-03 or AIOPS-07.</p>
+<p>Each query above is adapted from one executed in AIOPS-01, AIOPS-03 or AIOPS-07, and may differ from it. Where they differ, the executed cell in that notebook is the version to use.</p>
 <p><a id="cross"></a></p>
 <h2>3. Cross-Series Pointers</h2>
 <p><strong>Where AIOPS hands off:</strong></p>

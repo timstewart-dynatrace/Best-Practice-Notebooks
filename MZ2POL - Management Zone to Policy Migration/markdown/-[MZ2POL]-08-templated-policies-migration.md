@@ -1,6 +1,6 @@
 # MZ2POL-08: Templated Policies for MZ Migration
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 9 of 17 | **Created:** February 2026 | **Last Updated:** 12/03/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 9 of 17 | **Created:** February 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -114,7 +114,7 @@ ALLOW settings:objects:read, settings:objects:write
   WHERE settings:dt.security_context IN ("${bindParam:lob}");
 ```
 
-> **Storage writes cannot be condition-scoped (live-verified 07/2026):** wildcards are rejected and `storage:logs:write WHERE ...` fails with `Invalid condition name`. Where a LOB genuinely needs ingest/write access, grant `storage:logs:write, storage:metrics:write, storage:events:write` unscoped in a separate policy.
+> **Record writes (logs, metrics, events) cannot be condition-scoped (live-verified 07/2026):** wildcards are rejected and `storage:logs:write WHERE ...` fails with `Invalid condition name`. Where a LOB genuinely needs ingest/write access, grant `storage:logs:write, storage:metrics:write, storage:events:write` unscoped in a separate policy.
 
 > ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** Grail's permission docs: *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`. If you expect your record filters might contain an array, use the `MATCH` operator in your IAM statements."* On the validation tenant (10/05/2026, 24 h), **every** `events` record that carried `dt.security_context` carried it as an array — `DAVIS_EVENT` 72,235, `SYNTHETIC_EVENT` 27,032, `FLEET_EVENT` 4,576, `DAVIS_PROBLEM` 460, no string-typed record — while logs carried it as a string. A template that puts `storage:events:read` in a `= "${bindParam:…}"`, `IN` or `startsWith` statement therefore gives the bound group none of its own Davis events, problems or synthetic events, and nothing errors — which is why the templates here put events in a separate `MATCH` statement. The policy reference lists `MATCH` for `storage:dt.security_context` on `storage:events:read`, but the templating docs show bound parameters only with `=` and `IN`, so whether `MATCH ("${bindParam:team}")` is accepted — and whether a comma-separated list value expands inside it — is not documented. Before rolling these templates out, bind one to a test group and confirm a member can `fetch events` for the team's context; if not, grant events in a separate, non-templated statement that uses `MATCH` with literal values.
 
@@ -137,8 +137,8 @@ Never bind the platform policy under a Grail-only boundary: `environment:roles:v
 
 | MZ Type | Template Type | Parameters | Boundary Needed? |
 |---------|--------------|------------|------------------|
-| Vertical (environment) | Environment-scoped | `environment` | Yes — restrict to environment |
-| Horizontal (team) | Team-scoped | `team` | Yes — restrict to security context |
+| Vertical (environment) | Environment-scoped | `environment` | On the platform-policy binding — three-domain boundary |
+| Horizontal (team) | Team-scoped | `team` | On the platform-policy binding — three-domain boundary |
 | LOB | Full three-domain | `lob` | On the platform-policy binding — three-domain boundary |
 | Bucket-based | Bucket-scoped | `log-bucket`, `span-bucket` | Optional |
 

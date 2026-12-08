@@ -1,6 +1,6 @@
 # M2S-07: Step 7 — Enable: User Enablement and Communication
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/01/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.
 
@@ -69,7 +69,7 @@ Each audience cares about different things. Craft messages that answer their spe
 
 #### Pre-Migration Email (Example)
 
-```
+```text
 Subject: Dynatrace Platform Migration — Moving to SaaS [Timeline]
 
 Team,
@@ -97,7 +97,7 @@ Questions: [Insert support channel]
 
 #### Post-Migration Email (Example)
 
-```
+```text
 Subject: Dynatrace Migration Complete — Your New Platform is Live
 
 Team,
@@ -291,7 +291,7 @@ A one-page guide covering the first five minutes on the new platform:
 1. **Log in** — Navigate to `https://{tenant}.apps.dynatrace.com` and authenticate via SSO
 2. **Navigate** — Use the app launcher (left sidebar) to find Dashboards, Notebooks, Problems, Services
 3. **Run your first query** — Open Notebooks > New Notebook > Add DQL cell > paste:
-   ```
+   ```dql
    fetch logs, from:-1h | summarize count = count(), by:{loglevel} | sort count desc
    ```
 4. **Find your dashboard** — Go to Dashboards and search by name
@@ -360,14 +360,14 @@ Establish clear support channels before the migration goes live. Users need to k
 
 Define a clear escalation path so support requests do not get stuck:
 
-```
-User question
-  → Slack/Teams channel (platform team triages)
-    → If access issue: IAM admin resolves
-    → If configuration issue: Platform team resolves
-    → If platform bug: Dynatrace Support ticket
-    → If feature request: Backlog (Jira/ServiceNow)
-```
+Every user question starts in the Slack/Teams channel, where the platform team triages it:
+
+| Issue type | Resolved by |
+|------------|-------------|
+| Access issue | IAM admin |
+| Configuration issue | Platform team |
+| Platform bug | Dynatrace Support ticket |
+| Feature request | Backlog (Jira/ServiceNow) |
 
 ### Transition Support Timeline
 

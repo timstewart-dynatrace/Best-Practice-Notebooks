@@ -1,6 +1,6 @@
 # DTM-05: OneAgent Deployment on Managed
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 05 — OneAgent Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/01/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 05 — OneAgent Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/07/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -85,11 +85,11 @@ A zone tells OneAgent where to go first; the **fallback mode** decides how far i
 
 The docs map them to the priority groups: *"Any ActiveGate (default) corresponds to priority groups 1, 2, 3, and 4."*, *"None (drop traffic) corresponds to priority groups 1 and 2."*
 
-**Best practice:** use *None* only where data must never leave a segment, and then give that segment enough ActiveGates that losing one doesn't drop its data (DTM-04 §4). Elsewhere, keep the default and rely on alternative zones to choose the next-best route. With Premium HA, the alternative zone is how OneAgents reach the other data center (DTM-04 §5).
+**Best practice:** use *None* only where data must never leave a segment, and then give that segment enough ActiveGates that losing one doesn't drop its data (DTM-04 §4). Elsewhere, keep the default and rely on alternative zones to choose the next-best route. With Premium HA, network zones are how OneAgents keep traffic local and still reach the other data center: *"Network zones let OneAgents and ActiveGates prefer local routes while retaining the ability to fail over to another DC during an outage."* Design the zones and their fallback together with the data centers (DTM-04 §5).
 
 A multi-environment ActiveGate has one zone for all its environments: *"Multi-environment ActiveGate can have only one zone that is valid across all connected environments."*
 
-> <sub>**Sources:** [OneAgent connectivity in network zones (DT docs)](https://docs.dynatrace.com/managed/manage/network-zones-classic/oneagent-connectivity) — *"Only DefaultZone corresponds to priority groups 1, 2, and 3."*</sub>
+> <sub>**Sources:** [OneAgent connectivity in network zones (DT docs)](https://docs.dynatrace.com/managed/manage/network-zones-classic/oneagent-connectivity) — *"Only DefaultZone corresponds to priority groups 1, 2, and 3."*, [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers).</sub>
 
 <a id="update-policy"></a>
 ## 5. Update Policy

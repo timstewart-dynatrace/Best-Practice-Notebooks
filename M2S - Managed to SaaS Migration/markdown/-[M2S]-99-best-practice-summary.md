@@ -1,8 +1,8 @@
 # M2S-99: Best Practice Summary
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
-An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice specifies the exact setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.
+An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice names a concrete setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.
 
 ## The 9-Step Migration Framework
 
@@ -61,7 +61,7 @@ Within the upgrade phase, follow this precise execution order:
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|--------------------------|----------|
-| Complete entity discovery before strategy | Run Entities API v2 inventory: `type(HOST)`, `type(SERVICE)`, `type(APPLICATION)`, `type(SYNTHETIC_TEST)`. Document counts in a spreadsheet before any other planning work. | Critical |
+| Complete entity discovery before strategy | Run Entities API v2 inventory: `type(HOST)`, `type(SERVICE)`, `type(APPLICATION)`, `type(SYNTHETIC_TEST)` (browser monitors), `type(HTTP_CHECK)` (HTTP monitors), `type(MULTIPROTOCOL_MONITOR)` (network availability monitors). Document counts in a spreadsheet before any other planning work. | Critical |
 | Plan for historic data loss | Historic metrics, logs, traces, problems, and session data **cannot be migrated**. Export critical reports before shutdown. Run dual environments to build SaaS baselines. | Critical |
 | Plan tenant sizing against the host guideline | Dynatrace recommends roughly **25,000 hosts per environment** (about 50,000 per cluster) as a sizing guideline — verify current thresholds with Dynatrace. The enforced ceiling is your licensed **host-unit quota**, a separate metric. Split into multiple environments when consolidating Managed clusters would exceed the recommendation. | Recommended |
 | Align Managed and SaaS versions | There is **no fixed minimum Managed version** for the SaaS Upgrade Assistant — align the Managed cluster to the **same major version** as the target SaaS tenant rather than targeting a specific floor. | Critical |
@@ -105,7 +105,7 @@ Within the upgrade phase, follow this precise execution order:
 | Align the Managed version before upgrading | The SaaS Upgrade Assistant has **no fixed minimum Managed version** — align the Managed cluster to the **same major version** as the target SaaS tenant rather than a specific floor. Upgrade the Managed cluster first if the versions differ. | Critical |
 | Coordinate dual licensing | Work with Dynatrace account team to arrange temporary overlap licensing for the period both Managed and SaaS run simultaneously. | Critical |
 | Deploy new SaaS ActiveGates in parallel | Install new SaaS-connected AGs alongside existing Managed AGs **before** migrating OneAgents. Validates connectivity without impacting monitored hosts. | Critical |
-| Install SaaS Upgrade Assistant | Install the app on the target SaaS tenant and verify connectivity to the Managed cluster. Confirm all required permissions are in place. | Critical |
+| Install SaaS Upgrade Assistant | Install the app on the target SaaS tenant, then export the configuration archive from the Managed Cluster Management Console and upload it to the app (the app does not connect to the Managed cluster). Confirm all required permissions are in place. | Critical |
 | Announce configuration freeze | Notify all teams that no configuration changes should be made to the Managed environment during the migration window. Document the freeze start and end dates. | Recommended |
 | Test rollback procedure | Document the Managed server URL, environment ID and tenant token. Rollback: `oneagentctl --set-server=<managed-url> --set-tenant=<managed-env-id> --set-tenant-token=<token> --restart-service`. Test on one host before bulk migration. | Critical |
 | Test connectivity before migration | Run `curl -v https://{tenant-id}.live.dynatrace.com/api/v1/time` from monitored hosts and ActiveGate servers before scheduling the migration window. | Critical |
@@ -178,7 +178,7 @@ Within the upgrade phase, follow this precise execution order:
 | Verify metrics flow with no gaps >15 minutes | Run `timeseries avg(dt.host.cpu.usage), from:-1h, to:-5m, by:{dt.entity.host}` (`to:-5m` leaves out the minutes still being filled, which read as null on healthy hosts). Any host without a `paasVendorType` that is missing from the result, or has null buckets, has a data gap. PaaS hosts (for example AWS ECS Fargate) report no `dt.host.cpu.usage`, so they never appear in this query. | Critical |
 | Validate log ingestion is continuous | Run `fetch logs, from:-1h, to:-5m \| makeTimeseries c = count(default: 0), interval: 5m` and confirm no interval is 0 (a `summarize … by:{bin()}` result leaves empty intervals out, so it never shows a gap). | Critical |
 | Confirm distributed traces are flowing | Run `fetch spans, from:-1h, to:-5m \| makeTimeseries c = count(default: 0), interval: 5m, time: start_time` and check for 0 intervals. Zero spans after agent migration means application processes need restart. | Critical |
-| Get stakeholder sign-off | Obtain written approval from: Platform Team Lead, Security Team, Application Teams, Executive Sponsor. | Critical |
+| Get stakeholder sign-off | Obtain written approval from: Platform Team Lead, Security Team, Application Teams, Operations Team, Executive Sponsor. | Critical |
 | Keep Managed running 2–4 weeks post-migration | Maintain access for historical reference and comparison. Decommission only after full validation period. | Recommended |
 | Archive migration artifacts before decommission | Save SaaS Upgrade Assistant deploy result CSVs, entity inventory spreadsheets, and configuration mapping documents before decommissioning Managed. | Recommended |
 | Validate all dashboard tiles show data | Open every migrated dashboard. Tiles with "No data" indicate missing entity mappings or incorrect management zone IDs. | Recommended |

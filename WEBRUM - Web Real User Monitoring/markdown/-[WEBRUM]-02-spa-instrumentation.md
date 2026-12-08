@@ -1,6 +1,6 @@
 # WEBRUM-02: SPA Instrumentation
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 2 of 10 | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 2 of 10 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -259,6 +259,10 @@ On New RUM, create such actions with the New RUM JavaScript API: user actions *"
 > **Naming on New RUM (SaaS 1.348, rollout from 10/12/2026, staged).** On the latest Dynatrace you can name and group RUM user actions, errors, pages and views with OpenPipeline rules, or report the names from your frontend. Events are grouped by name, so a naming rule decides which events are analysed and alerted on together. The naming rules above are the RUM Classic settings, and they remain the working path for RUM Classic applications.
 >
 > <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"You can now customize how Dynatrace names RUM user actions, errors, pages, and views with OpenPipeline rules or by reporting names from your frontend."*, *"Because events are grouped by name, you can combine them into a single group or split them into finer ones"*; re-read 11/11/2026.</sub>
+
+> **Which field carries the grouped page name.** The semantic dictionary describes `page.name` as *"An identifier for grouping pages (human-readable version of page.id). The value is automatically calculated by Dynatrace from page.detected_name."* Dynatrace's own DQL examples group pages by it (`by: {page.name}`). The page queries in this series group by `page.detected_name`, the value `page.name` is calculated from. To group by the calculated name, use `by: {page = coalesce(page.name, page.detected_name)}`: `page.name` can be empty on some page summaries (it was on part of them on the validation tenant, 12/08/2026), and grouping by `page.name` alone puts those in one empty row.
+>
+> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"The value is automatically calculated by Dynatrace from page.detected_name."*; [Monitor web performance with DQL (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance) — `summarize LCP = percentile(web_vitals.largest_contentful_paint, 75), by: {page.name}`.</sub>
 
 <a id="xhr-fetch-monitoring"></a>
 

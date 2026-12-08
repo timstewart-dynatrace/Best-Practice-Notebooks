@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-07: Validation and Troubleshooting</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 8 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 8 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides comprehensive validation procedures and troubleshooting guidance for your migration from Management Zones to Policies, Boundaries, and Segments. Use this guide to verify your migration success and resolve common issues.</p>
@@ -539,13 +539,13 @@ For environments where SVG doesn't render
 </table>
 <p><strong>Resolution Steps</strong>:</p>
 <ol>
-<li>Test segment filter as standalone DQL query</li>
+<li>Reproduce the include's filter condition as a DQL <code>filter</code> on the same data type (MZ2POL-05 §7) to confirm matching records exist</li>
 <li>Verify tags exist on target entities</li>
 <li>Try segment in different app</li>
 </ol>
 <p>Sharing is not a cause: <em>&quot;Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes">segments-concepts-includes (DT docs)</a> — <em>&quot;includes reference a certain data type and are defined by a filter condition for data of that type&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility">Visibility of segments (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes">segments-concepts-includes (DT docs)</a> — <em>&quot;Includes reference a certain data type and are defined by a filter condition for data of that type&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility">Visibility of segments (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Issue 4: Classic Apps Work, New Apps Don't</h3>
 <p><strong>Symptoms</strong>:</p>

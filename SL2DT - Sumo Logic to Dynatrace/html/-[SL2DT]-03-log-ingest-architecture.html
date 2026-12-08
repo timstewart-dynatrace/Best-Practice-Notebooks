@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-03: Log Ingest Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> stand up Dynatrace ingest that produces parity with (or improvement over) the Sumo collector footprint. Design Grail buckets, deploy OneAgent + OTel + OpenPipeline pipelines, convert every Field Extraction Rule into an OpenPipeline processor.</p>
@@ -241,7 +241,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>This step uses two distinct credential types — they are <strong>not interchangeable</strong>, and mixing them up is a common source of &quot;permission denied&quot; confusion during ingest setup.</p>
 <h3>Platform Token — query/runtime API calls</h3>
 <p>Platform Token (prefix <code>dt0s16.</code>) with these scopes, for runtime/query-time API calls (bucket read/write of data, log/settings read/write, OpenPipeline configuration through the Settings API):</p>
-<pre><code>storage:buckets:read, storage:buckets:write
+<pre><code class="language-text">storage:buckets:read, storage:buckets:write
 storage:logs:read, storage:logs:write
 storage:entities:read   (entityName() host lookup in §5)
 settings:objects:read, settings:objects:write   (includes OpenPipeline pipelines, ingest sources, routing)
@@ -271,7 +271,7 @@ curl -s -X POST &quot;$DT_TENANT/platform/storage/query/v1/query:execute&quot; \
 </blockquote>
 <h3>OAuth client — Terraform-managed bucket definitions</h3>
 <p><strong>The <code>dynatrace_platform_bucket</code> Terraform resource used later in this notebook is OAuth-client-only</strong> — a Platform Token cannot drive it, regardless of the <code>storage:*</code> scopes above. Provision an OAuth client with:</p>
-<pre><code>storage:bucket-definitions:read    (View bucket metadata)
+<pre><code class="language-text">storage:bucket-definitions:read    (View bucket metadata)
 storage:bucket-definitions:write   (Write buckets)
 storage:bucket-definitions:delete  (Delete buckets)
 </code></pre>
@@ -566,7 +566,7 @@ fetch logs, from:-15m, bucket:{&quot;custom_logs_prod&quot;}
 <h2>8. Convert FERs to OpenPipeline Processors</h2>
 <p>Every Sumo FER becomes one OpenPipeline parse processor. The logic is the same; only the pattern syntax changes.</p>
 <h3>Sumo FER Example</h3>
-<pre><code># FER name: api-parse-req
+<pre><code class="language-text"># FER name: api-parse-req
 # Scope: _sourceCategory=prod/api/*
 # Parse expression:
 &quot;method=*&quot; &quot;path=*&quot; &quot;status=*&quot;

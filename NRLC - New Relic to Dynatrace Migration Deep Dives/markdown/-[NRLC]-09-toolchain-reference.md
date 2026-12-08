@@ -1,6 +1,6 @@
 # NRLC-09: Toolchain Reference & End-to-End Runbook
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/03/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -222,7 +222,7 @@ Migrating one entity type at a time is the safe pattern. The `--components` flag
 
 | Component | Migrates | Transformer |
 |-----------|----------|-------------|
-| `dashboards` | NR Dashboards → DT Documents (one per page), including funnel / honeycomb / event-feed / cascading variables / saved views | `dashboard_transformer` (Phase 11 + Phase 19 widget parity) |
+| `dashboards` | NR Dashboards → DT Documents (one per page), including honeycomb and event-feed tiles; funnel tiles, variable queries and defaults, and saved views arrive empty or unparseable and are rebuilt by hand (**NRLC-03** §4, §6) | `dashboard_transformer` (Phase 11 + Phase 19 widget parity) |
 | `alerts` | NR NRQL conditions → `builtin:davis.anomaly-detectors` + Workflow | `alert_transformer` (Phase 11 + Phase 17 extensions) |
 | `baseline_alerts` | NR baseline / outlier NRQL conditions → Dynatrace Intelligence adaptive detectors | `baseline_alert_transformer` (Phase 17) |
 | `non_nrql_alerts` | Infrastructure / Synthetic / Browser / Mobile / External-service / Multi-location-synthetic conditions | `non_nrql_alert_transformer` (Phase 17) |
@@ -242,7 +242,7 @@ Migrating one entity type at a time is the safe pattern. The `--components` flag
 | `log_obfuscation` | NR PII / PAN masking → OpenPipeline `mask` processors (7 presets + regex) | `log_obfuscation_transformer` (Phase 17) |
 | `log_archive` | NR Log Live Archive → Grail bucket + OpenPipeline egress (S3/GCS/Azure Blob) | `log_archive_transformer` (Phase 24) |
 | `notifications` | NR Notification Channels → Workflow action tasks (email/slack/pagerduty/webhook first-class; Jira/ServiceNow/OpsGenie/xMatters/VictorOps/Teams via `http-function` fallback or `--legacy` typed shapes) | folded into `alert_transformer` (Phase 11 + 17) |
-| `identity` | NR Users / Teams / Roles / SAML → `builtin:iam.*` + SCIM runbook | `identity_transformer` (Phase 17) |
+| `identity` | NR Users / Teams / Roles / SAML → IAM groups and policies through the Account Management API (rebuild by hand; the transformer's `builtin:iam.*` IDs are not Settings 2.0 schemas) + SCIM runbook | `identity_transformer` (Phase 17) |
 | `cloud_integrations` | AWS (16 services) / Azure (8 resources) / GCP (8 services) | `cloud_integration_transformer` (Phase 18) |
 | `kubernetes` | NR K8s → DynaKube (full-stack / host-only) + Helm values | `kubernetes_transformer` (Phase 18) |
 | `aiops` | NR AI Workflows + enrichments + decisions → DT automation + Dynatrace Intelligence detectors | `aiops_transformer` (Phase 18) |
@@ -250,11 +250,11 @@ Migrating one entity type at a time is the safe pattern. The `--components` flag
 | `npm` | SNMP devices + NetFlow collector (secrets redacted) | `npm_transformer` (Phase 18) |
 | `ai_monitoring` | Model registry + inference NRQL→DQL mapping | `ai_monitoring_transformer` (Phase 18) |
 | `prometheus` | NR Prometheus → DT scrape + OTLP remote-write + relabel filters | `prometheus_transformer` (Phase 18) |
-| `otel_metrics` | NR OTLP metrics ingest → `builtin:otel.ingest.metrics` + collector YAML | `otel_metrics_transformer` (Phase 23) |
+| `otel_metrics` | NR OTLP metrics ingest → collector YAML (the `builtin:otel.ingest.metrics` ID the transformer emits is not a Settings 2.0 schema; rebuild by hand) | `otel_metrics_transformer` (Phase 23) |
 | `otel_collector` | NR OTel collector (traces + metrics + logs + 5 processor kinds) | `otel_collector_transformer` (Phase 24) |
-| `statsd` | NR StatsD → ActiveGate `builtin:statsd.metrics` + tag-mapping translation | `statsd_transformer` (Phase 23) |
-| `cloudwatch_metric_streams` | NR Firehose path → `builtin:aws.metric-streams` + Terraform snippet | `cloudwatch_metric_streams_transformer` (Phase 23) |
-| `database_monitoring` | 10 DB engines (MySQL / Postgres / MSSQL / Oracle / MongoDB / Redis / Cassandra / MariaDB / DB2 / HANA) → `builtin:dynatrace.extension.db.*` | `database_monitoring_transformer` (Phase 24) |
+| `statsd` | NR StatsD → ActiveGate StatsD ingest + tag-mapping translation (the `builtin:statsd.metrics` ID the transformer emits is not a Settings 2.0 schema; rebuild by hand) | `statsd_transformer` (Phase 23) |
+| `cloudwatch_metric_streams` | NR Firehose path → Terraform snippet (the `builtin:aws.metric-streams` ID the transformer emits is not a Settings 2.0 schema; rebuild by hand) | `cloudwatch_metric_streams_transformer` (Phase 23) |
+| `database_monitoring` | 10 DB engines (MySQL / Postgres / MSSQL / Oracle / MongoDB / Redis / Cassandra / MariaDB / DB2 / HANA) → DT database extensions (the `builtin:dynatrace.extension.db.*` IDs the transformer emits are not Settings 2.0 schemas; rebuild by hand) | `database_monitoring_transformer` (Phase 24) |
 | `on_host_integrations` | 12 integrations (NGINX / HAProxy / Kafka / RabbitMQ / Elasticsearch / Memcached / Couchbase / Consul / Apache / etcd / Varnish / Zookeeper) → DT extensions | `on_host_integration_transformer` (Phase 24) |
 | `security_signals` | NR Security Signals / IAST → AppSec envelope + per-signature OpenPipeline enrichment | `security_signals_transformer` (Phase 24) |
 | `custom_entity` | NR custom entities → DT custom-device POST payload + enrichment matcher | `custom_entity_transformer` (Phase 24) |
@@ -262,6 +262,8 @@ Migrating one entity type at a time is the safe pattern. The `--components` flag
 | `saved_filter_notebook` | NR Data Apps → Document API `type=='notebook'` with markdown + DQL cells | `saved_filter_notebook_transformer` (Phase 24) |
 
 **Recommended order:** `workloads` first (foundations), then `dashboards`, then `synthetics`, then `alerts` (with `notification_channels`), then `slos`. Tag rules, log parsing, drop rules and the specialized surfaces in the table (cloud integrations, Kubernetes, Prometheus, database and on-host integrations, vulnerabilities, security signals, AI monitoring, OpenTelemetry, StatsD, CloudWatch metric streams, NPM, custom entities, metric normalization, saved-filter notebooks) are migrated by hand from the transformer guidance until `migrate` exports them.
+
+> <sub>**Sources:** [Settings schemas (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas) (read 12/07/2026: no schema ID starts with `builtin:iam`, `builtin:otel`, `builtin:statsd`, `builtin:aws.metric-streams` or `builtin:dynatrace.extension`), [migrate.py @ 78cbfce (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py) — *"Gen3 IAM policies live under the Account Management API"*</sub>
 
 <a id="exports"></a>
 ## 5. Export Formats — Monaco & Terraform
@@ -396,6 +398,8 @@ python3 migrate.py audit --baseline ./wave1/transformed/dynatrace_config.json
 python3 migrate.py audit-slos
 ```
 
+> **Known tool behaviour (commit `78cbfce`):** `audit` reports every migrated anomaly detector and workflow as `DELETED` and exits 1, so this gate fails for any wave whose baseline holds either. The *Drift Detection* note below gives the cause and sources.
+
 Behavioral validation — the same query run in New Relic and in Dynatrace over the same window, results compared — has no CLI command; do it by hand per NRLC-08 §4. Sign-off per wave.
 
 ### Phase 5 — Decommission NR
@@ -463,6 +467,8 @@ if ! python3 migrate.py audit --baseline ./output/transformed/dynatrace_config.j
   alert_team "DT config drift detected"
 fi
 ```
+
+> **Known tool behaviour (commit `78cbfce`, the tool's `main` on 12/04/2026):** `audit` matches anomaly detectors on `value.name` ([audit.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/audit.py)), but the detectors the tool imports carry `value.title` and no `name` ([alert_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/alert_transformer.py)). So every migrated detector is reported `DELETED`, its live copy `EXTRA`, and the command exits 1 even after a clean import. Every migrated workflow is reported `DELETED` too: the tool reads the Automation API's workflow list from a `workflows` key, but the API returns it under `results` ([automation_client.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/clients/automation_client.py)). A gate like this fails on every run whose baseline holds anomaly detectors or workflows. Check migrated detectors and workflows in the tenant directly, and re-check against your checkout of the tool.
 
 ## Summary
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-10: DQL for Mobile Analytics</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A comprehensive DQL reference for mobile analytics — querying the app inventory, user actions, crashes, app starts, device/OS segmentation, and geolocation from Grail <code>user.events</code> and <code>user.sessions</code>. This notebook is designed as a <strong>reusable query template library</strong> that SREs and platform engineers can copy, adapt, and integrate into dashboards, notebooks, and automation workflows.</p>
@@ -402,6 +402,12 @@ fetch user.events, from:-24h
 </table>
 <blockquote>
 <p><strong>Tip:</strong> The query already splits by <code>os.name</code>. To compare start types (cold, warm, hot), inspect the app-start events in your tenant for the start-type field before grouping on it. Compare <code>duration</code> with duration literals (<code>duration &gt; 2s</code>), never with a bare number.</p>
+</blockquote>
+<blockquote>
+<p><strong>OneAgent for Mobile 8.347 (released 08/28/2026).</strong> The agent <em>&quot;caps inflated cold app-start durations so you see realistic warm-start timings&quot;</em> and tracks <em>&quot;an app start user action on every app launch&quot;</em> (MOBL-05 §2). Builds on 8.347 or later can therefore report shorter launch times and more app-start user actions than earlier builds: re-baseline this chart, and any launch-time target set from it, after those builds ship.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-347">What's new in OneAgent for Mobile 8.347 (DT docs)</a> — both quotes above. <strong>Derived:</strong> the re-baseline advice follows from the capped durations and the added app-start action.</sub></p>
 </blockquote>
 <p><a id="device-os-segmentation"></a></p>
 <h2>6. Device &amp; OS Segmentation</h2>

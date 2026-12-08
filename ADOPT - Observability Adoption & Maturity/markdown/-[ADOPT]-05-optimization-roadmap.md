@@ -1,13 +1,13 @@
 # ADOPT-05: Optimization Roadmap
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 5 of 6 | **Created:** March 2026 | **Last Updated:** 10/12/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 5 of 6 | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
 An optimization roadmap translates maturity assessment results and success metrics into a prioritized plan of action. This notebook covers monthly milestone planning, the distinction between quick wins and strategic investments, cost optimization opportunities (bucket management, sampling, retention tuning), automation candidates, and methods for measuring the return on observability investment. The roadmap framework is designed to be adapted to any organization's size and pace.
 
 
-> **OneAgent primary-field enrichment (OneAgent 1.333+):** OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with the primary Grail fields `dt.security_context`, `dt.cost.costcenter` and `dt.cost.product`, and with primary tags such as `primary_tags.environment`. The values travel with the data into OpenPipeline routing, bucket assignment and record-level permissions, with no processing rule needed. Set them at install time or on an existing host with `--set-host-tag` (for example `oneagentctl --set-host-tag="dt.cost.costcenter=12345"`), or per process with `DT_TAGS`. See [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
+> **OneAgent primary-field enrichment (OneAgent 1.333+):** OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with the primary Grail fields `dt.security_context`, `dt.cost.costcenter` and `dt.cost.product`, and with primary tags such as `primary_tags.environment`. The values travel with the data and are the foundation for OpenPipeline routing, bucket assignment and Grail permissions, with no additional configuration needed. Set them at install time or on an existing host with `--set-host-tag` (for example `oneagentctl --set-host-tag="dt.cost.costcenter=12345"`), or per process with `DT_TAGS`. See [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
 
 ### Dynatrace Version Support Policy
 
@@ -74,7 +74,7 @@ Prioritize actions by their impact on reliability and team productivity, not by 
 
 ### Principle 2: Measure Before and After
 
-Every initiative on the roadmap should have a measurable outcome tied to the success metrics defined in ADOPT-03 (MTTR, MTTD, noise ratio, etc.).
+Every initiative on the roadmap should have a measurable outcome tied to the success metrics defined in ADOPT-03 (MTTR, MTTD, short-lived problem share, etc.).
 
 ### Principle 3: Quick Wins Build Momentum
 
@@ -141,7 +141,7 @@ fetch dt.entity.host, from:-24h
 | sort host_count desc
 | limit 20
 
-// No Smartscape equivalent: the OneAgent version is not a Smartscape HOST node field.
+// Smartscape equivalent (ONEAGENT node, not HOST): smartscapeNodes "ONEAGENT", from:-24h | summarize hostCount = count(), by:{dt.agent.module.version}
 ```
 
 ### 2.3 Dashboard Consolidation
@@ -179,7 +179,7 @@ Foundation work addresses platform hygiene and establishes the infrastructure fo
 - Set retention policies per bucket based on compliance and cost requirements
 
 ```dql
-// Analyze log volume by source to inform bucket strategy
+// Count log records by source to inform bucket strategy
 fetch logs, from:-24h
 | summarize {record_count = count()}, by:{log.source}
 | sort record_count desc
@@ -193,7 +193,7 @@ fetch logs, from:-24h
 **Actions:**
 - Identify the 10 services with the highest business impact
 - Define availability and latency SLOs for each
-- Build burn-rate alerting for each SLO as described in SLO-04 — a native burn-rate alert announced for SaaS 1.347 was withdrawn from the release notes, so plan to build it
+- Build burn-rate alerting for each SLO as described in SLO-04 — the [SLO documentation](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives) has you add a burn-rate line to the SLI and evaluate it with a custom alert, so plan to build it
 - Create an SLO dashboard for leadership visibility
 
 ### 3.4 IAM Policy Implementation
@@ -259,7 +259,7 @@ Cost optimization is not about reducing observability — it is about ensuring e
 
 ### 5.1 High-Volume Log Sources
 
-Identify the sources generating the most log data. High-volume sources are candidates for filtering, sampling, or reduced retention.
+Identify the sources generating the most log records. Record count is a proxy: log ingest is billed by volume in GiB, so confirm cost with the billed-GiB query in **ADOPT-02** § 6.2. High-volume sources are candidates for filtering, sampling, or reduced retention.
 
 ```dql
 // Top 15 log sources by record count in the last 7 days

@@ -1,6 +1,6 @@
 # MOBL-02: iOS SDK Setup (Swift & SwiftUI)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -34,7 +34,7 @@ The Dynatrace iOS SDK provides:
 | **iOS Deployment Target** | iOS 15.0 or later (tvOS 15.0+). From April 2027 Dynatrace stops supporting iOS 15 and 16; the minimum becomes iOS 17 |
 | **Dynatrace Environment** | SaaS with Grail, with a mobile frontend created in Experience Vitals (RUM Classic frontends: RUM turned on for the frontend; Section 1) |
 | **Mobile App Configuration** | A mobile app created in Dynatrace (or you will create one in Section 1) |
-| **Language** | Swift 5.7+ |
+| **Language** | Swift, with the toolchain of Xcode 16.0 or later (the docs state no separate Swift minimum) |
 | **Build Mac (from April 2027)** | Apple Silicon: *"In April 2027, the SDK will switch to Xcode 27. This removes x86_64 (Intel) support for the Swift instrumentor (DTSwiftInstrumentor) and the symbol extractor (DSSClient)."* |
 | **Permissions** | `storage:user.events:read`, `storage:user.sessions:read` (mobile RUM on Grail), `storage:buckets:read`, `storage:smartscape:read` (app inventory) |
 

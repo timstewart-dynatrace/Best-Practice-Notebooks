@@ -1,6 +1,6 @@
 # K8S-07: Kubernetes Events and Log Ingestion
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 12/01/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Capturing and Analyzing Kubernetes Events and Logs
 Kubernetes events and container logs provide crucial insights for debugging and operational awareness. This notebook covers event monitoring, log ingestion configuration, and analysis patterns in Dynatrace.
@@ -61,8 +61,13 @@ Kubernetes events are first-class objects that record what happened in the clust
 | TTL expires (1h) | Event deleted from etcd |
 | Dynatrace Ingests | Captured before deletion |
 | Persisted in Grail | Bucket `default_davis_k8s_ops_events`, 35 days by default |
+| Log Ingest | Container stdout / stderr |
+| OpenPipeline Routing | Match rules on severity, k8s.namespace, source |
+| Processing | Parse and extract fields; drop debug, mask PII |
+| Grail (logs bucket) | Bucket set by the pipeline |
 
 **Key:** Kubernetes keeps events for 1 hour by default (`--event-ttl`); Dynatrace keeps the ingested copy for the bucket's retention.
+**Why both paths matter:** events answer what happened (FailedScheduling, BackOff, Unhealthy); logs answer what the app said. Query them with `fetch events` and `fetch logs`, and correlate through k8s.namespace.name + k8s.pod.name + timestamp.
 For environments where SVG doesn't render
 -->
 
@@ -118,8 +123,8 @@ Which events are ingested is a **Kubernetes monitoring setting** on the cluster'
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT "Warning". The Warning/Normal
-// split is in status ("WARN" / "INFO"). dt.kubernetes.event.important was "true" on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status ("WARN" / "INFO"), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was "true" and INFO events were both "true" and "false". Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == "KUBERNETES_EVENT"
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative
@@ -146,8 +151,8 @@ fetch events, from:-1h
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT "Warning". The Warning/Normal
-// split is in status ("WARN" / "INFO"). dt.kubernetes.event.important was "true" on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status ("WARN" / "INFO"), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was "true" and INFO events were both "true" and "false". Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == "KUBERNETES_EVENT"
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative
@@ -278,8 +283,8 @@ Building, testing and ordering pipelines is covered in the OPLOGS series.
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT "Warning". The Warning/Normal
-// split is in status ("WARN" / "INFO"). dt.kubernetes.event.important was "true" on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status ("WARN" / "INFO"), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was "true" and INFO events were both "true" and "false". Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == "KUBERNETES_EVENT"
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative
@@ -309,8 +314,8 @@ fetch events, from:-7d
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT "Warning". The Warning/Normal
-// split is in status ("WARN" / "INFO"). dt.kubernetes.event.important was "true" on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status ("WARN" / "INFO"), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was "true" and INFO events were both "true" and "false". Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == "KUBERNETES_EVENT"
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative
@@ -338,8 +343,8 @@ fetch events, from:-24h
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT "Warning". The Warning/Normal
-// split is in status ("WARN" / "INFO"). dt.kubernetes.event.important was "true" on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status ("WARN" / "INFO"), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was "true" and INFO events were both "true" and "false". Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == "KUBERNETES_EVENT"
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative
@@ -367,8 +372,8 @@ fetch events, from:-7d
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT "Warning". The Warning/Normal
-// split is in status ("WARN" / "INFO"). dt.kubernetes.event.important was "true" on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status ("WARN" / "INFO"), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was "true" and INFO events were both "true" and "false". Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == "KUBERNETES_EVENT"
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative

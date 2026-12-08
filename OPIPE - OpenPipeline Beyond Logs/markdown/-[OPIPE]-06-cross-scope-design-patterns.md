@@ -1,6 +1,6 @@
 # OPIPE-06: Cross-Scope Design Patterns
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Correlating Logs, Spans, Metrics, and Events Across Scopes
 
@@ -123,11 +123,7 @@ fetch logs, from:-1h
 <a id="cascade-processing"></a>
 ## 3. Pattern: Cascade Processing
 
-Cascade processing creates a chain of derived data across scopes:
-
-```
-Span → extracted business event → business-event metric → SLO
-```
+Cascade processing creates a chain of derived data across scopes: a span yields an extracted business event, the business event yields a business-event metric, and that metric feeds an SLO.
 
 ### Example: Slow Transaction Cascade
 

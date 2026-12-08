@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-04: Buckets &amp; Data Governance</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Strategic Storage Management for OpenPipeline Logs</h2>
 <p>This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.</p>
@@ -662,6 +662,7 @@ fetch logs, from: now() - 24h
 | sort delta_gb desc
 </code></pre>
 <pre><code class="language-dql">// Identify high-volume low-value logs
+// k8s.workload.name is not set on every log; a row with an empty workload counts the logs without it, so check its share
 fetch logs, from: now() - 24h
 | filter loglevel == &quot;DEBUG&quot; OR loglevel == &quot;INFO&quot;
 | fieldsAdd content_bytes = stringLength(content)
@@ -698,7 +699,7 @@ fetch logs, from: now() - 7d
 | summarize {
     total_logs = count(),
     unique_sources = countDistinct(dt.openpipeline.source),
-    debug_pct = round((countIf(loglevel == &quot;DEBUG&quot;) * 100.0) / count(), decimals: 1),
+    debug_pct = round((countIf(loglevel == &quot;DEBUG&quot; OR loglevel == &quot;TRACE&quot;) * 100.0) / count(), decimals: 1),
     error_pct = round((countIf(status == &quot;ERROR&quot;) * 100.0) / count(), decimals: 1)
   }, by: {dt.system.bucket}
 | sort total_logs desc

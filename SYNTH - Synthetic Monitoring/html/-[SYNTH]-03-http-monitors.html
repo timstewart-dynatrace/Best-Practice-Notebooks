@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-03: HTTP Monitors</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Lightweight API and Endpoint Monitoring</h2>
 <p>This notebook covers HTTP monitors for API health checks, endpoint validation, and multi-step API workflows using the latest Dynatrace platform.</p>
@@ -346,8 +346,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 Accept: application/json
 Authorization: Bearer &lt;token&gt;
 X-API-Key: &lt;key&gt;
-User-Agent: Dynatrace Synthetic
 </code></pre>
+<p>No <code>User-Agent</code> header is needed to identify the monitor: Dynatrace appends <code>DynatraceSynthetic/{version}</code> to every user agent, including a custom one. Set one only when the target requires it, and never put <code>DynatraceSynthetic/</code> in it, which is reserved for Dynatrace.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified.&quot;</em>, <em>&quot;Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use.&quot;</em></sub></p>
+</blockquote>
 <pre><code class="language-dql">// List all HTTP monitors
 // PREFERRED -- Smartscape. Classic dt.entity.http_check maps to HTTP_MONITOR;
 // id_classic still carries the HTTP_CHECK-* id for joining to unmigrated queries.

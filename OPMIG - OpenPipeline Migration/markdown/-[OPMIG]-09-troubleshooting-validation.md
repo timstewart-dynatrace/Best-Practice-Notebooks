@@ -1,6 +1,6 @@
 # OPMIG-09: Troubleshooting & Validation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 > **Level:** Intermediate  
 > **Prerequisites:** OPMIG-01 through OPMIG-08  
 > **Estimated Time:** 45 minutes  
@@ -119,6 +119,8 @@ The classic pipeline does not go away when you create your first OpenPipeline ro
 
 > *"Data that doesn't match is processed by the default route and continues to be processed by the classic pipeline until you turn off the rules."*
 
+The classic pipeline is not permanent, though. The processing page says *"Processing with the classic pipeline will be deactivated in a future release."* ([Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing))
+
 That makes "how much still takes the classic pipeline" the most direct measure of whether this migration is finished. The classic pipeline is also what the ready-made **Check your upgrade readiness** dashboard reports under *OpenPipeline adoption*. Records it processed carry the pipeline id `logs:default` (or `bizevents:default`) in `dt.openpipeline.pipelines`. That field is populated for classic records too, which is why the *Final migration validation summary* at the end of this notebook counts them separately. A plain `isNotNull(dt.openpipeline.pipelines)` check reads as fully routed even when nothing has been migrated. The migration guide's own check uses the ready-made **OpenPipeline usage overview** dashboard: *"Go to Dashboards > OpenPipeline usage overview and verify that the percentage in Ingest via OpenPipeline vs. classic pipeline is 0%."*
 
 **Record-level check, the method the migration guide documents.** This scans raw records, so keep the window short:
@@ -231,6 +233,8 @@ Monitor the overall health of your OpenPipeline configuration.
 
 ```dql
 // Overview: Log volume by pipeline (last 24 hours)
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | summarize {log_count = count()}, by: {dt.openpipeline.pipelines}
 | sort log_count desc
@@ -238,6 +242,8 @@ fetch logs, from: now() - 24h
 
 ```dql
 // Pipeline volume trend over time
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | makeTimeseries {log_count = count()}, by: {dt.openpipeline.pipelines}, interval: 1h
 ```
@@ -253,6 +259,8 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Bucket distribution check
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | summarize {
     log_count = count()
@@ -262,7 +270,7 @@ fetch logs, from: now() - 24h
 
 ```dql
 // Log source health - are all expected sources sending data?
-fetch logs, from: now() - 1h
+fetch logs, from: now() - 24h
 | summarize {
     log_count = count(),
     last_seen = max(timestamp)
@@ -287,14 +295,11 @@ When OpenPipeline issues occur in production, follow these emergency procedures.
 **Immediate Actions:**
 
 1. **Disable Drop Processor (UI)**
-```
-   Settings → Process and contextualize → OpenPipeline → Logs
-   → Pipelines → select pipeline → Processing stage
-   → Find drop processor → Toggle OFF
-   → Save pipeline
-   
+
+   In **Settings**, go to **Process and contextualize > OpenPipeline > Logs > Pipelines**, select the pipeline,
+   open the **Processing** stage, find the drop processor, toggle it off, and save the pipeline.
+
    Effect: Immediate (within 1-2 minutes)
-```
 
 2. **Disable Drop Processor (Settings API)**
 
@@ -339,17 +344,15 @@ When OpenPipeline issues occur in production, follow these emergency procedures.
 **Immediate Actions:**
 
 1. **Disable Parse Processor**
-```
-   Settings → OpenPipeline → Select pipeline
-   → Disable DQL parse processor
-   → Save
-   
+
+   In **Settings**, go to **Process and contextualize > OpenPipeline**, select the pipeline, disable the DQL parse
+   processor, and save.
+
    Result: Logs stored unparsed (content field only)
    Impact: Fields not extracted, but logs visible
-```
 
 2. **Check Processing Metrics**
-```
+```text
    OpenPipeline records no per-record processing time or status:
    dt.openpipeline.processing_time_ms and dt.openpipeline.status are not
    Grail fields (no row in dt.semantic_dictionary.fields, 10/02/2026).
@@ -463,7 +466,7 @@ fetch logs, from: now() - 1h
      content = "Payment processed: card=4111-1111-1111-1111, cvv=123"
    )
    | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "[PAN_REDACTED]")
-   | fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+", replacement: "[REDACTED]")
+   | fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+", replacement: "[REDACTED]")
    | fields content
    
    // Expected: "Payment processed: card=[PAN_REDACTED], cvv=[REDACTED]"
@@ -497,8 +500,9 @@ fetch logs, from: now() - 1h
 ```
 
 2. **Create Temporary High-Retention Bucket**
-```
-   Storage Management → create a custom bucket
+
+   In **Storage Management**, create a custom bucket:
+```text
    Unique bucket name: emergency_recovery_logs
    Table: logs
    Retention period: 90 days
@@ -585,7 +589,7 @@ fetch logs, from: now() - 1h
 ```
 
 4. **Communicate Status**
-```
+```text
    Template:
    
    Subject: OpenPipeline Rollback - [Pipeline Name]
@@ -808,6 +812,8 @@ AND NOT (status == "ERROR")
 
 ```dql
 // 1. Count unique dimension combinations
+// user_id is an example name: replace it with an attribute your logs actually carry,
+// or every count reads 0
 fetch logs, from: now() - 1h
 | filter isNotNull(user_id)  // Example high-cardinality field
 | summarize 
@@ -818,6 +824,8 @@ fetch logs, from: now() - 1h
 
 ```dql
 // 2. Estimate metric cardinality
+// dimension1, dimension2 and dimension3 are placeholders: replace them with the
+// dimensions of your metric extraction, or every count reads 0
 fetch logs, from: now() - 24h
 | summarize 
     dim1_count = countDistinct(dimension1),
@@ -825,7 +833,7 @@ fetch logs, from: now() - 24h
     dim3_count = countDistinct(dimension3)
 | fieldsAdd estimated_series = dim1_count * dim2_count * dim3_count
 
-// ⚠️ WARNING: If estimated_series > 100,000 → cardinality problem!
+// ⚠️ WARNING: If estimated_series > 10,000 → over the cardinality budget below
 ```
 
 ```dql
@@ -857,8 +865,8 @@ fetch logs, from: now() - 1h
 ```dql
 // ❌ BAD: Infinite cardinality
 | fieldsAdd duration_ms = response_time
-// Metric extraction: log.api.response_time (dimensions: service, path, duration_ms)
-// Result: 5 services × 100 paths × 10,000 durations = 5,000,000 time series ❌
+// Metric extraction: log.api.response_time (dimensions: service, endpoint, duration_ms)
+// Result: 5 services × 100 endpoints × 10,000 durations = 5,000,000 time series ❌
 
 // ✅ GOOD: Bucketed cardinality
 | fieldsAdd duration_bucket = 
@@ -866,8 +874,8 @@ fetch logs, from: now() - 1h
     else: if(response_time < 500, "normal",
     else: if(response_time < 2000, "slow",
     else: if(response_time >= 2000, "very_slow"))))
-// Metric extraction: log.api.response_time (dimensions: service, path, duration_bucket)
-// Result: 5 services × 100 paths × 4 buckets = 2,000 time series ✅
+// Metric extraction: log.api.response_time (dimensions: service, endpoint, duration_bucket)
+// Result: 5 services × 100 endpoints × 4 buckets = 2,000 time series ✅
 // Reduction: 99.96%
 ```
 
@@ -887,7 +895,7 @@ fetch logs, from: now() - 1h
 
 **Cardinality Budget:**
 
-```
+```text
 Target: < 10,000 time series per metric
 
 Good Examples:
@@ -899,7 +907,7 @@ Bad Examples:
 - 10 services × 10K request_ids × 5 methods = 500,000 series ❌
 
 Rule of Thumb:
-If dimension has > 1,000 unique values → BUCKET IT or REMOVE IT
+If dimension has > 1,000 unique values: BUCKET IT or REMOVE IT
 ```
 
 ---
@@ -914,17 +922,18 @@ If dimension has > 1,000 unique values → BUCKET IT or REMOVE IT
 - Expected logs missing from queries
 - Volume lower than expected
 
-**Diagnosis:**
+**Diagnosis:** a dropped record is never stored, so `fetch logs` cannot show it. OpenPipeline self-monitoring counts it instead.
+
+> <sub>**Sources:** [self-monitoring-metrics (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/self-monitoring-metrics) — *"Records that were not stored—dropped, not persisted, or invalid."*</sub>
 
 ```dql
-// Check if logs are being dropped
-// Compare volume before and after drop processors
-fetch logs, from: now() - 1h
-| summarize {
-    total = count(),
-    debug = countIf(loglevel == "DEBUG"),
-    trace = countIf(loglevel == "TRACE")
-  }, by: {log.source}
+// Check if logs are being dropped: OpenPipeline self-monitoring counts records it did not store
+// (dropped records never reach fetch logs), by pipeline and reason
+timeseries n = sum(dt.sfm.openpipeline.not_stored.records, default: 0),
+  from: now() - 24h, filter: { configuration == "logs" }, by: { pipeline_id, reason }
+| fieldsAdd total = arraySum(n)
+| fields pipeline_id, reason, total
+| sort total desc
 ```
 
 **Solution:**
@@ -965,6 +974,8 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Check routing - are logs going to expected pipelines?
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | summarize {log_count = count()}, by: {log.source, dt.openpipeline.pipelines}
 | sort log.source asc
@@ -985,11 +996,11 @@ fetch logs, from: now() - 1h
 **Diagnosis:**
 
 ```dql
-// Check if masking is working
+// Check if masking is working: lines the email masking pattern would still change.
+// Uses the same DPL pattern as the masking processor (OPMIG-08), so it returns 0 rows when masking is applied.
 fetch logs, from: now() - 1h
-| filter contains(content, "@")  // Potential email
-| filter NOT contains(content, "[EMAIL_REDACTED]")
-| fields content
+| filter replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "") != content
+| fields timestamp, log.source, dt.openpipeline.pipelines, content
 | limit 20
 ```
 
@@ -1064,6 +1075,8 @@ Bucket assignment and metric/event extraction are not part of this list — they
 
 ```dql
 // Identify pipelines with high volume (candidates for optimization)
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | summarize {hourly_volume = count()}, by: {dt.openpipeline.pipelines}
 | sort hourly_volume desc
@@ -1086,7 +1099,7 @@ If issues are detected, here's how to rollback.
 
 ### Quick Disable Steps
 
-1. Navigate to **Settings → OpenPipeline → Logs**
+1. Navigate to **Settings > Process and contextualize > OpenPipeline > Logs**
 2. Open the dynamic routing table
 3. Disable the route that targets the pipeline (a pipeline object has no single on/off switch)
 4. Records take the Default route, without this pipeline's masking or parsing
@@ -1224,7 +1237,8 @@ fetch logs, from: now() - 24h
     unique_pipelines = countDistinct(dt.openpipeline.pipelines)
   }
 | fieldsAdd 
-    routing_health = if(with_pipeline > total_logs * 0.95, "✅ Good", else: "⚠️ Check routing"),
+    // Routed = on a custom pipeline, not the classic one
+    routing_health = if(total_logs - classic_pipeline > total_logs * 0.95, "✅ Good", else: "⚠️ Check routing"),
     classic_health = if(classic_pipeline == 0, "✅ None on classic", else: "⚠️ Still on classic pipeline"),
     parsing_health = if(with_loglevel > total_logs * 0.90, "✅ Good", else: "⚠️ Check parsing")
 ```
@@ -1262,10 +1276,10 @@ You've completed the OpenPipeline migration notebook series!
 
 ## References
 
-- [OpenPipeline Documentation](https://docs.dynatrace.com/docs/platform/openpipeline)
-- [OpenPipeline Best Practices](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases)
-- [DQL Reference](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
-- [OpenPipeline Limits](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — Concrete numeric limits
+- [openpipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline)
+- [processing-stage (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing-stage)
+- [dynatrace-query-language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
+- [openpipeline-limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — Concrete numeric limits
 - [Dynatrace Community](https://community.dynatrace.com/)
 
 ---

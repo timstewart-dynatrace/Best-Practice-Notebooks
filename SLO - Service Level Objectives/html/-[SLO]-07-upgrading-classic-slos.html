@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-07: Upgrading Classic SLOs</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> November 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> November 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>SLO-01 to SLO-06 build SLOs in the Service-Level Objectives app from scratch. This notebook is for the other starting point: a tenant that already has <strong>SLO Classic</strong> definitions, and the alerts, guardians, dashboards and Terraform that depend on them.</p>
@@ -547,7 +547,7 @@ timeseries total = sum(dt.service.request.count), by: { dt.entity.service, dt.se
 <tr>
 <td><code>entityName(dt.entity.service)</code> (the guide's form)</td>
 <td>Exactly what the classic name selector selected</td>
-<td>You need the same result as the Classic SLO. <code>dt.entity.service</code> is <code>deprecated</code> in the semantic dictionary, so plan to move off it</td>
+<td>You need the same result as the Classic SLO. <code>dt.entity.service</code> is <code>deprecated</code> in the semantic dictionary, so plan to move off it. The DQL docs recommend <code>getNodeName()</code> in place of <code>entityName()</code>, but <code>getNodeName(dt.smartscape.service)</code> returns the Smartscape name, so it selects like <code>dt.service.name</code>, not like the classic name (validation tenant, 12/04/2026: <code>[cluster] - frontend</code> → <code>frontend</code>). Run the cell above again when you switch</td>
 </tr>
 <tr>
 <td><code>dt.smartscape.service</code> IDs, with <code>toSmartscapeId(&quot;SERVICE-…&quot;)</code></td>
@@ -563,7 +563,7 @@ timeseries total = sum(dt.service.request.count), by: { dt.entity.service, dt.se
 </table>
 <p>Run the cell for every SLO whose <code>filter</code> selects by name, with that SLO's names. Do the same for <code>tag(…)</code> conditions: compare the services the tag selects with the ones the new filter selects.</p>
 <blockquote>
-<p><sub><strong>Dictionary:</strong> <code>dt.service.name</code> (<code>stable</code>) — <em>&quot;The Dynatrace service name derived from service detection rules. It is equal to the Smartscape service node name.&quot;</em>; <code>dt.smartscape.service</code> (<code>stable</code>, type <code>smartscapeId</code>); <code>dt.entity.service</code> (<code>deprecated</code>), read 11/19/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/general-functions">General functions (DT docs)</a> — <em>&quot;We recommend using new Smartscape-compatible functions, getNodeName, instead of entityName.&quot;</em>, read 12/04/2026. <strong>Dictionary:</strong> <code>dt.service.name</code> (<code>stable</code>), semantic dictionary definition — <em>&quot;The Dynatrace service name derived from service detection rules. It is equal to the Smartscape service node name.&quot;</em>; <code>dt.smartscape.service</code> (<code>stable</code>, type <code>smartscapeId</code>); <code>dt.entity.service</code> (<code>deprecated</code>), read 11/19/2026.</sub></p>
 </blockquote>
 <p><a id="scope-and-access"></a></p>
 <h2>5. Scope and Access</h2>

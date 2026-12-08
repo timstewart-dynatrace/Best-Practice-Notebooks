@@ -1,6 +1,6 @@
 # S2D-04: Alert Migration - Anomaly Detectors
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 11/29/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -322,7 +322,7 @@ fetch logs, from:-24h
 
 | Property | Example | Purpose |
 |----------|---------|----------|
-| **Event Name** | `[AppName] P2 - {dims:host.name} - High Errors` | Alert identification |
+| **Event Name** | `[AppName] P2 - {dims:dt.entity.cloud_application} - High Errors` | Alert identification |
 | **Event Type** | `ERROR_EVENT` | Severity classification |
 | **Description** | Dynamic with affected entity | Context for responders |
 

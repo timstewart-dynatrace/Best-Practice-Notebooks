@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-02: Triggers &amp; Event Types</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Event-Driven Workflow Triggers</h2>
 <p>Triggers determine when workflows execute. This notebook covers all trigger types, detected problem events, Davis events, schedules, and custom event triggers.</p>
@@ -450,7 +450,7 @@ For environments where SVG doesn't render
         customFilter: maintenance.is_under_maintenance == false
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Event triggers for workflows (DT docs)</a> — <em>&quot;Wait for root cause analysis : When enabled, the trigger starts only after Dynatrace Intelligence has completed root cause analysis for the problem.&quot;</em>; <a href="https://developer.dynatrace.com/develop/sdks/client-automation/">Automation client SDK (Dynatrace Developer)</a> — <code>DavisProblemConfig</code> and <code>DavisProblemCategories</code> field names; <a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml">wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)</a> — an exported <code>davis-problem</code> trigger.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Event triggers for workflows (DT docs)</a> — <em>&quot;Wait for root cause analysis : When enabled, the trigger starts only after Dynatrace Intelligence has completed root cause analysis for the problem.&quot;</em>; <a href="https://developer.dynatrace.com/develop/sdks/client-automation/">Automation client SDK (Dynatrace Developer)</a> — <code>DavisProblemConfig</code> and <code>DavisProblemCategories</code> field names; <a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml">wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)</a> — an exported <code>davis-problem</code> trigger.; <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade from Classic problem notification to simple workflows (DT docs)</a> — <em>&quot;A workflow's Problem trigger filters problems directly with DQL matchers on the problem.&quot;</em></sub></p>
 </blockquote>
 <p><a id="davis-event-trigger-metrics"></a></p>
 <h2>3. Davis Event Trigger</h2>
@@ -527,7 +527,7 @@ For environments where SVG doesn't render
 </table>
 <p>Cron expressions use the Debian cron format. <em>&quot;Six-field (Quartz) expressions and the ? wildcard are not supported.&quot;</em></p>
 <h3>Cron Expression Format</h3>
-<pre><code>┌───────────── minute (0-59)
+<pre><code class="language-text">┌───────────── minute (0-59)
 │ ┌───────────── hour (0-23)
 │ │ ┌───────────── day of month (1-31)
 │ │ │ ┌───────────── month (1-12)
@@ -612,7 +612,7 @@ For environments where SVG doesn't render
 <p>The platform token needs the <code>automation:workflows:run</code> scope. The call runs the <strong>live</strong> workflow: <em>&quot;An API call can always trigger a live workflow, regardless of its trigger type.&quot;</em> A draft runs only from the editor: <em>&quot;A workflow in draft mode can only be run via Workflows using the Run button.&quot;</em> Platform tokens use <code>Bearer</code>, not <code>Api-Token</code>: <em>&quot;To use a platform token please provide the token in the Authorization header: Authorization: Bearer <platformtoken>&quot;</em> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a>).</p>
 <h3>Workflow Inputs</h3>
 <p>Values passed as <code>input</code> arrive as workflow inputs. <em>&quot;The input is a merge of the default workflow inputs and the inputs provided at runtime.&quot;</em> Read them in tasks with <code>input()</code>:</p>
-<pre><code>{{ input('environment') }}
+<pre><code class="language-jinja">{{ input('environment') }}
 {{ input('notify_slack') }}
 </code></pre>
 <blockquote>
@@ -656,7 +656,7 @@ For environments where SVG doesn't render
 <p>The platform token needs the <code>openpipeline:bizevents:ingest</code> scope. The same page documents two alternatives: an OAuth bearer token on <code>https://&lt;environment-id&gt;.apps.dynatrace.com/platform/classic/environment-api/v2/bizevents/ingest</code> (<em>&quot;This URL only supports OAuth authentication.&quot;</em>), and a Classic access token with the <code>bizevents.ingest</code> scope, sent as <code>Authorization: Api-Token …</code> to the <code>live</code> URL above.</p>
 <h3>Event Data</h3>
 <p>Top-level fields are read directly in tasks:</p>
-<pre><code>{{ event()[&quot;order_id&quot;] }}
+<pre><code class="language-jinja">{{ event()[&quot;order_id&quot;] }}
 {{ event()[&quot;customer&quot;] }}
 {{ event()[&quot;total&quot;] }}
 {{ event()[&quot;event.type&quot;] }}
@@ -718,7 +718,7 @@ For environments where SVG doesn't render
 <p>There is no <code>trigger()</code> expression. Field names contain dots, so use bracket access: <code>event()[&quot;event.name&quot;]</code>, not <code>event().event.name</code>.</p>
 <h3>Common Event Fields by Trigger Type</h3>
 <p><strong>Detected Problem</strong> (the <code>dt.davis.problems</code> record):</p>
-<pre><code>{{ event()[&quot;display_id&quot;] }}           # P-260911127
+<pre><code class="language-jinja">{{ event()[&quot;display_id&quot;] }}           # P-260911127
 {{ event()[&quot;event.id&quot;] }}             # Problem ID ({PID} in Classic)
 {{ event()[&quot;event.name&quot;] }}           # Problem title
 {{ event()[&quot;event.category&quot;] }}       # AVAILABILITY, ERROR, SLOWDOWN, RESOURCE_CONTENTION, CUSTOM_ALERT, ...

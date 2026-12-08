@@ -1,6 +1,6 @@
 # ORGNZ-08: Grail Segments
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -11,7 +11,7 @@
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS environment with Grail enabled |
-| **Permissions** | `storage:filter-segments:read`, `storage:logs:read`, `storage:entities:read`, `storage:buckets:read` |
+| **Permissions** | `storage:filter-segments:read`, `storage:logs:read`, `storage:entities:read`, `storage:smartscape:read` (the `smartscapeNodes` variable queries), `storage:buckets:read` |
 | **Knowledge** | Completed ORGNZ-07 (Advanced Permissions) |
 | **Data** | At least 1 hour of log, span, and entity data |
 
@@ -102,7 +102,7 @@ Segment:
 
   variables:
     - type: query                  # a DQL query; its first column is the variable
-      value: "smartscapeNodes \"HOST\" | fields dt.host_group.id | dedup dt.host_group.id"
+      value: "smartscapeNodes \"HOST\" | filter isNotNull(dt.host_group.id) | fields dt.host_group.id | dedup dt.host_group.id"
 ```
 
 Filter conditions use the segment filter grammar (`=`, `in()`, `*` inside the value) — see [Segment Limits](#segment-limits). Dynatrace advises against legacy `dt.entity.*` attributes in include blocks; see [Entity Relationship Strategies](#entity-relationship-strategies).
@@ -142,7 +142,7 @@ Segment filter conditions offer only two operators: **`=` and `in`**. There is n
 
 > An asterisk may also follow a variable name in a starts-with condition — for example `foo = $bar*` — which is what makes variable-driven segments practical.
 
-> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — *"15,000 values in the variable dropdown (5 MB byte cap also applies)"*; *"Only operators `=`, and `in()` are supported."*; classic entities: *"starts-with, contains, and ends-with are not supported"*, *"entity.name supports starts-with"*, *"Other properties only support equals"*. [Filter field (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/ui-filter-field) — `in` *"matches one or more values in a list of values"*; *"Wildcards are not supported within the in () operator."*</sub>
+> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — *"15,000 values in the variable dropdown (5 MB byte cap also applies)"*; *"Only operators `=`, and `in()` are supported."*; classic entities: *"starts-with, contains, and ends-with are not supported"*, *"The only exception is entity.name, which supports starts-with"*, *"Other properties only support equals"*. [Filter field (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/ui-filter-field) — `in` *"matches one or more values in a list of values"*; *"Wildcards are not supported within the in () operator."*</sub>
 
 <a id="segment-design-patterns"></a>
 ## Segment Design Patterns

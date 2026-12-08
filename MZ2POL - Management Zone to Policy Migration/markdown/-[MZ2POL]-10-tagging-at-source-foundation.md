@@ -1,6 +1,6 @@
 # MZ2POL-10: Tagging at Source — The Foundation Under Every MZ Replacement
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/01/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -86,7 +86,7 @@ Three classic constructs hold most MZ estates together. Dynatrace documents what
 |---|---|---|
 | **Auto-tagging rules** | *"Auto-tagging rules have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app."* | Primary Grail tags set at the source, or a central ingest enrichment rule (§5) |
 | **Management zones** | *"Management zones are not supported by any platform feature or Dynatrace app."* | Segments for filtering (MZ2POL-05), policies and boundaries on `dt.security_context` for access (MZ2POL-04), problem-triggered workflows for alerting (MZ2POL-09) |
-| **Service, host and process-group naming rules** | `builtin:naming.services` *"will be retired"*; existing dashboards, SLOs and alerts keep working during the transition | Names and organizational context carried in the telemetry itself |
+| **Service, host and process-group naming rules** | `builtin:naming.services` *"will be retired"*; existing dashboards, SLOs and alerts keep working during the transition | Names and organizational context carried in the telemetry itself; for service names, an OpenPipeline rule that sets `dt.service.name` (SaaS 1.351, staged rollout; verify it has reached your tenant) |
 
 Two more patterns are common in MZ estates. They are not separate constructs, but they change too.
 
@@ -100,7 +100,7 @@ Two more patterns are common in MZ estates. They are not separate constructs, bu
 |---|---|---|
 | Auto-tagging rules (entity conditions → tags) | No effect on Grail data; not used by any Latest app | Primary Grail tags set at source, or a central ingest enrichment rule |
 | Management zones (rules + propagation flags) | Not supported by any platform feature or app | Segments (filter), policies + boundaries on dt.security_context (access), workflows (alerting) |
-| Naming rules (builtin:naming.services) | Being retired; dashboards/SLOs keep working | Names and context carried in the telemetry itself |
+| Naming rules (builtin:naming.services) | Being retired; dashboards/SLOs keep working | Names and context carried in the telemetry itself; service names: OpenPipeline rule (SaaS 1.351) |
 | Host-group name parsing | Brittle; still works on classic pages only | dt.host_group.id is a built-in field; a central rule's DPL extracts the parts |
 | Auto-tags that surface infrastructure | Redundant | k8s.namespace.name, k8s.cluster.name, aws.account.id, azure.subscription |
 For environments where SVG doesn't render
@@ -118,6 +118,7 @@ Classic constructs do not need to be removed first. Dynatrace answers *"Can I ru
 
 > <sub>**Sources:**</sub>
 > - <sub>[Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"Management zones are not supported by any platform feature or Dynatrace app."* and *"supersedes approximately 80% of classic auto-tagging and management-zone use cases."*</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Unlike the previous Service naming rules, which applied only to the UI, names set through OpenPipeline are written to the underlying data."* and *"To rename dt.service.name, use OpenPipeline to add a span processing renaming step."*</sub>
 > - <sub>[Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-oneagent-tagging-classic) — *"Auto-tagging rules and management zones are not evaluated for Grail data and are not used in any app."*</sub>
 > - <sub>**Derived:** "the other 20% is rule logic no single field reproduces" pairs the 80% statement with the rule-operator limits catalogued in MZ2POL-11.</sub>
 
@@ -238,6 +239,8 @@ Most MZ estates already encode the zone's logic in host tags, host groups or nam
 - **An enrichment**: a static value, or a DPL extraction from an input field. Dynatrace's example splits `prod-payments-eu-web-01` into five primary tags with one rule per part. *"If the pattern doesn't match, no tag is applied."*
 - **A scope**: environment, or host group — the host-group rule wins.
 
+> **OneAgent 1.351 (staged rollout from 12/01/2026) adds `==` and `!=`.** Its release notes say: *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."* The OneAgent enrichment page does not list them yet (checked 12/07/2026). Check that your hosts run OneAgent 1.351 or later before using them; until then, `matchesValue` remains the working path.
+
 Two limits matter for MZ translation, and MZ2POL-11 §4 works through them: regular expressions are not supported in the condition, and *"Enriching all data from a host based on a process or service property is not supported."*
 
 ### Precedence when a key is set twice
@@ -247,6 +250,8 @@ Two limits matter for MZ translation, and MZ2POL-11 §4 works through them: regu
 | Process level — `DT_TAGS` | Host level — installer or `oneagentctl` | Central ingest enrichment rule |
 
 Host-level tags still fill any key the process did not set. Dynatrace's worked example shows a host with `business_unit=ecommerce` and `environment=dev`, and a .NET process with `DT_TAGS` setting `business_unit=finance`: the process ends up with `finance`, its own team, and the host's `environment=dev`.
+
+On Kubernetes, *"Rules applied by the Dynatrace Operator on Kubernetes are treated as at-source enrichment by OneAgent."* They *"take precedence over other ingest enrichment rules that write to the same key, regardless of the rule order"*: when a host or process property rule and a Kubernetes pod annotation rule both write `primary_tags.team`, *"the value from the pod annotation is used."*
 
 ### Step 4 runs before routing; step 5 does not
 
@@ -260,9 +265,10 @@ An OpenPipeline primary Grail tag rule is the right tool for normalizing a key t
 
 > <sub>**Sources:**</sub>
 > - <sub>[Best practices for enriching primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-best-practices) — *"OpenPipeline primary Grail tag rules derive or assign primary Grail tags from existing signal fields before pipeline routing."* and *"Routing selects the custom pipeline before its processors run, so tags derived by processors in that selected pipeline can't influence that route."*</sub>
-> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"When the same key is set at both scopes, the process-level value wins for that process."* and *"Enriching all data from a host based on a process or service property is not supported."*</sub>
+> - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"When the same key is set at both scopes, the process-level value wins for that process."*, *"Enriching all data from a host based on a process or service property is not supported."*; and *"Rules applied by the Dynatrace Operator on Kubernetes are treated as at-source enrichment by OneAgent."*, *"take precedence over other ingest enrichment rules that write to the same key, regardless of the rule order"* and *"the value from the pod annotation is used."*</sub>
 > - <sub>[Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/get-started/primary-grail-tags) — *"All rules are evaluated before ingest-preprocessing time, before routing, and apply globally, to any incoming record of any type."*</sub>
 > - <sub>[Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-oneagent-tagging-classic)</sub>
+> - <sub>[What's new in Dynatrace OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Rollout start on Dec 01, 2026"*; *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."*</sub>
 
 <a id="tag-shapes"></a>
 ## 6. Three Tag Shapes You Will Query During the Migration
@@ -355,6 +361,8 @@ For environments where SVG doesn't render
 | **Central rule refresh** | Agents pick up a change in *"typically one refresh cycle, around five minutes"* | Wait before auditing a new rule |
 | **No match, no tag** | For DPL extraction: *"If the pattern doesn't match, no tag is applied. There is no partial output."* | Hosts outside the naming convention silently fall out of every segment built on the extracted tag |
 | **Version floors** | 1.333+ for enrichment; 1.337+ per the metadata best-practice page for `primary_tags.*` and `dt.security_context`; 1.343+ for central rules | An older OneAgent ignores the rule and its data stays untagged |
+
+**Rule and key limits (SaaS 1.352, staged rollout from 12/01/2026).** These limit the central rules themselves, not the data. [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352): *"Cloud type rules (AWS tag, Azure tag, GCP label/tag) are limited to 20 rules in total. Kubernetes, Host/Process property, and custom rules are limited to 50 rules each. The number of unique primary_tags.* target keys per scope is limited to 20."* In `primary_tags.*` keys, *"underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* Size a one-for-one auto-tag conversion against these limits, and verify that 1.352 has reached your tenant before you rely on them.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-02-post-ingest-enrichment/metadata-enrichment) — *"Enrichment applies only to signals ingested after the configuration is active."*, *"Plan your Primary Grail Tag schema before installing OneAgent or Dynatrace Operator."* and *"OneAgent version 1.337 or later is required for primary_tags.* and dt.security_context enrichment."*</sub>

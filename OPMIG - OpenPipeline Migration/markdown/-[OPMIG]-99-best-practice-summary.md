@@ -1,6 +1,6 @@
 # OPMIG-99: Best Practice Summary
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -54,7 +54,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Processor order (Processing stage) | Masking → Drop → Parse → Enrich → Transform; bucket assignment and extraction are later, fixed stages | Critical |
 | Name processors descriptively | `{action}-{target}` format (e.g., `mask-credit-cards`, `drop-debug-logs`) | Recommended |
 | Test every processor with sample data | Use OpenPipeline UI "Sample data" field before saving | Critical |
-| Watch the default route | Unmatched records take the default route — the classic pipeline (`logs:default`) for logs and business events, the view-only built-in default pipeline elsewhere. High volume there = missing routes | Recommended |
+| Watch the default route | Unmatched records take the default route — the classic pipeline (`logs:default`) for logs and business events, the view-only built-in default pipeline elsewhere. High volume there = missing routes. Classic processing *"will be deactivated in a future release"* ([Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)) | Recommended |
 | Max 5 pipelines extract per record | A record takes one route; a pipeline group adds its base pipelines. After 5, extraction stops but the record still persists | Recommended |
 
 > <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — per-configuration-scope and per-pipeline tables; *"You can extract data on a single record in a maximum of five different pipelines"*.</sub>
@@ -108,7 +108,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
-| Rate metric | Counter: `log.api.request_rate` with dimensions `method`, `path`, `status_category`, `service.name` | Recommended |
+| Rate metric | Counter: `log.api.request_rate` with dimensions `method`, `endpoint`, `status_category`, `service.name` | Recommended |
 | Error metric | Counter: `log.api.request_errors` matching `http.response.status_code >= 500 OR status == "ERROR"` (log `status` is the severity group, so it also counts `SEVERE`, `CRITICAL` and `FATAL`) | Recommended |
 | Duration metric | Value: `log.api.response_time_ms` with dimensions `service.name`, `endpoint`, `status_category` | Recommended |
 | Metric naming convention | `<source>.<domain>.<metric>.<unit>` (e.g., `log.api.response_time_ms`) | Recommended |
@@ -124,7 +124,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 |----------|---------|----------|
 | Masking processors FIRST in the Processing stage | Sensitive data redacted before parsing, extraction and storage. Routing runs before any processor — keep PII out of routing conditions | Critical |
 | Credit cards | Built-in `CREDITCARD` matcher, bounded: `!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]` → `[CC_REDACTED]`. Unbounded, it rewrites digit runs inside UUIDs | Critical |
-| CVV codes | `<<(('cvv' \| 'CVV' \| 'cvc' \| 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+` → `[REDACTED]`, key kept. Matches `cvv=123`, `cvv: 123` and JSON `"credit_card_cvv":123` | Critical |
+| CVV codes | `<<(('cvv' \| 'CVV' \| 'Cvv' \| 'cvc' \| 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+` → `[REDACTED]`, key kept. Matches `cvv=123`, `cvv: 123` and JSON `"credit_card_cvv":123` | Critical |
 | Email addresses | `[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+` → `[EMAIL_REDACTED]` (no built-in `EMAIL` matcher exists) | Critical |
 | IP addresses (GDPR) | Built-in `IPADDR` matcher, bounded: `!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]` → `[IP_REDACTED]`. Unbounded, it rewrites part of an ARN such as `us-east-1::` | Critical |
 | SSNs | `!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]` → `[SSN_REDACTED]` (`INT` takes no `{n}` quantifier) | Critical |
@@ -144,7 +144,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 |----------|---------|----------|
 | PCI-DSS | Bucket `pci_payment_logs`, 365+ days (Requirement 10.5.1: at least 12 months), mask PANs/CVV, read access by IAM policy for payment team + security + auditors | Critical |
 | SOC 2 | Bucket `soc2_audit_logs`, 365 days (no fixed SOC 2 period — match your audit window), security + auditors only. Buckets have no immutability setting | Critical |
-| HIPAA | Bucket `hipaa_phi_logs`, 2555 days (7 years), mask patient IDs/SSNs/DOB/MRNs | Critical |
+| HIPAA | Bucket `hipaa_phi_logs`, 2,190–2,555 days (45 CFR §164.316(b)(2) requires 6 years for required documentation; 7 is a common rounding), mask patient IDs/SSNs/DOB/MRNs | Critical |
 | GDPR | Bucket `eu_customer_logs`, 90 days max, mask emails/IPs, support erasure requests | Critical |
 | Compliance routes at highest priority | Regulatory data must never accidentally route to under-retained buckets | Critical |
 | Annual compliance audit | Verify retention, masking, erasure procedures, encryption, access controls | Recommended |

@@ -1,6 +1,6 @@
 # APPSEC-05: Security Posture Management
 
-> **Series:** APPSEC — Application Security | **Notebook:** 5 of 10 | **Created:** June 2026 | **Last Updated:** 12/01/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 5 of 10 | **Created:** June 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -68,6 +68,10 @@ A single finding (e.g., "S3 bucket without encryption") often maps to controls i
 ## 3. DQL: SPM Findings
 
 SPM results are `COMPLIANCE_FINDING` records with `product.name == "Security Posture Management"` (other `product.name` values are ingested third-party compliance findings, such as AWS Security Hub) — and most of them are **not** failures. Each scan writes one result per rule × object, with `compliance.result.status.level` set to `FAILED`, `PASSED`, `MANUAL`, or `NOT_RELEVANT`, and every scan writes a fresh set. Counting records therefore counts scan results, not misconfigurations. The query below keeps the latest result per object and rule, then counts only the ones still failing.
+
+> **SaaS 1.351 (rollout start 11/11/2026, staged tenant rollout): a Findings page for KSPM.** *"Security Posture Management now includes a dedicated Findings page that consolidates compliance findings from Kubernetes (KSPM)."* *"The Findings page also integrates with Kubernetes so you can go straight from a Kubernetes resource to its related compliance findings."* Check that the release has reached your tenant. Until it arrives, the query below remains the working path.
+>
+> <sub>**Sources:** [SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start on Nov 11, 2026"*.</sub>
 
 ```dql
 // Currently failing compliance rules by standard and severity (latest result per object + rule)

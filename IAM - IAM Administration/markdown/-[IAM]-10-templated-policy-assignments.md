@@ -1,6 +1,6 @@
 # IAM-10: Templated Policy-Group Assignments
 
-> **Series:** IAM — IAM Administration | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 11/30/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -327,7 +327,7 @@ ALLOW settings:objects:read WHERE settings:dt.security_context = "${bindParam:en
 
 ### Pattern 3: Bucket-Scoped Team Isolation
 
-Hard data isolation using dedicated buckets per team.
+Bucket-level separation per team, for retention, cost or compliance boundaries. For access isolation, scope on `dt.security_context` (Pattern 1): buckets are *"not intended as the primary mechanism for securing or segmenting data access."*
 
 ```
 ALLOW storage:buckets:read WHERE storage:bucket-name = "${bindParam:log-bucket}";
@@ -383,7 +383,7 @@ ALLOW settings:objects:read, settings:objects:write
   WHERE settings:dt.security_context = "${bindParam:scope}";
 ```
 
-> **Storage writes cannot be condition-scoped (live-verified 07/2026)** — `storage:*` wildcards are rejected, and `storage:logs:write WHERE ...` fails with `Invalid condition name`. Grant `storage:logs:write, storage:metrics:write, storage:events:write` unscoped in a separate policy only where genuinely needed.
+> **Record writes (logs, metrics, events) cannot be condition-scoped (live-verified 07/2026)** — `storage:*` wildcards are rejected, and `storage:logs:write WHERE ...` fails with `Invalid condition name`. Grant `storage:logs:write, storage:metrics:write, storage:events:write` unscoped in a separate policy only where genuinely needed.
 
 > **`storage:entities:read` takes no `MATCH`.** Its conditions are `storage:entity.type` and `storage:dt.security_context`, each with `=`, `IN` and `startsWith` only — and *"entity permissions only allow filtering for the `dt.security_context` field."* Because `=` on an array-valued field always returns false, confirm the entities you need carry a single-valued security context (the coverage queries in Section 7) before relying on this line.
 

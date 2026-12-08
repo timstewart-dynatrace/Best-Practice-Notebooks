@@ -1,6 +1,6 @@
 # OPIPE-01: OpenPipeline as a Multi-Scope Platform
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/06/2026
 
 ## Beyond Logs: Processing Spans, Metrics, and Events at Ingestion
 
@@ -153,7 +153,7 @@ Use it for intermediate calculations feeding extraction. Do **not** use it for e
 | Business Events | event.type, event.provider | Ingest → Routing → Pipeline stages → Storage |
 | Security Events | event.kind, event.type | Ingest → Routing → Pipeline stages → Storage |
 
-Pipeline stages, in fixed order: Processing (DQL, add/remove/rename fields, drop record) → Smartscape node / edge → Permission (dt.security_context) → Product allocation → Cost allocation → Bucket assignment (bucket or no storage, first match) → Metric extraction (spans: sampling-aware) → Davis → Data extraction (business event, SDLC event).
+Pipeline stages, in fixed order: Processing (DQL, add/remove/rename fields, drop record) → Smartscape node / edge → Permission (dt.security_context) → Product allocation → Cost allocation → Bucket assignment (bucket or no storage, first match) → Metric extraction (spans: sampling-aware) → Alerts (Davis before SaaS 1.351) → Data extraction (business event, SDLC event).
 Limits per scope: 100 pipelines and 100 routes; 1,000 processors per pipeline; 16 MB maximum record size after processing. One route matches per record; pipeline groups add base pipelines around a member pipeline.
 -->
 
@@ -163,12 +163,12 @@ Every scope follows the same **data flow** (Ingest → Routing → Processing �
 |-------|---------|-------------|---------------|
 | **1. Ingest** | Receive records from a built-in / ready-made / custom source | OneAgent log ingest | OTLP span ingest |
 | **2. Routing** | Direct data to the right pipeline (dynamic DQL match, or static for ready-made and custom sources) | Match by `log.source` or `k8s.namespace.name` | Match by `span.kind` or `service.name` |
-| **3. Pipeline** | A fixed sequence of stages: **Processing** (DQL, add / remove / rename fields, drop record, GeoIP and inline lookup) → **Smartscape node** → **Smartscape edge** → **Permission** (security context) → **Product allocation** → **Cost allocation** → **Bucket assignment** → **Metric extraction** → **Davis** → **Data extraction** | Mask credit card numbers, drop debug, parse JSON (Processing); extract error-rate metrics (Metric extraction) | Mask PII, drop health-check spans (Processing); sampling-aware RED metrics (Metric extraction) |
+| **3. Pipeline** | A fixed sequence of stages: **Processing** (DQL, add / remove / rename fields, drop record, GeoIP and inline lookup) → **Smartscape node** → **Smartscape edge** → **Permission** (security context) → **Product allocation** → **Cost allocation** → **Bucket assignment** → **Metric extraction** → **Alerts** (Davis before SaaS 1.351; staged rollout, so tenants not yet upgraded still show Davis) → **Data extraction** | Mask credit card numbers, drop debug, parse JSON (Processing); extract error-rate metrics (Metric extraction) | Mask PII, drop health-check spans (Processing); sampling-aware RED metrics (Metric extraction) |
 | **4. Storage** | Persist to the Grail bucket chosen in the Bucket assignment stage (or skip with No storage assignment) | Send to `app_logs` bucket | Send to `trace_data` bucket |
 
-> **Stage order is fixed.** Per *Processing in OpenPipeline*, *"The sequence of stages is fixed for all pipelines and cannot be modified."* Masking, parsing, and dropping happen in the first stage (Processing); Metric extraction, Davis, and Data extraction run **after** Bucket assignment. Within a stage, processors run in the order you list them, and each stage executes either all matching processors or only the first match.
+> **Stage order is fixed.** Per *Processing in OpenPipeline*, *"The sequence of stages is fixed for all pipelines and cannot be modified."* Masking, parsing, and dropping happen in the first stage (Processing); Metric extraction, Alerts (formerly Davis), and Data extraction run **after** Bucket assignment. Within a stage, processors run in the order you list them, and each stage executes either all matching processors or only the first match.
 >
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage table, in execution order; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — per-scope, per-pipeline and record-size limits in the diagram; [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — ingest-source types table, *"Routing option Dynamic Dynamic, static Dynamic, static"* (built-in, ready-made, custom), re-read 11/30/2026.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage table, in execution order; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — per-scope, per-pipeline and record-size limits in the diagram; [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — ingest-source types table, *"Routing option Dynamic Dynamic, static Dynamic, static"* (built-in, ready-made, custom), re-read 11/30/2026.</sub>
 
 ### Sprint 1.346 (August 2026): `dt.bindplane.*` Is a Reserved Namespace
 
@@ -188,11 +188,11 @@ Not every processor is available in every scope. The following table shows key d
 
 | Processor | Logs | Spans | Metrics | Events | Bizevents |
 |-----------|------|-------|---------|--------|-----------|
-| DPL parsing | Yes | Yes | — | Yes | Yes |
+| DPL parsing | Yes | Yes | Yes | Yes | Yes |
 | Field enrichment (Add / Remove / Rename / DQL) | Yes | Yes | Yes | Yes | Yes |
-| Metric extraction (Counter / Value / Histogram Preview) | Yes | Yes (sampling-aware variants) | — | Yes | Yes |
+| Metric extraction (Counter / Value / Histogram) | Yes | Yes (sampling-aware variants) | — | Yes | Yes |
 | Smartscape node / edge | Yes | Yes | Yes | Yes | Yes |
-| Event extraction (Business / SDLC event in Data extraction; Davis event in Davis) | Yes | Yes | — | Yes | Yes |
+| Event extraction (Business / SDLC event in Data extraction; Davis event in Alerts, formerly Davis) | Yes | Yes | — | Yes | Yes |
 | Masking (DQL processor, Processing stage) | Yes | Yes | Yes | Yes | Yes |
 | Inline lookup (Processing stage) | Yes | Yes | Yes | Yes | Yes |
 | GeoIP lookup (Processing stage, Early Access) | Yes | Yes | Yes | Yes | Yes |
@@ -205,7 +205,7 @@ Not every processor is available in every scope. The following table shows key d
 
 > **Requires:** OneAgent version **1.333** or later
 
-OneAgent can enrich **all telemetry signals** (metrics, spans, logs, events, entities) with custom metadata at the source — before data reaches the Dynatrace platform. This is more efficient than server-side tagging (auto-tags) because enrichment happens on the host and propagates to all Smartscape nodes.
+OneAgent can enrich **all telemetry signals** (metrics, spans, logs, events, entities) with custom metadata at the source — before data reaches the Dynatrace platform. The docs give the reason: *"By enriching at the source, data is consistently enriched across all signals and Smartscape nodes from the very beginning,"* and host-level enrichment *"automatically propagates to Smartscape nodes, including hosts, processes, containers, networks, disks, and their associated signals."*
 
 **Primary Fields** (standardized from Semantic Dictionary):
 - `dt.security_context` — data governance and access control
@@ -245,11 +245,11 @@ DT_TAGS="primary_tags.team=platform primary_tags.environment=production"
 <a id="the-default-pipeline-anti-pattern"></a>
 ## 3. The Default Pipeline Anti-Pattern
 
-Every OpenPipeline scope has a built-in **Default Pipeline** — for logs and business events, only where the Classic pipeline is not available. It is a catch-all: any data that does not match a custom pipeline's routing rules flows through the default pipeline and lands in the default bucket (e.g., `default_logs`, `default_spans`).
+Every OpenPipeline scope has a built-in **Default Pipeline** — for logs and business events, only where the Classic pipeline is not available. It is a catch-all: any data that does not match a custom pipeline's routing rules flows through the default pipeline and lands in the default bucket (e.g., `default_logs`, `default_spans`). For new accounts created from September 2026 the Classic pipeline is not available, and processing with the Classic pipeline will be deactivated in a future release (no date published).
 
 This is convenient for getting started. It becomes a serious problem at scale — Dynatrace's own guidance is to *"limit the use of the default pipeline to monitoring unassigned incoming data"*.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"It's not available for log and business event configuration scopes where the Classic pipeline is available."*</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"It's not available for log and business event configuration scopes where the Classic pipeline is available."*; *"For new accounts created from September 2026, classic pipeline is not available."*, *"Processing with the classic pipeline will be deactivated in a future release."*</sub>
 
 ### Why "Everything in Default" Fails
 
@@ -419,7 +419,7 @@ There is no grouping construct for processors inside a stage. Each processor has
 |----------|--------|
 | **Matching** | Each processor's matching condition is a DQL statement. Only records that satisfy it are processed; the rest pass through unchanged. |
 | **Order** | Processors run in the order listed: *"each processor output becomes the input for the next one."* A field one processor adds is available to the matchers of the processors after it. |
-| **All matches vs. first match** | The stage decides. Processing, Smartscape, Metric extraction, Davis and Data extraction run **every** matching processor; Permission, Product allocation, Cost allocation and Bucket assignment run only the **first** match. |
+| **All matches vs. first match** | The stage decides. Processing, Smartscape, Metric extraction, Alerts (formerly Davis) and Data extraction run **every** matching processor; Permission, Product allocation, Cost allocation and Bucket assignment run only the **first** match. |
 | **"Every record"** | A matcher of `true` applies the processor to all records. |
 | **Matcher language** | A subset of DQL — `matchesValue`, `matchesPhrase`, `isNull`, `isNotNull`, comparisons and boolean logic. `contains()` and `in()` are rejected (see the References note). |
 
@@ -612,7 +612,7 @@ Ask these questions in order:
 In this notebook you learned:
 
 - **Configuration scopes** — OpenPipeline processes logs, spans, metrics, events, business events, security events, and more, each independently
-- **Shared architecture** — All scopes follow the same flow (ingest → routing → pipeline → storage); inside the pipeline a fixed sequence of stages runs Processing (mask, drop, transform) first and Bucket assignment before Metric extraction, Davis, and Data extraction
+- **Shared architecture** — All scopes follow the same flow (ingest → routing → pipeline → storage); inside the pipeline a fixed sequence of stages runs Processing (mask, drop, transform) first and Bucket assignment before Metric extraction, Alerts (formerly Davis), and Data extraction
 - **The default pipeline anti-pattern** — Sending everything through the default pipeline causes query performance, cost, security, and blast radius problems
 - **Pipeline design principles** — One pipeline per source type, filter early, differentiate retention, order routing rules from specific to general
 - **Matching conditions** — Conditional logic within a pipeline: every processor carries its own DQL matcher, so one pipeline can handle several data formats. Use matchers for different processing, separate pipelines for a different lifecycle or owner, and pipeline groups for centrally mandated stages.

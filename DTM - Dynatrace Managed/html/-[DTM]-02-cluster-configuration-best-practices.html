@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-02: Cluster Configuration Best Practices</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 02 — Cluster Configuration Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/28/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 02 — Cluster Configuration Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -210,7 +210,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p><a id="short-answer"></a></p>
 <h2>1. Short Answer</h2>
-<p>Put every node-level property change in <strong><code>custom.settings</code></strong>, not <code>config.properties</code>. Use <strong>your own SMTP server with an encrypted connection</strong> and Mission Control as the fallback, and fill in the <strong>emergency contacts</strong>. Choose the <strong>remote-access scope</strong> and the <strong>Mission Control reporting</strong> settings deliberately. Prefer <strong>LDAP or SSO</strong> for users; for any local accounts keep a <strong>12-character minimum</strong> and <strong>limit concurrent sessions</strong>. Watch the <strong>Dynatrace service user's password expiry</strong>, which can break privilege elevation. Turn <strong>backups</strong> on before you need them.</p>
+<p>Put every node-level property change in <strong><code>custom.settings</code></strong>, not <code>config.properties</code>. Use <strong>your own SMTP server with an encrypted connection</strong> and Mission Control as the fallback, and fill in the <strong>emergency contacts</strong>. Choose the <strong>remote-access scope</strong> and the <strong>Mission Control reporting</strong> settings deliberately. Prefer <strong>LDAP or SSO</strong> for users; for any local accounts keep a <strong>12-character minimum</strong>, and for every user account <strong>limit concurrent sessions</strong>. Watch the <strong>Dynatrace service user's password expiry</strong>, which can break privilege elevation. Turn <strong>backups</strong> on before you need them.</p>
 <p><a id="custom-properties"></a></p>
 <h2>2. Keep Custom Properties Through Updates</h2>
 <p>Node-level properties live in <code>/opt/dynatrace-managed/server/conf/config.properties</code>, but that file is the wrong place to change them: <em>&quot;The file is overwritten during an update.&quot;</em> So <em>&quot;your custom configuration won't be preserved during an update.&quot;</em></p>
@@ -233,7 +233,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><strong>SMTP server with Mission Control fallback</strong> (default)</td>
-<td>Your server sends; <em>&quot;If your SMTP server becomes unavailable and MC email fallback is available for your cluster, MC attempts to deliver the email.&quot;</em></td>
+<td>Your server sends; <em>&quot;If your SMTP server becomes unavailable and MC email fallback is available for your Managed Cluster, MC attempts to deliver the email.&quot;</em></td>
 <td>Most clusters</td>
 </tr>
 <tr>
@@ -360,7 +360,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences">Configure Cluster preferences (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access">Configure Cluster remote access (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences">Configure Cluster preferences (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access">Configure Cluster remote access (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/manage-user-sessions">Manage user sessions (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities">Configure Cluster capabilities (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="recommendation"></a></p>
 <h2>11. Recommended Approach</h2>
@@ -369,7 +369,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Configure your SMTP server with SSL/TLS required or STARTTLS required</strong>, keep Mission Control as the fallback, send the test message, and set both the notification recipients and the emergency contacts (§3).</li>
 <li><strong>Decide the Mission Control preferences and the remote-access scope and role on purpose</strong>, and record why (§4).</li>
 <li><strong>Set up the internet proxy</strong> with Basic authentication over TLS, and add internal webhook targets to the exclusion list (§5).</li>
-<li><strong>Connect LDAP or SSO.</strong> For the remaining local accounts, set a 12-character minimum, limit concurrent sessions, and set an automatic sign-out (§6).</li>
+<li><strong>Connect LDAP or SSO.</strong> For the remaining local accounts, set a 12-character minimum. For every user account, whatever the sign-in method, limit concurrent sessions and set an automatic sign-out (§6).</li>
 <li><strong>Agree the privilege-elevation method before installing</strong>, and monitor the service user's password expiry (§7).</li>
 <li><strong>Leave node traffic roles alone on small clusters</strong> (§8).</li>
 <li><strong>Turn on backups</strong> to an off-site NFSv4 location with a persistent mount, excluding user sessions if GDPR applies (§9).</li>

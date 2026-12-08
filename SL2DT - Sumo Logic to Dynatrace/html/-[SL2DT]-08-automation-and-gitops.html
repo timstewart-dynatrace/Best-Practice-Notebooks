@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-08: Automation &amp; GitOps</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 8 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 8 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> automate the promotion path for dashboards, monitors, workflows, IAM, OpenPipeline, and bucket configs. Migration is only sustainable if post-cutover changes go through the same CI/CD discipline — not via UI clickops that drift out of source control.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Tools</strong></td>
-<td>Git, Terraform ≥1.6, Monaco 2.24.0+ (the <code>platformToken</code> auth in §4 needs it), Python 3, cloud CLIs (AWS/GCP/Azure)</td>
+<td>Git, Terraform ≥1.11 (the §3 S3 backend uses native locking), Monaco 2.24.0+ (the <code>platformToken</code> auth in §4 needs it), Python 3, cloud CLIs (AWS/GCP/Azure)</td>
 </tr>
 <tr>
 <td><strong>Dynatrace access</strong></td>
@@ -191,7 +191,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Prior reading</strong></td>
-<td>AUTOM-01 (Configuration automation overview), K8S-07 (GitOps for Dynatrace), <code>Dynatrace-NewRelic</code> for migration-tool patterns</td>
+<td>AUTOM-01 (Configuration automation overview), K8S-03 (GitOps for DynaKube), <code>Dynatrace-NewRelic</code> for migration-tool patterns</td>
 </tr>
 </tbody>
 </table>
@@ -278,7 +278,7 @@ sub { font-size: .8em; vertical-align: baseline; }
   required_providers {
     dynatrace = {
       source  = &quot;dynatrace-oss/dynatrace&quot;
-      version = &quot;~&gt; 1.60&quot;
+      version = &quot;~&gt; 1.77&quot;
     }
   }
 }
@@ -298,7 +298,7 @@ provider &quot;dynatrace&quot; {
 <p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace Terraform provider — argument reference (Dynatrace GitHub)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_bucket.md">dynatrace_platform_bucket (Dynatrace GitHub)</a>.</sub></p>
 </blockquote>
 <h3>Organizing Modules</h3>
-<pre><code>terraform/
+<pre><code class="language-text">terraform/
 ├── modules/
 │   ├── bucket/             # Grail buckets
 │   ├── iam-group-policy/   # Group + policy + binding
@@ -330,17 +330,20 @@ module &quot;iam_prod_readers&quot; {
 }
 </code></pre>
 <h3>State Management</h3>
-<p>Use a remote backend (S3 + DynamoDB lock, or GCS, or Terraform Cloud):</p>
+<p>Use a remote backend (S3 with native locking, Terraform 1.11+; or GCS, or Terraform Cloud):</p>
 <pre><code class="language-hcl">terraform {
   backend &quot;s3&quot; {
     bucket         = &quot;tfstate-dynatrace-migration&quot;
     key            = &quot;prod/dynatrace.tfstate&quot;
     region         = &quot;us-east-1&quot;
-    dynamodb_table = &quot;tfstate-lock&quot;
+    use_lockfile   = true # S3-native locking; DynamoDB-based locking is deprecated
   }
 }
 </code></pre>
 <p><strong>Never</strong> commit <code>.tfstate</code> files to git.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://developer.hashicorp.com/terraform/language/backend/s3">S3 backend (HashiCorp)</a> — <em>&quot;DynamoDB-based locking is deprecated and will be removed in a future minor version.&quot;</em>; <a href="https://github.com/hashicorp/terraform/releases/tag/v1.11.0">Terraform v1.11.0 release notes (HashiCorp GitHub)</a> — <em>&quot;S3 native state locking is now generally available.&quot;</em></sub></p>
+</blockquote>
 <p><a id="monaco"></a></p>
 <h2>4. Monaco — Bulk Config Promotion</h2>
 <p>Monaco is the right tool for dashboards/monitors in bulk. It excels at multi-tenant promotion (dev → preprod → prod).</p>
@@ -406,13 +409,13 @@ monaco deploy monaco/manifest.yaml --group production
 <p><a id="ci"></a></p>
 <h2>5. CI/CD Pipeline Patterns</h2>
 <h3>Typical Pipeline Stages</h3>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KCiAgPHRleHQgeD0iNDY1IiB5PSIzOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjcwMCI+Q0kvQ0QgUGlwZWxpbmUgRmxvdzwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjYyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEzIj5QUiBvcGVuZWQg4oaSIHZhbGlkYXRlIOKGkiBwbGFuIOKGkiByZXZpZXcg4oaSIGFwcGx5PC90ZXh0PgoKICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9ImFycm93IiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjEwIiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNiIgbWFya2VySGVpZ2h0PSI2IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAwIEwgMTAgNSBMIDAgMTAgeiIgZmlsbD0iIzY0NzQ4QiIvPgogICAgPC9tYXJrZXI+CiAgPC9kZWZzPgoKICA8IS0tIFN0YWdlIDEg4oCUIFBSIG9wZW5lZCAtLT4KICA8cmVjdCB4PSI0MCIgeT0iMjAwIiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjQTc4QkZBIiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiNBNzhCRkEiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNiIvPgogIDx0ZXh0IHg9IjExNSIgeT0iMjMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRERENkZFIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5QUiBvcGVuZWQ8L3RleHQ+CiAgPHRleHQgeD0iMTE1IiB5PSIyNTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPkZlYXR1cmUgYnJhbmNoPC90ZXh0PgogIDx0ZXh0IHg9IjExNSIgeT0iMjY5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5hZ2FpbnN0IG1haW48L3RleHQ+CgogIDxsaW5lIHgxPSIxOTAiIHkxPSIyNDAiIHgyPSIyMTUiIHkyPSIyNDAiIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CgogIDwhLS0gU3RhZ2UgMiDigJQgVmFsaWRhdGUgLS0+CiAgPHJlY3QgeD0iMjE1IiB5PSIyMDAiIHdpZHRoPSIxNTAiIGhlaWdodD0iODAiIGZpbGw9IiMyMkQzRUUiIG9wYWNpdHk9IjAuMDgiIHN0cm9rZT0iIzIyRDNFRSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iMjkwIiB5PSIyMjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNBNUYzRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlZhbGlkYXRlPC90ZXh0PgogIDx0ZXh0IHg9IjI5MCIgeT0iMjQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5MaW50IMK3IHNjaGVtYTwvdGV4dD4KICA8dGV4dCB4PSIyOTAiIHk9IjI2MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+RFFMIHN5bnRheDwvdGV4dD4KICA8dGV4dCB4PSIyOTAiIHk9IjI3NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+RmFpbC1mYXN0IGdhdGU8L3RleHQ+CgogIDxsaW5lIHgxPSIzNjUiIHkxPSIyNDAiIHgyPSIzOTAiIHkyPSIyNDAiIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CgogIDwhLS0gU3RhZ2UgMyDigJQgUGxhbiAtLT4KICA8cmVjdCB4PSIzOTAiIHk9IjIwMCIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI4MCIgZmlsbD0iIzE0OTZGRiIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjIyNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+UGxhbjwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjI0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+dGVycmFmb3JtIHBsYW48L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSIyNjEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPm1vbmFjbyBkcnktcnVuPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjc1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5QUiBjb21tZW50PC90ZXh0PgoKICA8bGluZSB4MT0iNTQwIiB5MT0iMjQwIiB4Mj0iNTY1IiB5Mj0iMjQwIiBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPgoKICA8IS0tIFN0YWdlIDQg4oCUIFJldmlldyAtLT4KICA8cmVjdCB4PSI1NjUiIHk9IjIwMCIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI4MCIgZmlsbD0iI0ZGQjgwMCIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjRkZCODAwIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSI2NDAiIHk9IjIyNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+UmV2aWV3PC90ZXh0PgogIDx0ZXh0IHg9IjY0MCIgeT0iMjQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5IdW1hbiBhcHByb3ZhbDwvdGV4dD4KICA8dGV4dCB4PSI2NDAiIHk9IjI2MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+Zm9yIHByb2Q8L3RleHQ+CiAgPHRleHQgeD0iNjQwIiB5PSIyNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPkNPREVPV05FUlM8L3RleHQ+CgogIDxsaW5lIHgxPSI3MTUiIHkxPSIyNDAiIHgyPSI3NDAiIHkyPSIyNDAiIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CgogIDwhLS0gU3RhZ2UgNSDigJQgQXBwbHkgLS0+CiAgPHJlY3QgeD0iNzQwIiB5PSIyMDAiIHdpZHRoPSIxNTAiIGhlaWdodD0iODAiIGZpbGw9IiM3M0JFMjgiIG9wYWNpdHk9IjAuMDgiIHN0cm9rZT0iIzczQkUyOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iODE1IiB5PSIyMjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPkFwcGx5PC90ZXh0PgogIDx0ZXh0IHg9IjgxNSIgeT0iMjQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj50ZXJyYWZvcm0gYXBwbHk8L3RleHQ+CiAgPHRleHQgeD0iODE1IiB5PSIyNjEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPm1vbmFjbyBkZXBsb3k8L3RleHQ+CiAgPHRleHQgeD0iODE1IiB5PSIyNzUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPk9uIG1haW4gcHVzaDwvdGV4dD4KCiAgPCEtLSBGYWlsdXJlIHBhdGggY2FsbG91dCAtLT4KICA8bGluZSB4MT0iMjkwIiB5MT0iMjgwIiB4Mj0iMjkwIiB5Mj0iMzMwIiBzdHJva2U9IiNERTM1MEIiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtZGFzaGFycmF5PSI0LDMiLz4KICA8bGluZSB4MT0iMjkwIiB5MT0iMzMwIiB4Mj0iMTE1IiB5Mj0iMzMwIiBzdHJva2U9IiNERTM1MEIiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtZGFzaGFycmF5PSI0LDMiLz4KICA8bGluZSB4MT0iMTE1IiB5MT0iMzMwIiB4Mj0iMTE1IiB5Mj0iMjgwIiBzdHJva2U9IiNERTM1MEIiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtZGFzaGFycmF5PSI0LDMiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CiAgPHRleHQgeD0iMjAwIiB5PSIzNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0E1QTUiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtc3R5bGU9Iml0YWxpYyI+T24gZmFpbHVyZTogYmFjayB0byBhdXRob3I8L3RleHQ+CgogIDwhLS0gTGVnZW5kIGJhbmQgLS0+CiAgPHJlY3QgeD0iNDAiIHk9IjM5NSIgd2lkdGg9Ijg1MCIgaGVpZ2h0PSI2NSIgZmlsbD0iIzE0OTZGRiIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjQxOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+UHJpbmNpcGxlczwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjQzOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+UGxhbiByZXZpZXdhYmxlIMK3IElkZW1wb3RlbnQgwrcgU3RhdGUgcmVtb3RlIMK3IFNlY3JldHMgb3V0c2lkZSBnaXQgwrcgUmVxdWlyZWQgcmV2aWV3cyBmb3IgcHJvZDwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjQ1NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzY0NzQ4QiIgZm9udC1zaXplPSIxMSI+R2l0SHViIEFjdGlvbnMgLyBHaXRMYWIgQ0kgLyBKZW5raW5zIC8gQ2lyY2xlQ0kgYWxsIGltcGxlbWVudCB0aGlzIHNhbWUgZmxvdzwvdGV4dD4KCiAgPGxpbmUgeDE9IjQwIiB5MT0iNDgwIiB4Mj0iODkwIiB5Mj0iNDgwIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMSIvPgo8L3N2Zz4K" alt="CI/CD Pipeline Flow" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KCiAgPHRleHQgeD0iNDY1IiB5PSIzOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjcwMCI+Q0kvQ0QgUGlwZWxpbmUgRmxvdzwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjYyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEzIj5QUiBvcGVuZWQg4oaSIHZhbGlkYXRlIOKGkiBwbGFuIOKGkiByZXZpZXcg4oaSIGFwcGx5PC90ZXh0PgoKICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9ImFycm93IiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjEwIiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNiIgbWFya2VySGVpZ2h0PSI2IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAwIEwgMTAgNSBMIDAgMTAgeiIgZmlsbD0iIzY0NzQ4QiIvPgogICAgPC9tYXJrZXI+CiAgPC9kZWZzPgoKICA8IS0tIFN0YWdlIDEg4oCUIFBSIG9wZW5lZCAtLT4KICA8cmVjdCB4PSI0MCIgeT0iMjAwIiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjQTc4QkZBIiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiNBNzhCRkEiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNiIvPgogIDx0ZXh0IHg9IjExNSIgeT0iMjMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRERENkZFIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5QUiBvcGVuZWQ8L3RleHQ+CiAgPHRleHQgeD0iMTE1IiB5PSIyNTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPkZlYXR1cmUgYnJhbmNoPC90ZXh0PgogIDx0ZXh0IHg9IjExNSIgeT0iMjY5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5hZ2FpbnN0IG1haW48L3RleHQ+CgogIDxsaW5lIHgxPSIxOTAiIHkxPSIyNDAiIHgyPSIyMTUiIHkyPSIyNDAiIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CgogIDwhLS0gU3RhZ2UgMiDigJQgVmFsaWRhdGUgLS0+CiAgPHJlY3QgeD0iMjE1IiB5PSIyMDAiIHdpZHRoPSIxNTAiIGhlaWdodD0iODAiIGZpbGw9IiMyMkQzRUUiIG9wYWNpdHk9IjAuMDgiIHN0cm9rZT0iIzIyRDNFRSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iMjkwIiB5PSIyMjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNBNUYzRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlZhbGlkYXRlPC90ZXh0PgogIDx0ZXh0IHg9IjI5MCIgeT0iMjQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5MaW50IMK3IHNjaGVtYTwvdGV4dD4KICA8dGV4dCB4PSIyOTAiIHk9IjI2MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+RFFMIMK3IG1vbmFjbyBkcnktcnVuPC90ZXh0PgogIDx0ZXh0IHg9IjI5MCIgeT0iMjc1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5GYWlsLWZhc3QgZ2F0ZTwvdGV4dD4KCiAgPGxpbmUgeDE9IjM2NSIgeTE9IjI0MCIgeDI9IjM5MCIgeTI9IjI0MCIgc3Ryb2tlPSIjNjQ3NDhCIiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4KCiAgPCEtLSBTdGFnZSAzIOKAlCBQbGFuIC0tPgogIDxyZWN0IHg9IjM5MCIgeT0iMjAwIiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjMTQ5NkZGIiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiMxNDk2RkYiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNiIvPgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5QbGFuPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj50ZXJyYWZvcm0gcGxhbjwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjI2MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+UG9zdGVkIGFzIFBSIGNvbW1lbnQ8L3RleHQ+CgogIDxsaW5lIHgxPSI1NDAiIHkxPSIyNDAiIHgyPSI1NjUiIHkyPSIyNDAiIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CgogIDwhLS0gU3RhZ2UgNCDigJQgUmV2aWV3IC0tPgogIDxyZWN0IHg9IjU2NSIgeT0iMjAwIiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjRkZCODAwIiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiNGRkI4MDAiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNiIvPgogIDx0ZXh0IHg9IjY0MCIgeT0iMjI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5SZXZpZXc8L3RleHQ+CiAgPHRleHQgeD0iNjQwIiB5PSIyNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPkh1bWFuIGFwcHJvdmFsPC90ZXh0PgogIDx0ZXh0IHg9IjY0MCIgeT0iMjYxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5mb3IgcHJvZDwvdGV4dD4KICA8dGV4dCB4PSI2NDAiIHk9IjI3NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+Q09ERU9XTkVSUzwvdGV4dD4KCiAgPGxpbmUgeDE9IjcxNSIgeTE9IjI0MCIgeDI9Ijc0MCIgeTI9IjI0MCIgc3Ryb2tlPSIjNjQ3NDhCIiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4KCiAgPCEtLSBTdGFnZSA1IOKAlCBBcHBseSAtLT4KICA8cmVjdCB4PSI3NDAiIHk9IjIwMCIgd2lkdGg9IjE1MCIgaGVpZ2h0PSI4MCIgZmlsbD0iIzczQkUyOCIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjNzNCRTI4IiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSI4MTUiIHk9IjIyNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+QXBwbHk8L3RleHQ+CiAgPHRleHQgeD0iODE1IiB5PSIyNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPnRlcnJhZm9ybSBhcHBseTwvdGV4dD4KICA8dGV4dCB4PSI4MTUiIHk9IjI2MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+bW9uYWNvIGRlcGxveTwvdGV4dD4KICA8dGV4dCB4PSI4MTUiIHk9IjI3NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+T24gbWFpbiBwdXNoPC90ZXh0PgoKICA8IS0tIEZhaWx1cmUgcGF0aCBjYWxsb3V0IC0tPgogIDxsaW5lIHgxPSIyOTAiIHkxPSIyODAiIHgyPSIyOTAiIHkyPSIzMzAiIHN0cm9rZT0iI0RFMzUwQiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjQsMyIvPgogIDxsaW5lIHgxPSIyOTAiIHkxPSIzMzAiIHgyPSIxMTUiIHkyPSIzMzAiIHN0cm9rZT0iI0RFMzUwQiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjQsMyIvPgogIDxsaW5lIHgxPSIxMTUiIHkxPSIzMzAiIHgyPSIxMTUiIHkyPSIyODAiIHN0cm9rZT0iI0RFMzUwQiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjQsMyIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4KICA8dGV4dCB4PSIyMDAiIHk9IjM1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDQTVBNSIgZm9udC1zaXplPSIxMSIgZm9udC1zdHlsZT0iaXRhbGljIj5PbiBmYWlsdXJlOiBiYWNrIHRvIGF1dGhvcjwvdGV4dD4KCiAgPCEtLSBMZWdlbmQgYmFuZCAtLT4KICA8cmVjdCB4PSI0MCIgeT0iMzk1IiB3aWR0aD0iODUwIiBoZWlnaHQ9IjY1IiBmaWxsPSIjMTQ5NkZGIiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiMxNDk2RkYiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjQ2NSIgeT0iNDE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5QcmluY2lwbGVzPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iNDM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5QbGFuIHJldmlld2FibGUgwrcgSWRlbXBvdGVudCDCtyBTdGF0ZSByZW1vdGUgwrcgU2VjcmV0cyBvdXRzaWRlIGdpdCDCtyBSZXF1aXJlZCByZXZpZXdzIGZvciBwcm9kPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iNDU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjQ3NDhCIiBmb250LXNpemU9IjExIj5HaXRIdWIgQWN0aW9ucyAvIEdpdExhYiBDSSAvIEplbmtpbnMgLyBDaXJjbGVDSSBhbGwgaW1wbGVtZW50IHRoaXMgc2FtZSBmbG93PC90ZXh0PgoKICA8bGluZSB4MT0iNDAiIHkxPSI0ODAiIHgyPSI4OTAiIHkyPSI0ODAiIHN0cm9rZT0iIzMzNDE1NSIgc3Ryb2tlLXdpZHRoPSIxIi8+Cjwvc3ZnPgo=" alt="CI/CD Pipeline Flow" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Stage | Trigger | What runs | Output |
 |-------|---------|-----------|--------|
 | 1 PR opened | Developer pushes feature branch | — | PR created |
-| 2 Validate | PR event | Lint + schema check + DQL syntax | Pass/fail gate |
-| 3 Plan | After validate passes | terraform plan + monaco dry-run | Posted as PR comment |
+| 2 Validate | PR event | Lint + schema check + DQL syntax + monaco dry-run | Pass/fail gate |
+| 3 Plan | After validate passes | terraform plan | Posted as PR comment |
 | 4 Review | Plan posted | Human approval required for prod | CODEOWNERS + required reviews |
 | 5 Apply | Push to main | terraform apply + monaco deploy | Deployed to target env |
 For environments where SVG doesn't render
@@ -448,7 +451,7 @@ jobs:
           curl -L https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/latest/download/monaco-linux-amd64 -o monaco
           chmod +x monaco
           sudo mv monaco /usr/local/bin/
-      - run: monaco deploy monaco/manifest.yaml --dry-run   # no tenant contact, but the manifest's variables must be set
+      - run: monaco deploy monaco/manifest.yaml --group production --dry-run   # no tenant contact, but the group's variables must be set
       - uses: hashicorp/setup-terraform@v3
       - run: |
           cd terraform/envs/prod
@@ -505,13 +508,14 @@ jobs:
 <li><strong>CircleCI:</strong> contexts</li>
 </ul>
 <p>Never commit tokens. Every <code>*.env</code> file goes in <code>.gitignore</code>.</p>
-<p>The workflow-level <code>env:</code> above hands each job what it needs. Terraform reads a <code>TF_VAR_&lt;name&gt;</code> environment variable as the value of the declared variable <code>&lt;name&gt;</code>, so the provider block in §3 gets its URL, platform token and OAuth client without a <code>.tfvars</code> file. The S3 backend reads <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code>. Monaco reads the variables the manifest in §4 names, even for a dry-run, which contacts no tenant but stops when one of them is missing. <code>ubuntu-latest</code> has no <code>monaco</code> binary, so each job that runs it installs it first.</p>
+<p>The workflow-level <code>env:</code> above hands each job what it needs. Terraform reads a <code>TF_VAR_&lt;name&gt;</code> environment variable as the value of the declared variable <code>&lt;name&gt;</code>, so the provider block in §3 gets its URL, platform token and OAuth client without a <code>.tfvars</code> file. The S3 backend reads <code>AWS_ACCESS_KEY_ID</code> and <code>AWS_SECRET_ACCESS_KEY</code>. Monaco reads the variables the manifest in §4 names, even for a dry-run, which contacts no tenant but stops when one of them is missing. Without <code>--group</code> or <code>--environment</code> it uses every environment in the manifest, preprod included, so the validate job scopes the dry-run to the <code>production</code> group whose variables the workflow sets, as §4 does. <code>ubuntu-latest</code> has no <code>monaco</code> binary, so each job that runs it installs it first.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://developer.hashicorp.com/terraform/language/values/variables">Input variables (HashiCorp)</a> — <em>&quot;You can set environment variables using the TF_VAR_ prefix to a variable name&quot;</em></sub></li>
 <li><sub><a href="https://developer.hashicorp.com/terraform/language/backend/s3">S3 backend (HashiCorp)</a> — <em>&quot;This can also be sourced from the AWS_ACCESS_KEY_ID environment variable&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/pkg/manifest/loader/manifest_loader.go">manifest_loader.go, Monaco v2.31.0 (Dynatrace GitHub)</a> — <em>&quot;environment variable %q could not be found&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands (DT docs)</a> — <em>&quot;If neither --group nor --environment is present, all environments are used.&quot;</em></sub></li>
 <li><sub><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/contexts">Contexts reference (GitHub Docs)</a></sub></li>
 </ul>
 </blockquote>
@@ -575,8 +579,8 @@ def validate_dashboard(dt_config) -&gt; list[str]:
     &quot;&quot;&quot;
     problems = []
 
-    if dt_config.get(&quot;version&quot;) != 13:
-        problems.append(f&quot;version is {dt_config.get('version')!r}, expected 13&quot;)
+    if dt_config.get(&quot;version&quot;) != 21:   # docs: &quot;Use 21 for new dashboards.&quot;
+        problems.append(f&quot;version is {dt_config.get('version')!r}, expected 21&quot;)
 
     tiles = dt_config.get(&quot;tiles&quot;)
     layouts = dt_config.get(&quot;layouts&quot;)
@@ -681,7 +685,7 @@ def preflight():
 </table>
 <p><code>dt0s01.</code> is not an OAuth token: it is the account SCIM token — <em>&quot;This is an API token. It's used as an authorization method: a valid token allows the user to make changes within the Dynatrace account through SCIM.&quot;</em> The OAuth prefix is <code>dt0s02</code>: <em>&quot;OAuth2 Clients created by users through Account Management to be used with Dynatrace Apps and Account Management API.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication">Dynatrace API authentication (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post">Create a document (DT docs)</a> — <em>&quot;The binary content of this document. Its exact type is taken from the Content-Type header, which is thus mandatory.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication">Dynatrace API authentication (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards">Dashboard document structure (DT docs)</a> — <em>&quot;Schema version. Use 21 for new dashboards.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post">Create a document (DT docs)</a> — <em>&quot;The binary content of this document. Its exact type is taken from the Content-Type header, which is thus mandatory.&quot;</em></sub></p>
 </blockquote>
 <p>Wrong scheme → <code>401 Unsupported authorization scheme</code>, even with every scope.</p>
 <h3>What the Local Gate Does and Does Not Cover</h3>

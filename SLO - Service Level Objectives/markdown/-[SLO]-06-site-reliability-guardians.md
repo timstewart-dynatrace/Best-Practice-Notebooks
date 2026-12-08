@@ -1,6 +1,6 @@
 # SLO-06: Site Reliability Guardians
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 6 of 7 | **Created:** August 2026 | **Last Updated:** 12/01/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 6 of 7 | **Created:** August 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -225,7 +225,7 @@ Monaco projects use a three-file convention rather than a single settings object
 |---|---|
 | `guardian.json` | The guardian definition — name, `eventKind`, tags, and the `objectives` array (`objectiveType`, `dqlQuery` or a reference, `target`, `warning`, `comparisonOperator`) |
 | `workflow.json` | The automation template that triggers validation — an event trigger with a filter condition, and a task invoking the guardian-validate action |
-| `config.yaml` | Shared parameters both files reference, so one edit updates both the guardian and the workflow that validates it |
+| `configs.yaml` | Shared parameters both files reference, so one edit updates both the guardian and the workflow that validates it |
 
 ### dtctl: no dedicated resource, but reachable as settings
 

@@ -1,6 +1,6 @@
 # FINOPS-03: DPS Consumption Optimization — When to Cut, Tune, or Filter
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | **Created:** May 2026 | **Last Updated:** 12/03/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | **Created:** May 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -191,7 +191,9 @@ Three dials, in the order worth pulling them:
 
 **3. Dashboard count.** Duplicate near-identical dashboards multiply query volume by the number of copies. Consolidating five team-specific clones behind one `$team` variable is a **Cut**, not a Tune — it removes the queries rather than adjusting them — and it belongs in §3 with the other Cut decisions. It appears here because it is usually discovered while auditing cadence.
 
-> **Rolling out (SaaS 1.344): dashboard queries now stop automatically when the browser tab closes.** Published 07/27/2026, staged tenant rollout from 07/29/2026 — verify whether it has reached your tenant. This removes a small, hard-to-attribute slice of consumption from queries that outlived the tab that started them. **It is not a lever you operate**, and it does not change the arithmetic above: an **open** tab still refreshes on its interval and still bills for every scan. Cadence and tile scope remain the load-bearing controls; treat 1.344 as removing an accounting nuisance, not as a substitute for tuning.
+> **SaaS 1.344 (rollout from 07/29/2026): dashboard queries stop automatically when the browser tab closes.** Check that your tenant is on 1.344 or later. This removes a small, hard-to-attribute slice of consumption from queries that outlived the tab that started them. **It is not a lever you operate**, and it does not change the arithmetic above: an **open** tab still refreshes on its interval and still bills for every scan. Cadence and tile scope remain the load-bearing controls; treat 1.344 as removing an accounting nuisance, not as a substitute for tuning.
+
+> **Rolling out (SaaS 1.350): tiles in a collapsed row skip their queries.** Staged tenant rollout from 11/04/2026 — verify whether it has reached your tenant. The release note says this *"reduces load time and query cost"*, so a tile nobody reads by default can sit in a collapsed row. Until the release reaches your tenant, cadence and tile scope remain the controls.
 
 Query-side tuning has one property that makes it unusually easy to sell: unlike retention or sampling, it is **fully reversible and costs no fidelity**. If a team discovers that 5 minutes is too slow for their incident workflow, put it back. Nothing was discarded.
 
@@ -204,6 +206,8 @@ Query-side tuning has one property that makes it unusually easy to sell: unlike 
 
 > <sub>**Sources:**</sub>
 > - <sub>[Best practices for Log Management and Analytics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-best-practices) — per-bucket retention periods</sub>
+> - <sub>[What's new in SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — *"Dashboard queries now stop automatically when you close the tab or navigate away."*; the page shows *"Rollout start on Jul 29, 2026"*</sub>
+> - <sub>[What's new in SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Tiles in a collapsed row skip their queries, which reduces load time and query cost."*; the page shows *"Rollout start on Nov 4, 2026"*</sub>
 > - <sub>[Probabilistic Sampling Processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/probabilisticsamplerprocessor) — *"To achieve consistency, sampling randomness is taken from a deterministic aspect of the input data."*; *"For traces pipelines, the source of randomness is always the TraceID."*</sub>
 > - <sub>[Dynatrace OTel Collector manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/main/manifest.yaml) — lists `probabilisticsamplerprocessor` and `tailsamplingprocessor`, read 10/29/2026; [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
 > - <sub>**Derived:** a sampler that decides span by span, rather than by trace ID, keeps partial traces — the contrast with the probabilistic-sampler quote above.</sub>
@@ -221,7 +225,7 @@ Filter applies when the signal is useful overall but specific subsets are noise.
 
 DEBUG / TRACE logs in production. In community practice, debug-level logging left on in production is a common cause of an ingest spike, and it is the highest-impact filter. Verify against your own data. Logs can be filtered on ingest with OneAgent log ingest rules or OpenPipeline — sent to a different bucket or dropped outright — conditionally on app or environment.
 
-Implementation: OpenPipeline pipeline with a drop processor whose matching condition combines `in(loglevel, {"DEBUG", "TRACE"})` with a predicate that scopes it to production sources (for example a host-group or Kubernetes-namespace field). Full syntax covered in OPLOGS.
+Implementation: OpenPipeline pipeline with a drop processor whose matching condition combines `matchesValue(loglevel, {"DEBUG", "TRACE"})` with a predicate that scopes it to production sources (for example a host-group or Kubernetes-namespace field). Full syntax covered in OPLOGS.
 
 **Common mistake:** dropping ALL DEBUG everywhere. Some pre-production environments need DEBUG; some pre-incident-replay scenarios need DEBUG. Filter on environment, not globally.
 
@@ -282,6 +286,7 @@ Filters without owners become invisible cost optimization that no one can safely
 
 > <sub>**Sources:**</sub>
 > - <sub>[Best practices for Log Management and Analytics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-best-practices) — filter logs on ingest with OneAgent or OpenPipeline</sub>
+> - <sub>[DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline) — `matchesValue`: *"Searches the records for a specific value in a given attribute."*; *"One of the patterns in the array matches attribute value."* [DQL functions in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-functions), which lists `in`: *"These functions apply exclusively to the DQL processor."*</sub>
 > - <sub>[Best practices for optimizing metrics cost (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/best-practices-metrics) — *"High-cardinality dimensions, such as user IDs or request IDs, significantly increase metric storage requirements. Removing a high-cardinality dimension reduces the number of stored timeseries and can lower cost."*</sub>
 > - <sub>[OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline), OPLOGS series (OpenPipeline Logs) — full filter-syntax depth</sub>
 > - <sub>[Log Management & Analytics - Ingest & Process (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-ingest) — *"Ingested data is the amount of raw data in bytes sent to Dynatrace before enrichment and transformation."*</sub>
@@ -311,6 +316,8 @@ A working version of this entry's framework for each major data type — verify 
 1. **Cut first?** Is the custom metric still in use? Audit Notebooks, Dashboards, and alerts.
 2. **Filter next?** Are high-cardinality dimensions inflating data_points without value? Drop the dimension at the SDK.
 3. **Tune last?** Lengthen the ingest interval for non-SLO-feeder metrics beyond one minute (e.g., 1 min → 5 min). Going from 10 s to 1 min saves nothing — sub-minute collection is already billed as one data point per minute.
+
+Retention is not a metrics cost lever below 462 days: *"Shortening a metrics bucket's retention below 462 days does not reduce your Retain cost"*, because *"Only data you keep beyond day 462 generates Metrics - Retain consumption."* SaaS 1.349 adds custom metric buckets with their own retention (staged tenant rollout; verify it has reached your tenant). Use a shorter retention for compliance or data minimization, not for cost.
 
 ### Synthetic monitors
 
@@ -348,7 +355,7 @@ Automation Workflow bills **workflow-hours**: every deployed standard workflow i
 2. **Tune next?** Where a workflow qualifies, make it a simple workflow, and leave unfinished work as a draft — neither consumes workflow-hours. **Reducing schedule frequency does not reduce Automation Workflow consumption**; it only reduces the Standard Function Calls and query usage of the tasks each run executes.
 3. **Filter** — workflow filtering is at the trigger condition (only fire if X), which is an action-level filter. Like schedule frequency, it trims the AppEngine and query usage of the runs, not the workflow-hours.
 
-> <sub>**Sources:** Per-capability billing semantics: [DPS docs](https://docs.dynatrace.com/docs/license). [Calculate your consumption of Automation Workflow (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation) — *"Standard workflows consume workflow hours."*; *"Simple workflows do not directly consume workflow hours"*; *"Draft-only workflows do not directly consume workflow hours"*; *"Each workflow execution triggers Standard Function Calls that execute tasks"* [Delete and restore workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/manage-workflows/workflows-delete) — *"A standard workflow no longer consumes workflow hours."*; *"Trashed workflows are kept for 30 days."* [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics#query) — *"Querying metrics with the DQL timeseries command is included with Metrics - Ingest & Process, regardless of where the query originates"* [Best practices for optimizing metrics cost (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/best-practices-metrics) — *"each timeseries is billed for no more than one data point per minute."* [Log Management & Analytics - Query (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-query) — *"It is calculated per gibibyte scanned (GiB scanned)."* [DQL best practices (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/dql-best-practices) — *"Select the amount of processed data by selecting fields early"* (processed, not scanned).</sub>
+> <sub>**Sources:** Per-capability billing semantics: [DPS docs](https://docs.dynatrace.com/docs/license). [Calculate your consumption of Automation Workflow (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation) — *"Standard workflows consume workflow hours."*; *"Simple workflows do not directly consume workflow hours"*; *"Draft-only workflows do not directly consume workflow hours"*; *"Each workflow execution triggers Standard Function Calls that execute tasks"* [Delete and restore workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/manage-workflows/workflows-delete) — *"A standard workflow no longer consumes workflow hours."*; *"Trashed workflows are kept for 30 days."* [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics#query) — *"Querying metrics with the DQL timeseries command is included with Metrics - Ingest & Process, regardless of where the query originates"* [Best practices for optimizing metrics cost (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/best-practices-metrics) — *"each timeseries is billed for no more than one data point per minute."* [Log Management & Analytics - Query (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-query) — *"It is calculated per gibibyte scanned (GiB scanned)."* [DQL best practices (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/dql-best-practices) — *"Select the amount of processed data by selecting fields early"* (processed, not scanned). [Metrics consumption (DPS), Retain (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics) — *"Only data you keep beyond day 462 generates Metrics - Retain consumption."*; *"Shortening a metrics bucket's retention below 462 days does not reduce your Retain cost"*; *"Use a shorter retention period for compliance or data-minimization purposes instead."* [What's new in SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Metrics now supports custom buckets."*; *"Configure custom retention per bucket."*</sub>
 
 <a id="tradeoffs"></a>
 ## 7. Trade-offs and Hidden Costs
@@ -422,7 +429,7 @@ Ping the payments team before adding the filter. Two outcomes possible:
 Implementation depth lives in OPLOGS. The filter spec at the framework level:
 
 - Scope: records bound for the `payments-prod` bucket
-- Condition: `in(loglevel, {"DEBUG", "TRACE"})`
+- Condition: `matchesValue(loglevel, {"DEBUG", "TRACE"})`
 - Action: drop
 - Owner: platform team (with payments team as informed party)
 - Review: 6 months

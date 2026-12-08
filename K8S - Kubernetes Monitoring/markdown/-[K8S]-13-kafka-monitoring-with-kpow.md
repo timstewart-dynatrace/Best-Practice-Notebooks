@@ -1,6 +1,6 @@
 # K8S-13: Kafka Monitoring with Kpow
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 12/03/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -29,7 +29,7 @@ This notebook covers deploying Kpow on Kubernetes, scraping its Prometheus metri
 | **Dynatrace Environment** | SaaS with Kubernetes monitoring enabled |
 | **Kubernetes Cluster** | Dynatrace Operator v1.0+ with ActiveGate |
 | **Apache Kafka** | Running Kafka cluster accessible from K8s |
-| **Kpow License** | Community or Enterprise license from Factor House |
+| **Kpow License** | Community or Enterprise license from Factor House. Community and Enterprise use different Helm charts (§2), and Factor House badges its Prometheus integration pages *Enterprise*: confirm your edition includes Prometheus egress before relying on §3 |
 | **Helm** | v3+ for Kpow deployment |
 | **Knowledge** | Completed K8S-01, K8S-05 (Workload Monitoring) |
 
@@ -112,12 +112,17 @@ helm repo update
 ```bash
 kubectl create namespace kpow
 
-# Create a secret for your Kpow license
+# Create a secret for your Kpow license (all values come from your Factor House license details)
 kubectl create secret generic kpow-license \
   --namespace kpow \
   --from-literal=LICENSE_ID=your-license-id \
-  --from-literal=LICENSE_CODE=your-license-code
+  --from-literal=LICENSE_CODE=your-license-code \
+  --from-literal=LICENSEE=your-licensee \
+  --from-literal=LICENSE_EXPIRY=your-license-expiry \
+  --from-literal=LICENSE_SIGNATURE=your-license-signature
 ```
+
+Factor House lists license details in *"the minimum information required by Kpow to operate"*, and its Helm examples set `LICENSE_ID`, `LICENSE_CODE`, `LICENSEE`, `LICENSE_EXPIRY` and `LICENSE_SIGNATURE` (the credit-licensed Enterprise example also sets `LICENSE_CREDITS`). Copy every license field from your Factor House license details ([Kpow Helm installation (docs.factorhouse.io)](https://docs.factorhouse.io/kpow/installation/helm)).
 
 **Step 3: Create a `values.yaml` with Prometheus enabled and Dynatrace annotations**
 
@@ -125,7 +130,7 @@ kubectl create secret generic kpow-license \
 # kpow-values.yaml
 replicaCount: 1
 
-# Load LICENSE_ID and LICENSE_CODE from the Step 2 secret as environment variables
+# Load the five license fields from the Step 2 secret as environment variables
 envFromSecret: kpow-license
 
 env:
@@ -143,12 +148,14 @@ env:
 service:
   port: 3000
 
+# Factor House's suggested minimum for a single Kafka cluster (requests = limits);
+# the chart default is 2 CPU / 8Gi, suited to multiple Kafka clusters
 resources:
   requests:
-    cpu: 500m
-    memory: 1Gi
+    cpu: 1
+    memory: 2Gi
   limits:
-    cpu: 2000m
+    cpu: 1
     memory: 2Gi
 
 # Dynatrace Prometheus scrape annotations
@@ -162,6 +169,14 @@ podAnnotations:
 
 ```bash
 helm install kpow factorhouse/kpow \
+  --namespace kpow \
+  --values kpow-values.yaml
+```
+
+With a Community license, install the Community Edition chart instead. Factor House's Community example is *"helm install kpow factorhouse/kpow-ce"* ([Kpow Helm installation (docs.factorhouse.io)](https://docs.factorhouse.io/kpow/installation/helm)):
+
+```bash
+helm install kpow factorhouse/kpow-ce \
   --namespace kpow \
   --values kpow-values.yaml
 ```
@@ -183,10 +198,14 @@ curl http://localhost:3000/metrics/v1
 
 | Kafka Cluster Size | Kpow CPU | Kpow Memory | Notes |
 |--------------------|----------|-------------|-------|
-| Small (< 10 topics) | 500m | 1Gi | Dev/test environments |
+| Small (< 10 topics) | 1 | 2Gi | Factor House's suggested minimum for a single Kafka cluster |
 | Medium (10-100 topics) | 1000m | 2Gi | Standard production |
 | Large (100+ topics) | 2000m | 4Gi | High-throughput clusters |
-| Multi-cluster | 2000m | 4Gi | Monitoring multiple clusters |
+| Multi-cluster | 2 | 8Gi | Chart default, for multiple Kafka clusters |
+
+Factor House sets requests and limits equal: *"The chart runs Kpow with Guaranteed QoS, having resource request and limit set to these values by default"* (2 CPU / 8Gi). *"These default resource settings are conservative, suited to a deployment of Kpow that manages multiple Kafka clusters"*; *"When running Kpow with a single Kafka cluster you can experiment with reducing those resources as far as our suggested minimum"* (1 CPU / 2Gi), and *"We recommend always having limits and requests set to the same value"*. The medium and large rows are this notebook's own starting points between those two; verify against your own load.
+
+> <sub>**Sources:** [Kpow Helm installation (docs.factorhouse.io)](https://docs.factorhouse.io/kpow/installation/helm).</sub>
 
 <a id="configuring-dynatrace-prometheus-scraping"></a>
 ## 3. Configuring Dynatrace Prometheus Scraping
@@ -218,7 +237,7 @@ If you deployed Kpow via Helm with `podAnnotations` (as shown above), the annota
 kubectl get pods -n kpow -o jsonpath='{.items[0].metadata.annotations}' | python3 -m json.tool
 ```
 
-To add annotations to an existing Kpow deployment:
+To test scraping on running Kpow pods, you can annotate them directly. This is a quick test only: the docs note for `kubectl annotate` that *"Annotations aren't persistent, so changes will overwrite the annotations."* For a lasting change, set `podAnnotations` in the Helm values (Step 3 above) and upgrade the release.
 
 ```bash
 kubectl annotate pods -n kpow -l app.kubernetes.io/name=kpow \
@@ -432,7 +451,7 @@ Build each alert as a custom alert on a DQL `timeseries` query over the Kpow met
 
 ### Workflow Integration
 
-Connect metric events to Dynatrace Workflows for automated response:
+Connect these custom alerts to Dynatrace Workflows for automated response:
 
 | Trigger | Action |
 |---------|--------|
@@ -534,7 +553,8 @@ fetch dt.entity.process_group_instance
 //   | fields name, tags
 //   | sort name asc
 //   | limit 20
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 // Note: on Smartscape, `tags` is a record of tag key -> value (dictionary: "Note that rule-based
 // tags do not exist in the new model."). Classic rule-based tags such as dt.owner:... do not appear

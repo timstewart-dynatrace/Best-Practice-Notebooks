@@ -1,6 +1,6 @@
 # K8S-04: Cluster Health Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Deep-Dive into Kubernetes Cluster Metrics
 Cluster health monitoring provides visibility into the infrastructure layer of Kubernetes: nodes, control plane, and cluster-wide resources. This notebook covers key metrics, thresholds, and DQL queries for proactive cluster management.
@@ -303,8 +303,8 @@ For managed Kubernetes (EKS, AKS, GKE), control plane metrics are limited. Focus
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT "Warning". The Warning/Normal
-// split is in status ("WARN" / "INFO"). dt.kubernetes.event.important was "true" on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status ("WARN" / "INFO"), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was "true" and INFO events were both "true" and "false". Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == "KUBERNETES_EVENT"
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative
@@ -523,7 +523,7 @@ The thresholds are common starting points from community practice; tune them to 
 
 Dynatrace ships Kubernetes anomaly detection as settings at five scopes — `builtin:anomaly-detection.kubernetes.cluster`, `.node`, `.namespace`, `.workload` and `.pvc`. The node scope, for example, has *"Detect node readiness issues"* (*"Evaluates node condition 'Ready'"*), *"Detect problematic node conditions"* (MemoryPressure, DiskPressure and the others), and CPU-requests, memory-requests and pod saturation. Turn these on before writing your own.
 
-**Recommended defaults are opt-in for existing environments.** SaaS 1.348 (rollout from 10/12/2026) ships updated default values for these ready-made alerts. Environments created on 1.348 or later get them automatically; an existing environment keeps its current configuration until someone selects **Apply recommended values** under **Settings > Analyze and alert > Alerts > Kubernetes**. Review before applying: four alerts that are off today — stuck deployments, workloads without ready pods, pod backoff events and pod eviction events — switch on with Critical severity and *"will start opening problems."* Separately, and with no action needed, several Kubernetes alerts that used to raise a problem are now **warning signals**, which flag an issue without opening a problem. If a workflow routes on Kubernetes problems, check which alerts still open one.
+**Recommended defaults are opt-in for existing environments.** SaaS 1.348 (rollout from 10/12/2026) ships updated default values for these ready-made alerts. Environments created on 1.348 or later get them automatically; an existing environment keeps its current configuration until someone selects **Apply recommended values** under **Settings > Analyze and alert > Alerts > Kubernetes**. Review before applying: four alerts that are off today — stuck deployments, workloads without ready pods, pod backoff events and pod eviction events — switch on with Critical severity, and *"they'll start opening problems."* Separately, and with no action needed, several Kubernetes alerts that used to raise a problem are now **warning signals**, which flag an issue without opening a problem. If a workflow routes on Kubernetes problems, check which alerts still open one.
 
 ### Custom alerts
 
@@ -567,7 +567,7 @@ In this notebook, you learned:
 - [Full observability deployment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability)
 - [Kubernetes app — clusters and workloads view (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app)
 - [Davis Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
-- [smartscapeNodes command (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
+- [smartscapeNodes command (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/smartscape-commands)
 - [Effective pod resources (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/reference/effective-pod-resources)
 
 ---

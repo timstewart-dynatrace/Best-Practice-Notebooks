@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-07: User Governance &amp; Access</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 7 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 7 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> translate Sumo's RBAC model (roles + search filters + capabilities) into Dynatrace Platform IAM (groups + policies + bucket scoping). Do not defer this work — IAM decisions are made in Wave 1 of the migration, not at the end.</p>
@@ -198,7 +198,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Prior reading</strong></td>
-<td>IAM-01 (Platform IAM fundamentals), IAM-07 (bucket policies)</td>
+<td>IAM-01 (Platform IAM fundamentals), IAM-04 (policy authoring, including bucket-scoped policies)</td>
 </tr>
 </tbody>
 </table>
@@ -237,13 +237,32 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="model"></a></p>
 <h2>2. Sumo → Dynatrace IAM Mapping Model</h2>
 <h3>The Three Layers</h3>
-<pre><code>Sumo Role              Dynatrace IAM Model
-═══════════════        ═══════════════════════
-Role name       →      Group name
-Capabilities    →      Policy permissions
-Search filter   →      Policy bucket/scope filter
-User assignment →      Group membership (often via SSO claim)
-</code></pre>
+<table>
+<thead>
+<tr>
+<th>Sumo Role</th>
+<th>Dynatrace IAM Model</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Role name</td>
+<td>Group name</td>
+</tr>
+<tr>
+<td>Capabilities</td>
+<td>Policy permissions</td>
+</tr>
+<tr>
+<td>Search filter</td>
+<td>Policy bucket/scope filter</td>
+</tr>
+<tr>
+<td>User assignment</td>
+<td>Group membership (often via SSO claim)</td>
+</tr>
+</tbody>
+</table>
 <h3>Example Mapping</h3>
 <p><strong>Sumo role:</strong> <code>prod-readers</code></p>
 <ul>
@@ -284,7 +303,7 @@ resource &quot;dynatrace_iam_policy_bindings_v2&quot; &quot;b_prod_readers&quot;
 </blockquote>
 <h3>Policy Language</h3>
 <p>Dynatrace policies use a declarative grant syntax:</p>
-<pre><code>ALLOW &lt;permission&gt;, &lt;permission&gt;, ...
+<pre><code class="language-text">ALLOW &lt;permission&gt;, &lt;permission&gt;, ...
   WHERE &lt;condition&gt;;
 </code></pre>
 <p>Every read of bucket data needs <strong>two</strong> grants: the table permission (<code>storage:logs:read</code>, <code>storage:events:read</code>, …) <strong>and</strong> <code>storage:buckets:read</code> — <em>&quot;Grants permission to read records from Grail buckets. Required additionally to a table permission.&quot;</em> A policy with only the table permission reads nothing.</p>
@@ -304,13 +323,13 @@ resource &quot;dynatrace_iam_policy_bindings_v2&quot; &quot;b_prod_readers&quot;
 <p>Bucket scoping is the primary isolation mechanism. Apply it for every team/environment boundary.</p>
 <h3>Policy Patterns</h3>
 <h4>Pattern 1 — Read-only to one bucket</h4>
-<pre><code>ALLOW storage:buckets:read
+<pre><code class="language-text">ALLOW storage:buckets:read
   WHERE storage:bucket-name = &quot;custom_logs_prod&quot;;
 ALLOW storage:logs:read, storage:events:read
   WHERE storage:bucket-name = &quot;custom_logs_prod&quot;;
 </code></pre>
 <h4>Pattern 2 — Read all, write via a deliberate unscoped grant</h4>
-<pre><code>ALLOW storage:buckets:read
+<pre><code class="language-text">ALLOW storage:buckets:read
   WHERE storage:table-name = &quot;logs&quot;;
 ALLOW storage:logs:read;
 // Storage writes cannot be condition-scoped (live-verified 07/2026) —
@@ -319,7 +338,7 @@ ALLOW storage:logs:read;
 ALLOW storage:logs:write;
 </code></pre>
 <h4>Pattern 3 — Admin on multiple buckets</h4>
-<pre><code>ALLOW storage:buckets:read
+<pre><code class="language-text">ALLOW storage:buckets:read
   WHERE storage:bucket-name startsWith &quot;custom_logs_prod&quot;;
 ALLOW storage:logs:read, storage:events:read
   WHERE storage:bucket-name startsWith &quot;custom_logs_prod&quot;;
@@ -363,7 +382,7 @@ fetch dt.system.events, from:-7d
 <h3>SCIM / SAML Integration</h3>
 <p>Most migrations preserve the same IdP (Okta / Entra / Ping). Map IdP groups to Dynatrace groups via the SAML federation's group claim or SCIM group push.</p>
 <p><strong>SAML — group claim mapping.</strong> There is no fixed attribute name. In the federation's <strong>Attribute mapping</strong>, set <strong>Federated</strong> to the attribute your IdP sends group claims in (the docs' Entra ID example is the Microsoft <code>…/identity/claims/groups</code> claim URI; other IdPs send their own attribute name, for example <code>groups</code>). Then, on each Dynatrace group, add the <strong>SAML Group Attribute Values</strong> — the IdP group names or IDs — that map to it:</p>
-<pre><code>groups = &quot;g_prod_readers,g_payments_team&quot;     # example: whatever attribute your IdP sends
+<pre><code class="language-text">groups = &quot;g_prod_readers,g_payments_team&quot;     # example: whatever attribute your IdP sends
 </code></pre>
 <p>On a federated user's sign-in, Dynatrace matches the incoming group claims against the SAML Group Attribute Values and adds the user to each matching group. A comma-separated value is split into separate groups, so send group names or IDs, not a full LDAP DN.</p>
 <p><strong>SCIM push (preferred for lifecycle management):</strong></p>
@@ -494,7 +513,7 @@ fetch dt.system.events, from:-7d
 <tbody>
 <tr>
 <td>Login</td>
-<td><code>event.kind == &quot;AUDIT_EVENT&quot;</code>, <code>event.type == &quot;LOGIN&quot;</code></td>
+<td><code>event.kind == &quot;AUDIT_EVENT&quot;</code>, <code>event.type == &quot;LOGIN&quot;</code>. Signing in to a classic app <em>&quot;can produce two audit events&quot;</em> (API gateway and cluster), so split or filter by <code>event.provider</code> before counting (SaaS 1.349)</td>
 </tr>
 <tr>
 <td>Monitor / settings created or updated</td>
@@ -520,7 +539,7 @@ fetch dt.system.events, from:-7d
 </table>
 <p>The <code>event.provider</code> / <code>event.type</code> values above are the ones a test tenant recorded over seven days on 10/05/2026 — run the query below on yours to see the full set. <strong>FAQ-24</strong> §7 and <strong>IAM-07</strong> cover audit reporting in depth.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-audit-logs-classic">Upgrade from classic audit logs (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account Management audit logs (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-audit-logs-classic">Upgrade from classic audit logs (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account Management audit logs (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 (DT docs)</a> — <em>&quot;you can differentiate them by their event provider&quot;</em>.</sub></p>
 </blockquote>
 <h3>Query audit events</h3>
 <pre><code class="language-dql">// Dynatrace environment audit events, by source and action

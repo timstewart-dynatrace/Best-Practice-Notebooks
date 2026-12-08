@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-04: Terraform Provider</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <p>The Dynatrace Terraform provider enables infrastructure-as-code management of Dynatrace configurations. It integrates with Terraform's ecosystem for state management, planning, and CI/CD integration.</p>
 <hr />
@@ -207,14 +207,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>API Token</strong> (classic)</td>
 <td><code>dt0c01.xxxx</code></td>
-<td>Settings 2.0, Synthetics, SLOs</td>
+<td>Settings 2.0, Synthetics, classic SLOs</td>
 <td>Gen3 Platform (workflows, documents, segments)</td>
 </tr>
 <tr>
 <td><strong>Platform Token</strong></td>
 <td><code>dt0s16.xxxx</code></td>
 <td>Settings 2.0 + Gen3 Platform</td>
-<td>Synthetics, SLOs (removed in v1.88.0)</td>
+<td>Synthetics, classic SLOs (removed in v1.88.0)</td>
 </tr>
 <tr>
 <td><strong>OAuth Client</strong></td>
@@ -225,10 +225,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>Important (v1.88.0):</strong> As of Dynatrace Terraform provider <strong>v1.88.0</strong>, OAuth-based authentication (including Platform Tokens acting as OAuth) <strong>can no longer manage synthetic monitors or SLO definitions</strong>. These resources require a classic <strong>API Token</strong> with the appropriate scopes. When both tokens are configured, the provider automatically uses the correct one for each resource.</p>
+<p><strong>Important (v1.88.0):</strong> As of Dynatrace Terraform provider <strong>v1.88.0</strong>, OAuth-based authentication (including Platform Tokens acting as OAuth) <strong>can no longer manage synthetic monitors or classic SLO definitions</strong> (<code>dynatrace_slo</code>, <code>dynatrace_slo_v2</code>). These resources require a classic <strong>API Token</strong> with the appropriate scopes. When both tokens are configured, the provider automatically uses the correct one for each resource.</p>
 </blockquote>
 <blockquote>
-<p><strong>Recommended setup:</strong> Use <strong>Platform Token + API Token</strong> together for full resource coverage. The Platform Token handles Settings 2.0 and Gen3 resources; the API Token handles Synthetics and SLOs.</p>
+<p><strong>Recommended setup:</strong> Use <strong>Platform Token + API Token</strong> together for classic and platform resources; IAM resources also need an OAuth client (<code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code> / <code>DT_ACCOUNT_ID</code>). The Platform Token handles Settings 2.0 and Gen3 resources; the API Token handles Synthetics and classic SLOs.</p>
 </blockquote>
 <hr />
 <p><strong>Preference order (current Dynatrace guidance):</strong></p>
@@ -341,7 +341,7 @@ sudo apt update &amp;&amp; sudo apt install terraform
 <h2>3. Provider Configuration</h2>
 <p>The Dynatrace Terraform provider supports three authentication methods. Which you need depends on the resources you manage.</p>
 <h3>Method 1: API Token (Classic)</h3>
-<p>Use for <strong>Settings 2.0</strong> resources and resources that require classic API token auth (synthetic monitors, SLOs, legacy config APIs).</p>
+<p>Use for <strong>Settings 2.0</strong> resources and resources that require classic API token auth (synthetic monitors, classic SLOs, legacy config APIs).</p>
 <pre><code class="language-hcl">terraform {
   required_providers {
     dynatrace = {
@@ -360,7 +360,7 @@ provider &quot;dynatrace&quot; {
 <p><strong>Provider version — v1.105.0, released 09/23/2026 (at time of writing, 09/2026).</strong> Version-specific claims in this notebook were last re-checked against this release on 09/28/2026; earlier sections were written against v1.100.0 and v1.104.1. Breaking changes since v1.100: <strong>v1.101.0</strong> made breaking changes to <code>dynatrace_activegate_updates</code> (removed <code>auto_update</code>; added required <code>target_version</code> and <code>update_mode</code>) and removed <code>dynatrace_golden_state</code>, the legacy HTTP client and the <code>DYNATRACE_HTTP_LEGACY</code> / <code>DYNATRACE_HTTP_RESPONSE</code> environment variables; <strong>v1.102.0</strong> removed <code>enable_resource_attribute_rules</code>; <strong>v1.104.0</strong> removed the <code>DA</code> / <code>NONE</code> consumers from <code>dynatrace_aws_connection</code> / <code>dynatrace_azure_connection</code>; <strong>v1.105.0</strong> makes <code>match</code> required on a <code>dynatrace_browser_monitor</code> navigate-event <code>validate</code> of type <code>text_match</code> or <code>content_match</code>. Non-breaking but relevant here: <strong>v1.102.0</strong> added <code>trigger_on</code> and <code>problem_open_duration</code> to workflow Davis triggers (used in §4 and §6), deprecating <code>on_problem_close</code>. Unlike a SaaS sprint, a provider release reaches nobody automatically: the version in play is whatever your <code>required_providers</code> block resolves to, and <code>terraform init</code> pins it in <code>.terraform.lock.hcl</code> until you deliberately run <code>terraform init -upgrade</code>. Check your lock file before assuming a resource or attribute described here is available to you, and check the <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest">registry</a> or the <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases">provider releases (Dynatrace GitHub)</a> for releases newer than v1.105.0.</p>
 </blockquote>
 <blockquote>
-<p><strong>Important:</strong> Synthetic monitors and SLO definitions require a classic API Token (<code>dt0c01.*</code>). OAuth/Platform Token authentication does not support these resource types as of provider v1.88.0.</p>
+<p><strong>Important:</strong> Synthetic monitors and classic SLO definitions (<code>dynatrace_slo</code>, <code>dynatrace_slo_v2</code>) require a classic API Token (<code>dt0c01.*</code>). OAuth/Platform Token authentication does not support these resource types as of provider v1.88.0.</p>
 </blockquote>
 <h4>API Token Scopes — Full Access Reference</h4>
 <p>To manage <strong>all</strong> resources that require API Token authentication, create a token with the following scopes:</p>
@@ -489,7 +489,7 @@ provider &quot;dynatrace&quot; {
 <p><strong>How <code>DYNATRACE_HTTP_OAUTH_PREFERENCE</code> works:</strong> When set to <code>true</code> and OAuth/Platform Token credentials are provided, the provider <strong>prefers REST endpoints that support OAuth</strong> over API Token endpoints. When not set (or <code>false</code>), the provider defaults to API Token authentication. Not all resources support OAuth — for example, <code>dynatrace_json_dashboard</code> can only be configured using API Tokens regardless of this setting. The flag only arbitrates on resources that accept both credential types: in the provider source, the hybrid client falls back to the API token when the flag is off, while the workflow, document, segment and bucket services build a platform client unconditionally (<a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/dynatrace/rest/hybrid_client.go"><code>hybrid_client.go</code> (Dynatrace GitHub)</a>, read 10/02/2026 at v1.105.0).</p>
 </blockquote>
 <blockquote>
-<p><strong>Owner-empty failure mode (combined auth):</strong> When both API Token and OAuth/Platform Token are configured but <code>DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code> is <strong>not</strong> set, the provider routes through API Token endpoints and Dynatrace records the resulting Settings 2.0 objects with an <strong>empty owner field</strong>. The provider docs flag this verbatim across 18+ resource pages (<a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/generic_setting.md"><code>generic_setting</code> (Dynatrace GitHub)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/aws_connection.md"><code>aws_connection</code></a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/github_connection.md"><code>github_connection</code></a>, and others): <em>&quot;If a resource is created using an API token or without setting <code>DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code> (when both are used), the settings object's owner will remain empty.&quot;</em> Owner-empty settings are harder to audit, can't be filtered by owner in IAM policies, and lose creator attribution in the UI. For any combined-auth pipeline, set <code>DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code> even if your immediate use case doesn't seem to need it.</p>
+<p><strong>Owner-empty failure mode (combined auth):</strong> When both API Token and OAuth/Platform Token are configured but <code>DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code> is <strong>not</strong> set, the provider routes through API Token endpoints and Dynatrace records the resulting Settings 2.0 objects with an <strong>empty owner field</strong>. The provider docs flag this verbatim across 18+ resource pages (<a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/generic_setting.md"><code>generic_setting</code> (Dynatrace GitHub)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/aws_connection.md"><code>aws_connection</code></a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/github_connection.md"><code>github_connection</code></a>, and others): <em>&quot;If a resource is created using an API token or without setting <code>DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code> (when both are used), the settings object's owner will remain empty.&quot;</em> The same page lists what an empty owner implies: <em>&quot;The settings object becomes public, allowing other users with settings permissions to read and modify it.&quot;</em> and <em>&quot;Changing the settings object's permissions will have no effect, meaning the <code>dynatrace_settings_permissions</code> resource can't alter its access.&quot;</em> For any combined-auth pipeline, set <code>DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code> even if your immediate use case doesn't seem to need it.</p>
 </blockquote>
 <blockquote>
 <p><strong>Settings object ownership:</strong> When a settings object is created using Platform Token or OAuth credentials, the owner is set to the credential owner. By default, the object is <strong>private</strong> — only the owner can read/modify it. Use the <code>dynatrace_settings_permissions</code> resource to manage access modifiers.</p>
@@ -512,9 +512,9 @@ provider &quot;dynatrace&quot; {
 <blockquote>
 <p><strong>Tip:</strong> If you only manage automation/document resources, you can omit <code>dt_api_token</code> and use OAuth alone.</p>
 </blockquote>
-<h3>Method 4: Combined Auth — Full Coverage (Recommended)</h3>
-<p>For <strong>full resource coverage</strong>, use <strong>Platform Token + API Token</strong> together. The provider automatically uses the correct token for each resource type:</p>
-<pre><code class="language-hcl"># provider.tf — Combined auth for full coverage
+<h3>Method 4: Combined Auth — Classic + Platform (Recommended)</h3>
+<p>For <strong>classic and platform resources</strong>, use <strong>Platform Token + API Token</strong> together; IAM resources also need an OAuth client (<code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code> / <code>DT_ACCOUNT_ID</code>). The provider automatically uses the correct token for each resource type:</p>
+<pre><code class="language-hcl"># provider.tf — Combined auth for classic and platform resources
 provider &quot;dynatrace&quot; {
   # Auth is read from environment variables automatically.
   # The provider uses the correct token for each resource type.
@@ -1012,7 +1012,7 @@ export DYNATRACE_API_TOKEN=&quot;dt0c01.xxxx.yyyy&quot;
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-340">Dynatrace SaaS 1.340 release notes (DT docs)</a> — <em>&quot;Added support for platform tokens for classic ActiveGate REST APIs.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-342">Dynatrace SaaS 1.342 release notes (DT docs)</a> — <em>&quot;Platform tokens can now be used to authenticate classic REST APIs for OneAgent management and network zones, in addition to the existing access token support.&quot;</em> (both re-read 10/02/2026). <strong>Softened:</strong> the exact Platform Token scope per classic API is not stated in the release note — verify at the API Explorer before relying on it.</sub></p>
 </blockquote>
 <h4>Sprint update (SaaS 1.342–1.343) — platform tokens reach effectively all classic APIs</h4>
-<p><em>(SaaS 1.343 released July 7, 2026 with a staged tenant rollout from mid-July — the 1.343 items below are forthcoming for most tenants; verify availability in your tenant before switching automation. The classic-token guidance in the decision table above remains the working model until then.)</em></p>
+<p><em>(SaaS 1.343's staged tenant rollout started on 07/14/2026; verify the 1.343 items below have reached your tenant before switching automation. The classic-token guidance in the decision table above remains the working model until then.)</em></p>
 <p>The 1.340 loosening has since widened substantially:</p>
 <ul>
 <li><strong>SaaS 1.342</strong> extends platform-token authentication to the classic <strong>OneAgent management and network-zones</strong> REST APIs (GA framing of the 1.340 addition), and the <strong>Latest Dynatrace REST API for ActiveGate tokens</strong> becomes generally available (enabled by default via the platform domain).</li>
@@ -1088,7 +1088,7 @@ export DYNATRACE_API_TOKEN=&quot;dt0c01.xxxx.yyyy&quot;
 </tr>
 </tbody>
 </table>
-<p>Backend hardening details for each option (S3+DynamoDB IAM scopes, GCS service-account bindings, Azure storage account network rules, HCP Terraform workspace ACLs) are covered in <strong>AUTOM-09 §3 State Backend Setup</strong>. End-to-end secrets handling — including <code>sensitive = true</code> semantics, plan-output discipline, and at-rest encryption per backend — is in <strong>AUTOM-09 §8 Secrets Handling End-to-End</strong>.</p>
+<p>Backend hardening details for each option (S3 bucket and <code>.tflock</code> lock-file IAM scopes, GCS service-account bindings, Azure storage account network rules, HCP Terraform workspace ACLs) are covered in <strong>AUTOM-09 §3 State Backend Setup</strong>. End-to-end secrets handling — including <code>sensitive = true</code> semantics, plan-output discipline, and at-rest encryption per backend — is in <strong>AUTOM-09 §8 Secrets Handling End-to-End</strong>.</p>
 <h4>Recommended architectural pattern — mint out-of-band, deliver in-band</h4>
 <p>Because state security is always a concern when Terraform mints secrets, the recommended pattern is to <strong>not mint the long-lived token from Terraform at all</strong>:</p>
 <ol>
@@ -2505,7 +2505,7 @@ terraform-provider-dynatrace.exe -export [options] [resourcename[=id]]
 <p><strong>Env vars:</strong></p>
 <ul>
 <li><code>DYNATRACE_ENV_URL</code> (required) — tenant endpoint</li>
-<li>At least one credential (required): <code>DYNATRACE_API_TOKEN</code>, <code>DYNATRACE_PLATFORM_TOKEN</code>, or an OAuth client (<code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code>). Each resource type needs a credential it supports (§3): classic-only resources such as synthetic monitors need the API token, and platform resources such as workflows and documents need the platform token or OAuth client — supply both kinds to export everything.</li>
+<li>At least one credential (required): <code>DYNATRACE_API_TOKEN</code>, <code>DYNATRACE_PLATFORM_TOKEN</code>, or an OAuth client (<code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code>). Each resource type needs a credential it supports (§3): classic-only resources such as synthetic monitors need the API token, and platform resources such as workflows and documents need the platform token or OAuth client — supply both kinds for the resources each needs. Credentials alone don't widen a bare <code>-export</code>: workflows, business calendars, scheduling rules, documents, segments, Grail buckets, platform SLOs and the other types <code>-list-exclusions</code> lists under <em>Requires an OAuth2 client</em> are skipped unless named (<a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/v1.109.0/dynatrace/export/resource_descriptor.go"><code>export/resource_descriptor.go</code> (Dynatrace GitHub)</a>, v1.109.0). To export everything plus excluded types, add <code>*</code> before the named types — <em>&quot;Export all configurations with data sources/dependencies including specified resources in the exclusion list&quot;</em> (<a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands">Terraform CLI commands (DT docs)</a>) — and quote it so the shell doesn't expand it: <code>./terraform-provider-dynatrace -export -ref -id '*' dynatrace_automation_workflow dynatrace_document dynatrace_segment dynatrace_platform_bucket dynatrace_platform_slo</code>.</li>
 <li><code>DYNATRACE_TARGET_FOLDER</code> (optional) — output directory; defaults to <code>./configuration</code></li>
 <li><strong>IAM resources</strong> additionally need an OAuth client and <code>DT_ACCOUNT_ID</code>.</li>
 </ul>
@@ -2519,7 +2519,7 @@ terraform-provider-dynatrace.exe -export [options] [resourcename[=id]]
 </ul>
 <p><strong>Caveats:</strong></p>
 <ul>
-<li><strong>Dashboards excluded by default</strong> — opt in by naming the resource explicitly, or use <code>-list-exclusions</code> to see the full opt-in list</li>
+<li><strong>Dashboards, workflows, documents, segments, Grail buckets and platform SLOs excluded by default</strong> — opt in by naming the resource explicitly, or use <code>-list-exclusions</code> to see the full opt-in list</li>
 <li>Sensitive data (e.g., <code>dynatrace_credentials</code> confidential strings) lands in <code>.requires_attention/</code></li>
 </ul>
 <p><strong>Flag reference</strong> (verified against <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/initialize.go"><code>dynatrace/export/initialize.go</code></a>):</p>
@@ -2577,7 +2577,7 @@ terraform-provider-dynatrace.exe -export [options] [resourcename[=id]]
 <li>✅ Configure provider + combined auth (this notebook §3)</li>
 <li>✅ Run <code>terraform-provider-dynatrace -export</code> (above) → triage <code>.flawed/</code> + <code>.requires_attention/</code></li>
 <li><strong>Stand up the repo layout</strong> — see <strong>AUTOM-09 §2 Opinionated Repo Layout</strong> (single-repo or two-repo model)</li>
-<li><strong>Configure the state backend</strong> — see <strong>AUTOM-09 §3 State Backend Setup</strong> (S3+DynamoDB / GCS / Azure / HCP)</li>
+<li><strong>Configure the state backend</strong> — see <strong>AUTOM-09 §3 State Backend Setup</strong> (S3 with native locking / GCS / Azure / HCP)</li>
 <li><strong>Add lifecycle protections</strong> on critical resources — see <strong>AUTOM-09 §9 Lifecycle Protections</strong></li>
 <li><strong>Wire up CI/CD</strong> — pick your platform from <strong>AUTOM-07</strong>: §3 GitHub Actions · §4 GitLab CI/CD · §5 Bitbucket Pipelines · §6 Atlassian Bamboo · §7 Azure DevOps Pipelines</li>
 <li><strong>Onboard app teams</strong> — see <strong>AUTOM-09 §10 Onboarding New App Teams</strong></li>
@@ -2711,7 +2711,9 @@ terraform-provider-dynatrace.exe -export [options] [resourcename[=id]]
 </table>
 <h3>Provider Export Feature</h3>
 <p>The provider binary can export existing Dynatrace configuration to <code>.tf</code> files:</p>
-<pre><code class="language-bash"># Export all configs from a tenant as HCL (canonical Dynatrace-recommended form)
+<pre><code class="language-bash"># Export every type not on the default exclusion list as HCL (canonical Dynatrace-recommended form).
+# Workflows, documents, segments, Grail buckets and platform SLOs are excluded
+# by default whatever credentials are set — name them explicitly (see §8).
 ./terraform-provider-dynatrace -export -ref -id
 # Credentials supplied via env vars (DYNATRACE_ENV_URL plus an API token
 # and/or a platform token or OAuth client) per §3 and §8 — never via shell

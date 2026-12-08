@@ -1,6 +1,6 @@
 # FAQ-12: Coming from Another Tool — How Partial Enablement Handicaps Your Dynatrace Coverage
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 12 — Coming from Another Tool: How Partial Enablement Handicaps Your Coverage | **Created:** July 2026 | **Last Updated:** 12/03/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 12 — Coming from Another Tool: How Partial Enablement Handicaps Your Coverage | **Created:** July 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -210,7 +210,7 @@ Reduced coverage is a legitimate tool — the failure mode is applying it to the
 
 | Estate segment | Right mode | Why |
 |----------------|-----------|-----|
-| Business-critical applications | **Full-Stack** | The docs are unambiguous: deploy Full-Stack *"to monitor business-critical applications"* — this is where tracing, Davis RCA, and full AppSec detection earn their keep |
+| Business-critical applications | **Full-Stack** | The docs are unambiguous: deploy Full-Stack *"to monitor your business-critical applications"* — this is where tracing, Davis RCA, and full AppSec detection earn their keep |
 | Databases, queues, messaging | **Infrastructure** | These are *backing services* — you need saturation, disk, network, and process health; the transaction context comes from the app tier that calls them |
 | Long-tail / undifferentiated fleet | **Discovery** | *"Deployed across the remainder of your infrastructure for complete visibility, thanks to its relatively low cost"* — inventory plus upgrade signals |
 | Short-lived, frequently-restarting processes | **Deep monitoring off (per-PG rule)** | The docs call this out directly: such processes *"can be overly burdened by the injection overhead"* with *"limited data collection benefits"* — a per-PG exclusion, not a host-mode decision |

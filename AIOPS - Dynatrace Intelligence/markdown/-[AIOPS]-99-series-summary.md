@@ -1,6 +1,6 @@
 # AIOPS-99: Series Summary
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/01/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -49,8 +49,9 @@ Closing notebook for the AIOPS series. Recaps the seven chapters, indexes the ca
 fetch dt.davis.problems, from:-2h
 | filter event.status == "ACTIVE"
 | sort event.start desc
+| fieldsAdd root_cause = coalesce(root_cause.smartscape_entity[name], root_cause_entity_name)
 | fields display_id, event.name, event.category, event.start,
-         root_cause_entity_name, affected_entity_ids
+         root_cause, smartscape.affected_entities, affected_entity_ids
 | limit 50
 ```
 
@@ -125,7 +126,7 @@ fetch dt.davis.problems, from:-7d
 | makeTimeseries problems = count(), interval:24h
 ```
 
-Each query above is a text-only copy of one executed in AIOPS-01, AIOPS-03 or AIOPS-07.
+Each query above is adapted from one executed in AIOPS-01, AIOPS-03 or AIOPS-07, and may differ from it. Where they differ, the executed cell in that notebook is the version to use.
 
 <a id="cross"></a>
 ## 3. Cross-Series Pointers

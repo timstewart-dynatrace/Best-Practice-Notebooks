@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-01: Introduction - Why Migrate from Management Zones</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 2 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 2 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces the migration from <strong>Management Zones (MZs)</strong> in classic Dynatrace to the modern <strong>Policies, Boundaries, and Segments</strong> framework. Understanding why this migration is necessary and what benefits it brings is essential for planning a successful transition.</p>
@@ -494,7 +494,7 @@ fetch dt.entity.service, from:-7d
 <li><strong>Cleanup</strong>: Remove deprecated MZ configurations</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Event trigger (DT docs)</a> — the <strong>Minimum duration</strong> option and the <code>dt.duration_marker</code> field quoted above.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Event trigger (DT docs)</a> — the <strong>Minimum duration</strong> option and the <code>dt.duration_marker</code> field quoted above; <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade from Classic problem notification to simple workflows (DT docs)</a> — the Problem-trigger filtering, primary_tags and delay/update/severity quotes.</sub></p>
 </blockquote>
 <p><a id="choose-your-reading-path"></a></p>
 <h2>6. Choose Your Reading Path</h2>

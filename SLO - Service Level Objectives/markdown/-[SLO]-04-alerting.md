@@ -1,6 +1,6 @@
 # SLO-04: SLO Alerting
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 4 of 7 | **Created:** June 2026 | **Last Updated:** 11/30/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 4 of 7 | **Created:** June 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -39,10 +39,16 @@ The naive approach — alert when the SLI drops below the target — is a bad si
 ![Error budget and burn rate](images/03-error-budget-burn_930x500.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Signal | Catches acute outage | Catches slow leak | Flaps on blips |
-|--------|----------------------|-------------------|----------------|
-| Threshold on raw SLI | late | very late | yes |
-| Burn rate (multiwindow) | fast | yes | no |
+| Element | What the diagram shows |
+|---------|------------------------|
+| Burn rate | How many times faster than sustainable the budget is being spent, over a rolling 30-day window |
+| Sustainable burn (1×) | The budget lasts exactly the window |
+| Fast burn (≈14×) | Budget gone in about 2 days |
+| Slow burn (>1×) | Budget exhausted before the window ends |
+| Fast burn → page | 14× over 1h AND 5m: acute outage |
+| Slow burn → ticket | 1× over 3d AND 6h: steady erosion |
+| Two windows | Long window = sensitivity; short window = reset speed |
+| Takeaway | Alert on burn rate, not the raw SLI: it catches both the acute outage and the slow leak, and requiring both windows stops a brief blip from paging anyone |
 For environments where SVG doesn't render
 -->
 
@@ -58,7 +64,9 @@ The Google SRE Workbook's multiwindow, multi-burn-rate pattern requires **two wi
 
 The Workbook's table also carries a middle **page** tier — 6× over 6 hours AND 30 minutes (5% consumed) — for incidents too slow for the 1-hour window but too costly to leave to a ticket. Add it if your fast-burn tier alone misses those.
 
-The **long window** gives sensitivity (it confirms the burn is real); the **short window** gives fast reset (it stops alerting quickly once the burn stops). Requiring both prevents a momentary spike from paging anyone. The query below evaluates a fast-burn condition; wire it into a detector (Section 3):
+The **long window** gives sensitivity (it confirms the burn is real); the **short window** gives fast reset (it stops alerting quickly once the burn stops). Requiring both prevents a momentary spike from paging anyone. The query below checks the fast-burn condition over the last hour in a notebook. A custom alert cannot run it as written: a custom-alert query must not set `from:` and must return an array (timeseries) field, and this one sets `from:-1h` and reduces the series to single values. Build the alert from the burn-rate recipe in Section 3:
+
+> <sub>**Sources:** [anomaly-detection-dql-best-practice (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query"*; the query must return *"One or more fields of the type array that contain only double values, long values, or null"*.</sub>
 
 ```dql
 // Fast-burn check: is the 1h burn rate >= 14x against a 99.5% target?

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-07: Sharing and Reporting</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A dashboard only delivers value when the right people can access it. This final notebook in the DASH series covers the full lifecycle of dashboard distribution — permission models, sharing with teams and stakeholders, scheduled reports via Dynatrace Workflows, exporting dashboard snapshots, managing dashboards as code through the Documents API, and version control patterns that keep your dashboard library maintainable.</p>
@@ -653,7 +653,7 @@ configs:
 <p><a id="version-control"></a></p>
 <h2>6. Version Control Patterns</h2>
 <h3>Repository Structure for Dashboard Code</h3>
-<pre><code>dashboards/
+<pre><code class="language-text">dashboards/
 ├── executive/
 │   ├── business-kpi.json
 │   └── sla-compliance.json
@@ -727,7 +727,8 @@ fetch dt.entity.service, from:-7d
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
 //   smartscapeNodes &quot;SERVICE&quot;, from:-7d
 //   | summarize total_services = count()
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 </code></pre>
 <pre><code class="language-dql">// Host count — useful for tracking infrastructure coverage
@@ -738,7 +739,8 @@ fetch dt.entity.host, from:-7d
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
 //   smartscapeNodes &quot;HOST&quot;, from:-7d
 //   | summarize total_hosts = count()
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 </code></pre>
 <p><a id="summary-and-wrap-up"></a></p>

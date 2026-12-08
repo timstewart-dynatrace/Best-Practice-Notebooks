@@ -1,12 +1,12 @@
 # AIOPS-04: Davis CoPilot — Dynatrace Assist for Investigation
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 4 of 8 | **Created:** May 2026 | **Last Updated:** 12/02/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 4 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
-**Davis CoPilot** (the older brand) and **Dynatrace Assist** (the current UI surface) are the same Generative AI capability — the chat interface that translates natural language to DQL, explains existing queries, summarizes problems, and suggests next steps. Once the agentic AI prerequisites are met, *"both Dynatrace Assist and embedded conversation starters run in agentic AI mode"* by default, working over tools and your live environment data; *"Otherwise, generative AI mode is used."* SaaS 1.351 (staged rollout from 11/11/2026) turns agentic AI on by default for new environments; existing environments are unchanged. Verify the release has reached your tenant (§1).
+**Davis CoPilot** (the older brand) and **Dynatrace Assist** (the current UI surface) are the same Generative AI capability — the chat interface that translates natural language to DQL, explains existing queries, summarizes problems, and suggests next steps. Once the agentic AI prerequisites are met, *"both Dynatrace Assist and embedded conversation starters run in agentic AI mode"* by default, working over tools and your live environment data; *"Otherwise, generative AI mode is used."* Generative AI mode is narrower: *"generative AI mode is limited to help and support questions only and doesn't include tool access or data insights."* SaaS 1.351 (staged rollout from 11/11/2026) turns agentic AI on by default for new environments; existing environments are unchanged. Verify the release has reached your tenant (§1).
 
-> <sub>**Sources:** [Get started with agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started), [What's new in Dynatrace SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Agentic AI now enabled by default for new environments"*.</sub>
+> <sub>**Sources:** [Get started with agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started), [What's new in Dynatrace SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Agentic AI now enabled by default for new environments"*, [Chat with Dynatrace Assist (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/chat-with-dynatrace-assist) — *"Keep in mind that generative AI mode is limited to help and support questions only and doesn't include tool access or data insights."*</sub>
 
 This notebook covers the surfaces, the supported tasks, the data privacy posture, and the practical patterns for using Generative AI inside Dynatrace without burning hours wrestling with prompts.
 
@@ -157,7 +157,7 @@ On a problem detail page, select **Explain** in the upper-right corner. Dynatrac
 
 **Operational use:** read the summary first, then drill in. The summary won't tell you anything Causal AI doesn't already know — but it composes the information faster than a human can read four panels of evidence.
 
-**For dashboards / reports:** workflow tutorials in AIOPS-06 show how to schedule a Generative AI summary across all open problems on a recurring basis (the *Summarize open problems with Workflows* pattern).
+**For dashboards / reports:** workflow tutorials in AIOPS-06 show how to schedule a Generative AI summary across all open problems on a recurring basis (a variant of the *Summarize open problems with Workflows* tutorial, which summarizes each new problem when it opens).
 
 > <sub>**Sources:** [Dynatrace Assist conversation starters (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/chat-with-dynatrace-assist/dynatrace-assist-conv-starters) — *"Navigate to any problem detail page. Select Explain in the upper-right corner of the page. Dynatrace Assist will open and auto-execute the predefined prompt. Dynatrace Assist will provide a response that details: An explanation of what happened. Why the problem occurred. Actionable steps to remediate the problem."*</sub>
 
@@ -191,6 +191,7 @@ What happens to a prompt, per the current Dynatrace data-privacy page:
 3. **Agentic Assist reads your live data (SaaS 1.346).** In agentic mode Assist *"can reason over tools and your live environment data"*, so "grounded only in documentation" no longer describes Assist once agentic AI is enabled, whether the conversation starts in the chat or from a starter inside an app. A documentation question such as *"how do I configure host groups?"* is still answered from the Dynatrace docs.
 4. **Generated DQL runs against your Grail data.** The query is generated from natural language; the *results* come from your tenant when it executes.
 5. **PII masking and PII blocking.** Masking applies to prompts for standard generative AI (Dynatrace 1.305+). Blocking applies to agentic AI, and *"Starting with Dynatrace version 1.345+, PII blocking is disabled by default for new environments and environments where Agentic AI was not already enabled."* If prompts may carry PII, turn it on under **Settings > Dynatrace Intelligence > Generative and agentic AI**. The page recommends masking data on ingest as the first control.
+6. **Content filters and guardrails.** *"In addition to PII masking and blocking, each request sent to Dynatrace Intelligence generative and agentic AI passes through content filters and guardrails to prevent misuse or inappropriate interactions."* The filters protect *"against prompt injection and prompts that contain inappropriate language"*, and the guardrails keep requests *"within the bounds of Dynatrace-relevant topics, such as software development, observability, and technology."*
 
 Sensitive deployments should review the privacy page with their governance lead before enabling Assist.
 

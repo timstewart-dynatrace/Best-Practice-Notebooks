@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-02: NRQL → DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Query translation is the technical core of any New Relic → Dynatrace migration. NRQL is SQL-like and declarative; DQL is pipeline-based. A direct string substitution doesn't work — the structure, source resolution, and time semantics all differ. This deep dive covers the <strong>architecture and behavior of the open-source <a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a> compiler</strong> (292 tested patterns, AST-based), the translation surface it covers, the confidence scoring it produces, the gaps it flags for manual review, and the patterns to recognize when reading its output.</p>
@@ -224,7 +224,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>DQL auto-fix rules</td>
-<td><code>validators/dql_fixer.py</code> (24 methods; Phase 19b one-to-one with TS <code>dql-fixer.ts</code>)</td>
+<td><code>validators/dql_fixer.py</code> (24 methods; Phase 19b: at least as many fix methods as TS <code>dql-fixer.ts</code>)</td>
 </tr>
 </tbody>
 </table>
@@ -262,7 +262,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p><a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a> replaced an early 2,197-line regex translator with a proper compiler. The result: 292 tested translation patterns, <strong>1,200+ unit tests in the Python orchestrator (post-Phase-24)</strong>, and the ability to translate complex queries that the regex tool silently produced wrong DQL for. Phase 19b added a CI parity job (<code>test_phase19b_engine_parity.py</code>) that pins three compiler items (shorthand expansion, Kubernetes metric overrides plus the entity-field map, DQL-fixer rule coverage) between the Python compiler and the TS <code>nrql-engine</code> — drift on either side trips the test.</p>
+<p><a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a> replaced an early 2,197-line regex translator with a proper compiler. The result: 292 tested translation patterns, <strong>1,200+ unit tests in the Python orchestrator (post-Phase-24)</strong>, and the ability to translate complex queries that the regex tool silently produced wrong DQL for. Phase 19b added a CI parity job (<code>test_phase19b_engine_parity.py</code>) that pins three compiler items (shorthand expansion, Kubernetes metric overrides plus the entity-field map, DQL-fixer rule coverage) between the Python compiler and the TS <code>nrql-engine</code> — it pins the Python side against a snapshot of the TS values, so a change in <code>nrql-engine</code> does not trip it.</p>
 <p><a id="pipeline"></a></p>
 <h2>2. Compiler Pipeline</h2>
 <pre><code>NRQL string
@@ -369,11 +369,11 @@ For environments where SVG doesn't render
 <tbody>
 <tr>
 <td>Use of <code>apdex()</code></td>
-<td>LOW (threshold not portable)</td>
+<td>Not lowered enough: one warning (−10), so a query with no other issue scores 90 (<strong>HIGH</strong>; <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/compiler/compiler.py">compiler.py (migration utilities GitHub)</a>). The threshold is not portable: review every apdex translation whatever its score</td>
 </tr>
 <tr>
 <td>Use of <code>funnel()</code></td>
-<td>LOW (multi-stage; manual review)</td>
+<td>Not lowered enough: one warning (−10), so a query with no other issue scores 90 (<strong>HIGH</strong>). Multi-stage: review every funnel translation whatever its score</td>
 </tr>
 <tr>
 <td>Subquery with <code>lookup</code></td>
@@ -389,7 +389,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><code>COMPARE WITH</code></td>
-<td>MEDIUM (emits append + time-shift; verify alignment)</td>
+<td>Not lowered enough: one warning (−10) plus 5 points, so a query with no other issue scores 85 (<strong>HIGH</strong>). Emits append + time-shift: verify the alignment of every COMPARE WITH translation whatever its score</td>
 </tr>
 <tr>
 <td>Standard <code>SELECT count(*) FROM X WHERE Y FACET Z TIMESERIES</code></td>
@@ -425,7 +425,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 | filter isNotNull(endpoint.name)
 | summarize success_pct = 100.0 * countIf(http.response.status_code == 200) / count()
 </code></pre>
-<p>Confidence: <strong>HIGH (95)</strong> only when the status field is mapped. Dynatrace spans carry the HTTP status as <code>http.response.status_code</code> (<code>stable</code>, type <code>long</code>) — map NR <code>httpResponseCode</code> / <code>http.statusCode</code> / <code>status</code> to it. A literal translation to <code>status == 200</code> or <code>http.status_code == 200</code> runs without error and returns 0% or close to it: neither is a span field in the semantic dictionary, and on the validation tenant, over request spans, they gave 0% and 1.7% where <code>http.response.status_code</code> gave 76.5% (12/01/2026). Keep every request span in the denominator: NR <code>percentage()</code> returns <em>&quot;the percentage of a target data set that matches some condition&quot;</em> (<a href="https://docs.newrelic.com/docs/nrql/nrql-syntax-clauses-functions/">NRQL functions (New Relic docs)</a>), and here the target data set is every <code>Transaction</code>, including those with no HTTP status. Adding <code>isNotNull(http.response.status_code)</code> to the filter shrinks the denominator; on the same data it raised the result to 89.9%.</p>
+<p>Confidence: <strong>HIGH (95)</strong> only when the status field is mapped. Dynatrace spans carry the HTTP status as <code>http.response.status_code</code> (<code>stable</code>, type <code>long</code>) — map NR <code>httpResponseCode</code> / <code>http.statusCode</code> / <code>status</code> to it. A literal translation to <code>status == 200</code> or <code>http.status_code == 200</code> runs without error and returns 0% or a lower, wrong percentage: neither is a span field in the semantic dictionary, and on the validation tenant, over request spans, they gave 0% and 1.7% where <code>http.response.status_code</code> gave 76.5% (12/01/2026). By 12/07/2026 <code>http.status_code</code> gave 14.9% against 74.9%, because some instrumentation sets that older name. Keep every request span in the denominator: NR <code>percentage()</code> returns <em>&quot;the percentage of a target data set that matches some condition&quot;</em> (<a href="https://docs.newrelic.com/docs/nrql/nrql-syntax-clauses-functions/">NRQL functions (New Relic docs)</a>), and here the target data set is every <code>Transaction</code>, including those with no HTTP status. Adding <code>isNotNull(http.response.status_code)</code> to the filter shrinks the denominator; on the same data it raised the result to 89.9%.</p>
 <h3>Rate (decomposed)</h3>
 <p><strong>NRQL:</strong></p>
 <pre><code class="language-sql">SELECT rate(count(*), 1 minute) FROM Transaction

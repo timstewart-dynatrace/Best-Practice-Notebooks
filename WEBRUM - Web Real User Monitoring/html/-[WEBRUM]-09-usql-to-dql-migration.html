@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-09: Migrating USQL to DQL</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>User Sessions Query Language (USQL) is Dynatrace's own Gen2 query language for RUM data. On Gen3 it is replaced by DQL — but unlike the competitor translations elsewhere in this corpus (SPL, NRQL, SumoQL), this one has <strong>two possible targets</strong>, and which one you need depends on the RUM generation your tenant serves.</p>
@@ -560,6 +560,10 @@ fetch dt.system.buckets
 </table>
 <p><strong>Added in SaaS 1.348 (rollout from 10/12/2026, staged — verify on your tenant):</strong> <code>userExperienceScore</code> maps to <code>experience.score</code> (<code>experimental</code>). <code>city</code> / <code>continent</code> / <code>region</code> map to <code>geo.city.name</code> / <code>geo.continent.name</code> / <code>geo.region.name</code> on <code>user.events</code>; on <code>user.sessions</code>, verify on your tenant. Until these reach you, section 8's working paths apply.</p>
 <p><strong>Fields with no direct New RUM equivalent in the session model:</strong> <code>matchingConversionGoals</code>, <code>newUser</code> (see <code>characteristics.is_new_user</code> on <code>user.events</code>), <code>numberOfRageClicks</code>. See <a href="#what-does-not-translate">section 8</a>.</p>
+<p><strong>New vs returning users (SaaS 1.352, rolling out).</strong> SaaS 1.352 (rollout started 12/01/2026, staged) classifies each user session as coming from a new or a returning user, queryable as <code>user.recurrence</code>. Verify it has reached your tenant before relying on it; until then, the <code>characteristics.is_new_user</code> path above remains the working path.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;You can now see whether each user session comes from a new or a returning user.&quot;</em> and <em>&quot;Query user.recurrence with Dynatrace Query Language (DQL) to segment your analytics and build dashboards.&quot;</em></sub></p>
+</blockquote>
 <p><strong>Bounce.</strong> Dynatrace defines a bounced session as <em>&quot;A session with only one user action or navigation&quot;</em>. The rest of this series counts it as <code>user_action_count == 1</code>, which keeps sessions with zero user actions out of the bounce count; compare the result with the <strong>Bounced Sessions</strong> filter in Users &amp; Sessions before treating the two as identical. Semantic Dictionary 1.352 adds <code>characteristics.is_bounce</code> (<code>experimental</code>) for Dynatrace's rule; check that it is populated on your tenant before using it in place of <code>user_action_count == 1</code> (see <strong>WEBRUM-04</strong> § 5).</p>
 <p><strong>New RUM adds</strong> counters USQL had no equivalent for: <code>navigation_count</code>, <code>page_summary_count</code>, <code>request_count</code>, <code>user_interaction_count</code>, <code>view_summary_count</code>, and a broken-out error family (<code>error.exception_count</code>, <code>error.http_4xx_count</code>, <code>error.http_5xx_count</code>, <code>error.csp_violation_count</code>, <code>error.anr_count</code>).</p>
 <blockquote>
@@ -759,13 +763,16 @@ fetch user.events, from:-24h
 | sort p90_lcp desc
 
 // --- New RUM ---
+// A Load action maps to a page summary (WEBRUM-01), and the docs' web-vitals queries read page
+// summaries. web_vitals.* is a duration; the lcp.start_time fallback is already in milliseconds.
 // fetch user.events, from:-24h
-// | filter characteristics.has_user_action == true
-// | filter isNotNull(web_vitals.largest_contentful_paint)
-// | summarize {avg_lcp = avg(web_vitals.largest_contentful_paint),
-//     p90_lcp = percentile(web_vitals.largest_contentful_paint, 90)},
+// | filter characteristics.has_page_summary == true
+// | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
+// | filter isNotNull(lcp_ms)
+// | summarize {avg_lcp_ms = avg(lcp_ms),
+//     p90_lcp_ms = percentile(lcp_ms, 90)},
 //     by:{frontend.name}
-// | sort p90_lcp desc
+// | sort p90_lcp_ms desc
 </code></pre>
 <p><a id="what-does-not-translate"></a></p>
 <h2>8. What Does Not Translate</h2>
@@ -801,7 +808,7 @@ fetch user.events, from:-24h
 <tr>
 <td><code>newUser</code></td>
 <td>Not on <code>user.sessions</code>; on <code>user.events</code> as <code>characteristics.is_new_user</code> (<code>experimental</code>)</td>
-<td><code>fetch user.events | filter characteristics.is_new_user == true</code>, then count distinct <code>dt.rum.session.id</code>. Verify the field is populated on your tenant; until it is, derive from user-id first-seen, or track as a session property</td>
+<td><code>fetch user.events | filter characteristics.is_new_user == true</code>, then count distinct <code>dt.rum.session.id</code>. Verify the field is populated on your tenant; until it is, derive from user-id first-seen, or track as a session property. SaaS 1.352 (staged rollout from 12/01/2026) adds <code>user.recurrence</code> for new vs returning sessions; verify it on your tenant</td>
 </tr>
 <tr>
 <td><code>numberOfRageClicks</code> / <code>numberOfRageTaps</code></td>

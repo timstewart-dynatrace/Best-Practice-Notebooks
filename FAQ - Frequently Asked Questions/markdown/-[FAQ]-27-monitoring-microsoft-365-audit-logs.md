@@ -1,6 +1,6 @@
 # FAQ-27: How Do I Get Microsoft 365 Audit Logs Into Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 11/29/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -837,7 +837,7 @@ export default async function () {
 | **No TTL on the app state** | A checkpoint that expires silently restarts the collector at "the last 24 hours" |
 
 > <sub>**Sources:**</sub>
-> - <sub>[Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action) — *"The AppEngine scope is selected."*; *"All HTTP calls are validated against the global allowlist."*; *"JavaScript tasks run without an app context."*</sub>
+> - <sub>[Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action) — *"The AppEngine scope is selected for the credential."*; *"All HTTP calls are validated against the global allowlist."*; *"JavaScript tasks run without an app context."*</sub>
 > - <sub>[State service (Dynatrace Developer)](https://developer.dynatrace.com/develop/platform-services/services/state-service/) — *"These states are only accessible from their respective apps and can't be accessed using a different app or ad-hoc functions."*</sub>
 > - <sub>[JavaScript runtime (Dynatrace Developer)](https://developer.dynatrace.com/develop/reference/javascript-runtime/) — *"Function execution times out after 120 seconds."*</sub>
 > - <sub>**Observation (10/27/2026):** `storeLog` returning `SuccessEnvelope | void` — a body on `200`, nothing on `204` — was read from `@dynatrace-sdk/client-classic-environment-v2` 9.1.0</sub>
@@ -999,7 +999,7 @@ The number that decides whether § 5 bites. Lag is collection time minus event t
 
 ```dql
 // How late does Microsoft deliver, per content type? Lag is collection time
-// minus event time. Watch p99 against the 24 h ingest window.
+// minus event time. Watch p99 against your log age limit (24 h or 72 h, see § 5).
 fetch logs, from:-24h
 | filter log.source == "microsoft365.audit"
 | fieldsAdd lag = toTimestamp(m365.collected_at) - toTimestamp(m365.creation_time)

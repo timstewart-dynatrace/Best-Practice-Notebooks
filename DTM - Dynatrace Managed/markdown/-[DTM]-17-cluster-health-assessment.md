@@ -1,6 +1,6 @@
 # DTM-17: Running a Cluster Health Assessment
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 17 — Running a Cluster Health Assessment | **Created:** October 2026 | **Last Updated:** 12/04/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 17 — Running a Cluster Health Assessment | **Created:** October 2026 | **Last Updated:** 12/07/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -106,7 +106,7 @@ The rating scale and these rules are this series' method. Dynatrace doesn't publ
 |--------|-------------------|---------------------|
 | **CMC** | *Home* (including the last backup), *Deployment status* (nodes, ActiveGates, network zones), *Environments*, *Events*, *Settings*, *Licensing*, *Audit log* | DTM-10 §6.1 |
 | **CMC Events** | Every cluster event, including the ones that never email | DTM-99 §4 |
-| **CMC Audit log** | *"Audit log lists events triggered by the cluster and selected configuration changes for all environments."* Only *"changes related to cluster-wide configuration, licensing, storage quota, and permissions"*; environment-level entries come from the Audit Logs API | DTM-10 §6.1 |
+| **CMC Audit log** | *"Audit log lists events triggered by the Managed Cluster and selected configuration changes for all environments."* Only *"changes related to cluster-wide configuration, licensing, storage quota, and permissions"*; environment-level entries come from the Audit Logs API | DTM-10 §6.1 |
 | **CMC environment export** | Each environment's page has an **Export configuration** action: *"To export the configuration of the selected Dynatrace environment"*. Useful for comparing two clusters (D8) | DTM-16 §8.1 |
 | **Cluster API v1** | `onpremise/cluster`: every node's `operationState` and build version; `onpremise/cluster/configuration`: roles and data-center assignment | DTM-10 §6.4, DTM-11 §2 |
 | **Node commands** | `dynatrace.sh status` / `check`, `cassandra-nodetool.sh status`, `_cluster/health`, `du` per store. They need root, so in a read-only review the owner runs them and shares the output | DTM-11 §3, DTM-12 §5, DTM-13 §5 |

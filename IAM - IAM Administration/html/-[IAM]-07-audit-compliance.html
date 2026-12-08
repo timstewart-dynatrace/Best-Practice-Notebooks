@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-07: Audit Logging and Compliance</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Meeting Regulatory and Security Requirements</h2>
 <p>Audit logging is essential for compliance (SOC2, SOX, HIPAA, PCI-DSS) and security operations. This notebook covers querying audit logs, building compliance reports, and conducting access reviews.</p>
@@ -686,9 +686,11 @@ fetch dt.system.events, from:-30d
 // Corrected 09/24/2026: this cell queried `fetch logs | filter matchesPhrase(log.source, &quot;audit&quot;)`,
 // which matches nothing on most tenants, or unrelated file-based audit logs (for example database
 // .aud files). Platform audit records are AUDIT_EVENT records in dt.system.events.
+// Classic-app sign-ins write two LOGIN events (API_GATEWAY and CLASSIC_LOGIN, SaaS 1.349); keep one per sign-in.
 fetch dt.system.events, from:-90d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter event.type == &quot;LOGIN&quot; and event.outcome == &quot;success&quot;
+| filter event.provider == &quot;API_GATEWAY&quot;
 | summarize {last_login = takeMax(timestamp), login_count = count()}, by:{user.id}
 | sort last_login desc
 | limit 500
@@ -774,7 +776,10 @@ fetch dt.system.events, from:-30d
 // It was 1,149 of 2,314 matching events over 30 days on the validation tenant.
 // The settings service also records changes with event.provider == &quot;SETTINGS&quot;, where resource is the
 // settings object rather than an API path, so this filter does not select them.
+// Corrected 12/06/2026: app-state saves (/platform/state/v1/user-app-states/) are UI bookkeeping,
+// as in the cells above. They were 119 of 778 matching events over 30 days on the validation tenant.
 | filter not contains(resource, &quot;effective-permissions&quot;)
+     and not startsWith(resource, &quot;/platform/state/v1/user-app-states/&quot;)
 | fields timestamp, user.id, event.type, resource, event.outcome
 | sort timestamp desc
 | limit 50
@@ -1048,9 +1053,11 @@ fetch dt.system.events, from:-30d
 // Corrected 09/24/2026: this cell queried `fetch logs | filter matchesPhrase(log.source, &quot;audit&quot;)`,
 // which matches nothing on most tenants, or unrelated file-based audit logs (for example database
 // .aud files). Platform audit records are AUDIT_EVENT records in dt.system.events.
+// Classic-app sign-ins write two LOGIN events (API_GATEWAY and CLASSIC_LOGIN, SaaS 1.349); keep one per sign-in.
 fetch dt.system.events, from:-30d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter event.type == &quot;LOGIN&quot; and event.outcome == &quot;success&quot;
+| filter event.provider == &quot;API_GATEWAY&quot;
 | makeTimeseries logins = count(), interval:24h
 </code></pre>
 <pre><code class="language-dql">// Dashboard: Failed access by day (for bar chart) — 401, 403 and failed sign-ins

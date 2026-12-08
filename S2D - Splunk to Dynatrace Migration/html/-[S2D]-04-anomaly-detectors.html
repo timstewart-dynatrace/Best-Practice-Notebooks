@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-04: Alert Migration - Anomaly Detectors</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook explains how to translate Splunk alert conditions into Dynatrace Anomaly Detectors. Understanding the fundamental differences between scheduled queries and continuous monitoring is essential for successful alert migration.</p>
@@ -563,7 +563,7 @@ fetch logs, from:-24h
 <tbody>
 <tr>
 <td><strong>Event Name</strong></td>
-<td><code>[AppName] P2 - {dims:host.name} - High Errors</code></td>
+<td><code>[AppName] P2 - {dims:dt.entity.cloud_application} - High Errors</code></td>
 <td>Alert identification</td>
 </tr>
 <tr>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-03: Group Architecture and Design</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Designing Scalable Group Structures</h2>
 <p>Groups are the foundation of access management. A well-designed group architecture simplifies administration, improves security, and scales with your organization.</p>
@@ -228,7 +228,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Permissions Come Only Through Groups</h3>
 <p>Users get their Dynatrace permissions from the groups they belong to — there is no direct policy assignment to a user. Temporary or break-glass access is therefore a <strong>group membership</strong> change (see the break-glass group in Section 6), which keeps every grant visible in group membership and the account audit log.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-group-management">Group management (DT docs)</a> — <em>&quot;users inherit the Dynatrace access permissions that are assigned to the Dynatrace groups they belong to.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-group-management">Group management (DT docs)</a> — <em>&quot;users inherit the Dynatrace access permissions that are assigned to the Dynatrace groups they belong to.&quot;</em> and <em>&quot;Description (max length is 255 characters)&quot;</em></sub></p>
 </blockquote>
 <p><a id="group-hierarchy-patterns"></a></p>
 <h2>2. Group Design Patterns</h2>
@@ -615,8 +615,8 @@ Value: Member Of (filtered)
 <p><a id="separation-of-duties"></a></p>
 <h2>6. Separation of Duties</h2>
 <blockquote>
-<p><strong>No read-only IAM role yet.</strong> Dynatrace briefly announced a read-only <code>View users and groups</code> role in the SaaS 1.346 release notes; the page's changelog records that entry as removed on 09/01/2026. Until such a role ships, no account permission is documented as read-only IAM access: the Account Management permissions table marks IAM and IAM OAuth clients <em>Not applicable</em> under <strong>View account</strong> and under <strong>View and manage account and billing information</strong>, and <em>Applicable</em> only under <strong>View and manage users and groups</strong>, which also manages them. Route IAM change review through the account audit log (IAM-07), which needs the <code>account-company-info</code> role.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/account-management-permissions">Account Management permissions (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Audit logs (DT docs)</a> — <em>&quot;To view the Audit logs page, you need the account-company-info role.&quot;</em></sub></p>
+<p><strong>No read-only IAM role yet.</strong> Account Management has three account-level permissions, and none is documented as read-only IAM access: the Account Management permissions table marks IAM and IAM OAuth clients <em>Not applicable</em> under <strong>View account</strong> and under <strong>View and manage account and billing information</strong>, and <em>Applicable</em> only under <strong>View and manage users and groups</strong>, which also manages them. Route IAM change review through the account audit log (IAM-07), which needs the <code>account-company-info</code> role.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/account-management-permissions">Account Management permissions (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Audit logs (DT docs)</a> — <em>&quot;To view the Audit logs page, you need the account-company-info role.&quot;</em></sub></p>
 </blockquote>
 <p>Design your group structure to enforce separation of duties and reduce risk.</p>
 <h3>Key Separations</h3>

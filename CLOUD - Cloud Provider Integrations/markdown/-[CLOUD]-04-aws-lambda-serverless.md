@@ -1,6 +1,6 @@
 # CLOUD-04: AWS Lambda & Serverless Monitoring
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -323,7 +323,7 @@ Throttling occurs when Lambda cannot allocate an execution environment, typicall
 - **Reserved concurrency** on the function being exhausted
 - **Scaling-rate limit** exceeded (each function can add at most 1,000 execution environments every 10 seconds, in every Region)
 
-> <sub>**Sources:** [Lambda scaling behavior (AWS docs)](https://docs.aws.amazon.com/lambda/latest/dg/scaling-behavior.html) — *"In each AWS Region, and for each function, your concurrency scaling rate is 1,000 execution environment instances every 10 seconds"*</sub>
+> <sub>**Sources:** [Lambda scaling behavior (AWS docs)](https://docs.aws.amazon.com/lambda/latest/dg/scaling-behavior.html) — *"In each AWS Region, and for each Event Function, your concurrency scaling rate is 1,000 execution environment instances every 10 seconds"*</sub>
 
 ### Throttled Invocations Over Time
 

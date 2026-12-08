@@ -1,6 +1,6 @@
 # WFLOW-03: Alert Notification Basics
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Sending Notifications with Workflows
 The most common workflow use case is sending alert notifications to Slack, Microsoft Teams, and email. This notebook covers setting up connections, configuring notification tasks, and best practices for effective alerting.
@@ -34,17 +34,13 @@ The most common workflow use case is sending alert notifications to Slack, Micro
 ## 1. Notification Architecture
 ### How Workflow Notifications Work
 
-```
-Trigger (Detected Problem, Schedule, etc.)
-            ↓
-    Workflow Executes
-            ↓
-    Notification Task
-            ↓
-    Connection (credentials)
-            ↓
-    External Service (Slack, Teams, Email)
-```
+| Step | What happens |
+|------|--------------|
+| 1 | Trigger (Detected Problem, Schedule, etc.) |
+| 2 | Workflow executes |
+| 3 | Notification task |
+| 4 | Connection (credentials) |
+| 5 | External service (Slack, Teams, Email) |
 
 ### Components
 
@@ -188,7 +184,7 @@ Messages arrive under the name of the user who created the webhook. If an existi
 name: send_teams_alert
 action: dynatrace.msteams:send-message
 input:
-  connectionId: teams-production    # the Teams connection's ID in an exported workflow
+  connectionId: teams-production    # key as in Dynatrace's sample export; the action docs name this input "Connection"
   messageFormat: dynatrace_markdown # converts each Markdown element to a card element
   message: |
     **Problem Detected**
@@ -471,7 +467,7 @@ fetch dt.system.events, from:-24h
 | filter event.kind == "WORKFLOW_EVENT"
 | filter event.type == "ACTION_EXECUTION"
 | filter dt.automation_engine.state.is_final == true
-| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.servicenow"})
+| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.msteams", "dynatrace.servicenow"})
 | summarize executions = count(), by:{dt.automation_engine.action.app, dt.automation_engine.state}
 | sort executions desc
 ```
@@ -500,7 +496,7 @@ fetch dt.system.events, from:-24h
 fetch dt.system.events, from:-7d
 | filter event.kind == "WORKFLOW_EVENT"
 | filter event.type == "ACTION_EXECUTION"
-| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.servicenow"})
+| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.msteams", "dynatrace.servicenow"})
 | filter dt.automation_engine.state.is_final == true
 | summarize {total = count(), succeeded = countIf(dt.automation_engine.state == "SUCCESS")}, by:{dt.automation_engine.action.function}
 | fieldsAdd success_pct = round(succeeded * 100.0 / total, decimals: 1)
@@ -532,7 +528,7 @@ fetch dt.system.events, from:-7d
 fetch dt.system.events, from:-24h
 | filter event.kind == "WORKFLOW_EVENT"
 | filter event.type == "ACTION_EXECUTION"
-| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.servicenow"})
+| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.msteams", "dynatrace.servicenow"})
 | filter dt.automation_engine.state == "ERROR"
 | fields timestamp, dt.automation_engine.action.function, dt.automation_engine.task.name, dt.automation_engine.state_info
 | sort timestamp desc

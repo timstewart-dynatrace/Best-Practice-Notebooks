@@ -1,6 +1,6 @@
 # NR2DT-03: Step 3 — Design
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 3 of 10 | **Created:** April 2026 | **Last Updated:** 12/01/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 3 of 10 | **Created:** April 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -120,7 +120,7 @@ Routing rules in priority order (first match wins):
 | Priority | Matcher | Bucket |
 |----------|---------|--------|
 | 1 | `matchesValue(log.source, "*audit*")` | `<org>_security_logs` |
-| 2 | `in(k8s.namespace.name, {"kube-system", "kube-public", ...})` | `<org>_infra_logs` |
+| 2 | `matchesValue(k8s.namespace.name, {"kube-system", "kube-public", ...})` | `<org>_infra_logs` |
 | 3 | App namespace match | `<org>_app_logs` |
 | 4 | catch-all | `default_logs` (review weekly) |
 
@@ -139,6 +139,8 @@ value: prod
 - Drop health-check logs (`matchesValue(content, "*GET /health*")`)
 - Drop DEBUG logs in production
 - Reduce sidecar proxy logs at the source or forwarder (OpenPipeline has no log sampling processor)
+
+> <sub>**Sources:** [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline) — `matchesValue`: *"Searches the records for a specific value in a given attribute."*; *"One of the patterns in the array matches attribute value."* [DQL functions in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-functions), which lists `in`: *"These functions apply exclusively to the DQL processor."*</sub>
 
 <a id="gate"></a>
 ## 6. Step Exit Criteria

@@ -1,6 +1,6 @@
 # OTEL-04: Trace Instrumentation
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 4 of 8 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 4 of 8 | **Created:** January 2026 | **Last Updated:** 12/07/2026
 
 ## Instrumenting Applications for Distributed Tracing
 Traces provide visibility into request flows across services. This notebook covers automatic and manual instrumentation techniques for popular languages with OpenTelemetry.
@@ -331,7 +331,9 @@ with tracer.start_as_current_span("operation") as span:
 Two further Grail facts to carry into any DQL you write against span status:
 
 - **`otel.status_code` and `otel.status_message` do not exist.** Neither has a row in `dt.semantic_dictionary.fields`. The real fields are `span.status_code` (`stable`) and `span.status_message` (`experimental` — and null on many failing spans, so do not depend on it for the failure reason).
-- **`span.status_code` is null on successful spans.** `"ok"` is written vanishingly rarely — 9 spans out of roughly 659,000 in a two-hour window on a live tenant, 08/11/2026. So `countIf(span.status_code != "error")` counts almost nothing (a `!=` against null is null, not true). **Derive successes as `total - errors`.** An availability SLO built the other way reads 0% on a perfectly healthy service and reports no error while doing it.
+- **`span.status_code` is null on successful spans.** The dictionary says the field *"is absent if the reported span status is `unset`"*, and `"ok"` is rare — 9,989 spans out of roughly 1,180,000 (under 1%) in a two-hour window on a live tenant, 12/07/2026. So `countIf(span.status_code != "error")` counts almost nothing (a `!=` against null is null, not true). **Derive successes as `total - errors`.** An availability SLO built the other way reads 0% on a perfectly healthy service and reports no error while doing it.
+
+> <sub>**Dictionary:** `span.status_code` (`stable`), read 12/07/2026 — *"This field is absent if the reported span status is `unset`."*</sub>
 
 Settle any such question against the dictionary rather than against a span sample — an empty span result is ambiguous, an empty dictionary result is not:
 

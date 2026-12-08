@@ -1,6 +1,6 @@
 # WFLOW-08: JavaScript & HTTP Actions
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 11/26/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Custom Code and API Integration
 When built-in actions aren't enough, use JavaScript and HTTP requests for custom integrations. This notebook covers the JavaScript SDK, HTTP request patterns, and common integration scenarios.
@@ -163,7 +163,7 @@ export default async function () {
 }
 ```
 
-> **Most problems name no root cause.** On the validation tenant over seven days (10/06/2026), 3,348 of 4,241 problems carried neither `root_cause_entity_id` nor its replacement `root_cause.smartscape_entity`, so check the field before you use it. The upgrade guide states that *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities."* `getEntity` takes a classic entity ID; WFLOW-07 §1 has a helper that reads the Smartscape field first and falls back to the classic one.
+> **Most problems name no root cause.** On the validation tenant over seven days (10/06/2026), 3,348 of 4,241 problems carried neither `root_cause_entity_id` nor its replacement `root_cause.smartscape_entity` (7,454 of 8,102 on 12/06/2026), so check the field before you use it. The upgrade guide states that *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities."* `getEntity` takes a classic entity ID; WFLOW-07 §1 has a helper that reads the Smartscape field first and falls back to the classic one.
 
 > <sub>**Sources:** [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"Dynatrace Intelligence does not populate a root cause for every problem, particularly early in the lifecycle or for externally ingested events."*; [client-classic-environment-v2 SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/).</sub>
 
@@ -501,7 +501,7 @@ The two patterns compose. A JS task can `try/catch` its own recoverable errors a
 ## 6. Working with Data
 ### Transform DQL Results
 
-Group errors by service on spans, not logs. On the validation tenant (10/06/2026), `dt.service.name` was set on every span in a 15-minute sample and on none of 116,843 error logs in an hour; `dt.entity.service` was on 236 of them. Error logs group by `dt.source_entity` or `dt.entity.host` instead.
+Group errors by service on spans, not logs. On the validation tenant (10/06/2026), `dt.service.name` was set on every span in a 15-minute sample and on none of 116,843 error logs in an hour; `dt.entity.service` was on 236 of them. Error logs group by `dt.smartscape.host` instead. The semantic dictionary marks `dt.entity.host` and `dt.source_entity` `deprecated` and `dt.smartscape.host` `stable` (read 12/04/2026). On the validation tenant, `dt.smartscape.host` was set on exactly the error logs that carry `dt.entity.host` (56,836 of 128,087 in an hour, 12/04/2026).
 
 ```javascript
 import { queryExecutionClient } from '@dynatrace-sdk/client-query';
@@ -592,14 +592,14 @@ export default async function () {
   if (entityId.startsWith('SERVICE-')) {
     query = `
       fetch spans, from: now() - 1h
-      | filter dt.entity.service == "${entityId}"
+      | filter dt.smartscape.service == toSmartscapeId("${entityId}")
       | filter http.response.status_code >= 500
       | summarize errors = count()
     `;
   } else if (entityId.startsWith('HOST-')) {
     query = `
       fetch logs, from: now() - 1h
-      | filter dt.entity.host == "${entityId}"
+      | filter dt.smartscape.host == toSmartscapeId("${entityId}")
       | filter status == "ERROR"
       | summarize errors = count()
     `;

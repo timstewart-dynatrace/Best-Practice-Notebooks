@@ -1,6 +1,6 @@
 # OPMIG-03: OpenPipeline Migration Guide: Part 3
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Migration Assessment & Planning
 ---
@@ -52,6 +52,8 @@ By the end of this notebook, you will:
 ## Discovery: Current Data Landscape
 Start by understanding what data you're currently ingesting and how it's being processed.
 
+> **Scan limit on 7-day `fetch logs` queries.** `fetch` stops reading at a scan limit on uncompressed data: *"The optional scanLimitGBytes parameter controls the amount of uncompressed data to be read by the fetch stage."* and *"The default value is 500GB unless specified otherwise."* ([Data source commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands)). Scanned bytes are not ingested bytes: on the validation tenant (12/08/2026) one 7-day `fetch logs` cell scanned about 377 GB, and the same query over 24 hours about 54 GB. To check your tenant, run a cell over `from: now() - 24h` and read its scanned bytes. Above roughly 70 GB (500 GB ÷ 7), the 7-day cells in this notebook (and their `daily_avg` figures) undercount. There, run each cell over `from: now() - 24h` and drop any `/ 7` divisor (the 24-hour count is already the daily figure). For total volume, read the OpenPipeline routing metric (`dt.sfm.openpipeline.routing.records`), which scans no raw logs but has no `log.source`, host or log-level dimension.
+
 ---
 
 <a id="using-davis-copilot-for-discovery"></a>
@@ -72,7 +74,7 @@ Tool names differ between Dynatrace MCP server versions. The names below are the
 ### Example: Discovery with Dynatrace Assist
 
 **Question to Dynatrace Intelligence:**
-```
+```text
 "What are the top 10 log sources by volume in the last 7 days?"
 ```
 
@@ -85,7 +87,7 @@ fetch logs, from: now() - 7d
 ```
 
 **Question to Dynatrace Intelligence:**
-```
+```text
 "Show me logs that might contain credit card numbers"
 ```
 
@@ -246,6 +248,8 @@ fetch logs, from: now() - 7d
 ```dql
 // Log sources by current pipeline assignment
 // Identify which sources already have custom pipelines
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 7d
 | summarize {record_count = count()}, by: {log.source, dt.openpipeline.pipelines}
 | sort record_count desc
@@ -412,7 +416,7 @@ Use this data-driven approach to prioritize which log sources to migrate first.
 
 ### Calculating Priority Score
 
-```
+```text
 Priority Score = 
   (Volume Score × 0.25) +
   (Cost Savings Score × 0.25) +
@@ -445,7 +449,7 @@ Range: 1.0 (lowest) to 5.0 (highest)
 | Criticality | 5 | Core payment processing |
 
 **Priority Score:** 
-```
+```text
 (5 × 0.25) + (4 × 0.25) + (5 × 0.25) + (4 × 0.10) + (5 × 0.15) = 4.65
 ```
 
@@ -464,7 +468,7 @@ Range: 1.0 (lowest) to 5.0 (highest)
 | Criticality | 1 | Non-production |
 
 **Priority Score:**
-```
+```text
 (2 × 0.25) + (3 × 0.25) + (1 × 0.25) + (3 × 0.10) + (1 × 0.15) = 1.95
 ```
 

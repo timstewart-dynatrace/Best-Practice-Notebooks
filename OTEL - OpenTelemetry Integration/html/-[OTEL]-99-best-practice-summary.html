@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Introduction</h2>
-<p>This notebook consolidates every actionable best practice from the OTEL series (notebooks 01-08) into definitive, reference-ready tables. Each practice specifies the exact setting or value to use, a priority level, and its category. Use this as a checklist when planning, deploying, or auditing OpenTelemetry integration with Dynatrace.</p>
+<p>This notebook consolidates every actionable best practice from the OTEL series (notebooks 01-08) into reference-ready tables. Each practice gives a concrete setting or value to start from, with a priority level and its category; adjust it to your environment. Use this as a checklist when planning, deploying, or auditing OpenTelemetry integration with Dynatrace.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -205,7 +205,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>4</td>
 <td>Pin Collector image to a specific version</td>
-<td><code>image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0</code> (never <code>latest</code>; pin Contrib the same way in test setups, e.g. <code>otel/opentelemetry-collector-contrib:0.151.0</code>)</td>
+<td><code>image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0</code> (never <code>latest</code>; 0.48.0 is the series' validated baseline, and each minor version is supported for three months, so pin a supported one in production; pin Contrib the same way in test setups, e.g. <code>otel/opentelemetry-collector-contrib:0.151.0</code>)</td>
 <td>Critical</td>
 <td>OTEL-03, OTEL-07</td>
 </tr>
@@ -483,7 +483,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Keep existing OTel instrumentation when adding OneAgent</td>
 <td>Layer, don't convert; pick one ingestion path per process (Span Sensor <strong>or</strong> OTLP export) to avoid duplicate spans</td>
 <td>Critical</td>
-<td>OTEL-01, OTEL-07</td>
+<td>OTEL-01, FAQ-03 §8</td>
 </tr>
 <tr>
 <td>38</td>
@@ -701,7 +701,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>62</td>
 <td>Configure explicit histogram bucket boundaries</td>
-<td><code>boundaries: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]</code> (seconds) for response times</td>
+<td><code>boundaries: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]</code> (seconds) for response times. On Dynatrace, the buckets are stored only after you turn on bucket ingestion (<code>builtin:histogram-metrics</code>); by default min, max, sum and count are kept</td>
 <td>Recommended</td>
 <td>OTEL-05</td>
 </tr>
@@ -1107,7 +1107,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>References</h2>
 <ul>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry">Dynatrace OpenTelemetry Integration</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector">Dynatrace Collector Distribution</a> — <em>&quot;Dynatrace recommends using the Contrib distribution only for testing purposes.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector">Dynatrace Collector Distribution</a> — <em>&quot;Dynatrace recommends using the Contrib distribution only for testing purposes.&quot;</em>, <em>&quot;Each minor version is supported for three months.&quot;</em></li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api">OTLP API Endpoints</a></li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics">Configure OTLP Metrics</a></li>
 <li><a href="https://opentelemetry.io/docs/">OpenTelemetry Official Docs</a></li>

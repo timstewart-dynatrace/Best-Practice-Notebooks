@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-05: PagerDuty &amp; ServiceNow Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Incident Management Automation</h2>
 <p>Integrate Dynatrace workflows with enterprise incident management platforms. This notebook covers PagerDuty and ServiceNow integration patterns, bi-directional sync, and incident lifecycle management.</p>
@@ -356,7 +356,7 @@ input:
   dedupKey: &quot;dynatrace-{{ event()['display_id'] }}&quot;
 </code></pre>
 <blockquote>
-<p><strong>Deprecated problem fields.</strong> <em>&quot;root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity , and affected_entity_ids in favor of smartscape.affected_entities .&quot;</em> The classic fields still work and are better populated today: over 7 days on the validation tenant (10/06/2026), <code>affected_entity_ids</code> was set on 4,244 of 4,244 problems and <code>smartscape.affected_entities</code> on 3,332; <code>root_cause_entity_id</code> on 850 and <code>root_cause.smartscape_entity</code> on 150. The mapping above therefore reads the Smartscape field first and falls back to the classic one. Dynatrace's own PagerDuty template reads only the Smartscape fields and leaves Group empty.</p>
+<p><strong>Deprecated problem fields.</strong> <em>&quot;root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity , and affected_entity_ids in favor of smartscape.affected_entities .&quot;</em> The classic fields still work and are better populated today: over 7 days on the validation tenant (10/06/2026), <code>affected_entity_ids</code> was set on 4,244 of 4,244 problems and <code>smartscape.affected_entities</code> on 3,332; <code>root_cause_entity_id</code> on 850 and <code>root_cause.smartscape_entity</code> on 150. Re-run 12/06/2026: 8,102 of 8,102 and 2,940; 643 and 631. The mapping above therefore reads the Smartscape field first and falls back to the classic one. Dynatrace's own PagerDuty template reads only the Smartscape fields and leaves Group empty.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide — alert notification (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-problem-notification-template">Send problem as event to PagerDuty template (DT docs)</a> — <em>&quot;Group : The template leaves this field empty.&quot;</em></sub></p>
 </blockquote>
 <h3>Resolve the Alert</h3>
@@ -396,7 +396,7 @@ input:
 <p><strong>In ServiceNow:</strong></p>
 <ul>
 <li>Create an integration user, or an OAuth app</li>
-<li>Give it the rights the connector's actions use: <em>&quot;Search, create and update incidents (table incident )&quot;</em>, read categories and subcategories (table <code>sys_choice</code>, elements <code>category</code> and <code>subcategory</code>), read assignment groups (table <code>sys_user_group</code>), and read resolution codes (table <code>sys_choice</code>, element <code>close_code</code>)</li>
+<li>Give it the rights the connector's actions use: <em>&quot;Search, create, and update incidents (table incident)&quot;</em>, read categories and subcategories (table <code>sys_choice</code>, elements <code>category</code> and <code>subcategory</code>), read assignment groups (table <code>sys_user_group</code>), and read resolution codes (table <code>sys_choice</code>, element <code>close_code</code>)</li>
 <li>Note instance URL: <code>https://your-instance.service-now.com</code></li>
 </ul>
 </li>

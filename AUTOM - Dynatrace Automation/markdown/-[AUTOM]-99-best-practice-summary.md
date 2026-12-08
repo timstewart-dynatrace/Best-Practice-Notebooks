@@ -1,8 +1,8 @@
 # AUTOM-99: Best Practice Summary
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/05/2026
 
-This notebook consolidates every actionable best practice from the AUTOM series (notebooks 01-09) into a single reference. Each practice is definitive: it tells you exactly what to set, not what to consider.
+This notebook consolidates every actionable best practice from the AUTOM series (notebooks 01-09) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment.
 
 Use this as a checklist when designing, implementing, or auditing Dynatrace configuration automation.
 
@@ -265,7 +265,7 @@ Key GitHub repositories organized by tool, providing starter templates, working 
 | [dynatrace-automation-tools](https://github.com/Dynatrace/dynatrace-automation-tools) | **Archived, no longer maintained** — former SRG + Events CLI for CI/CD pipelines; its README points to [dtctl](https://github.com/dynatrace-oss/dtctl) for similar use cases |
 | [platform-engineering-demo](https://github.com/dynatrace-perfclinics/platform-engineering-demo) | Full IDP reference: ArgoCD + Backstage + Keptn + Dynatrace |
 | [demo-crossplane](https://github.com/Dynatrace/demo-crossplane) | Crossplane + Terraform GitOps pattern |
-| [monaco-demo](https://github.com/dt-demos/monaco-demo) | Working GitHub Actions workflow for Monaco deploy |
+| [monaco-demo](https://github.com/dt-demos/monaco-demo) | A **Monaco v1** project (`environments.yml` with `{{ .Env.… }}`, `monaco-runner:release-v1.6.0`); Monaco v1 is no longer supported, and Monaco v2 needs the project converted first. Useful for its "crawl-walk-run" adoption approach; for a working v2 pipeline see **AUTOM-97** §11 or **AUTOM-07** §3 |
 | [obslab-release-validation](https://github.com/Dynatrace/obslab-release-validation) | Release validation with k6, business events, and SRG |
 
 > **Archive status checked 10/02/2026.** `dynatrace-configuration-as-code-samples`, `Dynatrace-Config-Manager` and `dynatrace-automation-tools` are archived. The [samples repo's README (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code-samples) says *"They now live in Dynatrace Community Examples"*, under its `configuration-as-code/` folder — use that folder instead.

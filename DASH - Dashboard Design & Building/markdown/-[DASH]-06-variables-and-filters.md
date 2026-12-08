@@ -1,6 +1,6 @@
 # DASH-06: Variables and Filters
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -60,6 +60,8 @@ There is no entity-selector type and no time-range variable: the timeframe is th
 > <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable) — DQL: *"the value is returned from a query you enter when you define the variable"*; List: *"a comma-separated values (CSV) list of values"*; key: *"Dynatrace derives a key from the name by replacing any character that isn't a letter or a number with `_`."*</sub>
 
 > **Update (April 2026): Variables can drive dynamic coloring.** Dashboard variables now feed into tile coloring and threshold conditions, not just query filters. A single template can apply different color thresholds per selected environment or team — for example, a stricter "red above 2%" error threshold in prod versus a looser one in dev — by referencing the variable in the tile's color rules. This keeps visual rules in sync with the variable selection instead of hard-coding one threshold for all contexts.
+>
+> <sub>**Sources:** [SaaS 1.336 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-336) — *"you can now use dashboard variables in your coloring and threshold conditions for fully dynamic styling"*; *"Rollout start on Apr 07, 2026"*.</sub>
 
 <a id="entity-selector-variables"></a>
 
@@ -78,6 +80,8 @@ A dropdown of services or hosts is the most common variable. In the Dashboards a
 
 ### Querying Available Entities for Variable Population
 
+The variables page warns that *"The deprecated dt.entity.* fields will eventually be removed."* ([Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable)). **FAQ-16** walks through moving `dt.entity.*` queries like the one below to Smartscape.
+
 ```dql
 // List all services — useful for populating a service variable
 fetch dt.entity.service
@@ -88,7 +92,8 @@ fetch dt.entity.service
 //   smartscapeNodes "SERVICE"
 //   | fieldsKeep id, name
 //   | sort name asc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 ```
 
@@ -104,7 +109,8 @@ fetch dt.entity.host
 //   smartscapeNodes "HOST"
 //   | fieldsKeep id, name
 //   | sort name asc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 ```
 
@@ -239,7 +245,7 @@ Filter propagation ensures that when a user selects a variable value, all releva
 |----------|-------------|
 | **Use the same variable name in all related tiles** | Ensures consistent filtering across the dashboard |
 | **Document which tiles respond to which variables** | Add a markdown tile listing variable-tile mappings |
-| **Provide an "All" option** | Let users remove the filter to see aggregate data |
+| **Turn on Multi-select where users need several values at once** | The documented way to let users "select multiple values at the same time"; filter tiles with `in(field, array($var))` |
 | **Test with extreme values** | Select the busiest and quietest entities to verify layout holds |
 | **Chain variables** | Use one variable's value to filter another variable's options |
 

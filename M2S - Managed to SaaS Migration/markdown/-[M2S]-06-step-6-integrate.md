@@ -1,6 +1,6 @@
 # M2S-06: Step 6 — Integrate: Reconnect Integrations
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 With OneAgents reporting to SaaS and configurations migrated, the next challenge is ensuring every external system that depends on Dynatrace is reconnected. Dashboards need updated links, alerting channels need validation, CI/CD pipelines need new API endpoints, and ITSM integrations need reconfiguration. This notebook provides a systematic approach to reconnecting every integration point.
 
@@ -82,21 +82,21 @@ Work through dashboards in priority order:
 
 ### Verify Dashboards Are Present
 
-Dashboards are **Document Service** objects on SaaS, not Grail entities — `fetch dt.entity.dashboard` is **not valid DQL** and returns no data. To list and count dashboards on your SaaS tenant so you can compare against your Managed inventory, use the **Document Service API**. It is a platform API: authenticate with a **platform token** (`Authorization: Bearer …`) that carries the `document:documents:read` permission, not a classic API token.
+Dashboards are **Document Service** objects on SaaS, not Grail entities — `fetch dt.entity.dashboard` is **not valid DQL** and returns no data. To list and count dashboards on your SaaS tenant so you can compare against your Managed inventory, use the **Document Service API**. It is a platform API: authenticate with a **platform token** (`Authorization: Bearer …`) that carries the `document:documents:read` permission, not a classic API token. Without admin access the API returns only dashboards the token's user owns or that are shared with them, so private dashboards of other users are missing from the count. The requests below add `admin-access=true` to count every user's dashboards; that needs the `document:documents:admin` permission. `owner` is a user ID, not a name.
 
 ```bash
 # Count dashboards on SaaS (compare to your Managed inventory)
-curl -s "https://{tenant}.apps.dynatrace.com/platform/document/v1/documents?filter=type='dashboard'" \
+curl -s "https://{tenant}.apps.dynatrace.com/platform/document/v1/documents?filter=type='dashboard'&admin-access=true" \
   -H "Authorization: Bearer {PLATFORM_TOKEN}" | jq '.totalCount'
 
 # List dashboard names and owners
-curl -s "https://{tenant}.apps.dynatrace.com/platform/document/v1/documents?filter=type='dashboard'" \
+curl -s "https://{tenant}.apps.dynatrace.com/platform/document/v1/documents?filter=type='dashboard'&admin-access=true" \
   -H "Authorization: Bearer {PLATFORM_TOKEN}" | jq -r '.documents[] | "\(.name)\t\(.owner)"'
 ```
 
 This lists dashboards built on the new Dashboards app. Classic dashboards migrated by the Upgrade Assistant are listed in the classic **Dashboards (classic)** page and the classic Dashboards API (`/api/config/v1/dashboards`, `ReadConfig` scope). Alternatively, open each app in the SaaS UI and compare against your Managed dashboard inventory.
 
-> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"Platform tokens are directly usable with the APIs offered by the Dynatrace platform services."*</sub>
+> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"Platform tokens are directly usable with the APIs offered by the Dynatrace platform services."*; [Document SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-document/) — *"Regular users can only access documents owned by them or shared with them"*; *"The admin-access can be enabled on a per-request basis, by setting the optional request parameter admin-access to true."*; *"Unique user id derived from Authorization header."*</sub>
 
 ### URL Format Changes
 
@@ -470,6 +470,8 @@ curl -s "https://{tenant}.live.dynatrace.com/api/v2/apiTokens/lookup" \
 
 > **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** The API 1.348 changelog marks the whole `/apiTokens` endpoint family deprecated — *"The following endpoints are deprecated"*, covering `GET` and `POST /apiTokens`, `POST /apiTokens/lookup` and the per-token `GET`/`PUT`/`DELETE`. No successor is named. Deprecated endpoints keep working during the deprecation period, so the scope check above (`POST /api/v2/apiTokens/lookup`) and the classic token it inspects remain the working path — re-check the [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348) for a successor before building new automation on `/apiTokens/lookup`.
 
+> **Deprecation — Dynatrace API 1.349 (rollout start 10/27/2026, staged tenant rollout).** The API 1.349 changelog marks the Environment API v2 problem endpoints (`GET /problems`, `GET /problems/{problemId}` and the problem-comment endpoints) and `GET /events`, `GET /events/{eventId}` deprecated. No successor is named. Reporting scripts and ITSM integrations that poll these endpoints are affected, so check the [API 1.349 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349) — *"/problems GET /problems Deprecated GET /problems/{problemId} Deprecated"*; *"Environment API v2 /events GET /events Deprecated"* — before you repoint them.
+
 <a id="synthetic-monitor-migration"></a>
 
 ## 7. Synthetic Monitor Migration
@@ -513,7 +515,7 @@ smartscapeNodes {"BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITO
 // multi-protocol monitors NETWORK_AVAILABILITY_MONITOR, private locations SYNTHETIC_LOCATION. This
 // corrects an earlier note here that claimed no Smartscape equivalent existed. Unlike ActiveGate,
 // `fetch dt.entity.synthetic_test` does still work and remains a genuine fallback — it reads the
-// classic entity store, which can retain entities Smartscape (live topology) no longer lists.
+// classic entity store, which can return entities the other surface does not return in the same window.
 // Classic fallback (browser monitors only): fetch dt.entity.synthetic_test, from:-7d | summarize monitorCount = count()
 ```
 
@@ -530,7 +532,7 @@ smartscapeNodes {"BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITO
 // multi-protocol monitors NETWORK_AVAILABILITY_MONITOR, private locations SYNTHETIC_LOCATION. This
 // corrects an earlier note here that claimed no Smartscape equivalent existed. Unlike ActiveGate,
 // `fetch dt.entity.synthetic_test` does still work and remains a genuine fallback — it reads the
-// classic entity store, which can retain entities Smartscape (live topology) no longer lists.
+// classic entity store, which can return entities the other surface does not return in the same window.
 ```
 
 ```dql

@@ -1,6 +1,6 @@
 # SL2DT-09: Cutover, Validation & Decommission
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 11/29/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -200,7 +200,7 @@ Cutover = moment when Sumo is no longer authoritative. On-call pages route only 
 
 ### T-0: Cutover Day
 
-```
+```text
 HH:00  Cutover announcement (all-hands)
 HH:00  Freeze all Sumo + DT config changes
 HH:30  Stop Sumo-side alerting (pause all monitors)
@@ -240,7 +240,7 @@ Rollback is: re-enable Sumo alerting while keeping DT ingest running. This is a 
 
 ### Rollback Runbook
 
-```
+```text
 1. Unpause Sumo monitors (group-level enable)
 2. Verify Sumo ingest hasn't fully stopped (should still be running per parallel-run setup)
 3. Route on-call notifications back to Sumo-sourced alerts

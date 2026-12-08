@@ -1,6 +1,6 @@
 # SL2DT-03: Log Ingest Architecture
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 11/29/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -60,7 +60,7 @@ This step uses two distinct credential types — they are **not interchangeable*
 
 Platform Token (prefix `dt0s16.`) with these scopes, for runtime/query-time API calls (bucket read/write of data, log/settings read/write, OpenPipeline configuration through the Settings API):
 
-```
+```text
 storage:buckets:read, storage:buckets:write
 storage:logs:read, storage:logs:write
 storage:entities:read   (entityName() host lookup in §5)
@@ -100,7 +100,7 @@ Don't verify a platform token with the token lookup endpoint. `/api/v2/apiTokens
 
 **The `dynatrace_platform_bucket` Terraform resource used later in this notebook is OAuth-client-only** — a Platform Token cannot drive it, regardless of the `storage:*` scopes above. Provision an OAuth client with:
 
-```
+```text
 storage:bucket-definitions:read    (View bucket metadata)
 storage:bucket-definitions:write   (Write buckets)
 storage:bucket-definitions:delete  (Delete buckets)
@@ -473,7 +473,7 @@ Every Sumo FER becomes one OpenPipeline parse processor. The logic is the same; 
 
 ### Sumo FER Example
 
-```
+```text
 # FER name: api-parse-req
 # Scope: _sourceCategory=prod/api/*
 # Parse expression:

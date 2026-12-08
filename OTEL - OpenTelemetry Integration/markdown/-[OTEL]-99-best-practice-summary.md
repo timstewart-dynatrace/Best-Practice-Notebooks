@@ -1,10 +1,10 @@
 # OTEL-99: Best Practice Summary
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Introduction
 
-This notebook consolidates every actionable best practice from the OTEL series (notebooks 01-08) into definitive, reference-ready tables. Each practice specifies the exact setting or value to use, a priority level, and its category. Use this as a checklist when planning, deploying, or auditing OpenTelemetry integration with Dynatrace.
+This notebook consolidates every actionable best practice from the OTEL series (notebooks 01-08) into reference-ready tables. Each practice gives a concrete setting or value to start from, with a priority level and its category; adjust it to your environment. Use this as a checklist when planning, deploying, or auditing OpenTelemetry integration with Dynatrace.
 
 ---
 
@@ -32,7 +32,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 1 | Always use the `batch` processor | `processors.batch.timeout: 10s`, `send_batch_size: 1000`, `send_batch_max_size: 1500` | Critical | OTEL-02 |
 | 2 | Always use the `memory_limiter` processor | `processors.memory_limiter.check_interval: 1s`, `limit_mib:` 80% of container memory, `spike_limit_mib:` 25% of limit | Critical | OTEL-02 |
 | 3 | Place `memory_limiter` first in every pipeline | `processors: [memory_limiter, resource, batch]` | Critical | OTEL-02, OTEL-08 |
-| 4 | Pin Collector image to a specific version | `image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0` (never `latest`; pin Contrib the same way in test setups, e.g. `otel/opentelemetry-collector-contrib:0.151.0`) | Critical | OTEL-03, OTEL-07 |
+| 4 | Pin Collector image to a specific version | `image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0` (never `latest`; 0.48.0 is the series' validated baseline, and each minor version is supported for three months, so pin a supported one in production; pin Contrib the same way in test setups, e.g. `otel/opentelemetry-collector-contrib:0.151.0`) | Critical | OTEL-03, OTEL-07 |
 | 5 | Validate config before deploy | Run `otelcol-contrib validate --config=config.yaml` | Critical | OTEL-08 |
 | 6 | Run the Dynatrace OTel Collector in production; use Contrib only for testing | Production: `ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector` — the distribution Dynatrace Support covers; its limited support for Core, Contrib and Builder setups covers only the components the Dynatrace distribution includes. Test setups: `otel/opentelemetry-collector-contrib` | Recommended | OTEL-02, OTEL-07 |
 | 7 | Use `GOMEMLIMIT` instead of the removed `memory_ballast` | Set `GOMEMLIMIT` env var to ~80% of container memory limit | Critical | OTEL-02 |
@@ -83,7 +83,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 34 | Use Dynatrace Operator OTLP auto-config for K8s (v1.8+) | Annotation `otlp-exporter-configuration.dynatrace.com/inject` for per-pod control | Recommended | OTEL-07 |
 | 35 | Inventory OTLP metric dimensions before enabling Advanced OTLP metric dimensions | All attributes become dimensions, keys keep their case, and histograms change type (Counter → Histogram) — re-check SLOs, alerts and dashboards afterwards | Critical | OTEL-05, OTEL-07 |
 | 36 | Treat OTel and OneAgent as complementary — decide per workload | OTel-only is a complete path; OneAgent where fully managed collection or runtime depth is wanted; both where that fits. Mixed estates are normal | Critical | OTEL-01 |
-| 37 | Keep existing OTel instrumentation when adding OneAgent | Layer, don't convert; pick one ingestion path per process (Span Sensor **or** OTLP export) to avoid duplicate spans | Critical | OTEL-01, OTEL-07 |
+| 37 | Keep existing OTel instrumentation when adding OneAgent | Layer, don't convert; pick one ingestion path per process (Span Sensor **or** OTLP export) to avoid duplicate spans | Critical | OTEL-01, FAQ-03 §8 |
 | 38 | Add OneAgent where runtime-access capabilities are needed | Application Security (RVA / RAP), Live Debugger (Java, Node.js), automatic RUM JavaScript injection — not provided by OTel telemetry | Recommended | OTEL-01 |
 | 39 | Manage large Collector fleets centrally | Bindplane (OpAMP-based fleet management, multi-destination routing) — optional, not a prerequisite; never write into the reserved `dt.bindplane.*` namespace (SaaS 1.346); components only in the Dynatrace Bindplane OTel Collector fall outside the Dynatrace OTel Collector support statement | Recommended | OTEL-07 |
 | 40 | Give OTel-only hosts host and process entities | Collector `hostmetrics` with the Dynatrace reference configuration + activate the OpenTelemetry Host Monitoring extension from Hub + create the OpenPipeline dynamic route the extension page describes (it generates no Smartscape nodes without it) | Recommended | OTEL-07 |
@@ -126,7 +126,7 @@ This notebook consolidates every actionable best practice from the OTEL series (
 | 59 | Use hierarchical metric naming | `<domain>.<component>.<metric>` e.g. `http.server.request.duration` | Recommended | OTEL-05 |
 | 60 | Use the semantic-convention unit | `http.server.request.duration` is a Histogram in `s` (seconds); `unit="By"` for bytes. Never reuse a convention name with a different unit | Recommended | OTEL-05 |
 | 61 | Keep attribute cardinality low | Use route templates (`/users/{id}`), status classes (`2xx`), never user IDs or timestamps | Critical | OTEL-05 |
-| 62 | Configure explicit histogram bucket boundaries | `boundaries: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]` (seconds) for response times | Recommended | OTEL-05 |
+| 62 | Configure explicit histogram bucket boundaries | `boundaries: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10]` (seconds) for response times. On Dynatrace, the buckets are stored only after you turn on bucket ingestion (`builtin:histogram-metrics`); by default min, max, sum and count are kept | Recommended | OTEL-05 |
 | 63 | Use Views to drop noisy internal metrics | `View(instrument_name="internal.debug.*", aggregation=DropAggregation())` | Optional | OTEL-05 |
 | 64 | Use `ObservableGauge` / `ObservableCounter` for system stats | Avoid polling in the request hot path | Recommended | OTEL-05 |
 | 65 | Set appropriate export interval | `PeriodicExportingMetricReader(exporter, export_interval_millis=60000)` (60s default) | Recommended | OTEL-05 |
@@ -214,7 +214,7 @@ This notebook contains **95 best practices** extracted from the OTEL series, org
 ## References
 
 - [Dynatrace OpenTelemetry Integration](https://docs.dynatrace.com/docs/ingest-from/opentelemetry)
-- [Dynatrace Collector Distribution](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"Dynatrace recommends using the Contrib distribution only for testing purposes."*
+- [Dynatrace Collector Distribution](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"Dynatrace recommends using the Contrib distribution only for testing purposes."*, *"Each minor version is supported for three months."*
 - [OTLP API Endpoints](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api)
 - [Configure OTLP Metrics](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics)
 - [OpenTelemetry Official Docs](https://opentelemetry.io/docs/)
