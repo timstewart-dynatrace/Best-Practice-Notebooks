@@ -1,6 +1,6 @@
 # MZ2POL-00: SDK Management Zone Analysis Tool
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 12/06/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 > **Purpose:** Export every management-zone rule, measure how each zone is used, and check whether the **data** — not just the entities — carries the context the replacements need. The output feeds MZ2POL-03 (classification), MZ2POL-11 (rule translation) and the MZ2POL-14 workshop.
 
@@ -314,7 +314,7 @@ fetch dt.entity.service, from:-7d
 <a id="security-context-on-the-data"></a>
 ## 5. Security Context on the Data
 
-Earlier versions of this notebook measured `dt.security_context` on service and host **entities**. That number is misleading for a migration: the classic *Grail Security Context* mapping can copy zone names onto entities, and Dynatrace states that data records *"do not inherit the management zones of that entity."* On the validation tenant, entity coverage read 100% (27 of 27 services, 23 of 23 hosts) while about 44% of logs and 67% of events carried no security context. IAM record conditions test the **record**, so measure the records.
+Earlier versions of this notebook measured `dt.security_context` on service and host **entities**. That number is misleading for a migration: the classic *Grail Security Context* mapping can copy zone names onto entities, and Dynatrace states that data records *"do not inherit the management zones of that entity."* On the validation tenant (10/13/2026), entity coverage read 100% (27 of 27 services, 23 of 23 hosts) while about 44% of logs and 67% of events carried no security context. Re-run 12/08/2026: 57 of 57 services and 7 of 8 hosts carried one, against 22.0% of logs and 64.5% of events without. IAM record conditions test the **record**, so measure the records.
 
 **Check A — which tables hold the field as an array?** An `array` row means `=`, `IN` and `startsWith` policy conditions never match those records; use `MATCH` (MZ2POL-12 §6).
 
@@ -355,7 +355,7 @@ fetch dt.entity.host, from:-7d
     sc_matches_an_mz = countIf(sc_from_mz)}
 ```
 
-On the validation tenant (10/13/2026): logs and spans held a string and events an array (Check A); about 44% of logs and 67% of events had no security context (Check B); all 23 hosts had an entity security context matching a zone name (Check C). The fix for Checks A–C is tagging at source — MZ2POL-10.
+On the validation tenant (10/13/2026): logs and spans held a string and events an array (Check A); about 44% of logs and 67% of events had no security context (Check B); all 23 hosts had an entity security context matching a zone name (Check C). Re-run 12/08/2026: the same types; 22.0% of logs, no spans and 64.5% of events without a security context; 8 hosts, 7 with a security context, 7 matching a zone name. The fix for Checks A–C is tagging at source — MZ2POL-10.
 
 > <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Using = , STARTSWITH or IN when the field holds an array will always return false ."*</sub>
 

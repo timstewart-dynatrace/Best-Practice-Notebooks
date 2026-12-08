@@ -1,6 +1,6 @@
 # ORGNZ-08: Grail Segments
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/07/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -252,6 +252,8 @@ Reference the field as `$<field>` rather than a literal, as the tutorial advises
 
 **Do not use `dt.entity.service`.** The tutorial says so directly: *"Do not use dt.entity.service in your segments. Instead, use dt.smartscape.service."* Legacy `dt.entity.*` attributes *"might incorrectly filter the service list"*. The classic-entity relationships under **Classic entities (by type)** don't help either: use the variable to derive service IDs instead.
 
+**The docs disagree on entity-ID variables.** The general [Variables in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables) page says *"Avoid replicating entity lookups through segment variables filtering on entity IDs."* The services tutorial is newer (published 10/07/2026) and specific to services, and it documents this variable build, so this notebook follows it for services. For other entity types, follow the general advice.
+
 ```dql
 // Segment variable definition: services per Kubernetes namespace.
 // Adapted from the Dynatrace Services-and-Smartscape segment tutorial (its example uses aws.region).
@@ -275,7 +277,11 @@ The first column becomes the primary variable `$k8s.namespace.name`, which is th
 
 Check the result in two places, as the tutorial does: **Services > Explorer (Early Access)** with *Filter by segments*, and **Smartscape > Service dependency graph** with the segment selector.
 
-> <sub>**Sources:** [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — published 10/07/2026; all quotes above, [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes) — the `Entities` include block, *More > Entities*.</sub>
+> <sub>**Sources:**</sub>
+> - <sub>[Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — published 10/07/2026; all quotes above except the Variables quote</sub>
+> - <sub>[Variables in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables) — *"Avoid replicating entity lookups through segment variables filtering on entity IDs."*</sub>
+> - <sub>[Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes) — the `Entities` include block, *More > Entities*</sub>
+> - <sub>**Derived:** the services tutorial is newer and more specific, so it is followed for services; the general advice applies to other entity types</sub>
 
 <a id="segments-and-access-control"></a>
 ## Segments and Access Control

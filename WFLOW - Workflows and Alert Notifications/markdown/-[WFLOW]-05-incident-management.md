@@ -1,6 +1,6 @@
 # WFLOW-05: PagerDuty & ServiceNow Integration
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/07/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Incident Management Automation
 Integrate Dynatrace workflows with enterprise incident management platforms. This notebook covers PagerDuty and ServiceNow integration patterns, bi-directional sync, and incident lifecycle management.
@@ -303,7 +303,7 @@ input:
 | 1 (Critical) | 1 (High) |
 | 2 (Major) | 1 (High) |
 | 3 (Minor) | 2 (Medium) |
-| 4 (Warning) — on a problem when a Davis event processor sets it (SaaS 1.350) | 3 (Low) |
+| 4 (Warning) — on a problem when a Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351), staged rollout from 11/11/2026) sets it (SaaS 1.350) | 3 (Low) |
 | 5 (Informational) | skip — usually no incident |
 
 > **What `event()` actually carries.** The problem record has `event.severity` on the 1–5 scale, not `"CRITICAL"`-style labels. Grail stores it as a number; in the `event()` payload it may arrive as a string, which is why the mappings above convert it with `| int`. It is `stable` in the semantic dictionary (read 11/11/2026), and from SaaS 1.348 it is no longer defaulted (WFLOW-04 §3), so `int(5)` sends an unset severity to the lowest tier. The same applies to the PagerDuty severity mapping in §3.

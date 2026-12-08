@@ -1,6 +1,6 @@
 # K8S-99: Best Practice Summary
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -137,6 +137,11 @@ spec:
       - kubernetes-monitoring
       - routing
       - dynatrace-api
+    replicas: 2                # rule 20
+    resources:                 # rule 21: community starting point; size from measured usage
+      limits:
+        cpu: 1000m
+        memory: 2Gi
 ```
 
 <a id="activegate-configuration"></a>

@@ -2,6 +2,8 @@
 
 > **Series:** FAQ — Frequently Asked Questions | **Reference:** 16 — Migrating Classic Entity Selectors to Smartscape | **Created:** July 2026 | **Last Updated:** 12/08/2026
 
+> **Applies to: Dynatrace SaaS** with Grail and Smartscape on Grail.
+
 ## Overview
 
 `dt.entity.*`, `classicEntitySelector()`, `entityName()`, and `entityAttr()` are deprecated in favour of Smartscape — `smartscapeNodes`, `smartscapeEdges`, and `traverse`. The legacy forms still run, but they are on a support window rather than open-ended: SaaS 1.334 (rollout from 03/10/2026) states that classic queries *"remain fully supported for the next year"*. There is no published removal date yet, so plan the migration inside that window rather than waiting for something to break.

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook distills every actionable best practice from the CLOUD series (CLOUD-01 through CLOUD-08) into priority-ranked tables of recommended starting configurations. Each entry gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -575,7 +575,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>42</td>
 <td>Use error-to-invocation ratio, not raw error count</td>
-<td><code>error_pct = errors / invocations * 100</code>; alert threshold: &gt; 1% for critical functions</td>
+<td><code>error_pct = errors / invocations * 100</code>; alert threshold: for example &gt; 1% for critical functions (planning example; tune to your workload)</td>
 <td>Critical</td>
 <td>CLOUD-04</td>
 </tr>
@@ -730,7 +730,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>58</td>
-<td>Tag-based filtering is the #1 cost lever</td>
+<td>Tag-based filtering is among the most effective cost levers (community practice)</td>
 <td>Monitor only resources tagged <code>dynatrace-monitored: true</code>; reduces both DPS and cloud API costs</td>
 <td>Critical</td>
 <td>CLOUD-02</td>
@@ -752,7 +752,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>61</td>
 <td>Set bucket-level retention policies in Grail</td>
-<td>Low-value logs: 7–14 days. Standard logs: 35 days. Compliance logs: 365+ days</td>
+<td>For example, low-value logs: 7–14 days; standard logs: 35 days (the <code>default_logs</code> bucket's default; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-bucket-assignment">lma-bucket-assignment (DT docs)</a>: <em>&quot;By default, log data is stored for 35 days in the default logs bucket&quot;</em>); compliance logs: 365+ days. These are planning examples; set each bucket from your own retention requirements</td>
 <td>Critical</td>
 <td>CLOUD-07</td>
 </tr>

@@ -1,6 +1,8 @@
 # FAQ-05: How to manage ActiveGate updates on Dynatrace SaaS
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 05 — Managing ActiveGate Updates (SaaS) | **Created:** May 2026 | **Last Updated:** 12/07/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 05 — Managing ActiveGate Updates (SaaS) | **Created:** May 2026 | **Last Updated:** 12/08/2026
+
+> **Applies to: Dynatrace SaaS** Environment ActiveGates. Managed Cluster ActiveGates are out of scope.
 
 ## Overview
 

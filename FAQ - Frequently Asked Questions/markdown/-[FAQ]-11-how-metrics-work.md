@@ -1,6 +1,8 @@
 # FAQ-11: How Do Metrics Work in Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 12/07/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 12/08/2026
+
+> **Applies to: Dynatrace SaaS.** The Grail sections need Grail; the Metrics Classic sections cover the classic surfaces.
 
 ## Overview
 

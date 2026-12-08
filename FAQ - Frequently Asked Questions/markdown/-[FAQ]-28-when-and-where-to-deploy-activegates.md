@@ -1,6 +1,10 @@
 # FAQ-28: When and Where Should I Deploy ActiveGates?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 28 — When and Where to Deploy ActiveGates | **Created:** October 2026 | **Last Updated:** 12/04/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 28 — When and Where to Deploy ActiveGates | **Created:** October 2026 | **Last Updated:** 12/08/2026
+
+> **Applies to: Dynatrace SaaS.** On **Dynatrace Managed**, §3 (one purpose per ActiveGate) and §5 (VMs and Kubernetes) still apply. §2's superseded-module guidance and §6's ports are written for SaaS tenants, and §9's audit queries need Grail, so they **won't run on Managed**. On Managed, audit the fleet from the CMC's **Deployment status > ActiveGates** view. Design it with **DTM-04**, which covers Cluster, Environment and embedded ActiveGates, network zones per cluster, load balancers and `dnsEntryPoint`, and update modes.
+
+> <sub>**Sources:** [ActiveGate purposes and functionality (DT docs, Managed)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/capabilities) — *"Modules should not be mixed between purposes—such re-configuration is not supported."*, [Supported connectivity schemes for ActiveGates (DT docs, Managed)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console).</sub>
 
 ## Overview
 
@@ -36,7 +40,7 @@ This entry owns the decision. Installation is in **ONBRD-03**, machine sizing in
 
 | Requirement | Details |
 |-------------|---------|
-| **Dynatrace environment** | SaaS with Grail, for the audit queries in § 9 |
+| **Dynatrace environment** | SaaS with Grail, for the audit queries in § 9. Managed readers: see the notice at the top; § 9 does not run on Managed |
 | **Job list** | What each planned or existing ActiveGate will do: routing, Kubernetes monitoring, extensions, ingest, synthetic, z/OS |
 | **Network map** | Which hosts and clusters can reach what, and where egress is allowed |
 | **Related reading** | **ONBRD-03** (deploying ActiveGate), **FAQ-10** (sizing and scaling), **FAQ-05** (updates), **SYNTH-04** (private locations), **K8S** series (DynaKube) |
@@ -278,6 +282,8 @@ The result is containerized ActiveGates for everything that lives in a cluster a
 
 <a id="audit"></a>
 ## 9. Audit the Fleet You Have
+
+> **SaaS only.** These queries need Grail. On Managed, the CMC's **Deployment status > ActiveGates** view lists each ActiveGate; expand a row for its details (**DTM-14** §9).
 
 Before you change anything, see what each ActiveGate actually does. Smartscape reports the deployment and the loaded modules. These queries scan 0 bytes of Grail.
 

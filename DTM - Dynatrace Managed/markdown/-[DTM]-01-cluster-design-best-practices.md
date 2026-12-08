@@ -1,6 +1,6 @@
 # DTM-01: Cluster Design Best Practices
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 01 — Cluster Design Best Practices | **Created:** October 2026 | **Last Updated:** 12/04/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 01 — Cluster Design Best Practices | **Created:** October 2026 | **Last Updated:** 12/08/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -106,6 +106,8 @@ Choose by **what you must survive**. A single cluster *"tolerates the loss of in
 **Plan headroom for a lost node, whatever the model.** *"Plan for a processing capacity one-third higher than typical utilization."* A cluster at full capacity *"can drop data during a node failure."*
 
 **Rack awareness needs nodes, not just labels.** A six-node PHA cluster gains nothing from racks: *"In a rack-aware PHA deployment, six nodes leave one node per rack, where rack awareness gains no failover tolerance."* For each rack, *"Dynatrace doesn't enforce this, but fewer nodes per rack reduce the protection rack awareness provides."*
+
+**Premium High Availability end to end** — requirements, sizing, the migration, two-site operations and a readiness checklist — is in DTM-06.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability)</sub>

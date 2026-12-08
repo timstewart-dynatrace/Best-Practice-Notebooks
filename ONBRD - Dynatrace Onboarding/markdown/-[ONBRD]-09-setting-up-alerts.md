@@ -171,7 +171,7 @@ Notifications go through **Workflows Connectors**. The third-party connectors in
 | **ServiceNow Connector** | Incident tickets |
 | **Jira Connector** | Issue tracking |
 | **HTTP Request** | Generic webhooks and tools without a connector (Trello, VictorOps, xMatters) |
-| **Jira Service Management Connector** or **HTTP Request** | Opsgenie replacement: *"Opsgenie is being retired by Atlassian and replaced by Jira Service Management (JSM)."* |
+| **Jira Service Management Connector** (SaaS 1.349, rollout from 10/27/2026) or **HTTP Request** | Opsgenie replacement: *"Opsgenie is being retired by Atlassian and replaced by Jira Service Management (JSM)."* |
 
 ### Setting Up Slack Notifications
 
@@ -216,7 +216,7 @@ Mail is sent from `no-reply@apps.dynatrace.com`, and *"Trial environments are pr
 3. For **Create an incident** and the other actions, create a connection under **Settings → Connections → PagerDuty** with a PagerDuty **API key**.
 4. Add the action to the workflow and map Dynatrace severity to PagerDuty severity.
 
-> <sub>**Sources:** [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the connector mapping, including *"Custom integration (generic webhook) HTTP Request"*; [Connectors and actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions); [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup); [Email (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/email); [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-setup).</sub>
+> <sub>**Sources:** [Upgrade guide: alert notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the connector mapping, including *"Custom integration (generic webhook) HTTP Request"*; [Connectors and actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions); [Set up Slack Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup); [Email (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/email); [Set up PagerDuty Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-setup); [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Rollout start on Oct 27, 2026"*.</sub>
 
 <a id="routing-alerts-to-teams"></a>
 ## 5. Routing Alerts to Teams

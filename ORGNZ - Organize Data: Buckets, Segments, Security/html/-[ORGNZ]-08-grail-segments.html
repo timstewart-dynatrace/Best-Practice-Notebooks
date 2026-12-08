@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-08: Grail Segments</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Grail segments</strong> are logical groupings of data that enable real-time filtering across massive datasets without creating thousands of individual rules. Segments bring business context to observability data and are consistently available across the Dynatrace platform.</p>
@@ -581,6 +581,7 @@ fetch logs, from:-1h
 </table>
 <p>Reference the field as <code>$&lt;field&gt;</code> rather than a literal, as the tutorial advises, so one segment covers every namespace (or region, host group or team).</p>
 <p><strong>Do not use <code>dt.entity.service</code>.</strong> The tutorial says so directly: <em>&quot;Do not use dt.entity.service in your segments. Instead, use dt.smartscape.service.&quot;</em> Legacy <code>dt.entity.*</code> attributes <em>&quot;might incorrectly filter the service list&quot;</em>. The classic-entity relationships under <strong>Classic entities (by type)</strong> don't help either: use the variable to derive service IDs instead.</p>
+<p><strong>The docs disagree on entity-ID variables.</strong> The general <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables">Variables in segments (DT docs)</a> page says <em>&quot;Avoid replicating entity lookups through segment variables filtering on entity IDs.&quot;</em> The services tutorial is newer (published 10/07/2026) and specific to services, and it documents this variable build, so this notebook follows it for services. For other entity types, follow the general advice.</p>
 <pre><code class="language-dql">// Segment variable definition: services per Kubernetes namespace.
 // Adapted from the Dynatrace Services-and-Smartscape segment tutorial (its example uses aws.region).
 // The isNotNull(dt.smartscape.service) guard is an addition: without it the collected list
@@ -601,7 +602,13 @@ metrics
 </ul>
 <p>Check the result in two places, as the tutorial does: <strong>Services &gt; Explorer (Early Access)</strong> with <em>Filter by segments</em>, and <strong>Smartscape &gt; Service dependency graph</strong> with the segment selector.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services">Use segments to scope Services and Smartscape apps (DT docs)</a> — published 10/07/2026; all quotes above, <a href="https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes">Filter Smartscape nodes with segments (DT docs)</a> — the <code>Entities</code> include block, <em>More &gt; Entities</em>.</sub></p>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services">Use segments to scope Services and Smartscape apps (DT docs)</a> — published 10/07/2026; all quotes above except the Variables quote</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables">Variables in segments (DT docs)</a> — <em>&quot;Avoid replicating entity lookups through segment variables filtering on entity IDs.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes">Filter Smartscape nodes with segments (DT docs)</a> — the <code>Entities</code> include block, <em>More &gt; Entities</em></sub></li>
+<li><sub><strong>Derived:</strong> the services tutorial is newer and more specific, so it is followed for services; the general advice applies to other entity types</sub></li>
+</ul>
 </blockquote>
 <p><a id="segments-and-access-control"></a></p>
 <h2>Segments and Access Control</h2>

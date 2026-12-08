@@ -1,6 +1,6 @@
 # WFLOW-99: Best Practice Summary
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -84,7 +84,7 @@ This notebook consolidates every actionable best practice from the WFLOW series 
 |---|---------------|-----------------|----------|--------|
 | 1 | Multi-channel for Critical production problems | `event.severity` 1: PagerDuty + Slack #alerts-urgent + Email simultaneously | Critical | WFLOW-03, WFLOW-04 |
 | 2 | Slack + email for Major production problems | `event.severity` 2: Slack #alerts-production + Email | Recommended | WFLOW-04 |
-| 3 | Slack only for Minor problems | `event.severity` 3, or unset: Slack #alerts-production; staging gets a daily digest. Problems can carry 4 or 5 when a Davis event processor sets that severity (SaaS 1.350); the `>= 3` condition catches them | Recommended | WFLOW-04 |
+| 3 | Slack only for Minor problems | `event.severity` 3, or unset: Slack #alerts-production; staging gets a daily digest. Problems can carry 4 or 5 when a Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351), staged rollout from 11/11/2026) sets that severity (SaaS 1.350); the `>= 3` condition catches them | Recommended | WFLOW-04 |
 | 4 | Use a Teams Workflows (Power Automate) webhook | Office 365 connectors stopped working in May 2026. The Teams connection takes the URL from *Send webhook alerts to a channel*; allow its host (e.g., `*.api.powerplatform.com`) under External requests | Critical | WFLOW-03 |
 | 5 | Use the built-in Send email action for simple notifications | Sends from `no-reply@apps.dynatrace.com`, up to 10 addresses per To/Cc/Bcc field, markdown rather than HTML, and needs `email:emails:send`. It has no SMTP option: for a corporate sender or high volume, call the provider's API (SendGrid, SES, a relay) from an HTTP Request task | Optional | WFLOW-03 |
 | 6 | Include the problem category in the email subject | `[{{ event()['event.category'] }}] {{ event()['event.name'] }}` | Recommended | WFLOW-03 |

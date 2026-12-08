@@ -1,6 +1,6 @@
 # DTM-00: The Dynatrace Managed Journey
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 00 — The Dynatrace Managed Journey | **Created:** October 2026 | **Last Updated:** 11/27/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 00 — The Dynatrace Managed Journey | **Created:** October 2026 | **Last Updated:** 12/08/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -52,6 +52,7 @@ Advice written for SaaS elsewhere in this collection (Grail buckets, OpenPipelin
 | You are designing a new cluster, or reviewing an existing one's layout | DTM-01: Cluster Design Best Practices | DTM-15 for sizing |
 | You want to check the cluster's settings against best practice | DTM-02: Cluster Configuration Best Practices | DTM-10 §7 for notifications |
 | You are deciding how to split the cluster into environments, or who can sign in | DTM-03: Environment Best Practices | DTM-15 §6 for quotas |
+| You are planning, migrating to or running Premium High Availability across two data centers | DTM-06: Premium High Availability Across Two Data Centers | DTM-15 §2 for sizing, DTM-16 §7 for failover |
 | You are placing or updating ActiveGates | DTM-04: ActiveGate Deployment on Managed | DTM-14 for the traffic path and certificates |
 | You are rolling out OneAgents or setting their update policy | DTM-05: OneAgent Deployment on Managed | DTM-04 first |
 | You are reviewing a cluster once — before a purchase, a renewal, a migration or after a run of incidents — and need a rated result | DTM-17: Running a Cluster Health Assessment | The notebook each failing check points to |
@@ -70,7 +71,7 @@ Advice written for SaaS elsewhere in this collection (Grail buckets, OpenPipelin
 | Numbers | Band | Holds |
 |---------|------|-------|
 | **00** | Map | This notebook |
-| **01–09** | Design and configure | Best practices for designing and configuring a cluster, its environments, ActiveGates and OneAgents (DTM-01 to DTM-05) |
+| **01–09** | Design and configure | Best practices for designing and configuring a cluster, its environments, ActiveGates and OneAgents, and Premium High Availability (DTM-01 to DTM-06) |
 | **10–19** | Operate | Keeping a running cluster healthy: the health model, one notebook per layer (DTM-10 to DTM-16), and a one-off assessment method (DTM-17) |
 | **99** | Summary | The health checklist, the design and configuration review, and the review cadence for the whole series |
 

@@ -148,7 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-11: How Do Metrics Work in Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 11 — How Metrics Work in Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 11 — How Metrics Work in Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+</blockquote>
+<blockquote>
+<p><strong>Applies to: Dynatrace SaaS.</strong> The Grail sections need Grail; the Metrics Classic sections cover the classic surfaces.</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every observability conversation eventually lands on a metric — a CPU line on a dashboard, an error-rate alert, an SLO burn rate. But <em>what a metric actually is</em> in Dynatrace, and what happens to it between the moment a measurement is taken and the moment a chart renders, is rarely spelled out in one place. The answer determines things teams usually discover the hard way: why a query over a year of data comes back in seconds, why a <code>builtin:</code> metric key returns nothing in a Notebook, why an OpenTelemetry counter silently never arrives, why one careless dimension can consume a cardinality budget, and why metric queries do not show up on the DPS bill.</p>

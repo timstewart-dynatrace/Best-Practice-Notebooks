@@ -1,6 +1,6 @@
 # AIOPS-02: Anomaly Detection
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -423,7 +423,7 @@ That is the whole value of the shadow deploy. Promoted straight to `CUSTOM_ALERT
 - **AUTOM-03, AUTOM-04** — anomaly detection settings as code (Monaco, Terraform)
 - **WFLOW** — once a detector fires, route the resulting Davis event into a notification or remediation workflow
 - **DBMON, CLOUD, K8S** — domain-specific anomaly patterns sit in those series; this notebook is the canonical reference for the *mechanisms*
-- **AIOPS-05** — the AI models behind these detectors (causal correlation, predictive baseline, seasonal)
+- **AIOPS-05** — the AI models behind these detectors (causal root cause analysis, predictive baseline, seasonal)
 - **AIOPS-06** — agentic patterns: scheduled analyzer runs in workflows
 
 ---

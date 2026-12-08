@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-00: SDK Management Zone Analysis Tool</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 1 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 1 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Purpose:</strong> Export every management-zone rule, measure how each zone is used, and check whether the <strong>data</strong> — not just the entities — carries the context the replacements need. The output feeds MZ2POL-03 (classification), MZ2POL-11 (rule translation) and the MZ2POL-14 workshop.</p>
@@ -507,7 +507,7 @@ fetch dt.entity.service, from:-7d
 <hr />
 <p><a id="security-context-on-the-data"></a></p>
 <h2>5. Security Context on the Data</h2>
-<p>Earlier versions of this notebook measured <code>dt.security_context</code> on service and host <strong>entities</strong>. That number is misleading for a migration: the classic <em>Grail Security Context</em> mapping can copy zone names onto entities, and Dynatrace states that data records <em>&quot;do not inherit the management zones of that entity.&quot;</em> On the validation tenant, entity coverage read 100% (27 of 27 services, 23 of 23 hosts) while about 44% of logs and 67% of events carried no security context. IAM record conditions test the <strong>record</strong>, so measure the records.</p>
+<p>Earlier versions of this notebook measured <code>dt.security_context</code> on service and host <strong>entities</strong>. That number is misleading for a migration: the classic <em>Grail Security Context</em> mapping can copy zone names onto entities, and Dynatrace states that data records <em>&quot;do not inherit the management zones of that entity.&quot;</em> On the validation tenant (10/13/2026), entity coverage read 100% (27 of 27 services, 23 of 23 hosts) while about 44% of logs and 67% of events carried no security context. Re-run 12/08/2026: 57 of 57 services and 7 of 8 hosts carried one, against 22.0% of logs and 64.5% of events without. IAM record conditions test the <strong>record</strong>, so measure the records.</p>
 <p><strong>Check A — which tables hold the field as an array?</strong> An <code>array</code> row means <code>=</code>, <code>IN</code> and <code>startsWith</code> policy conditions never match those records; use <code>MATCH</code> (MZ2POL-12 §6).</p>
 <pre><code class="language-dql">// Type of dt.security_context per table.
 fetch logs, from:-1h
@@ -538,7 +538,7 @@ fetch dt.entity.host, from:-7d
     with_sc = countIf(arraySize(dt.security_context) &gt; 0),
     sc_matches_an_mz = countIf(sc_from_mz)}
 </code></pre>
-<p>On the validation tenant (10/13/2026): logs and spans held a string and events an array (Check A); about 44% of logs and 67% of events had no security context (Check B); all 23 hosts had an entity security context matching a zone name (Check C). The fix for Checks A–C is tagging at source — MZ2POL-10.</p>
+<p>On the validation tenant (10/13/2026): logs and spans held a string and events an array (Check A); about 44% of logs and 67% of events had no security context (Check B); all 23 hosts had an entity security context matching a zone name (Check C). Re-run 12/08/2026: the same types; 22.0% of logs, no spans and 64.5% of events without a security context; 8 hosts, 7 with a security context, 7 matching a zone name. The fix for Checks A–C is tagging at source — MZ2POL-10.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;Logs, spans, metrics, and events powered by Grail that are sent from an entity do not inherit the management zones of that entity.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Using = , STARTSWITH or IN when the field holds an array will always return false .&quot;</em></sub></p>
 </blockquote>

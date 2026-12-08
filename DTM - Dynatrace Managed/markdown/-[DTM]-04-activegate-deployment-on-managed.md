@@ -1,6 +1,6 @@
 # DTM-04: ActiveGate Deployment on Managed
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 04 — ActiveGate Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/04/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 04 — ActiveGate Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/08/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -16,6 +16,7 @@ A Managed deployment uses more kinds of ActiveGate than a SaaS one, and each kin
 - How network zones and load balancers change ActiveGate routing
 - What a multi-environment ActiveGate can't do
 - How Environment and Cluster ActiveGates are updated
+- How to add ActiveGates to a pool without breaking routing or versions
 
 ---
 
@@ -28,9 +29,10 @@ A Managed deployment uses more kinds of ActiveGate than a SaaS one, and each kin
 5. [Network Zones and Load Balancers](#zones-lbs)
 6. [Multi-Environment ActiveGates and Extensions](#multi-environment)
 7. [Keeping ActiveGates Updated](#updates)
-8. [What the Documentation Does Not Say](#doc-gaps)
-9. [Recommended Approach](#recommendation)
-10. [Summary and Next Steps](#summary)
+8. [Scaling Out: Adding ActiveGates to a Pool](#scale-out)
+9. [What the Documentation Does Not Say](#doc-gaps)
+10. [Recommended Approach](#recommendation)
+11. [Summary and Next Steps](#summary)
 
 ---
 
@@ -103,7 +105,7 @@ Both installable types matter: *"Dynatrace Managed deployments typically require
 
 **Environment ActiveGates have their own priority order.** Within a zone, an Environment ActiveGate prefers the embedded ActiveGates on the cluster nodes, then Cluster ActiveGates: *"Index 1—Embedded ActiveGates Index 2—Cluster ActiveGates"*. And it spreads the load: *"For load balancing, an Environment ActiveGate rotates through all available endpoints of ActiveGates with the lowest possible index."* How OneAgents choose between ActiveGates is in DTM-05 §2.
 
-**With Premium HA, zones are how traffic stays local.** *"PHA uses network zones to route telemetry to Cluster nodes in different DCs. Network zones let OneAgents and ActiveGates prefer local routes while retaining the ability to fail over to another DC during an outage."* Design the zones together with the data centers (DTM-01 §4).
+**With Premium HA, zones are how traffic stays local.** *"PHA uses network zones to route telemetry to Cluster nodes in different DCs. Network zones let OneAgents and ActiveGates prefer local routes while retaining the ability to fail over to another DC during an outage."* Design the zones together with the data centers (DTM-01 §4). DTM-06 §7 covers zones and ActiveGates across the two sites.
 
 **Tell the ActiveGate about a load balancer in front of it.** Components discover each other's addresses automatically, *"unless there are networking devices (proxies, load balancers) in your environment, which should be taken into account, and of which Dynatrace is not aware."* For a load balancer between OneAgents and an ActiveGate, *"you should specify the load balancer's address as the dnsEntryPoint property in the ActiveGate configuration."* OneAgents need nothing: *"There is no need to configure OneAgent to use a reverse proxy."* For a load balancer between an ActiveGate and its next hop, the docs name `seedServerUrl` and `ignoreClusterRuntimeInfo`.
 
@@ -154,14 +156,67 @@ Update windows are shared with OneAgent: *"The same update windows govern both O
 
 > <sub>**Sources:** [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate) — *"The availability check is performed at 30-minute intervals."*, [Managed 1.344 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-344) — *"Environment ActiveGate auto-updates now offer the same controls as OneAgent."*</sub>
 
+<a id="scale-out"></a>
+## 8. Scaling Out: Adding ActiveGates to a Pool
+
+Sections 2 to 7 set the rules. This section puts them in the order you meet them when a pool of Environment ActiveGates has to grow, for example from three to six.
+
+### 8.1 When to add one
+
+The trigger is the requirements page's limit, read with one ActiveGate down: *"It is recommended that the machine on which ActiveGate is running should not exceed 50% CPU and 80% memory."* and *"operating ActiveGates should be able to takeover traffic of the unavailable ActiveGates"*. Watch the self-monitoring metrics for each ActiveGate in the pool. `dsfm:active_gate.system.cpu_usage` is *"Operating system CPU usage."* and `dsfm:active_gate.jvm.heap_memory_used` is *"ActiveGate java process heap memory used."* DTM-14 §9 lists the rest.
+
+If a pool of *k* ActiveGates shares its load evenly at typical CPU *u*, the survivors run at about *u × k ÷ (k − 1)* with one down. To stay at or below 50% CPU with one down, typical CPU must stay at or below *50% × (k − 1) ÷ k*:
+
+| ActiveGates in the pool | Highest typical CPU that stays ≤ 50% with one down |
+|---|---|
+| 2 | 25% |
+| 3 | about 33% |
+| 4 | about 38% |
+| 6 | about 42% |
+
+*Invented example:* three ActiveGates at 40% typical CPU reach about 60% with one down, so the pool needs more members. Six ActiveGates carrying the same load run at about 20% each, and about 24% with one down.
+
+### 8.2 Decide which pool it joins
+
+Dynatrace groups ActiveGates into pools for updates: *"A pool is defined by the combination of network zone, ActiveGate group, and ActiveGate purpose"*. Capacity follows the same lines. A new ActiveGate adds routing capacity only to the zone it's in, and only if it has the routing purpose. A synthetic-enabled ActiveGate never adds routing capacity (§2). Decide the zone, the group and the purpose before you install.
+
+### 8.3 Install it into that pool
+
+- **Purpose.** The installer page says to *"Decide what your ActiveGate purpose will be and review the respective hardware and system requirements."* A purpose can't be changed later without reinstalling (§2).
+- **Network zone.** Set it at install time with `--set-network-zone=<name>`. The parameter *"Defines the network zone to which the ActiveGate belongs."*, and *"An ActiveGate can belong to only one network zone."*
+- **Group.** Set it with `--set-group=<name>`. The parameter *"Defines the ActiveGate group to which the ActiveGate belongs."* Extensions use the group to pick where they run (§6).
+- **A load balancer in front of the pool.** Give the new ActiveGate the same `dnsEntryPoint` as the others, and add it to the load balancer's targets. The setting goes in `custom.properties`: *"Configure the dnsEntryPoint parameter in the [connectivity] section using the following format:"* `dnsEntryPoint = https://<DOMAIN>:<PORT>`.
+
+An ActiveGate installed without a zone lands in the default zone. *"There is a pre-created default network zone. OneAgents use it when no network zone is specified or the setting is reset."* Under the default fallback mode, *"traffic is routed to any available ActiveGate, including an ActiveGate in the default zone."* So an unzoned ActiveGate can pick up traffic you didn't plan for it.
+
+### 8.4 Keep the pool on one version
+
+With *Automatic* update modes the pool converges by itself. *"By default (new environment installation), ActiveGates update at the earliest convenience to the latest eligible version."* Updates within a pool are staggered: *"To preserve routing capacity for monitored hosts, Dynatrace throttles concurrent ActiveGate updates within each pool."*
+
+With *No automatic updates*, nothing converges, and a newer ActiveGate can't be moved back: *"Downgrade is prohibited: A configured target version is never used to roll an ActiveGate back to a lower version."* The installer page documents no version selector. The Deployment API's `download-activegate-version` endpoint does honor the environment's configured target version. So when the pool is updated manually, set the target version to the pool's version before you download, and confirm the new ActiveGate's version in the CMC afterwards.
+
+### 8.5 Check it worked
+
+- **It's listed.** CMC **Deployment status > ActiveGates** shows every ActiveGate. *"For details on an ActiveGate, expand its row."* Confirm the new one with its version and zone.
+- **It's carrying load.** Its `dsfm:` CPU and heap metrics rise, and the existing members' fall.
+- **The pool still passes §8.1** with one ActiveGate down.
+
+> <sub>**Sources:**</sub>
+> - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements), [ActiveGate self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-sfm-metrics)</sub>
+> - <sub>[Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate) — *"Downgrade is prohibited: A configured target version is never used to roll an ActiveGate back to a lower version."*</sub>
+> - <sub>[Install Environment ActiveGate on Linux (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-install-an-environment-activegate), [Customize ActiveGate installation on Linux (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-customize-installation-for-activegate)</sub>
+> - <sub>[Reverse proxy or load balancer for OneAgent (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/configuration/set-up-reverse-proxy-for-oneagent), [Get started with network zones (DT docs)](https://docs.dynatrace.com/managed/manage/network-zones-classic/network-zones-basic-info), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console)</sub>
+> - <sub>**Derived:** §8.1's table applies the 50% CPU limit to a pool with one ActiveGate down, assuming even load spread, with invented example figures. "Capacity follows the pool" applies the update page's pool definition to routing. §8.4's "set the target version before you download" combines the no-downgrade rule with the API's target-version behavior.</sub>
+
 <a id="doc-gaps"></a>
-## 8. What the Documentation Does Not Say
+## 9. What the Documentation Does Not Say
 
 **Not found**, in the Managed documentation read 10/21/2026:
 
 | Gap | Working assumption in this notebook |
 |-----|-------------------------------------|
 | Sizing figures for Cluster ActiveGates specifically | Use the routing table and the 50% CPU / 80% memory rule (§4); DTM-14 §9.4 has more |
+| How to install a specific, older ActiveGate version from the installer page | Set the environment's target version first, then download through the Deployment API, which honors it (§8.4) |
 
 **Pages of different ages.** The Cluster ActiveGate update page was updated 10/22/2026 and still describes a single *Automatic updates* toggle. The ActiveGate update page, updated 07/14/2026, describes update modes, target versions and windows for Environment ActiveGates. This notebook follows each page for its own ActiveGate type.
 
@@ -170,7 +225,7 @@ Update windows are shared with OneAgent: *"The same update windows govern both O
 > <sub>**Sources:** [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate), [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate).</sub>
 
 <a id="recommendation"></a>
-## 9. Recommended Approach
+## 10. Recommended Approach
 
 1. **Assign each ActiveGate one purpose**: Cluster ActiveGates for external traffic, Environment ActiveGates for local routing and monitoring, separate ActiveGates for private synthetic monitors (§2).
 2. **Put Environment ActiveGates in every segment with OneAgents**, so no internal OneAgent falls back to a Cluster ActiveGate (one with no network zone configured sends uncompressed when it does) (§3).
@@ -178,10 +233,11 @@ Update windows are shared with OneAgent: *"The same update windows govern both O
 4. **Run at least two per data center for each job**, sized at 50% CPU and 80% memory with one down (§4).
 5. **Design network zones with the data centers**, and set `dnsEntryPoint` for every load balancer in front of an ActiveGate (§5).
 6. **Keep multi-environment ActiveGates away from their documented limits** (other clusters, zRemote, extensions, private Synthetic locations, Database insights); give extensions a dedicated Environment ActiveGate per environment in an ActiveGate group, a group of its own if a single ActiveGate runs the extension (§6).
-7. **Set an update mode and target version** for Environment ActiveGates, and update Cluster ActiveGates before they fall five versions behind (§7).
+7. **Scale a pool by zone, group and purpose,** keeping typical CPU low enough to survive one ActiveGate down. Install with `--set-network-zone` and `--set-group`, and keep manually updated pools on one version (§8).
+8. **Set an update mode and target version** for Environment ActiveGates, and update Cluster ActiveGates before they fall five versions behind (§7).
 
 <a id="summary"></a>
-## 10. Summary and Next Steps
+## 11. Summary and Next Steps
 
 On Managed, ActiveGates come in three levels. Cluster ActiveGates face outward, Environment ActiveGates face the OneAgents, and embedded ActiveGates run on the nodes. Give each kind one purpose, place Environment ActiveGates close to the agents, run them in pairs per data center, and keep both kinds within reach of current.
 

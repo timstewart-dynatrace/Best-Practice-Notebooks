@@ -150,6 +150,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 09 — When to Query a Metric Instead of Raw Logs | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
+<blockquote>
+<p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
+</blockquote>
 <h2>Overview</h2>
 <p>Logs are where the detail lives — the exact line, the stack trace, the request that failed. But most of what teams build <em>on top of</em> logs isn't detail; it's a number over time: <em>how many errors per minute, what's the p95 of this endpoint, is the 5xx rate climbing.</em> Those questions get answered by running a <code>fetch logs</code> aggregation, and when that aggregation sits behind a dashboard tile or an alert, it runs again and again — every refresh, every evaluation interval, forever.</p>
 <p>That is the optimization opportunity. In Dynatrace on Grail, <strong>scanning logs is a billed activity</strong> on usage-based log buckets, and <strong>querying a metric with <code>timeseries</code> is not</strong>. The same &quot;errors per minute&quot; answer costs real money when it re-scans logs on every dashboard refresh, and nothing at query time when it reads a pre-aggregated metric. (A log bucket on <em>Retain with Included Queries</em> changes the log side of that trade for recent data — §2 covers when.) Out-of-the-box (OOTB) metrics already answer many of these questions; for the rest, you can extract a metric from the log stream once, at ingest, and point every recurring query at it instead.</p>

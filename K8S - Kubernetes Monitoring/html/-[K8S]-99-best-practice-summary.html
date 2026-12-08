@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice for Dynatrace Kubernetes monitoring and DynaKube configuration extracted from the K8S series (notebooks 01-14). Each practice gives a concrete setting or value to start from, with its priority and category; adjust it to your environment. Use this as a checklist for new deployments and audits of existing environments.</p>
@@ -446,6 +446,11 @@ spec:
       - kubernetes-monitoring
       - routing
       - dynatrace-api
+    replicas: 2                # rule 20
+    resources:                 # rule 21: community starting point; size from measured usage
+      limits:
+        cpu: 1000m
+        memory: 2Gi
 </code></pre>
 <p><a id="activegate-configuration"></a></p>
 <h2>4. ActiveGate Configuration</h2>

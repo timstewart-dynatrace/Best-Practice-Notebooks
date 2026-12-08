@@ -148,7 +148,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-28: When and Where Should I Deploy ActiveGates?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 28 — When and Where to Deploy ActiveGates | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 28 — When and Where to Deploy ActiveGates | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+</blockquote>
+<blockquote>
+<p><strong>Applies to: Dynatrace SaaS.</strong> On <strong>Dynatrace Managed</strong>, §3 (one purpose per ActiveGate) and §5 (VMs and Kubernetes) still apply. §2's superseded-module guidance and §6's ports are written for SaaS tenants, and §9's audit queries need Grail, so they <strong>won't run on Managed</strong>. On Managed, audit the fleet from the CMC's <strong>Deployment status &gt; ActiveGates</strong> view. Design it with <strong>DTM-04</strong>, which covers Cluster, Environment and embedded ActiveGates, network zones per cluster, load balancers and <code>dnsEntryPoint</code>, and update modes.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/capabilities">ActiveGate purposes and functionality (DT docs, Managed)</a> — <em>&quot;Modules should not be mixed between purposes—such re-configuration is not supported.&quot;</em>, <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/supported-connectivity-schemes-for-activegates">Supported connectivity schemes for ActiveGates (DT docs, Managed)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console">Cluster Management Console (DT docs)</a>.</sub></p>
 </blockquote>
 <h2>Overview</h2>
 <p>The question usually arrives as a choice between two deployments: should our ActiveGates run on VMs or in Kubernetes? That framing skips two earlier decisions, and it treats as one component what are really several jobs.</p>
@@ -186,7 +192,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><strong>Dynatrace environment</strong></td>
-<td>SaaS with Grail, for the audit queries in § 9</td>
+<td>SaaS with Grail, for the audit queries in § 9. Managed readers: see the notice at the top; § 9 does not run on Managed</td>
 </tr>
 <tr>
 <td><strong>Job list</strong></td>
@@ -747,6 +753,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>The result is containerized ActiveGates for everything that lives in a cluster and a small host-based tier for everything else. The result would be different if the VMs had direct egress: the routing ActiveGates would be optional, and the extension group might be the only host-based tier left.</p>
 <p><a id="audit"></a></p>
 <h2>9. Audit the Fleet You Have</h2>
+<blockquote>
+<p><strong>SaaS only.</strong> These queries need Grail. On Managed, the CMC's <strong>Deployment status &gt; ActiveGates</strong> view lists each ActiveGate; expand a row for its details (<strong>DTM-14</strong> §9).</p>
+</blockquote>
 <p>Before you change anything, see what each ActiveGate actually does. Smartscape reports the deployment and the loaded modules. These queries scan 0 bytes of Grail.</p>
 <p>A host-based ActiveGate loads the Extensions module as <code>EXTENSION_CONTROLLER</code>, not under the name on the capabilities page. A filter on the wrong name returns zero and looks like a fleet with no extensions, so check the raw <code>modules</code> list from the first query before you trust the counts in the second.</p>
 <p>The two queries read different windows. The first reads 30 days, so an ActiveGate that stopped reporting still appears, and <code>last_seen</code> shows when Smartscape last saw it. Without <code>from:</code>, <code>smartscapeNodes</code> returns only nodes seen in the default two-hour window, so the second query counts the live fleet: a gateway that is down does not count toward a zone's failover.</p>

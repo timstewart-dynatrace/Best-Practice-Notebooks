@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DTM-06: Premium High Availability Across Two Data Centers</title>
+<style>
+
+:root {
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --heading: #1e293b;
+  --muted: #475569;
+  --accent: #4f46e5;
+  --border: #e2e8f0;
+  --surface: #f8fafc;
+  --inline-code-bg: #f1f5f9;
+  --code-bg: #1e293b;
+  --code-text: #e2e8f0;
+  --bar-bg: #f8fafc;
+  --notice: #92400e;
+  --notice-bg: #fffbeb;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --text: #e2e8f0;
+    --heading: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #a5b4fc;
+    --border: #334155;
+    --surface: #1e293b;
+    --inline-code-bg: #1e293b;
+    --code-bg: #020617;
+    --code-text: #e2e8f0;
+    --bar-bg: #111c33;
+    --notice: #fcd34d;
+    --notice-bg: #2a2110;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+}
+.site-bar { background: var(--bar-bg); border-bottom: 1px solid var(--border); }
+.site-bar-inner { max-width: 880px; margin: 0 auto; padding: 10px 16px; }
+.crumbs { font-size: .875rem; color: var(--muted); margin-bottom: 6px; }
+.crumbs a { color: var(--accent); }
+.crumbs .sep { margin: 0 .5em; opacity: .6; }
+.notice {
+  margin: 0; font-size: .8125rem; line-height: 1.5;
+  color: var(--notice); background: var(--notice-bg);
+  border-radius: 6px; padding: 6px 10px;
+}
+.notice a { color: inherit; text-decoration: underline; }
+.page { max-width: 880px; margin: 0 auto; padding: 32px 16px 80px; overflow-wrap: break-word; }
+/* Long endpoint paths and URLs in prose may break anywhere rather than push the
+   page sideways on a phone. Code blocks and tables scroll instead. */
+p code, li code, td code, p a, li a { overflow-wrap: anywhere; }
+h1, h2, h3, h4, h5, h6 { color: var(--heading); line-height: 1.3; scroll-margin-top: 16px; }
+h1 { font-size: 2rem; border-bottom: 2px solid var(--accent); padding-bottom: .3em; margin-top: 0; }
+h2 { font-size: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: .2em; margin-top: 2em; }
+h3 { font-size: 1.2rem; margin-top: 1.6em; }
+h4, h5, h6 { font-size: 1rem; color: var(--muted); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+a[id]:empty { display: block; position: relative; top: -16px; }
+p:has(> a[id]:empty:only-child) { margin: 0; }
+hr { border: none; border-top: 1px solid var(--border); margin: 2.5em 0; }
+code {
+  font-family: 'SF Mono', 'Fira Code', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: .875em;
+  background: var(--inline-code-bg);
+  padding: .15em .4em;
+  border-radius: 4px;
+}
+.code-block { position: relative; margin: 1.2em 0; }
+.code-block .lang {
+  position: absolute; top: 0; left: 0;
+  font: 600 11px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  letter-spacing: .06em; text-transform: uppercase;
+  color: var(--code-text); opacity: .6; padding: 8px 12px;
+}
+.code-block .copy {
+  position: absolute; top: 6px; right: 6px;
+  font: 500 12px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--code-text); background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.18); border-radius: 4px;
+  padding: 6px 10px; cursor: pointer;
+}
+.code-block .copy:hover { background: rgba(255,255,255,.16); }
+pre {
+  margin: 0;
+  background: var(--code-bg);
+  color: var(--code-text);
+  padding: 32px 16px 16px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.55;
+}
+pre code { background: transparent; padding: 0; color: inherit; font-size: inherit; }
+.table-wrap { overflow-x: auto; margin: 1.2em 0; }
+table { border-collapse: collapse; width: 100%; font-size: .925rem; }
+th, td { border: 1px solid var(--border); padding: .5em .75em; text-align: left; vertical-align: top; }
+th { background: var(--surface); color: var(--heading); font-weight: 600; }
+tr:nth-child(even) td { background: var(--surface); }
+blockquote {
+  border-left: 4px solid var(--accent);
+  margin: 1.2em 0;
+  padding: .6em 1em;
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 0 6px 6px 0;
+}
+blockquote p { margin: .4em 0; }
+img { max-width: 100%; height: auto; }
+p > img:only-child, p > a:only-child > img:only-child {
+  display: block;
+  margin: 1.5em auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+ul, ol { padding-left: 1.5em; }
+li { margin: .25em 0; }
+sub { font-size: .8em; vertical-align: baseline; }
+@media print {
+  .site-bar .crumbs, .code-block .copy { display: none; }
+  pre { white-space: pre-wrap; }
+}
+
+</style>
+</head>
+<body>
+<header class="site-bar">
+<div class="site-bar-inner">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Best Practice Notebooks</a><span class="sep">/</span><a href="../">DTM — Dynatrace Managed</a><span class="sep">/</span><span aria-current="page">DTM-06</span></nav>
+<p class="notice">Community-built and AI-generated. Not official Dynatrace documentation and not supported by Dynatrace. Verify against the <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a>.</p>
+</div>
+</header>
+<main class="page">
+<h1>DTM-06: Premium High Availability Across Two Data Centers</h1>
+<blockquote>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 06 — Premium High Availability | <strong>Created:</strong> December 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+</blockquote>
+<blockquote>
+<p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
+</blockquote>
+<h2>Overview</h2>
+<p>Premium High Availability (PHA) stretches one Managed cluster across two data centers, so the cluster survives losing a whole site. Other notebooks in this series each cover the part of PHA that fits their layer: choosing it (DTM-01), sizing it (DTM-15), failing over (DTM-16) and routing traffic (DTM-04). This notebook brings those parts together. It also covers what none of them does: the one-way migration to PHA, and running a cluster across two sites day to day.</p>
+<p><strong>What you'll learn:</strong></p>
+<ul>
+<li>When PHA is the right answer, and when a smaller model is enough</li>
+<li>What PHA requires, and how to size both data centers</li>
+<li>Where your data lives in each site, and what is not copied</li>
+<li>The order of a migration to PHA, and what to settle before you start</li>
+<li>How failover works, and what you must do yourself</li>
+<li>How to grow, update and back up a cluster that spans two sites</li>
+</ul>
+<hr />
+<h2>Table of Contents</h2>
+<ol>
+<li><a href="#short-answer">Short Answer</a></li>
+<li><a href="#when-pha">When PHA Is the Right Answer</a></li>
+<li><a href="#requirements">Requirements</a></li>
+<li><a href="#sizing">Sizing Both Data Centers</a></li>
+<li><a href="#data-layout">Where the Data Lives</a></li>
+<li><a href="#migration">Migrating to PHA</a></li>
+<li><a href="#zones-activegates">Network Zones and ActiveGates Across Two Sites</a></li>
+<li><a href="#failover">Failover and Recovery</a></li>
+<li><a href="#day-2">Day-2 Operations</a></li>
+<li><a href="#readiness">Readiness Checklist</a></li>
+<li><a href="#doc-gaps">What the Documentation Does Not Say</a></li>
+<li><a href="#recommendation">Recommended Approach</a></li>
+<li><a href="#summary">Summary and Next Steps</a></li>
+</ol>
+<hr />
+<h2>Prerequisites</h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dynatrace deployment</strong></td>
+<td>A Dynatrace Managed cluster connected to Mission Control (PHA is not available offline)</td>
+</tr>
+<tr>
+<td><strong>Access</strong></td>
+<td>Cluster Management Console administrator; a Cluster API token for the migration procedure</td>
+</tr>
+<tr>
+<td><strong>Query language</strong></td>
+<td>None. Managed has no Grail, so this series has <strong>no DQL cells</strong></td>
+</tr>
+<tr>
+<td><strong>Version basis</strong></td>
+<td>Written against the Managed documentation read 12/08/2026. Node limits are as of Managed 1.348</td>
+</tr>
+</tbody>
+</table>
+<p><a id="short-answer"></a></p>
+<h2>1. Short Answer</h2>
+<p>Choose PHA when the cluster must survive losing a <strong>whole data center</strong>. A single cluster survives a node, and rack awareness survives a rack. PHA keeps a full, active copy in a second site and fails over automatically through Mission Control.</p>
+<p>It costs a matched second site. You need at least three nodes in each data center, the same number and hardware in both, and an online cluster within 100 ms round-trip time. The second site is redundancy, not extra capacity, so size for twice the nodes. <strong>The migration is one-way</strong>: there is no going back to one data center.</p>
+<p>Grow it in <strong>matched steps of three nodes per data center</strong> (3, 6, 9 … 21 in each). Add nodes one at a time across the whole cluster, using the PHA installer flags.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a> — <em>&quot;You cannot reverse a migration to PHA.&quot;</em>, <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/pha-rack-aware">PHA with rack awareness (DT docs)</a>.</sub></p>
+</blockquote>
+<p><a id="when-pha"></a></p>
+<h2>2. When PHA Is the Right Answer</h2>
+<p>Decide by <strong>what you must survive</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>You must survive</th>
+<th>Model</th>
+<th>Where it's covered</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One node</td>
+<td>A single cluster of 3+ nodes</td>
+<td>DTM-01 §3, §4</td>
+</tr>
+<tr>
+<td>One rack, or a room within one site</td>
+<td>Rack awareness: three racks of three or more nodes</td>
+<td>DTM-01 §4</td>
+</tr>
+<tr>
+<td>A whole data center</td>
+<td><strong>PHA</strong></td>
+<td>This notebook</td>
+</tr>
+<tr>
+<td>A data center <strong>and</strong> a rack in the surviving one</td>
+<td>PHA with rack awareness in each data center</td>
+<td>§9</td>
+</tr>
+<tr>
+<td>A data center, with recovery from backup accepted</td>
+<td>A restore into the same or a new site</td>
+<td>DTM-16 §4, §8</td>
+</tr>
+</tbody>
+</table>
+<p>PHA is the only documented mechanism that keeps a cluster running when a site is lost: <em>&quot;PHA is a self-contained solution that keeps monitoring running with no data loss and minimal downtime when a DC fails.&quot;</em> (§11 notes what &quot;no data loss&quot; leaves out.) A single cluster stretched across two sites doesn't get the same protection, because the nodes of one cluster must stay within 10 ms of each other. PHA lifts that limit: <em>&quot;Asynchronous synchronization eliminates the 10 ms latency requirement that applies to Managed Clusters that span DCs.&quot;</em></p>
+<p><strong>A second, independent cluster is not PHA.</strong> The documentation describes no standby arrangement between independent clusters. DTM-16 §8.1 covers what such a cluster can and can't do, and DTM-16 §8.2 sizes one to carry production.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability">Single-cluster high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness">Rack awareness (DT docs)</a>.</sub></p>
+</blockquote>
+<p><a id="requirements"></a></p>
+<h2>3. Requirements</h2>
+<table>
+<thead>
+<tr>
+<th>Requirement</th>
+<th>What the docs say</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Data centers</strong></td>
+<td>Two: <em>&quot;Premium High Availability (PHA) extends Dynatrace Managed high availability across two data centers (DC).&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Nodes</strong></td>
+<td><em>&quot;Deploy at least six nodes, with three nodes per DC.&quot;</em> At most <em>&quot;42 nodes, with no more than 21 nodes per DC.&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Symmetry</strong></td>
+<td><em>&quot;Size both data centers symmetrically, with the same number of nodes and the same hardware, including disk storage, in each.&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Node hardware</strong></td>
+<td>As for any node: <em>&quot;CPU and RAM must be exclusively available for Dynatrace.&quot;</em> <em>&quot;Turn off CPU power-saving mode.&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Latency</strong></td>
+<td><em>&quot;Keep round-trip network latency at 100 ms or less.&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Network</strong></td>
+<td><em>&quot;Open the same ports between nodes in one DC and in a Managed Cluster that spans two DCs.&quot;</em> <em>&quot;All nodes in both data centers must be able to communicate with each other.&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Encryption</strong></td>
+<td><em>&quot;Encrypt the connections between nodes in different DCs. Dynatrace Managed doesn't create or install the required certificates.&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Mission Control</strong></td>
+<td><em>&quot;PHA is available only for online Managed Clusters.&quot;</em> It also drives failover: <em>&quot;Mission Control controls the PHA multi-data center failover mechanism and instructs Nodekeepers on what to do.&quot;</em> (§8)</td>
+</tr>
+<tr>
+<td><strong>Operating system</strong></td>
+<td><em>&quot;cgroups version 1.0 and systemd version 219 or later&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Licence</strong></td>
+<td><em>&quot;Use a license model that supports PHA&quot;</em>. Confirm the entitlement with your Dynatrace account team before you plan.</td>
+</tr>
+<tr>
+<td><strong>Commitment</strong></td>
+<td><em>&quot;You cannot reverse a migration to PHA.&quot;</em></td>
+</tr>
+</tbody>
+</table>
+<p><strong>The node limit counts both sites.</strong> Managed 1.348 raised it: <em>&quot;You can now scale out your Managed Cluster to 42 nodes (21 nodes per data center with Premium High Availability)&quot;</em>. Before 1.348 the limit was 30 nodes, 15 per data center. Check your cluster's version before you plan past 15 nodes per site.</p>
+<p><strong>Encryption is yours to arrange.</strong> Dynatrace doesn't create the certificates, so put the certificate work on the project plan, with an owner and lead time.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/add-data-center">Add a data center (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover">Multi-data center failover (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/whats-new/managed/sprint-348">Managed 1.348 (DT docs)</a> — <em>&quot;Previously, a Managed Cluster was limited to 30 nodes (15 nodes per data center with Premium High Availability).&quot;</em></sub></li>
+</ul>
+</blockquote>
+<p><a id="sizing"></a></p>
+<h2>4. Sizing Both Data Centers</h2>
+<p><strong>A PHA node carries less than the same node in one site.</strong> <em>&quot;The second data center holds a copy of the data. As a result, a node of a given size serves fewer host units than the same node size in a Managed Cluster with one data center.&quot;</em> The hardware page gives PHA figures only for Large and XLarge nodes:</p>
+<table>
+<thead>
+<tr>
+<th>Node size (PHA)</th>
+<th>Max host units</th>
+<th>Max Full-Stack OneAgents</th>
+<th>Peak user actions/min</th>
+<th>Same node in one site</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Large</td>
+<td>600</td>
+<td>350</td>
+<td>25,000</td>
+<td>1,250 / 500 / 50,000</td>
+</tr>
+<tr>
+<td>XLarge</td>
+<td>1,250</td>
+<td>700</td>
+<td>50,000</td>
+<td>2,500 / 800 / 100,000</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Multiply by every node in both sites.</strong> <em>&quot;Multiply them by the total number of nodes, not by the nodes in one data center.&quot;</em> The page's own example: <em>&quot;To monitor 7,500 host units and up to 4,200 Full-Stack OneAgents with a peak load of 300,000 user actions per minute in a Premium High Availability deployment, you need six XLarge nodes. Place three nodes in one data center and three nodes in a second data center&quot;</em>. That's 7,500 ÷ 1,250 = 6 nodes in total, three per site.</p>
+<p><strong>Count the second site as redundancy.</strong> <em>&quot;For capacity planning in a PHA deployment, treat the nodes in the additional DC as redundant rather than as expanded capacity.&quot;</em> Headroom still applies inside each site. Plan for the one-third margin in DTM-15 §4, because <em>&quot;Deployments operating at full capacity can drop data during a node failure.&quot;</em></p>
+<p>DTM-15 §2 sets these figures beside the single-site table, and DTM-15 §3 covers the levers for growing.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a>. <strong>Derived:</strong> the 7,500 ÷ 1,250 division restates the page's example against its own XLarge row.</sub></p>
+</blockquote>
+<p><a id="data-layout"></a></p>
+<h2>5. Where the Data Lives</h2>
+<table>
+<thead>
+<tr>
+<th>Data</th>
+<th>In each data center</th>
+<th>Source wording</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Metrics, configuration, user sessions (Cassandra)</td>
+<td>Three copies</td>
+<td><em>&quot;PHA stores three copies of all configuration data, metrics, and user sessions in each DC.&quot;</em></td>
+</tr>
+<tr>
+<td>Metric and event data, overall</td>
+<td>All of it, in each site</td>
+<td><em>&quot;The replication factor of three ensures that each location has all the metric and event data.&quot;</em></td>
+</tr>
+<tr>
+<td>Raw transaction data (traces, call stacks, database statements)</td>
+<td><strong>A share, not a copy</strong></td>
+<td><em>&quot;PHA distributes raw transaction data, such as distributed traces, call stacks, and database statements, across all DCs.&quot;</em></td>
+</tr>
+<tr>
+<td>Transaction storage, in any cluster</td>
+<td>Not redundant</td>
+<td><em>&quot;distributes transaction storage across all nodes and doesn't store it redundantly.&quot;</em></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Synchronization is asynchronous.</strong> <em>&quot;PHA synchronizes data asynchronously between DCs.&quot;</em> That is what lets the sites sit 100 ms apart instead of 10 ms.</p>
+<p><strong>What a lost site takes with it.</strong> Metrics, configuration and sessions survive in the other site. The raw transaction data held in the lost site does not, because it was distributed, not copied. Tell trace-heavy teams this before go-live: after a failover, the surviving site still has a representative share of the traces, but not all of them.</p>
+<p><strong>The pages disagree on copy counts.</strong> §11 records the conflict, and DTM-10 §8 records it for the architecture view.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a>. <strong>Derived:</strong> &quot;a lost site takes its share of raw transaction data with it&quot; combines the distribution sentence with the transaction-storage sentence.</sub></p>
+</blockquote>
+<p><a id="migration"></a></p>
+<h2>6. Migrating to PHA</h2>
+<p><strong>The documented path is an extension, not a fresh install.</strong> <em>&quot;To extend your Managed Cluster into a second data center for a Premium High Availability (PHA) deployment, follow the steps below.&quot;</em> Data center 1 is the cluster you already run. For a new deployment, the rack-aware guidance is to <em>&quot;Install DC-1 rack-aware from the start, then add DC-2&quot;</em> (§9).</p>
+<p>The <em>Add a data center</em> page is the procedure, and its commands are not repeated here. This section covers what to decide and settle before you begin, and the order the procedure follows.</p>
+<h3>6.1 Before you start</h3>
+<ul>
+<li><strong>Accept that it is one-way.</strong> <em>&quot;Plan the migration. You cannot reverse a migration to PHA.&quot;</em> Rehearse on a non-production cluster if you have one.</li>
+<li><strong>Take a fresh backup, then turn backup off.</strong> The cluster <em>&quot;must have backup turned off before you start the migration procedure.&quot;</em> <em>&quot;Create a fresh Managed Cluster backup&quot;</em> first.</li>
+<li><strong>Freeze updates.</strong> The cluster <em>&quot;must have automatic update turned off before you start the migration procedure. Do not upgrade the Managed Cluster during migration.&quot;</em></li>
+<li><strong>Build data center 2 to match.</strong> <em>&quot;DC-2 replicates the data of DC-1, so designate the same number of nodes with the same hardware, including disk storage.&quot;</em></li>
+<li><strong>Prove the network.</strong> <em>&quot;All nodes in both data centers must be able to communicate with each other.&quot;</em> Check latency and encryption against §3.</li>
+<li><strong>Review network zones first.</strong> <em>&quot;When you migrate and restart a Cluster node, Dynatrace changes the Embedded ActiveGate network zone from default to the node's data center name.&quot;</em> That <em>&quot;can reroute OneAgent and Environment ActiveGate traffic that currently uses the default network zone.&quot;</em> Design the zones (§7) before the first node restarts.</li>
+<li><strong>Prepare a Cluster API token</strong> with the <code>ServiceProviderAPI</code> scope that the procedure names.</li>
+</ul>
+<h3>6.2 The order of the procedure</h3>
+<p><em>&quot;Complete these steps in order&quot;</em>. In outline:</p>
+<ol>
+<li>Prepare data center 1's Elasticsearch for PHA, one node after another.</li>
+<li>Stage the installer on data center 2's hosts, without running the script the console offers: <em>&quot;Ignore this command, and do not run the provided script.&quot;</em></li>
+<li>Define the data center topology, and open the firewall rules between sites.</li>
+<li>Install the data center 2 nodes. <em>&quot;Run this command on every node in DC-2&quot;</em>.</li>
+<li>Replicate Cassandra into data center 2. This <em>&quot;can take minutes to hours&quot;</em>, and the rebuild step <em>&quot;can take several hours&quot;</em>.</li>
+<li>Replicate Elasticsearch.</li>
+<li>Migrate the server and the Nodekeeper.</li>
+<li>Enable data center 2: turn on OneAgent traffic, then <em>&quot;Enable backup in one of the data centers. Your backup is disabled after migration.&quot;</em> Confirm the deployment status page <em>&quot;lists both data centers with all nodes healthy.&quot;</em></li>
+</ol>
+<p><strong>Plan the window around step 5.</strong> Cassandra replication is the long pole, and backup stays off until step 8. Keep the gap between the fresh backup and re-enabling backup as short as the replication allows.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/add-data-center">Add a data center (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/pha-rack-aware">PHA with rack awareness (DT docs)</a>. <strong>Derived:</strong> &quot;plan the window around step 5&quot; combines the replication durations with backup being off from the start to step 8.</sub></p>
+</blockquote>
+<p><a id="zones-activegates"></a></p>
+<h2>7. Network Zones and ActiveGates Across Two Sites</h2>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPGRlZnM+CiAgICA8bWFya2VyIGlkPSJhcnJvdyIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAwIEwgMTAgNSBMIDAgMTAgeiIgZmlsbD0iIzY0NzQ4QiIvPgogICAgPC9tYXJrZXI+CiAgPC9kZWZzPgogIDxyZWN0IHdpZHRoPSI5MzAiIGhlaWdodD0iNTAwIiBmaWxsPSIjMEYxNzJBIi8+CiAgPHRleHQgeD0iNDY1IiB5PSIzNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjcwMCI+UHJlbWl1bSBIaWdoIEF2YWlsYWJpbGl0eTogT25lIENsdXN0ZXIsIFR3byBEYXRhIENlbnRlcnM8L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSI1NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMyI+U3ltbWV0cmljIHNpdGVzLCBhIGZ1bGwgY29weSBpbiBlYWNoLCBmYWlsb3ZlciBkcml2ZW4gYnkgTWlzc2lvbiBDb250cm9sPC90ZXh0PgoKICA8IS0tIE1pc3Npb24gQ29udHJvbCAtLT4KICA8cmVjdCB4PSIzNDUiIHk9IjcyIiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjUwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNGRkI4MDAiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iNDY1IiB5PSI5MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZERTY4QSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+TWlzc2lvbiBDb250cm9sPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMTExIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5oZWFsdGggY2hlY2sgZXZlcnkgbWludXRlIGZyb20gZWFjaCBub2RlPC90ZXh0PgogIDxsaW5lIHgxPSIzNDUiIHkxPSIxMDgiIHgyPSIyMzAiIHkyPSIxNDgiIHN0cm9rZT0iI0ZGQjgwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1kYXNoYXJyYXk9IjUgNCIgbWFya2VyLWVuZD0idXJsKCNhcnJvdykiLz4KICA8bGluZSB4MT0iNTg1IiB5MT0iMTA4IiB4Mj0iNzAwIiB5Mj0iMTQ4IiBzdHJva2U9IiNGRkI4MDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtZGFzaGFycmF5PSI1IDQiIG1hcmtlci1lbmQ9InVybCgjYXJyb3cpIi8+CgogIDwhLS0gREMtMSAtLT4KICA8cmVjdCB4PSIzMCIgeT0iMTUwIiB3aWR0aD0iMzgwIiBoZWlnaHQ9IjI1MCIgZmlsbD0iIzExMUMzMyIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iOCIvPgogIDx0ZXh0IHg9IjQ2IiB5PSIxNzQiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiPkRhdGEgY2VudGVyIDE8L3RleHQ+CiAgPHRleHQgeD0iMzk0IiB5PSIxNzQiIHRleHQtYW5jaG9yPSJlbmQiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPm5ldHdvcmsgem9uZTogZGMtMTwvdGV4dD4KICA8cmVjdCB4PSI0NiIgeT0iMTg4IiB3aWR0aD0iMTA2IiBoZWlnaHQ9IjYyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI1Ii8+CiAgPHRleHQgeD0iOTkiIHk9IjIxMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCI+Tm9kZSAxPC90ZXh0PgogIDx0ZXh0IHg9Ijk5IiB5PSIyMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPnNlcnZlciwgQ2Fzc2FuZHJhLDwvdGV4dD4KICA8dGV4dCB4PSI5OSIgeT0iMjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5FbGFzdGljc2VhcmNoPC90ZXh0PgogIDxyZWN0IHg9IjE2NyIgeT0iMTg4IiB3aWR0aD0iMTA2IiBoZWlnaHQ9IjYyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI1Ii8+CiAgPHRleHQgeD0iMjIwIiB5PSIyMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiPk5vZGUgMjwvdGV4dD4KICA8dGV4dCB4PSIyMjAiIHk9IjIzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+c2FtZSBoYXJkd2FyZTwvdGV4dD4KICA8dGV4dCB4PSIyMjAiIHk9IjI0MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+YXMgZXZlcnkgbm9kZTwvdGV4dD4KICA8cmVjdCB4PSIyODgiIHk9IjE4OCIgd2lkdGg9IjEwNiIgaGVpZ2h0PSI2MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iNSIvPgogIDx0ZXh0IHg9IjM0MSIgeT0iMjEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5Ob2RlIDM8L3RleHQ+CiAgPHRleHQgeD0iMzQxIiB5PSIyMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPjMgY29waWVzIG9mIG1ldHJpY3M8L3RleHQ+CiAgPHRleHQgeD0iMzQxIiB5PSIyNDMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPmFuZCBjb25maWcgcGVyIHNpdGU8L3RleHQ+CiAgPHJlY3QgeD0iNDYiIHk9IjI2NiIgd2lkdGg9IjE2OCIgaGVpZ2h0PSI1NCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMjJEM0VFIiByeD0iNSIvPgogIDx0ZXh0IHg9IjEzMCIgeT0iMjg4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQTVGM0ZDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5FbnZpcm9ubWVudCBBR3M8L3RleHQ+CiAgPHRleHQgeD0iMTMwIiB5PSIzMDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPjIrIGluIHpvbmUgZGMtMTwvdGV4dD4KICA8cmVjdCB4PSIyMjYiIHk9IjI2NiIgd2lkdGg9IjE2OCIgaGVpZ2h0PSI1NCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMjJEM0VFIiByeD0iNSIvPgogIDx0ZXh0IHg9IjMxMCIgeT0iMjg4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQTVGM0ZDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5DbHVzdGVyIEFHczwvdGV4dD4KICA8dGV4dCB4PSIzMTAiIHk9IjMwNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+MisgYmVoaW5kIHRoZSBsb2FkIGJhbGFuY2VyPC90ZXh0PgogIDxyZWN0IHg9IjQ2IiB5PSIzMzQiIHdpZHRoPSIzNDgiIGhlaWdodD0iNTAiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzczQkUyOCIgcng9IjUiLz4KICA8dGV4dCB4PSIyMjAiIHk9IjM1NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCI+T25lQWdlbnRzIHByZWZlciB6b25lIGRjLTE8L3RleHQ+CiAgPHRleHQgeD0iMjIwIiB5PSIzNzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPmFsdGVybmF0aXZlIHpvbmUgZGMtMiBmb3IgZmFpbG92ZXI8L3RleHQ+CgogIDwhLS0gREMtMiAtLT4KICA8cmVjdCB4PSI1MjAiIHk9IjE1MCIgd2lkdGg9IjM4MCIgaGVpZ2h0PSIyNTAiIGZpbGw9IiMxMTFDMzMiIHN0cm9rZT0iIzE0OTZGRiIgcng9IjgiLz4KICA8dGV4dCB4PSI1MzYiIHk9IjE3NCIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCI+RGF0YSBjZW50ZXIgMjwvdGV4dD4KICA8dGV4dCB4PSI4ODQiIHk9IjE3NCIgdGV4dC1hbmNob3I9ImVuZCIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+bmV0d29yayB6b25lOiBkYy0yPC90ZXh0PgogIDxyZWN0IHg9IjUzNiIgeT0iMTg4IiB3aWR0aD0iMTA2IiBoZWlnaHQ9IjYyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI1Ii8+CiAgPHRleHQgeD0iNTg5IiB5PSIyMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiPk5vZGUgNDwvdGV4dD4KICA8dGV4dCB4PSI1ODkiIHk9IjIzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+c2VydmVyLCBDYXNzYW5kcmEsPC90ZXh0PgogIDx0ZXh0IHg9IjU4OSIgeT0iMjQzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5FbGFzdGljc2VhcmNoPC90ZXh0PgogIDxyZWN0IHg9IjY1NyIgeT0iMTg4IiB3aWR0aD0iMTA2IiBoZWlnaHQ9IjYyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI1Ii8+CiAgPHRleHQgeD0iNzEwIiB5PSIyMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtd2VpZ2h0PSI3MDAiPk5vZGUgNTwvdGV4dD4KICA8dGV4dCB4PSI3MTAiIHk9IjIzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+c2FtZSBoYXJkd2FyZTwvdGV4dD4KICA8dGV4dCB4PSI3MTAiIHk9IjI0MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+YXMgZXZlcnkgbm9kZTwvdGV4dD4KICA8cmVjdCB4PSI3NzgiIHk9IjE4OCIgd2lkdGg9IjEwNiIgaGVpZ2h0PSI2MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iNSIvPgogIDx0ZXh0IHg9IjgzMSIgeT0iMjEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5Ob2RlIDY8L3RleHQ+CiAgPHRleHQgeD0iODMxIiB5PSIyMzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPjMgY29waWVzIG9mIG1ldHJpY3M8L3RleHQ+CiAgPHRleHQgeD0iODMxIiB5PSIyNDMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPmFuZCBjb25maWcgcGVyIHNpdGU8L3RleHQ+CiAgPHJlY3QgeD0iNTM2IiB5PSIyNjYiIHdpZHRoPSIxNjgiIGhlaWdodD0iNTQiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzIyRDNFRSIgcng9IjUiLz4KICA8dGV4dCB4PSI2MjAiIHk9IjI4OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCI+RW52aXJvbm1lbnQgQUdzPC90ZXh0PgogIDx0ZXh0IHg9IjYyMCIgeT0iMzA2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj4yKyBpbiB6b25lIGRjLTI8L3RleHQ+CiAgPHJlY3QgeD0iNzE2IiB5PSIyNjYiIHdpZHRoPSIxNjgiIGhlaWdodD0iNTQiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzIyRDNFRSIgcng9IjUiLz4KICA8dGV4dCB4PSI4MDAiIHk9IjI4OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCI+Q2x1c3RlciBBR3M8L3RleHQ+CiAgPHRleHQgeD0iODAwIiB5PSIzMDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPjIrIGJlaGluZCB0aGUgbG9hZCBiYWxhbmNlcjwvdGV4dD4KICA8cmVjdCB4PSI1MzYiIHk9IjMzNCIgd2lkdGg9IjM0OCIgaGVpZ2h0PSI1MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjNzNCRTI4IiByeD0iNSIvPgogIDx0ZXh0IHg9IjcxMCIgeT0iMzU1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5PbmVBZ2VudHMgcHJlZmVyIHpvbmUgZGMtMjwvdGV4dD4KICA8dGV4dCB4PSI3MTAiIHk9IjM3MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+YWx0ZXJuYXRpdmUgem9uZSBkYy0xIGZvciBmYWlsb3ZlcjwvdGV4dD4KCiAgPCEtLSBMaW5rIGJldHdlZW4gRENzIC0tPgogIDxsaW5lIHgxPSI0MTIiIHkxPSIyMTkiIHgyPSI1MTgiIHkyPSIyMTkiIHN0cm9rZT0iI0Y4RkFGQyIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItc3RhcnQ9InVybCgjYXJyb3cpIiBtYXJrZXItZW5kPSJ1cmwoI2Fycm93KSIvPgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjA2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iNzAwIj5hc3luYyBzeW5jPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj7iiaQxMDAgbXMgUlRUPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMjUyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5lbmNyeXB0ZWQgbGlua3M8L3RleHQ+CgogIDwhLS0gRm9vdGVyIC0tPgogIDxyZWN0IHg9IjMwIiB5PSI0MTQiIHdpZHRoPSI4NzAiIGhlaWdodD0iNzAiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzY0NzQ4QiIgcng9IjYiLz4KICA8dGV4dCB4PSI0NiIgeT0iNDM2IiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5GYWlsb3ZlcjwvdGV4dD4KICA8dGV4dCB4PSI0NiIgeT0iNDU0IiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj4yKyBDYXNzYW5kcmEgb3IgRWxhc3RpY3NlYXJjaCBub2RlcyBpbiBvbmUgc2l0ZSBkb3duIDE1IG1pbnV0ZXM6IE1pc3Npb24gQ29udHJvbCBzdG9wcyB0aGF0IHNpdGUgYW5kIHRoZSBvdGhlciB0YWtlcyBvdmVyLjwvdGV4dD4KICA8dGV4dCB4PSI0NiIgeT0iNDcyIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5ObyBtYW51YWwgZmFpbG92ZXIuIERpc2Nvbm5lY3Rpb25zIHVwIHRvIDcyIGhvdXJzIHJlcGFpciBhdXRvbWF0aWNhbGx5OyBiZXlvbmQgdGhhdCwgcmVidWlsZCB0aGUgc2l0ZSBvciByZWNvdmVyIGZyb20gYmFja3VwLjwvdGV4dD4KPC9zdmc+Cg==" alt="Premium High Availability across two data centers" /></p>
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Element | Data center 1 | Data center 2 |
+|---------|---------------|---------------|
+| Cluster nodes | 3+ nodes, same hardware, 3 copies of metrics and configuration | The same number and hardware |
+| Network zone | dc-1 (alternative: dc-2) | dc-2 (alternative: dc-1) |
+| Environment ActiveGates | 2+ in zone dc-1 | 2+ in zone dc-2 |
+| Cluster ActiveGates | 2+ behind the load balancer | 2+ behind the load balancer |
+| Between sites | Asynchronous sync, 100 ms RTT or less, encrypted links | |
+| Mission Control | Health check every minute from each node; fails a site over when 2+ Cassandra or Elasticsearch nodes are down for 15 minutes | |
+-->
+<p><strong>Zones keep traffic local and give it somewhere to go.</strong> <em>&quot;PHA uses network zones to route telemetry to Cluster nodes in different DCs. Network zones let OneAgents and ActiveGates prefer local routes while retaining the ability to fail over to another DC during an outage.&quot;</em> Give each site its own zone, and make the other site's zone its alternative: <em>&quot;For each network zone, you can configure one or more alternative zones—network zones that OneAgents should use when no ActiveGate from the primary zone is available.&quot;</em></p>
+<p><strong>ActiveGates must reach both sites.</strong> <em>&quot;Although PHA optimizes traffic between the data centers, ActiveGates should send data to both data centers for redundancy.&quot;</em> Where an application runs active-passive, <em>&quot;keep ActiveGates active in the passive portions of the deployment&quot;</em>. Run at least two of each ActiveGate job in each site, sized so the survivors carry the load (DTM-04 §4). DTM-04 §8 covers adding an ActiveGate to a pool.</p>
+<p><strong>Put a load balancer in front of the web UI.</strong> <em>&quot;For Managed Clusters deployed in two data centers (using the Premium High Availability feature), Dynatrace recommends adding a load balancer that can optimize user access and handle failover across data centers.&quot;</em> Its target list must follow every node change: <em>&quot;This list needs to be updated after node join or removal&quot;</em> (DTM-14 §4).</p>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/manage/network-zones-classic/network-zones-basic-info">Network zones basic info (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/add-data-center">Add a data center (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/managed-load-balancing-explained">Load balancing explained (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/set-up-load-balancer">Set up a load balancer (DT docs)</a></sub></li>
+<li><sub><strong>Derived:</strong> &quot;two of each job per site&quot; applies DTM-04 §4's rule to each data center.</sub></li>
+</ul>
+</blockquote>
+<p><a id="failover"></a></p>
+<h2>8. Failover and Recovery</h2>
+<table>
+<thead>
+<tr>
+<th>Fact</th>
+<th>Source wording</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mission Control controls failover; nothing local replaces it</td>
+<td><em>&quot;There is no manual or local failover option that bypasses MC.&quot;</em></td>
+</tr>
+<tr>
+<td>Trigger: 2+ Elasticsearch or Cassandra nodes in one site down for 15 minutes</td>
+<td><em>&quot;The Elasticsearch or Cassandra nodes must be down for 15 minutes for the failover mechanism to start.&quot;</em></td>
+</tr>
+<tr>
+<td>Elasticsearch RED status alone doesn't trigger it</td>
+<td><em>&quot;No. Dynatrace reacts only to Elasticsearch down status.&quot;</em></td>
+</tr>
+<tr>
+<td>Automatic recovery covers outages between 15 minutes and 72 hours</td>
+<td>Mission Control <em>&quot;detects Elasticsearch or Cassandra node outages longer than 15 minutes and shorter than 72 hours.&quot;</em></td>
+</tr>
+<tr>
+<td>Network zones route telemetry between the sites</td>
+<td>§7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Mission Control decides, and only Mission Control.</strong> <em>&quot;Every minute, each Nodekeeper sends a health check to Mission Control.&quot;</em> <em>&quot;If Mission Control (MC) detects that two or more Elasticsearch or Cassandra nodes in a data center (DC) are down for 15 minutes, MC automatically stops the server processes in that DC. MC then marks the DC as unhealthy.&quot;</em> There is no button to press: <em>&quot;There is no manual or local failover option that bypasses MC.&quot;</em> The other site must be fit to take over: <em>&quot;To transfer responsibility to another DC, it must be healthy at the time of failover.&quot;</em></p>
+<p><strong>If Mission Control can't be reached,</strong> <em>&quot;Without access to MC, the secondary DC doesn't autonomously detect that it needs to take over.&quot;</em> The surviving site can still serve, but only if the failed one is fully down: <em>&quot;Shut down any nodes that are still running in the failed DC.&quot;</em> Write that into the runbook as a step with an owner.</p>
+<p><strong>Up to 72 hours, it heals itself.</strong> <em>&quot;PHA automatically repairs network disconnections of up to 72 hours between DCs.&quot;</em> Where Cassandra was down for three hours or more, Nodekeepers also run Cassandra repairs (DTM-12 §8). The repair runs once: <em>&quot;The repair process runs only once, even if it fails.&quot;</em> After the repair, <em>&quot;After 30 minutes, Mission Control requests the Nodekeepers to change the responsibility override&quot;</em>, and the cluster returns to normal.</p>
+<p><strong>Past 72 hours, rebuild.</strong> <em>&quot;After 72 hours, Mission Control marks the Managed Cluster as not repaired after failover. Such a Managed Cluster is not reliable.&quot;</em> You then <em>&quot;must restore or recreate the failed DC from either an operational DC or a backup.&quot;</em></p>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>When</th>
+<th>What it costs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Rebuild from the surviving site</strong></td>
+<td>The other site is healthy</td>
+<td>Several hours: <em>&quot;the rebuild can take several hours.&quot;</em> The rebuilt site keeps the lost site's name: <em>&quot;During recovery to Target-DC, use the same name as the lost data center.&quot;</em></td>
+</tr>
+<tr>
+<td><strong>Recover from backup</strong></td>
+<td>No healthy site to rebuild from</td>
+<td>A full outage: <em>&quot;Uninstall Dynatrace Managed on the nodes that still run, and then restore the data center from the backup.&quot;</em></td>
+</tr>
+</tbody>
+</table>
+<p>DTM-16 §7 covers the failover sequence from the backup and disaster-recovery side.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover">Multi-data center failover (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-data-center">Recover from another data center (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/rebuild-data-center">Rebuild data center (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-backup">Recover from a backup (DT docs)</a></sub></li>
+<li><sub><strong>Derived:</strong> &quot;a full outage&quot; follows from the backup path's uninstalling the nodes that still run.</sub></li>
+</ul>
+</blockquote>
+<p><a id="day-2"></a></p>
+<h2>9. Day-2 Operations</h2>
+<h3>9.1 Grow in matched steps of three per data center</h3>
+<p>Keep both sites the same size at every planned stopping point, and grow each site by three nodes at a time: 3, 6, 9 … up to 21 nodes per data center. This is the node table on the PHA rack-awareness page. <em>&quot;Each data center holds exactly three racks, matching the replication factor of Dynatrace data storage.&quot;</em> Its rows run from three nodes per data center (<em>&quot;Not recommended, because rack awareness adds no failover tolerance&quot;</em>) up to 21 (<em>&quot;Maximum—21 nodes per DC&quot;</em>). Steps of three keep the racks even, if you add rack awareness now or later. <em>&quot;Dynatrace doesn't enforce a specific number of nodes per rack&quot;</em>, so holding to this plan is yours to do.</p>
+<table>
+<thead>
+<tr>
+<th>Nodes per data center</th>
+<th>Total nodes</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>6</td>
+<td>The PHA minimum</td>
+</tr>
+<tr>
+<td>6</td>
+<td>12</td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td>18</td>
+<td><em>&quot;Dynatrace recommends three nodes per rack for production deployments—nine nodes per DC, 18 total.&quot;</em></td>
+</tr>
+<tr>
+<td>12, 15, 18</td>
+<td>24, 30, 36</td>
+<td>Growing for capacity</td>
+</tr>
+<tr>
+<td>21</td>
+<td>42</td>
+<td>The maximum, from Managed 1.348</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Add one node at a time, across the whole cluster.</strong> <em>&quot;Only one node operation runs at a time across the whole Managed Cluster, so plan the two data centers sequentially.&quot;</em> Each node must finish joining first: <em>&quot;You can't add more Cluster nodes until synchronization completes.&quot;</em> The sites are briefly unequal while a step is under way. Finish the step before you treat the cluster as done, and <em>&quot;run the cleanup only after you add all the nodes you plan to add.&quot;</em> FAQ-29 walks through the single-site procedure.</p>
+<p><strong>Use the PHA installer flags.</strong> The generic add-node command is for a single site. On PHA, a node needs its data center: <em>&quot;Without --datacenter and --datacenter-topology, the node joins with no data center assigned, which breaks Elasticsearch discovery&quot;</em>. And <em>&quot;--datacenter requires --premium-ha on&quot;</em>. Managed 1.350 fixed an issue in which <em>&quot;adding a new node to a Premium High Availability (PHA) cluster failed due to incorrect selection of a seed node&quot;</em>. On an older cluster, check that fix before you grow.</p>
+<h3>9.2 Removing nodes</h3>
+<p>The rules for a single site apply across both: <em>&quot;Remove no more than one node at a time. To avoid data loss, allow 24 hours before removing any subsequent nodes.&quot;</em> Shrink in the same matched steps, so the sites stay symmetric.</p>
+<h3>9.3 Updates and backups</h3>
+<ul>
+<li><strong>Updates</strong> run node by node: <em>&quot;Run the update script for each node in sequence, one node at a time.&quot;</em> The update page says nothing specific to PHA (§11).</li>
+<li><strong>Backups</strong> are taken from one site you choose: <em>&quot;This step applies only if you have a multi-data center deployment (Premium High Availability deployment).&quot;</em> Re-enable backup after every migration or rebuild, which turns it off: <em>&quot;Turn on backup in one of the data centers. Migration turns off backup.&quot;</em></li>
+</ul>
+<h3>9.4 Web UI from the seventh node</h3>
+<p><em>&quot;web UI traffic is by default turned off when installing the thirteenth and subsequent nodes (or the seventh and subsequent nodes in a data center for Premium High Availability).&quot;</em> From a step to nine nodes per site onward, decide which nodes serve the UI, and update the load balancer to match (DTM-14 §4).</p>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/pha-rack-aware">PHA with rack awareness (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node">Add a cluster node (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/whats-new/managed/sprint-350">Managed 1.350 (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/operation/remove-a-cluster-node">Remove a cluster node (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster">Update a cluster (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster">Back up and restore a cluster (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/rebuild-data-center">Rebuild data center (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities">Configure cluster capabilities (DT docs)</a></sub></li>
+<li><sub><strong>Derived:</strong> &quot;shrink in matched steps&quot; applies the symmetry rule (§3) to removals.</sub></li>
+</ul>
+</blockquote>
+<p><a id="readiness"></a></p>
+<h2>10. Readiness Checklist</h2>
+<p>Work through rows 1–8 before the migration, rows 9–11 as acceptance after it, and rows 12–14 as standing operations.</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Area</th>
+<th>Check</th>
+<th>Good looks like</th>
+<th>§</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Sites</td>
+<td>Two data centers, each with 3+ nodes</td>
+<td>The same node count and hardware in both, disk included</td>
+<td>§3</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Hardware</td>
+<td>Resources dedicated to Dynatrace</td>
+<td><em>&quot;CPU and RAM must be exclusively available for Dynatrace.&quot;</em> <em>&quot;Turn off CPU power-saving mode.&quot;</em></td>
+<td>§3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Capacity</td>
+<td>The whole load fits with one site counted as redundancy</td>
+<td>PHA figures × every node; a one-third margin within each site</td>
+<td>§4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Network</td>
+<td>Latency, reachability and encryption between sites</td>
+<td>100 ms RTT or less; every node reaches every node; certificates in place with an owner</td>
+<td>§3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Mission Control</td>
+<td>Every node reaches Mission Control</td>
+<td><em>&quot;All Cluster nodes must be able to communicate with Mission Control to receive software updates and exchange data.&quot;</em></td>
+<td>§3, §8</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Licence</td>
+<td>The PHA entitlement</td>
+<td>Confirmed with your Dynatrace account team</td>
+<td>§3</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Network zones</td>
+<td>One zone per site, the other as its alternative</td>
+<td>Designed before the first node restart</td>
+<td>§6.1, §7</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Migration readiness</td>
+<td>Backup, updates, token, decision</td>
+<td>Fresh backup taken, then backup and automatic update off; Cluster API token ready; irreversibility signed off</td>
+<td>§6.1</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Migration complete</td>
+<td>Both sites healthy</td>
+<td>The deployment status page <em>&quot;lists both data centers with all nodes healthy.&quot;</em></td>
+<td>§6.2</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Backup</td>
+<td>Backup back on</td>
+<td>Enabled in one data center after the migration</td>
+<td>§6.2, §9.3</td>
+</tr>
+<tr>
+<td>11</td>
+<td>ActiveGates and load balancer</td>
+<td>Traffic reaches both sites</td>
+<td>2+ ActiveGates per job in each site sending to both; load balancer lists only nodes that serve the UI</td>
+<td>§7, §9.4</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Runbooks</td>
+<td>Failover, unreachable Mission Control, and past 72 hours</td>
+<td>An owner for shutting down a failed site; the rebuild and backup paths written up</td>
+<td>§8</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Growth</td>
+<td>Matched steps of three per data center</td>
+<td>One node operation at a time, with the PHA installer flags</td>
+<td>§9.1</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Monitoring</td>
+<td>Both sites watched as one cluster</td>
+<td>Cassandra and Elasticsearch node health in each site, inter-site latency, Mission Control connectivity, certificate expiry</td>
+<td>§8</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Failover can't be triggered on demand.</strong> There is no manual failover, so a failover rehearsal means creating the real trigger: two or more Cassandra or Elasticsearch nodes in one site down for 15 minutes. In community practice, teams rehearse this on a non-production PHA cluster, or plan it with Dynatrace support. Confirm with support before you take nodes down on purpose in production.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/cluster-node-ports">Cluster node ports (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/add-data-center">Add a data center (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover">Multi-data center failover (DT docs)</a>. <strong>Derived:</strong> rows 1, 3, 4 and 6–13 restate the sections named in the last column. Row 14 and the rehearsal paragraph are community practice, not documented steps.</sub></p>
+</blockquote>
+<p><a id="doc-gaps"></a></p>
+<h2>11. What the Documentation Does Not Say</h2>
+<p>Read 12/08/2026. Treat each item as a question for Dynatrace support before you rely on an answer.</p>
+<p><strong>Conflicts between pages</strong></p>
+<ul>
+<li><strong>Copy counts.</strong> The multi-data-center page says in one section that <em>&quot;The Managed Cluster maintains two copies of this data&quot;</em>. Elsewhere it says <em>&quot;PHA stores three copies of all configuration data, metrics, and user sessions in each DC.&quot;</em> The single-cluster page says <em>&quot;The Managed Cluster maintains three copies of this data&quot;</em>. This notebook uses three per site, from the PHA-specific sentence.</li>
+<li><strong>&quot;No data loss.&quot;</strong> The same page says PHA runs <em>&quot;with no data loss&quot;</em>, but also that it <em>&quot;distributes raw transaction data&quot;</em> across sites instead of copying it (§5), and that <em>&quot;Deployments operating at full capacity can drop data during a node failure.&quot;</em></li>
+<li><strong>Which nodes Cassandra repairs.</strong> The failover page says the repair runs on <em>&quot;all nodes in the unhealthy DC&quot;</em>, and in its FAQ that <em>&quot;Dynatrace repairs only the nodes that were down.&quot;</em> (DTM-12 §11).</li>
+<li><strong>The add-node command.</strong> The generic add-node page gives no PHA flags. The PHA rack-awareness page warns that a node added without them <em>&quot;joins with no data center assigned&quot;</em> (§9.1).</li>
+</ul>
+<p><strong>Not stated anywhere read</strong></p>
+<ul>
+<li>Whether nodes must be added in pairs. The docs state symmetry and one operation at a time, but no order between sites beyond <em>&quot;plan the two data centers sequentially.&quot;</em></li>
+<li>Any PHA-specific order for updates across the two sites.</li>
+<li>How many Cluster ActiveGates to run per site, and any DNS guidance for two sites.</li>
+<li>A bandwidth figure between sites, or a recovery-point figure for the raw transaction data in a lost site.</li>
+<li>Whether the migration in §6 needs downtime.</li>
+</ul>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers">Multi-data center high availability (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability">Single-cluster high availability (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover">Multi-data center failover (DT docs)</a> — <em>&quot;If Cassandra was down for three hours or more, Nodekeepers also run Cassandra repairs, one by one, on all nodes in the unhealthy DC.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node">Add a cluster node (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/pha-rack-aware">PHA with rack awareness (DT docs)</a></sub></li>
+</ul>
+</blockquote>
+<p><a id="recommendation"></a></p>
+<h2>12. Recommended Approach</h2>
+<ol>
+<li><strong>Choose PHA only to survive a whole data center.</strong> For a node or a rack, a single cluster or rack awareness is enough (§2).</li>
+<li><strong>Confirm the entitlement, the latency, the certificates and Mission Control connectivity</strong> before anything else. Each one can block the project (§3).</li>
+<li><strong>Size for twice the nodes</strong>, with PHA figures multiplied by every node in both sites, and a one-third margin within each site (§4).</li>
+<li><strong>Tell trace-heavy teams</strong> that raw transaction data is shared between sites, not copied (§5).</li>
+<li><strong>Design network zones before the migration</strong>, because the first node restart renames the embedded ActiveGate zones (§6.1, §7).</li>
+<li><strong>Migrate in one planned window</strong>, with a fresh backup, updates frozen, and data center 2 built to match. Plan the window around Cassandra replication, and re-enable backup at the end (§6).</li>
+<li><strong>Write the failover runbook for an unreachable Mission Control</strong>: who shuts down the failed site, and how (§8).</li>
+<li><strong>Grow and shrink in matched steps of three nodes per data center</strong>, one node at a time across the cluster, using the PHA installer flags (§9.1, §9.2).</li>
+<li><strong>Re-enable backup after every migration or rebuild</strong>, and update the load balancer after every node change (§9.3, §9.4).</li>
+<li><strong>Sign off the readiness checklist</strong> before the migration, again after it, and keep its operating rows current (§10).</li>
+</ol>
+<p><a id="summary"></a></p>
+<h2>13. Summary and Next Steps</h2>
+<p>PHA protects a Managed cluster against losing a data center, at the cost of a matched second site and a one-way migration. Size both sites for redundancy rather than capacity, and design network zones before you migrate. Grow in matched steps of three nodes per data center, and know which parts of failover are automatic and which are yours.</p>
+<p><strong>Related in the series:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Notebook</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DTM-01: Cluster Design Best Practices</td>
+<td>Choosing an availability model (§4)</td>
+</tr>
+<tr>
+<td>DTM-15: Capacity and Scaling</td>
+<td>PHA sizing beside the single-site figures, and the levers for growing</td>
+</tr>
+<tr>
+<td>DTM-16: Backup, Upgrade, and Disaster Recovery</td>
+<td>Failover from the disaster-recovery side (§7), and second clusters (§8), including sizing one to carry production (§8.2)</td>
+</tr>
+<tr>
+<td>DTM-04: ActiveGate Deployment on Managed</td>
+<td>ActiveGates per data center, network zones, and adding ActiveGates to a pool (§8)</td>
+</tr>
+<tr>
+<td>DTM-12: Cassandra Metrics Store Health</td>
+<td>Automatic repair after a failover</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Series map:</strong> DTM-00: The Dynatrace Managed Journey routes every notebook in this series.</p>
+<hr />
+<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official <a href="https://docs.dynatrace.com/managed">Dynatrace documentation</a>.</em></sub></p>
+
+</main>
+<script>
+
+(function () {
+  document.querySelectorAll('main table').forEach(function (t) {
+    var wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    t.parentNode.insertBefore(wrap, t);
+    wrap.appendChild(t);
+  });
+  document.querySelectorAll('pre > code').forEach(function (code) {
+    var pre = code.parentNode;
+    var block = document.createElement('div');
+    block.className = 'code-block';
+    pre.parentNode.insertBefore(block, pre);
+    block.appendChild(pre);
+    var m = /language-([\w-]+)/.exec(code.className);
+    if (m) {
+      var lang = document.createElement('span');
+      lang.className = 'lang';
+      lang.textContent = m[1];
+      block.appendChild(lang);
+    }
+    var btn = document.createElement('button');
+    btn.className = 'copy';
+    btn.type = 'button';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', function () {
+      var text = code.textContent;
+      var done = function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } finally { ta.remove(); }
+      }
+    });
+    block.appendChild(btn);
+  });
+})();
+
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # CLOUD-99: Best Practice Summary
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/05/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -114,7 +114,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 39 | Use meaningful Lambda function names | Avoid auto-generated names; use `<service>-<function>-<env>` pattern for identification | Recommended | CLOUD-04 |
 | 40 | Monitor concurrency headroom | Alert when `cloud.aws.lambda.ConcurrentExecutions.By.FunctionName` (new AWS connection) / `dt.cloud.aws.lambda.conc_executions` (classic AWS connection) exceeds 80% of account limit (default: 1,000/region) | Critical | CLOUD-04 |
 | 41 | Track cold start ratio via spans | Query `faas.coldstart == true` from spans; high ratio indicates need for provisioned concurrency or SnapStart | Recommended | CLOUD-04 |
-| 42 | Use error-to-invocation ratio, not raw error count | `error_pct = errors / invocations * 100`; alert threshold: > 1% for critical functions | Critical | CLOUD-04 |
+| 42 | Use error-to-invocation ratio, not raw error count | `error_pct = errors / invocations * 100`; alert threshold: for example > 1% for critical functions (planning example; tune to your workload) | Critical | CLOUD-04 |
 | 43 | Correlate API Gateway latency with Lambda duration | End-to-end latency = API GW overhead + Lambda duration; monitor both | Recommended | CLOUD-04 |
 | 44 | Monitor DynamoDB call duration from Lambda spans | Filter: `span.kind == "client"`, `db.system == "dynamodb"`; alert on p95 > baseline | Recommended | CLOUD-04 |
 | 45 | Set alert evaluation window longer than metric delay | Cloud metric delay (planning estimate, CLOUD-02): 5–10 min. Minimum evaluation window for Lambda alerts: 15 min | Critical | CLOUD-02 |
@@ -146,10 +146,10 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
 | 57 | Disable unused cloud service monitoring | Only enable AWS/Azure/GCP services your applications depend on; disable the rest | Critical | CLOUD-02 |
-| 58 | Tag-based filtering is the #1 cost lever | Monitor only resources tagged `dynatrace-monitored: true`; reduces both DPS and cloud API costs | Critical | CLOUD-02 |
+| 58 | Tag-based filtering is among the most effective cost levers (community practice) | Monitor only resources tagged `dynatrace-monitored: true`; reduces both DPS and cloud API costs | Critical | CLOUD-02 |
 | 59 | Disable individual metrics you do not need | Per-service metric selection in Clouds app or Settings UI | Recommended | CLOUD-02 |
 | 60 | Consider CloudWatch Metric Streams at scale (classic AWS connections only) | New AWS connections do not support it yet (CLOUD-02 §7). On a classic connection, consider it alongside polling for high-volume namespaces where `GetMetricData` cost dominates | Optional | CLOUD-02 |
-| 61 | Set bucket-level retention policies in Grail | Low-value logs: 7–14 days. Standard logs: 35 days. Compliance logs: 365+ days | Critical | CLOUD-07 |
+| 61 | Set bucket-level retention policies in Grail | For example, low-value logs: 7–14 days; standard logs: 35 days (the `default_logs` bucket's default; [lma-bucket-assignment (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-bucket-assignment): *"By default, log data is stored for 35 days in the default logs bucket"*); compliance logs: 365+ days. These are planning examples; set each bucket from your own retention requirements | Critical | CLOUD-07 |
 | 62 | Monitor log volume weekly | Query: `fetch logs, from:-7d \| filter cloud.provider == "aws" \| makeTimeseries log_count = count(), interval:1h` — investigate spikes immediately | Recommended | CLOUD-07 |
 | 63 | Rightsize overprovisioned instances | Alert threshold: CPU < 10% sustained over 24h. Action: downsize or terminate | Recommended | CLOUD-08 |
 | 64 | Identify zero-traffic services for decommission | Query services with no spans/requests over 7 days; flag as decommission candidates | Optional | CLOUD-08 |
