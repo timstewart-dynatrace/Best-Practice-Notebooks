@@ -1,6 +1,6 @@
 # SL2DT-08: Automation & GitOps
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/03/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -30,9 +30,9 @@ Automation applies both to the migration itself (programmatically import 8,000 d
 | Requirement | Details |
 |-------------|---------|
 | **Audience** | Platform engineering, DevOps, SRE |
-| **Tools** | Git, Terraform ≥1.6, Monaco 2.24.0+ (the `platformToken` auth in §4 needs it), Python 3, cloud CLIs (AWS/GCP/Azure) |
+| **Tools** | Git, Terraform ≥1.11 (the §3 S3 backend uses native locking), Monaco 2.24.0+ (the `platformToken` auth in §4 needs it), Python 3, cloud CLIs (AWS/GCP/Azure) |
 | **Dynatrace access** | Platform token for platform resources; OAuth client for IAM and Grail bucket definitions (SL2DT-03 §2, SL2DT-07 prerequisites); separate service identities for CI |
-| **Prior reading** | AUTOM-01 (Configuration automation overview), K8S-07 (GitOps for Dynatrace), `Dynatrace-NewRelic` for migration-tool patterns |
+| **Prior reading** | AUTOM-01 (Configuration automation overview), K8S-03 (GitOps for DynaKube), `Dynatrace-NewRelic` for migration-tool patterns |
 
 <a id="outputs"></a>
 ## 1. What You'll Produce
@@ -72,7 +72,7 @@ terraform {
   required_providers {
     dynatrace = {
       source  = "dynatrace-oss/dynatrace"
-      version = "~> 1.60"
+      version = "~> 1.77"
     }
   }
 }
@@ -94,7 +94,7 @@ The argument is `platform_token`. A platform token does not cover everything thi
 
 ### Organizing Modules
 
-```
+```text
 terraform/
 ├── modules/
 │   ├── bucket/             # Grail buckets
@@ -132,7 +132,7 @@ module "iam_prod_readers" {
 
 ### State Management
 
-Use a remote backend (S3 + DynamoDB lock, or GCS, or Terraform Cloud):
+Use a remote backend (S3 with native locking, Terraform 1.11+; or GCS, or Terraform Cloud):
 
 ```hcl
 terraform {
@@ -140,12 +140,14 @@ terraform {
     bucket         = "tfstate-dynatrace-migration"
     key            = "prod/dynatrace.tfstate"
     region         = "us-east-1"
-    dynamodb_table = "tfstate-lock"
+    use_lockfile   = true # S3-native locking; DynamoDB-based locking is deprecated
   }
 }
 ```
 
 **Never** commit `.tfstate` files to git.
+
+> <sub>**Sources:** [S3 backend (HashiCorp)](https://developer.hashicorp.com/terraform/language/backend/s3) — *"DynamoDB-based locking is deprecated and will be removed in a future minor version."*; [Terraform v1.11.0 release notes (HashiCorp GitHub)](https://github.com/hashicorp/terraform/releases/tag/v1.11.0) — *"S3 native state locking is now generally available."*</sub>
 
 <a id="monaco"></a>
 ## 4. Monaco — Bulk Config Promotion
@@ -239,8 +241,8 @@ If you have 2,000 translated dashboards, iterating via Terraform's `dynatrace_do
 | Stage | Trigger | What runs | Output |
 |-------|---------|-----------|--------|
 | 1 PR opened | Developer pushes feature branch | — | PR created |
-| 2 Validate | PR event | Lint + schema check + DQL syntax | Pass/fail gate |
-| 3 Plan | After validate passes | terraform plan + monaco dry-run | Posted as PR comment |
+| 2 Validate | PR event | Lint + schema check + DQL syntax + monaco dry-run | Pass/fail gate |
+| 3 Plan | After validate passes | terraform plan | Posted as PR comment |
 | 4 Review | Plan posted | Human approval required for prod | CODEOWNERS + required reviews |
 | 5 Apply | Push to main | terraform apply + monaco deploy | Deployed to target env |
 For environments where SVG doesn't render
@@ -279,7 +281,7 @@ jobs:
           curl -L https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/latest/download/monaco-linux-amd64 -o monaco
           chmod +x monaco
           sudo mv monaco /usr/local/bin/
-      - run: monaco deploy monaco/manifest.yaml --dry-run   # no tenant contact, but the manifest's variables must be set
+      - run: monaco deploy monaco/manifest.yaml --group production --dry-run   # no tenant contact, but the group's variables must be set
       - uses: hashicorp/setup-terraform@v3
       - run: |
           cd terraform/envs/prod
@@ -339,12 +341,13 @@ Platform Tokens and API keys live in:
 
 Never commit tokens. Every `*.env` file goes in `.gitignore`.
 
-The workflow-level `env:` above hands each job what it needs. Terraform reads a `TF_VAR_<name>` environment variable as the value of the declared variable `<name>`, so the provider block in §3 gets its URL, platform token and OAuth client without a `.tfvars` file. The S3 backend reads `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Monaco reads the variables the manifest in §4 names, even for a dry-run, which contacts no tenant but stops when one of them is missing. `ubuntu-latest` has no `monaco` binary, so each job that runs it installs it first.
+The workflow-level `env:` above hands each job what it needs. Terraform reads a `TF_VAR_<name>` environment variable as the value of the declared variable `<name>`, so the provider block in §3 gets its URL, platform token and OAuth client without a `.tfvars` file. The S3 backend reads `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Monaco reads the variables the manifest in §4 names, even for a dry-run, which contacts no tenant but stops when one of them is missing. Without `--group` or `--environment` it uses every environment in the manifest, preprod included, so the validate job scopes the dry-run to the `production` group whose variables the workflow sets, as §4 does. `ubuntu-latest` has no `monaco` binary, so each job that runs it installs it first.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Input variables (HashiCorp)](https://developer.hashicorp.com/terraform/language/values/variables) — *"You can set environment variables using the TF_VAR_ prefix to a variable name"*</sub>
 > - <sub>[S3 backend (HashiCorp)](https://developer.hashicorp.com/terraform/language/backend/s3) — *"This can also be sourced from the AWS_ACCESS_KEY_ID environment variable"*</sub>
 > - <sub>[manifest_loader.go, Monaco v2.31.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/pkg/manifest/loader/manifest_loader.go) — *"environment variable %q could not be found"*</sub>
+> - <sub>[Monaco commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas) — *"If neither --group nor --environment is present, all environments are used."*</sub>
 > - <sub>[Contexts reference (GitHub Docs)](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts)</sub>
 
 **Workload identity federation (SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout)).** A CI job or other workload that already has its own identity — a GitHub Actions job, an Azure VM with a managed identity, a Kubernetes pod with a projected service account token — can call the Dynatrace API with a short-lived token from its own identity provider, which Dynatrace maps to a service user through a trust policy. That removes the stored Dynatrace secret altogether. The feature page carries a *Preview* label and says *"Workload identity federation is an Early Access feature."* — access is requested through the Preview program. Check that 1.348 has reached your tenant and that your tenant has Early Access; until then, the CI secret stores above remain the working path.
@@ -411,8 +414,8 @@ def validate_dashboard(dt_config) -> list[str]:
     """
     problems = []
 
-    if dt_config.get("version") != 13:
-        problems.append(f"version is {dt_config.get('version')!r}, expected 13")
+    if dt_config.get("version") != 21:   # docs: "Use 21 for new dashboards."
+        problems.append(f"version is {dt_config.get('version')!r}, expected 21")
 
     tiles = dt_config.get("tiles")
     layouts = dt_config.get("layouts")
@@ -509,7 +512,7 @@ Critical pattern — every HTTP call must pick the right header:
 
 `dt0s01.` is not an OAuth token: it is the account SCIM token — *"This is an API token. It's used as an authorization method: a valid token allows the user to make changes within the Dynatrace account through SCIM."* The OAuth prefix is `dt0s02`: *"OAuth2 Clients created by users through Account Management to be used with Dynatrace Apps and Account Management API."*
 
-> <sub>**Sources:** [Dynatrace API authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication), [Create a document (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post) — *"The binary content of this document. Its exact type is taken from the Content-Type header, which is thus mandatory."*</sub>
+> <sub>**Sources:** [Dynatrace API authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication), [Dashboard document structure (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards) — *"Schema version. Use 21 for new dashboards."*, [Create a document (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post) — *"The binary content of this document. Its exact type is taken from the Content-Type header, which is thus mandatory."*</sub>
 
 Wrong scheme → `401 Unsupported authorization scheme`, even with every scope.
 

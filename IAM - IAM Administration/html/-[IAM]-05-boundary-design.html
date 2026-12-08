@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-05: Boundary Design Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Controlling Data Visibility with Boundaries</h2>
 <p>Boundaries determine <strong>what data</strong> users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.</p>
@@ -623,17 +623,20 @@ ALLOW environment:roles:manage-settings, environment:roles:viewer;
 <td>Limits queryable time window</td>
 </tr>
 <tr>
-<td><strong>Maximum records returned</strong></td>
-<td>1,000</td>
+<td><strong>Records returned</strong></td>
+<td>1,000 by default; the caller can request more</td>
 <td>Use aggregations for larger datasets</td>
 </tr>
 <tr>
-<td><strong>Maximum response payload</strong></td>
-<td>1 MB</td>
+<td><strong>Response size</strong></td>
+<td>Can be capped by the client or the API call</td>
 <td>Large result sets may be truncated</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Tenant observation</strong> (12/06/2026): a <code>fetch logs</code> query with no record limit set returned 1,000 records and the notification <em>&quot;Your result has been limited to 1000.&quot;</em> (<code>API_RECORDS_LIMIT_ADDED</code>); with the record limit raised, 20,000 records (about 8 MB) came back untruncated. No docs page found states a fixed record or payload maximum.</sub></p>
+</blockquote>
 <h3>Default Bucket Retentions</h3>
 <table>
 <thead>

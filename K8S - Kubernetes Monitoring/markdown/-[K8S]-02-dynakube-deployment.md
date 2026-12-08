@@ -1,6 +1,6 @@
 # K8S-02: DynaKube Operator Deployment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/07/2026
 
 ## Installing and Configuring the Dynatrace Operator
 The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and deployment modes for different use cases.
@@ -167,17 +167,19 @@ helm install dynatrace-operator dynatrace/dynatrace-operator \
 | `dynatrace-operator` | Deployment | Reconciles DynaKube CRs |
 | `dynatrace-webhook` | Deployment | Admission webhook — performs code-module injection |
 | `dynatrace-oneagent-csi-driver` | DaemonSet | Serves OneAgent code modules to pods as volumes (when `csidriver.enabled: true`) |
-| `webhook-cert-generator` | init container | Creates the `dynatrace-webhook-certs` secret the webhook needs before it can start (Operator 1.10.0+) |
+| `webhook-cert-generator` | init container | Creates the `dynatrace-webhook-certs` secret the webhook needs before it can start (Operator 1.10.0+). *"webhook-cert-generator is skipped on OpenShift and OLM marketplace installations"* |
 | `crd-storage-migrator` | init container | Migrates stored DynaKube objects to the current CRD storage version (Operator 1.10.0+) |
 
 Naming the two init containers matters during triage: an operator pod stuck at `Init:0/1` is waiting on one of them, and
 
 ```bash
-kubectl -n dynatrace get pod -l app.kubernetes.io/name=dynatrace-operator \
+kubectl -n dynatrace get pod -l app.kubernetes.io/name=dynatrace-operator,app.kubernetes.io/component=operator \
   -o jsonpath='{.items[*].spec.initContainers[*].name}'
 ```
 
-tells you which is present. K8S-09 §2 maps each to its failure mode.
+tells you which is present. The `component=operator` selector matters: the CSI driver and webhook pods carry the same `app.kubernetes.io/name` label, and without it the output also lists each CSI pod's `csi-init`. K8S-09 §2 maps each to its failure mode.
+
+> <sub>**Sources:** [Operator 1.10.0 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-0) — *"webhook-cert-generator is skipped on OpenShift and OLM marketplace installations"*, [kubernetes-csi.yaml v1.10.4 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases/download/v1.10.4/kubernetes-csi.yaml). **Derived:** pod labels and init containers read from the release manifest.</sub>
 
 ### Install with Custom Values
 
@@ -487,9 +489,11 @@ DynaKube feature flags:
 spec:
   oneAgent:
     cloudNativeFullStack:
-      # Note: ONEAGENT_ENABLE_VOLUME_STORAGE defaults to true when CSI driver
-      # is enabled — no need to set explicitly
+      # The docs ask for ONEAGENT_ENABLE_VOLUME_STORAGE only "If you deploy Dynatrace
+      # in classicFullStack or hostMonitoring without Dynatrace Operator CSI driver"
 ```
+
+> <sub>**Sources:** [supported-technologies (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/supported-technologies).</sub>
 
 ### Templates Configuration
 
@@ -595,7 +599,8 @@ fetch dt.entity.kubernetes_cluster
 //   smartscapeNodes "K8S_CLUSTER"
 //   | fields name, tags
 //   | sort name asc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 // Note: on Smartscape, `tags` is a record of tag key -> value (dictionary: "Note that rule-based
 // tags do not exist in the new model."). Classic rule-based tags such as dt.owner:... do not appear
@@ -691,7 +696,7 @@ Dynatrace publishes Kubernetes compatibility per **Kubernetes version**, not per
 
 | Operator Version | Notes |
 |------------------|-------|
-| 1.11.x | **Newest line: v1.11.1** (released 10/22/2026; it fixes CVE-2026-111943, and its [release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1) say *"We recommend that you upgrade to this version."*). v1.11.0 (released 10/01/2026) removes `v1beta4` from the CRD; adds image-volume injection, `spec.kubernetesMonitoring` (size the two ActiveGate StatefulSets inside one DynaKube — when you consolidate onto it, *"cluster registration is not configured automatically. Add registration: {} to keep your cluster registered in Dynatrace"*; a custom name set by the `automatic-kubernetes-api-monitoring-cluster-name` annotation moves to `kubernetesMonitoring.registration.clusterName`; delete the old Kubernetes-monitoring DynaKube only after the `KubernetesMonitoringAvailable` condition returns `True`, per [Consolidate Kubernetes monitoring into a single DynaKube (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/double-dynakube-to-single)), and workload/pod labels and annotations as enrichment sources. Minimum version for a direct upgrade: 1.6.0. Review the release notes for every minor version you cross before adopting it. |
+| 1.11.x | **Newest line: v1.11.1** (released 10/22/2026; it fixes CVE-2026-111943, and its [release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1) say *"We recommend that you upgrade to this version."*). v1.11.0 (released 10/01/2026) removes `v1beta4` from the CRD; adds image-volume injection, `spec.kubernetesMonitoring` (size the two ActiveGate StatefulSets inside one DynaKube — when you consolidate onto it, *"cluster registration is not configured automatically. Add registration: {} to keep your cluster registered in Dynatrace"*; a custom name set by the `automatic-kubernetes-api-monitoring-cluster-name` annotation moves to `kubernetesMonitoring.registration.clusterName`; delete the old Kubernetes-monitoring DynaKube only after the `KubernetesMonitoringAvailable` condition returns `True`, per [Consolidate Kubernetes monitoring into a single DynaKube (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/double-dynakube-to-single); known issue in 1.11.x, per the [Operator 1.11.1 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1): *"If your DynaKube configures both spec.kubernetesMonitoring and spec.trustedCAs, Kubernetes monitoring doesn't use the custom CA certificates from spec.trustedCAs"* — if you set `spec.trustedCAs`, *"Configure Kubernetes monitoring with the kubernetes-monitoring capability in spec.activeGate instead of spec.kubernetesMonitoring"* (K8S-09 §2)), and workload/pod labels and annotations as enrichment sources. Minimum version for a direct upgrade: 1.6.0. Review the release notes for every minor version you cross before adopting it. |
 | 1.10.x | **Validated pin in this series: v1.10.4** (October 22, 2026). It carries every 1.10.x fix. **1.10.3** (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and **1.10.4** fixes CVE-2026-111943 — its release notes say *"We recommend that you upgrade to this version."* [1.10.4 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4) is *"released only on GitHub (Helm and manifests)"*; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. Chart defaults (`values.yaml`) and the served DynaKube API versions are the same as in 1.10.2. **v1.10.2** (July 30, 2026) fixed a workload/namespace **tagging-precedence regression** (now only the first matching rule per key applies — a behaviour change, see K8S-10), `dynatrace-webhook` `CrashLoopBackOff` on gVisor nodes, and injected pods hanging on the OneAgent-binary download (timeout raised to 15 min); it also logs metadata-enrichment rules it cannot apply instead of dropping them silently. **Earlier 1.10.x pins keep running** until you upgrade — estates adopt on their own schedule — but lack the CSI cleanup and CVE fixes; v1.10.1 is also subject to the OpenShift-manifest caveat in K8S-09 §2. **Skip 1.10.0** — its own release notes advise skipping it (auto-update defect) and it is flagged `prerelease: true` on the GitHub releases page. Release notes per tag: [Operator releases (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases) |
 
 > **Older lines got the same CVE fix — GitHub only.** CVE-2026-111943 is also fixed in [**1.9.2** (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-2) (October 22, 2026), [**1.8.2** (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-8-2) (October 28, 2026) and [**1.7.4** (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-7-4) (November 3, 2026). Each *"will not be published to OperatorHub or supported cloud marketplaces"* — installs from those get the fix in 1.11.1. 1.7.4 has no FIPS-compliant image (*"If you need a FIPS-compliant image, upgrade to version 1.9.2 instead."*). 1.8.2 and 1.7.4 also exclude the CRD storage migration job's pods from code-module injection. A cluster pinned to one of these lines can take the patch without crossing a minor version. Moving up to 1.10.4 or 1.11.1 still means reading the breaking changes of every minor version on the way.

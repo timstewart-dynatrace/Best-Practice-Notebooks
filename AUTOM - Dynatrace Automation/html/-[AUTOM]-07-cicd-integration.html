@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-07: CI/CD Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <p>CI/CD integration brings software development practices to Dynatrace configuration management. By storing configs in Git and deploying via pipelines, teams gain version control, review processes, and automated deployments.</p>
 <hr />
@@ -236,7 +236,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Authentication</td>
-<td>API Token + Platform Token for full coverage (see AUTOM-04)</td>
+<td>API Token + Platform Token for classic and platform resources, plus an OAuth client for IAM (see AUTOM-04)</td>
 </tr>
 <tr>
 <td>HashiCorp Vault</td>
@@ -249,7 +249,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>Token Types Reminder</h3>
-<p>As of Dynatrace Terraform provider <strong>v1.88.0</strong>, synthetic monitors and classic SLOs (<code>dynatrace_slo</code>, <code>dynatrace_slo_v2</code>) require a classic <strong>API Token</strong> (<code>dt0c01</code>); the platform SLO resource <code>dynatrace_platform_slo</code> uses OAuth. For full resource coverage in pipelines, use <strong>Platform Token + API Token</strong> together. See AUTOM-04: Terraform Provider for details.</p>
+<p>As of Dynatrace Terraform provider <strong>v1.88.0</strong>, synthetic monitors and classic SLOs (<code>dynatrace_slo</code>, <code>dynatrace_slo_v2</code>) require a classic <strong>API Token</strong> (<code>dt0c01</code>); the platform SLO resource <code>dynatrace_platform_slo</code> uses OAuth. For classic and platform resources in pipelines, use <strong>Platform Token + API Token</strong> together; IAM resources also need an OAuth client (<code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code> / <code>DT_ACCOUNT_ID</code>). See AUTOM-04: Terraform Provider for details.</p>
 <hr />
 <h2>Learning Objectives</h2>
 <p>By the end of this notebook, you will:</p>
@@ -319,7 +319,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="gitops-fundamentals"></a></p>
 <h2>2. GitOps Fundamentals</h2>
 <h3>Repository Structure</h3>
-<pre><code>dynatrace-config/
+<pre><code class="language-text">dynatrace-config/
 ├── .github/
 │   └── workflows/
 │       ├── validate.yml
@@ -466,7 +466,7 @@ jobs:
 <hr />
 <p><a id="terraform-combined-auth"></a></p>
 <h3>Terraform Workflow with Combined Auth</h3>
-<p>For Terraform-based deployments, use <strong>Platform Token + API Token</strong> together for full resource coverage. The provider automatically routes each resource to the correct token.</p>
+<p>For Terraform-based deployments, use <strong>Platform Token + API Token</strong> together for classic and platform resources; IAM resources also need an OAuth client (<code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code> / <code>DT_ACCOUNT_ID</code>). The provider automatically routes each resource to the correct token.</p>
 <pre><code class="language-yaml">name: Terraform Dynatrace
 
 on:
@@ -601,7 +601,7 @@ jobs:
           DYNATRACE_HTTP_OAUTH_PREFERENCE: &quot;true&quot;
 </code></pre>
 <p><strong>Vault path structure per team per tenant:</strong></p>
-<pre><code>secret/
+<pre><code class="language-text">secret/
 └── dynatrace/
     ├── dev/
     │   ├── platform_token    # dt0s16 for dev tenant
@@ -816,7 +816,7 @@ main = rule {
 <p><strong>Unlike the first Conftest allowlist, these six types carry forward at upgrade</strong> — none of their schemas is on the removed-schemas list. Still adjust the list to what your teams actually create.</p>
 </blockquote>
 <blockquote>
-<p><strong>Important — Sentinel Limitations:</strong> Sentinel evaluates Terraform <strong>plans</strong> — it does not grant or restrict Dynatrace API access at runtime. It cannot reduce the permissions of a token that has broad scope. If a pipeline token can write all Synthetic monitors, Sentinel cannot narrow that. Use <strong>Dynatrace IAM policies</strong> (see <strong>AUTOM-04: IAM Policy Management</strong>) for platform-level access control, and Sentinel for pipeline-level governance. Sentinel runs only in <strong>HCP Terraform</strong> and <strong>Terraform Enterprise</strong> — it is not available in open-source Terraform, GitHub Actions, or plain CI runners. For those environments use <strong>OPA/Conftest</strong> as shown above; HCP Terraform can also run OPA policy sets natively — its <a href="https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement">policy enforcement overview (HashiCorp)</a> lists <em>&quot;OPA: Open Policy Agent with Rego language&quot;</em> among its frameworks.</p>
+<p><strong>Important — Sentinel Limitations:</strong> Sentinel evaluates Terraform <strong>plans</strong> — it does not grant or restrict Dynatrace API access at runtime. It cannot reduce the permissions of a token that has broad scope. If a pipeline token can write all Synthetic monitors, Sentinel cannot narrow that. Use <strong>Dynatrace IAM policies</strong> (see <strong>AUTOM-04: IAM Policy Management</strong>) for platform-level access control, and Sentinel for pipeline-level governance. Sentinel runs only in <strong>HCP Terraform</strong> and <strong>Terraform Enterprise</strong> — it is not available in open-source Terraform, GitHub Actions, or plain CI runners. For those environments use <strong>OPA/Conftest</strong> as shown above; HCP Terraform can also run OPA policy sets natively — its <a href="https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement">policy enforcement overview (HashiCorp)</a> lists <em>&quot;OPA: Open Policy Agent with Rego language&quot;</em> among its frameworks. The same page lists a third, HashiCorp's native <em>&quot;Terraform policy: Native HCL-based policy framework&quot;</em>: <em>&quot;You can use Terraform policy with both workspaces and Stacks. Sentinel and OPA policy sets only support workspaces.&quot;</em> and <em>&quot;Terraform policy requires Terraform v1.17 or later.&quot;</em></p>
 </blockquote>
 <hr />
 <p><a id="drift-detection"></a></p>
@@ -2082,7 +2082,7 @@ spec:
       - CreateNamespace=true
 </code></pre>
 <p><strong>Repository structure for Dynatrace Operator:</strong></p>
-<pre><code>dynatrace/
+<pre><code class="language-text">dynatrace/
 ├── kustomization.yaml
 ├── namespace.yaml
 ├── operator.yaml          # Dynatrace Operator deployment
@@ -2251,7 +2251,7 @@ spec:
 </blockquote>
 <h3>Multi-Cluster Deployment Pattern</h3>
 <p>For organizations with multiple Kubernetes clusters:</p>
-<pre><code>platform-gitops/
+<pre><code class="language-text">platform-gitops/
 ├── clusters/
 │   ├── production-east/
 │   │   └── dynatrace/
@@ -2725,7 +2725,7 @@ SVC_USER_ID=&quot;${SVC_USER_IDS[${INDEX}]}&quot;
 </tr>
 <tr>
 <td><strong>Combined auth</strong></td>
-<td>Use Platform Token + API Token for full resource coverage (v1.88.0)</td>
+<td>Use Platform Token + API Token for classic and platform resources, plus an OAuth client for IAM (v1.88.0)</td>
 </tr>
 <tr>
 <td><strong>Policy-as-code</strong></td>
@@ -2952,19 +2952,16 @@ SVC_USER_ID=&quot;${SVC_USER_IDS[${INDEX}]}&quot;
 </tbody>
 </table>
 <p>Pipeline B <strong>can only do what Pipeline A has granted</strong>. Its OAuth client's effective permissions are bounded by the IAM policies, group memberships, and environment scoping that Pipeline A defined.</p>
-<pre><code>Pipeline A (IAM)                        Pipeline B (Config)
-─────────────────                       ──────────────────
-Platform team manages                   LOB teams submit PRs
-  ↓                                       ↓
-Creates service users,                  Middleman repo validates
-groups, policies, OAuth clients           ↓
-  ↓                                     Sentinel/OPA enforces boundaries
-Dynatrace IAM                            ↓
-  ↓                                     OAuth client (scoped by Pipeline A)
-Grants scoped permissions    ──────→      ↓
-                                        Dynatrace Config
-                                        (+ brokered API token for synthetics)
-</code></pre>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KCiAgPCEtLSBUaXRsZSAtLT4KICA8dGV4dCB4PSI0NjUiIHk9IjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iNzAwIj5UaGUgVHdvLVBpcGVsaW5lIE1vZGVsPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTIiPlBpcGVsaW5lIEEgY3JlYXRlcyB0aGUgaWRlbnRpdGllcyBhbmQgcGVybWlzc2lvbnMuIFBpcGVsaW5lIEIgb3BlcmF0ZXMgdW5kZXIgdGhvc2UgZ3JhbnRzLjwvdGV4dD4KCiAgPGRlZnM+CiAgICA8bWFya2VyIGlkPSJhcnItYSIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNiIgbWFya2VySGVpZ2h0PSI2IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+PHBhdGggZD0iTSAwIDAgTCAxMCA1IEwgMCAxMCB6IiBmaWxsPSIjQTc4QkZBIi8+PC9tYXJrZXI+CiAgICA8bWFya2VyIGlkPSJhcnItYiIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNiIgbWFya2VySGVpZ2h0PSI2IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+PHBhdGggZD0iTSAwIDAgTCAxMCA1IEwgMCAxMCB6IiBmaWxsPSIjMTQ5NkZGIi8+PC9tYXJrZXI+CiAgICA8bWFya2VyIGlkPSJhcnItZyIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI5IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+PHBhdGggZD0iTSAwIDAgTCAxMCA1IEwgMCAxMCB6IiBmaWxsPSIjRkZCODAwIi8+PC9tYXJrZXI+CiAgPC9kZWZzPgoKICA8IS0tID09PT09PT09PT09PSBQSVBFTElORSBBIChsZWZ0KSA9PT09PT09PT09PT0gLS0+CiAgPHJlY3QgeD0iMzAiIHk9IjY2IiB3aWR0aD0iMzgwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iI0E3OEJGQSIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSIyMjAiIHk9Ijk0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRERENkZFIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIj5QaXBlbGluZSBBIOKAlCBJQU0gKCJXaG8gY2FuIGRvIHdoYXQiKTwvdGV4dD4KICA8cmVjdCB4PSI2MCIgeT0iMTIyIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjUyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNBNzhCRkEiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNiIvPgogIDx0ZXh0IHg9IjIyMCIgeT0iMTQ0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRERENkZFIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5QbGF0Zm9ybSB0ZWFtIG1hbmFnZXM8L3RleHQ+CiAgPHRleHQgeD0iMjIwIiB5PSIxNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPkNlbnRyYWwgUGxhdGZvcm0gLyBPYnNlcnZhYmlsaXR5IHRlYW08L3RleHQ+CiAgPGxpbmUgeDE9IjIyMCIgeTE9IjE3NiIgeDI9IjIyMCIgeTI9IjE5MCIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyLWEpIi8+CiAgPHJlY3QgeD0iNjAiIHk9IjE5MiIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI1MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSIyMjAiIHk9IjIxNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0RERDZGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+Q3JlYXRlcyBpZGVudGl0aWVzIGFuZCBwb2xpY2llczwvdGV4dD4KICA8dGV4dCB4PSIyMjAiIHk9IjIzMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+U2VydmljZSB1c2VycyDCtyBncm91cHMgwrcgcG9saWNpZXMgwrcgT0F1dGggY2xpZW50czwvdGV4dD4KICA8bGluZSB4MT0iMjIwIiB5MT0iMjQ2IiB4Mj0iMjIwIiB5Mj0iMjYwIiBzdHJva2U9IiNBNzhCRkEiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnItYSkiLz4KICA8cmVjdCB4PSI2MCIgeT0iMjYyIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjUyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNBNzhCRkEiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNiIvPgogIDx0ZXh0IHg9IjIyMCIgeT0iMjg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRERENkZFIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5EeW5hdHJhY2UgSUFNPC90ZXh0PgogIDx0ZXh0IHg9IjIyMCIgeT0iMzAyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5Hcm91cHMsIHBvbGljaWVzIGFuZCBiaW5kaW5ncyBhcHBsaWVkPC90ZXh0PgogIDxsaW5lIHgxPSIyMjAiIHkxPSIzMTYiIHgyPSIyMjAiIHkyPSIzMzAiIHN0cm9rZT0iI0E3OEJGQSIgc3Ryb2tlLXdpZHRoPSIyIiBtYXJrZXItZW5kPSJ1cmwoI2Fyci1hKSIvPgogIDxyZWN0IHg9IjYwIiB5PSIzMzIiIHdpZHRoPSIzMjAiIGhlaWdodD0iNTIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iI0ZGQjgwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iMjIwIiB5PSIzNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPkdyYW50cyBzY29wZWQgcGVybWlzc2lvbnM8L3RleHQ+CiAgPHRleHQgeD0iMjIwIiB5PSIzNzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPkJvdW5kcyB3aGF0IFBpcGVsaW5lIEIncyBPQXV0aCBjbGllbnQgY2FuIGRvPC90ZXh0PgoKICA8IS0tID09PT09PT09PT09PSBQSVBFTElORSBCIChyaWdodCkgPT09PT09PT09PT09IC0tPgogIDxyZWN0IHg9IjUyMCIgeT0iNjYiIHdpZHRoPSIzODAiIGhlaWdodD0iNDAwIiBmaWxsPSIjMTQ5NkZGIiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiMxNDk2RkYiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjcxMCIgeT0iOTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiPlBpcGVsaW5lIEIg4oCUIENvbmZpZyAoIlRoZSBhY3R1YWwgd29yayIpPC90ZXh0PgogIDxyZWN0IHg9IjU1MCIgeT0iMTIyIiB3aWR0aD0iMzIwIiBoZWlnaHQ9IjUyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNiIvPgogIDx0ZXh0IHg9IjcxMCIgeT0iMTQ0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5MT0IgdGVhbXMgc3VibWl0IFBSczwvdGV4dD4KICA8dGV4dCB4PSI3MTAiIHk9IjE2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+UGVyLXRlYW0gLyBwZXItTE9CIGNvbmZpZyByZXBvczwvdGV4dD4KICA8bGluZSB4MT0iNzEwIiB5MT0iMTc2IiB4Mj0iNzEwIiB5Mj0iMTkwIiBzdHJva2U9IiMxNDk2RkYiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnItYikiLz4KICA8cmVjdCB4PSI1NTAiIHk9IjE5MiIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI1MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSI3MTAiIHk9IjIxNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+TWlkZGxlbWFuIHJlcG8gdmFsaWRhdGVzPC90ZXh0PgogIDx0ZXh0IHg9IjcxMCIgeT0iMjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5DaGVja3MgdGVhbSBjaGFuZ2VzIGJlZm9yZSB0aGV5IGRlcGxveTwvdGV4dD4KICA8bGluZSB4MT0iNzEwIiB5MT0iMjQ2IiB4Mj0iNzEwIiB5Mj0iMjYwIiBzdHJva2U9IiMxNDk2RkYiIHN0cm9rZS13aWR0aD0iMiIgbWFya2VyLWVuZD0idXJsKCNhcnItYikiLz4KICA8cmVjdCB4PSI1NTAiIHk9IjI2MiIgd2lkdGg9IjMyMCIgaGVpZ2h0PSI1MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSI3MTAiIHk9IjI4NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+U2VudGluZWwgLyBPUEEgZW5mb3JjZXMgYm91bmRhcmllczwvdGV4dD4KICA8dGV4dCB4PSI3MTAiIHk9IjMwMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+TmFtaW5nIMK3IG93bmVyc2hpcCB0YWdzIMK3IGFsbG93ZWQgcmVzb3VyY2UgdHlwZXM8L3RleHQ+CiAgPGxpbmUgeDE9IjcxMCIgeTE9IjMxNiIgeDI9IjcxMCIgeTI9IjMzMCIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyLWIpIi8+CiAgPHJlY3QgeD0iNTUwIiB5PSIzMzIiIHdpZHRoPSIzMjAiIGhlaWdodD0iNTIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iI0ZGQjgwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iNzEwIiB5PSIzNTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPk9BdXRoIGNsaWVudCAoc2NvcGVkIGJ5IFBpcGVsaW5lIEEpPC90ZXh0PgogIDx0ZXh0IHg9IjcxMCIgeT0iMzcyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5FZmZlY3RpdmUgcGVybWlzc2lvbnMgc2V0IGJ5IHRoZSBJQU0gcG9saWNpZXM8L3RleHQ+CiAgPGxpbmUgeDE9IjcxMCIgeTE9IjM4NiIgeDI9IjcxMCIgeTI9IjM5OCIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjIiIG1hcmtlci1lbmQ9InVybCgjYXJyLWIpIi8+CiAgPHJlY3QgeD0iNTUwIiB5PSI0MDAiIHdpZHRoPSIzMjAiIGhlaWdodD0iNTIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzE0OTZGRiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iNzEwIiB5PSI0MjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPkR5bmF0cmFjZSBDb25maWc8L3RleHQ+CiAgPHRleHQgeD0iNzEwIiB5PSI0NDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPisgYnJva2VyZWQgQVBJIHRva2VuIGZvciBzeW50aGV0aWNzPC90ZXh0PgoKICA8IS0tIEdyYW50IGFycm93OiBQaXBlbGluZSBBIGJvdW5kcyBQaXBlbGluZSBCIC0tPgogIDxsaW5lIHgxPSIzODIiIHkxPSIzNTgiIHgyPSI1NDYiIHkyPSIzNTgiIHN0cm9rZT0iI0ZGQjgwMCIgc3Ryb2tlLXdpZHRoPSIyLjUiIG1hcmtlci1lbmQ9InVybCgjYXJyLWcpIi8+CiAgPHRleHQgeD0iNDY1IiB5PSIzNDgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSI3MDAiPmdyYW50czwvdGV4dD4KCiAgPCEtLSBGb290ZXIgLS0+CiAgPHRleHQgeD0iNDY1IiB5PSI0ODgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPlBpcGVsaW5lIEIgY2FuIG9ubHkgZG8gd2hhdCBQaXBlbGluZSBBIGhhcyBncmFudGVkLjwvdGV4dD4KPC9zdmc+Cg==" alt="The Two-Pipeline Model" /></p>
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Step | Pipeline A — IAM | Pipeline B — Config |
+|------|------------------|---------------------|
+| 1 | Platform team manages | LOB teams submit PRs |
+| 2 | Creates service users, groups, policies, OAuth clients | Middleman repo validates |
+| 3 | Dynatrace IAM | Sentinel/OPA enforces boundaries |
+| 4 | Grants scoped permissions → to Pipeline B's OAuth client | OAuth client (scoped by Pipeline A) |
+| 5 | — | Dynatrace Config (+ brokered API token for synthetics) |
+-->
 <blockquote>
 <p><strong>Key principle:</strong> Pipeline A creates the identities and permissions. Pipeline B operates under those grants. Separation of concerns between access governance and configuration management.</p>
 </blockquote>
@@ -3183,7 +3180,7 @@ Single-SA-writer rule: humans never have prod write access. One auditable identi
 <ul>
 <li>GitOps fundamentals for Dynatrace configuration</li>
 <li>Setting up GitHub Actions and GitLab CI/CD pipelines</li>
-<li><strong>Combined auth</strong> (Platform Token + API Token) for full resource coverage in Terraform pipelines</li>
+<li><strong>Combined auth</strong> (Platform Token + API Token) for classic and platform resources in Terraform pipelines, plus an OAuth client for IAM</li>
 <li><strong>Vault integration</strong> for runtime credential retrieval and read auditing (per-job token expiry comes from the §11 minting pattern)</li>
 <li><strong>Policy-as-code gates</strong> using OPA/Conftest and Sentinel for governance enforcement</li>
 <li><strong>Sentinel limitations</strong> — it governs Terraform plans, not Dynatrace API permissions at runtime</li>

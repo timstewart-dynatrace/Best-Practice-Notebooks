@@ -1,6 +1,6 @@
 # DBMON-05: Query Analysis
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -35,7 +35,7 @@ This notebook provides deep query analysis techniques for identifying database p
 
 ## 1. N+1 Query Detection
 
-The N+1 query problem occurs when an application executes one query to fetch a list of items, then executes N additional queries to fetch related data for each item. This is the most common database anti-pattern and can cause severe performance degradation.
+The N+1 query problem occurs when an application executes one query to fetch a list of items, then executes N additional queries to fetch related data for each item. In community practice it is one of the most frequently reported database anti-patterns, and it can cause severe performance degradation.
 
 ### Detection Strategy
 
@@ -50,7 +50,7 @@ We detect this by looking for query patterns with unusually high call counts per
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Pattern | Trace shape | Total time | DQL detection |
 |---------|-------------|------------|---------------|
-| ❌ N+1 (bad) | 1 outer span + N child DB spans (same statement template, different param) | 50 × ~12ms ≈ 600ms (73% of trace) | high db_call_count + low countDistinct(db.query.text) per trace.id |
+| ❌ N+1 (bad) | 1 outer span + N child DB spans (same statement template, different param) | 50 × ~12ms ≈ 600ms (73% of trace) | calls_per_trace >= 10 for one db.query.text in a trace.id |
 | ✅ Batched (good) | 1 outer span + 1 batched DB span (SELECT ... WHERE id IN (...)) | ~38ms | single span per trace |
 For environments where SVG doesn't render
 -->
@@ -247,9 +247,9 @@ fetch spans, from:-24h
 
 Connection pool exhaustion causes application threads to wait for available connections, leading to increased response times and timeouts. Spans do not carry pool counters, so the queries below look for its symptoms: call volume per service, connection errors, and error-rate spikes. Pool metrics themselves come from runtime metrics (for example JMX or .NET connection-pool counters), not from spans.
 
-> **Measure the pool directly on Java (updated 11/11/2026).** For Java application servers and pool libraries, the Dynatrace Hub has **Connection Pools** extensions built on Extensions 2.0, with pages for JBoss, WebLogic, WebSphere, WebSphere Liberty, Apache Commons and C3P0. Each one reads pool counters over JMX through OneAgent. You activate the OneAgent feature *Java Metric Extensions 2.0 (JMX)* and add the extension, and it ships an overview dashboard. The C3P0 extension, for example, reports `c3p0.connectionPool.maxPoolSize`, `c3p0.connectionPool.numConnections` and `c3p0.connectionPool.numBusyConnections`. With busy connections close to the maximum, the symptom queries below become a confirmed diagnosis. The extensions are free to use, but the metrics they ingest are billed (Metrics powered by Grail on DPS, DDUs on a classic license). The WebLogic and JBoss pages give a per-pool data-point formula, and JMX extensions on OneAgent hosts count against the included metrics per host unit, so size the cost before you enable every feature set.
+> **Measure the pool directly on Java (updated 12/04/2026).** For Java application servers and pool libraries, the Dynatrace Hub has **Connection Pools** extensions built on Extensions 2.0, with pages for JBoss, WebLogic, WebSphere, WebSphere Liberty, Apache Tomcat, Apache Commons, C3P0 and HikariCP. Each one reads pool counters over JMX through OneAgent. You activate the OneAgent feature *Java Metric Extensions 2.0 (JMX)* and add the extension, and it ships an overview dashboard. The C3P0 extension, for example, reports `c3p0.connectionPool.maxPoolSize`, `c3p0.connectionPool.numConnections` and `c3p0.connectionPool.numBusyConnections`. With busy connections close to the maximum, the symptom queries below become a confirmed diagnosis. The extensions are free to use, but the metrics they ingest are billed (Metrics powered by Grail on DPS, DDUs on a classic license). The WebLogic and JBoss pages give a per-pool data-point formula, and JMX extensions on OneAgent hosts count against the included metrics per host unit, so size the cost before you enable every feature set.
 
-> <sub>**Sources:** [Connection Pools C3P0 extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools-c3p0) — *"Several built-in OneAgent extensions provide an insight into the connection pool performance and issues such as connection leaks."*, *"Activate the OneAgent feature Java Metric Extensions 2.0 (JMX)."*; [Connection Pools WebLogic extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools-weblogic) — *"There is no charge to use the extension. You are only charged for the data that the extension ingests."*, *"The following formula provides approximate metric data points ingested per minute with all feature sets enabled."*; [Connection Pools JBoss extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools) — *"This extension is built on top of the new Extension 2.0 Framework."*, *"Since JMX Extensions run on OneAgent-monitored hosts, they are subjected to included metrics per host unit."*; re-read 11/11/2026. **Derived:** reading busy against maximum connections to confirm exhaustion combines the C3P0 metric list with this section's symptom queries.</sub>
+> <sub>**Sources:** [Connection Pools C3P0 extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools-c3p0) — *"Several built-in OneAgent extensions provide an insight into the connection pool performance and issues such as connection leaks."*, *"Activate the OneAgent feature Java Metric Extensions 2.0 (JMX)."*; [Connection Pools WebLogic extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools-weblogic) — *"There is no charge to use the extension. You are only charged for the data that the extension ingests."*, *"The following formula provides approximate metric data points ingested per minute with all feature sets enabled."*; [Connection Pools JBoss extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools) — *"This extension is built on top of the new Extension 2.0 Framework."*, *"Since JMX Extensions run on OneAgent-monitored hosts, they are subjected to included metrics per host unit."*; [Connection Pools HikariCP extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/connection-pools-hikaricp) — *"The extensions cover the following technologies: Apache Tomcat, Oracle WebLogic, IBM WebSphere Application Server, IBM WebSphere Liberty, Red Hat JBoss and Wildfly, C3P0, and HikariCP."*; re-read 12/04/2026. **Derived:** reading busy against maximum connections to confirm exhaustion combines the C3P0 metric list with this section's symptom queries.</sub>
 
 ```dql
 // dt.service.name: dt.entity.service is deprecated in the semantic dictionary (dt.service.name is stable).
@@ -299,17 +299,17 @@ fetch spans, from:-6h
 `db.query.text` groups well only when identical query shapes produce identical text. Two things decide that:
 
 - **Parameterized statements** (prepared statements, ORMs) already carry placeholders — `?`, `@p0`, `$1` — so every execution of the same statement has the same text.
-- **`WHERE`-clause literals are masked** by Dynatrace: *"Literals that are part of the WHERE clause of an SQL statement are replaced with *****"*.
+- **`WHERE`-clause literals are masked** by Dynatrace: *"Literals that are part of the WHERE clause of an SQL statement are replaced with *****"*. On the validation tenant (12/06/2026, 24 hours), masked literals appeared as `[L]` rather than `*****` — 9,219 of 734,982 spans with a `db.query.text` contained `[L]` and none contained `*****` — and some literals outside `WHERE` were masked too (an `OUTPUT [L]` clause). [OneAgent 1.349](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) also notes that the SQL normalizer masks literal values *"in certain assignment statements"*. Check the masking token and scope on your own data.
 
-SQL built by string concatenation with inline values outside the `WHERE` clause (for example `INSERT … VALUES (42, 'x')`) produces a different text per execution — that is what the one-off query below surfaces.
+SQL built by string concatenation with inline values outside the `WHERE` clause (for example `INSERT … VALUES (42, 'x')`) can produce a different text per execution — that is what the one-off query below surfaces.
 
 | Statement as executed | What `db.query.text` looks like |
 |---------------|----------------------------|
 | `SELECT * FROM users WHERE id = ?` (prepared) | unchanged — one pattern |
 | `SELECT * FROM users WHERE id = 42` (inline literal) | the `WHERE` literal masked — one pattern |
-| `INSERT INTO orders (id, amount) VALUES (1, 99.50)` (inline literals) | literals outside `WHERE` remain — one pattern per value |
+| `INSERT INTO orders (id, amount) VALUES (1, 99.50)` (inline literals) | literals outside `WHERE` may remain — one pattern per value |
 
-> <sub>**Sources:** [Personal data captured by Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/personal-data-captured-by-dynatrace) — *"Literals that are part of the WHERE clause of an SQL statement are replaced with ***** , for example, WHERE userId = '*********' ."*</sub>
+> <sub>**Sources:** [Personal data captured by Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/personal-data-captured-by-dynatrace) — *"Literals that are part of the WHERE clause of an SQL statement are replaced with ***** , for example, WHERE userId = '*********' ."*, [OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"Fixed an issue where the SQL normalizer did not mask literal values in certain assignment statements when the literal used a type prefix"*</sub>
 
 ```dql
 // Query pattern diversity — how many unique normalized patterns per database?

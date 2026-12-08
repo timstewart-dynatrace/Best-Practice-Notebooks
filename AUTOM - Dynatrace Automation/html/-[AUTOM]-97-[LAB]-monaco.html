@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-97 LAB: Monaco Configuration as Code</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 97 — Monaco Hands-On LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/28/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 97 — Monaco Hands-On LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab for installing Monaco CLI, downloading existing Dynatrace configuration, modifying it, validating, and deploying to a target environment. Includes CI/CD pipeline integration with GitHub Actions. Complete the lecture notebook <strong>AUTOM-03: Monaco Configuration-as-Code</strong> first, then work through these exercises step by step.</p>
@@ -516,7 +516,7 @@ monaco download --manifest manifest.yaml --environment dev --output-folder downl
 find downloaded -type f | head -30
 </code></pre>
 <p>Expected output looks like:</p>
-<pre><code>downloaded/
+<pre><code class="language-text">downloaded/
   manifest.yaml
   project_dev/
     slo-v2/
@@ -665,22 +665,22 @@ mkdir -p my-project/slo-v2   # run inside dynatrace-config/
     {
       &quot;severityLevel&quot;: &quot;AVAILABILITY&quot;,
       &quot;delayInMinutes&quot;: 0,
-      &quot;tagFilterIncludeMode&quot;: &quot;INCLUDE_ANY&quot;
+      &quot;tagFilterIncludeMode&quot;: &quot;NONE&quot;
     },
     {
       &quot;severityLevel&quot;: &quot;ERRORS&quot;,
       &quot;delayInMinutes&quot;: 5,
-      &quot;tagFilterIncludeMode&quot;: &quot;INCLUDE_ANY&quot;
+      &quot;tagFilterIncludeMode&quot;: &quot;NONE&quot;
     },
     {
       &quot;severityLevel&quot;: &quot;PERFORMANCE&quot;,
       &quot;delayInMinutes&quot;: 15,
-      &quot;tagFilterIncludeMode&quot;: &quot;INCLUDE_ANY&quot;
+      &quot;tagFilterIncludeMode&quot;: &quot;NONE&quot;
     },
     {
       &quot;severityLevel&quot;: &quot;RESOURCE_CONTENTION&quot;,
       &quot;delayInMinutes&quot;: 30,
-      &quot;tagFilterIncludeMode&quot;: &quot;INCLUDE_ANY&quot;
+      &quot;tagFilterIncludeMode&quot;: &quot;NONE&quot;
     }
   ]
 }
@@ -789,7 +789,7 @@ monaco deploy manifest.yaml --environment dev
 </code></pre>
 <h3>Expected Output</h3>
 <p>Illustrative — exact log lines vary by Monaco version:</p>
-<pre><code>2026-04-04T10:00:00Z  INFO  Loading manifest &quot;manifest.yaml&quot;
+<pre><code class="language-text">2026-04-04T10:00:00Z  INFO  Loading manifest &quot;manifest.yaml&quot;
 2026-04-04T10:00:00Z  INFO  Projects to deploy: my-project
 2026-04-04T10:00:01Z  INFO  Deploying config checkout-availability (slo-v2) to dev...
 2026-04-04T10:00:02Z  INFO  Deployed 1/1 configs successfully
@@ -806,7 +806,10 @@ monaco deploy manifest.yaml --environment dev
 monaco deploy manifest.yaml --project my-project
 </code></pre>
 <blockquote>
-<p><strong>Tip:</strong> Monaco uses the config <code>id</code> as an idempotency key. Re-deploying the same config updates it in place rather than creating duplicates.</p>
+<p><strong>Tip:</strong> Re-deploying the same configuration updates the existing object rather than creating a duplicate. How Monaco finds that object depends on the type. For <code>api</code> configurations, <em>&quot;the name is used to identify configurations in a Dynatrace environment&quot;</em>. For other types, <em>&quot;the configuration's coordinate, a combination of project, type, and configuration ID, or originObjectId, if present, is used.&quot;</em> So changing an <code>api</code> config's name, or another config's project, type or ID, deploys a new object instead of updating the old one, unless the config carries an <code>originObjectId</code> (written by <code>monaco download</code>): Monaco <em>&quot;uses it as an additional identifier to update the existing resource when redeployed.&quot;</em></p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas">YAML configuration (DT docs)</a>. <strong>Derived:</strong> the last sentence's first clause follows from the two identification rules.</sub></p>
 </blockquote>
 <hr />
 <p><a id="delete-configuration"></a></p>
@@ -1244,7 +1247,7 @@ jobs:
 </tr>
 <tr>
 <td><a href="https://github.com/dt-demos/monaco-demo">monaco-demo</a></td>
-<td>Working GitHub Actions workflow for Monaco deploy</td>
+<td>A <strong>Monaco v1</strong> project (<code>environments.yml</code> with <code>{{ .Env.… }}</code>, <code>monaco-runner:release-v1.6.0</code>); Monaco v1 is no longer supported, and Monaco v2 needs the project converted first. Useful for its &quot;crawl-walk-run&quot; adoption approach; for a working v2 pipeline see §11 of this lab or <strong>AUTOM-07</strong> §3</td>
 </tr>
 </tbody>
 </table>
@@ -1293,7 +1296,7 @@ jobs:
 </tr>
 <tr>
 <td><a href="https://github.com/dt-demos/monaco-demo">monaco-demo</a></td>
-<td>Working GitHub Actions workflow for Monaco deploy with &quot;crawl-walk-run&quot; adoption methodology</td>
+<td>A <strong>Monaco v1</strong> project (<code>environments.yml</code> with <code>{{ .Env.… }}</code>, <code>monaco-runner:release-v1.6.0</code>); Monaco v1 is no longer supported, and Monaco v2 needs the project converted first. Useful for its &quot;crawl-walk-run&quot; adoption approach; for a working v2 pipeline see §11 of this lab or <strong>AUTOM-07</strong> §3</td>
 </tr>
 </tbody>
 </table>

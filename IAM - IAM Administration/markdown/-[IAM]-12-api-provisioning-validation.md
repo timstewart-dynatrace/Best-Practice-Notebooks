@@ -1,6 +1,6 @@
 # IAM-12: API Provisioning & Validation Scripts
 
-> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 11/29/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -1052,8 +1052,8 @@ fetch dt.system.buckets
 | 400 | "payload.map is not a function" | Groups POST received an object instead of array | Wrap payload in `[{...}]` |
 | 400 | "Invalid permission name: documents:create" | Non-existent permission | Use `documents:write` (covers create) |
 | 400 | "ALLOW or DENY must be followed by a permission in the form service-name:resource:action" | Wildcard in permission (`storage:*:read`, `settings:objects:*`, ...) | Wildcards are not supported — enumerate permissions in a comma list |
-| 400 | "Invalid condition name for permission storage:logs:write : storage:bucket-name" | WHERE condition on a storage WRITE permission | Storage writes accept no conditions — grant unscoped or control via OpenPipeline |
-| 400 | "Invalid permission name: spans:write / bizevents:write / buckets:write for service storage" | Permission doesn't exist | Only `logs`, `metrics`, `events` have storage `:write`; spans/bizevents are ingest-only |
+| 400 | "Invalid condition name for permission storage:logs:write : storage:bucket-name" | WHERE condition on a storage WRITE permission | `storage:logs:write`, `storage:metrics:write` and `storage:events:write` accept no conditions — grant unscoped or control via OpenPipeline (`storage:files:write` takes `storage:file-path`) |
+| 400 | "Invalid permission name: spans:write / bizevents:write / buckets:write for service storage" | Permission doesn't exist | Record writes exist only for `logs`, `metrics`, `events`; spans/bizevents are ingest-only |
 | 400 | "Invalid permission name: roles:admin for service environment" | No such role permission | Classic admin = `environment:roles:viewer` + `environment:roles:manage-settings` |
 | 400 | "Invalid condition name ... storage:bucket.name" | Dotted condition field | The field is `storage:bucket-name` (hyphen) |
 | 400 | "Policy binding cannot be created, such binding already exists" (also on the per-group update endpoint) | Binding already in desired state | Treat as success — the binding is converged (idempotent re-run) |

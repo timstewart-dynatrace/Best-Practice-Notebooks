@@ -1,6 +1,6 @@
 # SL2DT-06: Dashboard Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 6 of 11 | **Created:** April 2026 | **Last Updated:** 11/28/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 6 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -237,7 +237,7 @@ These become the app-team reference library.
 
 ### Demo Dashboard Template Structure
 
-```
+```text
 demos/
 ├── 01-simple-operational/
 │   ├── sumo-original.json       # Exported from Sumo
@@ -289,6 +289,7 @@ Give each app team this playbook:
 - [ ] Core team's 5 demo dashboards complete and committed to `demos/`
 - [ ] All Wave 3 (top-usage) dashboards rebuilt and validated for **fidelity** (tiles show the numbers the Sumo original showed)
 - [ ] All rebuilt dashboards pass **schema/render validation** — opened in the Dashboards app with zero validation warnings, not just accepted by the API (see **DASH-07 §5**; under SaaS 1.346 a dashboard that fails validation no longer loads at all ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346)))
+- [ ] Every dashboard converted to a notebook opens with all its sections displayed. Under SaaS 1.349 (staged tenant rollout from 10/27/2026; verify it has reached your tenant), *"Notebooks with invalid sections: The valid sections are displayed and the invalid ones are omitted."* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349))
 - [ ] App-team Wave 4 dashboards: ≥75% complete, others tracked in `rebuild-tracker.csv`
 - [ ] Variable mapping documented for every dashboard that uses variables
 - [ ] Every rebuilt dashboard: owner signoff recorded

@@ -1,6 +1,6 @@
 # ONBRD-02: IAM and Authentication
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Setting Up Secure Access
 Before inviting your team, configure authentication and permissions properly. This notebook covers SAML/SSO setup, API tokens, and the modern permission model.
@@ -57,7 +57,7 @@ Dynatrace manages users either in its own user database or through an IdP using 
 | Method | Description | Best For |
 |--------|-------------|----------|
 | **Local Users** | Built-in user accounts | Small teams, testing, the non-federated fallback account |
-| **SAML 2.0** | Delegated authentication (SSO) through your IdP | Most organizations |
+| **SAML 2.0** | Delegated authentication (SSO) through your IdP | Small or medium user bases that want fast SSO deployment with minimal configuration |
 | **SCIM** (with SAML) | Automated provisioning and deprovisioning of users and groups from your IdP | Dynatrace's recommended enterprise approach for most organizations |
 
 ### Authentication Flow
@@ -80,7 +80,7 @@ Dynatrace manages users either in its own user database or through an IdP using 
 - **PingFederate** - On-premises/hybrid
 - **Google Workspace** - Google-centric organizations
 
-> <sub>**Sources:** [Identity management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management) — *"an IdP with the supported federation protocols SAML and SCIM"*; [Enterprise identity management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-enterprises-iam) — *"This is the recommended enterprise approach for most organizations."*; [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"No assertion encryption."*</sub>
+> <sub>**Sources:** [Identity management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management) — *"an IdP with the supported federation protocols SAML and SCIM"*; [Enterprise identity management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-enterprises-iam) — *"This is the recommended enterprise approach for most organizations."* (SAML + SCIM) and, for SAML alone, *"You want fast deployment with minimal configuration for small or medium user bases"*; [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"No assertion encryption."*</sub>
 
 <a id="configuring-saml-sso"></a>
 ## 3. Configuring SAML SSO

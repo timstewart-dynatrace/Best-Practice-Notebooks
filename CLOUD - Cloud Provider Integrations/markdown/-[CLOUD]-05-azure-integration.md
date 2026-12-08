@@ -1,6 +1,6 @@
 # CLOUD-05: Azure Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 5 of 8 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 5 of 8 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -62,6 +62,8 @@ The Azure Native Dynatrace Service is an Azure resource that links an Azure subs
 
 Constraints worth knowing before you choose it: *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."* *"If there's a conflict between inclusion and exclusion rules, exclusion takes priority."* One set of tag rules applies to every linked subscription, and it adds a diagnostic setting to each matching resource — which counts against Azure's limit of five per resource (§6). Entra ID logs are **not** covered; they need Entra's own tenant-level diagnostic settings.
 
+> **SaaS 1.352 (staged rollout from 12/01/2026): new Native environments use the latest Azure monitoring.** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352): *"When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring. You get Azure topology, metrics, and logs in Grail from day one."* *"The connection itself stays managed by the Azure portal."* *"This applies only to new environments that you create through the Azure Native Dynatrace Service."* Verify that 1.352 has reached your tenant before you rely on it; until then, the Native behaviour described above applies.
+
 ### Data Flow
 
 ![Azure data flow: three signal classes](images/05-azure-data-flow.png)
@@ -101,6 +103,8 @@ What the native Azure experience adds:
 | **Broad metric coverage** | Any Azure Monitor native platform metric across services, queryable through DQL |
 | **Topology inventory** | Periodic scanning enriched with native metadata (tags, subscription IDs), fully queryable via DQL |
 | **Onboarding & lifecycle management** | Centralized provisioning that converts Azure subscriptions into native Dynatrace connections, reducing operational overhead |
+
+> <sub>**Sources:** [SaaS 1.337 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — *"Based on a new Azure cloud connection, metrics, logs, metadata, and topology are unified into a single AI-powered platform"*; *"Opinionated insights and ready-made dashboards powered by enriched Azure telemetry and cloud context help users quickly assess health and troubleshoot faster."*; *"Pre-configured health alerts are available for Azure in Clouds."*; *"enabling the polling of any Azure Monitor native platform metric for any service"*; *"A rich Azure topology inventory that periodically scans Azure environments to build a dynamic inventory of resources enriched with cloud-native metadata"*; *"An easy onboarding and lifecycle management experience to onboard Azure subscriptions, turn them into native Dynatrace Azure connections, and manage them holistically from Clouds"*</sub>
 
 > **Note:** Azure resource topology and metadata surface through the modern Smartscape model. Each Azure resource type becomes a Smartscape node type named after its ARM type — `microsoft.compute/virtualmachines` becomes `AZURE_MICROSOFT_COMPUTE_VIRTUALMACHINES`. §4 uses these node types as the primary inventory query; the classic `dt.entity.azure_*` types can under-count on Clouds-app connections.
 
@@ -162,7 +166,7 @@ Dynatrace monitors 50+ Azure services. Key services:
 
 ### OneAgent Azure SDK Tracing (OneAgent 1.343)
 
-Forthcoming / rolling out with [**OneAgent 1.343**](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343), released 07/28/2026. Rollout is **per agent fleet, not per tenant** — **verify the OneAgent version on the hosts concerned**. The tenant version is not the agent version, and fleets commonly lag by more than one sprint.
+From [**OneAgent 1.343**](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) (rollout start 07/28/2026). Rollout is **per agent fleet, not per tenant** — **verify the OneAgent version on the hosts concerned**. The tenant version is not the agent version, and fleets commonly lag by more than one sprint.
 
 | Azure service | Automatic tracing added for | Note |
 |---|---|---|
@@ -581,7 +585,9 @@ Azure follows the AWS pattern in CLOUD-02: an **Azure tag** rule at subscription
 - **Azure Functions** take `DT_TAGS`, like Lambda (CLOUD-04).
 - **Availability.** The Azure page no longer describes central configuration as expected; it now lists it as the recommended option: *"Promote Azure tags with central configuration"*. Confirm the *Azure tag* rule type exists in your tenant's Ingest enrichment configuration before relying on it.
 
-> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.** The [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) say: *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release."* OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path.
+> **Rolling out:** the [Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment) page says *"Host/process property rules require OneAgent version 1.343+ and are rolling out."* Verify the rule type is available in your environment before relying on it. Until it is, set the value at source with `--set-host-tag="primary_tags.<key>=<value>"`.
+
+> **OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.** The [OneAgent 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) say: *"In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release."* OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path. On OneAgent 1.349 and later, the [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) give the action plan: *"Use a custom value or a different supported source in Host/process property rules."*
 
 > <sub>**Sources:** [Enrich Azure telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-azure) — *"Promote Azure tags with central configuration"*, [Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws) — *"Azure VMs follow the same pattern."*</sub>
 

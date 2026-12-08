@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ALERT-01: End-to-End Alerting Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 01 of 05 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 01 of 05 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Alerting in Dynatrace is a cross-cutting concern: detection lives in one app, routing in another, reliability targets in a third. Teams that try to assemble it ad hoc end up with noise, gaps, and the wrong people paged. This notebook draws the <strong>whole board on one canvas</strong> — what you set up, where, and how it connects end to end — so you can see the complete solution before building any one piece.</p>
@@ -286,7 +286,7 @@ For environments where SVG doesn't render
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics">Metrics consumption (DPS) (DT docs)</a> — <em>&quot;Querying metrics with the DQL timeseries command is included with Metrics - Ingest &amp; Process, regardless of where the query originates&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting">Avoid overalerting (DT docs)</a> — <em>&quot;instead of the custom alert running 60 times per hour at the default 1-minute interval, it runs only once per hour.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/service-level-objectives">Service-level objectives (DT docs)</a> — <em>&quot;Dynatrace SLOs are defined using DQL, allowing you to determine the SLI based on your chosen data&quot;</em>; burn-rate alerting: <em>&quot;create a custom alert and enter your SLI as a DQL query&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">Service-level objectives (DT docs)</a> — <em>&quot;Dynatrace SLOs are defined using DQL, allowing you to determine the SLI based on your chosen data&quot;</em>; burn-rate alerting: <em>&quot;create a custom alert and enter your SLI as a DQL query&quot;</em></sub></li>
 <li><sub><strong>Derived:</strong> the SLO row applies the metrics-consumption quote to an SLI written as a <code>timeseries</code> query</sub></li>
 </ul>
 </blockquote>

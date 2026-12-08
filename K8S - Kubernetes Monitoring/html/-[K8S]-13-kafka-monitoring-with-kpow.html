@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-13: Kafka Monitoring with Kpow</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 13 of 14 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 13 of 14 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Kpow (by Factor House) is an all-in-one toolkit for managing, monitoring, and learning about Apache Kafka clusters. When deployed on Kubernetes alongside Dynatrace, you get deep Kafka observability by combining Kpow's calculated telemetry with Dynatrace's infrastructure monitoring and alerting capabilities.</p>
@@ -188,7 +188,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Kpow License</strong></td>
-<td>Community or Enterprise license from Factor House</td>
+<td>Community or Enterprise license from Factor House. Community and Enterprise use different Helm charts (§2), and Factor House badges its Prometheus integration pages <em>Enterprise</em>: confirm your edition includes Prometheus egress before relying on §3</td>
 </tr>
 <tr>
 <td><strong>Helm</strong></td>
@@ -378,17 +378,21 @@ helm repo update
 <p><strong>Step 2: Create the namespace and license secret</strong></p>
 <pre><code class="language-bash">kubectl create namespace kpow
 
-# Create a secret for your Kpow license
+# Create a secret for your Kpow license (all values come from your Factor House license details)
 kubectl create secret generic kpow-license \
   --namespace kpow \
   --from-literal=LICENSE_ID=your-license-id \
-  --from-literal=LICENSE_CODE=your-license-code
+  --from-literal=LICENSE_CODE=your-license-code \
+  --from-literal=LICENSEE=your-licensee \
+  --from-literal=LICENSE_EXPIRY=your-license-expiry \
+  --from-literal=LICENSE_SIGNATURE=your-license-signature
 </code></pre>
+<p>Factor House lists license details in <em>&quot;the minimum information required by Kpow to operate&quot;</em>, and its Helm examples set <code>LICENSE_ID</code>, <code>LICENSE_CODE</code>, <code>LICENSEE</code>, <code>LICENSE_EXPIRY</code> and <code>LICENSE_SIGNATURE</code> (the credit-licensed Enterprise example also sets <code>LICENSE_CREDITS</code>). Copy every license field from your Factor House license details (<a href="https://docs.factorhouse.io/kpow/installation/helm">Kpow Helm installation (docs.factorhouse.io)</a>).</p>
 <p><strong>Step 3: Create a <code>values.yaml</code> with Prometheus enabled and Dynatrace annotations</strong></p>
 <pre><code class="language-yaml"># kpow-values.yaml
 replicaCount: 1
 
-# Load LICENSE_ID and LICENSE_CODE from the Step 2 secret as environment variables
+# Load the five license fields from the Step 2 secret as environment variables
 envFromSecret: kpow-license
 
 env:
@@ -406,12 +410,14 @@ env:
 service:
   port: 3000
 
+# Factor House's suggested minimum for a single Kafka cluster (requests = limits);
+# the chart default is 2 CPU / 8Gi, suited to multiple Kafka clusters
 resources:
   requests:
-    cpu: 500m
-    memory: 1Gi
+    cpu: 1
+    memory: 2Gi
   limits:
-    cpu: 2000m
+    cpu: 1
     memory: 2Gi
 
 # Dynatrace Prometheus scrape annotations
@@ -422,6 +428,11 @@ podAnnotations:
 </code></pre>
 <p><strong>Step 4: Install Kpow</strong></p>
 <pre><code class="language-bash">helm install kpow factorhouse/kpow \
+  --namespace kpow \
+  --values kpow-values.yaml
+</code></pre>
+<p>With a Community license, install the Community Edition chart instead. Factor House's Community example is <em>&quot;helm install kpow factorhouse/kpow-ce&quot;</em> (<a href="https://docs.factorhouse.io/kpow/installation/helm">Kpow Helm installation (docs.factorhouse.io)</a>):</p>
+<pre><code class="language-bash">helm install kpow factorhouse/kpow-ce \
   --namespace kpow \
   --values kpow-values.yaml
 </code></pre>
@@ -449,9 +460,9 @@ curl http://localhost:3000/metrics/v1
 <tbody>
 <tr>
 <td>Small (&lt; 10 topics)</td>
-<td>500m</td>
-<td>1Gi</td>
-<td>Dev/test environments</td>
+<td>1</td>
+<td>2Gi</td>
+<td>Factor House's suggested minimum for a single Kafka cluster</td>
 </tr>
 <tr>
 <td>Medium (10-100 topics)</td>
@@ -467,12 +478,16 @@ curl http://localhost:3000/metrics/v1
 </tr>
 <tr>
 <td>Multi-cluster</td>
-<td>2000m</td>
-<td>4Gi</td>
-<td>Monitoring multiple clusters</td>
+<td>2</td>
+<td>8Gi</td>
+<td>Chart default, for multiple Kafka clusters</td>
 </tr>
 </tbody>
 </table>
+<p>Factor House sets requests and limits equal: <em>&quot;The chart runs Kpow with Guaranteed QoS, having resource request and limit set to these values by default&quot;</em> (2 CPU / 8Gi). <em>&quot;These default resource settings are conservative, suited to a deployment of Kpow that manages multiple Kafka clusters&quot;</em>; <em>&quot;When running Kpow with a single Kafka cluster you can experiment with reducing those resources as far as our suggested minimum&quot;</em> (1 CPU / 2Gi), and <em>&quot;We recommend always having limits and requests set to the same value&quot;</em>. The medium and large rows are this notebook's own starting points between those two; verify against your own load.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.factorhouse.io/kpow/installation/helm">Kpow Helm installation (docs.factorhouse.io)</a>.</sub></p>
+</blockquote>
 <p><a id="configuring-dynatrace-prometheus-scraping"></a></p>
 <h2>3. Configuring Dynatrace Prometheus Scraping</h2>
 <h3>How Dynatrace Scrapes Prometheus Metrics</h3>
@@ -536,7 +551,7 @@ curl http://localhost:3000/metrics/v1
 <p>If you deployed Kpow via Helm with <code>podAnnotations</code> (as shown above), the annotations are already applied. To verify:</p>
 <pre><code class="language-bash">kubectl get pods -n kpow -o jsonpath='{.items[0].metadata.annotations}' | python3 -m json.tool
 </code></pre>
-<p>To add annotations to an existing Kpow deployment:</p>
+<p>To test scraping on running Kpow pods, you can annotate them directly. This is a quick test only: the docs note for <code>kubectl annotate</code> that <em>&quot;Annotations aren't persistent, so changes will overwrite the annotations.&quot;</em> For a lasting change, set <code>podAnnotations</code> in the Helm values (Step 3 above) and upgrade the release.</p>
 <pre><code class="language-bash">kubectl annotate pods -n kpow -l app.kubernetes.io/name=kpow \
   metrics.dynatrace.com/scrape=&quot;true&quot; \
   metrics.dynatrace.com/port=&quot;3000&quot; \
@@ -764,7 +779,7 @@ fetch events, from:-24h
 <h3>Setting Up Custom Alerts</h3>
 <p>Build each alert as a custom alert on a DQL <code>timeseries</code> query over the Kpow metric — for example <code>timeseries lag = max(group_offset_lag), by:{target}</code> with a static threshold of 100,000 for the critical lag alert. From SaaS 1.344 custom alerts are created in <strong>Settings</strong>; on earlier versions, in the Anomaly Detection app (K8S-07 § 7 has the detail and source).</p>
 <h3>Workflow Integration</h3>
-<p>Connect metric events to Dynatrace Workflows for automated response:</p>
+<p>Connect these custom alerts to Dynatrace Workflows for automated response:</p>
 <table>
 <thead>
 <tr>
@@ -940,7 +955,8 @@ fetch dt.entity.process_group_instance
 //   | fields name, tags
 //   | sort name asc
 //   | limit 20
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 // Note: on Smartscape, `tags` is a record of tag key -&gt; value (dictionary: &quot;Note that rule-based
 // tags do not exist in the new model.&quot;). Classic rule-based tags such as dt.owner:... do not appear

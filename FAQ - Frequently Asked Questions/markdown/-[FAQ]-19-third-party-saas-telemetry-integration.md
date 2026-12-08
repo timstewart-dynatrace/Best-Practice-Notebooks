@@ -1,6 +1,6 @@
 # FAQ-19: How Do I Bring a Third-Party SaaS Platform's Telemetry Into Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 19 — Integrating Third-Party SaaS Telemetry | **Created:** July 2026 | **Last Updated:** 12/03/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 19 — Integrating Third-Party SaaS Telemetry | **Created:** July 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -213,8 +213,10 @@ Records traverse OpenPipeline stages in a fixed order — the one the docs list 
 | 7 | **Bucket assignment** | Assign a bucket — or **No storage assignment** |
 | 8 | **Metric extraction** | Turn the record into a durable metric |
 | 9 | **Metric extraction** (sampling-aware) | The same, with the sampling-aware metric processors |
-| 10 | **Davis** | Emit Davis events |
+| 10 | **Alerts** (Davis before SaaS 1.351) | Emit Davis events |
 | 11 | **Data extraction** | Emit business events or SDLC events |
+
+SaaS 1.351 renamed stage 10 in the UI only (staged rollout from 11/11/2026): tenants not yet upgraded still show **Davis**. Per the release note, *"Your existing configurations, automations, and API references keep working"*.
 
 Two processors both stop a record being retained, and they are **not** interchangeable:
 
@@ -223,7 +225,7 @@ Two processors both stop a record being retained, and they are **not** interchan
 | **Drop record** | Processing (1) | *"Drops a record. The record isn't processed further and isn't stored."* |
 | **No storage assignment** | Bucket assignment (7) | *"Doesn't store the record after processing. The record continues through all configured pipeline stages and isn't stored only at the end of the pipeline."* |
 
-**The trap:** *Drop record* sits in stage 1 — **before** Smartscape extraction, metric extraction, Davis and data extraction. Use it for "extract then drop" and you drop the record before anything has been extracted from it. The pipeline reports healthy, the storage bill falls exactly as predicted, and the metrics you built the integration for never appear.
+**The trap:** *Drop record* sits in stage 1 — **before** Smartscape extraction, metric extraction, Alerts (Davis before SaaS 1.351) and data extraction. Use it for "extract then drop" and you drop the record before anything has been extracted from it. The pipeline reports healthy, the storage bill falls exactly as predicted, and the metrics you built the integration for never appear.
 
 Note that metric extraction runs **after** bucket assignment. That ordering is safe only because *No storage assignment* does not end the record's journey — it marks the record as not-to-be-stored and lets it continue through every remaining stage.
 
@@ -234,7 +236,7 @@ Note that metric extraction runs **after** bucket assignment. That ordering is s
 |---|---|---|---|
 | Drop record | 1 — Processing | Record is gone before stages 2–11 run: no topology, no metric, no event. Pipeline still reports healthy and the storage bill falls as predicted | Records you want gone entirely |
 | No storage assignment | 7 — Bucket assignment | Record continues through every remaining stage and is not stored at the end: topology yes, metric yes, event yes, storage no | The extract-then-discard pattern |
-Stage order: 1 Processing, 2-3 Smartscape node + edge, 4 Permission, 5-6 Product + cost allocation, 7 Bucket assignment, 8-9 Metric extraction (standard, then sampling-aware), 10 Davis, 11 Data extraction.
+Stage order: 1 Processing, 2-3 Smartscape node + edge, 4 Permission, 5-6 Product + cost allocation, 7 Bucket assignment, 8-9 Metric extraction (standard, then sampling-aware), 10 Alerts (Davis before SaaS 1.351), 11 Data extraction.
 For environments where SVG doesn't render
 -->
 
@@ -244,6 +246,7 @@ For environments where SVG doesn't render
 > - <sub>[Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage order and both processor definitions quoted above</sub>
 > - <sub>[Configure data storage and retention for logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-bucket-assignment) — *"the record continues through all configured pipeline stages and is not stored only at the end of the pipeline. This means you can extract metrics and generate alerts from records that you won't store."*</sub>
 > - <sub>[Extraction stages in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction)</sub>
+> - <sub>[What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only"*; *"Your existing configurations, automations, and API references keep working"*</sub>
 > - <sub>[Parse log lines and extract a metric (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/tutorial-log-processing-pipeline) — worked parse-and-extract-a-metric example; it has no discard step, so combine it with the *No storage assignment* step from the bucket-assignment page</sub>
 > - <sub>**Derived:** that `Drop record` in stage 1 pre-empts the extractors follows from its definition and the documented stage order; validate on a narrow route before applying it broadly</sub>
 

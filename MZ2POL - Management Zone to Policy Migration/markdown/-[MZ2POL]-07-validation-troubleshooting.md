@@ -1,6 +1,6 @@
 # MZ2POL-07: Validation and Troubleshooting
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 8 of 17 | **Created:** December 2025 | **Last Updated:** 12/03/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 8 of 17 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -308,13 +308,13 @@ For environments where SVG doesn't render
 | App support | Verify app supports segments |
 
 **Resolution Steps**:
-1. Test segment filter as standalone DQL query
+1. Reproduce the include's filter condition as a DQL `filter` on the same data type (MZ2POL-05 §7) to confirm matching records exist
 2. Verify tags exist on target entities
 3. Try segment in different app
 
 Sharing is not a cause: *"Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission."*
 
-> <sub>**Sources:** [segments-concepts-includes (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes) — *"includes reference a certain data type and are defined by a filter condition for data of that type"*; [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility).</sub>
+> <sub>**Sources:** [segments-concepts-includes (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes) — *"Includes reference a certain data type and are defined by a filter condition for data of that type"*; [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility).</sub>
 
 ### Issue 4: Classic Apps Work, New Apps Don't
 

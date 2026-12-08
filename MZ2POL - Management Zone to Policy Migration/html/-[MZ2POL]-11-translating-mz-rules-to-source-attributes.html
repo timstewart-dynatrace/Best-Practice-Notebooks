@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-11: Translating Management Zone Rules into Source Attributes</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 12 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 12 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>MZ2POL-10 established the principle: every replacement for a management zone reads a field on the record, so the zone's logic has to become a value set at the source. This notebook is the <strong>working catalog</strong> for doing that one rule at a time.</p>
@@ -431,7 +431,10 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><strong>OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> say: <em>&quot;In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release.&quot;</em> OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path.</p>
+<p><strong>Rolling out:</strong> the <a href="https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment">Configure ingest enrichment rules (DT docs)</a> page says <em>&quot;Host/process property rules require OneAgent version 1.343+ and are rolling out.&quot;</em> Verify the rule type is available in your environment before relying on it. Until it is, set the value at source with <code>--set-host-tag=&quot;primary_tags.&lt;key&gt;=&lt;value&gt;&quot;</code>.</p>
+</blockquote>
+<blockquote>
+<p><strong>OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> say: <em>&quot;In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release.&quot;</em> OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path. On OneAgent 1.349 and later, the <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351">OneAgent 1.351 release notes (DT docs)</a> give the action plan: <em>&quot;Use a custom value or a different supported source in Host/process property rules.&quot;</em></p>
 </blockquote>
 <h3>Three patterns in the table</h3>
 <p><strong>Every &quot;Via <code>dt.security_context</code> only&quot; row is the MZ2POL-10 §4 rule in action.</strong> If the zone did the access-control job, write the same value to <code>dt.security_context</code> in the same enrichment step.</p>
@@ -795,7 +798,7 @@ fetch dt.entity.host, from:-7d
 | sort hosts desc
 | limit 100
 </code></pre>
-<p>On the validation tenant (10/13/2026), four of eight zones translated directly to <code>dt.host_group.id</code>, each to a single group. The four largest zones each had 18 of their 20 hosts with no host group at all (application-only monitored workloads), so those zones need a tag. Earlier the same day the split was five of nine — zone membership on a live tenant moves, which is why the check is re-run per wave rather than once.</p>
+<p>On the validation tenant (10/13/2026), four of eight zones translated directly to <code>dt.host_group.id</code>, each to a single group. The four largest zones each had 18 of their 20 hosts with no host group at all (application-only monitored workloads), so those zones need a tag. Earlier the same day the split was five of nine — zone membership on a live tenant moves, which is why the check is re-run per wave rather than once. Re-run 12/06/2026: six zones, two of them translating directly to a single group; each of the other four had two of its three hosts with no host group.</p>
 <p><strong>Check 2 — does a dimensional rule's field carry the boundary value?</strong> Before using <code>log.source</code> (or any <code>DIMENSION</code> field) in a segment or boundary, see what it actually contains and whether a security context travels with it.</p>
 <pre><code class="language-dql">// What log sources does a LOG_FILE_NAME-style prefix select, and do they carry a security context?
 // Replace the prefix with the zone's condition value.
@@ -805,7 +808,7 @@ fetch logs, from:-1h
 | sort records desc
 | limit 20
 </code></pre>
-<p>On the validation tenant (10/13/2026) the prefix matched Dynatrace's own agent logs alongside the operating-system logs — a broad prefix selects more than the zone's owners probably intended — and none of the matching records carried a security context.</p>
+<p>On the validation tenant (10/13/2026) the prefix matched Dynatrace's own agent logs alongside the operating-system logs — a broad prefix selects more than the zone's owners probably intended — and none of the matching records carried a security context. Re-run 12/06/2026: all 21 source and security-context combinations the prefix matched in one hour (61,431 records) carried a security context. The answer moves as enrichment changes, so run the check per zone rather than relying on these figures.</p>
 <p><strong>Check 3 — does the translated value select the zone's hosts?</strong> This is MZ2POL-10 §9 Step 5, the acceptance test, run once per zone after its enrichment goes live. A zone is translated when the result has no <code>in zone, tag missing</code> rows, and every <code>tagged, not in zone</code> row has been decided on purpose.</p>
 <pre><code class="language-dql">// Acceptance test for one translated zone (see MZ2POL-10 §9 Step 5).
 fetch logs, from:-1h

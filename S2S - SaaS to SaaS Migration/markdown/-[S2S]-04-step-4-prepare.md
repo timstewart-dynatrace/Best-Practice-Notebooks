@@ -1,6 +1,6 @@
 # S2S-04: Step 4 — Prepare: Export and Pre-Stage
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -102,7 +102,7 @@ There are two ways to get an Azure-hosted target:
 | **Account and environment** | A new environment, set up with your account team (settle with them how it relates to your existing account) | *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."* The Azure user who creates the first resource *"becomes the owner of the Dynatrace account"* |
 | **Region** | Chosen with the account team | *"The Dynatrace environment is created in the same Azure region in which you create the Dynatrace resource."* |
 | **Identity** | SAML SSO — Microsoft Entra ID is a documented IdP | *"Enable SSO through Azure Active Directory"*; *"The integration works across a single Entra ID environment."* |
-| **Cloud monitoring on the target** | Azure Cloud Platform Monitoring (Clouds app) as documented | **Open question:** the Azure Native page is labelled Dynatrace Classic and says nothing about Azure Cloud Platform Monitoring or the Clouds app on an environment it creates. Confirm with Dynatrace before choosing this path |
+| **Cloud monitoring on the target** | Azure Cloud Platform Monitoring (Clouds app) as documented | **Open question:** the Azure Native page is labelled Dynatrace Classic and says nothing about Azure Cloud Platform Monitoring or the Clouds app on an environment it creates. SaaS 1.352 (staged rollout from 12/01/2026) says a new Azure Native environment *"now uses the latest Dynatrace Azure Cloud Platform Monitoring"*; it does not mention the Clouds app. Until 1.352 has reached your tenant, confirm with Dynatrace before choosing this path |
 
 A consideration the docs do not settle, raised here as a softened recommendation: in community practice, the choice between the two paths is mostly **commercial** — a new account (Azure Native) means a separate account structure, a separate IAM and account-management surface, and consumption billed through Azure rather than your existing DPS agreement. Bring your Dynatrace account team and your Azure commercial owner into the decision together, and settle how the source environment's commitment and the target's consumption overlap during the migration window.
 
@@ -110,12 +110,13 @@ A consideration the docs do not settle, raised here as a softened recommendation
 > - <sub>[Data security controls (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls) — *"Data is stored in Amazon Web Services (AWS), Microsoft Azure, or Google Cloud data centers."*; Azure regions *"Available on request. Talk to your Dynatrace sales contact."*; *"Environments hosted on Azure use dedicated Azure storage accounts."*</sub>
 > - <sub>[Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-native-integration) — *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."*; *"The integration works across a single Entra ID environment."*</sub>
 > - <sub>[Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-onboarding)</sub>
+> - <sub>[SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring."*</sub>
 
 ### Pre-Migration Baseline: Entity Counts
 
 Before any migration begins, capture entity counts from the source tenant. These serve as validation targets after agent cutover in Step 5.
 
-> **Compare like with like.** The three host surfaces do not agree. Over the same 24 hours on a validation tenant (10/01/2026), `smartscapeNodes "HOST"` returned **7** hosts, `fetch dt.entity.host` returned **33**, and the billing usage events named **39**. FAQ-16 explains why Smartscape and the classic entity store differ. Pick one surface, use it in both the source and the target, and run the same query on both. For license sizing, read host consumption from the billing usage events (ADOPT-02 § 6) rather than from either entity count.
+> **Compare like with like.** The three host surfaces do not agree. Over the same 24 hours on a validation tenant (10/01/2026), `smartscapeNodes "HOST"` returned **7** hosts, `fetch dt.entity.host` returned **33**, and the billing usage events named **39**. Pick one surface, use it in both the source and the target, and run the same query on both. For license sizing, read host consumption from the billing usage events (ADOPT-02 § 6) rather than from either entity count.
 
 ```dql
 // Source tenant: baseline host count (Smartscape)
@@ -175,7 +176,7 @@ If the source environment restricts access with an IP allowlist, rebuild it on t
 
 The reverse direction — **egress** addresses of the new Azure-hosted cluster that your firewalls or webhook receivers may need to admit — is **unverified**: no primary source for them was found for this update. Ask Dynatrace for them rather than reusing the AWS-hosted source's addresses.
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."* and *"Go to Account Management > your account > Identity & access management > SAML configuration to list all SAML configurations for the selected account"*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"default option set for most of the gallery applications"*; [IP allowlist (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/settings/ip-allowlist), [Azure SAML configuration for Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/idp-specific/saml-azure) — *"Follow the examples below to configure Azure as the SAML identity provider (IdP) for Dynatrace SSO."*</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."* and *"Go to Account Management > your account > Identity & access management > SAML configuration to list all SAML configurations for the selected account"*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"This default option is set for most of the gallery applications."*; [IP allowlist (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/settings/ip-allowlist), [Azure SAML configuration for Dynatrace (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/idp-specific/saml-azure) — *"Follow the examples below to configure Azure as the SAML identity provider (IdP) for Dynatrace SSO."*</sub>
 
 > **Warning:** Do not enable SSO enforcement until you have confirmed that at least one admin account can log in via SSO. A misconfigured SSO with enforcement enabled will lock all users out of the tenant.
 
@@ -249,18 +250,20 @@ After `monaco download`, the export directory contains:
 ```text
 export/
 ├── project/
-│   ├── alerting-profile/          # Alerting profiles
-│   ├── anomaly-detection-*/       # Anomaly detection rules
-│   ├── auto-tag/                  # Auto-tag rules
+│   ├── builtinalerting.profile/   # Alerting profiles
+│   ├── builtinanomaly-detection.*/ # Anomaly detection rules
+│   ├── builtintags.auto-tagging/  # Auto-tag rules
 │   ├── dashboard/                 # Classic dashboards
-│   ├── management-zone/           # Management zones
-│   ├── notification/              # Notification integrations
+│   ├── builtinmanagement-zones/   # Management zones
+│   ├── builtinproblem.notifications/ # Notification integrations
 │   ├── request-attributes/        # Request attributes
 │   ├── slo/                       # SLO definitions
 │   ├── synthetic-*/               # Synthetic monitors
 │   └── ... (50+ config types)
 └── manifest.yaml              # Monaco manifest
 ```
+
+A full download skips every classic API that a Settings 2.0 schema has replaced and exports those objects under the schema instead, in a folder named for the schema ID without its colon (`builtin:alerting.profile` → `builtinalerting.profile/`). Only `--api <name>` downloads a deprecated classic API: the commands reference describes it as *"Download one or more classic configuration APIs, including deprecated ones"* ([Monaco CLI commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas)); the skip and the folder naming are in the Monaco v2.31.0 source ([download options (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/cmd/monaco/download/downloadopts.go), [config writer (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/pkg/config/writer/config_writer.go)).
 
 ### Export Validation
 

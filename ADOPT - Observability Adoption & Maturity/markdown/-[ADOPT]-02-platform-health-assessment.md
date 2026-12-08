@@ -1,6 +1,6 @@
 # ADOPT-02: Platform Health Assessment
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 2 of 6 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 2 of 6 | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -48,7 +48,7 @@ fetch dt.entity.host, from:-24h
 // notebook uses the same from:-24h so the counts agree with each other.
 //
 // Smartscape equivalent: smartscapeNodes "HOST", from:-24h | summarize total_hosts = count()
-// The two surfaces can report different counts (FAQ-16); for an inventory, keep the classic query.
+// The two surfaces can report different counts; for an inventory, keep the classic query.
 
 ```
 
@@ -88,7 +88,7 @@ fetch dt.entity.host, from:-24h
 | sort host_count desc
 | limit 20
 
-// No Smartscape equivalent: the OneAgent version is not a Smartscape HOST node field.
+// Smartscape equivalent (ONEAGENT node, not HOST): smartscapeNodes "ONEAGENT", from:-24h | summarize hostCount = count(), by:{dt.agent.module.version}
 
 ```
 
@@ -137,10 +137,11 @@ fetch dt.entity.service, from:-24h
 | sort service_count desc
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "SERVICE"
+//   smartscapeNodes "SERVICE", from:-24h
 //   | summarize service_count = count(), by:{dt.service.sdv1_type}
 //   | sort service_count desc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration discovery inventory keep the classic query above.
 // Field maps: serviceType -> dt.service.sdv1_type.
 // dt.service.sdv1_type is set only when dt.service_detection.version is 1; on SDv2 services it is null — add dt.service_detection.version to the by: list to see which applies.
@@ -169,7 +170,7 @@ fetch dt.entity.process_group, from:-24h
 
 Understanding how much data flows into Dynatrace helps with capacity planning, cost management, and identifying gaps. A sudden drop in ingestion often signals an agent outage or configuration change.
 
-### 4.1 Log Ingestion Volume Over Time
+### 4.1 Log Records Ingested Over Time
 
 ```dql
 // Log ingestion trend over the last 24 hours by hour
@@ -181,7 +182,7 @@ fetch logs, from:now()@h - 24h, to:now()@h
 ### 4.2 Log Ingestion by Source
 
 ```dql
-// Top 10 log sources by volume in the last 24 hours
+// Top 10 log sources by record count in the last 24 hours (records, not billed GiB; see 6.2)
 fetch logs, from:-24h
 | summarize log_count = count(), by:{log.source}
 | sort log_count desc
@@ -253,6 +254,7 @@ A host count is not a consumption estimate. On DPS, Full-Stack Monitoring is mea
 // Full-Stack consumption per host over the last 7 days, in GiB-hours
 fetch dt.system.events, from:-7d
 | filter event.kind == "BILLING_USAGE_EVENT" and event.type == "Full-Stack Monitoring"
+| dedup event.id
 // Host ID read as in § 1.2 — SaaS 1.347 moves it from dt.entity.host to dt.smartscape.host.
 | fieldsAdd host = coalesce(toString(dt.smartscape.host), dt.entity.host)
 | summarize {gib_hours = sum(billed_gibibyte_hours)}, by:{host}
@@ -271,6 +273,7 @@ Log ingest is billed by volume, not by record count, so read it from the billing
 fetch dt.system.events, from:now()@d - 7d, to:now()@d
 | filter event.kind == "BILLING_USAGE_EVENT"
 | filter event.type == "Log Management & Analytics - Ingest & Process"
+| dedup event.id
 | summarize {billed_gib = sum(billed_bytes) / 1073741824.0}, by:{day = bin(timestamp, 24h)}
 | sort day asc
 

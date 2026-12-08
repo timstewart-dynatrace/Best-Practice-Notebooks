@@ -1,6 +1,6 @@
 # SL2DT-07: User Governance & Access
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 12/01/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -33,7 +33,7 @@ Governance drift — users without proper policies, buckets without proper scopi
 | **Dynatrace access — Platform Token** | For querying audit events (`fetch dt.system.events`): `storage:system:read` and `storage:buckets:read` on the `dt_system_events` bucket. Policy and group definitions are read through the Account Management API with the OAuth client below |
 | **Dynatrace access — OAuth client** | **The Terraform resources used in this notebook's HCL examples (`dynatrace_iam_group`, `dynatrace_iam_policy`, `dynatrace_iam_policy_bindings_v2`) are OAuth-client-only** — a Platform Token cannot drive them. Provision an OAuth client (`DT_CLIENT_ID`/`DT_CLIENT_SECRET`/`DT_ACCOUNT_ID`) with scopes `account-idm-read`, `account-idm-write`, `iam-policies-management`, `account-env-read` |
 | **SSO context** | Existing IdP details (Okta, Entra, Ping) |
-| **Prior reading** | IAM-01 (Platform IAM fundamentals), IAM-07 (bucket policies) |
+| **Prior reading** | IAM-01 (Platform IAM fundamentals), IAM-04 (policy authoring, including bucket-scoped policies) |
 
 <a id="outputs"></a>
 ## 1. What You'll Produce
@@ -51,14 +51,12 @@ Governance drift — users without proper policies, buckets without proper scopi
 
 ### The Three Layers
 
-```
-Sumo Role              Dynatrace IAM Model
-═══════════════        ═══════════════════════
-Role name       →      Group name
-Capabilities    →      Policy permissions
-Search filter   →      Policy bucket/scope filter
-User assignment →      Group membership (often via SSO claim)
-```
+| Sumo Role | Dynatrace IAM Model |
+|-----------|---------------------|
+| Role name | Group name |
+| Capabilities | Policy permissions |
+| Search filter | Policy bucket/scope filter |
+| User assignment | Group membership (often via SSO claim) |
 
 ### Example Mapping
 
@@ -104,7 +102,7 @@ resource "dynatrace_iam_policy_bindings_v2" "b_prod_readers" {
 
 Dynatrace policies use a declarative grant syntax:
 
-```
+```text
 ALLOW <permission>, <permission>, ...
   WHERE <condition>;
 ```
@@ -131,7 +129,7 @@ Bucket scoping is the primary isolation mechanism. Apply it for every team/envir
 
 #### Pattern 1 — Read-only to one bucket
 
-```
+```text
 ALLOW storage:buckets:read
   WHERE storage:bucket-name = "custom_logs_prod";
 ALLOW storage:logs:read, storage:events:read
@@ -140,7 +138,7 @@ ALLOW storage:logs:read, storage:events:read
 
 #### Pattern 2 — Read all, write via a deliberate unscoped grant
 
-```
+```text
 ALLOW storage:buckets:read
   WHERE storage:table-name = "logs";
 ALLOW storage:logs:read;
@@ -152,7 +150,7 @@ ALLOW storage:logs:write;
 
 #### Pattern 3 — Admin on multiple buckets
 
-```
+```text
 ALLOW storage:buckets:read
   WHERE storage:bucket-name startsWith "custom_logs_prod";
 ALLOW storage:logs:read, storage:events:read
@@ -206,7 +204,7 @@ Most migrations preserve the same IdP (Okta / Entra / Ping). Map IdP groups to D
 
 **SAML — group claim mapping.** There is no fixed attribute name. In the federation's **Attribute mapping**, set **Federated** to the attribute your IdP sends group claims in (the docs' Entra ID example is the Microsoft `…/identity/claims/groups` claim URI; other IdPs send their own attribute name, for example `groups`). Then, on each Dynatrace group, add the **SAML Group Attribute Values** — the IdP group names or IDs — that map to it:
 
-```
+```text
 groups = "g_prod_readers,g_payments_team"     # example: whatever attribute your IdP sends
 ```
 
@@ -286,7 +284,7 @@ Sumo's audit log captures user actions in one place. Dynatrace splits them acros
 
 | Sumo | Dynatrace |
 |------|-----------|
-| Login | `event.kind == "AUDIT_EVENT"`, `event.type == "LOGIN"` |
+| Login | `event.kind == "AUDIT_EVENT"`, `event.type == "LOGIN"`. Signing in to a classic app *"can produce two audit events"* (API gateway and cluster), so split or filter by `event.provider` before counting (SaaS 1.349) |
 | Monitor / settings created or updated | `event.provider == "SETTINGS"`, `event.type` `CREATE` / `UPDATE` / `DELETE` |
 | Dashboard / notebook sharing and ownership | `event.provider == "DOCUMENTS"` (`ENV_SHARE_CREATE`, `ENV_SHARE_DELETE`, `DOCUMENT_TRANSFER_OWNER`, …) |
 | API calls | `event.provider == "API_GATEWAY"` or `"CLASSIC_API"`, `event.type` = HTTP method |
@@ -295,7 +293,7 @@ Sumo's audit log captures user actions in one place. Dynatrace splits them acros
 
 The `event.provider` / `event.type` values above are the ones a test tenant recorded over seven days on 10/05/2026 — run the query below on yours to see the full set. **FAQ-24** §7 and **IAM-07** cover audit reporting in depth.
 
-> <sub>**Sources:** [Upgrade from classic audit logs (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-audit-logs-classic), [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs).</sub>
+> <sub>**Sources:** [Upgrade from classic audit logs (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-audit-logs-classic), [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs), [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"you can differentiate them by their event provider"*.</sub>
 
 ### Query audit events
 

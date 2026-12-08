@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-11: Dashboards &amp; Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Effective mobile monitoring requires more than raw telemetry -- you need dashboards that surface the right KPIs at a glance and alerts that notify the right people when something goes wrong. This notebook covers designing mobile KPI dashboards with tiles for crash-free rate, session volume, and performance trends; setting up crash rate monitoring with timeseries visualizations; tracking app performance metrics across user actions; and configuring alerts using Dynatrace Intelligence anomaly detection and metric events. The goal is to move from reactive troubleshooting to proactive mobile observability.</p>
@@ -263,8 +263,11 @@ For environments where SVG doesn't render
 <li><strong>Middle row: trends</strong> -- Timeseries charts for session volume, action duration, and error trends over the last 7 days</li>
 <li><strong>Bottom row: drill-down</strong> -- Tables for top crashes, slowest user actions, and most affected app versions</li>
 <li><strong>Use variables</strong> -- Add a dashboard variable for <code>frontend.name</code> so stakeholders can filter to their specific app</li>
-<li><strong>Time range selector</strong> -- Always include a time range control defaulting to the last 24 hours, with presets for 1h, 6h, 24h, 7d</li>
+<li><strong>Timeframe</strong> -- Set the dashboard's default timeframe to the last 24 hours (<strong>Settings</strong> &gt; <strong>Custom timeframe</strong>); viewers switch to 1h, 6h or 7d with the dashboard's own timeframe control, so no variable is needed. A tile whose DQL names a timeframe (<code>from:</code>) keeps that timeframe whatever the dashboard is set to, so remove <code>from:</code> when you paste a query from this notebook into a tile</li>
 </ul>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new">Dashboards (DT docs)</a> — <em>&quot;You can set a dashboard-specific default timeframe that is applied each subsequent time you open the dashboard.&quot;</em>; <em>&quot;You can also specify a custom timeframe in a data tile's DQL query.&quot;</em>; <em>&quot;Tile-specific timeframes take precedence over any global timeframe settings.&quot;</em> <strong>Derived:</strong> a <code>from:</code> in a tile query overrides the dashboard timeframe.</sub></p>
+</blockquote>
 <p><a id="crash-rate-monitoring"></a></p>
 <h2>2. Crash Rate Monitoring</h2>
 <p>Crash rate is the most critical mobile KPI. Google Play states that its Android vitals thresholds affect visibility — <em>&quot;To maximize your title's visibility on Google Play, please keep it under these thresholds&quot;</em> (user-perceived crash rate 1.09%, ANR rate 0.47%; MOBL-10 §8 explains why those are per-user, not per-session, rates).</p>
@@ -439,13 +442,23 @@ fetch user.sessions, from:-7d
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Slow App Launch after OneAgent for Mobile 8.347.</strong> That version <em>&quot;caps inflated cold app-start durations&quot;</em>, so launch times from builds on 8.347 or later can drop against earlier builds. Re-check the 5-second threshold against your own baseline after those builds ship (MOBL-10 §5).</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-347">What's new in OneAgent for Mobile 8.347 (DT docs)</a> — <em>&quot;caps inflated cold app-start durations so you see realistic warm-start timings&quot;</em>. <strong>Derived:</strong> the threshold re-check follows from the capped durations.</sub></p>
+</blockquote>
 <h3>Creating a Crash-Rate Detector (Davis anomaly detector)</h3>
 <p>Build new mobile alerting as a <strong>Davis anomaly detector</strong> in the Anomaly Detection app, with a DQL query as its source and a static-threshold analyzer. A source query for crash volume per app:</p>
-<pre><code class="language-dql">fetch user.events, from:-2h
+<pre><code class="language-dql">// Notebook preview only: remove from:-2h when you paste this into the custom alert
+fetch user.events, from:-2h
 | filter characteristics.has_crash
-| makeTimeseries crashes = count(), by:{frontend.name}, interval:5m
+| makeTimeseries crashes = count(), by:{frontend.name}, interval:1m
 </code></pre>
-<p>Set the static threshold (for example, above 10 crashes per hour, expressed at the 5-minute interval you choose) and the event template in the detector. Confirm in the detector preview that the query is accepted as a source before relying on it. AIOPS-02 §4 walks through the analyzer, tuning and event-template settings, and ALERT-02 covers choosing between mechanisms.</p>
+<p>Set the static threshold (for example, above 10 crashes per hour, expressed per 1-minute interval, the interval the custom-alert guide recommends) and the event template in the detector. Confirm in the detector preview that the query is accepted as a source before relying on it. AIOPS-02 §4 walks through the analyzer, tuning and event-template settings, and ALERT-02 covers choosing between mechanisms.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice">anomaly-detection-dql-best-practice (DT docs)</a> — <em>&quot;Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query&quot;</em> and <em>&quot;When you use the timeseries or makeTimeseries command, we highly recommend using interval: 1m . Otherwise, the custom alert might not work.&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Where the detector is created (SaaS 1.344).</strong> <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones.&quot;</em> SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the <strong>Anomaly Detection</strong> app is where custom alerts are created, and the steps above describe that path.</p>
 </blockquote>
@@ -453,7 +466,10 @@ fetch user.sessions, from:-7d
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings.&quot;</em></sub></p>
 </blockquote>
 <h3>Classic path: metric events</h3>
-<p>The classic surface is <strong>Settings</strong> &gt; <strong>Anomaly Detection</strong> &gt; <strong>Metric Events</strong>. <code>builtin:anomaly-detection.metric-events</code> is flagged <strong>Blocked at upgrade</strong>, so metric events built there have to be recreated as DQL-based detectors (<code>builtin:davis.anomaly-detectors</code>) when the tenant moves to the latest Dynatrace; existing metric events keep working until then. Use it only while your tenant is still on the classic surface.</p>
+<p>The classic surface is <strong>Settings</strong> &gt; <strong>Anomaly Detection</strong> &gt; <strong>Metric Events</strong>. <code>builtin:anomaly-detection.metric-events</code> is on Dynatrace's list of Settings schemas removed in Latest Dynatrace, so metric events built there have to become DQL-based custom alerts (<code>builtin:davis.anomaly-detectors</code>) when the tenant moves to the latest Dynatrace. The Anomaly Detection app's <strong>Transform</strong> action converts an existing metric event into a custom alert and disables the original; management zones are not carried over. Existing metric events keep working until then. Use it only while your tenant is still on the classic surface.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Removed Settings schemas (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em>; its table row for <code>builtin:anomaly-detection.metric-events</code> reads <em>&quot;Metric events Replaced by metric events&quot;</em>, pointing to <em>&quot;Configure a simple custom alert&quot;</em>. <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/configure-a-simple-ad">Configure a simple custom alert (DT docs)</a> — <em>&quot;The converted metric event is automatically disabled and the newly created configuration is active instead.&quot;</em>, <em>&quot;Management zones aren't supported in Anomaly Detection and will be lost after transforming metric events.&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions showed a metric-event example on a metric key <code>dt.rum.mobile.crash.count</code>. No such key is documented, and none appears in the metric catalog of the validation tenant (<code>metrics | filter startsWith(metric.key, &quot;dt.rum.mobile&quot;)</code> returns nothing, 09/28/2026), so the example could not be built. It has been replaced by the detector above.</p>
 </blockquote>

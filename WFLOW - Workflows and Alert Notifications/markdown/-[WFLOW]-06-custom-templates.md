@@ -1,6 +1,6 @@
 # WFLOW-06: Custom Notification Templates
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Rich Message Formatting
 Create professional, informative notifications with dynamic content, formatting, and data enrichment. This notebook covers Jinja templating, Slack Block Kit, Teams Adaptive Cards, and data enrichment patterns.
@@ -44,7 +44,7 @@ Create professional, informative notifications with dynamic content, formatting,
 
 ### Message Structure
 
-```
+```text
 [1] SEVERITY INDICATOR + TITLE
 [2] Key metrics/impact
 [3] Affected entities
@@ -71,7 +71,7 @@ The problem record carries severity as `event.severity` on a 1–5 scale (`stabl
 ```jinja
 {{ event()["event.name"] }}         {# Direct field access #}
 {{ event().get("field") or "default" }} {# With default value; also covers a present-but-null field #}
-{{ result("task_name").output }}    {# Previous task result #}
+{{ result("task_name") }}           {# Previous task result; its fields depend on the task type #}
 {{ environment().url }}              {# Environment URL #}
 {{ problem_link() }}                 {# Link to the problem (Problem trigger only) #}
 {{ now() }}                          {# Current timestamp #}
@@ -215,9 +215,9 @@ blocks:
 ## 4. Teams Adaptive Card Templates
 ### Full-Featured Alert Card
 
-The Microsoft Teams **Send message** action (`dynatrace.msteams:send-message`) takes the card as Adaptive Card JSON in its `message` field, with the connection in `connectionId`; alternatively, `selectTemplate` picks *"A pre-defined AdaptiveCard used as a message."* The connection is a Power Automate webhook (*"Office 365 webhooks will stop working."*), and its host must be allowed under External requests (see Prerequisites). The card below is written as YAML for readability: convert it to JSON and paste it into `message`. Use Dynatrace expressions, as here; the docs say *"We don't support Adaptive Cards Template Language templating"*.
+The Microsoft Teams **Send message** action (`dynatrace.msteams:send-message`) takes the card as Adaptive Card JSON in its `message` field, with the webhook connection chosen in its **Connection** input (Dynatrace's sample workflow YAML stores it under the key `connectionId`); alternatively, `selectTemplate` picks *"A pre-defined AdaptiveCard used as a message."* The connection is a Power Automate webhook (*"Office 365 webhooks will stop working."*), and its host must be allowed under External requests (see Prerequisites). The card below is written as YAML for readability: convert it to JSON and paste it into `message`. Use Dynatrace expressions, as here; the docs say *"We don't support Adaptive Cards Template Language templating"*.
 
-> <sub>**Sources:** [Microsoft Teams Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/microsoft-teams); [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.msteams:send-message"*.</sub>
+> <sub>**Sources:** [Microsoft Teams Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/microsoft-teams) — *"The Webhook connection used for sending messages."*; [threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — *"action: dynatrace.msteams:send-message"*, *"connectionId:"*.</sub>
 
 ```yaml
 # Adaptive Card for the Send message task's `message` (as JSON)
@@ -294,7 +294,7 @@ async function runQuery(query) {
 export default async function () {
   const event = (await execution()).params.event;   // trigger payload
   // Get recent error logs for the root-cause entity. root_cause_entity_id can be any
-  // entity type (on the validation tenant only ~6% were services), so match the field for its type.
+  // entity type (on the validation tenant, 7 days to 12/08/2026, about 12% were services), so match the field for its type.
   const rootCause = event.root_cause_entity_id;
   
   if (!rootCause) {
@@ -475,7 +475,7 @@ Use https://app.slack.com/block-kit-builder to preview your block templates befo
 fetch dt.system.events, from:-7d
 | filter event.kind == "WORKFLOW_EVENT"
 | filter event.type == "ACTION_EXECUTION"
-| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.servicenow"})
+| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.msteams", "dynatrace.servicenow"})
 | filter dt.automation_engine.state.is_final == true
 | summarize {executions = count(), avg_ms = avg(duration) / 1ms, p95_ms = percentile(duration, 95) / 1ms}, by:{dt.automation_engine.action.function}
 | sort p95_ms desc

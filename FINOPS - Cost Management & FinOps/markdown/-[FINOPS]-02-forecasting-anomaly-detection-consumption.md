@@ -1,6 +1,6 @@
 # FINOPS-02: Forecasting and Anomaly Detection on DPS Consumption
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 02 — Forecasting and Anomaly Detection on DPS Consumption | **Created:** May 2026 | **Last Updated:** 11/28/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 02 — Forecasting and Anomaly Detection on DPS Consumption | **Created:** May 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
@@ -125,7 +125,7 @@ Cost Monitors operate at the capability-and-environment level — they catch "Lo
 
 Where Cost Monitors are anomaly-detection ("is this period unusual"), **Budget Alerts** are threshold-based ("are we on track to hit the commit"). Both surfaces live in Account Management, often configured by the same person, but they answer different questions.
 
-> Neither Cost Monitors nor Budget Alerts have a Settings 2.0 schema or Terraform resource — they're Account Management API objects, confirmed not to exist alongside the rest of the repo's schema catalog in **AUTOM-02**. Don't go looking for a `builtin:` schema for cost config; it isn't there.
+> Neither Cost Monitors nor Budget Alerts have a Settings 2.0 schema or Terraform resource — both are configured in Account Management (**Subscription → Cost management**), and the repo's schema catalog in **AUTOM-02** has no row for them. The Dynatrace Platform Subscription API reads cost, usage and the cost forecast; its endpoint list has no budget or cost-monitor configuration endpoint. Don't go looking for a `builtin:` schema for cost config; it isn't there.
 
 ### What they do
 
@@ -145,7 +145,7 @@ Where Cost Monitors are anomaly-detection ("is this period unusual"), **Budget A
 
 Budget Alerts are coarse — account-, environment-, or capability-level, evaluated daily. They don't decompose to per-team / per-bucket attribution at all. Pair them with Cost Monitors (capability-level anomalies) and DIY DQL queries (team-level attribution).
 
-> <sub>**Sources:** [Budget alerts (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/budgets) — *"A Dynatrace Platform Subscription automatically enables three initial budget thresholds that notify license administrators when total account level consumption reaches 75%, 90%, and 100% of the annual commitment."*; *"You can get notifications in the Notification Center and via email."* [Forecast costs with run-rate projections (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/predict/project-run-rate) — *"There is no intra-day alerting."*</sub>
+> <sub>**Sources:** [Budget alerts (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/budgets) — *"A Dynatrace Platform Subscription automatically enables three initial budget thresholds that notify license administrators when total account level consumption reaches 75%, 90%, and 100% of the annual commitment."*; *"You can get notifications in the Notification Center and via email."*; *"To access Budgets, go to Account Management > Subscription > Cost management and select the Budgets tab."* [Forecast costs with run-rate projections (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/predict/project-run-rate) — *"There is no intra-day alerting."* [Cost monitors (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/cost-monitors) — *"To configure cost monitor notifications, go to Account Management > Subscription > Cost management > Cost monitors."* [Dynatrace Platform Subscription API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/dynatrace-platform-subscription-api) — *"Cost monitor View cost forecast Get a forecasted cost of your Dynatrace Platform Subscription."* **Derived:** "no budget or cost-monitor configuration endpoint" is read from that page's full endpoint list.</sub>
 
 <a id="dql-trends"></a>
 ## 5. DIY — DQL Trend Queries with `makeTimeseries`

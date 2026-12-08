@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-07: Dynatrace OTLP Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Complete Setup for OpenTelemetry with Dynatrace</h2>
 <p>This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.</p>
@@ -281,7 +281,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>If you need a component the Dynatrace distribution does not ship, the same page lists the OpenTelemetry Collector Builder for building your own Collector — <em>&quot;When you need to fully customize the Collector instance and only run the components required for your use case.&quot;</em> A Builder setup gets the same limited support, so components outside the Dynatrace distribution are not covered.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector">Dynatrace OTel Collector (DT docs)</a> — <em>&quot;Dynatrace provides limited support for Core, Contrib, and Builder setups.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector">Dynatrace OTel Collector (DT docs)</a> — <em>&quot;Dynatrace provides limited support for Core, Contrib, and Builder setups.&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api">OTLP API (DT docs)</a> — <em>&quot;gRPC is not supported. API calls need to use HTTP.&quot;</em>, <em>&quot;Binary format must be used.&quot;</em></sub></p>
 </blockquote>
 <h3>Environment ID</h3>
 <p>Find your environment ID:</p>
@@ -367,6 +367,8 @@ Authorization: Bearer dt0s16.XXXXXXXX...
 image: otel/opentelemetry-collector-contrib:latest
 
 # Production - the Dynatrace distribution, pinned (see §1 for what Dynatrace Support covers)
+# 0.48.0 is the series' validated baseline. Each minor version is supported for
+# three months, so pin a currently supported one in production.
 image: ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0
 
 # Test setups - Contrib, pinned (Dynatrace recommends Contrib for testing only)
@@ -819,6 +821,9 @@ fetch spans, from:-1h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api">OTLP API (DT docs)</a> — <em>&quot;Binary format must be used.&quot;</em></sub></p>
+</blockquote>
 <p><a id="hybrid-with-oneagent"></a></p>
 <h2>9. Coexistence with OneAgent and DynaKube</h2>
 <p>In Kubernetes you may have three Dynatrace-adjacent data paths active at once:</p>
@@ -927,10 +932,7 @@ spec:
 <p>OTLP from a Collector uses <code>Authorization: Api-Token ${TOKEN}</code> (classic) or <code>Authorization: Bearer ${TOKEN}</code> (Platform Token). DynaKube's data-ingest token follows the same rule — match the scheme to the token prefix. See <strong>§2 Authentication Setup → Token Type and Auth Scheme</strong> for the matrix.</p>
 <h3>9.5. Trace Context Propagation</h3>
 <p>OneAgent and OTel both support W3C Trace Context, so a request that crosses agent boundaries produces a single trace in Dynatrace:</p>
-<pre><code>Service A (OneAgent) → Service B (OTel) → Service C (OneAgent)
-                 ↓                  ↓
-            Dynatrace traces show complete path
-</code></pre>
+<p>For example, a request that passes from Service A (OneAgent) to Service B (OTel) to Service C (OneAgent) shows its complete path in one Dynatrace trace.</p>
 <p>Configure OTel to use W3C propagation explicitly — some SDKs default to other formats:</p>
 <pre><code class="language-python">from opentelemetry.propagate import set_global_textmap
 from opentelemetry.propagators.composite import CompositePropagator
@@ -944,7 +946,7 @@ set_global_textmap(CompositePropagator([
 ]))
 </code></pre>
 <h3>9.6. Managing Collector Fleets with Bindplane</h3>
-<p>Once a team runs more than a handful of OTel Collectors, the work shifts from writing one configuration to keeping many of them consistent. Dynatrace documents <strong>Bindplane</strong> for that job: <em>&quot;a unified telemetry pipeline to manage OpenTelemetry Collector fleets centrally&quot;</em>. It manages collectors remotely over OpAMP, the open protocol for collector management, and it fits the open-foundation model this series follows. The same fleet can <em>&quot;send data to multiple backends simultaneously, including Dynatrace and Splunk.&quot;</em> Dynatrace announced an agreement to acquire Bindplane on 04/08/2026.</p>
+<p>Once a team runs more than a handful of OTel Collectors, the work shifts from writing one configuration to keeping many of them consistent. Dynatrace documents <strong>Bindplane</strong> for that job: <em>&quot;a telemetry pipeline management solution for centralizing collection, transformation, and routing of metrics, logs, and traces into Dynatrace and other destinations&quot;</em>. It manages collectors remotely over OpAMP, the open protocol for collector management, and it fits the open-foundation model this series follows. The same fleet can <em>&quot;send data to multiple backends simultaneously, including Dynatrace and Splunk.&quot;</em> Dynatrace announced an agreement to acquire Bindplane on 04/08/2026.</p>
 <table>
 <thead>
 <tr>
@@ -983,7 +985,7 @@ set_global_textmap(CompositePropagator([
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics">Configure OTLP Metrics (DT docs)</a></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-operator">Dynatrace Operator (Dynatrace GitHub)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — <em>&quot;The Dynatrace backend exclusively works with delta values and requires the respective aggregation temporality.&quot;</em>; <em>&quot;Cumulative histograms aren't ingested (similarly to cumulative counters).&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/bindplane">Bindplane (DT docs)</a> — <em>&quot;Bindplane is a unified telemetry pipeline to manage OpenTelemetry Collector fleets centrally&quot;</em>; <em>&quot;Collectors can send data to multiple backends simultaneously, including Dynatrace and Splunk.&quot;</em>; <em>&quot;Bindplane uses the Dynatrace Bindplane OTel Collector by default, or you can bring your own OpAMP-compatible OTel Collector.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/bindplane">Bindplane (DT docs)</a> — <em>&quot;Bindplane is a telemetry pipeline management solution for centralizing collection, transformation, and routing of metrics, logs, and traces into Dynatrace and other destinations.&quot;</em>; <em>&quot;Collectors can send data to multiple backends simultaneously, including Dynatrace and Splunk.&quot;</em>; <em>&quot;Bindplane uses the Dynatrace Bindplane OTel Collector by default, or you can bring your own OpAMP-compatible OTel Collector.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector">Dynatrace OTel Collector (DT docs)</a> — <em>&quot;This support covers only the components and their versions that are included in the Dynatrace OTel Collector.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-otel-collector/blob/main/manifest.yaml">Dynatrace OTel Collector manifest (Dynatrace GitHub)</a></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-bindplane-otel-collector/blob/v1.2.0/manifests/dynatrace-bindplane-otel-collector/manifest.yaml">Dynatrace Bindplane OTel Collector manifest v1.2.0 (Dynatrace GitHub)</a></sub></li>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-07: Grail Buckets &amp; OpenPipeline</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Data Architecture and Processing for Distributed Traces</h2>
 <p>This notebook covers Dynatrace Grail's bucket architecture for span storage, OpenPipeline configuration patterns, and data governance strategies.</p>
@@ -179,7 +179,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><strong>Requires:</strong> OneAgent version <strong>1.333</strong> or later</p>
 </blockquote>
-<p>OneAgent can enrich <strong>all telemetry signals</strong> (metrics, spans, logs, events, entities) with custom metadata at the source — before data reaches the Dynatrace platform. This is more efficient than server-side tagging (auto-tags) because enrichment happens on the host and propagates to all Smartscape nodes.</p>
+<p>OneAgent can enrich <strong>all telemetry signals</strong> (metrics, spans, logs, events, entities) with custom metadata at the source — before data reaches the Dynatrace platform. The docs give the reason: <em>&quot;By enriching at the source, data is consistently enriched across all signals and Smartscape nodes from the very beginning,&quot;</em> and host-level enrichment <em>&quot;automatically propagates to Smartscape nodes, including hosts, processes, containers, networks, disks, and their associated signals.&quot;</em></p>
 <p><strong>Primary Fields</strong> (standardized from Semantic Dictionary):</p>
 <ul>
 <li><code>dt.security_context</code> — data governance and access control</li>

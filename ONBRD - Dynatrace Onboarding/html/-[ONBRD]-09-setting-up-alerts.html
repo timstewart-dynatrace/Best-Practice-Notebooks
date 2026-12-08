@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-09: Setting Up Alerts</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Getting Notified When Things Go Wrong</h2>
 <p>Dynatrace's DAVIS AI automatically detects problems, but you need to configure where those alerts go. This notebook covers the Workflows app for modern alerting and notification routing.</p>
@@ -495,6 +495,9 @@ Action:        Slack Connector, Send message to #alerts
 <pre><code class="language-text">// Additional custom filter query — route checkout team alerts
 matchesValue(affected_entity_names, &quot;*checkout*&quot;)
 </code></pre>
+<blockquote>
+<p><strong>Deprecated field.</strong> The semantic dictionary marks <code>affected_entity_names</code> as deprecated: <em>&quot;This field is deprecated and will be removed in the future. Use smartscape.affected_entities instead.&quot;</em> (<a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/davis">Dynatrace Intelligence semantic dictionary (DT docs)</a>). On the validation tenant (12/08/2026, last 7 days) the classic field was still set on every problem, and <code>smartscape.affected_entities</code> on about 37% of them. Check both fields on your own problems before you move a routing filter to the new one.</p>
+</blockquote>
 <h3>Routing by Problem Category</h3>
 <p>Select the category in the trigger's <strong>Event category</strong> field, not in the custom filter (see §3): one workflow with the availability category selected routes to SRE, another with the slowdown category routes to the app team. In the problem record these are <code>event.category == &quot;AVAILABILITY&quot;</code> and <code>&quot;SLOWDOWN&quot;</code>, which is what to use when you query problems in a notebook.</p>
 <h3>Example Multi-Team Setup</h3>

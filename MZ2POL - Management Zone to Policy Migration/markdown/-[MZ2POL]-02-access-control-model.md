@@ -1,6 +1,6 @@
 # MZ2POL-02: Understanding the New Access Control Model
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 3 of 17 | **Created:** December 2025 | **Last Updated:** 12/03/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 3 of 17 | **Created:** December 2025 | **Last Updated:** 12/04/2026
 
 ## Overview
 
@@ -146,7 +146,8 @@ A boundary query is a **bare condition expression** — no `WHERE` keyword (that
 **Supported Operators** — they vary by attribute (*"Not every operator applies to every service attribute."*):
 - Grail record fields (`storage:dt.security_context`, `storage:dt.host_group.id`, `storage:k8s.namespace.name` …): `=`, `IN`, `startsWith`, `MATCH` — **no negation**
 - `storage:bucket-name`: all of the above plus `!=`, `NOT IN`, `NOT startsWith`
-- `environment:management-zone`: `=`, `!=`, `IN`, `startsWith`, `NOT startsWith`, `MATCH`
+- `environment:management-zone` (on `environment:roles:*`): `=`, `!=`, `IN`, `startsWith`, `NOT startsWith`, `MATCH`
+- Some permissions list fewer: on `storage:entities:read`, `storage:dt.security_context` takes `=`, `IN`, `startsWith` (no `MATCH`); on `settings:objects:read` and `settings:objects:write`, `environment:management-zone` takes `IN`, `=`, `startsWith`, `MATCH` (no `!=` or `NOT startsWith`). Check the IAM policy reference for the permission you scope; **MZ2POL-04** covers the `storage:entities:read` exception
 
 > <sub>**Sources:** [IAM policy statement syntax and examples (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax), [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — per-attribute operator lists.</sub>
 
@@ -156,7 +157,7 @@ A boundary query is a **bare condition expression** — no `WHERE` keyword (that
 - `storage:dt.security_context` - Security context filtering
 - `storage:bucket-name` - Bucket-based restrictions
 
-> **Note:** `MATCH` provides wildcard pattern matching on Grail record fields (and on `environment:management-zone`) — `storage:dt.security_context MATCH("team-*")` — and supports `*` at any position (unlike `startsWith`). It is also the operator to use whenever a record field can hold an **array**: *"Using =, STARTSWITH or IN when the field holds an array will always return false."* Events carry `dt.security_context` as an array (MZ2POL-00 §5), so write `MATCH` for it in every policy and boundary ([Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)). For boundary design using structured multi-dimensional context values (`comp/bu/app` for transversal team access), see **MZ2POL-04: Policies and Boundaries** and **IAM-05: Boundary Design**.
+> **Note:** `MATCH` provides wildcard pattern matching on Grail record fields (and on `environment:management-zone`) — `storage:dt.security_context MATCH("team-*")` — and supports `*` at any position (unlike `startsWith`). It is also the operator to use whenever a record field can hold an **array**: *"Using =, STARTSWITH or IN when the field holds an array will always return false."* Events carry `dt.security_context` as an array (MZ2POL-00 §5), so write `MATCH` for it in every policy and boundary (except on `storage:entities:read`, which lists no `MATCH`; see **MZ2POL-04**) ([Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)). For boundary design using structured multi-dimensional context values (`comp/bu/app` for transversal team access), see **MZ2POL-04: Policies and Boundaries** and **IAM-05: Boundary Design**.
 
 ### Boundary Examples
 
@@ -312,7 +313,9 @@ Segments are **DQL-based filter conditions** that control what data users see - 
 When a segment is applied, Grail:
 1. Evaluates segment conditions relevant to the query
 2. Applies filters based on the targeted data object
-3. Multiple conditions for same data object = OR combined
+3. Within one segment, several conditions for the same data object are OR-combined; conditions from several applied segments are AND-combined (an intersection)
+
+> <sub>**Sources:** [Segments in queries (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries) — *"Multiple conditions for the same data object in a single segment will result in OR-combined filter conditions."*, *"Conditions from multiple different segments will result in AND-combined filter conditions to form an intersection of parallelly selected segments."*</sub>
 
 ### Segment vs. Management Zone Filtering
 

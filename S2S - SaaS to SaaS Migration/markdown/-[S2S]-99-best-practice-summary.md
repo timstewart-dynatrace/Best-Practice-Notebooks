@@ -1,10 +1,10 @@
 # S2S-99: Best Practice Summary
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
-This notebook consolidates **112 actionable best practices** from the S2S series into a single reference organized around the 9-step migration framework. Each practice is definitive: it tells you exactly what to set, when, and why. Use this as a pre-flight checklist and ongoing reference throughout your SaaS-to-SaaS migration.
+This notebook consolidates **112 actionable best practices** from the S2S series into a single reference organized around the 9-step migration framework. Each practice gives a concrete setting to start from, with when and why to apply it; adjust it to your environment. Use this as a pre-flight checklist and ongoing reference throughout your SaaS-to-SaaS migration.
 
 The S2S series follows a **9-step framework** (Discover through Optimize) supported by an **11-step Order of Operations** that governs execution sequence. When the migration retires a cloud provider — moving the environment to an Azure-hosted cluster *and* the workloads from AWS to Azure — the appendix LAB **S2S-94** sequences both.
 
@@ -38,7 +38,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 10 | **Cutover** | Full switch to target tenant |
 | 11 | **Decommission** | Source tenant |
 
-> **OneAgent Attribute Enrichment (1.333+):** OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with primary fields (`dt.security_context`, `dt.cost.costcenter`, `dt.cost.product`) and primary tags (`primary_tags.environment`, `primary_tags.team`). The values travel with the data into OpenPipeline routing, bucket assignment and record-level permissions. Set them with `--set-host-tag` at install time or with `oneagentctl` afterwards, or per process with `DT_TAGS`. See [docs](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
+> **OneAgent Attribute Enrichment (1.333+):** OneAgent can enrich telemetry at the source — metrics, spans, logs, events and entities — with primary fields (`dt.security_context`, `dt.cost.costcenter`, `dt.cost.product`) and primary tags (`primary_tags.environment`, `primary_tags.team`). The values travel with the data and are the foundation for OpenPipeline routing, bucket assignment and Grail permissions. Set them with `--set-host-tag` at install time or with `oneagentctl` afterwards, or per process with `DT_TAGS`. See [docs](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment).
 
 ---
 

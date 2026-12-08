@@ -1,6 +1,6 @@
 # S2D-03: SPL to DQL Translation
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -327,7 +327,7 @@ fetch logs, from:-24h
 
 | Aspect | SPL | DQL |
 |--------|-----|-----|
-| String quotes | Single or double | Double only |
+| String quotes | `eval` / `where`: double for literal strings; single quotes mark field names with special characters | Double only |
 | Array syntax | `("a", "b")` | `{"a", "b"}` |
 | Equality | `=` (case-insensitive in search) | `==` (case-sensitive); `matchesValue()` for case-insensitive |
 | Named params | Positional | Required: `decimals: 2` |
@@ -363,6 +363,7 @@ With your queries translated, proceed to **S2D-04: Alert Migration - Anomaly Det
 - [Use CASE() and TERM() to match phrases (Splunk docs)](https://help.splunk.com/en/splunk-enterprise/search/search-manual/10.6/search-primer/use-case-and-term-to-match-phrases)
 - [Difference between != and NOT (Splunk docs)](https://help.splunk.com/en/splunk-enterprise/search/search-manual/10.6/expressions-and-predicates/difference-between-and-not)
 - [where command (Splunk docs)](https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/where)
+- [eval command (Splunk docs)](https://help.splunk.com/en/splunk-enterprise/search/spl-search-reference/10.6/search-commands/eval)
 
 ---
 

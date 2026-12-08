@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-04: Team Enablement</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 4 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 4 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Technology alone does not drive observability maturity — people do. This notebook provides a framework for team enablement: role-based learning paths, recommended notebook study sequences, skill assessment approaches, and strategies for building internal champions. The goal is to move from a small group of Dynatrace experts to broad organizational capability.</p>
@@ -655,11 +655,12 @@ fetch dt.entity.service, from:-24h
 | limit 25
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;SERVICE&quot;
+//   smartscapeNodes &quot;SERVICE&quot;, from:-24h
 //   | fieldsAdd name, dt.service.sdv1_type
 //   | sort name asc
 //   | limit 25
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration discovery inventory keep the classic query above.
 // Field maps: serviceType -&gt; dt.service.sdv1_type; entity.name -&gt; name.
 // dt.service.sdv1_type is set only when dt.service_detection.version is 1; on SDv2 services it is null — add dt.service_detection.version to the fieldsAdd list to see which applies.
@@ -684,8 +685,8 @@ fetch dt.davis.problems, from:-24h
 | fieldsKeep display_id, event.name, event.category, event.status, event.start
 | sort event.start desc
 </code></pre>
-<h3>Exercise 5: &quot;How much log data are we ingesting?&quot;</h3>
-<pre><code class="language-dql">// Log ingestion volume over the last 24 hours by source
+<h3>Exercise 5: &quot;How many log records are we ingesting?&quot;</h3>
+<pre><code class="language-dql">// Log records over the last 24 hours by source (records, not billed GiB)
 fetch logs, from:-24h
 | summarize record_count = count(), by:{log.source}
 | sort record_count desc

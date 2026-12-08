@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-05: Workload Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 5 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 5 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Application-Level Observability in Kubernetes</h2>
 <p>Workload monitoring focuses on the application layer: deployments, pods, containers, and the services they provide. This notebook covers monitoring Kubernetes workloads from deployment health to service performance.</p>
@@ -320,7 +320,7 @@ smartscapeNodes &quot;K8S_DEPLOYMENT&quot;
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/deployment-v1/">Deployment v1 API (kubernetes.io)</a> — <code>availableReplicas</code>: <em>&quot;Total number of available non-terminating pods (ready for at least minReadySeconds) targeted by this deployment.&quot;</em>; <code>readyReplicas</code>: <em>&quot;Total number of non-terminating pods targeted by this Deployment with a Ready Condition.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/">Deployment v1 API (kubernetes.io)</a> — <code>availableReplicas</code>: <em>&quot;Total number of available non-terminating pods (ready for at least minReadySeconds) targeted by this deployment.&quot;</em>; <code>readyReplicas</code>: <em>&quot;Total number of non-terminating pods targeted by this Deployment with a Ready Condition.&quot;</em></sub></p>
 </blockquote>
 <p>Dynatrace records the Deployment conditions as the metric <code>dt.kubernetes.workload.conditions</code> (dimensions <code>workload_condition</code>, boolean <code>condition_status</code>). A workload whose <code>Available</code> condition is false has fewer available replicas than its minimum — the query below lists them.</p>
 <h3>Rollout Monitoring</h3>
@@ -354,8 +354,8 @@ timeseries c = max(dt.kubernetes.workload.conditions), from:-1h,
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT &quot;Warning&quot;. The Warning/Normal
-// split is in status (&quot;WARN&quot; / &quot;INFO&quot;). dt.kubernetes.event.important was &quot;true&quot; on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status (&quot;WARN&quot; / &quot;INFO&quot;), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was &quot;true&quot; and INFO events were both &quot;true&quot; and &quot;false&quot;. Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == &quot;KUBERNETES_EVENT&quot;
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative
@@ -675,11 +675,7 @@ fetch spans, from:-1h
 <p><a id="application-logs"></a></p>
 <h2>6. Application Logs</h2>
 <h3>Container Log Collection</h3>
-<p>OneAgent collects container logs from:</p>
-<ul>
-<li>stdout/stderr streams</li>
-<li>Mounted log files (with configuration)</li>
-</ul>
+<p>OneAgent collects container logs from stdout/stderr streams. Per <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/k8s-log-monitoring">Kubernetes log monitoring (DT docs)</a>, the Log module <em>&quot;only captures logs that are written to the container's stdout/stderr streams.&quot;</em> Logs an application writes to files inside the container need a forwarder or a custom log source (<strong>K8S-07</strong> §3).</p>
 <h3>Log Attributes</h3>
 <table>
 <thead>
@@ -830,7 +826,8 @@ timeseries mem = sum(dt.kubernetes.container.memory_working_set, rollup: avg), f
 <li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app">Kubernetes app — workloads view (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic">Container platform monitoring — Classic (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/application-observability/services">Service monitoring (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">smartscapeNodes command (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/k8s-log-monitoring">Kubernetes log monitoring (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/smartscape-commands">smartscapeNodes command (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

@@ -1,6 +1,6 @@
 # AIOPS-01: Dynatrace Intelligence Overview
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 1 of 8 | **Created:** May 2026 | **Last Updated:** 11/26/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 1 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -124,7 +124,7 @@ fetch dt.davis.events, from:-1h
 | sort signal_count desc
 ```
 
-**Reading the result:** Compare the two queries. The signal-to-problem ratio is the Causal AI compression factor — the higher the ratio, the more noise the platform is keeping off your alerting plate. Compute the compression factor from the non-INFO/WARNING categories only; the full stream on a tenant with observation-mode detectors is dominated by events that never become problems.
+**Reading the result:** Read the two queries as a snapshot of activity, not as a ratio: the first counts problems that are open now, the second every Davis event in the last hour, so their windows and grain differ. On a tenant with observation-mode detectors, most of that event stream is INFO and WARNING events that never become problems. For the Causal AI compression ratio, compare problem-eligible signals with problems over the same window and interval, as the signal-to-problem pair in **AIOPS-07** § 5 does — the higher that ratio, the more noise the platform is keeping off your alerting plate.
 
 > **Note on data objects:** `dt.davis.problems` carries grouped problems (`event.kind == "DAVIS_PROBLEM"`). `dt.davis.events` carries raw signals (`event.kind == "DAVIS_EVENT"`). They are sibling streams. `fetch dt.davis.events | filter event.kind == "DAVIS_PROBLEM"` returns zero rows — **not because the form was deprecated, but because it filters the wrong table**: `dt.davis.events` has only ever carried `DAVIS_EVENT`. It is a category error, so there is no migration to look for; use `fetch dt.davis.problems` for problem-shaped queries. Verified 08/27/2026: over 7 days `dt.davis.events` returned 206,023 rows, all `DAVIS_EVENT`, and 0 when filtered to `DAVIS_PROBLEM`, while `dt.davis.problems` returned 2,774.
 

@@ -1,6 +1,6 @@
 # CLOUD-08: Multi-Cloud Observability Patterns
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 8 of 8 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 8 of 8 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -134,10 +134,11 @@ fetch dt.entity.kubernetes_cluster, from:-7d
 // only entities SEEN in the query window, not the standing inventory. Without an explicit from:
 // this under-counted against the notebook default window and still looked like a valid answer.
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "K8S_CLUSTER"
+//   smartscapeNodes "K8S_CLUSTER", from:-7d
 //   | fieldsKeep id, name, tags
 //   | sort name asc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 // Note: entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
 ```
@@ -155,11 +156,11 @@ fetch dt.davis.problems, from:-7d
 ### Unified Log Analysis
 
 ```dql
-// Error log count by source across all providers in the last 6 hours
+// Error log count by provider and source in the last 6 hours (log.source is often empty on forwarded cloud logs)
 fetch logs, from:-6h
 // status == "ERROR" also counts SEVERE, CRITICAL and FATAL logs; loglevel == "ERROR" misses them
 | filter status == "ERROR"
-| summarize error_count = count(), by:{log.source}
+| summarize error_count = count(), by:{cloud.provider, log.source}
 | sort error_count desc
 | limit 15
 ```
@@ -274,7 +275,9 @@ fetch spans, from:-1h
 
 ## 7. Cost Comparison Patterns
 
-While Dynatrace is not a cost management tool, you can use monitoring data to inform cost decisions.
+From SaaS 1.352 (staged rollout from 12/01/2026; verify it has reached your tenant), *"Cost & Carbon Optimization now supports ingesting and exploring AWS and Azure costs. Its Cost Explorer feature lets you report on cloud billing costs."* Independently of that, you can use monitoring data to inform cost decisions.
+
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"Cost & Carbon Optimization now supports ingesting and exploring AWS and Azure costs."*</sub>
 
 ### Resource Utilization Comparison
 
@@ -298,8 +301,8 @@ timeseries avgCpu = avg(dt.host.cpu.usage), from:-24h, by:{dt.entity.host}
 | **K8s pods with no requests/limits** | Uncontrolled resource usage | Enforce resource quotas |
 
 ```dql
-// Kubernetes namespaces with highest resource consumption (cost proxies)
-timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24h, by:{k8s.namespace.name}
+// Kubernetes namespaces with highest resource consumption (cost proxies), per cluster
+timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24h, by:{k8s.cluster.name, k8s.namespace.name}
 | fieldsAdd avgCpu = arrayAvg(nsCpu)
 | sort avgCpu desc
 | limit 10
@@ -315,11 +318,11 @@ timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24
 |---|---|
 | **Access control** | IAM policies per team; segments by cloud provider + environment are views, not access restrictions |
 | **Tagging compliance** | Monitor for untagged entities; alert on non-compliance |
-| **Cost allocation** | Tag-based DPS/DDU cost attribution per team/application |
+| **Cost allocation** | DPS cost attribution through the two cost allocation attributes, `dt.cost.costcenter` and `dt.cost.product`, mapped from host groups, host tags or Kubernetes namespaces |
 | **Security posture** | Runtime vulnerability analysis across all monitored hosts |
 | **Change tracking** | detected events for configuration changes across providers |
 
-> <sub>**Sources:** [Segment visibility (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility) — *"Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission."*</sub>
+> <sub>**Sources:** [Segment visibility (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility) — *"Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission."*, [Cost allocation (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-cost-allocation) — *"These attributes enable precise attribution of Dynatrace consumption (DPS) to organizational units, applications, or cost centers."*</sub>
 
 ### Tagging Compliance Check
 
@@ -342,9 +345,10 @@ fetch dt.entity.host, from:-7d
 // this under-counted against the notebook default window and still looked like a valid answer.
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "HOST"
+//   smartscapeNodes "HOST", from:-7d
 //   | fieldsKeep id, name
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 // Note: entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
 ```

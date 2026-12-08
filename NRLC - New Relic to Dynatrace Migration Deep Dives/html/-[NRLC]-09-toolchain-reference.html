@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-09: Toolchain Reference &amp; End-to-End Runbook</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The master reference for the open-source toolchain that powers every preceding notebook in this series. This deep dive covers how <code>Dynatrace-NewRelic</code>, <code>nrql-engine</code>, and <code>nrql-translator</code> fit together, how to operate the orchestrating CLI, the configuration surface, the export formats (Monaco v2 YAML, Terraform HCL), and a complete end-to-end runbook.</p>
@@ -544,7 +544,7 @@ LOG_LEVEL=INFO
 <tbody>
 <tr>
 <td><code>dashboards</code></td>
-<td>NR Dashboards → DT Documents (one per page), including funnel / honeycomb / event-feed / cascading variables / saved views</td>
+<td>NR Dashboards → DT Documents (one per page), including honeycomb and event-feed tiles; funnel tiles, variable queries and defaults, and saved views arrive empty or unparseable and are rebuilt by hand (<strong>NRLC-03</strong> §4, §6)</td>
 <td><code>dashboard_transformer</code> (Phase 11 + Phase 19 widget parity)</td>
 </tr>
 <tr>
@@ -644,7 +644,7 @@ LOG_LEVEL=INFO
 </tr>
 <tr>
 <td><code>identity</code></td>
-<td>NR Users / Teams / Roles / SAML → <code>builtin:iam.*</code> + SCIM runbook</td>
+<td>NR Users / Teams / Roles / SAML → IAM groups and policies through the Account Management API (rebuild by hand; the transformer's <code>builtin:iam.*</code> IDs are not Settings 2.0 schemas) + SCIM runbook</td>
 <td><code>identity_transformer</code> (Phase 17)</td>
 </tr>
 <tr>
@@ -684,7 +684,7 @@ LOG_LEVEL=INFO
 </tr>
 <tr>
 <td><code>otel_metrics</code></td>
-<td>NR OTLP metrics ingest → <code>builtin:otel.ingest.metrics</code> + collector YAML</td>
+<td>NR OTLP metrics ingest → collector YAML (the <code>builtin:otel.ingest.metrics</code> ID the transformer emits is not a Settings 2.0 schema; rebuild by hand)</td>
 <td><code>otel_metrics_transformer</code> (Phase 23)</td>
 </tr>
 <tr>
@@ -694,17 +694,17 @@ LOG_LEVEL=INFO
 </tr>
 <tr>
 <td><code>statsd</code></td>
-<td>NR StatsD → ActiveGate <code>builtin:statsd.metrics</code> + tag-mapping translation</td>
+<td>NR StatsD → ActiveGate StatsD ingest + tag-mapping translation (the <code>builtin:statsd.metrics</code> ID the transformer emits is not a Settings 2.0 schema; rebuild by hand)</td>
 <td><code>statsd_transformer</code> (Phase 23)</td>
 </tr>
 <tr>
 <td><code>cloudwatch_metric_streams</code></td>
-<td>NR Firehose path → <code>builtin:aws.metric-streams</code> + Terraform snippet</td>
+<td>NR Firehose path → Terraform snippet (the <code>builtin:aws.metric-streams</code> ID the transformer emits is not a Settings 2.0 schema; rebuild by hand)</td>
 <td><code>cloudwatch_metric_streams_transformer</code> (Phase 23)</td>
 </tr>
 <tr>
 <td><code>database_monitoring</code></td>
-<td>10 DB engines (MySQL / Postgres / MSSQL / Oracle / MongoDB / Redis / Cassandra / MariaDB / DB2 / HANA) → <code>builtin:dynatrace.extension.db.*</code></td>
+<td>10 DB engines (MySQL / Postgres / MSSQL / Oracle / MongoDB / Redis / Cassandra / MariaDB / DB2 / HANA) → DT database extensions (the <code>builtin:dynatrace.extension.db.*</code> IDs the transformer emits are not Settings 2.0 schemas; rebuild by hand)</td>
 <td><code>database_monitoring_transformer</code> (Phase 24)</td>
 </tr>
 <tr>
@@ -735,6 +735,9 @@ LOG_LEVEL=INFO
 </tbody>
 </table>
 <p><strong>Recommended order:</strong> <code>workloads</code> first (foundations), then <code>dashboards</code>, then <code>synthetics</code>, then <code>alerts</code> (with <code>notification_channels</code>), then <code>slos</code>. Tag rules, log parsing, drop rules and the specialized surfaces in the table (cloud integrations, Kubernetes, Prometheus, database and on-host integrations, vulnerabilities, security signals, AI monitoring, OpenTelemetry, StatsD, CloudWatch metric streams, NPM, custom entities, metric normalization, saved-filter notebooks) are migrated by hand from the transformer guidance until <code>migrate</code> exports them.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas">Settings schemas (DT docs)</a> (read 12/07/2026: no schema ID starts with <code>builtin:iam</code>, <code>builtin:otel</code>, <code>builtin:statsd</code>, <code>builtin:aws.metric-streams</code> or <code>builtin:dynatrace.extension</code>), <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py">migrate.py @ 78cbfce (migration utilities GitHub)</a> — <em>&quot;Gen3 IAM policies live under the Account Management API&quot;</em></sub></p>
+</blockquote>
 <p><a id="exports"></a></p>
 <h2>5. Export Formats — Monaco &amp; Terraform</h2>
 <p>Beyond direct API import, <code>Dynatrace-NewRelic</code> can emit <strong>config-as-code</strong> in two formats:</p>
@@ -832,6 +835,9 @@ python3 migrate.py audit --baseline ./wave1/transformed/dynatrace_config.json
 # SLO validity audit (DT side only: SLOs evaluate, metrics exist)
 python3 migrate.py audit-slos
 </code></pre>
+<blockquote>
+<p><strong>Known tool behaviour (commit <code>78cbfce</code>):</strong> <code>audit</code> reports every migrated anomaly detector and workflow as <code>DELETED</code> and exits 1, so this gate fails for any wave whose baseline holds either. The <em>Drift Detection</em> note below gives the cause and sources.</p>
+</blockquote>
 <p>Behavioral validation — the same query run in New Relic and in Dynatrace over the same window, results compared — has no CLI command; do it by hand per NRLC-08 §4. Sign-off per wave.</p>
 <h3>Phase 5 — Decommission NR</h3>
 <p>Disable NR alert routes; archive dashboards; halt NR ingest. Retain rollback manifests for 30+ days. <code>DynatraceClient.delete_entity</code> (Phase 20) now dispatches unified Gen3 deletes — rollback actually executes.</p>
@@ -884,6 +890,9 @@ if ! python3 migrate.py audit --baseline ./output/transformed/dynatrace_config.j
   alert_team &quot;DT config drift detected&quot;
 fi
 </code></pre>
+<blockquote>
+<p><strong>Known tool behaviour (commit <code>78cbfce</code>, the tool's <code>main</code> on 12/04/2026):</strong> <code>audit</code> matches anomaly detectors on <code>value.name</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/audit.py">audit.py (migration utilities GitHub)</a>), but the detectors the tool imports carry <code>value.title</code> and no <code>name</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/alert_transformer.py">alert_transformer.py (migration utilities GitHub)</a>). So every migrated detector is reported <code>DELETED</code>, its live copy <code>EXTRA</code>, and the command exits 1 even after a clean import. Every migrated workflow is reported <code>DELETED</code> too: the tool reads the Automation API's workflow list from a <code>workflows</code> key, but the API returns it under <code>results</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/clients/automation_client.py">automation_client.py (migration utilities GitHub)</a>). A gate like this fails on every run whose baseline holds anomaly detectors or workflows. Check migrated detectors and workflows in the tenant directly, and re-check against your checkout of the tool.</p>
+</blockquote>
 <h2>Summary</h2>
 <p>The toolchain is open-source, modular, and CI-friendly. <code>Dynatrace-NewRelic</code> orchestrates; <code>nrql-engine</code> translates; <code>nrql-translator</code> exposes the engine on the CLI. Together they cover discovery, translation, transformation, validation, drift audit, canary promotion, and rollback. Pair them with the bucket strategy (<strong>ORGNZ-02 / ORGNZ-99</strong>) and host grouping strategy (<strong>FAQ-01</strong>) for a complete migration foundation.</p>
 <h2>Series Complete</h2>

@@ -1,6 +1,6 @@
 # AUTOM-02: Settings API
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/05/2026
 
 The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.
 
@@ -82,7 +82,7 @@ By the end of this notebook, you will:
 ## 2. API Fundamentals
 ### Base URL Pattern
 
-```
+```text
 https://{tenant-id}.live.dynatrace.com/api/v2/settings
 ```
 
@@ -178,11 +178,11 @@ The `Upgrade status` values below are read from that dashboard, observed **07/31
 | Alerting | `builtin:anomaly-detection.infrastructure-hosts` | Host anomaly detection (there is no `builtin:anomaly-detection.hosts` schema) | Carries forward — its `.high-gc` sub-schema is on the removed list |
 | Alerting | `builtin:anomaly-detection.services` | Service anomaly detection | Carries forward |
 | Alerting | `builtin:anomaly-detection.metric-events` | Custom metric-event alerts (`dynatrace_metric_events` Terraform resource — not the singular, nonexistent `dynatrace_metric_event`) | **Blocked** — recreate as DQL-based detectors on `builtin:davis.anomaly-detectors` |
-| Alerting | `builtin:anomaly-detection.infrastructure-disks` | Classic disk anomaly detection | **Blocked** — successor is the newer disk alerting |
+| Alerting | `builtin:anomaly-detection.infrastructure-disks` | Classic disk anomaly detection | **Blocked** — removed-schemas list: "Replaced by disk edge anomaly detection" |
 | Alerting | `builtin:davis.anomaly-detectors` | DQL-based anomaly detectors | Carries forward — the Gen3 target for metric-event migrations |
 | SLO | `builtin:monitoring.slo` | Service level objectives — **not** `builtin:slo` | **Blocked** — takes `dynatrace_slo_v2` and the Monaco path with it (SLO-05) |
 | Service | `builtin:settings.calculated-service-metrics` | Calculated service metrics | **Blocked** — replaced by the new calculated metrics for services (removed-schemas list: "Replaced by calculated service metrics") |
-| Logs | `builtin:logmonitoring.log-custom-attributes` / `.log-dpp-rules` / `.log-buckets-rules` / `.log-events` | Classic log processing, attributes, buckets and events | **Blocked** — successor is OpenPipeline (OPMIG); do not point new automation at these |
+| Logs | `builtin:logmonitoring.log-custom-attributes` / `.log-dpp-rules` / `.log-buckets-rules` / `.log-events` | Classic log processing, attributes, buckets and events | **Blocked** — removed-schemas list: `.log-dpp-rules` "Replaced by OpenPipeline" (OPMIG), `.log-buckets-rules` "Replaced by Grail bucket assignment", `.log-custom-attributes` and `.log-events` "Removed"; do not point new automation at these |
 | Cloud | `builtin:cloud.aws` | Classic AWS connection | **Blocked** — recreate as a Cloud Observability connection (CLOUD-02) |
 | Cloud | `builtin:cloud.azure` | Classic Azure connection | **Blocked** — on the published removed-schemas list as *Azure*, Removed (checked 11/11/2026) |
 | Infrastructure | `builtin:os.services.monitoring` | Classic Windows services monitoring | **Blocked** — replaced by OS services monitoring |
@@ -193,11 +193,12 @@ The `Upgrade status` values below are read from that dashboard, observed **07/31
 
 **This table is not exhaustive of what is blocked.** The readiness dashboard carries roughly 70 `builtin:` schema rules; the rows above are the ones this repo teaches or that readers commonly automate. Run the scan against your own tenant rather than treating an absence here as a clean bill of health. For the full migration sequence these rows sit inside, see the **Classic → Gen3 Platform** doorway in the `-START-HERE-` navigation playbook.
 
-**Not everything is a Settings 2.0 object.** **FINOPS** has no row above because no Settings 2.0 schema exists for it — cost/budget configuration is driven by the Account Management API. **ONBRD** is split: OneAgent/ActiveGate *installer download* is driven by the Deployment API's installer endpoints, not a Settings object, but update policy, update windows and the default monitoring mode *are* Settings 2.0 schemas — `builtin:deployment.oneagent.updates`, `builtin:deployment.activegate.updates`, `builtin:deployment.management.update-windows` and `builtin:deployment.oneagent.default-mode`. For cost configuration and installers, go to the API directly (see FINOPS/ONBRD REFERENCE.md for the specific endpoints).
+**Not everything is a Settings 2.0 object.** **FINOPS** has no row above because no Settings 2.0 schema exists for it — budgets and cost monitors are configured in Account Management (Subscription → Cost management), and the Dynatrace Platform Subscription API reads cost and usage but lists no budget or cost-monitor configuration endpoint. **ONBRD** is split: OneAgent/ActiveGate *installer download* is driven by the Deployment API's installer endpoints, not a Settings object, but update policy, update windows and the default monitoring mode *are* Settings 2.0 schemas — `builtin:deployment.oneagent.updates`, `builtin:deployment.activegate.updates`, `builtin:deployment.management.update-windows` and `builtin:deployment.oneagent.default-mode`. For installers, go to the Deployment API directly (see ONBRD REFERENCE.md for the specific endpoints).
 
 > <sub>**Sources:**</sub>
 > - <sub>[Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."* Lists `builtin:issue-tracking.integration`, `builtin:cloud.azure` and `builtin:networkzones`; no entry for `builtin:networkzones.zones` (checked 11/11/2026)</sub>
 > - <sub>[Dynatrace API changelog 1.339 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-339) — *"The /networkZones endpoints are deprecated. Use the Settings API endpoint /api/v2/settings/objects with schema builtin:networkzones.zones to list network zones."*; [1.340 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-340) deprecates `PUT` / `DELETE /networkZones/{id}`</sub>
+> - <sub>[Budget alerts (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/budgets) — *"To access Budgets, go to Account Management > Subscription > Cost management and select the Budgets tab."*; [Cost monitors (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/cost-monitors) — *"To configure cost monitor notifications, go to Account Management > Subscription > Cost management > Cost monitors."*; [Dynatrace Platform Subscription API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/dynatrace-platform-subscription-api) lists subscription, usage, cost, cost-forecast and cost-allocation endpoints</sub>
 > - <sub>[Monaco type fields (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields) — *"The Settings API are defined by their schema, scope, and an optional schemaVersion."*</sub>
 > - <sub>[Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1) — feature-availability table by environment creation version</sub>
 > - <sub>Deployment schemas (DT docs): [OneAgent updates](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-oneagent-updates), [ActiveGate updates](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-activegate-updates), [Update windows](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-management-update-windows), [OneAgent default mode](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-oneagent-default-mode)</sub>
@@ -362,7 +363,7 @@ curl -X PUT "https://{tenant}.live.dynatrace.com/api/v2/settings/objects/{object
   }'
 ```
 
-`updateToken` is optional but worth sending: it is returned on every read, and with it the update (or delete) only proceeds if nobody changed the object since you fetched it. Without it the change is applied unconditionally. The PUT reference notes that the read scope is required as well as the write scope.
+`updateToken` is optional but worth sending. The key-concepts page says the API *"generates and returns it with every retrieval request"*, but also that *"Responses don't include updateToken by default"*; if a response lacks it, request it explicitly (`fields=objectId,value,scope,updateToken`). With it, the update (or delete) only proceeds if nobody changed the object since you fetched it. Without it the change is applied unconditionally. The PUT reference notes that the read scope is required as well as the write scope.
 
 ### Delete an Object
 

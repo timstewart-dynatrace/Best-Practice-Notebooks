@@ -19,8 +19,8 @@ Read only the file(s) matching the question. All paths are under `markdown/`.
 | Android setup: creating the mobile frontend (and turning RUM on for a RUM Classic frontend), top-level Gradle plugin, variant-specific configurations, Activities/Fragments and Jetpack Compose auto-instrumentation, R8 keep rules and mapping-file upload | `-[MOBL]-03-sdk-setup-android.md` |
 | Flutter, React Native, Cordova, or .NET MAUI apps (Xamarin end of support): plugin setup, configuration bridging, React Native symbolication | `-[MOBL]-04-cross-platform-frameworks.md` |
 | Taps, swipes, app starts not showing or misnamed: auto-detected vs custom actions, action lifecycle, rage tap detection, action naming | `-[MOBL]-05-user-action-tracking.md` |
-| Crashes and ANRs: dSYM upload/symbolication, ProGuard mapping, crash grouping, crash-rate DQL, manual error reporting | `-[MOBL]-06-crash-reporting.md` |
-| HTTP(S) requests from the app: automatic capture, connection type (WiFi/5G/LTE), timing breakdown, frontend-to-backend trace correlation, slow/failed requests | `-[MOBL]-07-network-request-monitoring.md` |
+| Crashes and ANRs: dSYM upload/symbolication, ProGuard mapping, crash grouping, crash-count DQL by platform, manual error reporting | `-[MOBL]-06-crash-reporting.md` |
+| HTTP(S) requests from the app: automatic capture, connection type (WiFi/5G/LTE), latency diagnosis by request phase and connection type, frontend-to-backend trace correlation, slow/failed requests | `-[MOBL]-07-network-request-monitoring.md` |
 | Mobile session replay: enabling it in app settings, masking levels and masking API, capture percentage/cost control, crash replay, platform requirements | `-[MOBL]-08-session-replay.md` |
 | Session enrichment and privacy: custom session properties, user tagging, data collection levels, opt-in mode, GDPR/CCPA and data deletion, retention | `-[MOBL]-09-session-properties-and-privacy.md` |
 | Mobile DQL cookbook on `user.events` / `user.sessions`: app inventory, user actions, crashes, app starts, device/OS segmentation, geolocation, reusable templates | `-[MOBL]-10-dql-for-mobile.md` |

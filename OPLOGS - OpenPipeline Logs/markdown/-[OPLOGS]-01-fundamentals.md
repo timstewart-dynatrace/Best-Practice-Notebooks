@@ -1,6 +1,6 @@
 # OPLOGS-01: OpenPipeline Fundamentals
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/06/2026
 
 ## Understanding the Unified Data Ingestion Framework
 This notebook introduces OpenPipeline, Dynatrace's unified data processing framework for logs, traces, metrics, and events.
@@ -79,7 +79,7 @@ On Grail, OpenPipeline replaces the **classic log pipeline** — log processing 
 | **Stage 6 — Cost allocation** *(first match only)* | DPS Cost Allocation - Cost Center | Cost-center usage |
 | **Stage 7 — Bucket assignment** *(first match only)* | Bucket assignment, No storage assignment | Picks the bucket (and so the retention), or no storage |
 | **Stage 8 — Metric extraction** | Counter, Histogram, Value metric | Metrics from records |
-| **Stage 9 — Davis** | Davis event | Davis events |
+| **Stage 9 — Alerts** (Davis before SaaS 1.351) | Alerts (Davis event before SaaS 1.351) | Davis events |
 | **Stage 10 — Data extraction** | Business event, Software development lifecycle event | Business and SDLC events |
 | **Storage** | Grail bucket chosen in stage 7 | Records with No storage assignment still reach stages 8–10, then are not stored |
 
@@ -91,9 +91,9 @@ On Grail, OpenPipeline replaces the **classic log pipeline** — log processing 
 | Buckets and access | Stage 7 picks one bucket (first match); stage 4 sets the security context |
 -->
 
-> **Stage model (verified 09/24/2026):** data flows Ingest → Routing → pipeline → Storage. Inside a pipeline, per *Processing in OpenPipeline*, "The sequence of stages is fixed for all pipelines and cannot be modified." Masking, dropping, parsing and transformation are processors in the first stage, **Processing**; **Bucket assignment** comes seventh, and **Metric extraction**, **Davis** and **Data extraction** run after it. The diagram shows all ten stages in that order; stages 4–7 run only the first matching processor.
+> **Stage model (verified 09/24/2026):** data flows Ingest → Routing → pipeline → Storage. Inside a pipeline, per *Processing in OpenPipeline*, "The sequence of stages is fixed for all pipelines and cannot be modified." Masking, dropping, parsing and transformation are processors in the first stage, **Processing**; **Bucket assignment** comes seventh, and **Metric extraction**, **Alerts** (Davis before SaaS 1.351) and **Data extraction** run after it. The diagram shows all ten stages in that order; stages 4–7 run only the first matching processor.
 >
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing), [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only."*</sub>
 
 <a id="exploring-your-openpipeline-data"></a>
 ## 3. Exploring Your OpenPipeline Data
@@ -214,12 +214,14 @@ A record first passes **Routing**, which picks the pipeline (a dynamic DQL match
 | 6 | Cost allocation | Assign cost-center usage | DPS Cost Allocation - Cost Center | First match only |
 | 7 | **Bucket assignment** | Choose the Grail bucket — or not to store the record | Bucket assignment, No storage assignment | First match only |
 | 8 | Metric extraction | Extract metrics from matching records | Counter metric, Histogram metric, Value metric | All matches |
-| 9 | Davis | Extract a Davis event and re-ingest it into another pipeline | Davis event | All matches |
+| 9 | Alerts (Davis before SaaS 1.351) | Extract a Davis event and re-ingest it into another pipeline | Alerts (Davis event before SaaS 1.351) | All matches |
 | 10 | Data extraction | Extract a business event or SDLC event and re-ingest it | Business event, Software development lifecycle event | All matches |
+
+SaaS 1.351 renamed stage 9 and its processor in the UI only (staged rollout from 11/11/2026): tenants not yet upgraded still show the **Davis** stage and the **Davis event** processor.
 
 Masking, dropping and parsing are not separate stages: they are processors in stage 1, and within a stage they run in the order you place them. Storage in the chosen Grail bucket happens after the pipeline, so a record's retention is set by stage 7 — which is also why the extraction stages (8–10) still see records assigned to **No storage assignment**.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"each processor output becomes the input for the next one"*, [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples) — *"The record continues through all pipeline stages, including metric extraction, and is not stored only at the end."*</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"each processor output becomes the input for the next one"*, [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples) — *"The record continues through all pipeline stages, including metric extraction, and is not stored only at the end."*, [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only."*</sub>
 
 <a id="environment-summary"></a>
 ## 7. Environment Summary
@@ -257,7 +259,7 @@ In this notebook, you learned:
 ✅ **Architecture** - Data flow from sources through processing to Grail  
 ✅ **Key fields** - `dt.openpipeline.source`, `dt.openpipeline.pipelines`, `dt.system.bucket`  
 ✅ **Data sources** - OneAgent, Log Ingest API, OTLP  
-✅ **Pipeline stages** - a fixed sequence: Processing (mask, drop, parse, transform) → … → Bucket assignment → Metric / Davis / Data extraction  
+✅ **Pipeline stages** - a fixed sequence: Processing (mask, drop, parse, transform) → … → Bucket assignment → Metric / Alerts / Data extraction  
 
 ---
 

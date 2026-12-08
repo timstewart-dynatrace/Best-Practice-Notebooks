@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-01: Kubernetes Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Introduction to Kubernetes Observability with Dynatrace</h2>
 <p>Kubernetes introduces unique observability challenges: ephemeral workloads, dynamic scaling, complex networking, and multi-layer abstractions. Dynatrace provides comprehensive Kubernetes monitoring through the DynaKube operator, which deploys and manages monitoring components automatically.</p>
@@ -340,6 +340,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
+<p><strong>Don't mix hostMonitoring and applicationMonitoring in one cluster:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability">Application observability on Kubernetes (DT docs)</a>: <em>&quot;Note that combining hostMonitoring and applicationMonitoring in the same Kubernetes cluster and environment is not supported.&quot;</em> Application-only monitoring is licensed through <a href="https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/container-application-monitoring">Container Application Monitoring (DT docs)</a>, <em>&quot;a DPS capability that provides complete application performance monitoring for containerized workloads, including distributed tracing.&quot;</em></p>
+</blockquote>
+<blockquote>
 <p><strong>classicFullStack and platform tokens:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>: <em>&quot;Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments.&quot;</em></p>
 </blockquote>
 <h3>Data Flow</h3>
@@ -432,7 +435,7 @@ For environments where SVG doesn't render
 <tbody>
 <tr>
 <td>Cluster</td>
-<td>Cluster name from kubeconfig</td>
+<td>DynaKube name by default; set with the <code>automatic-kubernetes-api-monitoring-cluster-name</code> annotation or <code>kubernetesMonitoring.registration.clusterName</code> (Operator 1.11+)</td>
 </tr>
 <tr>
 <td>Namespace</td>
@@ -452,6 +455,9 @@ For environments where SVG doesn't render
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-feature-flags">DynaKube feature flags (DT docs)</a> — <code>automatic-kubernetes-api-monitoring-cluster-name</code>, default <code>&lt;your-dynakube&gt;</code>, <em>&quot;Specifies the name the Kubernetes cluster is identified by in Dynatrace.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a> — <code>registration.clusterName</code>: <em>&quot;Display name used during registration. When empty, falls back to the automatic-kubernetes-api-monitoring-cluster-name feature flag, then the DynaKube name.&quot;</em></sub></p>
+</blockquote>
 <p><a id="data-sources-and-signals"></a></p>
 <h2>4. Data Sources and Signals</h2>
 <p>Dynatrace collects multiple signal types from Kubernetes:</p>
@@ -718,8 +724,8 @@ timeseries {
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT &quot;Warning&quot;. The Warning/Normal
-// split is in status (&quot;WARN&quot; / &quot;INFO&quot;). dt.kubernetes.event.important was &quot;true&quot; on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status (&quot;WARN&quot; / &quot;INFO&quot;), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was &quot;true&quot; and INFO events were both &quot;true&quot; and &quot;false&quot;. Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == &quot;KUBERNETES_EVENT&quot;
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative
@@ -745,8 +751,8 @@ fetch events, from:-1h
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT &quot;Warning&quot;. The Warning/Normal
-// split is in status (&quot;WARN&quot; / &quot;INFO&quot;). dt.kubernetes.event.important was &quot;true&quot; on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status (&quot;WARN&quot; / &quot;INFO&quot;), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was &quot;true&quot; and INFO events were both &quot;true&quot; and &quot;false&quot;. Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == &quot;KUBERNETES_EVENT&quot;
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative

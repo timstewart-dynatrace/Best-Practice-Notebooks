@@ -1,12 +1,12 @@
 # NRLC-06: SLO & Workload Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 11/22/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
 SLOs are the service contracts that survive migration only if their math survives. Workloads are the groupings that determine what an SLO targets. This deep dive covers SLO metric expression migration, what the `audit-slos` command does and does not check (it validates the Dynatrace side only; the NR-vs-DT math comparison is manual), and the conversion of NR workloads to Gen3 OpenPipeline enrichments + IAM-scoped buckets.
 
-**Phase 23 key transactions:** `key_transaction_transformer` auto-emits a bundle for each NR Key Transaction — Platform SLO (SLO Service Public API, `/platform/slo/v1/slos`) + OpenPipeline enrichment attribute (`keyTransaction.name`) + Workflow with `migratedFrom` tag. Phase 11 `slo_transformer` handles SLO v1 / v2 and emits Platform SLO API bodies — `dynatrace_platform_slo` in the Terraform export, Monaco `slo-v2` in the Monaco export; the classic `builtin:monitoring.slo` schema is no longer emitted (`main` branch, read 10/14/2026); Phase 11 `workload_transformer` emits a Grail Filter Segment (`dynatrace_segment`; not a `builtin:*` Settings schema) + an IAM policy skeleton (Gen3 default) with `LegacyWorkloadTransformer` preserving Management Zone under `--legacy`.
+**Phase 23 key transactions:** `key_transaction_transformer` auto-emits a bundle for each NR Key Transaction — Platform SLO (SLO Service Public API, `/platform/slo/v1/slos`) + OpenPipeline enrichment attributes (`key_transaction`, `key_transaction.name`) + Workflow triggered on the `key_transaction` entity tag (the SLO is tagged `MigratedFromNR:true` and `key_transaction:<slug>`). Phase 11 `slo_transformer` handles SLO v1 / v2 and emits Platform SLO API bodies — `dynatrace_platform_slo` in the Terraform export, Monaco `slo-v2` in the Monaco export; the classic `builtin:monitoring.slo` schema is no longer emitted (`main` branch, read 10/14/2026); Phase 11 `workload_transformer` emits a Grail Filter Segment (`dynatrace_segment`; not a `builtin:*` Settings schema) + an IAM policy skeleton (Gen3 default) with `LegacyWorkloadTransformer` preserving Management Zone under `--legacy`.
 
 ---
 
@@ -178,7 +178,7 @@ The `Dynatrace-NewRelic` project includes an **SLO auditor** (`registry/slo_audi
 python3 migrate.py audit-slos
 ```
 
-It prints an *SLO Audit Results* table — one row per SLO with an OK / FAIL status and the issues found — followed by the number of valid SLOs.
+The command is written to print an *SLO Audit Results* table, one row per SLO with an OK / FAIL status, but at tool commit `78cbfce` (09/18/2026) it stops before the table: `SLOAuditor.audit()` returns one summary dictionary, `audit-slos` iterates it as a list of per-SLO rows, and the table step fails with `AttributeError: 'str' object has no attribute 'get'`. Until the tool is fixed, read the audit's log output instead. The tool sets no log level, so only warnings and errors print: an *SLO audit error* entry with its details for each SLO that has errors, and an *SLO audit warning* entry with its details for each SLO that has only warnings. A valid SLO prints nothing, and the *SLO audit complete* summary line is logged at info level and does not appear.
 
 **Math equivalence is a manual step.** For each migrated SLO, run the original NRQL indicator in New Relic and the DQL SLI in Dynatrace over the same window, and compare the two values (§6).
 
@@ -187,7 +187,7 @@ It prints an *SLO Audit Results* table — one row per SLO with an OK / FAIL sta
 
 NR workloads are user-defined entity collections, scoped by entity tags or explicit GUID lists.
 
-In **Dynatrace Gen3**, the equivalent is built on **OpenPipeline enrichment** — ingested data is enriched with workload-identifying attributes at ingest (e.g., `workload.name`, `team.owner`, `environment`), and **IAM policies** + **bucket routing** scope access by those enriched attributes. This is fundamentally different from the Gen2 management-zone or auto-tagging approach (both of which scope entity *visibility*); the Gen3 model scopes the *data itself* via attributes that travel with every record.
+In **Dynatrace Gen3**, the equivalent is built on **OpenPipeline enrichment** — ingested data is enriched with workload-identifying attributes at ingest (e.g., `workload.name`, `team.owner`, `environment`), and **IAM policies** scope access by bucket (`storage:bucket-name`, fed by **bucket routing**) or by `dt.security_context`, so write the workload identifier into `dt.security_context` as well, or route each workload to its own bucket. `workload.name` itself is queryable in DQL but is not an IAM condition: the record-level conditions for `storage:logs:read` are a fixed list (`storage:bucket-name`, `storage:dt.security_context`, `storage:k8s.namespace.name`, `storage:host.name` and a few more). This is fundamentally different from the Gen2 management-zone or auto-tagging approach (both of which scope entity *visibility*); the Gen3 model scopes the *data itself* via attributes that travel with every record.
 
 | NR Workload Field | Gen3 Equivalent |
 |------------------|------------------|
@@ -248,7 +248,7 @@ Continue to **NRLC-07 Logs, Tags & Drop Rules**.
 # 1. Inventory NR SLOs and Workloads
 python3 migrate.py migrate --export-only --components slos,workloads --output ./slo-run
 
-# 2. Translate metric expressions; emit SLO + OpenPipeline enrichment definitions and a report — nothing is imported
+# 2. Translate metric expressions; emit SLO bodies, a segment and IAM policy skeleton per workload, and a report — nothing is imported
 python3 migrate.py migrate --dry-run --report --components slos,workloads --output ./slo-run
 
 # 3. Import (export → transform → import); writes ./slo-run/rollback-manifest.json

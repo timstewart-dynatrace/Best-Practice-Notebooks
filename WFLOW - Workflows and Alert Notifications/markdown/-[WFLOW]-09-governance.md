@@ -1,6 +1,6 @@
 # WFLOW-09: Security, Governance & Monitoring
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/01/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/07/2026
 
 ## Production Best Practices
 This last core notebook covers workflow security, governance, observability, and operational best practices for running workflows in production.
@@ -212,7 +212,7 @@ Grant these through a narrow custom role and *avoid `admin`*. The setup page add
 
 **Dynatrace side.** Create the connection under **Settings → Connections → ServiceNow**, on the **Tables API** tab (one per ServiceNow environment), and grant `app-settings:objects:read` in **Workflows → Settings → Authorization settings**.
 
-> <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector) — *"Go to Settings > Connections > ServiceNow. Select the Tables API tab."*, *"Either use basic authentication or OAuth client credentials. For Basic Authentication , provide your username and password. For OAuth Client Credentials , provide your client id and client secret."* and *"Search, create and update incidents (table incident )"*.</sub>
+> <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector) — *"Go to Settings > Connections > ServiceNow. Select the Tables API tab."*, *"Either use basic authentication or OAuth client credentials. For Basic Authentication, provide your username and password."*, *"Enter the OAuth Client ID."*, *"Enter the OAuth Client Secret."* and *"Search, create, and update incidents (table incident)"*.</sub>
 
 ### 3.4 Rotation Patterns Without Breaking In-Flight Workflows
 
@@ -324,7 +324,7 @@ Using Workflows at all also needs `app-engine:apps:run`; writing and running wor
 
 **Connections are settings objects.** Access to a connector's connections is granted on its settings schema, for example:
 
-```
+```text
 ALLOW settings:objects:read, settings:objects:write, settings:schemas:read
   WHERE settings:schemaId = "app:dynatrace.pagerduty:connection";
 ```
@@ -333,7 +333,7 @@ ALLOW settings:objects:read, settings:objects:write, settings:schemas:read
 
 A broad user base that may build only simple workflows (one trigger, one task — they don't consume workflow hours):
 
-```
+```text
 ALLOW app-engine:apps:run, app-engine:functions:run;
 ALLOW automation:workflows:read, automation:workflows:run;
 ALLOW automation:workflows:write WHERE automation:workflow-type = "SIMPLE";
@@ -354,7 +354,7 @@ The IAM reference lists no condition on a workflow's owner. "Own workflows" is e
 
 - **Actor.** A workflow runs with its actor's permissions. Dynatrace highly recommends a **service user** as the actor for production workflows that several people work on. Editing a workflow makes the editor its actor — unless the actor is a service user or the edit is made in Workflow admin mode. Selecting a service user as actor needs `iam:service-users:use`:
 
-  ```
+  ```text
   ALLOW iam:service-users:use WHERE iam:service-user-email IN ("<SERVICE_USER_EMAIL>");
   ```
 
@@ -401,6 +401,17 @@ fetch dt.system.events, from:-24h
 | filter dt.automation_engine.state.is_final == true
 | summarize {total = count(), succeeded = countIf(dt.automation_engine.state == "SUCCESS"), failed = countIf(dt.automation_engine.state == "ERROR")}
 | fieldsAdd success_rate = round(100.0 * succeeded / total, decimals: 2)
+```
+
+```dql
+// Average workflow execution duration per workflow - last 24 hours
+// Final records only: each execution also writes a RUNNING record with duration 0.
+fetch dt.system.events, from:-24h
+| filter event.kind == "WORKFLOW_EVENT" and event.type == "WORKFLOW_EXECUTION"
+| filter dt.automation_engine.state.is_final == true
+| summarize {executions = count(), avg_min = avg(duration) / 1min}, by:{dt.automation_engine.workflow.title}
+| sort avg_min desc
+| limit 20
 ```
 
 ```dql
@@ -639,6 +650,7 @@ Targeted lookup for a single workflow + task combination. Adapt the literals to 
 fetch dt.system.events, from:-24h
 | filter event.kind == "WORKFLOW_EVENT"
 | filter event.type == "TASK_EXECUTION"
+| filter dt.automation_engine.state.is_final == true
 | filter contains(dt.automation_engine.workflow.title, "Alert")
 | fields timestamp, dt.automation_engine.workflow.title, dt.automation_engine.task.name, dt.automation_engine.state, duration
 | sort timestamp desc
@@ -788,7 +800,7 @@ The platform token needs the `automation:workflows:read` scope. Platform tokens 
 
 ### Workflow Naming Convention
 
-```
+```text
 <team>-<function>-<environment>
 
 Examples:
@@ -845,7 +857,7 @@ The workflow's ID stays reserved while it is in the trash: *"If you create a wor
 
 ### Escalation Path
 
-```
+```text
 Level 1: Check execution history, review error message
 Level 2: Check connections, verify external services
 Level 3: Review workflow logic, check for regressions

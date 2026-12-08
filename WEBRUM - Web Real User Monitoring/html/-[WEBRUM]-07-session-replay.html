@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-07: Session Replay</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Session Replay allows you to visually replay a user's interaction with your web application — seeing exactly what the user saw, where they clicked, how they scrolled, and when errors occurred. Unlike traditional analytics that show numbers, session replay provides qualitative context for quantitative data.</p>
@@ -242,7 +242,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Important:</strong> Session Replay data is stored separately from RUM metrics. In the classic model, the default retention for captured resources is 35 days. Replay storage counts against your session replay quota.</p>
 </blockquote>
 <blockquote>
-<p><strong>Update (SaaS 1.343, July 2026 — staged tenant rollout) — Session Replay reaches general availability on Grail.</strong> Replay data is stored natively in the Grail data lakehouse (<code>fetch user.replays</code>), with the video player, timeline, and multi-platform support built on that storage. On Grail-based tenants, replay retention follows the Grail bucket configuration rather than the classic quota model above. The classic model remains current for tenants that have not yet received 1.343 or still store replay in the classic surface — verify which model your tenant uses before planning retention.</p>
+<p><strong>SaaS 1.343 (rollout from 07/14/2026) — Session Replay reaches general availability on Grail.</strong> Replay data is stored natively in the Grail data lakehouse (<code>fetch user.replays</code>), with the video player, timeline, and multi-platform support built on that storage. On Grail-based tenants, replay retention follows the Grail bucket configuration rather than the classic quota model above. The classic model remains current for tenants that have not yet received 1.343 or still store replay in the classic surface — verify which model your tenant uses before planning retention.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web">Configure Session Replay Classic for web applications (DT docs)</a> — <em>&quot;Images and fonts aren't captured.&quot;</em>; <em>&quot;The default retention time for captured resources is 35 days.&quot;</em></sub></p>
@@ -483,7 +483,7 @@ fetch user.sessions, from:-24h
 </tr>
 </tbody>
 </table>
-<p><strong>Forthcoming — SaaS 1.344 (released 07/27/2026, staged tenant rollout from 07/29/2026): Session Replay reports the reason itself.</strong> Users &amp; Sessions gains specific information about why session recordings become unavailable, which collapses the elimination exercise below into a single read in the UI. Verify 1.344 has reached your tenant before relying on it; until then — and for any tenant still on an earlier sprint — the manual order below is the working path.</p>
+<p><strong>SaaS 1.344 (rollout from 07/29/2026): Session Replay reports the reason itself.</strong> Users &amp; Sessions gains specific information about why session recordings become unavailable, which collapses the elimination exercise below into a single read in the UI. Check that your tenant is on 1.344 or later before relying on it; on a tenant still on an earlier sprint, the manual order below is the working path.</p>
 <p><strong>Semantic Dictionary 1.352 adds <code>replay.status</code> (<code>experimental</code>) to user sessions.</strong> It is <em>&quot;an array with one entry per frontend, each holding the frontend.name and the Session Replay status with the highest severity received for that frontend.&quot;</em> The statuses include <code>cost_control</code>, <code>view_excluded</code>, <code>unsupported_browser</code>, <code>disabled</code> and <code>no_license</code>, <em>&quot;and the list can grow&quot;</em>; the field is <em>&quot;Omitted when no replay status was received.&quot;</em> Check that it is populated on your tenant before relying on it; until it is, the manual order below is the working path.</p>
 <p><strong>Eliminate in this order.</strong> In community practice the sequence that pays off is cheapest and most likely first, so you rarely reach the bottom.</p>
 <ol>
@@ -612,9 +612,9 @@ fetch user.sessions, from:-24h
 <h3>Correlation Pattern</h3>
 <p>To link Dynatrace sessions with a third-party replay tool:</p>
 <ol>
-<li>Capture the third-party session ID via the RUM JavaScript API:</li>
+<li>Capture the third-party session ID via the RUM JavaScript API. On New RUM, send it as a session property with <code>sendSessionPropertyEvent</code> (see <strong>WEBRUM-04</strong>); the example below uses the RUM Classic <code>dtrum</code> API:</li>
 </ol>
-<pre><code class="language-javascript">// Example: send LogRocket session URL to Dynatrace
+<pre><code class="language-javascript">// Example (RUM Classic API): send LogRocket session URL to Dynatrace
 LogRocket.getSessionURL(function(sessionURL) {
   dtrum.sendSessionProperties(
     null, null, 
@@ -626,6 +626,9 @@ LogRocket.getSessionURL(function(sessionURL) {
 <li>Configure a custom string session property in Dynatrace for <code>logrocket_url</code></li>
 <li>Query sessions with the third-party URL for cross-referencing</li>
 </ol>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/new-javascript-api">New RUM JavaScript API (DT docs)</a> — <em>&quot;Attach data that applies to the whole session—for example, the subscription tier—with sendSessionPropertyEvent&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Note:</strong> Dynatrace's native Session Replay has the advantage of being fully integrated with the performance waterfall, backend traces, and Dynatrace Intelligence — third-party tools typically lack this correlation.</p>
 </blockquote>

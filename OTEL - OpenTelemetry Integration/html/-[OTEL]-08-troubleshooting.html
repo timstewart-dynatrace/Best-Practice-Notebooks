@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-08: Troubleshooting OTel Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Debugging OpenTelemetry Data Flows</h2>
 <p>When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.</p>
@@ -187,19 +187,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="troubleshooting-methodology"></a></p>
 <h2>1. Troubleshooting Methodology</h2>
 <h3>Systematic Approach</h3>
-<pre><code>1. Identify the symptom
-   ↓
-2. Check component by component
-   SDK → Collector → Backend
-   ↓
-3. Verify configuration
-   ↓
-4. Test connectivity
-   ↓
-5. Apply fix
-   ↓
-6. Verify resolution
-</code></pre>
+<ol>
+<li>Identify the symptom.</li>
+<li>Check component by component: the SDK, then the Collector, then the backend.</li>
+<li>Verify configuration.</li>
+<li>Test connectivity.</li>
+<li>Apply the fix.</li>
+<li>Verify resolution.</li>
+</ol>
 <h3>Symptom Categories</h3>
 <table>
 <thead>
@@ -278,10 +273,10 @@ otelcol-contrib validate --config=config.yaml
       level: debug
 </code></pre>
 <h3>Collector Dropping Data</h3>
-<p><strong>Check queue status:</strong></p>
-<pre><code class="language-bash"># If using zpages extension
-curl http://localhost:55679/debug/tracez
+<p><strong>Check queue status:</strong> read the Collector's own metrics <code>otelcol_exporter_queue_size</code> and <code>otelcol_exporter_queue_capacity</code> (the exporter's sending queue, in batches). Its internal metrics endpoint defaults to port 8888:</p>
+<pre><code class="language-bash">curl -s http://127.0.0.1:8888/metrics | grep otelcol_exporter_queue
 </code></pre>
+<p>zPages TraceZ (<code>/debug/tracez</code>) buckets spans by latency; it does not show queue depth.</p>
 <p><strong>Common causes:</strong></p>
 <table>
 <thead>
@@ -309,6 +304,9 @@ curl http://localhost:55679/debug/tracez
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://opentelemetry.io/docs/collector/internal-telemetry/">Internal telemetry (opentelemetry.io)</a> — <em>&quot;Current size of the sending queue, in batches.&quot;</em>, <em>&quot;Fixed capacity of the sending queue, in batches.&quot;</em>, <em>&quot;Internal metrics are exposed using a Prometheus interface which defaults to port 8888&quot;</em>; <a href="https://github.com/open-telemetry/opentelemetry-collector/blob/main/extension/zpagesextension/README.md">zPages extension README (OpenTelemetry GitHub)</a> — <em>&quot;The TraceZ route is available to examine and bucketize spans by latency buckets&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="sdk-issues"></a></p>
 <h2>3. SDK Issues</h2>
 <h3>No Spans Generated</h3>

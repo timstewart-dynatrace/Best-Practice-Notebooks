@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-01: Overview &amp; Migration Strategy</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 1 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 1 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p><strong>Goal of this notebook:</strong> establish the strategy, mental model, and vocabulary for migrating from Sumo Logic to Dynatrace. Every decision in the following nine notebooks ladders up to a choice made here.</p>
+<p><strong>Goal of this notebook:</strong> establish the strategy, mental model, and vocabulary for migrating from Sumo Logic to Dynatrace. Every decision in the following ten notebooks ladders up to a choice made here.</p>
 <p>This is not a how-to. It is the <em>why</em> — why Gen3, why Anomaly Detection over lift-and-shift thresholds, why train-the-trainer, why a bucket-plus-attribute <code>_sourceCategory</code> strategy, why OpenPipeline at ingest rather than parsing at query time.</p>
 <p><strong>Scope:</strong> logs, dashboards, monitors, scheduled searches, Field Extraction Rules. Metrics and traces are addressed where they intersect log migration. Cloud SIEM migration is explicitly out of scope — it is a separate workstream.</p>
 <h3>Sprint 1.337 (April 2026) Updates Affecting SL2DT</h3>

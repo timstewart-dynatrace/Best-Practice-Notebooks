@@ -1,6 +1,6 @@
 # WFLOW-07: Problem-Triggered Remediation
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/01/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Auto-Remediation with Workflows
 Move beyond notifications to automated problem resolution. This notebook covers remediation patterns, safety guardrails, runbook automation, and common remediation scenarios.
@@ -45,7 +45,7 @@ Move beyond notifications to automated problem resolution. This notebook covers 
 
 ### Remediation Maturity Model
 
-```
+```text
 Level 0: Manual remediation (runbook lookup)
 Level 1: Automated notification with runbook link
 Level 2: Semi-automated (human approval required)
@@ -71,9 +71,9 @@ For environments where SVG doesn't render
 
 ### Gate Every Action on a Root-Cause Entity
 
-Remediation acts on a component, and most problems do not name one. On the validation tenant over seven days (10/06/2026), 850 problems carried `root_cause_entity_id`, 151 carried `root_cause.smartscape_entity`, and 3,348 of 4,241 (79%) carried neither. The upgrade guide gives the reason: *"Dynatrace Intelligence does not populate a root cause for every problem, particularly early in the lifecycle or for externally ingested events."* A script that reads the field without checking passes `undefined` to whatever it calls next.
+Remediation acts on a component, and most problems do not name one. On the validation tenant over seven days (10/06/2026), 850 problems carried `root_cause_entity_id`, 151 carried `root_cause.smartscape_entity`, and 3,348 of 4,241 (79%) carried neither. Re-run 12/06/2026: 643, 631, and 7,454 of 8,102 (92.0%). The upgrade guide gives the reason: *"Dynatrace Intelligence does not populate a root cause for every problem, particularly early in the lifecycle or for externally ingested events."* A script that reads the field without checking passes `undefined` to whatever it calls next.
 
-The guide also states that *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity"*, a record with `id`, `type` and `name`. On the same tenant the two fields did not cover the same problems: the Smartscape field named EC2 instances where the classic field was empty, and the classic field named Kubernetes workloads where the Smartscape field was empty. The samples in this notebook therefore read the Smartscape field first, fall back to the classic ID, and end the run with a clear "skipped" result when neither is present:
+The guide also states that *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity"*, a record with `id`, `type` and `name`. On the same tenant the two fields did not cover the same problems: the Smartscape field named EC2 instances where the classic field was empty, and the classic field named Kubernetes workloads where the Smartscape field was empty. Re-run 12/06/2026, the fields overlapped on most problems (626 carried both), but each still named some the other missed: 5 EC2 instances only in the Smartscape field, 17 hosts and process groups only in the classic one. The samples in this notebook therefore read the Smartscape field first, fall back to the classic ID, and end the run with a clear "skipped" result when neither is present:
 
 ```javascript
 // Root-cause entity of a problem, or null when Davis named none.
@@ -291,7 +291,7 @@ The **Kubernetes Connector** runs Kubernetes operations as workflow actions — 
 
 ### Restart a Workload
 
-Problem records carry Kubernetes context as arrays. On the validation tenant over seven days (10/06/2026), 2,039 of 4,245 problems carried `k8s.namespace.name` and `k8s.workload.name`, but only 17 carried `k8s.pod.name`. Restart the **workload**, and only when the problem names exactly one. Use two tasks:
+Problem records carry Kubernetes context as arrays. On the validation tenant over seven days (10/06/2026), 2,039 of 4,245 problems carried `k8s.namespace.name` and `k8s.workload.name`, but only 17 carried `k8s.pod.name` (re-run 12/06/2026: 1,357 of 8,102, and 7). Restart the **workload**, and only when the problem names exactly one. Use two tasks:
 
 1. `pick_workload` (Run JavaScript) returns the namespace, workload and kind, or `restart: false` with a reason.
 2. `restart_workload` is the connector's **Rollout restart resource** action (`kubectl rollout restart`). Set **Resource type** to match `{{ result("pick_workload").kind }}`, **Namespace** to `{{ result("pick_workload").namespace }}` and **Resource name** to `{{ result("pick_workload").workload }}`.
@@ -699,6 +699,7 @@ fetch events, from:-30d
 // How often do your problems name a root cause? (see §1)
 // One row per problem: dt.davis.problems holds one record per problem.
 // On the validation tenant (10/06/2026, 7 days) 3,348 of 4,241 problems had neither field.
+// Re-run 12/06/2026: 7,454 of 8,102 (92.0%).
 fetch dt.davis.problems, from:-7d
 | summarize {problems = count(),
     smartscape_root_cause = countIf(isNotNull(root_cause.smartscape_entity)),

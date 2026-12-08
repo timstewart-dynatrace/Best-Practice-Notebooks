@@ -1,6 +1,6 @@
 # FAQ-09: When Should I Query a Metric Instead of Raw Logs?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 09 — When to Query a Metric Instead of Raw Logs | **Created:** June 2026 | **Last Updated:** 11/09/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 09 — When to Query a Metric Instead of Raw Logs | **Created:** June 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -119,7 +119,7 @@ timeseries sum(log.request.count), from:-24h, by:{status}
 // Replace "prod" with your namespace.
 fetch logs, from:-1h
 | filter k8s.namespace.name == "prod" and status == "ERROR"
-| summarize errors = count(), by:{dt.entity.host}
+| summarize errors = count(), by:{k8s.node.name}
 ```
 
 The first query is what belongs behind a tile that thousands of people load and a detector that fires every minute. The second is what you run when something broke and you need to see it. Both are correct — for their job. The anti-pattern is putting the *second* shape behind a dashboard, where it quietly re-scans logs forever.

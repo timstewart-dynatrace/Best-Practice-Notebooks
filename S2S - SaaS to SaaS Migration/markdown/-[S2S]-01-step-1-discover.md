@@ -1,6 +1,6 @@
 # S2S-01: Step 1 — Discover: Migration Scenarios and Inventory
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 The first step in any SaaS-to-SaaS migration is understanding *why* you are migrating between tenants, inventorying what you have, and confirming what migrates automatically versus what requires manual effort. This notebook guides you through discovery, scenario identification, and tool selection.
 
@@ -153,7 +153,7 @@ Understanding portability constraints upfront prevents surprises during executio
 
 Run these DQL queries against the **source** tenant to understand the full monitoring footprint. This inventory identifies migration complexity and serves as the validation baseline after cutover.
 
-> **Compare like with like.** The three host surfaces do not agree. Over the same 24 hours on a validation tenant (10/01/2026), `smartscapeNodes "HOST"` returned **7** hosts, `fetch dt.entity.host` returned **33**, and the billing usage events named **39**. FAQ-16 explains why Smartscape and the classic entity store differ. Pick one surface, use it in both the source and the target, and run the same query on both. For license sizing, read host consumption from the billing usage events (ADOPT-02 § 6) rather than from either entity count.
+> **Compare like with like.** The three host surfaces do not agree. Over the same 24 hours on a validation tenant (10/01/2026), `smartscapeNodes "HOST"` returned **7** hosts, `fetch dt.entity.host` returned **33**, and the billing usage events named **39**. Pick one surface, use it in both the source and the target, and run the same query on both. For license sizing, read host consumption from the billing usage events (ADOPT-02 § 6) rather than from either entity count.
 
 ### Host Inventory
 
@@ -216,8 +216,8 @@ smartscapeNodes "FRONTEND"
 // FRONTEND also carries id_classic holding the APPLICATION-* id, for joining migrated and
 // unmigrated queries. The classic `fetch dt.entity.application` can return 0 even where
 // FRONTEND nodes exist (0 over 30 days on the validation tenant, 11/25/2026, beside 31 web frontends).
-// Use it only to cross-check, never as the count of record. It reads the classic entity store, which can retain entities Smartscape
-// (live topology) no longer lists, so cross-check if the two counts disagree.
+// Use it only to cross-check, never as the count of record. It reads the classic entity store, which can return entities
+// the other surface does not return in the same window, so cross-check if the two counts disagree.
 // id_classic is deprecated (semantic dictionary, read 11/30/2026): it "is not generated for new
 // entities". It joins on the source tenant; in a new target tenant, match on id or on names.
 // Smartscape (preferred, verified 07/2026): dt.entity.synthetic_test maps to the BROWSER_MONITOR
@@ -225,7 +225,7 @@ smartscapeNodes "FRONTEND"
 // multi-protocol monitors NETWORK_AVAILABILITY_MONITOR, private locations SYNTHETIC_LOCATION. This
 // corrects an earlier note here that claimed no Smartscape equivalent existed. Unlike ActiveGate,
 // `fetch dt.entity.synthetic_test` does still work and remains a genuine fallback — it reads the
-// classic entity store, which can retain entities Smartscape (live topology) no longer lists.
+// classic entity store, which can return entities the other surface does not return in the same window.
 // Monitor counts read 7 days: the default 2 h window hides monitors that have not run recently.
 // Add the three monitor counts together for the "Synthetic Tests" row — browser monitors alone
 // undercount it.

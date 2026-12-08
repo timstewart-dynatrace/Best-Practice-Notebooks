@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-06: Step 6 — Migrate Synthetics, SLOs &amp; Workloads</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/03/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> complete Wave 2 (synthetics) and Wave 4 (SLOs + workloads). Synthetics are external-facing and visible quickly; SLOs need a 7-day delta-validation window before the math is trusted.</p>
@@ -227,16 +227,16 @@ python3 migrate.py migrate --import-only --input ./run-slos-workloads --componen
 <pre><code class="language-bash">export DYNATRACE_OAUTH_TOKEN=&quot;&lt;OAuth bearer token&gt;&quot;   # audit-slos exits without it
 python3 migrate.py audit-slos
 </code></pre>
-<p><code>audit-slos</code> reads every SLO in the tenant through the Platform SLO API and reports <code>OK</code> / <code>FAIL</code> with issues per SLO (missing metrics, invalid aggregations, NRQL that was not converted), then a <code>valid / total</code> count. It needs <code>DYNATRACE_ENVIRONMENT_URL</code> and <code>DYNATRACE_OAUTH_TOKEN</code>. It computes no NR or DT SLI and takes no window or tolerance.</p>
+<p><code>audit-slos</code> reads every SLO in the tenant through the Platform SLO API and checks each SLO for missing metrics, invalid aggregations and NRQL that was not converted. It is written to print an <code>OK</code> / <code>FAIL</code> table per SLO, then a <code>valid / total</code> count, but at tool commit <code>78cbfce</code> (09/18/2026) it stops before the table: <code>SLOAuditor.audit()</code> returns one summary dictionary, <code>audit-slos</code> iterates it as a list of per-SLO rows, and the table step fails with <code>AttributeError: 'str' object has no attribute 'get'</code>. Until the tool is fixed, read the audit's log output instead. The tool sets no log level, so only warnings and errors print: an <em>SLO audit error</em> entry with its details for each SLO that has errors, and an <em>SLO audit warning</em> entry with its details for each SLO that has only warnings. A valid SLO prints nothing, and the <em>SLO audit complete</em> summary line is logged at info level and does not appear. It needs <code>DYNATRACE_ENVIRONMENT_URL</code> and <code>DYNATRACE_OAUTH_TOKEN</code>. It computes no NR or DT SLI and takes no window or tolerance.</p>
 <p><strong>The 7-day SLI delta is computed by hand.</strong> For each SLO, take NR's SLI for <code>SINCE 7 days ago</code> and the DT SLO's evaluated value over the same 7 days, and record the delta. Any SLO with delta &gt; 0.5% needs investigation:</p>
 <ol>
 <li>Check unit conversion (ms vs. s vs. ns)</li>
 <li>Check entity scope — does the bucket / OpenPipeline enrichment filter capture the same entities as NR's workload?</li>
 <li>Check time alignment — NR's <code>SINCE 7 days ago</code> may bin differently than DT's <code>from:-7d</code></li>
 </ol>
-<p><strong>W4 — SLO delta:</strong> all SLOs within tolerance for ≥ 7 days (measured as above), and <code>audit-slos</code> reports every SLO valid.</p>
+<p><strong>W4 — SLO delta:</strong> all SLOs within tolerance for ≥ 7 days (measured as above), and the <code>audit-slos</code> log shows no <em>SLO audit error</em> or <em>SLO audit warning</em> entry before the <code>AttributeError</code>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py">migrate.py @ 78cbfce (tool repo, GitHub)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py">config/settings.py @ 78cbfce (tool repo, GitHub)</a>, read 10/05/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py">migrate.py @ 78cbfce (tool repo, GitHub)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py">config/settings.py @ 78cbfce (tool repo, GitHub)</a>, read 10/05/2026; <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/registry/slo_auditor.py">registry/slo_auditor.py @ 78cbfce (tool repo, GitHub)</a>, read 12/06/2026.</sub></p>
 </blockquote>
 <p><a id="gate"></a></p>
 <h2>3. Step Exit Criteria</h2>
@@ -245,7 +245,7 @@ python3 migrate.py audit-slos
 <li>[ ] All synthetics migrated; W2 dual-run availability ±0.5%</li>
 <li>[ ] Scripted browsers rebuilt and validated</li>
 <li>[ ] All synthetic credentials re-entered in DT vault</li>
-<li>[ ] All SLOs migrated; W4 7-day delta ≤ 0.5%; <code>audit-slos</code> clean</li>
+<li>[ ] All SLOs migrated; W4 7-day delta ≤ 0.5%; <code>audit-slos</code> log shows no <em>SLO audit error</em> or <em>SLO audit warning</em> entry</li>
 <li>[ ] Workload identifiers visible as OpenPipeline-enriched attributes in DQL queries</li>
 </ul>
 <p><strong>Next step:</strong> <strong>NR2DT-07 — Migrate Logs, Tags &amp; Drop Rules</strong>.</p>

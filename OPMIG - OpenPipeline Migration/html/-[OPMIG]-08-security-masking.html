@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-08: Security, Masking &amp; Compliance</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -211,7 +211,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <hr />
 <h2>Security Stage Overview</h2>
 <p>Place masking processors <strong>first within the Processing stage</strong>, before any processor that copies or parses the sensitive field. Masking is not automatic: a processor listed ahead of the masking processor sees the raw value.</p>
-<p><strong>Routing runs before any pipeline processor</strong>, so routing matchers always see the raw value — keep PII out of routing conditions, or mask at capture (OneAgent-side masking) when the value must never reach Dynatrace.</p>
+<p><strong>Routing runs before any pipeline processor</strong>, so routing matchers see the value as ingested — keep PII out of routing conditions, or mask at capture (OneAgent-side masking) when the value must never reach Dynatrace. Pre-processing is the only stage that runs earlier (it <em>&quot;runs after primary Grail tag rules and after data is ingested, but before routing&quot;</em>). Pre-processing you configure yourself is available on custom ingest sources only, and <em>&quot;Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes&quot;</em>. For those events, a processor there can mask a value before routing sees it. For logs, keep the value out of routing conditions or mask at capture.</p>
 <p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4MDAgMzIwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0idW5zYWZlR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojZWY0NDQ0O3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiNkYzI2MjY7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzYWZlR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMjJjNTVlO3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMxNmEzNGE7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJtYXNraW5nR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiM4YjVjZjY7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3R5bGU9InN0b3AtY29sb3I6IzdjM2FlZDtzdG9wLW9wYWNpdHk6MSIgLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJtb1NoYWRvdyI+CiAgICAgIDxmZURyb3BTaGFkb3cgZHg9IjEiIGR5PSIxIiBzdGREZXZpYXRpb249IjIiIGZsb29kLW9wYWNpdHk9IjAuMTUiLz4KICAgIDwvZmlsdGVyPgogICAgPG1hcmtlciBpZD0ibW9BcnJvdyIgbWFya2VyV2lkdGg9IjEwIiBtYXJrZXJIZWlnaHQ9IjciIHJlZlg9IjkiIHJlZlk9IjMuNSIgb3JpZW50PSJhdXRvIj4KICAgICAgPHBvbHlnb24gcG9pbnRzPSIwIDAsIDEwIDMuNSwgMCA3IiBmaWxsPSIjNjQ3NDhiIi8+CiAgICA8L21hcmtlcj4KICA8L2RlZnM+CgogIDwhLS0gQmFja2dyb3VuZCAtLT4KICA8cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjMyMCIgZmlsbD0iI2Y4ZjlmYSIgcng9IjEwIi8+CgogIDwhLS0gVGl0bGUgLS0+CiAgPHRleHQgeD0iNDAwIiB5PSIyOCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzMzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UGxhY2UgbWFza2luZyBmaXJzdCBpbiB0aGUgUHJvY2Vzc2luZyBzdGFnZTwvdGV4dD4KICA8dGV4dCB4PSI0MDAiIHk9IjQ4IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZpbGw9IiM2NjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlByb2Nlc3NvcnMgcnVuIGluIHRoZSBvcmRlciB5b3UgbGlzdCB0aGVtOyBlYWNoIG91dHB1dCBiZWNvbWVzIHRoZSBuZXh0IGlucHV0PC90ZXh0PgoKICA8IS0tIElucHV0IC0tPgogIDxyZWN0IHg9IjMwIiB5PSI3NSIgd2lkdGg9IjE2MCIgaGVpZ2h0PSIxMDAiIHJ4PSI4IiBmaWxsPSIjZmVjYWNhIiBzdHJva2U9IiNlZjQ0NDQiIHN0cm9rZS13aWR0aD0iMiIgZmlsdGVyPSJ1cmwoI21vU2hhZG93KSIvPgogIDx0ZXh0IHg9IjExMCIgeT0iMTAwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTEiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZGMyNjI2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5JbmNvbWluZyBMb2c8L3RleHQ+CiAgPHRleHQgeD0iMTEwIiB5PSIxMjAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM3ZjFkMWQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmNhcmQ6IDQxMTEtMTExMS0xMTExLTExMTE8L3RleHQ+CiAgPHRleHQgeD0iMTEwIiB5PSIxMzUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiM3ZjFkMWQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPmVtYWlsOiB1c2VyQGV4YW1wbGUuY29tPC90ZXh0PgogIDx0ZXh0IHg9IjExMCIgeT0iMTUwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN2YxZDFkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5zc246IDEyMy00NS02Nzg5PC90ZXh0PgogIDx0ZXh0IHg9IjExMCIgeT0iMTY1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiNkYzI2MjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKaoO+4jyBDb250YWlucyBQSUk8L3RleHQ+CgogIDxwYXRoIGQ9Ik0xOTAsMTI1IEwyMzAsMTI1IiBzdHJva2U9IiM2NDc0OGIiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIgbWFya2VyLWVuZD0idXJsKCNtb0Fycm93KSIvPgoKICA8IS0tIFN0ZXAgMTogTWFza2luZyAtLT4KICA8cmVjdCB4PSIyNDAiIHk9IjcwIiB3aWR0aD0iMTUwIiBoZWlnaHQ9IjExMCIgcng9IjgiIGZpbGw9InVybCgjbWFza2luZ0dyYWQpIiBmaWx0ZXI9InVybCgjbW9TaGFkb3cpIi8+CiAgPHRleHQgeD0iMzE1IiB5PSI5NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0id2hpdGUiIHRleHQtYW5jaG9yPSJtaWRkbGUiPjEuIE1BU0tJTkc8L3RleHQ+CiAgPHRleHQgeD0iMzE1IiB5PSIxMTUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5DcmVkaXQgQ2FyZHM8L3RleHQ+CiAgPHRleHQgeD0iMzE1IiB5PSIxMzAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5FbWFpbHM8L3RleHQ+CiAgPHRleHQgeD0iMzE1IiB5PSIxNDUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjkpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TU048L3RleHQ+CiAgPHRleHQgeD0iMzE1IiB5PSIxNjUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjgpIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Zb3UgbXVzdCBvcmRlciBpdCBmaXJzdDwvdGV4dD4KCiAgPHBhdGggZD0iTTM5MCwxMjUgTDQyMCwxMjUiIHN0cm9rZT0iIzY0NzQ4YiIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIiBtYXJrZXItZW5kPSJ1cmwoI21vQXJyb3cpIi8+CgogIDwhLS0gTWFza2VkIExvZyAtLT4KICA8cmVjdCB4PSI0MzAiIHk9Ijc1IiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjEwMCIgcng9IjgiIGZpbGw9IiNkMWZhZTUiIHN0cm9rZT0iIzIyYzU1ZSIgc3Ryb2tlLXdpZHRoPSIyIiBmaWx0ZXI9InVybCgjbW9TaGFkb3cpIi8+CiAgPHRleHQgeD0iNTEwIiB5PSIxMDAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMwNDc4NTciIHRleHQtYW5jaG9yPSJtaWRkbGUiPk1hc2tlZCBMb2c8L3RleHQ+CiAgPHRleHQgeD0iNTEwIiB5PSIxMjAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMwNDc4NTciIHRleHQtYW5jaG9yPSJtaWRkbGUiPmNhcmQ6IFtDQ19SRURBQ1RFRF08L3RleHQ+CiAgPHRleHQgeD0iNTEwIiB5PSIxMzUiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMwNDc4NTciIHRleHQtYW5jaG9yPSJtaWRkbGUiPmVtYWlsOiBbRU1BSUxfUkVEQUNURURdPC90ZXh0PgogIDx0ZXh0IHg9IjUxMCIgeT0iMTUwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMDQ3ODU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5zc246IFtTU05fUkVEQUNURURdPC90ZXh0PgogIDx0ZXh0IHg9IjUxMCIgeT0iMTY1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMwNDc4NTciIHRleHQtYW5jaG9yPSJtaWRkbGUiPuKchSBQSUkgUHJvdGVjdGVkPC90ZXh0PgoKICA8cGF0aCBkPSJNNTkwLDEyNSBMNjIwLDEyNSIgc3Ryb2tlPSIjNjQ3NDhiIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIG1hcmtlci1lbmQ9InVybCgjbW9BcnJvdykiLz4KCiAgPCEtLSBSZW1haW5pbmcgU3RhZ2VzIC0tPgogIDxyZWN0IHg9IjYzMCIgeT0iNzAiIHdpZHRoPSIxNDAiIGhlaWdodD0iMTEwIiByeD0iOCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZTJlOGYwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSI3MDAiIHk9Ijk1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMzMzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4yLTYuIFJlbWFpbmluZzwvdGV4dD4KICA8dGV4dCB4PSI3MDAiIHk9IjExNSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Ecm9wIChzYWZlKTwvdGV4dD4KICA8dGV4dCB4PSI3MDAiIHk9IjEzMCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5Qcm9jZXNzIChzYWZlKTwvdGV4dD4KICA8dGV4dCB4PSI3MDAiIHk9IjE0NSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5FeHRyYWN0IChzYWZlKTwvdGV4dD4KICA8dGV4dCB4PSI3MDAiIHk9IjE2MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TdG9yZSAoc2FmZSk8L3RleHQ+CgogIDwhLS0gQ29tcGxpYW5jZSBTZWN0aW9uIC0tPgogIDxyZWN0IHg9IjMwIiB5PSIyMDAiIHdpZHRoPSI3NDAiIGhlaWdodD0iMTA1IiByeD0iOCIgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjZTJlOGYwIiBzdHJva2Utd2lkdGg9IjIiLz4KICA8dGV4dCB4PSI0MDAiIHk9IjIyNSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzMzMyIgdGV4dC1hbmNob3I9Im1pZGRsZSI+Q29tcGxpYW5jZSBCZW5lZml0czwvdGV4dD4KCiAgPHJlY3QgeD0iNTAiIHk9IjI0MCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI1MCIgcng9IjYiIGZpbGw9IiNmZWNhY2EiLz4KICA8dGV4dCB4PSIxMzAiIHk9IjI2MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2RjMjYyNiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UENJLURTUzwvdGV4dD4KICA8dGV4dCB4PSIxMzAiIHk9IjI3OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjN2YxZDFkIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5DYXJkIG51bWJlcnMgbmV2ZXIgc3RvcmVkPC90ZXh0PgoKICA8cmVjdCB4PSIyMzAiIHk9IjI0MCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI1MCIgcng9IjYiIGZpbGw9IiNmZWYzYzciLz4KICA8dGV4dCB4PSIzMTAiIHk9IjI2MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzkyNDAwZSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+R0RQUjwvdGV4dD4KICA8dGV4dCB4PSIzMTAiIHk9IjI3OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNzgzNTBmIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5FbWFpbC9JUCBhZGRyZXNzZXMgbWFza2VkPC90ZXh0PgoKICA8cmVjdCB4PSI0MTAiIHk9IjI0MCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI1MCIgcng9IjYiIGZpbGw9IiNkYmVhZmUiLz4KICA8dGV4dCB4PSI0OTAiIHk9IjI2MCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzFlNDBhZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SElQQUE8L3RleHQ+CiAgPHRleHQgeD0iNDkwIiB5PSIyNzgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzFlM2E1ZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UEhJIG5ldmVyIGV4cG9zZWQ8L3RleHQ+CgogIDxyZWN0IHg9IjU5MCIgeT0iMjQwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjUwIiByeD0iNiIgZmlsbD0iI2QxZmFlNSIvPgogIDx0ZXh0IHg9IjY3MCIgeT0iMjYwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMDQ3ODU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TT0MgMjwvdGV4dD4KICA8dGV4dCB4PSI2NzAiIHk9IjI3OCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMDY0ZTNiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5TZWNyZXRzIHByb3RlY3RlZDwvdGV4dD4KPC9zdmc+Cg==" alt="Place masking first in the Processing stage" /></p>
 <!--MARKDOWN_TABLE_ALTERNATIVE
 | Stage | Contents | PII Status |
@@ -248,7 +248,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow">Data flow (DT docs)</a> — <em>&quot;After data is ingested (and optionally pre-processed), it's routed to pipelines.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — <em>&quot;The processor order in the stage; each processor output becomes the input for the next one.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow">Data flow (DT docs)</a> — <em>&quot;After data is ingested (and optionally pre-processed), it's routed to pipelines.&quot;</em>, <em>&quot;Fields that you extract or restructure during pre-processing are available for routing matching conditions&quot;</em>, <em>&quot;Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — <em>&quot;The processor order in the stage; each processor output becomes the input for the next one.&quot;</em> <strong>Derived:</strong> masking in pre-processing combines <em>&quot;You add processors and they run in the order you list them&quot;</em> (Data flow) with the routing-conditions quote.</sub></p>
 </blockquote>
 <hr />
 <p><a id="understanding-masking"></a></p>
@@ -256,10 +256,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>What Masking Does</h3>
 <p>Masking replaces sensitive patterns with redacted values:</p>
 <p><strong>Before:</strong></p>
-<pre><code>User email: john.doe@example.com, card: 4111-1111-1111-1111
+<pre><code class="language-text">User email: john.doe@example.com, card: 4111-1111-1111-1111
 </code></pre>
 <p><strong>After:</strong></p>
-<pre><code>User email: [EMAIL_REDACTED], card: [CC_REDACTED]
+<pre><code class="language-text">User email: [EMAIL_REDACTED], card: [CC_REDACTED]
 </code></pre>
 <h3>Masking with a DQL processor</h3>
 <p>Masking is done with a <strong>DQL</strong> processor (<code>replacePattern</code>, or <code>fieldsRemove</code> for whole fields); there is no dedicated masking processor type. A masking processor is configured as:</p>
@@ -317,7 +317,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>OpenPipeline includes pre-built matchers for common sensitive data.</p>
 <h3>Credit Card Numbers</h3>
 <p><strong>DPL Pattern:</strong></p>
-<pre><code>!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]
+<pre><code class="language-text">!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]
 </code></pre>
 <p><strong>Matches:</strong></p>
 <ul>
@@ -340,7 +340,7 @@ fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCA
 redacts anything. Use the hand-rolled character-class pattern below.</p>
 </blockquote>
 <p><strong>DPL Pattern:</strong></p>
-<pre><code>[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+
+<pre><code class="language-text">[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+
 </code></pre>
 <p><strong>Matches:</strong></p>
 <ul>
@@ -360,7 +360,7 @@ than under-masking — the safe direction for PII.</p>
 </blockquote>
 <h3>IP Addresses</h3>
 <p><strong>DPL Pattern:</strong></p>
-<pre><code>IPADDR
+<pre><code class="language-text">IPADDR
 IPV4ADDR
 IPV6ADDR
 </code></pre>
@@ -378,7 +378,7 @@ colon, such as <code>rv:1.9.2.20</code> in a Firefox user agent, is masked too: 
 </blockquote>
 <h3>Phone Numbers (Custom Pattern)</h3>
 <p><strong>DPL Pattern:</strong></p>
-<pre><code>'(' [0-9]{3} ')' SPACE? [0-9]{3} '-' [0-9]{4}
+<pre><code class="language-text">'(' [0-9]{3} ')' SPACE? [0-9]{3} '-' [0-9]{4}
 </code></pre>
 <blockquote>
 <p><strong><code>INT</code> does not accept a <code>{n}</code> quantifier</strong> — it supports only <code>*</code> and <code>+</code>, and
@@ -444,7 +444,7 @@ fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCA
 <pre><code class="language-dql">// Mask credit card numbers
 fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[PAN_REDACTED]&quot;)
 // Mask CVV/CVC digits after the key in key=, key: and JSON forms; the key name is kept
-| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+&quot;, replacement: &quot;[REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+&quot;, replacement: &quot;[REDACTED]&quot;)
 </code></pre>
 <h3>GDPR Compliance</h3>
 <p><strong>Requirements:</strong></p>
@@ -561,6 +561,8 @@ fetch logs, from: now() - 24h
 </code></pre>
 <pre><code class="language-dql">// Verify redaction placeholders are present
 // This confirms masking is actively working
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | filter contains(content, &quot;_REDACTED]&quot;) or contains(content, &quot;[REDACTED]&quot;)
 | summarize {masked_count = count()}, by: {dt.openpipeline.pipelines}
@@ -573,6 +575,8 @@ fetch logs, from: now() - 24h
 | limit 20
 </code></pre>
 <pre><code class="language-dql">// Audit: Count masked records by pipeline and type
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | fieldsAdd has_cc_mask = contains(content, &quot;[CC_REDACTED]&quot;),
            has_email_mask = contains(content, &quot;[EMAIL_REDACTED]&quot;),
@@ -666,7 +670,7 @@ fetch logs, from: now() - 24h
 <tbody>
 <tr>
 <td>Keep PII out of routing conditions</td>
-<td>Routing runs before any pipeline processor, so routing matchers see the raw value</td>
+<td>Routing runs before any pipeline processor, so routing matchers see the value as ingested (only pre-processing runs earlier; you can configure it only on custom ingest sources, which cover generic, SDLC and security events, not logs)</td>
 </tr>
 <tr>
 <td>Use descriptive placeholders</td>
@@ -768,7 +772,7 @@ fetch logs, from: now() - 24h
 | fieldsAdd card_number = replacePattern(card_number, &quot;CREDITCARD&quot;, replacement: &quot;[CC_REDACTED]&quot;)
 </code></pre>
 <p><strong>Masking Processor 2: CVV Codes</strong></p>
-<pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+&quot;, replacement: &quot;[REDACTED]&quot;)
+<pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+&quot;, replacement: &quot;[REDACTED]&quot;)
 </code></pre>
 <p><strong>Masking Processor 3: Emails</strong> (DQL processor, matching condition <code>true</code>)</p>
 <pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
@@ -816,10 +820,11 @@ fetch logs, from: now() - 1h
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases">OpenPipeline Masking</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language">DPL replacePattern</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security">Data Privacy in Dynatrace</a></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy">Compliance Best Practices</a></li>
+<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data">processing-examples, masking (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/string-functions">string-functions, replacePattern (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-use-cases/methods-of-masking-sensitive-data">methods-of-masking-sensitive-data (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security">data-privacy-and-security (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy">data-privacy (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

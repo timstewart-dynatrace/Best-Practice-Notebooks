@@ -1,6 +1,6 @@
 # OTEL-01: OpenTelemetry Fundamentals
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 1 of 8 | **Created:** January 2026 | **Last Updated:** 11/22/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 1 of 8 | **Created:** January 2026 | **Last Updated:** 12/04/2026
 
 ## Introduction to OpenTelemetry and Dynatrace
 OpenTelemetry (OTel) is the industry-standard framework for collecting telemetry data. Dynatrace fully supports OpenTelemetry through native OTLP ingestion, allowing you to leverage OTel instrumentation while benefiting from Dynatrace's AI-powered analytics — on its own, or combined with OneAgent per workload.
@@ -90,14 +90,14 @@ Dynatrace supports using OneAgent and OTel together — in the same application,
 ![Hybrid Instrumentation](images/hybrid-instrumentation.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Component | Function |
-|-----------|----------|
-| Application | Runs your code |
-| OneAgent (auto) | Automatic instrumentation |
-| OTel SDK (custom) | Manual custom spans |
-| Dynatrace Backend | Unified view, correlation, Dynatrace Intelligence |
+| Service | Instrumented by | Role in the trace |
+|---------|-----------------|-------------------|
+| Service A | OneAgent (automatic) | Starts the trace; propagates W3C Trace Context |
+| Service B | OTel SDK (custom spans) | Continues the trace via W3C Trace Context |
+| Service C | OneAgent (automatic) | Completes the trace |
+| Dynatrace | — | One complete trace A → B → C, unified view with correlation |
 
-Both agents send to Dynatrace for unified analysis.
+Both OneAgent and OTel propagate W3C Trace Context headers.
 For environments where SVG doesn't render
 -->
 
@@ -193,7 +193,7 @@ Semantic conventions define standard attribute names for consistent telemetry.
 | `http.status_code` | `http.response.status_code` | Response status code |
 | `http.route` | `http.route` (unchanged) | Route template |
 | `http.target` | `url.path` + `url.query` | Request target |
-| `http.host` | `server.address` | Server hostname |
+| `net.host.name` (server spans) / `net.peer.name` (client spans) | `server.address` | Server hostname |
 
 > **Tip:** Use `OTEL_SEMCONV_STABILITY_OPT_IN=http` to emit only stable names, or `http/dup` to emit both old and new during migration. See the [HTTP semconv migration guide](https://opentelemetry.io/docs/specs/semconv/non-normative/http-migration/).
 

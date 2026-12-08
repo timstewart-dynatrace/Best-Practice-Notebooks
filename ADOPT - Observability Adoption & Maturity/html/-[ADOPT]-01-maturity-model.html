@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-01: Observability Maturity Model</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 1 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 1 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Observability maturity is not a binary state — organizations progress through distinct levels as their practices, tooling, and culture evolve. This notebook introduces a five-level maturity model for Dynatrace-powered observability, provides assessment criteria for each level, and demonstrates how to use DQL queries to gauge your current position. Understanding where you stand today is the first step toward building a roadmap for improvement.</p>
@@ -503,13 +503,13 @@ fetch dt.entity.host, from:-24h
 // Frontends (web and mobile apps) are counted on Smartscape: on a tenant using the current RUM,
 // classic dt.entity.application returned 0 while smartscapeNodes &quot;FRONTEND&quot; returned 34
 // (validated 10/01/2026). Hosts, services and process groups stay on the classic surface here
-// because this is an inventory, and FAQ-16 explains why the two surfaces can disagree on counts.
+// because this is an inventory; the two surfaces can disagree on counts.
 // Every subquery carries from:-24h so all four counts cover the same window.
 
 </code></pre>
 <h3>7.2 Data Ingestion Diversity</h3>
 <p>Mature organizations ingest multiple telemetry types. This query checks which data sources are actively flowing into Grail.</p>
-<pre><code class="language-dql">// Check log ingestion volume over the last 24 hours
+<pre><code class="language-dql">// Count log records ingested over the last 24 hours (records, not billed GiB)
 fetch logs, from:-24h
 | summarize {log_count = count(), distinct_sources = countDistinct(log.source)}
 </code></pre>

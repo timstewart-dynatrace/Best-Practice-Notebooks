@@ -1,6 +1,6 @@
 # OTEL-08: Troubleshooting OTel Pipelines
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/07/2026
 
 ## Debugging OpenTelemetry Data Flows
 When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.
@@ -31,20 +31,12 @@ When telemetry data doesn't arrive as expected, systematic troubleshooting is es
 ## 1. Troubleshooting Methodology
 ### Systematic Approach
 
-```
-1. Identify the symptom
-   ↓
-2. Check component by component
-   SDK → Collector → Backend
-   ↓
-3. Verify configuration
-   ↓
-4. Test connectivity
-   ↓
-5. Apply fix
-   ↓
-6. Verify resolution
-```
+1. Identify the symptom.
+2. Check component by component: the SDK, then the Collector, then the backend.
+3. Verify configuration.
+4. Test connectivity.
+5. Apply the fix.
+6. Verify resolution.
 
 ### Symptom Categories
 
@@ -85,11 +77,12 @@ service:
 
 ### Collector Dropping Data
 
-**Check queue status:**
+**Check queue status:** read the Collector's own metrics `otelcol_exporter_queue_size` and `otelcol_exporter_queue_capacity` (the exporter's sending queue, in batches). Its internal metrics endpoint defaults to port 8888:
 ```bash
-# If using zpages extension
-curl http://localhost:55679/debug/tracez
+curl -s http://127.0.0.1:8888/metrics | grep otelcol_exporter_queue
 ```
+
+zPages TraceZ (`/debug/tracez`) buckets spans by latency; it does not show queue depth.
 
 **Common causes:**
 
@@ -98,6 +91,8 @@ curl http://localhost:55679/debug/tracez
 | Memory pressure | OOM, restarts | Raise the container memory limit, then keep `memory_limiter` below it (see §6) |
 | Export failure | Retry logs | Check backend connectivity |
 | Queue full | Queue overflow logs | Increase queue size or consumers |
+
+> <sub>**Sources:** [Internal telemetry (opentelemetry.io)](https://opentelemetry.io/docs/collector/internal-telemetry/) — *"Current size of the sending queue, in batches."*, *"Fixed capacity of the sending queue, in batches."*, *"Internal metrics are exposed using a Prometheus interface which defaults to port 8888"*; [zPages extension README (OpenTelemetry GitHub)](https://github.com/open-telemetry/opentelemetry-collector/blob/main/extension/zpagesextension/README.md) — *"The TraceZ route is available to examine and bucketize spans by latency buckets"*.</sub>
 
 <a id="sdk-issues"></a>
 ## 3. SDK Issues

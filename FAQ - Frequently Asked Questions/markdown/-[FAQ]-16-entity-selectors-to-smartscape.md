@@ -1,6 +1,6 @@
 # FAQ-16: How Do I Migrate Classic Entity Selectors to Smartscape?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 16 — Migrating Classic Entity Selectors to Smartscape | **Created:** July 2026 | **Last Updated:** 12/03/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 16 — Migrating Classic Entity Selectors to Smartscape | **Created:** July 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -169,7 +169,7 @@ The `entityName`/`getNodeName` and `entityAttr`/`getNodeField` pairs are the one
 <a id="a-verified-before-and-after"></a>
 ## 4. A Verified Before-and-After
 
-Situation 3 — list the hosts in a host group. Both queries below were executed against the same tenant and returned **the same four host IDs**.
+Situation 3 — list the hosts in a host group. Both queries below were executed against the same tenant and returned **the same four host IDs**. Replace `<your-host-group>` with one of your own host groups before you run them.
 
 First the classic form:
 
@@ -177,7 +177,7 @@ First the classic form:
 // CLASSIC — deprecated, still functional.
 // classicEntitySelector() carries the predicate; hostGroupName is a classic attribute.
 fetch dt.entity.host
-| filter in(id, classicEntitySelector("type(HOST),hostGroupName(esa-k8s-playground)"))
+| filter in(id, classicEntitySelector("type(HOST),hostGroupName(<your-host-group>)"))
 | fields id, entity.name, hostGroupName
 | sort entity.name asc
 ```
@@ -188,7 +188,7 @@ Then the Smartscape form. The selector predicate becomes an ordinary field compa
 // SMARTSCAPE — the migration target.
 // The selector predicate becomes a plain filter on a node field.
 smartscapeNodes "HOST"
-| filter dt.host_group.id == "esa-k8s-playground"
+| filter dt.host_group.id == "<your-host-group>"
 | fields id, name, dt.host_group.id
 | sort name asc
 ```
@@ -197,14 +197,14 @@ smartscapeNodes "HOST"
 
 | Query | `name` value |
 |---|---|
-| Classic `entity.name` | `[esa-k8s-playground] - ip-192-168-8-164.ec2.internal` |
-| Smartscape `name` | `ip-192-168-8-164.ec2.internal` |
+| Classic `entity.name` | `[prod-web] - ip-10-0-0-1.ec2.internal` |
+| Smartscape `name` | `ip-10-0-0-1.ec2.internal` |
 
 Classic host names are **prefixed with the host group in square brackets**; Smartscape names are not. Anything downstream that matches on the name string — a dashboard filter, a regex, a `contains()`, a report join — will silently stop matching after migration even though the entity set is identical.
 
 **Check the values, not just the row count.** A migration that returns the right number of rows can still return different strings in them.
 
-> <sub>**Sources:** both queries executed against a Dynatrace tenant, 07/23/2026 — 4 records each, identical `id` sets, differing `name` values as shown.</sub>
+> <sub>**Sources:** both queries executed against a Dynatrace tenant, 07/23/2026 and again 12/08/2026 — 4 records each, identical `id` sets, differing `name` values in the pattern shown (host group and host names here are illustrative).</sub>
 
 <a id="topology-navigation"></a>
 ## 5. Topology Navigation

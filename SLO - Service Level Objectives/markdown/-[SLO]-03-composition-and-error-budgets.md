@@ -1,6 +1,6 @@
 # SLO-03: Composition and Error Budgets
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 3 of 7 | **Created:** June 2026 | **Last Updated:** 11/26/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 3 of 7 | **Created:** June 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
@@ -97,10 +97,11 @@ To express the reliability of a whole product made of several services of differ
 
 Multiply each target by its weight, sum, then divide by the sum of the weights:
 
-```
-(99 × 1.5) + (99.5 × 1) + (98 × 0.75)   148.5 + 99.5 + 73.5     321.5
-─────────────────────────────────────  = ───────────────────  = ───── = 98.92%
-          1.5 + 1 + 0.75                        3.25              3.25
+```text
+((99 × 1.5) + (99.5 × 1) + (98 × 0.75)) / (1.5 + 1 + 0.75)
+  = (148.5 + 99.5 + 73.5) / 3.25
+  = 321.5 / 3.25
+  = 98.92%
 ```
 
 The global SLO is **98.92%** — the overall measure weighted by each service's importance.

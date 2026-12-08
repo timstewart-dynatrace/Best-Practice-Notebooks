@@ -1,6 +1,6 @@
 # OPLOGS-03: OpenPipeline Processing
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/04/2026
 
 ## Configuring Pipeline Stages for Log Transformation
 This notebook covers OpenPipeline processing stages: parsing, enrichment, metric extraction, event generation, bucket routing, and filtering.
@@ -196,6 +196,7 @@ fetch logs, from: now() - 1h
 // Simulate metric extraction: count by dimensions
 // status == "ERROR" covers every error-class level (ERROR, SEVERE, CRITICAL, FATAL, …);
 // loglevel == "ERROR" alone misses SEVERE and the rest
+// k8s.workload.name is not set on every log; a row with an empty workload counts the logs without it, so check its share
 fetch logs, from: now() - 1h
 | filter isNotNull(k8s.namespace.name)
 | summarize {

@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>This notebook consolidates every actionable best practice from the SYNTH series (notebooks 01-06) into a single definitive reference. Each practice specifies the exact setting or value to use, its priority level, and category. Use this as a checklist when deploying or auditing Dynatrace synthetic monitoring.</p>
+<p>This notebook consolidates every actionable best practice from the SYNTH series (notebooks 01-06) into a single reference of recommended starting settings. Each practice gives a concrete setting or value to start from, its priority level, and category; adjust it to your environment. Use this as a checklist when deploying or auditing Dynatrace synthetic monitoring.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -283,8 +283,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Critical</td>
 </tr>
 <tr>
-<td>Add User-Agent header for identification</td>
-<td><code>User-Agent: Dynatrace Synthetic</code></td>
+<td>Leave identification to Dynatrace: it appends <code>DynatraceSynthetic/{version}</code> to every user agent, custom or not</td>
+<td>Set a custom <code>User-Agent</code> only when the target needs one, and never put <code>DynatraceSynthetic/</code> in it (reserved for Dynatrace)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -325,7 +325,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/pre-and-post-scripting-for-http-monitors-classic">Pre- and post-execution scripting for HTTP monitors (DT docs)</a> — <em>&quot;You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified.&quot;</em>, <em>&quot;Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/pre-and-post-scripting-for-http-monitors-classic">Pre- and post-execution scripting for HTTP monitors (DT docs)</a> — <em>&quot;You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention.&quot;</em></sub></p>
 </blockquote>
 <p><a id="browser-monitor-configuration"></a></p>
 <h2>3. Browser Monitor Configuration</h2>
@@ -690,7 +690,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p><a id="performance-thresholds"></a></p>
 <h2>10. Performance Thresholds</h2>
-<p>Set definitive thresholds for synthetic response time.</p>
+<p>Set starting thresholds for synthetic response time, then tune them to your own baseline.</p>
 <table>
 <thead>
 <tr>

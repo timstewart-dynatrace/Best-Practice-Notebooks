@@ -1,6 +1,6 @@
 # DTM-12: Cassandra Metrics Store Health
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 12 — Cassandra Metrics Store Health | **Created:** September 2026 | **Last Updated:** 11/29/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 12 — Cassandra Metrics Store Health | **Created:** September 2026 | **Last Updated:** 12/07/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -111,7 +111,7 @@ By the time an email arrives, the store is already past the supported limit. Wat
 
 **Compression (Managed 1.314+).** Managed 1.314 changed how Cassandra compresses metrics: *"the used compression format of timeseries data in Cassandra will be switched from LZ4 to ZSTD"*. The saving builds up slowly: *"reduction in disk usage will not be instant, but rather will happen gradually over the course of one month"*. Any cluster on 1.314 or later already has it, so it is not a lever left to pull.
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Managed 1.314 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-314), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-344), [Managed 1.350 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-350), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed) (read 11/10/2026). **Derived:** "add nodes before the ceiling" combines the growth warning with the add-node remedy.</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Managed 1.314 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-314), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-344), [Managed 1.350 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-350), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed) (read 11/10/2026). **Derived:** "add nodes before the ceiling" combines the growth warning with the add-node remedy.</sub>
 
 <a id="retention"></a>
 ## 4. Retention and Resolution
@@ -166,7 +166,7 @@ How to read it:
 
 | Column | Healthy looks like |
 |--------|--------------------|
-| First two letters | `UN`: Up and Normal. *"Make sure that all nodes display UN before proceeding to the next step."* `UJ` means joining: *"Where UJ marks the node as joining."* |
+| First two letters | `UN`: Up and Normal. *"Verify that all nodes display UN before proceeding to the next step."* `UJ` means joining: *"Where UJ marks the node as joining."* |
 | `Load` | Roughly even across nodes. *"The Load value shouldn't differ significantly between the nodes, and Status should display UN on all nodes."* |
 | `Owns (effective)` | `100.0%` on clusters of up to three nodes. Above that, *"the percentage is calculated as follows: (3/number_of_nodes)*100%"*. On rack-aware clusters, *"In a multi-rack setup, the formula for the Owns (effective) column changes to (100 / number_of_nodes)%."* Small differences are expected: unequal values *"such as 75.1% instead of 75.0%"* are *"normal"*. *"While a node joins, the Owns (effective) column shows a question mark ( ? )."* |
 
@@ -273,9 +273,9 @@ sudo /opt/dynatrace-managed/utils/repair-cassandra-data.sh
 
 DTM-16 covers backup and disaster recovery as a whole. This section covers what matters specifically about the metrics store.
 
-**What's in it.** *"The snapshot is performed daily."* It is not a full copy: *"Dynatrace excludes the most frequently changing column families (excluded column families comprise about 80% of total storage) in addition to 1-minute and 5-minute resolution data."* It also stores every replica: *"Any data that's replicated between nodes is also stored in the backup (there is no deduplication)."* So the 1-minute and 5-minute history (up to 28 days, §4) is not restored, and neither is the excluded ~80% of storage — the docs don't name which data those column families hold. What comes back is configuration and part of the longer-term metrics, from up to a day ago: *"your Managed Cluster restore point is the most recently performed backup, which can set your data back by up to 24 hours."*
+**What's in it.** *"The snapshot is performed daily."* It is not a full copy: *"Dynatrace excludes the most frequently changing column families (excluded column families comprise about 80 percent of total storage) in addition to 1-minute and 5-minute resolution data."* It also stores every replica: *"Any data that's replicated between nodes is also stored in the backup (there is no deduplication)."* So the 1-minute and 5-minute history (up to 28 days, §4) is not restored, and neither is the excluded ~80% of storage — the docs don't name which data those column families hold. What comes back is configuration and part of the longer-term metrics, from up to a day ago: *"your Managed Cluster restore point is the most recently performed backup, which can set your data back by up to 24 hours."*
 
-**How much space.** Size the metrics backup from the store itself: *"Typically, it's 20% of the sum of the metrics storage on all nodes."* The previous backup is kept until the next one finishes (*"Dynatrace keeps the previous backup until a new one is completed."*), so *"Double the estimated space you need for metrics storage backup."* A configuration-only backup (*"Exclude time series metric data from the backup if your historical data isn't relevant and you only want to retain configuration data."*) *"Takes up to 10% of metrics storage instead of 20%"*.
+**How much space.** Size the metrics backup from the store itself: *"Typically, it's 20 percent of the sum of the metrics storage on all nodes."* The previous backup is kept until the next one finishes (*"Dynatrace keeps the previous backup until a new one is completed."*), so *"Double the estimated space you need for metrics storage backup."* A configuration-only backup (*"Exclude time series metric data from the backup if your historical data isn't relevant and you only want to retain configuration data."*) *"…takes up to 10 percent of the metrics storage instead of 20 percent"*.
 
 **Where it goes.** Backups need a shared file system, and *"the shared file system needs to be mounted at the same shared directory on each node."* A missing mount is a node-health problem: *"If the shared file system mount point isn't available on system boot, Dynatrace won't start on that node."*
 
@@ -338,7 +338,7 @@ Searched for in the Managed documentation on 09/28/2026 and **not found**:
 
 **A naming oddity.** The restore procedure's configuration-only option runs `repair-cassandra-data.sh 1`, not `restore-cassandra-data.sh`. It is quoted exactly as the docs print it. Confirm with Dynatrace support before relying on it.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node). **Observed 09/28/2026:** none of the first five gaps is filled in the 140 pages under `/managed/managed-cluster/` and `/managed/dynatrace-api/cluster-api/`, the 23 Managed release-note pages linked from the release-notes index and the data-privacy pages (crawled and searched for `nodetool` status codes, `dsfm:` keys, metric-retention settings and Cassandra recovery procedures). The rest of `/managed/` was not searched.</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover). **Observed 09/28/2026:** none of the first five gaps is filled in the 140 pages under `/managed/managed-cluster/` and `/managed/dynatrace-api/cluster-api/`, the 23 Managed release-note pages linked from the release-notes index and the data-privacy pages (crawled and searched for `nodetool` status codes, `dsfm:` keys, metric-retention settings and Cassandra recovery procedures). The rest of `/managed/` was not searched.</sub>
 
 <a id="recommendation"></a>
 ## 12. Recommended Approach

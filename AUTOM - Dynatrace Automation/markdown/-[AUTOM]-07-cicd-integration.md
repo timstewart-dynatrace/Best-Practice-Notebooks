@@ -1,6 +1,6 @@
 # AUTOM-07: CI/CD Integration
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/05/2026
 
 CI/CD integration brings software development practices to Dynatrace configuration management. By storing configs in Git and deploying via pipelines, teams gain version control, review processes, and automated deployments.
 
@@ -61,13 +61,13 @@ Before starting this notebook, ensure you have:
 | CI/CD Platform | GitHub Actions, GitLab CI, Bitbucket Pipelines, Bamboo, or Azure DevOps |
 | Monaco or Terraform | One of the config-as-code tools |
 | Git Repository | For storing configurations |
-| Authentication | API Token + Platform Token for full coverage (see AUTOM-04) |
+| Authentication | API Token + Platform Token for classic and platform resources, plus an OAuth client for IAM (see AUTOM-04) |
 | HashiCorp Vault | *Optional* — for runtime credential retrieval instead of static CI/CD secrets |
 | OPA / Conftest | *Optional* — for policy-as-code gates in pipelines |
 
 ### Token Types Reminder
 
-As of Dynatrace Terraform provider **v1.88.0**, synthetic monitors and classic SLOs (`dynatrace_slo`, `dynatrace_slo_v2`) require a classic **API Token** (`dt0c01`); the platform SLO resource `dynatrace_platform_slo` uses OAuth. For full resource coverage in pipelines, use **Platform Token + API Token** together. See AUTOM-04: Terraform Provider for details.
+As of Dynatrace Terraform provider **v1.88.0**, synthetic monitors and classic SLOs (`dynatrace_slo`, `dynatrace_slo_v2`) require a classic **API Token** (`dt0c01`); the platform SLO resource `dynatrace_platform_slo` uses OAuth. For classic and platform resources in pipelines, use **Platform Token + API Token** together; IAM resources also need an OAuth client (`DT_CLIENT_ID` / `DT_CLIENT_SECRET` / `DT_ACCOUNT_ID`). See AUTOM-04: Terraform Provider for details.
 
 ---
 
@@ -125,7 +125,7 @@ By the end of this notebook, you will:
 ## 2. GitOps Fundamentals
 ### Repository Structure
 
-```
+```text
 dynatrace-config/
 ├── .github/
 │   └── workflows/
@@ -268,7 +268,7 @@ jobs:
 <a id="terraform-combined-auth"></a>
 ### Terraform Workflow with Combined Auth
 
-For Terraform-based deployments, use **Platform Token + API Token** together for full resource coverage. The provider automatically routes each resource to the correct token.
+For Terraform-based deployments, use **Platform Token + API Token** together for classic and platform resources; IAM resources also need an OAuth client (`DT_CLIENT_ID` / `DT_CLIENT_SECRET` / `DT_ACCOUNT_ID`). The provider automatically routes each resource to the correct token.
 
 ```yaml
 name: Terraform Dynatrace
@@ -390,7 +390,7 @@ jobs:
 
 **Vault path structure per team per tenant:**
 
-```
+```text
 secret/
 └── dynatrace/
     ├── dev/
@@ -602,7 +602,7 @@ main = rule {
 
 > **Unlike the first Conftest allowlist, these six types carry forward at upgrade** — none of their schemas is on the removed-schemas list. Still adjust the list to what your teams actually create.
 
-> **Important — Sentinel Limitations:** Sentinel evaluates Terraform **plans** — it does not grant or restrict Dynatrace API access at runtime. It cannot reduce the permissions of a token that has broad scope. If a pipeline token can write all Synthetic monitors, Sentinel cannot narrow that. Use **Dynatrace IAM policies** (see **AUTOM-04: IAM Policy Management**) for platform-level access control, and Sentinel for pipeline-level governance. Sentinel runs only in **HCP Terraform** and **Terraform Enterprise** — it is not available in open-source Terraform, GitHub Actions, or plain CI runners. For those environments use **OPA/Conftest** as shown above; HCP Terraform can also run OPA policy sets natively — its [policy enforcement overview (HashiCorp)](https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement) lists *"OPA: Open Policy Agent with Rego language"* among its frameworks.
+> **Important — Sentinel Limitations:** Sentinel evaluates Terraform **plans** — it does not grant or restrict Dynatrace API access at runtime. It cannot reduce the permissions of a token that has broad scope. If a pipeline token can write all Synthetic monitors, Sentinel cannot narrow that. Use **Dynatrace IAM policies** (see **AUTOM-04: IAM Policy Management**) for platform-level access control, and Sentinel for pipeline-level governance. Sentinel runs only in **HCP Terraform** and **Terraform Enterprise** — it is not available in open-source Terraform, GitHub Actions, or plain CI runners. For those environments use **OPA/Conftest** as shown above; HCP Terraform can also run OPA policy sets natively — its [policy enforcement overview (HashiCorp)](https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement) lists *"OPA: Open Policy Agent with Rego language"* among its frameworks. The same page lists a third, HashiCorp's native *"Terraform policy: Native HCL-based policy framework"*: *"You can use Terraform policy with both workspaces and Stacks. Sentinel and OPA policy sets only support workspaces."* and *"Terraform policy requires Terraform v1.17 or later."*
 
 ---
 
@@ -1696,7 +1696,7 @@ spec:
 ```
 
 **Repository structure for Dynatrace Operator:**
-```
+```text
 dynatrace/
 ├── kustomization.yaml
 ├── namespace.yaml
@@ -1868,7 +1868,7 @@ When deploying the Dynatrace Operator via GitOps, follow these patterns for prod
 
 For organizations with multiple Kubernetes clusters:
 
-```
+```text
 platform-gitops/
 ├── clusters/
 │   ├── production-east/
@@ -2334,7 +2334,7 @@ In community practice, the pattern earns its operational overhead in the cases b
 | **Least privilege** | Minimal token scopes |
 | **External Secrets** | Use ESO, SOPS, or Sealed Secrets for K8s |
 | **Vault for runtime creds** | Retrieve tokens at pipeline runtime instead of static CI/CD secrets |
-| **Combined auth** | Use Platform Token + API Token for full resource coverage (v1.88.0) |
+| **Combined auth** | Use Platform Token + API Token for classic and platform resources, plus an OAuth client for IAM (v1.88.0) |
 | **Policy-as-code** | OPA/Conftest or Sentinel to enforce resource allowlists and mandatory tagging |
 | **State file access** | Lock down HCP Terraform workspace permissions — state files may contain OAuth credentials |
 | **Two-pipeline model** | Separate IAM management (central team) from config management (LOB teams) |
@@ -2459,20 +2459,17 @@ Enterprise Dynatrace governance requires **two distinct pipelines** with separat
 
 Pipeline B **can only do what Pipeline A has granted**. Its OAuth client's effective permissions are bounded by the IAM policies, group memberships, and environment scoping that Pipeline A defined.
 
-```
-Pipeline A (IAM)                        Pipeline B (Config)
-─────────────────                       ──────────────────
-Platform team manages                   LOB teams submit PRs
-  ↓                                       ↓
-Creates service users,                  Middleman repo validates
-groups, policies, OAuth clients           ↓
-  ↓                                     Sentinel/OPA enforces boundaries
-Dynatrace IAM                            ↓
-  ↓                                     OAuth client (scoped by Pipeline A)
-Grants scoped permissions    ──────→      ↓
-                                        Dynatrace Config
-                                        (+ brokered API token for synthetics)
-```
+![The Two-Pipeline Model](images/07-two-pipeline-model_930x500.png)
+
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Step | Pipeline A — IAM | Pipeline B — Config |
+|------|------------------|---------------------|
+| 1 | Platform team manages | LOB teams submit PRs |
+| 2 | Creates service users, groups, policies, OAuth clients | Middleman repo validates |
+| 3 | Dynatrace IAM | Sentinel/OPA enforces boundaries |
+| 4 | Grants scoped permissions → to Pipeline B's OAuth client | OAuth client (scoped by Pipeline A) |
+| 5 | — | Dynatrace Config (+ brokered API token for synthetics) |
+-->
 
 > **Key principle:** Pipeline A creates the identities and permissions. Pipeline B operates under those grants. Separation of concerns between access governance and configuration management.
 
@@ -2651,7 +2648,7 @@ In this notebook, you learned:
 
 - GitOps fundamentals for Dynatrace configuration
 - Setting up GitHub Actions and GitLab CI/CD pipelines
-- **Combined auth** (Platform Token + API Token) for full resource coverage in Terraform pipelines
+- **Combined auth** (Platform Token + API Token) for classic and platform resources in Terraform pipelines, plus an OAuth client for IAM
 - **Vault integration** for runtime credential retrieval and read auditing (per-job token expiry comes from the §11 minting pattern)
 - **Policy-as-code gates** using OPA/Conftest and Sentinel for governance enforcement
 - **Sentinel limitations** — it governs Terraform plans, not Dynatrace API permissions at runtime

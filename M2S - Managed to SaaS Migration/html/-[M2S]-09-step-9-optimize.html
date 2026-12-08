@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-09: Step 9 — Optimize: Validate, Optimize, and Decommission</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 9 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Optimize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 9 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Optimize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <p>The migration is functionally complete. Agents are reporting, configurations are applied, integrations are reconnected, SaaS-exclusive features are adopted, and users are trained. This final step closes the loop: validate that every success criterion is met, optimize the SaaS environment for long-term performance, obtain stakeholder sign-off, and decommission the Managed cluster.</p>
 <blockquote>
@@ -278,7 +278,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Stakeholder Access</strong></td>
-<td>Ability to obtain sign-off from platform, security, application, and executive stakeholders</td>
+<td>Ability to obtain sign-off from platform, security, application, operations, and executive stakeholders</td>
 </tr>
 </tbody>
 </table>
@@ -406,7 +406,7 @@ smartscapeNodes {&quot;BROWSER_MONITOR&quot;, &quot;HTTP_MONITOR&quot;, &quot;NE
 // multi-protocol monitors NETWORK_AVAILABILITY_MONITOR, private locations SYNTHETIC_LOCATION. This
 // corrects an earlier note here that claimed no Smartscape equivalent existed. Unlike ActiveGate,
 // `fetch dt.entity.synthetic_test` does still work and remains a genuine fallback — it reads the
-// classic entity store, which can retain entities Smartscape (live topology) no longer lists.
+// classic entity store, which can return entities the other surface does not return in the same window.
 // Classic fallback (browser monitors only): fetch dt.entity.synthetic_test, from:-7d | summarize syntheticCount = count()
 </code></pre>
 <h3>Entity Coverage Comparison</h3>
@@ -720,12 +720,15 @@ fetch dt.davis.problems, from:-7d
 <td>Business intelligence and trend analysis</td>
 </tr>
 <tr>
-<td><strong>detected problems</strong></td>
-<td>365 days</td>
-<td>Year-over-year reliability comparison</td>
+<td><strong>Davis problems and events</strong></td>
+<td>14 months (the retention Dynatrace documents for them)</td>
+<td>Long enough for a year-over-year reliability comparison</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods">Data retention periods (DT docs)</a> — <em>&quot;Davis problems and events 14 months&quot;</em>.</sub></p>
+</blockquote>
 <h3>Bucket Targeting for Query Performance</h3>
 <p>Use the <code>bucket:</code> parameter in queries to target specific Grail buckets and avoid scanning irrelevant data:</p>
 <pre><code class="language-dql">// Target specific log buckets instead of scanning all logs
@@ -950,10 +953,11 @@ fetch dt.entity.service, from:-24h
 
 // Alternative: smartscapeNodes &quot;SERVICE&quot;, from:-24h | summarize finalServiceCount = count()
 </code></pre>
-<pre><code class="language-dql">// Verify no data gaps in the last 24 hours before decommission
-fetch logs, from:-24h
-| summarize logCount = count(), by:{time_bucket = bin(timestamp, 1h)}
-| sort time_bucket asc
+<pre><code class="language-dql">// Verify no data gaps in the last 24 whole hours before decommission: emptyIntervals should be 0
+// makeTimeseries returns empty hours as 0; summarize by bin() leaves them out, so it never shows a gap.
+fetch logs, from:-24h@h, to:@h
+| makeTimeseries logCount = count(default: 0), interval: 1h
+| fieldsAdd emptyIntervals = arraySize(arrayRemoveNulls(iCollectArray(if(logCount[] == 0, 1))))
 </code></pre>
 <h3>What to Archive Before Shutdown</h3>
 <table>

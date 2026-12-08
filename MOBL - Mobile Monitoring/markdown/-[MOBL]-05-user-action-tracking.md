@@ -1,6 +1,6 @@
 # MOBL-05: User Action Tracking
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 5 of 12 | **Created:** February 2026 | **Last Updated:** 11/30/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 5 of 12 | **Created:** February 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -127,6 +127,8 @@ The action duration is measured from **Action Start** to **Action End**. It incl
 
 > **Important:** The action timeout directly affects duration measurement. If the timeout is set too long, actions will appear artificially slow. If set too short, child events may not be properly associated.
 
+> <sub>**Sources:** [react-native-plugin README (unpkg)](https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md) — *"the timeout/wait time for sub actions or web requests cannot be modified on the Android side for React Native Auto actions. The timeout is fixed to a 1000ms."*</sub>
+
 <a id="rage-tap-detection"></a>
 ## 4. Rage Tap Detection
 
@@ -203,11 +205,13 @@ action.leaveAction();
 
 | Practice | Description |
 |----------|-------------|
-| **Always call leave/leaveAction** | Forgetting to close an action causes it to time out, inflating duration metrics |
+| **Always call leave/leaveAction** | Forgetting to close an action loses it: a custom action still open after 9 minutes is discarded and not reported to Dynatrace |
 | **Use descriptive names** | `"Add to Cart"` is better than `"button_click_42"` |
 | **Avoid nesting too deeply** | Keep hierarchies shallow — the Flutter plugin allows only one sub-action level |
 | **Wrap error handling** | Ensure `leaveAction()` is called in both success and error paths |
 | **Report values** | Use `action.reportValue()` / `action.reportEvent()` on the open action to attach business context -- reported values must be part of a user action |
+
+> <sub>**Sources:** [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"If a custom action takes longer than 9 minutes and is not closed, such an action is discarded and not reported to Dynatrace."*; [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios) — *"If a custom action takes longer than 9 minutes and is not closed, such an action is discarded."*</sub>
 
 <a id="querying-actions"></a>
 ## 6. Querying Actions with DQL

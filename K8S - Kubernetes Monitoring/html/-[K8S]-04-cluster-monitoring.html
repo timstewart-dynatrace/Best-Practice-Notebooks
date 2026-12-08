@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-04: Cluster Health Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 4 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 4 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Deep-Dive into Kubernetes Cluster Metrics</h2>
 <p>Cluster health monitoring provides visibility into the infrastructure layer of Kubernetes: nodes, control plane, and cluster-wide resources. This notebook covers key metrics, thresholds, and DQL queries for proactive cluster management.</p>
@@ -575,8 +575,8 @@ timeseries {
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT &quot;Warning&quot;. The Warning/Normal
-// split is in status (&quot;WARN&quot; / &quot;INFO&quot;). dt.kubernetes.event.important was &quot;true&quot; on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status (&quot;WARN&quot; / &quot;INFO&quot;), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was &quot;true&quot; and INFO events were both &quot;true&quot; and &quot;false&quot;. Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == &quot;KUBERNETES_EVENT&quot;
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative
@@ -884,7 +884,7 @@ fetch events, from:-24h
 <p>The thresholds are common starting points from community practice; tune them to your nodes.</p>
 <h3>Built-in Kubernetes alerts</h3>
 <p>Dynatrace ships Kubernetes anomaly detection as settings at five scopes — <code>builtin:anomaly-detection.kubernetes.cluster</code>, <code>.node</code>, <code>.namespace</code>, <code>.workload</code> and <code>.pvc</code>. The node scope, for example, has <em>&quot;Detect node readiness issues&quot;</em> (<em>&quot;Evaluates node condition 'Ready'&quot;</em>), <em>&quot;Detect problematic node conditions&quot;</em> (MemoryPressure, DiskPressure and the others), and CPU-requests, memory-requests and pod saturation. Turn these on before writing your own.</p>
-<p><strong>Recommended defaults are opt-in for existing environments.</strong> SaaS 1.348 (rollout from 10/12/2026) ships updated default values for these ready-made alerts. Environments created on 1.348 or later get them automatically; an existing environment keeps its current configuration until someone selects <strong>Apply recommended values</strong> under <strong>Settings &gt; Analyze and alert &gt; Alerts &gt; Kubernetes</strong>. Review before applying: four alerts that are off today — stuck deployments, workloads without ready pods, pod backoff events and pod eviction events — switch on with Critical severity and <em>&quot;will start opening problems.&quot;</em> Separately, and with no action needed, several Kubernetes alerts that used to raise a problem are now <strong>warning signals</strong>, which flag an issue without opening a problem. If a workflow routes on Kubernetes problems, check which alerts still open one.</p>
+<p><strong>Recommended defaults are opt-in for existing environments.</strong> SaaS 1.348 (rollout from 10/12/2026) ships updated default values for these ready-made alerts. Environments created on 1.348 or later get them automatically; an existing environment keeps its current configuration until someone selects <strong>Apply recommended values</strong> under <strong>Settings &gt; Analyze and alert &gt; Alerts &gt; Kubernetes</strong>. Review before applying: four alerts that are off today — stuck deployments, workloads without ready pods, pod backoff events and pod eviction events — switch on with Critical severity, and <em>&quot;they'll start opening problems.&quot;</em> Separately, and with no action needed, several Kubernetes alerts that used to raise a problem are now <strong>warning signals</strong>, which flag an issue without opening a problem. If a workflow routes on Kubernetes problems, check which alerts still open one.</p>
 <h3>Custom alerts</h3>
 <p>For conditions the built-in settings do not cover, create a custom alert on a DQL query such as the § 2 node-conditions query. From SaaS 1.344 custom alerts live in <strong>Settings</strong>; before that, in the Anomaly Detection app (see K8S-07 § 7).</p>
 <blockquote>
@@ -939,7 +939,7 @@ fetch events, from:-24h
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability">Full observability deployment (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app">Kubernetes app — clusters and workloads view (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app">Davis Problems app (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">smartscapeNodes command (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/smartscape-commands">smartscapeNodes command (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/reference/effective-pod-resources">Effective pod resources (DT docs)</a></li>
 </ul>
 <hr />

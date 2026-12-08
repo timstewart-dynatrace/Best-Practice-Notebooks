@@ -1,6 +1,6 @@
 # WFLOW-02: Triggers & Event Types
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/01/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/07/2026
 
 ## Event-Driven Workflow Triggers
 Triggers determine when workflows execute. This notebook covers all trigger types, detected problem events, Davis events, schedules, and custom event triggers.
@@ -176,7 +176,7 @@ trigger:
         customFilter: maintenance.is_under_maintenance == false
 ```
 
-> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"Wait for root cause analysis : When enabled, the trigger starts only after Dynatrace Intelligence has completed root cause analysis for the problem."*; [Automation client SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-automation/) — `DavisProblemConfig` and `DavisProblemCategories` field names; [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — an exported `davis-problem` trigger.</sub>
+> <sub>**Sources:** [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — *"Wait for root cause analysis : When enabled, the trigger starts only after Dynatrace Intelligence has completed root cause analysis for the problem."*; [Automation client SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-automation/) — `DavisProblemConfig` and `DavisProblemCategories` field names; [wftpl_sample_servicenow_incident_man.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/Messaging%20and%20Incident%20Management/wftpl_sample_servicenow_incident_man.yaml) — an exported `davis-problem` trigger.; [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"A workflow's Problem trigger filters problems directly with DQL matchers on the problem."*</sub>
 
 <a id="davis-event-trigger-metrics"></a>
 ## 3. Davis Event Trigger
@@ -221,7 +221,7 @@ Cron expressions use the Debian cron format. *"Six-field (Quartz) expressions an
 
 ### Cron Expression Format
 
-```
+```text
 ┌───────────── minute (0-59)
 │ ┌───────────── hour (0-23)
 │ │ ┌───────────── day of month (1-31)
@@ -292,7 +292,7 @@ The platform token needs the `automation:workflows:run` scope. The call runs the
 
 Values passed as `input` arrive as workflow inputs. *"The input is a merge of the default workflow inputs and the inputs provided at runtime."* Read them in tasks with `input()`:
 
-```
+```jinja
 {{ input('environment') }}
 {{ input('notify_slack') }}
 ```
@@ -350,7 +350,7 @@ The platform token needs the `openpipeline:bizevents:ingest` scope. The same pag
 
 Top-level fields are read directly in tasks:
 
-```
+```jinja
 {{ event()["order_id"] }}
 {{ event()["customer"] }}
 {{ event()["total"] }}
@@ -387,7 +387,7 @@ There is no `trigger()` expression. Field names contain dots, so use bracket acc
 ### Common Event Fields by Trigger Type
 
 **Detected Problem** (the `dt.davis.problems` record):
-```
+```jinja
 {{ event()["display_id"] }}           # P-260911127
 {{ event()["event.id"] }}             # Problem ID ({PID} in Classic)
 {{ event()["event.name"] }}           # Problem title

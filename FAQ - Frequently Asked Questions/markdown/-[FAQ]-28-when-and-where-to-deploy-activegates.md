@@ -1,6 +1,6 @@
 # FAQ-28: When and Where Should I Deploy ActiveGates?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 28 — When and Where to Deploy ActiveGates | **Created:** October 2026 | **Last Updated:** 10/30/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 28 — When and Where to Deploy ActiveGates | **Created:** October 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
@@ -283,12 +283,16 @@ Before you change anything, see what each ActiveGate actually does. Smartscape r
 
 A host-based ActiveGate loads the Extensions module as `EXTENSION_CONTROLLER`, not under the name on the capabilities page. A filter on the wrong name returns zero and looks like a fleet with no extensions, so check the raw `modules` list from the first query before you trust the counts in the second.
 
+The two queries read different windows. The first reads 30 days, so an ActiveGate that stopped reporting still appears, and `last_seen` shows when Smartscape last saw it. Without `from:`, `smartscapeNodes` returns only nodes seen in the default two-hour window, so the second query counts the live fleet: a gateway that is down does not count toward a zone's failover.
+
 ```dql
 // Every ActiveGate: how it is deployed, where it sits, and which modules it loaded.
-// Live-verified 10/30/2026.
-smartscapeNodes "ACTIVEGATE"
+// from:-30d keeps ActiveGates that stopped reporting; last_seen says when.
+// Live-verified 12/04/2026.
+smartscapeNodes "ACTIVEGATE", from:-30d
+| fieldsAdd last_seen = lifetime[end]
 | fields name, dt.active_gate.id, dt.active_gate.version, dt.active_gate.group.name,
-         dt.network_zone.id, is_containerized, modules
+         dt.network_zone.id, is_containerized, last_seen, modules
 | sort is_containerized desc, name asc
 ```
 
@@ -298,7 +302,7 @@ smartscapeNodes "ACTIVEGATE"
 //   - extensions > 0 only appears on host-based rows
 //   - a row with both kubernetes and routing > 0 on a production cluster
 //     is a candidate for the two-set split in section 7
-// Live-verified 10/30/2026: 5 ActiveGates, the 4 containerized ones with extensions = 0.
+// Live-verified 12/04/2026: 3 live ActiveGates, all containerized, extensions = 0.
 smartscapeNodes "ACTIVEGATE"
 | fieldsAdd runs_extensions = iAny(modules[] == "EXTENSION_CONTROLLER"),
             routes_oneagents = iAny(modules[] == "AGENT_ROUTING"),

@@ -1,10 +1,10 @@
 # SYNTH-99: Best Practice Summary
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
-This notebook consolidates every actionable best practice from the SYNTH series (notebooks 01-06) into a single definitive reference. Each practice specifies the exact setting or value to use, its priority level, and category. Use this as a checklist when deploying or auditing Dynatrace synthetic monitoring.
+This notebook consolidates every actionable best practice from the SYNTH series (notebooks 01-06) into a single reference of recommended starting settings. Each practice gives a concrete setting or value to start from, its priority level, and category; adjust it to your environment. Use this as a checklist when deploying or auditing Dynatrace synthetic monitoring.
 
 ---
 
@@ -72,7 +72,7 @@ Verify 1.344 has reached your tenant before relying on the combined form; until 
 |----------|---------|----------|
 | Set a per-request performance threshold where response time matters | *Generate a problem and send an alert on performance threshold violations* on the request | Recommended |
 | Set `Content-Type` and `Accept` headers on every request | `Content-Type: application/json`, `Accept: application/json` | Critical |
-| Add User-Agent header for identification | `User-Agent: Dynatrace Synthetic` | Recommended |
+| Leave identification to Dynatrace: it appends `DynatraceSynthetic/{version}` to every user agent, custom or not | Set a custom `User-Agent` only when the target needs one, and never put `DynatraceSynthetic/` in it (reserved for Dynatrace) | Recommended |
 | Keep certificate validation on, and alert before expiry | Invalid certificates fail the monitor by default (leave *Accept any SSL certificate* off); turn on the expiry problem (n ≤ 100 days) | Critical |
 | Validate API responses with a text/regex rule, or with `api.fail()` in a post-execution script for structured checks (JSON-path assertions are not a rule type) | Regex rule: `"status":\s*"success"` (evaluated over the first 50 KB of the body) | Critical |
 | Pass values between requests with a post-execution script | `api.setValue("token", JSON.parse(response.getResponseBody()).access_token)` | Critical |
@@ -81,7 +81,7 @@ Verify 1.344 has reached your tenant before relying on the combined form; until 
 | Add content-present assertion for positive match | Validation: contains `"status": "ok"` | Recommended |
 | Add content-absent assertion to catch error states | Validation: does not contain `"error"` | Recommended |
 
-> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor), [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/pre-and-post-scripting-for-http-monitors-classic) — *"You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention."*</sub>
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified."*, *"Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use."*; [Pre- and post-execution scripting for HTTP monitors (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/http-monitors-classic/pre-and-post-scripting-for-http-monitors-classic) — *"You can also apply the value of a variable previously set using api.setValue() in subsequent HTTP monitor configuration fields using the {variable_name} convention."*</sub>
 
 <a id="browser-monitor-configuration"></a>
 ## 3. Browser Monitor Configuration
@@ -188,7 +188,7 @@ NAM monitors run only on private locations. The values below are starting points
 <a id="performance-thresholds"></a>
 ## 10. Performance Thresholds
 
-Set definitive thresholds for synthetic response time.
+Set starting thresholds for synthetic response time, then tune them to your own baseline.
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|

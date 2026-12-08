@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-04: AWS Lambda &amp; Serverless Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers serverless monitoring with Dynatrace, focusing on AWS Lambda. You will learn how to monitor Lambda function performance (cold starts, duration, errors, throttles), integrate API Gateway tracing, analyze Step Functions workflows, assess DynamoDB performance, and build end-to-end serverless application tracing.</p>
@@ -557,7 +557,7 @@ timeseries {
 <li><strong>Scaling-rate limit</strong> exceeded (each function can add at most 1,000 execution environments every 10 seconds, in every Region)</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.aws.amazon.com/lambda/latest/dg/scaling-behavior.html">Lambda scaling behavior (AWS docs)</a> — <em>&quot;In each AWS Region, and for each function, your concurrency scaling rate is 1,000 execution environment instances every 10 seconds&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.aws.amazon.com/lambda/latest/dg/scaling-behavior.html">Lambda scaling behavior (AWS docs)</a> — <em>&quot;In each AWS Region, and for each Event Function, your concurrency scaling rate is 1,000 execution environment instances every 10 seconds&quot;</em></sub></p>
 </blockquote>
 <h3>Throttled Invocations Over Time</h3>
 <pre><code class="language-dql">// Lambda throttles over the last 24 hours by function

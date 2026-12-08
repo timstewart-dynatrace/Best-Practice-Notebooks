@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-08: Dashboards and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An effective RUM monitoring strategy requires both visibility (dashboards) and proactive detection (alerting). Dashboards provide at-a-glance health views for different audiences — executives care about business impact and Apdex trends, while operations teams need real-time error rates and performance breakdowns.</p>
@@ -508,12 +508,12 @@ fetch user.events, from:-1h
 <h3>Alert Configuration</h3>
 <p><strong>Modern path (recommended for new alerting):</strong> build these conditions as <strong>Davis anomaly detectors</strong> (<code>builtin:davis.anomaly-detectors</code>), driven by DQL — configured in Settings from SaaS 1.344, or in the Anomaly Detection app on earlier versions (see the callout below). Detectors read Grail, so they work against the New RUM field vocabulary the rest of this series uses, and they carry forward past the upgrade.</p>
 <blockquote>
-<p><strong>Where detectors are created (SaaS 1.344).</strong> <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones.&quot;</em> SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the <strong>Anomaly Detection</strong> app is where custom alerts are created, and the modern path above is built there.</p>
+<p><strong>Where detectors are created (SaaS 1.344).</strong> <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones.&quot;</em> SaaS 1.344 began a staged tenant rollout on 07/29/2026 — check your tenant's version before following either path. On earlier versions the <strong>Anomaly Detection</strong> app is where custom alerts are created, and the modern path above is built there.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings.&quot;</em></sub></p>
 </blockquote>
-<p><strong>Legacy path — metric events:</strong> the classic surface below still works and is what most existing RUM alerting uses, but <code>builtin:anomaly-detection.metric-events</code> is flagged <strong>Blocked at upgrade</strong> by the <em>Check your upgrade readiness</em> dashboard (observed on a tenant 07/31/2026; check yours), and the <code>builtin:apps.web.*</code> metric keys it alerts on are Metrics Classic keys that <strong>DQL cannot query</strong> (<strong>FAQ-11</strong> § 3.1). Both facts point the same way: do not author new RUM alerting here.</p>
+<p><strong>Legacy path — metric events:</strong> the classic surface below still works and is what most existing RUM alerting uses, but <code>builtin:anomaly-detection.metric-events</code> is on Dynatrace's list of Settings schemas removed in Latest Dynatrace (the <em>Check your upgrade readiness</em> dashboard also flagged it <strong>Blocked at upgrade</strong> on a tenant observed 07/31/2026), and the <code>builtin:apps.web.*</code> metric keys it alerts on are Metrics Classic keys that <strong>DQL cannot query</strong> (<strong>FAQ-11</strong> § 3.1). Both facts point the same way: do not author new RUM alerting here.</p>
 <p>Configure the legacy path via:</p>
 <p><strong>Settings &gt; Anomaly detection &gt; Metric events &gt; Add metric event</strong></p>
 <table>
@@ -538,12 +538,12 @@ fetch user.events, from:-1h
 </tr>
 <tr>
 <td><strong>Threshold type</strong></td>
-<td>Static or auto-adaptive baseline</td>
+<td>Static (metric key events, as in the example above, support only static thresholds); auto-adaptive or seasonal baselines need a metric selector event</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events/metric-key-events">Metric key events (DT docs)</a> — <em>&quot;Sliding window : The number of one-minute samples that form the sliding evaluation window.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events/metric-key-events">Metric key events (DT docs)</a> — <em>&quot;Sliding window : The number of one-minute samples that form the sliding evaluation window.&quot;</em> and <em>&quot;For metric key queries, only static thresholds are available.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events">Metric events (DT docs)</a> — <em>&quot;Auto-adaptive thresholds and seasonal baselining are available only for metric selector events.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas removed in Latest Dynatrace (DT docs)</a> — lists <code>builtin:anomaly-detection.metric-events</code>; <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em></sub></p>
 </blockquote>
 <p><a id="error-alerts"></a></p>
 <h2>5. Error Rate Alerts</h2>

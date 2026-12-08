@@ -1,6 +1,6 @@
 # OPMIG-08: Security, Masking & Compliance
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/01/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ---
 
@@ -49,7 +49,7 @@ By completing this notebook, you will:
 
 Place masking processors **first within the Processing stage**, before any processor that copies or parses the sensitive field. Masking is not automatic: a processor listed ahead of the masking processor sees the raw value.
 
-**Routing runs before any pipeline processor**, so routing matchers always see the raw value — keep PII out of routing conditions, or mask at capture (OneAgent-side masking) when the value must never reach Dynatrace.
+**Routing runs before any pipeline processor**, so routing matchers see the value as ingested — keep PII out of routing conditions, or mask at capture (OneAgent-side masking) when the value must never reach Dynatrace. Pre-processing is the only stage that runs earlier (it *"runs after primary Grail tag rules and after data is ingested, but before routing"*). Pre-processing you configure yourself is available on custom ingest sources only, and *"Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes"*. For those events, a processor there can mask a value before routing sees it. For logs, keep the value out of routing conditions or mask at capture.
 
 ![Place masking first in the Processing stage](images/masking-order.png)
 
@@ -70,7 +70,7 @@ Place masking processors **first within the Processing stage**, before any proce
 | **Before storage** | Compliance-safe from the start |
 | **Before extraction** | Metrics/events don't contain PII |
 
-> <sub>**Sources:** [Data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — *"After data is ingested (and optionally pre-processed), it's routed to pipelines."*; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"The processor order in the stage; each processor output becomes the input for the next one."*</sub>
+> <sub>**Sources:** [Data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — *"After data is ingested (and optionally pre-processed), it's routed to pipelines."*, *"Fields that you extract or restructure during pre-processing are available for routing matching conditions"*, *"Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes."*; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"The processor order in the stage; each processor output becomes the input for the next one."* **Derived:** masking in pre-processing combines *"You add processors and they run in the order you list them"* (Data flow) with the routing-conditions quote.</sub>
 
 ---
 
@@ -81,12 +81,12 @@ Place masking processors **first within the Processing stage**, before any proce
 Masking replaces sensitive patterns with redacted values:
 
 **Before:**
-```
+```text
 User email: john.doe@example.com, card: 4111-1111-1111-1111
 ```
 
 **After:**
-```
+```text
 User email: [EMAIL_REDACTED], card: [CC_REDACTED]
 ```
 
@@ -119,7 +119,7 @@ OpenPipeline includes pre-built matchers for common sensitive data.
 ### Credit Card Numbers
 
 **DPL Pattern:**
-```
+```text
 !<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]
 ```
 
@@ -144,7 +144,7 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A
 > redacts anything. Use the hand-rolled character-class pattern below.
 
 **DPL Pattern:**
-```
+```text
 [a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+
 ```
 
@@ -167,7 +167,7 @@ fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]
 ### IP Addresses
 
 **DPL Pattern:**
-```
+```text
 IPADDR
 IPV4ADDR
 IPV6ADDR
@@ -189,7 +189,7 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za
 ### Phone Numbers (Custom Pattern)
 
 **DPL Pattern:**
-```
+```text
 '(' [0-9]{3} ')' SPACE? [0-9]{3} '-' [0-9]{4}
 ```
 
@@ -279,7 +279,7 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A
 // Mask credit card numbers
 fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "[PAN_REDACTED]")
 // Mask CVV/CVC digits after the key in key=, key: and JSON forms; the key name is kept
-| fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+", replacement: "[REDACTED]")
+| fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+", replacement: "[REDACTED]")
 ```
 
 ### GDPR Compliance
@@ -402,6 +402,8 @@ fetch logs, from: now() - 24h
 ```dql
 // Verify redaction placeholders are present
 // This confirms masking is actively working
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | filter contains(content, "_REDACTED]") or contains(content, "[REDACTED]")
 | summarize {masked_count = count()}, by: {dt.openpipeline.pipelines}
@@ -418,6 +420,8 @@ fetch logs, from: now() - 24h
 
 ```dql
 // Audit: Count masked records by pipeline and type
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | fieldsAdd has_cc_mask = contains(content, "[CC_REDACTED]"),
            has_email_mask = contains(content, "[EMAIL_REDACTED]"),
@@ -478,7 +482,7 @@ Before deploying masking rules, test them:
 
 | Practice | Reason |
 |----------|--------|
-| Keep PII out of routing conditions | Routing runs before any pipeline processor, so routing matchers see the raw value |
+| Keep PII out of routing conditions | Routing runs before any pipeline processor, so routing matchers see the value as ingested (only pre-processing runs earlier; you can configure it only on custom ingest sources, which cover generic, SDLC and security events, not logs) |
 | Use descriptive placeholders | Aids troubleshooting |
 | Test patterns thoroughly | Avoid over/under masking |
 | Document masking rules | Compliance audits |
@@ -523,7 +527,7 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A
 
 **Masking Processor 2: CVV Codes**
 ```dql
-fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+", replacement: "[REDACTED]")
+fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+", replacement: "[REDACTED]")
 ```
 
 **Masking Processor 3: Emails** (DQL processor, matching condition `true`)
@@ -575,10 +579,11 @@ Now that security is configured, complete your migration:
 
 ## References
 
-- [OpenPipeline Masking](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases)
-- [DPL replacePattern](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language)
-- [Data Privacy in Dynatrace](https://docs.dynatrace.com/docs/manage/data-privacy-and-security)
-- [Compliance Best Practices](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy)
+- [processing-examples, masking (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data)
+- [string-functions, replacePattern (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/string-functions)
+- [methods-of-masking-sensitive-data (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-use-cases/methods-of-masking-sensitive-data)
+- [data-privacy-and-security (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security)
+- [data-privacy (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy)
 
 ---
 

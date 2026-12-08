@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-16: Backup, Upgrade, and Disaster Recovery</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 16 — Backup, Upgrade, and Disaster Recovery | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 16 — Backup, Upgrade, and Disaster Recovery | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -211,7 +211,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Version basis</strong></td>
-<td>Written against the Managed documentation read 10/01/2026. Support dates come from the Managed release-notes page as it stood that day</td>
+<td>Written against the Managed documentation read 10/01/2026. Support dates come from the Managed release-notes page as read 11/10/2026 (§6)</td>
 </tr>
 </tbody>
 </table>
@@ -323,7 +323,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>The same installer</td>
-<td><em>&quot;To restore the cluster, you need to use the exact same installer version as in the original one.&quot;</em> It is in the backup itself, under each node's <code>files/&lt;backup-version-number&gt;/</code> directory</td>
+<td><em>&quot;To restore the Managed Cluster, you need to use the exact same installer version as in the original one.&quot;</em> It is in the backup itself, under each node's <code>files/&lt;backup-version-number&gt;/</code> directory</td>
 </tr>
 </tbody>
 </table>
@@ -371,7 +371,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>5.2 The rules that pace it</h3>
 <ul>
 <li><strong>A day after download.</strong> <em>&quot;After an installation package is downloaded, a 24-hour waiting period is required before an automatic update can run.&quot;</em> An update downloaded today won't run in tonight's window.</li>
-<li><strong>A day between updates.</strong> <em>&quot;You wait 24 hours between cluster updates to ensure that all post-processing steps are completed before initiating another update.&quot;</em></li>
+<li><strong>A day between updates.</strong> <em>&quot;You wait 24 hours between Managed Cluster updates to ensure that all post-processing steps are completed before initiating another update.&quot;</em></li>
 <li><strong>Disk.</strong> <em>&quot;You have at least 5 GB of available disk space on the partition where Dynatrace Managed is installed.&quot;</em></li>
 <li><strong>Downtime below three nodes.</strong> <em>&quot;If your Managed Cluster consists of fewer than three nodes, Dynatrace Managed will not be accessible during the update process.&quot;</em></li>
 <li><strong>Kubernetes workloads.</strong> <em>&quot;keep the Docker OneAgent installation package for every OneAgent version that's still in use, because without it the Managed Cluster fails to build the OneAgent image and your pods fail to pull it.&quot;</em></li>
@@ -497,7 +497,7 @@ For environments where SVG doesn't render
 </table>
 <p>The second cluster also has its own backups, versions and certificates, so the rest of this notebook applies to it unchanged. DTM-17 (D8) turns these questions into assessment checks.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability">Single-cluster high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster">Backup and restore a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover">Multi-data center failover (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-data-center">Recover from another data center (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability">Single-cluster high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster">Backup and restore a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover">Multi-data center failover (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-data-center">Recover from another data center (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console">Cluster Management Console (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="doc-gaps"></a></p>
 <h2>9. What the Documentation Does Not Say</h2>

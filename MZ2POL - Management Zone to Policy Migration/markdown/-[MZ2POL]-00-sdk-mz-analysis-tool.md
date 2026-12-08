@@ -1,6 +1,6 @@
 # MZ2POL-00: SDK Management Zone Analysis Tool
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 12/01/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 1 of 17 | **Created:** December 2025 | **Last Updated:** 12/06/2026
 
 > **Purpose:** Export every management-zone rule, measure how each zone is used, and check whether the **data** — not just the entities — carries the context the replacements need. The output feeds MZ2POL-03 (classification), MZ2POL-11 (rule translation) and the MZ2POL-14 workshop.
 
@@ -279,9 +279,9 @@ timeseries q = sum(dt.sfm.server.management_zones.queries_counter), from:-90d, b
 | limit 200
 ```
 
-On the validation tenant (10/13/2026) this returned per-zone counts ranging from about 504,000 queries down to 3 in 90 days.
+On the validation tenant this returned per-zone counts ranging from about 448,000 queries down to 2 in 90 days (12/06/2026; on 10/13/2026 the range was about 504,000 down to 3). The counts move with the tenant and the window.
 
-**A non-zero count does not prove that people need the zone.** The counter records queries, not who sent them — dashboards on auto-refresh, API scripts and scheduled reports count too. On the validation tenant three zones showed almost identical 90-day counts (about 297,700 each), the pattern of one automated caller rather than of people. Find the caller before treating a zone as in use.
+**A non-zero count does not prove that people need the zone.** The counter records queries, not who sent them — dashboards on auto-refresh, API scripts and scheduled reports count too. On the validation tenant three zones showed almost identical 90-day counts (about 328,400 each on 12/06/2026), the pattern of one automated caller rather than of people. Find the caller before treating a zone as in use.
 
 The metric is a self-monitoring metric observed on that tenant rather than a documented API; if it returns nothing on yours, check it exists with `metrics | filter metric.key == "dt.sfm.server.management_zones.queries_counter"` before treating the result as "no usage".
 
@@ -419,11 +419,12 @@ fetch dt.entity.cloud_application_namespace, from:-7d
 | limit 30
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "K8S_NAMESPACE"
+//   smartscapeNodes "K8S_NAMESPACE", from:-7d
 //   | fields namespace = name, id
 //   | sort namespace asc
 //   | limit 30
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 ```
 

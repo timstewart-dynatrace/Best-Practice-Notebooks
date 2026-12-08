@@ -1,6 +1,6 @@
 # AUTOM-09: Terraform GitOps Setup Recipe
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 9 of 9 | **Created:** May 2026 | **Last Updated:** 11/29/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 9 of 9 | **Created:** May 2026 | **Last Updated:** 12/04/2026
 
 A practical, opinionated recipe for standing up a Terraform GitOps shop for Dynatrace from scratch. This notebook covers what AUTOM-04 (Terraform resources) and AUTOM-07 (CI/CD integration) deliberately don't — repo layout, state backend choices, multi-environment promotion, lifecycle protections, secrets handling end-to-end, team onboarding, and operational realities. Use it as the bootstrap reference; consult AUTOM-04 for resource-level patterns and AUTOM-07 for CI/CD pipeline specifics.
 
@@ -112,7 +112,7 @@ A common variant promoted in [a May 2026 Dynatrace Guild thread](https://communi
 
 The consumer repo organizes by ownership rather than by environment alone:
 
-```
+```text
 dynatrace-config-platform/
 ├─ org/
 │  ├─ _account_template/             # ← Shared root used by every environment below
@@ -731,7 +731,7 @@ The steps below are community practice from platform teams running Terraform Git
 
 Maintain a `templates/team-onboarding/` directory containing:
 
-```
+```text
 templates/team-onboarding/
 ├── main.tf              # Minimal example with one module
 ├── terraform.tfvars     # Placeholder values

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-02: AWS Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers how to set up and optimize Dynatrace's AWS integration. You will learn about IAM role-based and key-based authentication, which AWS services are supported, how to query AWS entities and metrics, and strategies for managing API costs.</p>
@@ -557,7 +557,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> say: <em>&quot;In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release.&quot;</em> OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path.</p>
+<p><strong>OneAgent 1.349 (rollout from 11/09/2026) — breaking change for the Host/Process property route.</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> say: <em>&quot;In the Host/process property rules dropdown, the aws.tags and azure.tags based rules will temporarily no longer work as sources or in conditions for injected processes. Full cloud tags support, which brings that functionality back, is planned for a future release.&quot;</em> OneAgent updates roll out over weeks, so check the version your hosts run before relying on this route for data from injected processes; on OneAgent versions before 1.349 the route described above remains the working path. On OneAgent 1.349 and later, the <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351">OneAgent 1.351 release notes (DT docs)</a> give the action plan: <em>&quot;Use a custom value or a different supported source in Host/process property rules.&quot;</em></p>
 </blockquote>
 <p>Three details decide whether it works:</p>
 <ul>
@@ -1019,7 +1019,7 @@ resource &quot;aws_cloudwatch_metric_stream&quot; &quot;to_dynatrace&quot; {
 </code></pre>
 <p>You also need the two <code>aws_iam_role</code> resources (with trust policies for <code>firehose.amazonaws.com</code> and <code>streams.metrics.cloudwatch.amazonaws.com</code>), the <code>aws_s3_bucket</code> backup target, and CloudWatch log group(s) if you enable Firehose error logging. Cross-check the live Dynatrace template (Path A step 2) periodically for IAM-policy drift — Dynatrace may add scope or change endpoints in newer revisions.</p>
 <blockquote>
-<p><strong>Heads-up on the AWS Clouds App side:</strong> there is currently <strong>no Terraform-provider resource for the Dynatrace Clouds App AWS connection itself.</strong> This Path B applies only to the Metric Streams stack, which is independent and fully scriptable.</p>
+<p><strong>Heads-up on the AWS Clouds App side:</strong> this Path B applies only to the Metric Streams stack, which is independent and fully scriptable. The Clouds App AWS connection is a separate settings object (<code>builtin:hyperscaler-authentication.connections.aws</code>, consumer <code>SVC:com.dynatrace.da</code>). The Dynatrace Terraform provider manages that schema with <code>dynatrace_aws_connection</code>, which <em>&quot;must be used in combination with the <code>dynatrace_aws_connection_role_arn</code> resource&quot;</em>. The AWS monitoring configuration is a second object, an extension configuration for <code>com.dynatrace.extension.da-aws</code>. No Dynatrace page walks a Clouds App onboarding end to end through Terraform, so check the connection in the Clouds App before relying on it.</p>
 </blockquote>
 <p><strong>Path C — Run the original recipe inside AWS CloudShell</strong></p>
 <p><a href="https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html">AWS CloudShell</a> sessions have outbound internet enabled by default. If the egress restriction is on your laptop / corporate VPN but not on the AWS account itself, open CloudShell from the AWS Console and run the §7.3 recipe verbatim — no template hosting needed, one-off per region. Some highly regulated AWS accounts disable CloudShell or restrict its outbound network — confirm with your AWS administrator.</p>
@@ -1071,7 +1071,7 @@ resource &quot;aws_cloudwatch_metric_stream&quot; &quot;to_dynatrace&quot; {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_stream">aws_cloudwatch_metric_stream (Terraform AWS provider)</a>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kinesis_firehose_delivery_stream">aws_kinesis_firehose_delivery_stream (Terraform AWS provider)</a>, <a href="https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html">AWS CloudShell User Guide</a>, <a href="https://assets.cloud.dynatrace.com/awsmetricstreaming/dynatrace-aws-metric-streams-client.yaml">dynatrace-aws-metric-streams-client.yaml (Dynatrace)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_stream">aws_cloudwatch_metric_stream (Terraform AWS provider)</a>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kinesis_firehose_delivery_stream">aws_kinesis_firehose_delivery_stream (Terraform AWS provider)</a>, <a href="https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html">AWS CloudShell User Guide</a>, <a href="https://assets.cloud.dynatrace.com/awsmetricstreaming/dynatrace-aws-metric-streams-client.yaml">dynatrace-aws-metric-streams-client.yaml (Dynatrace)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-api">Create an AWS connection via API (DT docs)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/aws_connection.md">dynatrace_aws_connection (Dynatrace GitHub)</a>.</sub></p>
 </blockquote>
 <h3>7.4 Option 2 — Manual Setup in AWS Console</h3>
 <p><strong>Step 1 — Firehose Delivery Stream</strong></p>
@@ -1129,8 +1129,8 @@ resource &quot;aws_cloudwatch_metric_stream&quot; &quot;to_dynatrace&quot; {
 <td>Each region adds Firehose ingestion + S3 backup storage. Plan regional scope deliberately.</td>
 </tr>
 <tr>
-<td><strong>No Terraform support for the Clouds App connection itself</strong></td>
-<td>The CFN-based Clouds App onboarding has no Terraform-provider resource as of this writing. Metric Streams is a separate stack and remains scriptable via plain CloudFormation.</td>
+<td><strong>The Clouds App connection is managed separately</strong></td>
+<td>The connection object (<code>builtin:hyperscaler-authentication.connections.aws</code>) has its own Terraform-provider resources, <code>dynatrace_aws_connection</code> with <code>dynatrace_aws_connection_role_arn</code>, and the monitoring configuration is a separate extension configuration. Metric Streams is a separate stack and remains scriptable via plain CloudFormation.</td>
 </tr>
 </tbody>
 </table>
@@ -1238,7 +1238,7 @@ Monthly cost = API calls / 1000 x $0.01
 <li>Consider adding <strong>CloudWatch Metric Streams via Firehose</strong> <em>alongside</em> Clouds App polling for high-volume / low-latency-sensitive namespaces (e.g., Lambda, ELB, RDS) — Streams handles metrics only and does not replace the Clouds App</li>
 <li>Enable services in <strong>tiers</strong> based on business criticality, not all at once</li>
 <li>In community practice, <strong>tag-based filtering</strong> is among the most effective cost optimization levers</li>
-<li>Account for <strong>metric delays</strong> (5-15 minutes) when configuring alerts</li>
+<li>Account for <strong>metric delays</strong> (planning estimate: 5-15 minutes) when configuring alerts</li>
 <li>Combine <strong>cloud integration</strong> with <strong>OneAgent</strong> for full-stack visibility</li>
 </ul>
 <h3>Next Steps</h3>

@@ -1,6 +1,6 @@
 # SPANS-99: Best Practice Summary
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 Recommended starting settings for distributed tracing and span analysis. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -33,7 +33,7 @@ Recommended starting settings for distributed tracing and span analysis. Each en
 | `span.status_code` values | Lowercase `"error"` / `"ok"`; the field is **absent** when unset (most spans), so `!= "error"` does not count successes — use total minus errors | Critical |
 | String literals | Double quotes everywhere — never single quotes | Critical |
 | Grouping syntax | `summarize n = count(), by:{field}` with curly braces — never `GROUP BY` | Critical |
-| Service field | `dt.service.name` (every span) — not `service.name` (OpenTelemetry spans, rarely OneAgent ones; 6.7% on the validation tenant). Joins and identity: `dt.smartscape.service` (`dt.entity.service` is deprecated) — names can repeat across applications | Critical |
+| Service field | `dt.service.name` (every span) — not `service.name` (OpenTelemetry spans, rarely OneAgent ones; about 1% of OneAgent spans on the validation tenant, 12/07/2026). Joins and identity: `dt.smartscape.service` (`dt.entity.service` is deprecated) — names can repeat across applications | Critical |
 | ID fields are `uid` | `trace.id == toUid("…")` — a plain string comparison is always false and returns zero rows | Critical |
 | Always alias aggregation results | `summarize error_count = count()` — required for `sort` and `fieldsAdd` | Critical |
 
@@ -50,7 +50,7 @@ Recommended starting settings for distributed tracing and span analysis. Each en
 | Substring tests after selective filters | `contains(url.path, …)` skips little data on its own | Recommended |
 | Select only needed fields | Smaller results — scanned bytes are unchanged | Optional |
 | Compute derived fields after filtering | `fieldsAdd duration_ms = ...` must appear after all `filter` steps | Recommended |
-| Sort after summarize, never after fetch | Sorting before aggregation wastes resources | Critical |
+| Sort late: after filter and summarize, just before limit | Sorting rows that a later filter or summarize would drop wastes resources | Critical |
 | Limit after sort, at pipeline end | `sort desc \| limit 20` as final commands — never `limit` before `summarize` | Critical |
 
 > <sub>**Sources:** [DQL operators (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/operators) — *"The performed comparison is case-insensitive and supports pattern matching using wildcards."*</sub>
@@ -117,7 +117,7 @@ Recommended starting settings for distributed tracing and span analysis. Each en
 | Audit query strings where they live | Tokens sit in `url.query` / `url.full`, not `url.path` — check all three | Critical |
 | Mask card numbers as whole path segments | `replacePattern(url.path, "<<'/' CREDITCARD (>>'/' \| >>'?' \| EOF)", "[CARD-MASKED]")` — a bare `CREDITCARD` also matches digit runs inside hex IDs | Critical |
 | Weekly PII audit: emails in URLs | Leak check: `countIf(replacePattern(url.path, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+", "") != url.path)` — must be 0 | Critical |
-| Weekly audit: sensitive data in `db.query.text` | `contains(db.query.text, "password", caseSensitive: false)` and similar (`db.statement` is the null pre-1.0 name) | Critical |
+| Weekly audit: sensitive data in `db.query.text` | `contains(db.query.text, "password", caseSensitive: false)` and similar (also check `db.statement`, the pre-1.0 name older OpenTelemetry instrumentations still send) | Critical |
 | Exceptions are span events | `iAny(span.events[][span_event.name] == "exception")`; text in `exception.message` / `exception.stack_trace` | Recommended |
 | Monitor 401/403/429 as security signals | `filter in(http.response.status_code, {401, 403, 429})` with 10-min bucketing on dashboard | Critical |
 | Brute force detection | 401 count >10 per hour per endpoint = alert (community threshold — tune it) | Recommended |

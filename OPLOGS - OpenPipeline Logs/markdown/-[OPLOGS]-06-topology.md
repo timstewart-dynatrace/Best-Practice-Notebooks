@@ -1,6 +1,6 @@
 # OPLOGS-06: Topology & Entity Context
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/06/2026
 
 ## Leveraging Entity Relationships in Log Analysis
 This notebook explores how Dynatrace enriches logs with entity context (hosts, processes, services, Kubernetes) for topology-aware analysis.
@@ -67,7 +67,7 @@ Relationships flow from infrastructure → application → kubernetes context.
 | `dt.entity.service` | Service entity ID | `SERVICE-QRS012` |
 | `dt.entity.kubernetes_cluster` | K8s cluster ID | `KUBERNETES_CLUSTER-TUV345` |
 
-> **Classic entity fields are deprecated; Smartscape fields are the stable successors.** In the semantic dictionary, `dt.entity.host`, `dt.entity.service`, `dt.entity.process_group`, `dt.entity.process_group_instance` and `dt.entity.kubernetes_cluster` are all marked `deprecated`. Their Smartscape counterparts — `dt.smartscape.host`, `dt.smartscape.service`, `dt.smartscape.process`, `dt.smartscape.k8s_cluster`, `dt.smartscape.k8s_pod` — are `stable` and already populated on logs. The queries below still use the classic fields because they keep working, but coverage of the two families is not identical (on the validation tenant over 15 minutes: 166k records with `dt.entity.host`, 156k with `dt.smartscape.host`). Run the coverage query below before you move a dashboard or alert to the Smartscape fields, and see FAQ-16 for the classic-to-Smartscape mapping.
+> **Classic entity fields are deprecated; Smartscape fields are the stable successors.** In the semantic dictionary, `dt.entity.host`, `dt.entity.service`, `dt.entity.process_group`, `dt.entity.process_group_instance` and `dt.entity.kubernetes_cluster` are all marked `deprecated`. Their Smartscape counterparts — `dt.smartscape.host`, `dt.smartscape.service`, `dt.smartscape.process`, `dt.smartscape.k8s_cluster`, `dt.smartscape.k8s_pod` — are `stable` in the semantic dictionary. On the validation tenant (12/06/2026) logs carried `dt.smartscape.host`, `dt.smartscape.process`, `dt.smartscape.service` and `dt.smartscape.container`, but no log record carried `dt.smartscape.k8s_cluster` or `dt.smartscape.k8s_pod`. For Kubernetes logs, use `k8s.cluster.name` / `k8s.pod.name`. The queries below still use the classic fields because they keep working, but coverage of the two families is not identical (on the validation tenant over 15 minutes: 166k records with `dt.entity.host`, 156k with `dt.smartscape.host`). Run the coverage query below before you move a dashboard or alert to the Smartscape fields, and see FAQ-16 for the classic-to-Smartscape mapping.
 >
 > <sub>**Dictionary:** `dt.entity.host` / `dt.entity.service` / `dt.entity.process_group` / `dt.entity.process_group_instance` / `dt.entity.kubernetes_cluster` (`deprecated`); `dt.smartscape.host` / `dt.smartscape.service` / `dt.smartscape.process` / `dt.smartscape.k8s_cluster` / `dt.smartscape.k8s_pod` (`stable`), read 10/02/2026.</sub>
 
@@ -274,6 +274,7 @@ Use entity context to correlate logs across the topology.
 
 ```dql
 // Full topology view: Cluster > Namespace > Pod > Container
+// k8s.workload.name is not set on every log; a row with an empty workload counts the logs without it, so check its share
 fetch logs, from: now() - 1h
 | filter isNotNull(k8s.cluster.name)
 | summarize {log_count = count()}, by: {

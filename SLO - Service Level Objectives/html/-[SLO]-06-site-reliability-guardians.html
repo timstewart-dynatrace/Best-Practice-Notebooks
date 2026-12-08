@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-06: Site Reliability Guardians</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An SLO answers <em>&quot;is this service reliable over time?&quot;</em> — evaluated continuously against a rolling or calendar window (SLO-01). A <strong>Site Reliability Guardian (SRG)</strong> answers a narrower, sharper question: <em>&quot;is this specific change safe to release?&quot;</em> — a set of DQL-based objectives validated once, at a point in time, against a deployment or business event. This notebook covers what a guardian validates, how objectives and thresholds work, creating and triggering guardians, provisioning them as code, where guardians plug into a CI/CD pipeline, and how guardians and SLOs complement rather than compete with each other.</p>
@@ -455,7 +455,7 @@ resource &quot;dynatrace_site_reliability_guardian&quot; &quot;checkout_release_
 <td>The automation template that triggers validation — an event trigger with a filter condition, and a task invoking the guardian-validate action</td>
 </tr>
 <tr>
-<td><code>config.yaml</code></td>
+<td><code>configs.yaml</code></td>
 <td>Shared parameters both files reference, so one edit updates both the guardian and the workflow that validates it</td>
 </tr>
 </tbody>

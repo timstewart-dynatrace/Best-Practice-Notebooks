@@ -1,6 +1,6 @@
 # SL2DT-02: Assessment & Inventory
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 2 of 11 | **Created:** April 2026 | **Last Updated:** 12/01/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 2 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -336,7 +336,6 @@ For each collector, document:
 | Hosted — Syslog | ActiveGate / OTel Collector | Syslog receiver |
 | Hosted — HTTP | OpenPipeline HTTP | Direct ingest |
 | Hosted — AWS | AWS Clouds app | Native |
-| Hosted — Azure | Azure integration | Native |
 | Hosted — K8s | DynaKube + logs | Operator-managed |
 For environments where SVG doesn't render
 -->

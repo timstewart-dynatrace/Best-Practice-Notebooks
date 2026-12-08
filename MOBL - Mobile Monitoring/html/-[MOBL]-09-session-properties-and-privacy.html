@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-09: Session Properties &amp; Data Privacy</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 9 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 9 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers how to enrich mobile sessions with custom session properties, implement user tagging for session identification, configure data collection levels to control what telemetry the SDK captures, and ensure compliance with GDPR and CCPA privacy regulations. Session properties and privacy controls are two sides of the same coin -- properties make your data actionable, while privacy controls ensure you collect only what you're permitted to.</p>
@@ -511,7 +511,7 @@ Dynatrace.applyUserPrivacyOptions(
 <p><strong>Note:</strong> Crash reporting has its own separate opt-in flag (<code>crashReportingOptedIn</code>) that works independently of the data collection level. A user can be at the &quot;Performance&quot; level with crash reporting enabled or disabled.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/additional-configuration/configure-rum-privacy-mobile">Configure RUM privacy for mobile (DT docs)</a> — Off: <em>&quot;No personal data but device metadata is sent in a single event; all identifiers are randomized on every launch.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/additional-configuration/configure-rum-privacy-mobile">Configure RUM privacy for mobile (DT docs)</a> — Off: <em>&quot;No personal data but device metadata is sent in a single event; all identifiers are randomized on every launch.&quot;</em>; <em>&quot;Business events are sent even when data collection is set to Off. To prevent sending business events in this case, check the data collection level before calling sendBizEvent and only send when the level is Performance or User behavior.&quot;</em></sub></p>
 </blockquote>
 <p><a id="opt-in-mode"></a></p>
 <h2>4. Opt-In Mode</h2>
@@ -564,10 +564,10 @@ fun userGrantedConsent() {
 <li>Recording consent for your own compliance records</li>
 </ul>
 <blockquote>
-<p><strong>Correction (09/28/2026).</strong> Earlier revisions implemented opt-in by disabling auto-start and calling a startup method, created privacy options with <code>DTXUserPrivacyOptions()</code>, and said the SDK does not persist consent. The documented mechanism is the <code>DTXUserOptIn</code> key / <code>userOptIn</code> property plus <code>applyUserPrivacyOptions</code>, and OneAgent persists the preferences.</p>
+<p><strong>Correction (09/28/2026).</strong> Earlier revisions presented disabling auto-start and calling a startup method as the opt-in mechanism, created privacy options with <code>DTXUserPrivacyOptions()</code>, and said the SDK does not persist consent. The standard opt-in mechanism is the <code>DTXUserOptIn</code> key / <code>userOptIn</code> property plus <code>applyUserPrivacyOptions</code>, and OneAgent persists the preferences. Disabling auto-start and starting OneAgent manually is documented for when no data at all may be sent before consent (step 1).</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a> — <em>&quot;To activate the user opt-in mode, add the DTXUserOptIn configuration key to your app's Info.plist file&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/adjust-oneagent-configuration">Adjust OneAgent configuration (DT docs)</a> — <em>&quot;To activate the user opt-in mode (when you use the automatic OneAgent startup ), enable the userOptIn property.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/additional-configuration/configure-rum-privacy-mobile">Configure data privacy for mobile (DT docs)</a> — <em>&quot;From the application settings, select General &gt; Data privacy. Turn on Enable user opt-in mode.&quot;</em>, <em>&quot;Only a single monitoring event is sent&quot;</em>, <em>&quot;turn off the OneAgent for Mobile auto-start and start it manually after consent is given&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a> — <em>&quot;To activate the user opt-in mode, add the DTXUserOptIn configuration key to your app's Info.plist file&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/adjust-oneagent-configuration">Adjust OneAgent configuration (DT docs)</a> — <em>&quot;To activate the user opt-in mode (when you use the automatic OneAgent startup ), enable the userOptIn property.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/additional-configuration/configure-rum-privacy-mobile">Configure data privacy for mobile (DT docs)</a> — <em>&quot;From the application settings, select General &gt; Data privacy. Turn on Enable user opt-in mode.&quot;</em>, <em>&quot;The following steps describe the standard workflow for setting up the user opt-in mode&quot;</em>, <em>&quot;Only a single monitoring event is sent&quot;</em>, <em>&quot;turn off the OneAgent for Mobile auto-start and start it manually after consent is given&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="privacy-compliance"></a></p>
 <h2>5. Privacy Compliance (GDPR/CCPA)</h2>
@@ -788,7 +788,7 @@ fetch user.sessions, from:-24h
 <p>Continue to <strong>MOBL-10: DQL for Mobile Analytics</strong> to learn:</p>
 <ul>
 <li>The mobile data model in Grail (<code>user.events</code>, <code>user.sessions</code>, Smartscape <code>FRONTEND</code>)</li>
-<li>Engagement, crash, app-start and network analysis queries</li>
+<li>Engagement, crash and app-start analysis queries (network queries: MOBL-07)</li>
 <li>Device, OS, geography and release segmentation</li>
 </ul>
 <hr />

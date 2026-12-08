@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-07: Analytics &amp; Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Aggregation, Time Series, and Visualization Queries</h2>
 <p>This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.</p>
@@ -394,7 +394,7 @@ fetch logs, from: now() - 7d
 <p>💰 <strong>Cost-aware design — prefer a metric for queries that run on a schedule.</strong> Dashboard tiles and alerts re-run their query on every render and evaluation. A <code>fetch logs … | summarize</code> behind a recurring tile pays the Grail <strong>log Query</strong> cost every time under the usage-based model (with the Retain with Included Queries bucket option, <em>&quot;Customers who select the Retain with Included Queries option in the bucket configuration are not charged for those queries executed within the scope of the Included Queries retention period.&quot;</em>), whereas the same answer sourced from a metric does not — the Metrics powered by Grail <strong>Query</strong> dimension is always included at no additional charge, so metric reads never appear on the bill. For any recurring aggregate, check for an out-of-the-box metric first, and otherwise extract one from the log stream at ingest (OpenPipeline metric extraction — see OPLOGS-03 §3). Reserve <code>fetch logs</code> for one-shot investigation. <strong>FAQ-09</strong> covers the full decision and the DPS query economics.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics">Log Analytics (DT docs)</a> — <em>&quot;Customers who select the Retain with Included Queries option in the bucket configuration are not charged for those queries executed within the scope of the Included Queries retention period.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics">Log Analytics (DT docs)</a> — <em>&quot;Customers who select the Retain with Included Queries option in the bucket configuration are not charged for those queries executed within the scope of the Included Queries retention period.&quot;</em>, <a href="https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics">dps-metrics (DT docs)</a> — <em>&quot;querying metrics never generates a separate charge&quot;</em></sub></p>
 </blockquote>
 <p><a id="trend-analysis"></a></p>
 <h2>5. Trend Analysis</h2>

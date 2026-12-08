@@ -1,6 +1,6 @@
 # WEBRUM-99: Best Practice Summary
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -113,7 +113,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 | 45 | Correlate errors with session outcomes | Compare bounce rate and avg actions for "With Errors" vs "No Errors" sessions to quantify error impact | Recommended | WEBRUM-05 |
 | 46 | Segment error rates by browser family | Query `error.count > 0` grouped by `browser.name` to identify browser-specific issues | Recommended | WEBRUM-05 |
 | 47 | Alert on new error messages | Query `min(start_time)` per error group over 7 days and keep groups first seen in the last hour — `user.events` has no populated `timestamp` | Critical | WEBRUM-08 |
-| 48 | Use `dtrum.reportError()` for custom business errors | Report application-specific errors (e.g., payment validation failures) via the RUM API | Recommended | WEBRUM-05 |
+| 48 | Use `sendExceptionEvent` (New RUM) or `dtrum.reportError()` (RUM Classic) for custom business errors | Report application-specific errors (e.g., payment validation failures) via the RUM API | Recommended | WEBRUM-05 |
 
 <a id="session-replay-and-privacy"></a>
 
@@ -167,7 +167,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 | 78 | Combine RUM and synthetic in a single dashboard | Compare the two WEBRUM-08 § 7 queries side by side: RUM real-user metrics vs synthetic clean-room metrics | Recommended | WEBRUM-08 |
 | 79 | Track CWV pass rate as executive KPI | Target: **> 75% of page loads meeting all three CWV thresholds** | Recommended | WEBRUM-08 |
 
-> **Where new alerts are created (SaaS 1.344).** Row 76 configures the legacy metric-events surface; WEBRUM-08 recommends Davis anomaly detectors (custom alerts) for new RUM alerting. *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and WEBRUM-08 builds the modern path there.
+> **Where new alerts are created (SaaS 1.344).** Row 76 configures the legacy metric-events surface; WEBRUM-08 recommends Davis anomaly detectors (custom alerts) for new RUM alerting. *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 began a staged tenant rollout on 07/29/2026 — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and WEBRUM-08 builds the modern path there.
 
 > <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
 

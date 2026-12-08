@@ -1,6 +1,6 @@
 # DTM-14: Cluster ActiveGates and Mission Control Connectivity
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 14 — Cluster ActiveGates and Mission Control Connectivity | **Created:** September 2026 | **Last Updated:** 12/03/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 14 — Cluster ActiveGates and Mission Control Connectivity | **Created:** September 2026 | **Last Updated:** 12/07/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -100,7 +100,7 @@ A Cluster ActiveGate installed with the *Route traffic* purpose *"routes OneAgen
 
 **Inside the cluster, NGINX already balances.** *"NGINX, which is installed on each Cluster node, performs load balancing and routing of traffic between nodes."* It routes around failed nodes: *"If a node is unreachable, that node is marked as unhealthy, and traffic is forwarded only to healthy nodes."*
 
-**For OneAgent traffic, an external load balancer is optional.** *"Load balancing is less needed for OneAgent traffic because OneAgent is capable of switching between endpoints and performing client-side load balancing."* It pays off for beacon traffic: *"offloading TLS termination to a load balancer is beneficial, particularly if the load balancer has hardware-accelerated TLS handling or autoscaling capabilities"*, and it *"can shield the Managed Cluster from overload and separate the access path between beacon traffic and web UI/OneAgent traffic."*
+**For OneAgent traffic, an external load balancer is optional.** *"Load balancing is less needed for OneAgent traffic because OneAgent is capable of switching between endpoints and performing client-side load balancing."* It pays off for beacon traffic: *"offloading TLS termination to a load balancer is beneficial, particularly if the load balancer has hardware-accelerated TLS handling or autoscaling capabilities"*, and it *"can shield the Managed Cluster from overload and separate the access path between beacon traffic and web UI and OneAgent traffic."*
 
 **If you put one in front, it must:**
 
@@ -154,7 +154,7 @@ The docs don't settle it either way. Beacon traffic needs a valid certificate on
 <a id="mission-control"></a>
 ## 6. The Mission Control Link
 
-**Direction and transport.** *"All communication between a Managed Cluster and Mission Control is encrypted and initiated only by the Cluster."* *"Mission Control communication uses HTTPS and WSS over port 443 with TLS v1.2."* *"All cluster nodes must be able to communicate with Mission Control to receive software updates and exchange data."* The documented hosts are `mcsvc.dynatrace.com`, `mcsvc-us.dynatrace.com`, `mcsvc-eu.dynatrace.com` and `mcsvc-ap.dynatrace.com`. The cluster-node-ports page also lists their IP addresses, for firewalls that allow by address.
+**Direction and transport.** *"All communication between a Managed Cluster and Mission Control is encrypted and initiated only by the Managed Cluster."* *"Mission Control communication uses HTTPS and WSS over port 443 with TLS v1.2."* *"All cluster nodes must be able to communicate with Mission Control to receive software updates and exchange data."* The documented hosts are `mcsvc.dynatrace.com`, `mcsvc-us.dynatrace.com`, `mcsvc-eu.dynatrace.com` and `mcsvc-ap.dynatrace.com`. The cluster-node-ports page also lists their IP addresses, for firewalls that allow by address.
 
 **What is sent, and how often:**
 
@@ -215,7 +215,7 @@ An offline cluster makes the outage permanent by design. It uses an offline lice
 <a id="remote-access"></a>
 ## 8. Remote Access for Dynatrace Support
 
-The Mission Control link also carries remote access for Dynatrace product experts, and it starts switched on: *"By default, remote access to Mission Control is enabled to provide you with proactive support."* It's controlled in the CMC under **Settings > Remote access permissions**, with three scopes: full access, read-only access, or *Approved*, where *"The cluster administrator needs to approve each request to grant permissions."*
+The Mission Control link also carries remote access for Dynatrace product experts, and it starts switched on: *"By default, remote access to Mission Control is enabled to provide you with proactive support."* It's controlled in the CMC under **Settings > Remote access permissions**, with three scopes: full access, read-only access, or *Approved*, where *"The Managed Cluster administrator needs to approve each request to grant permissions."*
 
 What it can and can't do:
 
@@ -255,7 +255,7 @@ The last two are what connectivity trouble looks like from the cluster's side. O
 
 ### 9.3 Self-monitoring metrics
 
-ActiveGates report self-monitoring metrics under `dsfm:active_gate.*`. The Managed docs list 80 of them, with descriptions. Four worth charting for Cluster ActiveGates:
+ActiveGates report self-monitoring metrics under `dsfm:active_gate.*`. The Managed docs list 81 of them, with descriptions. Four worth charting for Cluster ActiveGates:
 
 | Metric | What the docs say |
 |--------|-------------------|
@@ -273,7 +273,7 @@ The hardware guide for routing/monitoring ActiveGates says the machine *"should 
 Release changes that affect Cluster ActiveGates and the agents behind them:
 
 - **Managed 1.332:** *"Removed backward compatibility for ActiveGates older than version 1.172"*. Very old ActiveGates stop working once the cluster reaches 1.332.
-- **Managed 1.344:** *"ActiveGate download links now require a token with the UnattendedInstall or ServiceApiProvider scope."* *"Existing UI workflows are not affected."*, but scripted downloads need such a token from 1.344. The same release adds *"Configurable update windows and target versions for Environment ActiveGate"* — update control is covered in DTM-16.
+- **Managed 1.344:** *"ActiveGate download links now require a token with the UnattendedInstall or ServiceApiProvider scope."* *"Existing UI workflows are not affected."*, but scripted downloads need such a token from 1.344. The same release adds *"Configurable update windows and target versions for Environment ActiveGate"* — update control is covered in DTM-04 §7.
 - **Managed 1.342:** *"Dynatrace rejects connections from OneAgent versions 1.141 and earlier."*
 - **Managed 1.346:** *"Dynatrace now rejects connections from OneAgent version 1.215 and earlier."*
 - **Managed 1.348:** *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."*

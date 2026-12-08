@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-07: Advanced Permission Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers advanced permission patterns including record-level permissions, field-based access, and combining multiple access control mechanisms for enterprise-scale data governance.</p>
@@ -406,10 +406,10 @@ For environments where SVG doesn't render
 <h3>Pattern 1: Layered Access Control</h3>
 <p>Combine bucket and record-level permissions:</p>
 <pre><code>Layer 1: Bucket access
-  ALLOW storage:buckets:read WHERE bucket-name IN ('team_logs', 'shared_logs')
+  ALLOW storage:buckets:read WHERE storage:bucket-name IN ('team_logs', 'shared_logs')
 
 Layer 2: Record filtering
-  ALLOW storage:logs:read WHERE k8s.namespace.name = 'team-namespace'
+  ALLOW storage:logs:read WHERE storage:k8s.namespace.name = 'team-namespace'
 
 Layer 3: Sensitive fields (optional, only for groups that need them)
   ALLOW storage:fieldsets:read WHERE storage:fieldset-name = &quot;&lt;fieldset-name&gt;&quot;
@@ -571,13 +571,13 @@ For environments where SVG doesn't render
 <td>EU</td>
 <td>eu_*</td>
 <td>region:eu</td>
-<td>bucket-name STARTSWITH 'eu_' AND security_context MATCH ('region:eu*')</td>
+<td>storage:bucket-name STARTSWITH 'eu_' AND storage:dt.security_context MATCH ('region:eu*')</td>
 </tr>
 <tr>
 <td>US</td>
 <td>us_*</td>
 <td>region:us</td>
-<td>bucket-name STARTSWITH 'us_' AND security_context MATCH ('region:us*')</td>
+<td>storage:bucket-name STARTSWITH 'us_' AND storage:dt.security_context MATCH ('region:us*')</td>
 </tr>
 </tbody>
 </table>

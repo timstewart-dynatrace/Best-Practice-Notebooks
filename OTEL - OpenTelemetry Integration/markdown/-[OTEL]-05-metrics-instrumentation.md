@@ -1,6 +1,6 @@
 # OTEL-05: Metrics Instrumentation
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 5 of 8 | **Created:** January 2026 | **Last Updated:** 11/30/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 5 of 8 | **Created:** January 2026 | **Last Updated:** 12/07/2026
 
 ## Creating Custom Metrics with OpenTelemetry
 OpenTelemetry metrics provide quantitative measurements of your application's behavior over time. This notebook covers metric types, instrumentation patterns, and integration with Dynatrace.
@@ -118,7 +118,7 @@ active_requests = meter.create_up_down_counter(
 
 > **Send delta temporality.** The OTLP metric exporter defaults to cumulative temporality, and Dynatrace does not ingest cumulative counters or histograms. The `preferred_temporality` map above is the one Dynatrace's Python walkthrough uses. Alternatively, set the `OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE` environment variable to `DELTA`.
 >
-> <sub>**Sources:** [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*, [Python manual instrumentation (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/walkthroughs/python/python-manual), [OTLP metrics exporter (opentelemetry.io)](https://opentelemetry.io/docs/specs/otel/metrics/sdk_exporters/otlp/).</sub>
+> <sub>**Sources:** [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*, [Python manual instrumentation (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/walkthroughs/python-manual), [OTLP metrics exporter (opentelemetry.io)](https://opentelemetry.io/docs/specs/otel/metrics/sdk_exporters/otlp/).</sub>
 
 > **Keep the semantic-convention unit.** `http.server.request.duration` is defined as a **Histogram in seconds (`s`)**. Auto-instrumentation libraries emit it in seconds; a hand-written instrument with the same name in milliseconds puts two units under one metric key, and every average or percentile across services becomes meaningless. Use your own metric name if you need different units.
 >
@@ -269,6 +269,10 @@ provider = MeterProvider(
 )
 ```
 
+> **On Dynatrace, these buckets are stored only when two settings allow it.** The instrument mapping maps an explicit-bucket histogram (delta temporality) to a Dynatrace **Histogram** *"when Advanced OTLP metric dimensions is enabled"* and to a **Counter** *"when Advanced OTLP metric dimensions is not enabled"*. Bucket ingestion is a separate opt-in: *"By default, Dynatrace ingests the histogram's min|max|sum|count values and drops the buckets."* *"To turn on bucket ingestion, use the builtin:histogram-metrics schema through the Settings API."* *"The setting applies to all explicit bucket histogram metrics in your environment."*
+>
+> <sub>**Sources:** [about-metrics-ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — instrument mapping table; [configure-otlp-metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics) — the bucket-ingestion quotes (read 12/06/2026).</sub>
+
 ### Choosing Bucket Boundaries
 
 The bucket boundaries decide what shape of latency distribution your histogram can describe. Pick them once — changing them later forces a metric reset and breaks dashboards built on the old layout.
@@ -286,7 +290,7 @@ The bucket boundaries decide what shape of latency distribution your histogram c
 | HTTP request latency (sub-second SLO) | `0.1, 0.2, 0.5, 1.0, 2.0, 5.0, 10.0, +Inf` | Tight resolution under 1s where the SLO lives; tail tops out at 10s |
 | Long-running event processor | `0.2, 0.4, 1.0, 2.0, 4.0, 16.0, 96.0, +Inf` | Spans two orders of magnitude; coarse at the tail because operators only care whether jobs exceed 96s |
 
-**Cardinality cost.** A histogram produces `(buckets + 2) × series` timeseries — one `_bucket{le=...}` per boundary (including `+Inf`), plus `_count` and `_sum`. A histogram with 8 buckets broken down by `method` (5 values) and `status_code` (10 values) yields `10 × 50 = 500` timeseries **per pod**. Multiply by replicas and pod count; tens of thousands of series is not unusual.
+**Cardinality cost.** A histogram produces `(buckets + 2) × series` timeseries — one `_bucket{le=...}` per boundary (including `+Inf`), plus `_count` and `_sum`. A histogram with 8 buckets broken down by `method` (5 values) and `status_code` (10 values) yields `10 × 50 = 500` timeseries **per pod**. Multiply by replicas and pod count; tens of thousands of series is not unusual. On Dynatrace, the per-boundary `_bucket` series are stored only after bucket ingestion is turned on (see the note above): *"By default, Dynatrace ingests the histogram's min|max|sum|count values and drops the buckets."*
 
 Trim labels before adding buckets. The cardinality multiplier on labels is larger than on bucket count.
 

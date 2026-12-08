@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-14: Kubernetes Deployment Guide</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Step-by-step guide to deploy Dynatrace monitoring on Kubernetes with all recommended production settings. Covers operator installation, DynaKube configuration, metadata enrichment, build propagation, segments, and verification.</p>
@@ -314,7 +314,7 @@ helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
 <pre><code class="language-bash">kubectl get pods -n dynatrace
 </code></pre>
 <p>Expected output:</p>
-<pre><code>NAME                                  READY   STATUS    RESTARTS   AGE
+<pre><code class="language-text">NAME                                  READY   STATUS    RESTARTS   AGE
 dynatrace-oneagent-csi-driver-xxxxx   4/4     Running   0          30s
 dynatrace-operator-xxxxxxxxxx-xxxxx   1/1     Running   0          30s
 dynatrace-webhook-xxxxxxxxxx-xxxxx    1/1     Running   0          30s
@@ -342,7 +342,7 @@ metadata:
     feature.dynatrace.com/injection-failure-policy: &quot;fail&quot;
     # Enable build label propagation for Release Inventory
     feature.dynatrace.com/label-version-detection: &quot;true&quot;
-    # Extend CSI mount timeout for cloud providers with slow volume attachment
+    # Give the CSI driver longer (default 10m) before pods start unmonitored with a dummy volume
     feature.dynatrace.com/max-csi-mount-timeout: &quot;15m&quot;
 spec:
   apiUrl: https://&lt;ENVIRONMENT_ID&gt;.live.dynatrace.com/api
@@ -426,8 +426,8 @@ kubectl apply -f dynakube.yaml
 </tr>
 <tr>
 <td><code>max-csi-mount-timeout: &quot;15m&quot;</code></td>
-<td>Extended CSI driver timeout</td>
-<td>Prevents pod failures on cloud providers with slow EBS/disk attachment</td>
+<td>Longer CSI mount timeout (default 10m)</td>
+<td>Gives the CSI driver more time to provide code modules before a pod starts with a dummy volume, unmonitored</td>
 </tr>
 <tr>
 <td><code>networkZone</code></td>
@@ -736,8 +736,10 @@ metadata:
 <p>Run these DQL queries to confirm every component is working correctly.</p>
 <h3>9.1 Verify Dynatrace Components Are Running</h3>
 <pre><code class="language-dql">// Verify Dynatrace components are running
+// Replace &lt;cluster-name&gt; with this cluster's k8s.cluster.name, so pods from other clusters don't count
 fetch logs, from:-1h
-| filter k8s.namespace.name == &quot;dynatrace&quot;
+| filter k8s.namespace.name == &quot;dynatrace&quot; and k8s.cluster.name == &quot;&lt;cluster-name&gt;&quot;
+| filter isNotNull(k8s.pod.name)
 | summarize count = count(), by:{k8s.pod.name}
 | sort count desc
 | limit 20
@@ -794,8 +796,9 @@ fetch dt.entity.process_group_instance, from:-7d
 <p>Expected: Process groups with version information from <code>app.kubernetes.io/version</code> labels. If empty, verify your pods carry the required labels (Section 7).</p>
 <h3>9.6 Verify ActiveGate Health</h3>
 <pre><code class="language-dql">// ActiveGate pod CPU — should show 2 pods across zones
+// Replace &lt;cluster-name&gt; with this cluster's k8s.cluster.name, so ActiveGates of other clusters don't count
 timeseries agCpu = avg(dt.kubernetes.container.cpu_usage), from:-1h,
-  filter:{k8s.namespace.name == &quot;dynatrace&quot; and matchesValue(k8s.container.name, &quot;*activegate*&quot;)},
+  filter:{k8s.cluster.name == &quot;&lt;cluster-name&gt;&quot; and k8s.namespace.name == &quot;dynatrace&quot; and matchesValue(k8s.container.name, &quot;*activegate*&quot;)},
   by:{k8s.pod.name}
 | fieldsAdd avgCpu = arrayAvg(agCpu)
 | fields k8s.pod.name, avgCpu
@@ -806,8 +809,9 @@ timeseries agCpu = avg(dt.kubernetes.container.cpu_usage), from:-1h,
 <p>After deployment, set up ongoing health checks for the Dynatrace components themselves.</p>
 <h3>10.1 OneAgent Memory Usage per Node</h3>
 <pre><code class="language-dql">// OneAgent memory consumption per node
+// Replace &lt;cluster-name&gt; with this cluster's k8s.cluster.name
 timeseries oaMem = avg(dt.kubernetes.container.memory_working_set), from:-1h,
-  filter:{k8s.namespace.name == &quot;dynatrace&quot; and matchesValue(k8s.container.name, &quot;*oneagent*&quot;)},
+  filter:{k8s.cluster.name == &quot;&lt;cluster-name&gt;&quot; and k8s.namespace.name == &quot;dynatrace&quot; and matchesValue(k8s.container.name, &quot;*oneagent*&quot;)},
   by:{k8s.pod.name}
 | fieldsAdd avgMemMB = arrayAvg(oaMem) / 1048576
 | sort avgMemMB desc

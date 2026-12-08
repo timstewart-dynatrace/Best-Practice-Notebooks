@@ -1,6 +1,6 @@
 # M2S-04: Step 4 — Prepare: Readiness and Pre-Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.
 
@@ -83,7 +83,7 @@ Before any technical work begins, coordinate with your Dynatrace account team to
 
 ### 1.1 Dual-Run Licensing
 
-During migration, both the Managed environment and the SaaS tenant are active simultaneously. This **dual-run period** typically lasts 2–4 weeks, depending on the size and complexity of your environment.
+During migration, both the Managed environment and the SaaS tenant are active simultaneously. In community practice, this **dual-run period** lasts roughly 2–4 weeks (M2S-02 § 7), depending on the size and complexity of your environment. Verify the window against your own baseline readiness.
 
 | Consideration | Detail |
 |---------------|--------|
@@ -96,7 +96,9 @@ During migration, both the Managed environment and the SaaS tenant are active si
 
 > **Important:** Do not let the Managed license expire before all agents are migrated. If the Managed license lapses during migration, OneAgents still connected to Managed will stop reporting.
 
-> **Complimentary overlap licensing:** In community practice, Dynatrace commonly provides complimentary parallel SaaS licensing to cover the migration overlap (often cited as up to ~6 months) — this is not a contractual entitlement, so confirm the scope and duration with your account team when you plan the dual-run window above.
+> **Complimentary overlap licensing:** Dynatrace may provide, on request, additional SaaS licenses at no charge during the upgrade. They cover only the workloads and settings being migrated, and only for the upgrade period, up to six months. Confirm the scope and duration with your account team when you plan the dual-run window above.
+>
+> <sub>**Sources:** [Plan deployment upgrade (DT docs, Managed)](https://docs.dynatrace.com/managed/upgrade/up-plan) — *"Dynatrace may provide, upon request, additional licenses for Dynatrace SaaS that can be used at no charge during your upgrade process."*; *"SaaS licenses can only be used for the workloads and settings that are being migrated and are provided only during the period of the upgrade, up to six months."*</sub>
 
 ### 1.2 DPS (Dynatrace Platform Subscription)
 
@@ -161,6 +163,8 @@ After the tenant is provisioned, configure these baseline settings:
 | **Session timeout** | Not configurable | SaaS user sessions end after 1 hour of inactivity and 12 hours at most (system-wide, non-adjustable); tell users before cutover |
 
 > **Decide Grail bucket strategy before any logs flow — it is largely irreversible.** The **Data retention** row above sets *default* per-type retention. For a log-heavy migration the higher-leverage decision is your **custom Grail bucket layout**: which log sources land in which buckets, each bucket's retention, and its query-billing model. Records cannot be moved between buckets after ingest, and a bucket's name and class (live/historic) are fixed at creation, while retention and the query-billing model can be changed later — so this must be designed *before* Step 5 redirects high-volume log sources (otherwise everything lands in `default_logs` and cannot be re-bucketed later). Design it now against **ORGNZ-03: Bucket Strategy and Design** and **OPLOGS-04: Buckets & Data Governance**, and plan to route logs via the OpenPipeline **Storage** stage.
+>
+> <sub>**Sources:** [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"you can't move data between buckets once it's been ingested"*; [Create a bucket (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-storage-management-v1/bucket-definitions-post) — *"The bucket name can't be edited or changed at a later time."*; [Update a bucket (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-storage-management-v1/bucket-definitions-bucket-name-put) — `bucketClass`: *"The class of the bucket. Read-only after creation."*; `includedQueryLimitDays`: *"The period in days in which queries from the bucket are included in the pricing model."*; `retentionDays` is an updatable field.</sub>
 
 ### 2.4 Verify Tenant Access
 
@@ -201,14 +205,14 @@ Dynatrace documents SAML 2.0 federation for SaaS single sign-on. If your Managed
 |-------------|--------|
 | **Protocol** | SAML 2.0 |
 | **IdP signing** | Must sign the **entire SAML message** (not just the assertion) |
-| **Name ID** | Email address format recommended |
+| **Name ID** | Required: `urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress` |
 | **Attributes** | First name, last name, email, groups |
 | **SP Entity ID** | Provided by Dynatrace during SAML setup |
 | **ACS URL** | Provided by Dynatrace during SAML setup |
 
 > **Critical:** If the IdP signs only the SAML assertion (not the full message), sign-in fails with `400 Bad Request`. **Microsoft Entra ID signs only the assertion by default** for most gallery applications — set the enterprise application's signing option to **Sign SAML response and assertion**. For other IdPs (Okta, PingFederate, ADFS), verify the equivalent setting explicitly.
 >
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"default option set for most of the gallery applications"*.</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response)."*; *"The NameIdFormat must be urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress"*; [Advanced certificate signing options in a SAML token (Microsoft Learn)](https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options) — *"This default option is set for most of the gallery applications."*.</sub>
 
 ### 3.2 Azure Entra ID Configuration
 
@@ -294,7 +298,9 @@ sudo /bin/sh Dynatrace-ActiveGate-Linux.sh \
   --set-network-zone={zone-name}
 ```
 
-> **Deprecation note (SaaS 1.343, July 2026):** this classic ActiveGate deployment API (`/api/v1/deployment/installer/gateway/...`) is **deprecated** in favor of the Latest Dynatrace deployment REST API (platform-token support with fine-grained OAuth scopes; GA/enabled-by-default status arrives with the staged SaaS 1.343 tenant rollout from mid-July 2026 — verify in your tenant). The classic endpoint still works during the deprecation period — use it for in-flight migrations, but point new automation at the platform API.
+> **Deprecation note (SaaS 1.343, rollout start 07/14/2026):** this classic ActiveGate deployment API (`/api/v1/deployment/installer/gateway/...`) is **deprecated** in favor of the Latest Dynatrace deployment API. Its new ActiveGate deployment endpoints accept platform tokens and use fine-grained permission scopes. Verify that your tenant runs SaaS 1.343 or later before relying on them. The classic endpoint still works during the deprecation period — use it for in-flight migrations, but point new automation at the new deployment API.
+>
+> <sub>**Sources:** [SaaS 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-343) — *"We've deprecated the ActiveGate deployment API, which includes endpoints such as /api/v1/deployment/installer/gateway"*, *"Use the latest Dynatrace deployment API instead."*; *"You can now use platform tokens to authenticate against ActiveGate and OneAgent fleet management API endpoints, including new ActiveGate deployment APIs."*; *"The new deployment endpoints also use fine-grained permission scopes for better auditability."*</sub>
 
 ### 4.3 Network Zone Assignment
 
@@ -414,7 +420,7 @@ The Upgrade Assistant does not connect to the Managed cluster. It works from a *
 | 4 | In the SaaS tenant, open the SaaS Upgrade Assistant and import the archive |
 | 5 | Review the configurations it lists, grouped by type |
 
-> <sub>**Sources:** [SaaS Upgrade Assistant (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — export from the CMC *Environments* page, then import, review, edit and deploy in the app; [SaaS Upgrade Assistant (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/) — *"the required token's scope was extended to Read network zones, Write network zones and Capture request data"*.</sub>
+> <sub>**Sources:** [up-plan (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/up-plan), [SaaS Upgrade Assistant (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — export from the CMC *Environments* page, then import, review, edit and deploy in the app; [SaaS Upgrade Assistant (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/) — *"the required token's scope was extended to Read network zones, Write network zones and Capture request data"*.</sub>
 
 ### 5.4 Verify the Import
 
@@ -436,7 +442,7 @@ The SaaS Upgrade Assistant groups configurations by type. Review the counts to v
 | Service detection rules | | | [ ] |
 | SLOs | | | [ ] |
 
-> **Cluster-level safeguards:** in community practice, cluster overload-prevention settings — the maximum entry-point PurePaths/traces per process per minute and the maximum user actions per minute (RUM) — are reported as not carried by the export. Check whether they appear in your archive's review screen; if not, re-apply the values you inventoried in Step 1 manually on the SaaS tenant.
+> **Cluster-level safeguards:** in community practice, cluster overload-prevention settings — the maximum entry-point PurePaths/traces per process per minute and the maximum user actions per minute (RUM) — are reported as not carried by the export. For the RUM limit, the upgrade planning page says *"Plan to set up RUM overload prevention to match your requirements in your Dynatrace SaaS environment."* Re-apply the value you inventoried in Step 1. For the per-process trace limit, the same page says *"The method of Adaptive Traffic Management on Dynatrace SaaS is different from Dynatrace Managed"*: review trace volume in Adaptive Traffic Management on the SaaS tenant.
 
 ---
 
@@ -600,11 +606,13 @@ curl -s -G "https://{managed}/e/{env-id}/api/v2/auditlogs" \
   -H "Authorization: Api-Token {MANAGED_TOKEN}"
 ```
 
+Audit logging is disabled by default on Managed. Before the freeze starts, go to **Settings > Preferences > Log audit events** and turn on **Log all audit-related system events**, or the API returns an empty log. Managed keeps entries for 30 days.
+
 The token needs the `auditLogs.read` scope.
 
 **On SaaS (the target), use DQL.** Changes made directly in the SaaS tenant after the Upgrade Assistant run drift away from what was migrated. Settings changes are recorded as platform audit events in `dt.system.events`:
 
-> <sub>**Sources:** [Audit logs API - GET audit log (DT Managed docs)](https://docs.dynatrace.com/managed/dynatrace-api/environment-api/audit-logs/get-log) — *"you need an access token with auditLogs.read scope"*; [Audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail).</sub>
+> <sub>**Sources:** [Audit logs API - GET audit log (DT Managed docs)](https://docs.dynatrace.com/managed/dynatrace-api/environment-api/audit-logs/get-log) — *"you need an access token with auditLogs.read scope"*; [Audit logs API (DT Managed docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/configuration/audit-logs-api) — *"Turn on Log all audit-related system events."*; *"Dynatrace retains audit logs for 30 days and automatically deletes them afterwards."*; [Audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail).</sub>
 
 ```dql
 // SaaS target: configuration changes in the last 24 h (Settings audit events)
@@ -742,9 +750,12 @@ Complete every checkpoint before proceeding to Step 5 (Execute). Each item corre
 |------------|--------|
 | App installed in SaaS tenant | [ ] |
 | `upgrade-assistant:environments:write` IAM policy granted | [ ] |
+| Simple and advanced detection rules and declarative process grouping rules migrated to Process Grouping Rules on Managed (M2S-01) | [ ] |
 | Managed configuration archive exported from the CMC | [ ] |
 | Archive imported and reviewed in the app | [ ] |
 | Configuration counts match Discovery inventory | [ ] |
+
+> <sub>**Sources:** [Migrate configuration (DT docs, Managed)](https://docs.dynatrace.com/managed/upgrade/up-execute-upgrade/up-migrate-cfg) — *"If you have simple detection rules, advanced detection rules, or declarative process grouping rules on Dynatrace Managed, you need to migrate them to Process Grouping Rules before upgrading to SaaS."*</sub>
 
 ### Network Zones
 

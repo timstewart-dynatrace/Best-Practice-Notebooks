@@ -1,6 +1,6 @@
 # DTM-02: Cluster Configuration Best Practices
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 02 — Cluster Configuration Best Practices | **Created:** October 2026 | **Last Updated:** 11/28/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 02 — Cluster Configuration Best Practices | **Created:** October 2026 | **Last Updated:** 12/07/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -48,7 +48,7 @@ A new Managed cluster runs on defaults, and several of them are worth changing b
 <a id="short-answer"></a>
 ## 1. Short Answer
 
-Put every node-level property change in **`custom.settings`**, not `config.properties`. Use **your own SMTP server with an encrypted connection** and Mission Control as the fallback, and fill in the **emergency contacts**. Choose the **remote-access scope** and the **Mission Control reporting** settings deliberately. Prefer **LDAP or SSO** for users; for any local accounts keep a **12-character minimum** and **limit concurrent sessions**. Watch the **Dynatrace service user's password expiry**, which can break privilege elevation. Turn **backups** on before you need them.
+Put every node-level property change in **`custom.settings`**, not `config.properties`. Use **your own SMTP server with an encrypted connection** and Mission Control as the fallback, and fill in the **emergency contacts**. Choose the **remote-access scope** and the **Mission Control reporting** settings deliberately. Prefer **LDAP or SSO** for users; for any local accounts keep a **12-character minimum**, and for every user account **limit concurrent sessions**. Watch the **Dynatrace service user's password expiry**, which can break privilege elevation. Turn **backups** on before you need them.
 
 <a id="custom-properties"></a>
 ## 2. Keep Custom Properties Through Updates
@@ -68,7 +68,7 @@ Cluster event notifications are only as good as the mail path. Three delivery me
 
 | Method | Behavior | When to use it |
 |--------|----------|----------------|
-| **SMTP server with Mission Control fallback** (default) | Your server sends; *"If your SMTP server becomes unavailable and MC email fallback is available for your cluster, MC attempts to deliver the email."* | Most clusters |
+| **SMTP server with Mission Control fallback** (default) | Your server sends; *"If your SMTP server becomes unavailable and MC email fallback is available for your Managed Cluster, MC attempts to deliver the email."* | Most clusters |
 | **SMTP server** | *"If your SMTP server becomes unavailable, your email won't be sent."* | When mail must never leave through Mission Control |
 | **Mission Control** | Mission Control sends all email | Clusters with no internal mail server |
 
@@ -173,7 +173,7 @@ What a backup does and doesn't protect, sizing, and restore are in DTM-16 §2–
 | A recommended automatic sign-out value | Set one that matches your organization's session policy (§6) |
 | When to start splitting node traffic roles below the 13-node default | Keep both roles on every node in small clusters (§8) |
 
-> <sub>**Sources:** [Configure Cluster preferences (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences), [Configure Cluster remote access (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access).</sub>
+> <sub>**Sources:** [Configure Cluster preferences (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-preferences), [Configure Cluster remote access (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-remote-access), [Manage user sessions (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/manage-user-sessions), [Configure Cluster capabilities (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-capabilities).</sub>
 
 <a id="recommendation"></a>
 ## 11. Recommended Approach
@@ -182,7 +182,7 @@ What a backup does and doesn't protect, sizing, and restore are in DTM-16 §2–
 2. **Configure your SMTP server with SSL/TLS required or STARTTLS required**, keep Mission Control as the fallback, send the test message, and set both the notification recipients and the emergency contacts (§3).
 3. **Decide the Mission Control preferences and the remote-access scope and role on purpose**, and record why (§4).
 4. **Set up the internet proxy** with Basic authentication over TLS, and add internal webhook targets to the exclusion list (§5).
-5. **Connect LDAP or SSO.** For the remaining local accounts, set a 12-character minimum, limit concurrent sessions, and set an automatic sign-out (§6).
+5. **Connect LDAP or SSO.** For the remaining local accounts, set a 12-character minimum. For every user account, whatever the sign-in method, limit concurrent sessions and set an automatic sign-out (§6).
 6. **Agree the privilege-elevation method before installing**, and monitor the service user's password expiry (§7).
 7. **Leave node traffic roles alone on small clusters** (§8).
 8. **Turn on backups** to an off-site NFSv4 location with a persistent mount, excluding user sessions if GDPR applies (§9).

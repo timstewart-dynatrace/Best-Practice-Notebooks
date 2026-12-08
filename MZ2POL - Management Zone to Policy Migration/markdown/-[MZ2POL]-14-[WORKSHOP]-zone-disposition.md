@@ -1,12 +1,12 @@
 # MZ2POL-14: Zone Disposition Workshop
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** Bonus Workshop | **Created:** October 2026 | **Last Updated:** 12/01/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** Bonus Workshop | **Created:** October 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
 A management-zone migration stalls on decisions, not on configuration. Somebody has to say which zones die, which job each surviving zone does, what the team and stage values are, who sets them, and what each group may see. This workshop is a structured way to get those decisions made by the people who own them, in one series of working sessions, with every decision written into a table the build work can use.
 
-> **Workshop Format:** a hands-on planning exercise that turns MZ2POL-00 and -03 output into the inputs MZ2POL-10, -11, -12, -05 and -09 need. It does not build anything. MZ2POL-95 LAB is the worked example: the same sessions applied to a fictional eight-zone estate.
+> **Workshop Format:** a hands-on planning exercise that turns MZ2POL-00 and -03 output into the inputs MZ2POL-10, -11, -12, -05 and -09 need. It does not build anything. MZ2POL-95 LAB is the worked example: the same sessions applied to a fictional estate of seven zones and one alerting profile.
 
 ---
 
@@ -202,9 +202,9 @@ The facilitator checks every row against MZ2POL-12 before the session closes:
 
 - **Every domain covered.** A zone-only boundary on a default policy leaves Grail unscoped; a Grail-only boundary on Standard User leaves classic pages unscoped (MZ2POL-12 §4.2).
 - **One boundary per binding** for team scope; shared data as an extra value on the same condition, not a second boundary (MZ2POL-12 §4.1).
-- **No unscoped data policy** in any group a team member also belongs to (§3).
+- **No unscoped data policy** in any group a team member also belongs to (MZ2POL-12 §3).
 - **`MATCH`** on `storage:dt.security_context` wherever events are in scope.
-- **Settings** scoped by edge-set security context or `settings:schemaId` — not by zones (§5).
+- **Settings** scoped by edge-set security context or `settings:schemaId` — not by zones (MZ2POL-12 §5).
 - **Zone line and settings line together are unverified.** Both apply to `settings:objects:read` / `write`, and Dynatrace does not document whether two different condition names on one permission are ANDed. Record the boundary as *to be dry-run*: resolve a pilot user's settings permissions with `effectivepermissions:dry-run` before the boundary is bound to a real group, or put the zone line in a separate classic-only binding (MZ2POL-12 §4.2).
 
 <a id="session-6"></a>

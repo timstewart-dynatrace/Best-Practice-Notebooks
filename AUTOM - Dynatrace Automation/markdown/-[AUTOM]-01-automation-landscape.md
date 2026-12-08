@@ -1,6 +1,6 @@
 # AUTOM-01: Automation Landscape
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/05/2026
 
 Dynatrace provides multiple ways to automate configuration management and operational tasks. This series covers all major automation options, helping you choose the right approach for your needs.
 
@@ -346,7 +346,7 @@ Two paths, picked by target:
 
 **Target = Terraform repo (most common for a Terraform shop):**
 
-1. `terraform-provider-dynatrace -export` — pulls every supported resource directly into HCL. Output lands in `DYNATRACE_TARGET_FOLDER` (defaults to `.configuration/`). Use `-flat` for a single directory; default is a module structure. Use `-list-exclusions` to see what's excluded by default (notably dashboards — opt in explicitly when you want them). Add `-admin-access` (requires the `settings:objects:admin` permission) so OpenPipeline resources owned by other users are exported too — without it only the current user's are.
+1. `terraform-provider-dynatrace -export` — pulls every supported resource directly into HCL. Output lands in `DYNATRACE_TARGET_FOLDER`; when it is unset, the provider binary writes to `./configuration/` (its export code reports *"using folder 'configuration' as default"*), while the docs page names `.configuration`. Set the variable to be explicit. Use `-flat` for a single directory; default is a module structure. Use `-list-exclusions` to see what's excluded by default (notably dashboards — opt in explicitly when you want them). Add `-admin-access` (requires the `settings:objects:admin` permission) so OpenPipeline resources owned by other users are exported too — without it only the current user's are.
 2. Review and clean up — the export produces `.flawed/` for deprecated configs and `.requires_attention/` (the docs page spells it `.required_attention`; AUTOM-04 § 8 quotes the utility source) for items missing essentials (e.g., credential payloads the API can't return). Triage both.
 3. Commit to Git as your *source-of-truth* baseline.
 4. From here you're on the standard Terraform workflow — `terraform plan` shows drift vs the tenant; `terraform apply` reconciles. See AUTOM-04 + AUTOM-09 for the operational layer.
@@ -362,7 +362,8 @@ Two paths, picked by target:
 **Don't use Monaco-download-as-Terraform-bootstrap.** Monaco's YAML and the Terraform provider's HCL don't share a converter (no Dynatrace-supplied tool, and no community OSS bridge found in GitHub searches as of September 2026). Hand-authoring HCL from Monaco YAML loses to running `-export` directly.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Dynatrace Terraform provider export utility (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands) — *"./terraform-provider-dynatrace -export -ref -exclude dynatrace_platform_slo dynatrace_automation_workflow"*; *"-admin-access : Export OpenPipeline resources of all owners, not just the current user's. Requires the settings:objects:admin permission."*; module-structure vs `-flat`; `.flawed` / `.requires_attention` triage dirs; default exclusions.</sub>
+> - <sub>[Dynatrace Terraform provider export utility (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/terraform/terraform-cli-commands) — *"./terraform-provider-dynatrace -export -ref -exclude dynatrace_platform_slo dynatrace_automation_workflow"*; *"-admin-access : Export OpenPipeline resources of all owners, not just the current user's. Requires the settings:objects:admin permission."*; module-structure vs `-flat`; `.flawed` / `.requires_attention` triage dirs; default exclusions; *"If not set, the default directory .configuration is used."*</sub>
+> - <sub>[`dynatrace/export/initialize.go` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/export/initialize.go) — *"The environment variable DYNATRACE_TARGET_FOLDER has not been set - using folder 'configuration' as default"*. **Derived:** the docs page and the binary name different default folders (read 12/04/2026); setting the variable avoids depending on either.</sub>
 > - <sub>[`dynatrace_generic_setting` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/generic_setting.md) — *"The resource `dynatrace_generic_setting` covers configuration for Schemas contributed by Custom Platform Apps"*</sub>
 > - <sub>[Monaco repo README (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code) — confirms Monaco and Terraform provider are separate tools; no built-in conversion. **Observed 09/28/2026:** GitHub repository searches for `monaco to terraform`, `monaco terraform dynatrace`, `dynatrace monaco convert` and `dynatrace monaco migration` returned no Monaco-to-Terraform converter (first checked 05/12/2026). An absence in search results is an observation, not a guarantee — re-check before relying on it.</sub>
 
@@ -379,9 +380,9 @@ Once you've picked Monaco or Terraform (per §3-§5), here's the sequenced path 
 
 1. **Install the Terraform CLI** — see **AUTOM-04 §2 Getting Started** for OS-specific install commands.
 2. **Configure the Dynatrace provider** — see **AUTOM-04 §3 Provider Configuration**. Set `DYNATRACE_ENV_URL` + a Platform Token (`dt0s16`) for platform resources (workflows, documents, segments, buckets, OpenPipeline). Add a classic API Token (`dt0c01`) for classic resources — the provider documents that platform tokens cannot be used for them — and for the resources its v1.88.0 release moved to API-token-only (16 resources incl. synthetic and network monitors, SLOs, credentials and network zones; full list in the provider v1.88.0 release notes). IAM resources need an OAuth client. Classic API tokens no longer exist once the environment is on Latest Dynatrace.
-3. **Bulk-export the tenant's existing config to HCL** — run `terraform-provider-dynatrace -export` (the provider's built-in export utility — **NOT** `terraform import`, which is per-resource). Output lands in `.configuration/`; triage `.flawed/` (deprecated configs) and `.requires_attention/` (sensitive fields the API can't return) before committing. See **AUTOM-04 §8 Next Steps** for invocation details and **AUTOM-01 §5 bulk-download workflow** for the full triage flow.
+3. **Bulk-export the tenant's existing config to HCL** — run `terraform-provider-dynatrace -export` (the provider's built-in export utility — **NOT** `terraform import`, which is per-resource). Output lands in `DYNATRACE_TARGET_FOLDER`, or `./configuration/` if unset; triage `.flawed/` (deprecated configs) and `.requires_attention/` (sensitive fields the API can't return) before committing. See **AUTOM-04 §8 Next Steps** for invocation details and **AUTOM-01 §5 bulk-download workflow** for the full triage flow.
 4. **Stand up the repo layout** — choose single-repo (`modules/` + `envs/`) or two-repo (modules separate from consumer). See **AUTOM-09 §2 Opinionated Repo Layout**.
-5. **Configure the state backend** — S3+DynamoDB, GCS, Azure Storage, or HCP Terraform. See **AUTOM-09 §3 State Backend Setup** for `backend.tf` examples per backend.
+5. **Configure the state backend** — S3 (native locking with `use_lockfile`; DynamoDB-based locking is deprecated), GCS, Azure Storage, or HCP Terraform. See **AUTOM-09 §3 State Backend Setup** for `backend.tf` examples per backend.
 6. **Lock down version constraints** — `required_providers` + `~>` constraint discipline. See **AUTOM-09 §4 Provider Configuration and Version Discipline**.
 7. **Modularize repeated patterns** — start with one module per resource family (management-zone, alerting-profile, slo). See **AUTOM-09 §5 Module Strategy**.
 8. **Establish multi-environment promotion** — directory-per-env with shared modules + per-env tfvars. See **AUTOM-09 §6 Multi-Environment Promotion**.
@@ -415,6 +416,7 @@ Once you've picked Monaco or Terraform (per §3-§5), here's the sequenced path 
 > - <sub>[Terraform provider v1.88.0 release notes (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases/tag/v1.88.0) — *"For these resources, an API token must be provided"*</sub>
 > - <sub>[Monaco manage resources (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources) — *"Access tokens and platform tokens are not interchangeable."*</sub>
 > - <sub>[Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
+> - <sub>[S3 backend (HashiCorp)](https://developer.hashicorp.com/terraform/language/backend/s3) — *"DynamoDB-based locking is deprecated and will be removed in a future minor version."*</sub>
 
 ---
 
@@ -477,10 +479,10 @@ Announced at Perform 2026, **Dynatrace Intelligence** is an agentic operations s
 | **Type** | Agentic AI layer built into the platform |
 | **Capabilities** | Built-in agents that propose and run approved actions (Preview) |
 | **Integration** | Works through Dynatrace Workflows for agentic workflows |
-| **Governance** | Built-in guardrails for supervised or autonomous operation |
+| **Governance** | Policy guardrails; built-in agents run approved actions (Preview). Autonomous operation is the announced direction (Perform 2026) |
 | **Use Case** | Auto-prevention, auto-remediation, auto-optimization |
 
-> **Note:** Dynatrace Intelligence Agents represent a shift from rule-based automation (Workflows, Monaco, Terraform) to AI-driven autonomous operations. They complement existing tools rather than replacing them.
+> **Note:** Dynatrace Intelligence Agents represent a shift from rule-based automation (Workflows, Monaco, Terraform) to AI-driven operations. The Perform 2026 announcement (01/28/2026) describes a path that *"advances them toward autonomous operations while ensuring teams remain firmly in control"*. They complement existing tools rather than replacing them.
 
 ### Dynatrace MCP Server
 
@@ -505,6 +507,7 @@ The [Dynatrace MCP Server](https://docs.dynatrace.com/docs/dynatrace-intelligenc
 
 > <sub>**Sources:**</sub>
 > - <sub>[Dynatrace Intelligence (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence) — *"Dynatrace Intelligence can propose and run approved actions through agentic workflows and built-in agents operating under policy guardrails"* (marked Preview on the page)</sub>
+> - <sub>[Dynatrace Intelligence press release (Dynatrace)](https://www.dynatrace.com/news/press-release/dynatrace-intelligence-redefines-observability/) — *"unveiled Dynatrace Intelligence, a new agentic operations system that fuses deterministic and agentic AI"*</sub>
 > - <sub>[Dynatrace MCP server (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp) — *"Every request to the MCP server needs a bearer token in the authorization header."*</sub>
 > - <sub>[dynatrace-mcp README (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-mcp) — *"This repository is deprecated. Version 2.1.2 was the final release — no further updates will be made."*</sub>
 

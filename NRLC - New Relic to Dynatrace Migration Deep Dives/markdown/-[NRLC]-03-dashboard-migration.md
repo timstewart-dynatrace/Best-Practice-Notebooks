@@ -1,12 +1,12 @@
 # NRLC-03: Dashboard Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/01/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
 Dashboards are the highest-volume migration artifact and the most user-visible. This deep dive covers the structural differences between NR dashboards and DT documents, the conversion behavior of the `DashboardTransformer`, the widget-level translation pipeline, the gaps you should plan for (variables, dynamic content), and the validation pattern.
 
-**Phase 19 widget parity** — funnel composites (`countIf` per stage + `funnelEmulation: true`), native honeycomb for heatmap, event-feed table with canonical sort + `eventFeedMode`, cascading variables with `dependsOn`, dashboard permissions (public read / public read-write / private), and saved filter sets via `savedViews` all land automatically via `migrate.py migrate --components dashboards`. **Phase 24** added `saved_filter_notebook_transformer` for NR Data Apps → DT `type=='notebook'` Documents (markdown + DQL cells).
+**Phase 19 widget parity** — native honeycomb for heatmap, event-feed table with canonical sort + `eventFeedMode`, and dashboard permissions (public read / public read-write / private) land automatically via `migrate.py migrate --components dashboards`. Funnel tiles, variable queries and defaults, cascading-variable dependencies and saved filter sets do not: rebuild them by hand (§4, §6). **Phase 24** added `saved_filter_notebook_transformer` for NR Data Apps → DT `type=='notebook'` Documents (markdown + DQL cells).
 
 ---
 
@@ -76,7 +76,7 @@ fetch spans, from:-1h
 | summarize success_pct = 100.0 * countIf(http.response.status_code == 200) / count()
 ```
 
-Map NR `httpResponseCode` to `http.response.status_code`. `http.status_code` is not a Dynatrace span field; a widget built on it runs and shows a near-zero percentage. Keep every request span in the denominator, as NR does for every `Transaction`: requests with no HTTP status count as not matching. Filtering them out first raises the result (70.2% to 88.8% on the validation tenant, 11/20/2026).
+Map NR `httpResponseCode` to `http.response.status_code`. `http.status_code` is not a Dynatrace span field; a widget built on it still runs but shows a lower, wrong percentage, because it counts only spans from instrumentation that sets that older name (14.9% against 74.9% for `http.response.status_code` over request spans on the validation tenant, 12/07/2026). Keep every request span in the denominator, as NR does for every `Transaction`: requests with no HTTP status count as not matching. Filtering them out first raises the result (70.2% to 88.8% on the validation tenant, 11/20/2026).
 
 ### COMPARE WITH (week-over-week)
 ```sql
@@ -103,10 +103,10 @@ fetch spans, from:-1d
 | Aggregation with FACET | HIGH | `by:{...}` syntax |
 | TIMESERIES with interval | HIGH | `makeTimeseries interval:Nm` |
 | Percentage / filter aggregation | HIGH | `countIf(condition)` |
-| COMPARE WITH | MEDIUM | Verify time alignment after migration |
+| COMPARE WITH | HIGH by score (one warning, −10, plus −5) | Verify time alignment after migration, whatever the score |
 | Subquery with `lookup` | MEDIUM | Check looked-up data exists |
-| `apdex()` widget | LOW | Configure DT Apdex separately |
-| `funnel()` widget | LOW | Manual reformulation |
+| `apdex()` widget | HIGH by score (one warning, −10) | Configure DT Apdex separately, whatever the score |
+| `funnel()` widget | HIGH by score (one warning, −10) | Manual reformulation, whatever the score |
 
 <a id="nr-model"></a>
 ## 1. NR Dashboard Model
@@ -206,7 +206,7 @@ NR Dashboard JSON
 | `viz.markdown` | `markdown` | direct (no query) |
 | `viz.json` | `table` | |
 | `viz.event-feed` | **`table` with canonical timestamp sort + `eventFeedMode`** | Phase 19 — upgraded from table fallback |
-| `viz.funnel` | **`barChart` composite with `countIf` per stage + `funnelEmulation: true`** | Phase 19 — upgraded from markdown placeholder |
+| `viz.funnel` | `barChart` placeholder (`funnelEmulation: true`) | The emitted DQL does not parse (quoted stage names, untranslated NRQL predicates, fixed `bizevents` source); rebuild each funnel by hand |
 | Custom Nerdpack widget | not portable | document in gap analysis / see the tool's [out-of-scope list (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/out-of-scope.md) |
 
 Each translation preserves the title. Each tile gets fixed `visualizationSettings` for its visualization type (for a standard data tile, only `chartSettings.legend.hidden: false`).
@@ -224,7 +224,7 @@ New Relic thresholds (red/yellow/green), axis labels, color overrides and `nullV
 | APM Condition | Dynatrace Intelligence Adaptive Baseline | manual review |
 | Synthetic (4 types) | HTTP/Browser/Multi-step (3 types) | scripted browser is manual |
 | SLO | SLO (SLO app) | metric expression must match |
-| Workload | OpenPipeline enrichment + IAM policy condition on enriched attribute | rules-based |
+| Workload | OpenPipeline enrichment + IAM policy bucket or `dt.security_context` condition | rules-based |
 | Notification Channel | Workflow task (connector / HTTP) | **NRLC-04** |
 | Drop Rule | OpenPipeline Drop record processor | NRQL → DQL matching condition |
 | Log Parsing Rule (Grok) | OpenPipeline DPL parser | **NRLC-07** |
@@ -252,14 +252,15 @@ NR dashboards support `variables` (dropdowns, text inputs, query-driven lists). 
 
 | NR Variable Type | DT Variable | Conversion |
 |------------------|-------------|------------|
-| `enum` (static list) | `csv` variable | direct |
-| `nrql` (query-driven) | `query` variable | the NRQL is carried over unchanged; translate it to DQL by hand |
+| `enum` (static list) | `csv` variable | values are **not** carried; re-enter them |
+| `nrql` (query-driven) | `query` variable | the query arrives **empty**; rebuild it in DQL |
 | `string` (free text) | `csv` variable | direct |
-| `default value` | `defaultValue` field | direct |
+| `default value` | `defaultValue` field | not carried; set it by hand |
 
 **Gotchas:**
 
-- **Cascading variables** (variable B depends on variable A) work in DT; the transformer emits `dependsOn` automatically from the `{{varName}}` references in each variable's query.
+- **Cascading variables** (variable B depends on variable A) work in DT, but the transformer's `dependsOn` is always empty because the variable query is not carried; set dependencies by hand.
+- **Why values are lost:** the export requests `nrqlQuery { query }`, `items` and `defaultValues`, while the transformer reads `nrql` / `query` and `defaultValue`, and the export never requests saved filters, so `savedViews` is always empty ([newrelic_client.py @ 78cbfce (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/clients/newrelic_client.py), [dashboard_transformer.py @ 78cbfce (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/dashboard_transformer.py)).
 - **Multi-select variables** translate, but the DQL must use `in()` filter syntax instead of NRQL's `IN`.
 - **Variable interpolation in queries** changes from `{{varName}}` (NRQL) to `$varName` or `$(varName)` (DT — schema-version dependent).
 
@@ -288,6 +289,8 @@ After migration, validate dashboards with a three-tier check:
 **Tier 1 needs both checks, not just the API response.** A document the API *accepts* can still fail dashboard validation at render time — API acceptance means the document was stored, not that it draws. For a bulk transformer run that distinction is the whole game: a systematic defect in the transformer produces the same malformed tile in every dashboard it touches, and if the only gate is the HTTP status code, N dashboards ship unusable with N successful `2xx` responses in the log. **Sample-open imported dashboards even when every call returned 2xx** — the failure mode is silent by construction.
 
 This got sharper with **SaaS 1.346** (staged tenant rollout from 08/25/2026 — verify whether it has reached your tenant) ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346)). Before 1.346, a dashboard failing validation still loaded and showed validation warnings, so a defect surfaced as a warning nobody read. Once 1.346 reaches your tenant it does not load at all, and Dynatrace names **API- and AI-authored** dashboards as the most affected population — which is exactly what a transformer emits. The tiered strategy below is unchanged; what changed is that a skipped Tier 1 open now produces a dead dashboard rather than a noisy one.
+
+Notebooks need the open-check too. With **SaaS 1.349** (staged tenant rollout from 10/27/2026 — verify whether it has reached your tenant), *"Dynatrace now validates notebook JSON when you upload or open a notebook"*, and for *"Notebooks with invalid sections: The valid sections are displayed and the invalid ones are omitted"* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349)). The notebook still opens, and *"The error notification lists the affected sections"* ([Notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/notebooks)). `saved_filter_notebook_transformer` is not wired into `migrate.py`, so a run creates no notebooks. If you upload notebooks built from its output yourself, nobody opens them during the upload, so that notification only appears when someone opens one: open each one and check for a validation notification.
 
 **Recommended:** run Tier 3 on a 10–20% sample of dashboards. Full visual review is rarely cost-justified; sampling catches systemic issues (transformer bugs) without exhaustive manual work. Tier 1's open-and-check is cheaper than Tier 3's side-by-side comparison, so sample it more aggressively — or exhaustively on the first transformer run against a new dashboard family.
 

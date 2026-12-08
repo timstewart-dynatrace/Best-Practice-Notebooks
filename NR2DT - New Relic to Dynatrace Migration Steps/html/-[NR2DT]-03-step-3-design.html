@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-03: Step 3 — Design</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> lock in the target Dynatrace architecture before any artifact migrates. Bucket strategy, host group taxonomy, IAM model, and OpenPipeline routing are all decided here.</p>
@@ -365,7 +365,7 @@ ALLOW storage:buckets:read, storage:logs:read, storage:spans:read, storage:event
 </tr>
 <tr>
 <td>2</td>
-<td><code>in(k8s.namespace.name, {&quot;kube-system&quot;, &quot;kube-public&quot;, ...})</code></td>
+<td><code>matchesValue(k8s.namespace.name, {&quot;kube-system&quot;, &quot;kube-public&quot;, ...})</code></td>
 <td><code>&lt;org&gt;_infra_logs</code></td>
 </tr>
 <tr>
@@ -392,6 +392,9 @@ value: prod
 <li>Drop DEBUG logs in production</li>
 <li>Reduce sidecar proxy logs at the source or forwarder (OpenPipeline has no log sampling processor)</li>
 </ul>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a> — <code>matchesValue</code>: <em>&quot;Searches the records for a specific value in a given attribute.&quot;</em>; <em>&quot;One of the patterns in the array matches attribute value.&quot;</em> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-functions">DQL functions in OpenPipeline (DT docs)</a>, which lists <code>in</code>: <em>&quot;These functions apply exclusively to the DQL processor.&quot;</em></sub></p>
+</blockquote>
 <p><a id="gate"></a></p>
 <h2>6. Step Exit Criteria</h2>
 <p><strong>S3 — Architecture Locked</strong></p>

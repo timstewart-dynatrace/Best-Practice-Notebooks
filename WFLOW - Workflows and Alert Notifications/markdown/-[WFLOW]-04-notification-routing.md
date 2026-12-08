@@ -1,6 +1,6 @@
 # WFLOW-04: Advanced Notification Routing
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Intelligent Alert Routing
 Not all alerts should go to everyone. This notebook covers conditional routing based on severity, team ownership, time of day, and escalation patterns.
@@ -511,12 +511,12 @@ The same effect needs no waiting task at all: create a second workflow whose Pro
 
 ### Multi-Tier Escalation
 
-```
-0 min  → Slack channel notification
-15 min → Email to team lead
-30 min → PagerDuty to on-call
-60 min → PagerDuty to manager
-```
+| Elapsed | Notification |
+|---------|--------------|
+| 0 min | Slack channel notification |
+| 15 min | Email to team lead |
+| 30 min | PagerDuty to on-call |
+| 60 min | PagerDuty to manager |
 
 <a id="multi-channel-strategy"></a>
 ## 7. Multi-Channel Strategy
@@ -646,7 +646,7 @@ fetch dt.system.events, from:-7d
 fetch dt.system.events, from:-7d
 | filter event.kind == "WORKFLOW_EVENT"
 | filter event.type == "ACTION_EXECUTION"
-| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.servicenow"})
+| filter in(dt.automation_engine.action.app, {"dynatrace.email", "dynatrace.slack", "dynatrace.msteams", "dynatrace.servicenow"})
 | filter dt.automation_engine.state.is_final == true
 | summarize executions = count(), by:{dt.automation_engine.action.app, dt.automation_engine.action.function}
 | sort executions desc

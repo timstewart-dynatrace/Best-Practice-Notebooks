@@ -1,10 +1,10 @@
 # ORGNZ-99: Best Practice Summary & DQL Reference
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
-This notebook consolidates every actionable best practice from the ORGNZ series (notebooks 01-10) into a single definitive reference. Each section provides the exact setting, value, or action to take — and a **Validation Queries** subsection with executable DQL to verify your configuration against a live Grail environment.
+This notebook consolidates every actionable best practice from the ORGNZ series (notebooks 01-10) into a single reference of recommended starting settings. Each section gives a concrete setting, value, or action to start from (adjust it to your environment) — and a **Validation Queries** subsection with executable DQL to verify your configuration against a live Grail environment.
 
 ---
 

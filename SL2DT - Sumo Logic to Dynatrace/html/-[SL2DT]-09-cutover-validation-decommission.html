@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-09: Cutover, Validation &amp; Decommission</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 9 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 9 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> run the parallel validation window, declare cutover, and decommission Sumo. This is the most operationally risky phase — a bad cutover means on-call teams missing alerts or dashboards. Discipline matters.</p>
@@ -472,7 +472,7 @@ fetch dt.system.events, from: now() - 24h
 <li>[ ] User access spot-check (5 users per team)</li>
 </ul>
 <h3>T-0: Cutover Day</h3>
-<pre><code>HH:00  Cutover announcement (all-hands)
+<pre><code class="language-text">HH:00  Cutover announcement (all-hands)
 HH:00  Freeze all Sumo + DT config changes
 HH:30  Stop Sumo-side alerting (pause all monitors)
 HH:45  Verify DT alerts still firing correctly
@@ -543,7 +543,7 @@ HH:120 Proceed with decommission, or roll back per criteria
 </tbody>
 </table>
 <h3>Rollback Runbook</h3>
-<pre><code>1. Unpause Sumo monitors (group-level enable)
+<pre><code class="language-text">1. Unpause Sumo monitors (group-level enable)
 2. Verify Sumo ingest hasn't fully stopped (should still be running per parallel-run setup)
 3. Route on-call notifications back to Sumo-sourced alerts
 4. Announce rollback; update incident channel

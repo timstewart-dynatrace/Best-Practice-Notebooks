@@ -1,6 +1,6 @@
 # M2S-09: Step 9 — Optimize: Validate, Optimize, and Decommission
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 The migration is functionally complete. Agents are reporting, configurations are applied, integrations are reconnected, SaaS-exclusive features are adopted, and users are trained. This final step closes the loop: validate that every success criterion is met, optimize the SaaS environment for long-term performance, obtain stakeholder sign-off, and decommission the Managed cluster.
 
@@ -62,7 +62,7 @@ Review and update operational procedures now that you're on SaaS:
 | **SaaS Tenant Active** | All agents reporting, configurations applied, integrations connected |
 | **Entity Inventory from Step 1** | Original Managed entity counts for comparison |
 | **Managed Environment Running** | Still accessible for comparison (not yet decommissioned) |
-| **Stakeholder Access** | Ability to obtain sign-off from platform, security, application, and executive stakeholders |
+| **Stakeholder Access** | Ability to obtain sign-off from platform, security, application, operations, and executive stakeholders |
 
 > **Order of Operations — You Are Here**
 >
@@ -150,7 +150,7 @@ smartscapeNodes {"BROWSER_MONITOR", "HTTP_MONITOR", "NETWORK_AVAILABILITY_MONITO
 // multi-protocol monitors NETWORK_AVAILABILITY_MONITOR, private locations SYNTHETIC_LOCATION. This
 // corrects an earlier note here that claimed no Smartscape equivalent existed. Unlike ActiveGate,
 // `fetch dt.entity.synthetic_test` does still work and remains a genuine fallback — it reads the
-// classic entity store, which can retain entities Smartscape (live topology) no longer lists.
+// classic entity store, which can return entities the other surface does not return in the same window.
 // Classic fallback (browser monitors only): fetch dt.entity.synthetic_test, from:-7d | summarize syntheticCount = count()
 ```
 
@@ -343,7 +343,9 @@ Grail provides flexible data retention through bucket configuration. Optimize re
 | **Metrics** | 15 months included; extend the metrics bucket up to 10 years if you need it | Grail keeps 1-minute resolution for the whole retention period; retention beyond 15 months bills Metrics Retain (FAQ-11) |
 | **Spans/traces** | 35 days | Sufficient for root cause analysis |
 | **Business events** | 90-365 days | Business intelligence and trend analysis |
-| **detected problems** | 365 days | Year-over-year reliability comparison |
+| **Davis problems and events** | 14 months (the retention Dynatrace documents for them) | Long enough for a year-over-year reliability comparison |
+
+> <sub>**Sources:** [Data retention periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods) — *"Davis problems and events 14 months"*.</sub>
 
 ### Bucket Targeting for Query Performance
 
@@ -454,10 +456,11 @@ fetch dt.entity.service, from:-24h
 ```
 
 ```dql
-// Verify no data gaps in the last 24 hours before decommission
-fetch logs, from:-24h
-| summarize logCount = count(), by:{time_bucket = bin(timestamp, 1h)}
-| sort time_bucket asc
+// Verify no data gaps in the last 24 whole hours before decommission: emptyIntervals should be 0
+// makeTimeseries returns empty hours as 0; summarize by bin() leaves them out, so it never shows a gap.
+fetch logs, from:-24h@h, to:@h
+| makeTimeseries logCount = count(default: 0), interval: 1h
+| fieldsAdd emptyIntervals = arraySize(arrayRemoveNulls(iCollectArray(if(logCount[] == 0, 1))))
 ```
 
 ### What to Archive Before Shutdown

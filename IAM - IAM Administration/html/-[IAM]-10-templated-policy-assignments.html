@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-10: Templated Policy-Group Assignments</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Parameterized policies eliminate the need to duplicate policies for every team, bucket, or security context. Instead of creating 20 nearly-identical policies for 20 teams, you create <strong>one policy template</strong> with <code>${bindParam:...}</code> placeholders and supply different values when binding the policy to each group.</p>
@@ -546,7 +546,7 @@ ALLOW settings:objects:read WHERE settings:dt.security_context = &quot;${bindPar
 </code></pre>
 <p><strong>Binding:</strong> <code>{&quot;parameters&quot;: {&quot;environment&quot;: &quot;prod&quot;}}</code> or <code>{&quot;parameters&quot;: {&quot;environment&quot;: &quot;staging&quot;}}</code></p>
 <h3>Pattern 3: Bucket-Scoped Team Isolation</h3>
-<p>Hard data isolation using dedicated buckets per team.</p>
+<p>Bucket-level separation per team, for retention, cost or compliance boundaries. For access isolation, scope on <code>dt.security_context</code> (Pattern 1): buckets are <em>&quot;not intended as the primary mechanism for securing or segmenting data access.&quot;</em></p>
 <pre><code>ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:log-bucket}&quot;;
 ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:span-bucket}&quot;;
 ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:metric-bucket}&quot;;
@@ -585,7 +585,7 @@ ALLOW settings:objects:read, settings:objects:write
   WHERE settings:dt.security_context = &quot;${bindParam:scope}&quot;;
 </code></pre>
 <blockquote>
-<p><strong>Storage writes cannot be condition-scoped (live-verified 07/2026)</strong> — <code>storage:*</code> wildcards are rejected, and <code>storage:logs:write WHERE ...</code> fails with <code>Invalid condition name</code>. Grant <code>storage:logs:write, storage:metrics:write, storage:events:write</code> unscoped in a separate policy only where genuinely needed.</p>
+<p><strong>Record writes (logs, metrics, events) cannot be condition-scoped (live-verified 07/2026)</strong> — <code>storage:*</code> wildcards are rejected, and <code>storage:logs:write WHERE ...</code> fails with <code>Invalid condition name</code>. Grant <code>storage:logs:write, storage:metrics:write, storage:events:write</code> unscoped in a separate policy only where genuinely needed.</p>
 </blockquote>
 <blockquote>
 <p><strong><code>storage:entities:read</code> takes no <code>MATCH</code>.</strong> Its conditions are <code>storage:entity.type</code> and <code>storage:dt.security_context</code>, each with <code>=</code>, <code>IN</code> and <code>startsWith</code> only — and <em>&quot;entity permissions only allow filtering for the <code>dt.security_context</code> field.&quot;</em> Because <code>=</code> on an array-valued field always returns false, confirm the entities you need carry a single-valued security context (the coverage queries in Section 7) before relying on this line.</p>

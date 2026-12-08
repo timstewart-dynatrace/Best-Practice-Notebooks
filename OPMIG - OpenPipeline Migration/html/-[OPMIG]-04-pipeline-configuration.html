@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-04: OpenPipeline Migration Guide: Part 4</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Pipeline Configuration Fundamentals</h2>
 <hr />
@@ -246,10 +246,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<p>These are four of the log-monitoring schemas. The removed-schemas list also covers <code>builtin:logmonitoring.log-events</code> (<em>Log events</em>, <strong>Removed</strong>), <code>builtin:logmonitoring.schemaless-log-metric</code> (<em>Log metrics</em>, <strong>Replaced by OpenPipeline</strong>), <code>builtin:logmonitoring.log-security-context-rules</code> (<em>Log Security Context</em>, <strong>Replaced by OpenPipeline</strong>) and <code>builtin:logmonitoring.log-buckets-rules</code> (<em>Log buckets</em>, <strong>Replaced by Grail bucket assignment</strong>). Check automation that touches log events, log metrics, security context or bucket rules against that list too.</p>
 <blockquote>
 <p><strong>Settings v2 is the right destination for the API move, but not the end of the journey for two of these four schemas.</strong> The sprint-1.337 guidance above is about <em>which API surface</em> to call — and on that axis it stands. On the separate upgrade axis, Dynatrace's list of Settings schemas removed in Latest Dynatrace marks log processing (<code>log-dpp-rules</code>) <em>Replaced by OpenPipeline</em> and log custom attributes <em>Removed</em>, and <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em> The other two schemas are not on that list.</p>
 <p>So: if you are moving automation off the Configuration API <em>today</em>, Settings v2 is the correct target and this table is the mapping. If you are planning the Gen3 migration, do not stop here — retarget log processing onto OpenPipeline rather than rebuilding it as Settings v2 objects you will migrate again; the list names no replacement for log custom attributes. See OPMIG §5–§7 for the pipeline equivalents.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em>; Log Monitoring table rows <em>&quot;builtin:logmonitoring.log-events Log events Removed&quot;</em>, <em>&quot;builtin:logmonitoring.schemaless-log-metric Log metrics Replaced by OpenPipeline&quot;</em>, <em>&quot;builtin:logmonitoring.log-security-context-rules Log Security Context Replaced by OpenPipeline&quot;</em> and <em>&quot;builtin:logmonitoring.log-buckets-rules Log buckets Replaced by Grail bucket assignment&quot;</em> (re-read 12/08/2026).</sub></p>
 </blockquote>
 <p>If your migration tooling reaches into the Configuration API for any of these, switch to the Settings v2 endpoints in Environment API v2 (see <strong>AUTOM-02 § Sprint 1.337</strong> for general patterns and <strong>AUTOM-04 (Terraform)</strong> for <code>dynatrace_settings</code> resource usage).</p>
 <h3>Starting from Your Classic Rules: Translate a Classic Pipeline (Early Access)</h3>
@@ -276,15 +277,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="accessing-openpipeline-settings-detailed-guide"></a></p>
 <h2>Accessing OpenPipeline Settings - Detailed Guide</h2>
 <h3>Navigation Path</h3>
-<p><strong>From Dynatrace Home:</strong></p>
-<pre><code>1. Click ☰ (hamburger menu) in top-left
-2. Scroll to &quot;Manage&quot; section
-3. Click &quot;Settings&quot;
-4. In left sidebar, expand &quot;Process and contextualize&quot;
-5. Click &quot;OpenPipeline&quot;
-</code></pre>
+<p>Go to <strong>Settings &gt; Process and contextualize &gt; OpenPipeline</strong> and select a configuration scope (for example, <strong>Logs</strong>).</p>
 <p><strong>Direct URL:</strong></p>
-<pre><code>https://{your-environment}.apps.dynatrace.com/ui/settings/openpipeline
+<pre><code class="language-text">https://{your-environment}.apps.dynatrace.com/ui/settings/openpipeline
 </code></pre>
 <h3>OpenPipeline UI Overview</h3>
 <p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3MDAgMzgwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iaGVhZGVyR3JhZCIgeDE9IjAlIiB5MT0iMCUiIHgyPSIwJSIgeTI9IjEwMCUiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdHlsZT0ic3RvcC1jb2xvcjojMWU0MGFmO3N0b3Atb3BhY2l0eToxIiAvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEwMCUiIHN0eWxlPSJzdG9wLWNvbG9yOiMxZTNhOGE7c3RvcC1vcGFjaXR5OjEiIC8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGZpbHRlciBpZD0idWlTaGFkb3ciPgogICAgICA8ZmVEcm9wU2hhZG93IGR4PSIyIiBkeT0iMiIgc3RkRGV2aWF0aW9uPSIzIiBmbG9vZC1vcGFjaXR5PSIwLjE1Ii8+CiAgICA8L2ZpbHRlcj4KICAgIDxtYXJrZXIgaWQ9InVpQXJyb3ciIG1hcmtlcldpZHRoPSIxMCIgbWFya2VySGVpZ2h0PSI3IiByZWZYPSI5IiByZWZZPSIzLjUiIG9yaWVudD0iYXV0byI+CiAgICAgIDxwb2x5Z29uIHBvaW50cz0iMCAwLCAxMCAzLjUsIDAgNyIgZmlsbD0iIzNiODJmNiIvPgogICAgPC9tYXJrZXI+CiAgPC9kZWZzPgoKICA8IS0tIEJhY2tncm91bmQgLS0+CiAgPHJlY3Qgd2lkdGg9IjcwMCIgaGVpZ2h0PSIzODAiIGZpbGw9IiNmOGY5ZmEiIHJ4PSIxMCIvPgoKICA8IS0tIFdpbmRvdyBmcmFtZSAtLT4KICA8cmVjdCB4PSIzMCIgeT0iMjAiIHdpZHRoPSI2NDAiIGhlaWdodD0iMzQwIiByeD0iOCIgZmlsbD0id2hpdGUiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWx0ZXI9InVybCgjdWlTaGFkb3cpIi8+CgogIDwhLS0gSGVhZGVyIGJhciAtLT4KICA8cmVjdCB4PSIzMCIgeT0iMjAiIHdpZHRoPSI2NDAiIGhlaWdodD0iNDUiIHJ4PSI4IiBmaWxsPSJ1cmwoI2hlYWRlckdyYWQpIi8+CiAgPHJlY3QgeD0iMzAiIHk9IjU3IiB3aWR0aD0iNjQwIiBoZWlnaHQ9IjgiIGZpbGw9InVybCgjaGVhZGVyR3JhZCkiLz4KICA8dGV4dCB4PSI1MCIgeT0iNDgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IndoaXRlIj5PcGVuUGlwZWxpbmUgQ29uZmlndXJhdGlvbjwvdGV4dD4KCiAgPCEtLSBIZWxwIGJ1dHRvbiAtLT4KICA8cmVjdCB4PSI2MjAiIHk9IjMyIiB3aWR0aD0iMzUiIGhlaWdodD0iMjAiIHJ4PSI0IiBmaWxsPSJyZ2JhKDI1NSwyNTUsMjU1LDAuMikiLz4KICA8dGV4dCB4PSI2MzciIHk9IjQ2IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4/IEhlbHA8L3RleHQ+CgogIDwhLS0gU2NvcGUgZHJvcGRvd24gLS0+CiAgPHRleHQgeD0iNTAiIHk9Ijk1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiM2NDc0OGIiPkNvbmZpZ3VyYXRpb24gc2NvcGU6PC90ZXh0PgogIDxyZWN0IHg9IjE3NSIgeT0iODAiIHdpZHRoPSIxMjAiIGhlaWdodD0iMjgiIHJ4PSI0IiBmaWxsPSJ3aGl0ZSIgc3Ryb2tlPSIjY2JkNWUxIiBzdHJva2Utd2lkdGg9IjEiLz4KICA8dGV4dCB4PSIxOTAiIHk9Ijk5IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMzMzQxNTUiPkxvZ3M8L3RleHQ+CiAgPHRleHQgeD0iMjgwIiB5PSI5OSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjQ3NDhiIj7ilrw8L3RleHQ+CgogIDwhLS0gQXJyb3cgcG9pbnRpbmcgdG8gZHJvcGRvd24gLS0+CiAgPHBhdGggZD0iTTMwNSw5NCBMMzQwLDk0IiBzdHJva2U9IiMzYjgyZjYiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIgbWFya2VyLWVuZD0idXJsKCN1aUFycm93KSIvPgogIDx0ZXh0IHg9IjM1MCIgeT0iOTgiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzNiODJmNiIgZm9udC1zdHlsZT0iaXRhbGljIj5TRUxFQ1QgREFUQSBUWVBFPC90ZXh0PgoKICA8IS0tIFRhYnMgLS0+CiAgPHJlY3QgeD0iNTAiIHk9IjEyMCIgd2lkdGg9IjYwMCIgaGVpZ2h0PSIzNSIgcng9IjQiIGZpbGw9IiNmMWY1ZjkiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgPHJlY3QgeD0iNTIiIHk9IjEyMiIgd2lkdGg9IjEyMCIgaGVpZ2h0PSIzMSIgcng9IjMiIGZpbGw9IiMzYjgyZjYiLz4KICA8dGV4dCB4PSIxMTIiIHk9IjE0MyIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSJ3aGl0ZSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC13ZWlnaHQ9ImJvbGQiPlBpcGVsaW5lczwvdGV4dD4KICA8dGV4dCB4PSIyMzIiIHk9IjE0MyIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjExIiBmaWxsPSIjNjQ3NDhiIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5EeW5hbWljIHJvdXRpbmc8L3RleHQ+CiAgPHRleHQgeD0iMzcyIiB5PSIxNDMiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMSIgZmlsbD0iIzY0NzQ4YiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SW5nZXN0IHNvdXJjZXM8L3RleHQ+CgogIDwhLS0gQWRkIFBpcGVsaW5lIGJ1dHRvbiAtLT4KICA8cmVjdCB4PSI1MCIgeT0iMTcwIiB3aWR0aD0iMTEwIiBoZWlnaHQ9IjMyIiByeD0iNiIgZmlsbD0iIzEwYjk4MSIvPgogIDx0ZXh0IHg9IjEwNSIgeT0iMTkxIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXdlaWdodD0iYm9sZCI+KyBQaXBlbGluZTwvdGV4dD4KCiAgPCEtLSBBcnJvdyBwb2ludGluZyB0byBidXR0b24gLS0+CiAgPHBhdGggZD0iTTE3MCwxODYgTDIxMCwxODYiIHN0cm9rZT0iIzEwYjk4MSIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+CiAgPHRleHQgeD0iMjIwIiB5PSIxOTAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzEwYjk4MSIgZm9udC1zdHlsZT0iaXRhbGljIj5DUkVBVEUgTkVXIFBJUEVMSU5FPC90ZXh0PgoKICA8IS0tIFBpcGVsaW5lIGxpc3QgLS0+CiAgPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNTAsIDIyMCkiPgogICAgPCEtLSBQaXBlbGluZSAxOiBkZWZhdWx0IC0tPgogICAgPHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiNmOGZhZmMiIHN0cm9rZT0iI2UyZThmMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICA8dGV4dCB4PSIxNSIgeT0iMjUiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2Y1OWUwYiI+8J+TgTwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ1IiB5PSIyNiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzM0MTU1Ij5kZWZhdWx0PC90ZXh0PgogICAgPHRleHQgeD0iNTc1IiB5PSIyNiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmaWxsPSIjOTRhM2I4Ij7ii648L3RleHQ+CgogICAgPCEtLSBQaXBlbGluZSAyIC0tPgogICAgPHJlY3QgeT0iNDUiIHdpZHRoPSI2MDAiIGhlaWdodD0iNDAiIHJ4PSI0IiBmaWxsPSIjZjhmYWZjIiBzdHJva2U9IiNlMmU4ZjAiIHN0cm9rZS13aWR0aD0iMSIvPgogICAgPHRleHQgeD0iMTUiIHk9IjcwIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiMzYjgyZjYiPvCfk4E8L3RleHQ+CiAgICA8dGV4dCB4PSI0NSIgeT0iNzEiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzMzNDE1NSI+a3ViZXJuZXRlcy1sb2dzPC90ZXh0PgogICAgPHRleHQgeD0iNTc1IiB5PSI3MSIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmaWxsPSIjOTRhM2I4Ij7ii648L3RleHQ+CgogICAgPCEtLSBQaXBlbGluZSAzOiBjdXN0b20gLS0+CiAgICA8cmVjdCB5PSI5MCIgd2lkdGg9IjYwMCIgaGVpZ2h0PSI0MCIgcng9IjQiIGZpbGw9IiNlZmY2ZmYiIHN0cm9rZT0iIzNiODJmNiIgc3Ryb2tlLXdpZHRoPSIxIi8+CiAgICA8dGV4dCB4PSIxNSIgeT0iMTE1IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTgiIGZpbGw9IiMzYjgyZjYiPvCfk4E8L3RleHQ+CiAgICA8dGV4dCB4PSI0NSIgeT0iMTE2IiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTIiIGZpbGw9IiMxZTQwYWYiIGZvbnQtd2VpZ2h0PSJib2xkIj5teS1jdXN0b20tcGlwZWxpbmU8L3RleHQ+CiAgICA8dGV4dCB4PSI1NzUiIHk9IjExNiIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE0IiBmaWxsPSIjOTRhM2I4Ij7ii648L3RleHQ+CiAgPC9nPgo8L3N2Zz4K" alt="OpenPipeline UI Overview" /></p>
@@ -366,6 +361,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>Monitor source health</li>
 <li>Troubleshoot ingestion issues</li>
 </ul>
+<blockquote>
+<p><strong>SaaS 1.352 (staged rollout from 12/01/2026): data flow view.</strong> <em>&quot;A new Sankey diagram on each configuration scope page (for example, Logs, Traces, and Events) traces records from the ingest source through routing and the pipeline to the destination&quot;</em>, and you can <em>&quot;Hover over any node or edge to see the exact record count&quot;</em>. Verify the release has reached your tenant; until then, the tabs above remain the working path.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/get-started/tutorial-configure-processing">tutorial-configure-processing (DT docs)</a> — <em>&quot;Go to Settings &gt; Process and contextualize &gt; OpenPipeline and select a configuration scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a> — <em>&quot;A new Sankey diagram on each configuration scope page&quot;</em></sub></p>
+</blockquote>
 <hr />
 <p><a id="step-by-step-creating-your-first-pipeline"></a></p>
 <h2>Step-by-Step: Creating Your First Pipeline</h2>
@@ -391,7 +390,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>Select <strong>DQL</strong> from processor types</li>
 </ol>
 <p><strong>Configuration:</strong></p>
-<pre><code>Name: Parse nginx access log
+<pre><code class="language-text">Name: Parse nginx access log
 
 Matching condition:
 log.source == &quot;nginx&quot; OR matchesPhrase(content, &quot;GET&quot;) OR matchesPhrase(content, &quot;POST&quot;)
@@ -417,7 +416,7 @@ parse content, &quot;IPADDR:client_ip SPACE '-' SPACE LD:user SPACE '[' LD:log_t
 <li>Select <strong>DQL</strong></li>
 </ol>
 <p><strong>Configuration:</strong></p>
-<pre><code>Name: Add environment tags
+<pre><code class="language-text">Name: Add environment tags
 
 Matching condition:
 (leave empty to apply to all)
@@ -442,7 +441,7 @@ fieldsAdd environment = &quot;production&quot;
 <li>Click <strong>[+ Metric]</strong></li>
 </ol>
 <p><strong>Configuration for Request Count:</strong></p>
-<pre><code>Metric type: Counter
+<pre><code class="language-text">Metric type: Counter
 Metric key: log.nginx.request_count
 
 Dimensions:
@@ -458,7 +457,7 @@ isNotNull(status_code)
 <li>Click <strong>[+ Metric]</strong> again for bytes metric</li>
 </ol>
 <p><strong>Configuration for Response Size:</strong></p>
-<pre><code>Metric type: Value
+<pre><code class="language-text">Metric type: Value
 Metric key: log.nginx.response_bytes
 Value field: bytes
 
@@ -492,7 +491,7 @@ isNotNull(bytes)
 <li>Click <strong>[+ Dynamic route]</strong></li>
 </ol>
 <p><strong>Configuration:</strong></p>
-<pre><code>Name: Route nginx logs
+<pre><code class="language-text">Name: Route nginx logs
 
 Matching condition:
 log.source == &quot;nginx&quot; OR matchesValue(content, &quot;*nginx*&quot;)
@@ -553,12 +552,15 @@ Pipeline: nginx-access-logs
 <li><strong>Counter:</strong> <code>log.java.request_count</code> (dimensions: level, thread)</li>
 </ul>
 <p><strong>Event Extraction:</strong>
-Davis stage → <strong>Davis event</strong> processor:</p>
+Alerts stage → <strong>Alerts</strong> processor (named Davis stage → Davis event processor before SaaS 1.351; staged rollout from 11/11/2026, so tenants not yet upgraded still show the old names):</p>
 <ul>
 <li><strong>Event name:</strong> <code>Error in {class}: {error_type}</code></li>
 <li><strong>Event properties:</strong> <code>event.type = CUSTOM_ALERT</code> (the Davis stage docs list <code>event.type</code> as recommended)</li>
 <li><strong>Matching:</strong> <code>level == &quot;ERROR&quot;</code></li>
 </ul>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
+</blockquote>
 <p><strong>Storage:</strong> <code>default_logs</code> (35 days)</p>
 <hr />
 <h3>Example 2: Payment Service with PCI-DSS Compliance</h3>
@@ -569,7 +571,7 @@ Davis stage → <strong>Davis event</strong> processor:</p>
 <pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
 </code></pre>
 <p><strong>Processor 2: Mask CVV</strong></p>
-<pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('cvv' | 'CVV' | 'cvc' | 'CVC') [^0-9A-Za-z]{1,4}) [0-9]+&quot;, replacement: &quot;[REDACTED]&quot;)
+<pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+&quot;, replacement: &quot;[REDACTED]&quot;)
 </code></pre>
 <p><strong>Processor 3: Parse Payment Data</strong></p>
 <pre><code class="language-dql">parse content, &quot;LD? 'orderId=' INT:order_id&quot;
@@ -668,9 +670,9 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 <td>Counter, Value, Histogram metric</td>
 </tr>
 <tr>
-<td><strong>Davis</strong></td>
+<td><strong>Alerts</strong> (Davis before SaaS 1.351)</td>
 <td>Raise Davis events</td>
-<td>Davis event</td>
+<td>Alerts (Davis event before SaaS 1.351)</td>
 </tr>
 <tr>
 <td><strong>Data extraction</strong></td>
@@ -681,7 +683,7 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 </table>
 <p>The stage order is fixed; only the processor order <em>within</em> a stage is yours (see OPMIG-02 § Understanding Processing Order).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — stage and processor table.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — stage and processor table. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).</strong> The <strong>Inline lookup</strong> processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving <code>dt.security_context</code>. Separately, any field named with the <strong><code>dt.temp</code></strong> prefix is available throughout processing but is <strong>not persisted to Grail</strong>, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Inline lookup is listed for logs, generic and SDLC events, security events, business events, spans, metrics, user events and user sessions, not for Davis events or Davis problems. Temporary fields are available to later processors in the same pipeline. Verify each has reached your tenant before designing against it.</p>
@@ -713,8 +715,7 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 <h3>Step-by-Step: Create a Log Processing Pipeline</h3>
 <p><strong>Example</strong>: Create a pipeline for nginx access logs</p>
 <h4>Step 1: Navigate to OpenPipeline</h4>
-<pre><code>Settings → Process and contextualize → OpenPipeline → Logs
-</code></pre>
+<p>In <strong>Settings</strong>, go to <strong>Process and contextualize &gt; OpenPipeline</strong> and select the <strong>Logs</strong> configuration scope.</p>
 <h4>Step 2: Create Pipeline</h4>
 <ol>
 <li>Click <strong>+ Pipeline</strong></li>
@@ -731,7 +732,7 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 <li><strong>Matching condition</strong>: <code>matchesValue(content, &quot;*HTTP*&quot;)</code></li>
 <li><strong>Processor definition</strong>:</li>
 </ul>
-<pre><code>parse content, &quot;IPADDR:client_ip SPACE '-' SPACE LD:user SPACE '[' LD:log_time ']' SPACE '\&quot;' LD:method SPACE LD:path SPACE LD:protocol '\&quot;' SPACE INT:status_code SPACE INT:bytes&quot;
+<pre><code class="language-text">parse content, &quot;IPADDR:client_ip SPACE '-' SPACE LD:user SPACE '[' LD:log_time ']' SPACE '\&quot;' LD:method SPACE LD:path SPACE LD:protocol '\&quot;' SPACE INT:status_code SPACE INT:bytes&quot;
 </code></pre>
 </li>
 </ol>
@@ -751,23 +752,23 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 <h3>DQL Processor Examples</h3>
 <p>The DQL processor is the most flexible. Here are common patterns:</p>
 <h4>Add Static Fields</h4>
-<pre><code>fieldsAdd environment = &quot;production&quot;
+<pre><code class="language-text">fieldsAdd environment = &quot;production&quot;
 | fieldsAdd application = &quot;web-frontend&quot;
 </code></pre>
 <h4>Add Conditional Fields</h4>
-<pre><code>fieldsAdd severity = if(in(loglevel, {&quot;ERROR&quot;, &quot;SEVERE&quot;, &quot;CRITICAL&quot;, &quot;ALERT&quot;, &quot;FATAL&quot;, &quot;EMERGENCY&quot;}), &quot;critical&quot;, 
+<pre><code class="language-text">fieldsAdd severity = if(in(loglevel, {&quot;ERROR&quot;, &quot;SEVERE&quot;, &quot;CRITICAL&quot;, &quot;ALERT&quot;, &quot;FATAL&quot;, &quot;EMERGENCY&quot;}), &quot;critical&quot;, 
                      else: if(loglevel == &quot;WARN&quot;, &quot;warning&quot;, 
                      else: &quot;normal&quot;))
 </code></pre>
 <h4>Parse with DPL Pattern</h4>
-<pre><code>parse content, &quot;LD? 'userId=' LD:user_id ','&quot;
+<pre><code class="language-text">parse content, &quot;LD? 'userId=' LD:user_id ','&quot;
 </code></pre>
 <p>Start the pattern with <code>LD?</code> unless the field always begins with your literal — <code>parse</code> anchors at the start of the field and returns null otherwise.</p>
 <h4>Remove Sensitive Fields</h4>
-<pre><code>fieldsRemove password, secret_key, api_token
+<pre><code class="language-text">fieldsRemove password, secret_key, api_token
 </code></pre>
 <h4>Rename Fields for Standardization</h4>
-<pre><code>fieldsRename standardized_name = old_field_name
+<pre><code class="language-text">fieldsRename standardized_name = old_field_name
 </code></pre>
 <h3>Drop Processor Examples</h3>
 <p>Drop processors remove records matching conditions:</p>
@@ -859,7 +860,7 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 |------|-----------|--------|
 | 1 | Route 1 matches? | → Pipeline A (if yes) |
 | 2 | Route 2 matches? | → Pipeline B (if yes) |
-| 3 | No match | → Default Pipeline |
+| 3 | No match | → Default route (the Classic pipeline for logs and business events where it is available; otherwise the default pipeline) |
 
 Key: Routes are evaluated in order. First match wins.
 -->
@@ -1006,19 +1007,24 @@ Key: Routes are evaluated in order. First match wins.
 <h2>Verifying Pipeline Processing</h2>
 <p>After configuring pipelines, verify they're working correctly with these queries.</p>
 <pre><code class="language-dql">// Verify logs are being processed by your new pipeline
-// Replace 'your-pipeline-name' with your actual pipeline name
+// dt.openpipeline.pipelines holds pipeline IDs (logs:pipeline_&lt;name&gt;_&lt;n&gt;), not display names.
+// Replace 'your-pipeline-id' with your pipeline's ID; the routing-distribution query below lists them.
 fetch logs, from: now() - 1h
-| filter contains(toString(dt.openpipeline.pipelines), &quot;your-pipeline-name&quot;)
+| filter contains(toString(dt.openpipeline.pipelines), &quot;your-pipeline-id&quot;)
 | summarize {processed_count = count()}
 | fieldsAdd status = if(processed_count &gt; 0, &quot;✅ Pipeline is processing logs&quot;, else: &quot;⚠️ No logs processed yet&quot;)
 </code></pre>
 <pre><code class="language-dql">// Check routing distribution across all pipelines
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | summarize {record_count = count()}, by: {dt.openpipeline.pipelines}
 | sort record_count desc
 </code></pre>
 <pre><code class="language-dql">// Verify parsing is extracting expected fields
 // Check for a specific field that should be parsed
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {
@@ -1028,8 +1034,9 @@ fetch logs, from: now() - 1h
 | fieldsAdd parsing_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
 </code></pre>
 <pre><code class="language-dql">// Sample recent logs from your pipeline to inspect parsed fields
+// Replace 'your-pipeline-id' with the pipeline ID (logs:pipeline_&lt;name&gt;_&lt;n&gt;), not its display name
 fetch logs, from: now() - 1h
-| filter contains(toString(dt.openpipeline.pipelines), &quot;your-pipeline-name&quot;)
+| filter contains(toString(dt.openpipeline.pipelines), &quot;your-pipeline-id&quot;)
 | limit 10
 </code></pre>
 <pre><code class="language-dql">// Check logs taking the default route (may need routing)
@@ -1042,11 +1049,15 @@ fetch logs, from: now() - 1h
 | limit 20
 </code></pre>
 <pre><code class="language-dql">// Monitor pipeline processing over time
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | filter isNotNull(dt.openpipeline.pipelines)
 | makeTimeseries {record_count = count()}, by: {dt.openpipeline.pipelines}, interval: 1h
 </code></pre>
 <pre><code class="language-dql">// Verify bucket routing is working
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {record_count = count()}, by: {dt.openpipeline.pipelines, dt.system.bucket}
@@ -1058,14 +1069,14 @@ fetch logs, from: now() - 1h
 <p>Here's a complete example of a production pipeline configuration:</p>
 <h3>Pipeline: <code>payment-service-logs</code></h3>
 <p><strong>Routing Condition:</strong></p>
-<pre><code>k8s.namespace.name == &quot;payments&quot; OR log.source == &quot;payment-service&quot;
+<pre><code class="language-text">k8s.namespace.name == &quot;payments&quot; OR log.source == &quot;payment-service&quot;
 </code></pre>
 <p><strong>Processors (in order):</strong></p>
 <ol>
 <li>
 <p><strong>Mask Credit Cards</strong> (Masking)</p>
 <ul>
-<li>Matching: <code>true</code> — run the mask on every record. A <code>matchesPhrase(content, &quot;card&quot;)</code> matcher skips <code>cardNumber=…</code> and <code>creditcard: …</code> lines, because <em>&quot;If the query ends with a word character, the succeeding character must be a non-word character.&quot;</em> (<a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>)</li>
+<li>Matching: <code>true</code> — run the mask on every record. A <code>matchesPhrase(content, &quot;card&quot;)</code> matcher skips <code>cardNumber=…</code> and <code>creditcard: …</code> lines, because <em>&quot;If the query ends with a word character, the succeeding character must be a non-word character.&quot;</em> (<a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline">DQL matcher in OpenPipeline (DT docs)</a>)</li>
 <li>Definition: <code>fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;****-****-****-****&quot;)</code> — <code>replacePattern</code> takes a DPL pattern, not a regular expression. The <code>!&lt;&lt;</code> / <code>!&gt;&gt;</code> bounds stop <code>CREDITCARD</code> matching digit runs inside UUIDs, which it otherwise rewrites (OPMIG-08)</li>
 </ul>
 </li>

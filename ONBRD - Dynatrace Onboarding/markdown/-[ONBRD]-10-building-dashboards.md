@@ -1,6 +1,6 @@
 # ONBRD-10: Building Dashboards
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Visualizing Your Data
 Dashboards provide at-a-glance visibility into your environment's health and performance. This notebook covers dashboard creation, common visualization patterns, and sharing with your team.
@@ -234,7 +234,8 @@ fetch dt.entity.host
 //   smartscapeNodes "HOST"
 //   | summarize count = count(), by: {os.type}
 //   | sort count desc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities
 // than the classic entity store; for a pre-migration discovery inventory keep the
 // classic query above.
 // Field maps: osType -> os.type (LINUX -> OS_TYPE_LINUX).
@@ -337,10 +338,11 @@ The Dashboards documentation describes no saved presets. To give one dashboard s
 | Format | Use Case |
 |--------|----------|
 | **JSON** (*Download*) | Backup, migration: *"Download writes the dashboard to a JSON file that you can import"* |
+| **PDF** (*Print view*, SaaS 1.350) | Reports for readers without tenant access: *"You can export an entire dashboard as a PDF."* *"This functionality is available only in Chromium-based browsers, such as Chrome or Edge."* Staged rollout from 11/04/2026; verify it has reached your tenant |
 
-> **Edited or generated JSON can stop displaying (SaaS 1.346, staged rollout from 08/25/2026).** *"Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them."* It *"will mainly affect dashboards created or modified via the API or external AI tools."* Import edited or generated JSON into a test environment first and confirm it displays (DASH-07). Tenants not yet on 1.346 still display such dashboards.
+> **Edited or generated JSON can stop displaying (SaaS 1.346, staged rollout from 08/25/2026).** *"Starting with Dynatrace version 1.346, Dynatrace applies stricter validation rules to dashboards and won't display dashboards that fail validation until you fix them."* It *"will mainly affect dashboards created or modified via the API or external AI tools."* Import edited or generated JSON into a test environment first and confirm it displays (DASH-07). Tenants not yet on 1.346 still display such dashboards. From SaaS 1.350 (staged rollout from 11/04/2026), *"Dashboard tiles that contain invalid data in the querySettings or davis configuration in their JSON will see those settings removed"*, so a dashboard that displays may still have lost tile settings: check them after import. *"The old configuration can be recovered from the version history."*
 
-> <sub>**Sources:** [Share documents (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/share); [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — segments, variables and Download; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346).</sub>
+> <sub>**Sources:** [Share documents (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/share); [Dashboards (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new) — segments, variables and Download; [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346); [SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350).</sub>
 
 <a id="next-steps"></a>
 ## 7. Next Steps

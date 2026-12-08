@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-09: Enterprise Data Organization Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook brings together buckets, segments, and security context into comprehensive enterprise patterns. Learn how to combine these mechanisms for effective data governance at scale.</p>
@@ -347,7 +347,7 @@ ALLOW storage:logs:read, storage:events:read WHERE storage:dt.security_context M
 <td><strong>Non-Production</strong></td>
 <td>default_logs, default_metrics, default_spans</td>
 <td><code>env:dev</code>, <code>env:staging</code>, <code>env:qa</code></td>
-<td><code>ALLOW WHERE storage:dt.security_context MATCH ('env:dev*', 'env:staging*')</code></td>
+<td><code>ALLOW WHERE storage:dt.security_context MATCH ('env:dev*', 'env:staging*', 'env:qa*')</code></td>
 <td>Broader developer access</td>
 <td>Reduced audit requirements</td>
 </tr>

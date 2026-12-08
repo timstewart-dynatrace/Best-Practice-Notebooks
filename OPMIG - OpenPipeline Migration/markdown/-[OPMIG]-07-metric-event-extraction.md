@@ -1,6 +1,6 @@
 # OPMIG-07: Metric & Event Extraction
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 11/30/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ---
 
@@ -40,18 +40,18 @@ By completing this notebook, you will:
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and OpenPipeline access — Managed is not covered by this series |
 | **Permissions** | `settings:objects:read`, `settings:objects:write` (OpenPipeline configuration) |
-| **API Access** | `logs.read` for the verification queries; `logs.ingest` for the log shipper. Extraction itself needs no `metrics.ingest` or `events.ingest` scope — it runs inside the pipeline on records already ingested |
+| **API Access** | `storage:logs:read`, `storage:events:read`, `storage:bizevents:read` and `storage:metrics:read`, with `storage:buckets:read`, for the verification queries; `logs.ingest` for the log shipper. Extraction itself needs no `metrics.ingest` or `events.ingest` scope — it runs inside the pipeline on records already ingested |
 | **Knowledge** | OPMIG-01 through OPMIG-06; understanding of processing/parsing concepts |
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Metric extraction: *"Extract metrics from the records that match the query."*; custom pipelines: *"Permissions settings:read, settings:write"*; [Migrate from the classic pipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Processing page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"*, *"events storage:events:read fetch"*, *"bizevents storage:bizevents:read fetch"*, *"metrics storage:metrics:read timeseries"*; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Metric extraction: *"Extract metrics from the records that match the query."*; custom pipelines: *"Permissions settings:read, settings:write"*; [Migrate from the classic pipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Processing page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`.</sub>
 
 ---
 
 ## Extraction Processors Overview
 
-> **Stage model:** Extraction runs in three dedicated stages after Bucket assignment — **Metric extraction**, **Davis** and **Data extraction** (business events, SDLC events). Smartscape node and edge extraction are their own stages too, straight after Processing. The stage sequence is fixed; OPMIG-02 § *Understanding Processing Order* has the full table.
+> **Stage model:** Extraction runs in three dedicated stages after Bucket assignment — **Metric extraction**, **Alerts** (Davis before SaaS 1.351) and **Data extraction** (business events, SDLC events). Smartscape node and edge extraction are their own stages too, straight after Processing. The stage sequence is fixed; OPMIG-02 § *Understanding Processing Order* has the full table.
 >
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
 
 The extraction processors generate derived signals (metrics, events, business events, Smartscape topology) from records before they reach Storage:
 
@@ -62,12 +62,12 @@ The extraction processors generate derived signals (metrics, events, business ev
 |-----------------|--------|----------|
 | **Counter metric** | Incrementing counter timeseries | Request counts, error counts |
 | **Value metric** | Gauge timeseries with dimensions | Response times, sizes, amounts |
-| **Histogram metric** *(Preview)* | Distribution capture for percentiles | Latency P50/P95/P99 |
+| **Histogram metric** | Distribution capture for percentiles | Latency P50/P95/P99 |
 | **Smartscape node** | Smartscape topology node | Custom topology entities |
 | **Smartscape edge** | Smartscape topology edge | Custom topology relationships |
 | **Business event** | Bizevent record | Revenue, transactions, funnels |
 | **SDLC event** | SDLC event record | Build/deploy/release events |
-| **Davis event** | Davis event record | Custom Davis-analyzable events |
+| **Alerts** (Davis event before SaaS 1.351) | Davis event record | Custom Davis-analyzable events |
 -->
 
 > **Span sampling note:** When extracting metrics from spans, use the **sampling-aware** variants of counter/value/histogram processors so the extracted metric remains unbiased by trace sampling decisions. Span-specific extraction is covered in OPIPE-03 (sampling-aware metrics).
@@ -90,7 +90,7 @@ Extract numeric values as gauge metrics.
 | **Matching Condition** | When to apply extraction |
 
 **Example: Extract payment amount**
-```
+```text
 Metric Type: Value
 Key: log.payment.amount
 Value: amount
@@ -109,7 +109,7 @@ Count occurrences of matching records.
 | **Matching Condition** | When to count |
 
 **Example: Count errors**
-```
+```text
 Metric Type: Counter
 Key: log.errors.count
 Dimensions: service.name, error_code
@@ -118,7 +118,7 @@ Matching: status == "ERROR"
 
 ### Metric Naming Conventions
 
-```
+```text
 Format: <source>.<domain>.<name>
 
 Examples:
@@ -153,7 +153,7 @@ The **RED Method** (Rate, Errors, Duration) provides comprehensive service obser
 
 ### Rate: Request Throughput
 
-```
+```text
 Type: Counter
 Key: log.api.request_rate
 Dimensions: method, endpoint, status_category, service.name
@@ -163,13 +163,13 @@ Matching: isNotNull(path)
 ### Errors: Error Rate SLI
 
 **Total Requests:**
-```
+```text
 Counter: log.api.request_total
 Dimensions: service.name, endpoint
 ```
 
 **Error Requests:**
-```
+```text
 Counter: log.api.request_errors
 Dimensions: service.name, endpoint, error_type
 Matching: http.response.status_code >= 500 OR status == "ERROR"
@@ -179,7 +179,7 @@ Matching: http.response.status_code >= 500 OR status == "ERROR"
 
 ### Duration: Latency Percentiles
 
-```
+```text
 Type: Value
 Key: log.api.response_time_ms
 Value: duration_ms
@@ -189,7 +189,7 @@ Dimensions: service.name, endpoint, status_category
 ### Latency Buckets (Apdex-style SLI)
 
 Use `fieldsAdd` to create latency buckets:
-```
+```text
 fieldsAdd latency_bucket = if(duration_ms < 100, "fast",
                            else: if(duration_ms < 500, "acceptable",
                            else: if(duration_ms < 1000, "slow",
@@ -199,7 +199,7 @@ fieldsAdd latency_bucket = if(duration_ms < 100, "fast",
 The last branch tests `duration_ms` again, so a record without it gets no bucket instead of `very_slow`.
 
 Then create a counter metric:
-```
+```text
 Counter: log.api.latency_bucket_count
 Dimensions: latency_bucket, service.name, endpoint
 Matching: isNotNull(duration_ms)
@@ -215,7 +215,7 @@ Extract events that Dynatrace Intelligence can analyze for root cause analysis.
 
 ### Davis Event Configuration
 
-Davis events are extracted in the **Davis** stage with the **Davis event** processor.
+Davis events are extracted in the **Alerts** stage with the **Alerts** processor. SaaS 1.351 renamed them in the UI only (staged rollout from 11/11/2026): tenants not yet upgraded still show the **Davis** stage and the **Davis event** processor.
 
 | Field | Description |
 |-------|-------------|
@@ -238,13 +238,13 @@ Davis events are extracted in the **Davis** stage with the **Davis event** proce
 
 On the validation tenant over 7 days (10/02/2026), `dt.davis.events` held `WARNING`, `CUSTOM_INFO`, `AVAILABILITY_EVENT`, `ERROR_EVENT`, `RESOURCE_CONTENTION_EVENT` and `CUSTOM_ALERT` among others.
 
-> <sub>**Sources:** [Davis stage in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/davis-stage) — *"Add further properties to provide more context for problem correlation. Include the following properties:"* `event.name` Required; `event.type` Recommended; `dt.smartscape_source.id` Recommended; `dt.alert_group` and `event.severity` Recommended (page updated 11/06/2026); [Events API v2 - POST an event (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event) — `eventType` enumeration.</sub>
+> <sub>**Sources:** [Davis stage in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/davis-stage) — *"Add further properties to provide more context for problem correlation. Include the following properties:"* `event.name` Required; `event.type` Recommended; `dt.smartscape_source.id` Recommended; `dt.alert_group` and `event.severity` Recommended (page updated 11/06/2026); [Events API v2 - POST an event (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event) — `eventType` enumeration; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*.</sub>
 
 ### Event Description Templates
 
 Use field placeholders in descriptions:
 
-```
+```text
 Payment failed for order {order_id}: {error_message}
 Service {service.name} error rate exceeded threshold
 Authentication failure for user {user_id} from IP {client_ip}
@@ -252,7 +252,7 @@ Authentication failure for user {user_id} from IP {client_ip}
 
 ### Example Event Extraction
 
-```
+```text
 Event name: Payment failed for order {order_id}
 Event description: Payment failed for order {order_id}: {error_message}
 Event properties: event.type = ERROR_EVENT
@@ -265,7 +265,7 @@ A Davis event only earns its place if Dynatrace can tell what it is *about*. Mos
 
 What a validation tenant showed over 7 days, 09/28/2026: none of its 4,312 OpenPipeline-extracted Davis events carried `dt.smartscape_source.id`; all carried `dt.source_entity` — 4,118 a process group instance, 183 a service, 10 another monitored entity, and **1 the environment entity**. Attribution tracked the entities available on the source records. An event attributed to the environment, or to nothing, has no root cause to point at and nothing to route on.
 
-**Extraction reads the record; it cannot resolve an entity that is not on it.** A log OneAgent collected from a monitored process carries `dt.entity.host` and `dt.entity.process_group_instance`, and on Kubernetes gains `dt.entity.cloud_application` from entity detection after the Processing stage — in time for the Davis stage. A log pushed through the generic ingest API or forwarded by a third-party shipper frequently arrives with none of that, and no extraction rule can conjure it. Enrichment is therefore a **prerequisite** of event extraction, not a nice-to-have alongside it.
+**Extraction reads the record; it cannot resolve an entity that is not on it.** A log OneAgent collected from a monitored process carries `dt.entity.host` and `dt.entity.process_group_instance`, and on Kubernetes gains `dt.entity.cloud_application` from entity detection after the Processing stage — in time for the Alerts (formerly Davis) stage. A log pushed through the generic ingest API or forwarded by a third-party shipper frequently arrives with none of that, and no extraction rule can conjure it. Enrichment is therefore a **prerequisite** of event extraction, not a nice-to-have alongside it.
 
 Check the source stream before you configure the extraction, not after:
 
@@ -309,7 +309,7 @@ Business events are stored in Grail for business analytics.
 
 ### Example: Order Events
 
-```
+```text
 Event Type: com.example.order.placed
 Event Provider: checkout-service
 Data Fields:
@@ -348,7 +348,7 @@ fetch bizevents, from: now() - 24h
 ### Revenue Tracking
 
 **Order Revenue:**
-```
+```text
 Type: Value
 Key: log.revenue.order_amount
 Value: amount
@@ -361,16 +361,16 @@ Dimensions: currency, service.name, payment_method
 1. Product View → 2. Add to Cart → 3. Checkout → 4. Complete
 
 Use `fieldsAdd` to categorize funnel stages:
-```
+```text
 fieldsAdd funnel_stage = if(action == "product_view", "1_view",
                          else: if(action == "add_to_cart", "2_cart",
                          else: if(action == "checkout_started", "3_checkout",
-                         else: "4_complete")))
+                         else: if(action == "purchase_completed", "4_complete"))))
 ```
 
 ### Feature Usage
 
-```
+```text
 Counter: log.feature.usage_count
 Dimensions: feature_name, feature_enabled, user_segment
 ```
@@ -395,7 +395,7 @@ Matching conditions determine which records trigger extraction.
 
 ### Combining Conditions
 
-```
+```text
 // AND - both must match
 status == "ERROR" AND service.name == "payment"
 
@@ -424,7 +424,7 @@ Use any field available after processing:
 ### Example 1: API Request Metrics
 
 **Source Log:**
-```
+```text
 2024-12-12T10:30:45 INFO - GET /api/users completed in 150ms, status=200
 ```
 
@@ -439,7 +439,7 @@ parse content, "LD? ' - ' LD:method ' ' LD:path ' completed in ' INT:duration_ms
 ```
 
 **Metric Extraction 1: Request duration**
-```
+```text
 Type: Value
 Key: log.api.request_duration_ms
 Value: duration_ms
@@ -448,7 +448,7 @@ Matching: isNotNull(duration_ms)
 ```
 
 **Metric Extraction 2: Request count**
-```
+```text
 Type: Counter
 Key: log.api.request_count
 Dimensions: method, endpoint, status_code
@@ -458,12 +458,12 @@ Matching: isNotNull(path)
 ### Example 2: Error Event Generation
 
 **Source Log:**
-```
+```text
 2024-12-12T10:30:45 ERROR PaymentService - Transaction failed: insufficient funds, orderId=12345
 ```
 
 **Event Extraction:**
-```
+```text
 Event name: Transaction failed for order {order_id}
 Event description: Transaction failed for order {order_id}: {error_reason}
 Event properties: event.type = ERROR_EVENT
@@ -473,12 +473,12 @@ Matching: status == "ERROR" AND matchesPhrase(content, "Transaction failed")
 ### Example 3: Login Business Events
 
 **Source Log:**
-```
+```text
 2024-12-12T10:30:45 INFO AuthService - User login successful: userId=john123, ip=192.168.1.100
 ```
 
 **Business Event Extraction:**
-```
+```text
 Event Type: com.example.auth.login
 Event Provider: auth-service
 Data Fields: user_id, client_ip, timestamp
@@ -569,7 +569,7 @@ fetch logs, from: now() - 1h
 | **Very High** | user_id, order_id | > 10K | ❌ Never |
 
 **Cardinality Example:**
-```
+```text
 ✅ GOOD: 5 services × 3 environments × 4 methods = 60 time series
 ❌ BAD: 5 services × 100K user_ids = 500K time series
 ```
@@ -590,7 +590,7 @@ fieldsAdd user_segment = if(user_tier == "premium", "premium", else: "free")
 **Format:** `<source>.<domain>.<metric>.<unit>`
 
 **Examples:**
-```
+```text
 ✅ log.api.request_count
 ✅ log.api.response_time_ms
 ✅ log.payment.order_amount_usd
@@ -604,7 +604,7 @@ fieldsAdd user_segment = if(user_tier == "premium", "premium", else: "free")
 ### Cost Optimization
 
 **Metrics vs. Logs:**
-```
+```text
 Scenario: 1M requests/day
 
 Option 1: Store logs (35 days)
@@ -691,7 +691,7 @@ parse content, "LD? 'orderId=' INT:order_id"
 ```
 
 **Metric Extraction 1: Order Amount**
-```
+```text
 Type: Value
 Key: log.checkout.order_amount
 Value: amount
@@ -700,7 +700,7 @@ Matching: isNotNull(amount)
 ```
 
 **Metric Extraction 2: Order Count**
-```
+```text
 Type: Counter
 Key: log.checkout.order_count
 Dimensions: order_status, service.name
@@ -708,7 +708,7 @@ Matching: isNotNull(order_id)
 ```
 
 **Metric Extraction 3: Processing Duration**
-```
+```text
 Type: Value
 Key: log.checkout.processing_duration_ms
 Value: duration_ms
@@ -717,7 +717,7 @@ Matching: isNotNull(duration_ms)
 ```
 
 **Event Extraction: Order Failure**
-```
+```text
 Event name: Order {order_id} failed
 Event description: Order {order_id} failed with status {order_status}
 Event properties: event.type = ERROR_EVENT
@@ -725,7 +725,7 @@ Matching: order_status == "failed" OR order_status == "error"
 ```
 
 **Business Event: Order Completed**
-```
+```text
 Event Type: com.example.checkout.order_completed
 Event Provider: checkout-service
 Data Fields: order_id, amount, order_status, duration_ms

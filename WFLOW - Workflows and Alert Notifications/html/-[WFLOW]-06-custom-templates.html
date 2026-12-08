@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-06: Custom Notification Templates</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Rich Message Formatting</h2>
 <p>Create professional, informative notifications with dynamic content, formatting, and data enrichment. This notebook covers Jinja templating, Slack Block Kit, Teams Adaptive Cards, and data enrichment patterns.</p>
@@ -239,7 +239,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>Message Structure</h3>
-<pre><code>[1] SEVERITY INDICATOR + TITLE
+<pre><code class="language-text">[1] SEVERITY INDICATOR + TITLE
 [2] Key metrics/impact
 [3] Affected entities
 [4] Action button/link
@@ -290,7 +290,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Variable Access</h3>
 <pre><code class="language-jinja">{{ event()[&quot;event.name&quot;] }}         {# Direct field access #}
 {{ event().get(&quot;field&quot;) or &quot;default&quot; }} {# With default value; also covers a present-but-null field #}
-{{ result(&quot;task_name&quot;).output }}    {# Previous task result #}
+{{ result(&quot;task_name&quot;) }}           {# Previous task result; its fields depend on the task type #}
 {{ environment().url }}              {# Environment URL #}
 {{ problem_link() }}                 {# Link to the problem (Problem trigger only) #}
 {{ now() }}                          {# Current timestamp #}
@@ -413,9 +413,9 @@ blocks:
 <p><a id="teams-adaptive-card-templates"></a></p>
 <h2>4. Teams Adaptive Card Templates</h2>
 <h3>Full-Featured Alert Card</h3>
-<p>The Microsoft Teams <strong>Send message</strong> action (<code>dynatrace.msteams:send-message</code>) takes the card as Adaptive Card JSON in its <code>message</code> field, with the connection in <code>connectionId</code>; alternatively, <code>selectTemplate</code> picks <em>&quot;A pre-defined AdaptiveCard used as a message.&quot;</em> The connection is a Power Automate webhook (<em>&quot;Office 365 webhooks will stop working.&quot;</em>), and its host must be allowed under External requests (see Prerequisites). The card below is written as YAML for readability: convert it to JSON and paste it into <code>message</code>. Use Dynatrace expressions, as here; the docs say <em>&quot;We don't support Adaptive Cards Template Language templating&quot;</em>.</p>
+<p>The Microsoft Teams <strong>Send message</strong> action (<code>dynatrace.msteams:send-message</code>) takes the card as Adaptive Card JSON in its <code>message</code> field, with the webhook connection chosen in its <strong>Connection</strong> input (Dynatrace's sample workflow YAML stores it under the key <code>connectionId</code>); alternatively, <code>selectTemplate</code> picks <em>&quot;A pre-defined AdaptiveCard used as a message.&quot;</em> The connection is a Power Automate webhook (<em>&quot;Office 365 webhooks will stop working.&quot;</em>), and its host must be allowed under External requests (see Prerequisites). The card below is written as YAML for readability: convert it to JSON and paste it into <code>message</code>. Use Dynatrace expressions, as here; the docs say <em>&quot;We don't support Adaptive Cards Template Language templating&quot;</em>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/microsoft-teams">Microsoft Teams Connector (DT docs)</a>; <a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml">threat-detection-notification-sender.yaml (Dynatrace GitHub)</a> — <em>&quot;action: dynatrace.msteams:send-message&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/microsoft-teams">Microsoft Teams Connector (DT docs)</a> — <em>&quot;The Webhook connection used for sending messages.&quot;</em>; <a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml">threat-detection-notification-sender.yaml (Dynatrace GitHub)</a> — <em>&quot;action: dynatrace.msteams:send-message&quot;</em>, <em>&quot;connectionId:&quot;</em>.</sub></p>
 </blockquote>
 <pre><code class="language-yaml"># Adaptive Card for the Send message task's `message` (as JSON)
 card:
@@ -487,7 +487,7 @@ async function runQuery(query) {
 export default async function () {
   const event = (await execution()).params.event;   // trigger payload
   // Get recent error logs for the root-cause entity. root_cause_entity_id can be any
-  // entity type (on the validation tenant only ~6% were services), so match the field for its type.
+  // entity type (on the validation tenant, 7 days to 12/08/2026, about 12% were services), so match the field for its type.
   const rootCause = event.root_cause_entity_id;
   
   if (!rootCause) {
@@ -642,7 +642,7 @@ export default async function () {
 fetch dt.system.events, from:-7d
 | filter event.kind == &quot;WORKFLOW_EVENT&quot;
 | filter event.type == &quot;ACTION_EXECUTION&quot;
-| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.servicenow&quot;})
+| filter in(dt.automation_engine.action.app, {&quot;dynatrace.email&quot;, &quot;dynatrace.slack&quot;, &quot;dynatrace.msteams&quot;, &quot;dynatrace.servicenow&quot;})
 | filter dt.automation_engine.state.is_final == true
 | summarize {executions = count(), avg_ms = avg(duration) / 1ms, p95_ms = percentile(duration, 95) / 1ms}, by:{dt.automation_engine.action.function}
 | sort p95_ms desc

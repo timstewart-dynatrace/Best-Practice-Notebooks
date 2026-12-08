@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook distills every actionable best practice from the CLOUD series (CLOUD-01 through CLOUD-08) into priority-ranked tables of recommended starting configurations. Each entry gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -296,7 +296,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>15</td>
 <td>Account for CloudWatch metric delays in alert windows</td>
-<td>Standard metrics: 5–10 min delay. Set alert evaluation window ≥ 15 min for cloud metrics</td>
+<td>Standard metrics: about 5–10 min delay (planning estimate, CLOUD-02). Set alert evaluation window ≥ 15 min for cloud metrics</td>
 <td>Critical</td>
 <td>CLOUD-02</td>
 </tr>
@@ -436,8 +436,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>28</td>
-<td>Use Cloud Monitoring metrics scope for multi-project</td>
-<td>Aggregate metrics from multiple projects into a single metrics scope rather than separate integrations</td>
+<td>Scale one GCP integration across projects</td>
+<td>Clouds-app connection: grant the service account viewer roles at folder or organization level, so one connection covers every project beneath. <code>dynatrace-gcp-monitor</code>: aggregate the projects into one Cloud Monitoring metrics scope and set <code>scopingProjectSupportEnabled: true</code></td>
 <td>Optional</td>
 <td>CLOUD-06</td>
 </tr>
@@ -596,7 +596,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>45</td>
 <td>Set alert evaluation window longer than metric delay</td>
-<td>Cloud metric delay: 5–10 min. Minimum evaluation window for Lambda alerts: 15 min</td>
+<td>Cloud metric delay (planning estimate, CLOUD-02): 5–10 min. Minimum evaluation window for Lambda alerts: 15 min</td>
 <td>Critical</td>
 <td>CLOUD-02</td>
 </tr>

@@ -1,6 +1,6 @@
 # OPLOGS-04: Buckets & Data Governance
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/06/2026
 
 ## Strategic Storage Management for OpenPipeline Logs
 This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.
@@ -425,6 +425,7 @@ fetch logs, from: now() - 24h
 
 ```dql
 // Identify high-volume low-value logs
+// k8s.workload.name is not set on every log; a row with an empty workload counts the logs without it, so check its share
 fetch logs, from: now() - 24h
 | filter loglevel == "DEBUG" OR loglevel == "INFO"
 | fieldsAdd content_bytes = stringLength(content)
@@ -463,7 +464,7 @@ fetch logs, from: now() - 7d
 | summarize {
     total_logs = count(),
     unique_sources = countDistinct(dt.openpipeline.source),
-    debug_pct = round((countIf(loglevel == "DEBUG") * 100.0) / count(), decimals: 1),
+    debug_pct = round((countIf(loglevel == "DEBUG" OR loglevel == "TRACE") * 100.0) / count(), decimals: 1),
     error_pct = round((countIf(status == "ERROR") * 100.0) / count(), decimals: 1)
   }, by: {dt.system.bucket}
 | sort total_logs desc

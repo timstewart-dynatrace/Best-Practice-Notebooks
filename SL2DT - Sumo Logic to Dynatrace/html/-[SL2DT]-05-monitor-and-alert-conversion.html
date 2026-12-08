@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-05: Monitor &amp; Alert Conversion</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 5 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 5 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> rebuild Sumo Monitors in Dynatrace, choosing the right target for each (a custom alert, a Workflow with a DQL threshold, or — on the classic surface — a metric event). This is the notebook where the biggest fidelity-vs-better-approach decisions happen.</p>
@@ -187,14 +187,17 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Dynatrace access</strong></td>
-<td>Platform token or OAuth client with <code>settings:objects:write</code> (custom alerts are Settings objects), <code>automation:workflows:write</code>, and <code>iam:service-users:use</code> (custom alerts that run as a service user) or <code>davis:analyzers:execute</code>; plus Grail read access to the data each alert queries (for example <code>storage:buckets:read</code>, <code>storage:metrics:read</code>, <code>storage:logs:read</code>, and <code>storage:events:read</code> for the § 8 <code>dt.davis.problems</code> query)</td>
+<td>Platform token or OAuth client with <code>settings:schemas:read</code>, <code>settings:objects:read</code> and <code>settings:objects:write</code> (custom alerts are Settings objects), <code>automation:workflows:write</code>, and <code>iam:service-users:use</code> (custom alerts that run as a service user) or <code>davis:analyzers:execute</code>; plus Grail read access to the data each alert queries (for example <code>storage:buckets:read</code>, <code>storage:metrics:read</code>, <code>storage:logs:read</code>, and <code>storage:events:read</code> for the § 8 <code>dt.davis.problems</code> query)</td>
 </tr>
 <tr>
 <td><strong>Prior reading</strong></td>
-<td>SL2DT-04 for query translations; OPLOGS-09 for log-based alert patterns</td>
+<td>SL2DT-04 for query translations; OPLOGS-99 § 8 (Monitoring &amp; Alerting) for log-based alert patterns</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api">Set up anomaly detectors via API (DT docs)</a> — <em>&quot;You need the following permissions to be able to set up custom alerts using API: settings:schemas:read settings:objects:read&quot;</em></sub></p>
+</blockquote>
 <p><a id="outputs"></a></p>
 <h2>1. What You'll Produce</h2>
 <table>
@@ -333,7 +336,7 @@ For environments where SVG doesn't render
 </blockquote>
 <h3>Sumo outlier → custom alert example</h3>
 <p><strong>Sumo:</strong></p>
-<pre><code>_sourceCategory=prod/api | timeslice 1m | count | outlier _count window=10 threshold=3
+<pre><code class="language-sumoql">_sourceCategory=prod/api | timeslice 1m | count | outlier _count window=10 threshold=3
 </code></pre>
 <p><strong>Dynatrace:</strong></p>
 <ol>
@@ -370,7 +373,7 @@ For environments where SVG doesn't render
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-processing/lma-log-metrics">Log metrics (DT docs)</a> — <em>&quot;All metrics based on a log monitoring query have a metric key with the <code>log.</code> prefix.&quot;</em>, <em>&quot;A created log metric is available only when new log data is ingested.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/metric-extraction">Metric extraction (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Classic path — metric events</h3>
-<p>Tenants that already manage alerting as classic metric events (<code>builtin:anomaly-detection.metric-events</code>) can keep that surface; it evaluates Metrics Classic keys, not DQL. An adaptive or seasonal model there needs a <code>METRIC_SELECTOR</code> query definition — <em>&quot;Metric key based query definitions only support static thresholds&quot;</em> — and every model needs its full set of sample counts plus an event template. New monitors in this migration should use custom alerts (above).</p>
+<p>Tenants that already manage alerting as classic metric events (<code>builtin:anomaly-detection.metric-events</code>) can keep that surface; it evaluates Metrics Classic keys, not DQL. An adaptive or seasonal model there needs a <code>METRIC_SELECTOR</code> query definition — <em>&quot;Metric-key-based query definitions only support static thresholds&quot;</em> — and every model needs its full set of sample counts plus an event template. New monitors in this migration should use custom alerts (above).</p>
 <pre><code class="language-json">{
   &quot;schemaId&quot;: &quot;builtin:anomaly-detection.metric-events&quot;,
   &quot;scope&quot;: &quot;environment&quot;,
@@ -638,7 +641,7 @@ timeseries c = sum(log.sumo.api_error_count), from:-1h, by:{dt.entity.host}
 <h2>7. Handling Rare Alert Classes</h2>
 <h3>Missing Data Alerts</h3>
 <p>Sumo:</p>
-<pre><code>_sourceCategory=prod/heartbeat | count
+<pre><code class="language-sumoql">_sourceCategory=prod/heartbeat | count
 | where _count == 0
 </code></pre>
 <p>Dynatrace Workflow:</p>
@@ -665,9 +668,9 @@ timeseries c = sum(log.sumo.api_error_count), from:-1h, by:{dt.entity.host}
 <p>An ungrouped <code>summarize c = count()</code> returns one record with <code>c = 0</code> when nothing matches, so the second clause is the one that fires; the <code>length == 0</code> clause treats an empty result as missing data too, instead of erroring.</p>
 <h3>Change Detection Alerts</h3>
 <p>Sumo:</p>
-<pre><code>_sourceCategory=audit | logcompare timeshift=24h
+<pre><code class="language-sumoql">_sourceCategory=audit | logcompare timeshift=24h
 </code></pre>
-<p>Dynatrace: Change detection or two-fetch comparison workflow. See OPLOGS-08.</p>
+<p>Dynatrace: Change detection or two-fetch comparison workflow.</p>
 <h3>Multi-Metric Correlation</h3>
 <p>Sumo: two separate monitors with same target; Dynatrace: one Workflow with two DQL tasks + AND condition.</p>
 <p><a id="tuning"></a></p>

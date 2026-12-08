@@ -1,6 +1,6 @@
 # ORGNZ-10: Advanced Segment Definitions
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 10 of 10 | **Created:** February 2026 | **Last Updated:** 12/03/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 10 of 10 | **Created:** February 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -58,14 +58,14 @@ Segment filter conditions define which data a segment includes. Understanding th
 |----------|---------|-------|
 | `=` (equals) | `k8s.namespace.name = "production"` | Exact match, best performance |
 | `starts-with` | `dt.host_group.id = $platform*` | Prefix match with wildcard `*` |
-| `IN` | `k8s.namespace.name IN ("prod", "staging")` | Match any value in list |
+| `in` | `k8s.namespace.name in ("prod", "staging")` | Match any value in list |
 
 > **No exclusions.** The [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) page states *"Only operators `=`, and `in()` are supported."* — there is no not-equals or `NOT IN`, so a segment cannot exclude values. Name what to include instead, or push the exclusion into ingest enrichment so the data carries a field you can include on.
 >
 > **Important — operator availability depends on data type:**
 > - The underlying operator set is **`=` and `in()`** only. `starts-with`, `contains`, and `ends-with` are not separate operators — they are expressed by placing a **wildcard `*` inside the value** (`"prefix*"`, `"*text*"`, `"*suffix"`).
 > - **Signal data includes** (logs, spans, events, metrics) accept wildcards freely, so all three matching modes are available.
-> - **Classic entity includes** (`dt.entity.*`; legacy, avoid in new segments, §2): `entity.name` supports **starts-with only** (`entity.name = "payment*"`); contains and ends-with are not supported on any classic-entity property, and other entity *properties* support exact `equals` only. The [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) page: *"starts-with, contains, and ends-with are not supported"*, *"entity.name supports starts-with"*, *"Other properties only support equals"*. Tag conditions test **membership in the tag set** rather than a substring, so verify tag-based entity includes against your own tenant.
+> - **Classic entity includes** (`dt.entity.*`; legacy, avoid in new segments, §2): `entity.name` supports **starts-with only** (`entity.name = "payment*"`); contains and ends-with are not supported on any classic-entity property, and other entity *properties* support exact `equals` only. The [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) page: *"starts-with, contains, and ends-with are not supported"*, *"The only exception is entity.name, which supports starts-with"*, *"Other properties only support equals"*. Tag conditions test **membership in the tag set** rather than a substring, so verify tag-based entity includes against your own tenant.
 > - An asterisk may follow a variable name in a starts-with condition — `foo = $bar*`.
 >
 > For cross-signal consistency, prefer prefix-based naming conventions (e.g., `prod-web-tier` not `web-tier-prod`) so `starts-with` works everywhere.
@@ -432,9 +432,9 @@ There is no `HOST_GROUP` Smartscape node type. The host group is the `dt.host_gr
 | App | `primary_tags.app = $app` | Tag app at the source (see note) |
 | Stage | `primary_tags.stage = $stage` | Tag stage at the source (see note) |
 
-> **Note:** the documented way to use a variable with a wildcard is a trailing one, `$var*` (*"Asterisks are allowed to follow variable names in conditions for starts-with"*). That works for the dimension at the front of the name, here platform. A variable inside or at the end of a value (`contains` / `ends-with`) is not a documented form. For app and stage, set them as primary Grail tags at the source and build those variables from the tags, or order the name so the dimension you filter on comes first. Always test with the segment preview before deploying.
+> **Note:** the documented way to use a variable with a wildcard is a trailing one, `$var*` (*"Asterisks are allowed to follow variable names in conditions for starts-with"*). That works for the dimension at the front of the name, here platform. A variable inside or at the end of a value (`contains` / `ends-with`) is documented for the filter field (*"You can place the * before, after, or on both sides of a variable."*), but the Segment limits page names only the trailing `$var*`, so test it in the segment preview before relying on it in a segment. For app and stage, set them as primary Grail tags at the source and build those variables from the tags, or order the name so the dimension you filter on comes first. Always test with the segment preview before deploying.
 >
-> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — as quoted.</sub>
+> <sub>**Sources:** [Segment limits (DT docs)](https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits) — as quoted, [Filter field (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/ui-filter-field) — as quoted.</sub>
 
 ### Step 4: Validate Across Signal Types
 

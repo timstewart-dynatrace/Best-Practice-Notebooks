@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-06: Topology &amp; Entity Context</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Leveraging Entity Relationships in Log Analysis</h2>
 <p>This notebook explores how Dynatrace enriches logs with entity context (hosts, processes, services, Kubernetes) for topology-aware analysis.</p>
@@ -236,7 +236,7 @@ Relationships flow from infrastructure → application → kubernetes context.
 </tbody>
 </table>
 <blockquote>
-<p><strong>Classic entity fields are deprecated; Smartscape fields are the stable successors.</strong> In the semantic dictionary, <code>dt.entity.host</code>, <code>dt.entity.service</code>, <code>dt.entity.process_group</code>, <code>dt.entity.process_group_instance</code> and <code>dt.entity.kubernetes_cluster</code> are all marked <code>deprecated</code>. Their Smartscape counterparts — <code>dt.smartscape.host</code>, <code>dt.smartscape.service</code>, <code>dt.smartscape.process</code>, <code>dt.smartscape.k8s_cluster</code>, <code>dt.smartscape.k8s_pod</code> — are <code>stable</code> and already populated on logs. The queries below still use the classic fields because they keep working, but coverage of the two families is not identical (on the validation tenant over 15 minutes: 166k records with <code>dt.entity.host</code>, 156k with <code>dt.smartscape.host</code>). Run the coverage query below before you move a dashboard or alert to the Smartscape fields, and see FAQ-16 for the classic-to-Smartscape mapping.</p>
+<p><strong>Classic entity fields are deprecated; Smartscape fields are the stable successors.</strong> In the semantic dictionary, <code>dt.entity.host</code>, <code>dt.entity.service</code>, <code>dt.entity.process_group</code>, <code>dt.entity.process_group_instance</code> and <code>dt.entity.kubernetes_cluster</code> are all marked <code>deprecated</code>. Their Smartscape counterparts — <code>dt.smartscape.host</code>, <code>dt.smartscape.service</code>, <code>dt.smartscape.process</code>, <code>dt.smartscape.k8s_cluster</code>, <code>dt.smartscape.k8s_pod</code> — are <code>stable</code> in the semantic dictionary. On the validation tenant (12/06/2026) logs carried <code>dt.smartscape.host</code>, <code>dt.smartscape.process</code>, <code>dt.smartscape.service</code> and <code>dt.smartscape.container</code>, but no log record carried <code>dt.smartscape.k8s_cluster</code> or <code>dt.smartscape.k8s_pod</code>. For Kubernetes logs, use <code>k8s.cluster.name</code> / <code>k8s.pod.name</code>. The queries below still use the classic fields because they keep working, but coverage of the two families is not identical (on the validation tenant over 15 minutes: 166k records with <code>dt.entity.host</code>, 156k with <code>dt.smartscape.host</code>). Run the coverage query below before you move a dashboard or alert to the Smartscape fields, and see FAQ-16 for the classic-to-Smartscape mapping.</p>
 <p><sub><strong>Dictionary:</strong> <code>dt.entity.host</code> / <code>dt.entity.service</code> / <code>dt.entity.process_group</code> / <code>dt.entity.process_group_instance</code> / <code>dt.entity.kubernetes_cluster</code> (<code>deprecated</code>); <code>dt.smartscape.host</code> / <code>dt.smartscape.service</code> / <code>dt.smartscape.process</code> / <code>dt.smartscape.k8s_cluster</code> / <code>dt.smartscape.k8s_pod</code> (<code>stable</code>), read 10/02/2026.</sub></p>
 </blockquote>
 <h3>Kubernetes Context Fields</h3>
@@ -437,6 +437,7 @@ fetch logs, from: now() - 1h
 <h2>6. Cross-Entity Correlation</h2>
 <p>Use entity context to correlate logs across the topology.</p>
 <pre><code class="language-dql">// Full topology view: Cluster &gt; Namespace &gt; Pod &gt; Container
+// k8s.workload.name is not set on every log; a row with an empty workload counts the logs without it, so check its share
 fetch logs, from: now() - 1h
 | filter isNotNull(k8s.cluster.name)
 | summarize {log_count = count()}, by: {

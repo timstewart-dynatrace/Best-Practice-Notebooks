@@ -1,6 +1,6 @@
 # ADOPT-01: Observability Maturity Model
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 1 of 6 | **Created:** March 2026 | **Last Updated:** 11/26/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 1 of 6 | **Created:** March 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -223,7 +223,7 @@ fetch dt.entity.host, from:-24h
 // Frontends (web and mobile apps) are counted on Smartscape: on a tenant using the current RUM,
 // classic dt.entity.application returned 0 while smartscapeNodes "FRONTEND" returned 34
 // (validated 10/01/2026). Hosts, services and process groups stay on the classic surface here
-// because this is an inventory, and FAQ-16 explains why the two surfaces can disagree on counts.
+// because this is an inventory; the two surfaces can disagree on counts.
 // Every subquery carries from:-24h so all four counts cover the same window.
 
 ```
@@ -233,7 +233,7 @@ fetch dt.entity.host, from:-24h
 Mature organizations ingest multiple telemetry types. This query checks which data sources are actively flowing into Grail.
 
 ```dql
-// Check log ingestion volume over the last 24 hours
+// Count log records ingested over the last 24 hours (records, not billed GiB)
 fetch logs, from:-24h
 | summarize {log_count = count(), distinct_sources = countDistinct(log.source)}
 ```

@@ -1,6 +1,6 @@
 # MOBL-99: Best Practice Summary
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -41,7 +41,7 @@ Best practices for installing and configuring the Dynatrace mobile SDK across iO
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
-| 0 | Turn on the New Real User Monitoring Experience | Environment: Settings > Collect and capture > Real User Monitoring > Enablement and cost control > Mobile > **Enable RUM**; frontend: Settings > Enablement and cost control > **New Real User Monitoring Experience**. Without it the `user.events` / `user.sessions` queries return nothing | **Critical** | MOBL-02, MOBL-03 |
+| 0 | Turn on the New Real User Monitoring Experience | Environment: Settings > Collect and capture > Real User Monitoring > Enablement and cost control > Mobile > turn on **RUM**; frontend: the frontend's **Settings** tab > Enablement and cost control > turn on **RUM**. Needs OneAgent for Mobile 8.329+ (user actions 8.343+). Without it the `user.events` / `user.sessions` queries return nothing | **Critical** | MOBL-02, MOBL-03 |
 | 1 | Enable auto-start for production apps | iOS: `DTXAutoStart = true` in Info.plist; Android: `autoStart { applicationId(...); beaconUrl(...) }` inside a named configuration in the top-level Gradle build file | **Critical** | MOBL-02, MOBL-03 |
 | 2 | Keep crash reporting on | iOS: `DTXCrashReportingEnabled = true`; Android: on by default -- do not set `crashReporting(false)` | **Critical** | MOBL-02, MOBL-03 |
 | 3 | Use Swift Package Manager over CocoaPods for iOS | Add via Xcode: File > Add Package Dependencies | **Recommended** | MOBL-02 |
@@ -50,9 +50,11 @@ Best practices for installing and configuring the Dynatrace mobile SDK across iO
 | 6 | Use separate Application IDs for prod vs staging | Android: variant-specific configurations matched with `variantFilter`; iOS: different Info.plist per scheme | **Recommended** | MOBL-03 |
 | 7 | Never commit Application IDs or Beacon URLs to public repos | Store in environment variables or `local.properties` excluded from version control | **Critical** | MOBL-03 |
 | 8 | Enable hybrid monitoring for WebView apps | iOS: `DTXHybridApplication = true`; Android: `hybridWebView { enabled(true) }` | **Recommended** | MOBL-02, MOBL-03 |
-| 9 | For Flutter: use the downloaded `dynatrace.config.yaml` at project root | Apply it with `dart run dynatrace_flutter_plugin`, and start with `Dynatrace().start(MyApp())` | **Critical** | MOBL-04 |
+| 9 | For Flutter: use the downloaded `dynatrace.config.yaml` at project root | Apply it with `dart run dynatrace_flutter_plugin`, and start with `Dynatrace().start(MyApp())`; user opt-in mode is on by default — apply privacy options from your consent flow (MOBL-04, MOBL-09) | **Critical** | MOBL-04 |
 | 10 | For React Native: re-run `npx instrumentDynatrace` after config changes | Changing `dynatrace.config.js` does not auto-apply; the instrument command must re-run | **Critical** | MOBL-04 |
 | 11 | Verify both platforms report for cross-platform apps | Group `user.sessions` by `os.name` and confirm both Android and iOS sessions appear; list frontends with `smartscapeNodes "FRONTEND" \| filter frontend.type == "mobile"`. Classic equivalent: `fetch dt.entity.mobile_application, from:-30d` -- **not** `dt.entity.device_application`, which does not exist and returns zero rows | **Critical** | MOBL-04 |
+
+> <sub>**Sources:** [enable-rum-for-android-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends) and [enable-rum-for-ios-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends) (row 0) — *"Under Enablement and cost control , turn on RUM ."*, *"user actions require OneAgent for iOS version 8.343+"*; [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin) (row 9) — *"By default, the user opt-in mode is activated in the configuration."*</sub>
 
 <a id="crash-reporting-symbolication"></a>
 
@@ -84,7 +86,7 @@ Best practices for tracking user interactions accurately and meaningfully.
 |---|--------------|-----------------|----------|--------|
 | 1 | Instrument SwiftUI with the SwiftUI instrumentor | `brew install DTSwiftInstrumentor`, then `DTSwiftInstrumentor install`; add it to CI builds | **Critical** | MOBL-02, MOBL-05 |
 | 2 | Rely on Jetpack Compose auto-instrumentation | On by default from Android Gradle plugin 8.271; add `enterAction` / `leaveAction` only for business-level flows | **Critical** | MOBL-03, MOBL-05 |
-| 3 | Always call `leaveAction()` in a finally block | Forgetting to close an action inflates duration metrics and orphans child events | **Critical** | MOBL-03, MOBL-05 |
+| 3 | Always call `leaveAction()` in a finally block | Forgetting to close an action loses it (a custom action still open after 9 minutes is discarded) and orphans child events | **Critical** | MOBL-03, MOBL-05 |
 | 4 | Use descriptive, stable action names | `"Cart: Add Item"` not `"btn_click"` or `"button_42"` | **Critical** | MOBL-05 |
 | 5 | Never put dynamic values in action names | `"View Product Details"` not `"View Product #48291"` -- dynamic values cause cardinality explosion | **Critical** | MOBL-05 |
 | 6 | Never put user IDs or timestamps in action names | Creates infinite unique names, defeats grouping, and is a privacy risk | **Critical** | MOBL-05 |
@@ -177,15 +179,17 @@ Best practices for operationalizing mobile monitoring with dashboards and alerts
 | 1 | Include a crash-free rate single-value tile with color thresholds | Community starting bands: green > 99.5%, yellow 98-99.5%, red < 98% — tune to your baseline | **Critical** | MOBL-11 |
 | 2 | Organize dashboard: health at top, trends in middle, drill-down at bottom | Top: single-value tiles (crash rate, sessions); Middle: timeseries (trends); Bottom: tables (top crashes, slowest actions) | **Recommended** | MOBL-11 |
 | 3 | Add a dashboard variable for `frontend.name` | Lets stakeholders filter to their specific app | **Recommended** | MOBL-11 |
-| 4 | Set default time range to 24 hours with presets for 1h, 6h, 24h, 7d | Covers most operational use cases without excessive data scanning | **Recommended** | MOBL-11 |
+| 4 | Set the dashboard's default timeframe to 24 hours; viewers switch to 1h, 6h or 7d with the dashboard's own timeframe control | Covers most operational use cases without excessive data scanning | **Recommended** | MOBL-11 |
 | 5 | Alert on high crash rate | Davis anomaly detector on a DQL crash query (`characteristics.has_crash`), static threshold such as > 10 crashes per hour | **Critical** | MOBL-11 |
 | 6 | Alert on session volume drop | < 50% of rolling 7-day baseline, severity Warning | **Recommended** | MOBL-11 |
 | 7 | Alert on slow app launch | Average app start > 5 seconds over a 15-minute window, severity Warning | **Recommended** | MOBL-11 |
 | 8 | Alert on high HTTP error rate | > 5% of mobile requests returning 5xx, severity Critical | **Critical** | MOBL-11 |
 | 9 | Use Dynatrace Intelligence for adaptive baselines on performance metrics | Dynatrace Intelligence automatically learns patterns; add static thresholds only for hard SLA limits | **Recommended** | MOBL-11 |
-| 10 | Tag mobile app entities with `app-type: mobile` | Enables the Problem trigger's affected-entity tag filter for mobile-specific problems (or use the custom filter `matchesValue(affected_entity_ids, "MOBILE_APPLICATION-*")`) | **Recommended** | MOBL-11 |
+| 10 | Tag mobile app entities with `app-type: mobile` | Enables the Problem trigger's affected-entity tag filter for mobile-specific problems (or use the custom filter `matchesValue(affected_entity_ids, "MOBILE_APPLICATION-*")`; deprecated field, prefer the tag filter) | **Recommended** | MOBL-11 |
 | 11 | Create audience-specific dashboards | Developers: 5-min refresh, crash detail; QA: 15-min, crash-free rate by version; Executives: daily KPI snapshot | **Recommended** | MOBL-11 |
 | 12 | Break down crash rate by `app.short_version` after every release | Identifies if a specific release introduced a regression | **Critical** | MOBL-10, MOBL-11 |
+
+> <sub>**Dictionary:** `affected_entity_ids` (`deprecated`, on `davis.problem` and `davis.event`), read 12/07/2026 (row 10).</sub>
 
 <a id="sdk-performance-optimization"></a>
 
@@ -212,7 +216,7 @@ Best practices for custom business events, A/B testing, multi-app strategies, an
 | 2 | Send business events for conversion-critical interactions | Purchases, sign-ups, feature usage via `sendBizEvent()` with structured attributes | **Recommended** | MOBL-12 |
 | 3 | Report feature flag evaluations as business events | `event.type = "com.myapp.feature_flag"` with `feature.name` and `feature.variant` attributes | **Optional** | MOBL-12 |
 | 4 | Use nested actions for multi-step flows | Parent action wraps the full flow; child actions measure individual steps (validate, submit, confirm) | **Optional** | MOBL-12 |
-| 5 | For long-running actions, manage lifecycle explicitly | Call `leaveAction()` in completion handler or `finally` block; do not rely on auto-close timeout | **Critical** | MOBL-12 |
+| 5 | For long-running actions, manage lifecycle explicitly | Call `leaveAction()` in completion handler or `finally` block; do not rely on auto-close timeout; a custom action left open longer than 9 minutes is discarded (MOBL-12 § 2) | **Critical** | MOBL-12 |
 | 6 | Use consistent attribute names across iOS and Android business events | Same keys on both platforms enable unified DQL queries | **Recommended** | MOBL-12 |
 | 7 | Never include PII in business event attributes | No email addresses, phone numbers, or personal data in custom event payloads | **Critical** | MOBL-12 |
 | 8 | Use consistent naming prefixes for multi-app organizations | `"MyBrand Customer"`, `"MyBrand Driver"`, `"MyBrand Admin"` for easy DQL filtering | **Recommended** | MOBL-12 |

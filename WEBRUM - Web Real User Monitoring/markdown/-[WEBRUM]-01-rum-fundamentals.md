@@ -1,6 +1,6 @@
 # WEBRUM-01: Web RUM Fundamentals
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/01/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -8,13 +8,15 @@ Real User Monitoring (RUM) captures the actual experience of users interacting w
 
 ### Sprint 1.337 (April 2026): `frontend.name` Now Permission-Relevant
 
-Sprint 1.337 added `frontend.name` as a **permission-relevant field** on RUM metrics, sessions, and Smartscape entities in Grail. This means IAM policies can now scope record-level and field-level access by frontend application, eliminating the need to split RUM data into separate buckets purely for access control.
+Sprint 1.337 added `frontend.name` as a **permission-relevant field** on RUM metrics and Smartscape entities in Grail. This means IAM policies can now scope record-level and field-level access by frontend application, eliminating the need to split RUM data into separate buckets purely for access control.
 
 Practical impact for WEBRUM authors:
 
 - When you instrument a new application, choose `frontend.name` deliberately — it now drives **both observability** (queries, dashboards, segments) **and access control** (which teams can see the data).
 - Stable, hyphenated identifiers work best: `checkout-web`, `account-web`, `public-marketing`. Avoid spaces, version numbers in the name, or environment suffixes (those belong on `dt.security_context` or environment fields).
 - Existing tenants automatically gain the field — no re-instrumentation required. Update IAM policies (see **IAM-04 § Sprint 1.337**) to take advantage.
+
+> <sub>**Sources:** [SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — *"You can now use the frontend.name field for metrics and Smartscape in your access control policies."*</sub>
 
 ---
 
@@ -95,7 +97,7 @@ Dynatrace RUM data is organized into a hierarchical model:
 | Level | Data Object | Description |
 |-------|-------------|-------------|
 | 1 | Application | Web app monitored by RUM JS agent |
-| 2 | User Session (user.sessions) | One complete visit |
+| 2 | User Session (user.sessions) | One complete visit; a web session can span several frontends (Application N : M User Session) |
 | 3 | User Event (user.events) | Navigation, page summary, user action, request, or error |
 | 4 | Event Fields | Timing (performance.*, lcp.*), errors (error.type, error.reason), requests |
 For environments where SVG doesn't render
@@ -126,7 +128,7 @@ SaaS 1.344 (released 07/27/2026, with a **staged tenant rollout from 07/29/2026*
 
 Three details worth knowing before you use the node:
 
-- **`name` vs `frontend.name`.** `name` is the display name (`Beta - Elevate`); `frontend.name` is the normalized form determined at ingest (`Beta_-_Elevate`). Use `name` for reporting, `frontend.name` when matching against ingest-side configuration.
+- **`name` vs `frontend.name`.** `name` is the display name (for example `Beta - Shop`); `frontend.name` is the normalized form determined at ingest (`Beta_-_Shop`). Use `name` for reporting, `frontend.name` when matching against ingest-side configuration.
 - **`id_classic` is the join key.** It holds the `APPLICATION-*` id (or `MOBILE_APPLICATION-*` for a mobile app), so dashboards and saved queries still written against `dt.entity.application` can be reconciled with migrated ones.
 - **`frontend.type` is listed in the model's own `fields` array** (Semantic Dictionary, read 11/30/2026), so a dictionary lookup confirms the discriminator before you filter on it.
 
@@ -163,15 +165,15 @@ Every session and user event carries `dt.rum.user_type`. Its documented values a
 
 ### Tagging this producer — primary Grail tags on RUM data
 
-RUM data *"enters Dynatrace through the rumagent ingest source, which offers no at-source tag configuration."* Ingest enrichment rules don't reach it either, so team, app and security-context values are set with an OpenPipeline **DQL processor** keyed on `frontend.name`:
+RUM data *"enters Dynatrace through the rumagent ingest source. Tagging for RUM data cannot be configured at source."* Ingest enrichment rules don't reach it either, so team, app and security-context values are set with an OpenPipeline **DQL processor** keyed on `frontend.name`:
 
-- **Add it in every RUM scope.** User events, Smartscape events, Events, Davis events, Business events and Timeseries — *"Each scope is independent."* Put the processor in a base pipeline (pipeline groups) so the tag exists before any team pipeline runs.
+- **Add it in every RUM scope.** User events, Smartscape events, Events, Davis events, Business events and Metrics — *"Each scope is independent."* Put the processor in a base pipeline (pipeline groups) so the tag exists before any team pipeline runs.
 - **Guard it.** Match on `isNotNull(frontend.name) and isNull(primary_tags.team)`, so a value set earlier is not overwritten.
 - **User sessions are different.** `frontend.name` is an array there, *"because a web session can span multiple web frontends"*. Match with `arrayContains(frontend.name, "<frontend>")`; a session that crossed two teams' frontends carries both team values, so query it with `matchesValue(primary_tags.team, "<team>")`, not `==`.
 
 The same path applies to mobile apps (OneAgent for Mobile). FAQ-26 § 5.7 has the full pattern.
 
-> <sub>**Sources:** [Enrich RUM telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-rum) — *"RUM data from web frontends (RUM JavaScript) and mobile apps (OneAgent for Mobile) enters Dynatrace through the rumagent ingest source, which offers no at-source tag configuration."* and *"Each scope is independent."*; [Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws) — RUM step, User sessions matching condition.</sub>
+> <sub>**Sources:** [Enrich RUM telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-rum) — *"RUM data from web frontends (RUM JavaScript) and mobile apps (OneAgent for Mobile) enters Dynatrace through the rumagent ingest source. Tagging for RUM data cannot be configured at source."* and *"Each scope is independent."*; [Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws) — RUM step, User sessions matching condition.</sub>
 
 <a id="exploring-user-sessions"></a>
 
@@ -250,7 +252,7 @@ User actions represent individual interactions within a session. In New RUM each
 
 Let's explore the most common user actions:
 
-> **`dt.rum.application.id` is being deprecated (Semantic Dictionary 1.348, released 08/25/2026).** It moves from `stable` to `deprecated`. This series used to group by it; the per-application queries now group and filter by `frontend.name`, the stable primary field *"present on every user event and user session"* (corrected 10/14/2026). The change is still worth knowing if your own queries use the ID.
+> **`dt.rum.application.id` is deprecated.** The User events semantic-dictionary page marks it *"deprecated Replaced with dt.rum.instrumentation.id"*. This series used to group by it; the per-application queries now group and filter by `frontend.name`, the stable primary field *"present on every user event and user session"* (corrected 10/14/2026). The change is still worth knowing if your own queries use the ID.
 >
 > **Deprecated is not removed.** Every query in this series keeps working; a deprecated field is a signal about where to point *new* work, not a break. Read 11/22/2026 on the validation tenant: its dictionary now returns `deprecated` for this field and lists the successor `dt.rum.instrumentation.id` as `experimental`.
 >

@@ -1,6 +1,6 @@
 # DBMON-02: SQL Database Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ This notebook focuses on monitoring relational SQL databases with Dynatrace. You
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail (Managed has no Grail, so these DQL cells do not run there) |
 | **OneAgent** | Deployed on application hosts with SQL database clients |
-| **Permissions** | `storage:spans:read`, `storage:entities:read`, `storage:buckets:read` |
+| **Permissions** | `storage:spans:read`, `storage:entities:read`, `storage:metrics:read`, `storage:buckets:read` |
 | **Data** | Application traffic generating SQL database calls (PostgreSQL, MySQL, MS SQL, or Oracle) |
 | **Prior Reading** | DBMON-01: Database Monitoring Fundamentals |
 
@@ -117,7 +117,7 @@ fetch spans, from:-6h
 
 ## 3. Slow Query Detection
 
-Slow queries are the most common cause of database-related performance problems. A query is considered "slow" relative to its own baseline or an absolute threshold. We use both approaches below.
+In community practice, slow queries are among the most frequently reported causes of database-related performance problems; verify against your own data. A query is considered "slow" relative to its own baseline or an absolute threshold. We use both approaches below.
 
 ```dql
 // dt.service.name: dt.entity.service is deprecated in the semantic dictionary (dt.service.name is stable).

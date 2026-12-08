@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-07: Step 7 — Migrate Logs, Tags &amp; Drop Rules</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/20/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> complete Wave 5 — reconfigure log forwarders to ship to Dynatrace, apply OpenPipeline parsing/drop/enrichment rules, and confirm cost-optimization patterns are working.</p>
@@ -254,7 +254,7 @@ python3 migrate.py migrate --list-components
 | summarize records = count(), by:{dt.system.bucket}
 | sort records desc
 </code></pre>
-<p>Compare against NR's <code>SELECT count(*) FROM Log SINCE 1 day ago</code>. Volumes should match within ±5%.</p>
+<p>Compare against NR's <code>SELECT count(*) FROM Log SINCE 1 day ago</code>. Exclude the classes your Dynatrace drop rules discard (NR2DT-03 §5) from the NR count as well: Dynatrace-only drops make the Dynatrace volume lower by design. Investigate any gap you cannot explain.</p>
 <h3>Drop rule effectiveness</h3>
 <p>Confirm dropped patterns are being filtered. Use the <strong>same matcher as the drop rule</strong> (NR2DT-03 §5 drops <code>matchesValue(content, &quot;*GET /health*&quot;)</code>):</p>
 <pre><code class="language-dql">// Same matcher as the drop rule: n should be 0 once the rule is active
@@ -294,7 +294,7 @@ fetch logs, from:-1h
 <ul>
 <li>[ ] All log forwarders reconfigured to DT</li>
 <li>[ ] OpenPipeline parsing, drop, and enrichment rules applied</li>
-<li>[ ] W5 volume parity validated (±5% vs NR)</li>
+<li>[ ] W5 volume parity validated against NR (dropped classes excluded, every gap explained)</li>
 <li>[ ] Drop rules confirmed working (target patterns absent)</li>
 <li>[ ] Tag enrichment producing expected attributes on ingested data</li>
 </ul>

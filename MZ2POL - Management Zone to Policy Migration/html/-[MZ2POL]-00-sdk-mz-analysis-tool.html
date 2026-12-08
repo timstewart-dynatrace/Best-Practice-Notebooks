@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-00: SDK Management Zone Analysis Tool</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 1 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 1 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Purpose:</strong> Export every management-zone rule, measure how each zone is used, and check whether the <strong>data</strong> — not just the entities — carries the context the replacements need. The output feeds MZ2POL-03 (classification), MZ2POL-11 (rule translation) and the MZ2POL-14 workshop.</p>
@@ -483,8 +483,8 @@ timeseries q = sum(dt.sfm.server.management_zones.queries_counter), from:-90d, b
 | sort queries_90d desc
 | limit 200
 </code></pre>
-<p>On the validation tenant (10/13/2026) this returned per-zone counts ranging from about 504,000 queries down to 3 in 90 days.</p>
-<p><strong>A non-zero count does not prove that people need the zone.</strong> The counter records queries, not who sent them — dashboards on auto-refresh, API scripts and scheduled reports count too. On the validation tenant three zones showed almost identical 90-day counts (about 297,700 each), the pattern of one automated caller rather than of people. Find the caller before treating a zone as in use.</p>
+<p>On the validation tenant this returned per-zone counts ranging from about 448,000 queries down to 2 in 90 days (12/06/2026; on 10/13/2026 the range was about 504,000 down to 3). The counts move with the tenant and the window.</p>
+<p><strong>A non-zero count does not prove that people need the zone.</strong> The counter records queries, not who sent them — dashboards on auto-refresh, API scripts and scheduled reports count too. On the validation tenant three zones showed almost identical 90-day counts (about 328,400 each on 12/06/2026), the pattern of one automated caller rather than of people. Find the caller before treating a zone as in use.</p>
 <p>The metric is a self-monitoring metric observed on that tenant rather than a documented API; if it returns nothing on yours, check it exists with <code>metrics | filter metric.key == &quot;dt.sfm.server.management_zones.queries_counter&quot;</code> before treating the result as &quot;no usage&quot;.</p>
 <hr />
 <p><a id="entity-counts-by-management-zone"></a></p>
@@ -588,11 +588,12 @@ fetch dt.entity.cloud_application_namespace, from:-7d
 | limit 30
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;K8S_NAMESPACE&quot;
+//   smartscapeNodes &quot;K8S_NAMESPACE&quot;, from:-7d
 //   | fields namespace = name, id
 //   | sort namespace asc
 //   | limit 30
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 </code></pre>
 <hr />

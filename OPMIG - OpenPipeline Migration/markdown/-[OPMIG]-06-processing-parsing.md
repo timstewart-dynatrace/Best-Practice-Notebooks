@@ -1,6 +1,6 @@
 # OPMIG-06: Processing, Parsing & Transformation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ---
 
@@ -50,7 +50,7 @@ By completing this notebook, you will:
 
 ## Processing Stage Overview
 
-Masking, dropping, parsing and transformation are processors in the **Processing** stage — the first stage of every pipeline. The remaining stages (Smartscape node and edge, Permission, Product and Cost allocation, Bucket assignment, Metric extraction, Davis, Data extraction) follow in a fixed order that you cannot change; OPMIG-02 § *Understanding Processing Order* has the full ten-stage table. This notebook covers the Processing stage; OPMIG-07 covers extraction.
+Masking, dropping, parsing and transformation are processors in the **Processing** stage — the first stage of every pipeline. The remaining stages (Smartscape node and edge, Permission, Product and Cost allocation, Bucket assignment, Metric extraction, Alerts (Davis before SaaS 1.351), Data extraction) follow in a fixed order that you cannot change; OPMIG-02 § *Understanding Processing Order* has the full ten-stage table. This notebook covers the Processing stage; OPMIG-07 covers extraction.
 
 ### Processor Execution Order
 
@@ -58,7 +58,7 @@ Within the Processing stage, processors execute in the order they're defined, an
 
 > 💡 **Best Practice:** Order processors logically — mask first, drop second, then parse, then enrich with computed fields based on parsed values.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
 
 ---
 
@@ -312,7 +312,7 @@ parse content, """
 ### Apache/Nginx Access Logs
 
 **Sample log:**
-```
+```text
 192.168.1.100 - - [12/Dec/2024:10:30:45 +0000] "GET /api/users HTTP/1.1" 200 1234
 ```
 
@@ -324,7 +324,7 @@ parse content, "IPADDR:client_ip SPACE '-' SPACE LD:user SPACE '[' LD:log_time '
 ### Key-Value Logs
 
 **Sample log:**
-```
+```text
 userId=12345, action=login, status=success, duration=150ms
 ```
 
@@ -341,7 +341,7 @@ parse content, "LD? 'userId=' INT:user_id"
 ### Flexible User ID Extraction
 
 **Sample logs with varying formats:**
-```
+```text
 Processing request for user=john123
 User userId=john123 authenticated
 Request from user_id=john123 received
@@ -363,7 +363,7 @@ parse content, "TIMESTAMP('dd/MMM/yyyy:HH:mm:ss Z'):apache_time"
 ### Optional Fields
 
 **Sample log:**
-```
+```text
 Request to server:8080 completed
 Request to server completed
 ```
@@ -595,7 +595,7 @@ filter {
 **OpenPipeline:**
 1. Drop processor: `loglevel == "DEBUG"`
 2. DQL parse: `parse content, "TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts SPACE LD:level SPACE DATA:msg"`
-   This matches only timestamps with milliseconds: on `2024-12-12T10:30:45Z INFO started ok` every field parses to null. `ISO8601:ts` in place of the `TIMESTAMP(…)` matcher parses that form (and returns null on the millisecond form), so sources that emit both need one parse for each (validation tenant, 11/29/2026).
+   This matches only timestamps with exactly three fraction digits: on `2024-12-12T10:30:45Z INFO started ok` every field parses to null. `ISO8601:ts` in place of the `TIMESTAMP(…)` matcher parses that form (and returns null on the millisecond form), so no single matcher covers both forms (validation tenant, 11/29/2026). Six-digit fractions fail the same way: on `2024-12-12T10:30:45.123456Z INFO started ok` every field is null. `TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSZ'):ts` reads that line, but it also matches `.123Z` and reads it as `.000Z`, so never use it alone on millisecond lines. One parse handles all three forms: `parse content, "(ISO8601:ts | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSZ'):ts) SPACE LD:level SPACE DATA:msg"`, with the `.SSSZ` alternative before the `.SSSSSSZ` one. Microseconds are truncated to milliseconds (validation tenant, 12/04/2026).
 3. DQL add: `fieldsAdd env = "production"`
 
 ---
@@ -657,7 +657,7 @@ Drop processors remove records from the pipeline before storage.
 
 ### Drop Processor Configuration
 
-```
+```text
 Processor Type: Drop
 Name: Drop debug logs
 Matching Condition: loglevel == "DEBUG"
@@ -665,7 +665,7 @@ Matching Condition: loglevel == "DEBUG"
 
 ### Combining Drop Conditions
 
-```
+```text
 // Drop all non-essential logs; never drop error-level records (OPMIG-99)
 (loglevel == "DEBUG" 
   OR loglevel == "TRACE" 
@@ -757,6 +757,8 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Parsing success rate by pipeline
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {
@@ -778,6 +780,8 @@ fetch logs, from: now() - 1h
 ```dql
 // Verify specific parsed fields exist
 // Replace 'your_field' with fields your parsing should create
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {
@@ -838,7 +842,7 @@ Dynatrace provides a **DPL Architect** tool for building and testing patterns:
 ### Pipeline: `application-logs`
 
 **Processor 1: Drop Debug (Drop)**
-```
+```text
 Matching: (loglevel == "DEBUG" OR matchesValue(content, "*[DEBUG]*")) AND NOT (status == "ERROR")
 ```
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-03: Monaco Configuration-as-Code</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/21/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <p>Monaco (Monitoring as Code) is Dynatrace's official CLI tool for configuration management. It uses YAML files to define configurations and supports version control, CI/CD integration, and multi-environment deployments.</p>
 <hr />
@@ -353,7 +353,7 @@ export DT_PLATFORM_TOKEN=&quot;&lt;your-platform-token&gt;&quot;   # SLOs, workf
 <p><a id="project-structure"></a></p>
 <h2>3. Project Structure</h2>
 <h3>Recommended Layout</h3>
-<pre><code>dynatrace-config/
+<pre><code class="language-text">dynatrace-config/
 ├── manifest.yaml              # Projects and target environments (environmentGroups)
 └── projects/
     └── my-project/
@@ -515,26 +515,20 @@ environmentGroups:
   &quot;name&quot;: &quot;{{ .name }}&quot;,
   &quot;rules&quot;: [
     {
-      &quot;type&quot;: &quot;SERVICE&quot;,
       &quot;enabled&quot;: true,
-      &quot;conditions&quot;: [
-        {
-          &quot;key&quot;: {
-            &quot;type&quot;: &quot;STATIC&quot;,
-            &quot;attribute&quot;: &quot;SERVICE_TAGS&quot;
-          },
-          &quot;comparisonInfo&quot;: {
-            &quot;type&quot;: &quot;TAG&quot;,
+      &quot;type&quot;: &quot;ME&quot;,
+      &quot;attributeRule&quot;: {
+        &quot;entityType&quot;: &quot;SERVICE&quot;,
+        &quot;serviceToHostPropagation&quot;: false,
+        &quot;serviceToPGPropagation&quot;: false,
+        &quot;conditions&quot;: [
+          {
+            &quot;key&quot;: &quot;SERVICE_TAGS&quot;,
             &quot;operator&quot;: &quot;EQUALS&quot;,
-            &quot;value&quot;: {
-              &quot;context&quot;: &quot;CONTEXTLESS&quot;,
-              &quot;key&quot;: &quot;environment&quot;,
-              &quot;value&quot;: &quot;production&quot;
-            },
-            &quot;negate&quot;: false
+            &quot;tag&quot;: &quot;environment:production&quot;
           }
-        }
-      ]
+        ]
+      }
     }
   ]
 }
@@ -557,15 +551,30 @@ environmentGroups:
   &quot;name&quot;: &quot;{{ .name }}&quot;,
   &quot;rules&quot;: [
     {
-      &quot;type&quot;: &quot;SERVICE&quot;,
       &quot;enabled&quot;: true,
+      &quot;type&quot;: &quot;ME&quot;,
       &quot;valueFormat&quot;: &quot;{Service:DetectedName}&quot;,
-      &quot;propagationTypes&quot;: [&quot;SERVICE_TO_PROCESS_GROUP_LIKE&quot;],
-      &quot;conditions&quot;: []
+      &quot;valueNormalization&quot;: &quot;Leave text as-is&quot;,
+      &quot;attributeRule&quot;: {
+        &quot;entityType&quot;: &quot;SERVICE&quot;,
+        &quot;serviceToHostPropagation&quot;: false,
+        &quot;serviceToPGPropagation&quot;: true,
+        &quot;conditions&quot;: [
+          {
+            &quot;key&quot;: &quot;SERVICE_TAGS&quot;,
+            &quot;operator&quot;: &quot;TAG_KEY_EQUALS&quot;,
+            &quot;tag&quot;: &quot;environment&quot;
+          }
+        ]
+      }
     }
   ]
 }
 </code></pre>
+<p>Both templates use the Settings 2.0 rule shape these schemas accept — rule <code>type</code> <code>ME</code> with an <code>attributeRule</code> holding the entity type, the propagation flags and one to 30 <code>conditions</code>. The classic Configuration API shape — rule <code>type</code> <code>SERVICE</code>, <code>key: {type, attribute}</code> plus <code>comparisonInfo</code> — is not accepted. AUTOM-02 §4 explains the field rules and how to check a payload with <code>validateOnly=true</code> before you deploy it.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones">Management zones schema table (DT docs)</a> — rule <code>type</code> <em>&quot;The element has these enums ME DIMENSION SELECTOR&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-tags-auto-tagging">Auto-tagging schema table (DT docs)</a> — rule <code>type</code> <em>&quot;The element has these enums ME SELECTOR&quot;</em>; schema definitions vendored in the Terraform provider v1.109.0 (Dynatrace GitHub): <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/managementzones/schema.json"><code>builtin:management-zones</code></a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/tags/autotagging/schema.json"><code>builtin:tags.auto-tagging</code></a> — <code>conditions</code> <code>minObjects</code> 1, <code>tag</code> required for <code>*_TAGS</code> keys, read 12/05/2026.</sub></p>
+</blockquote>
 <h3>Using Variables</h3>
 <p>Monaco v2 reads environment variables through <strong><code>environment</code> parameters</strong>, declared under <code>parameters:</code> with a <code>name</code> (the variable) and an optional <code>default</code>. The template then refers to the parameter by its key — there is no <code>{{ .Env.X }}</code> syntax in v2:</p>
 <p><strong>config.yaml:</strong></p>
@@ -1072,7 +1081,7 @@ monaco deploy manifest.yaml --project web-application --group production
 </tr>
 <tr>
 <td><a href="https://github.com/dt-demos/monaco-demo">monaco-demo</a></td>
-<td>Working GitHub Actions workflow for Monaco deploy with &quot;crawl-walk-run&quot; adoption methodology</td>
+<td>A <strong>Monaco v1</strong> project (<code>environments.yml</code> with <code>{{ .Env.… }}</code>, <code>monaco-runner:release-v1.6.0</code>); Monaco v1 is no longer supported, and Monaco v2 needs the project converted first. Useful for its &quot;crawl-walk-run&quot; adoption approach; for a working v2 pipeline see <strong>AUTOM-97</strong> §11 or <strong>AUTOM-07</strong> §3</td>
 </tr>
 </tbody>
 </table>

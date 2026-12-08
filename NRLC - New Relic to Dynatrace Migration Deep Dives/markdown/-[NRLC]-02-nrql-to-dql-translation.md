@@ -1,6 +1,6 @@
 # NRLC-02: NRQL → DQL Translation
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 2 of 9 | **Created:** April 2026 | **Last Updated:** 12/02/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 2 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -45,7 +45,7 @@ The compiler is exposed through three projects (Phase 19b pins shorthand expansi
 | Translate + auto-fix + post-processing | `migrate.py convert "<nrql>"` (one query; for a file of queries use `migrate.py compile --file …` or `migrate.py batch --file …`; wraps compile + DQLFixer + Phase 19 apdex/compare/rate/percentage uplift) |
 | Validate against a live tenant (needs `DYNATRACE_ENVIRONMENT_URL` and `DYNATRACE_OAUTH_TOKEN`; with only `DYNATRACE_API_TOKEN` the tool prints *"Live validation skipped"* and validates nothing; [registry/environment.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/registry/environment.py)) | `migrate.py compile --validate` |
 | Shorthand pre-expand (`averageDuration`, `apdexScore`, `errorRate`, `throughput`, etc.) | `compiler/shorthands.py` (9 patterns; Phase 19b) |
-| DQL auto-fix rules | `validators/dql_fixer.py` (24 methods; Phase 19b one-to-one with TS `dql-fixer.ts`) |
+| DQL auto-fix rules | `validators/dql_fixer.py` (24 methods; Phase 19b: at least as many fix methods as TS `dql-fixer.ts`) |
 
 See §1 APM of the [coverage matrix (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md) for the full NRQL event-class → DT data-object mapping (Transaction, Span, Log, Metric, SystemSample, PageView, MobileSession, SyntheticCheck, and custom event types).
 
@@ -62,7 +62,7 @@ Early translation tools used regular expressions: find `SELECT count(*)`, replac
 | Time expressions | `SINCE 1 day ago UNTIL 1 hour ago` vs. `SINCE bin(now(), 24h)` need semantic awareness |
 | Compound `WHERE` with mixed operators | Operator precedence requires a parser |
 
-[`nrql-engine`](https://github.com/timstewart-dynatrace/nrql-engine) replaced an early 2,197-line regex translator with a proper compiler. The result: 292 tested translation patterns, **1,200+ unit tests in the Python orchestrator (post-Phase-24)**, and the ability to translate complex queries that the regex tool silently produced wrong DQL for. Phase 19b added a CI parity job (`test_phase19b_engine_parity.py`) that pins three compiler items (shorthand expansion, Kubernetes metric overrides plus the entity-field map, DQL-fixer rule coverage) between the Python compiler and the TS `nrql-engine` — drift on either side trips the test.
+[`nrql-engine`](https://github.com/timstewart-dynatrace/nrql-engine) replaced an early 2,197-line regex translator with a proper compiler. The result: 292 tested translation patterns, **1,200+ unit tests in the Python orchestrator (post-Phase-24)**, and the ability to translate complex queries that the regex tool silently produced wrong DQL for. Phase 19b added a CI parity job (`test_phase19b_engine_parity.py`) that pins three compiler items (shorthand expansion, Kubernetes metric overrides plus the entity-field map, DQL-fixer rule coverage) between the Python compiler and the TS `nrql-engine` — it pins the Python side against a snapshot of the TS values, so a change in `nrql-engine` does not trip it.
 
 <a id="pipeline"></a>
 ## 2. Compiler Pipeline
@@ -155,12 +155,12 @@ Every translation gets a confidence label and a 0–100 score. The scoring is ru
 
 | Construct | Confidence Impact |
 |-----------|-------------------|
-| Use of `apdex()` | LOW (threshold not portable) |
-| Use of `funnel()` | LOW (multi-stage; manual review) |
+| Use of `apdex()` | Not lowered enough: one warning (−10), so a query with no other issue scores 90 (**HIGH**; [compiler.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/compiler/compiler.py)). The threshold is not portable: review every apdex translation whatever its score |
+| Use of `funnel()` | Not lowered enough: one warning (−10), so a query with no other issue scores 90 (**HIGH**). Multi-stage: review every funnel translation whatever its score |
 | Subquery with `lookup` | MEDIUM (correctness depends on lookup data) |
 | `SLIDE BY` | Not lowered enough: the compiler deducts 10 points for its one SLIDE BY warning, so a query with no other issue scores 90 (**HIGH**; [compiler.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/compiler/compiler.py)), yet the output fails. It emits `rolling()`, and DQL has no such function (`UNKNOWN_FUNCTION`). Review every SLIDE BY translation whatever its score, and rewrite it by hand per §8 |
 | Nested `if()` in `FACET CASES` | MEDIUM (emits nested DQL; review structure) |
-| `COMPARE WITH` | MEDIUM (emits append + time-shift; verify alignment) |
+| `COMPARE WITH` | Not lowered enough: one warning (−10) plus 5 points, so a query with no other issue scores 85 (**HIGH**). Emits append + time-shift: verify the alignment of every COMPARE WITH translation whatever its score |
 | Standard `SELECT count(*) FROM X WHERE Y FACET Z TIMESERIES` | HIGH |
 
 ### Acting on Confidence
@@ -203,7 +203,7 @@ fetch spans, from:-1h
 | summarize success_pct = 100.0 * countIf(http.response.status_code == 200) / count()
 ```
 
-Confidence: **HIGH (95)** only when the status field is mapped. Dynatrace spans carry the HTTP status as `http.response.status_code` (`stable`, type `long`) — map NR `httpResponseCode` / `http.statusCode` / `status` to it. A literal translation to `status == 200` or `http.status_code == 200` runs without error and returns 0% or close to it: neither is a span field in the semantic dictionary, and on the validation tenant, over request spans, they gave 0% and 1.7% where `http.response.status_code` gave 76.5% (12/01/2026). Keep every request span in the denominator: NR `percentage()` returns *"the percentage of a target data set that matches some condition"* ([NRQL functions (New Relic docs)](https://docs.newrelic.com/docs/nrql/nrql-syntax-clauses-functions/)), and here the target data set is every `Transaction`, including those with no HTTP status. Adding `isNotNull(http.response.status_code)` to the filter shrinks the denominator; on the same data it raised the result to 89.9%.
+Confidence: **HIGH (95)** only when the status field is mapped. Dynatrace spans carry the HTTP status as `http.response.status_code` (`stable`, type `long`) — map NR `httpResponseCode` / `http.statusCode` / `status` to it. A literal translation to `status == 200` or `http.status_code == 200` runs without error and returns 0% or a lower, wrong percentage: neither is a span field in the semantic dictionary, and on the validation tenant, over request spans, they gave 0% and 1.7% where `http.response.status_code` gave 76.5% (12/01/2026). By 12/07/2026 `http.status_code` gave 14.9% against 74.9%, because some instrumentation sets that older name. Keep every request span in the denominator: NR `percentage()` returns *"the percentage of a target data set that matches some condition"* ([NRQL functions (New Relic docs)](https://docs.newrelic.com/docs/nrql/nrql-syntax-clauses-functions/)), and here the target data set is every `Transaction`, including those with no HTTP status. Adding `isNotNull(http.response.status_code)` to the filter shrinks the denominator; on the same data it raised the result to 89.9%.
 
 ### Rate (decomposed)
 

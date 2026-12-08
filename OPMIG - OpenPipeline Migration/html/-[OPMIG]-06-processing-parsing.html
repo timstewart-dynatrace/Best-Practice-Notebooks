@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-06: Processing, Parsing &amp; Transformation</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -213,14 +213,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <hr />
 <h2>Processing Stage Overview</h2>
-<p>Masking, dropping, parsing and transformation are processors in the <strong>Processing</strong> stage — the first stage of every pipeline. The remaining stages (Smartscape node and edge, Permission, Product and Cost allocation, Bucket assignment, Metric extraction, Davis, Data extraction) follow in a fixed order that you cannot change; OPMIG-02 § <em>Understanding Processing Order</em> has the full ten-stage table. This notebook covers the Processing stage; OPMIG-07 covers extraction.</p>
+<p>Masking, dropping, parsing and transformation are processors in the <strong>Processing</strong> stage — the first stage of every pipeline. The remaining stages (Smartscape node and edge, Permission, Product and Cost allocation, Bucket assignment, Metric extraction, Alerts (Davis before SaaS 1.351), Data extraction) follow in a fixed order that you cannot change; OPMIG-02 § <em>Understanding Processing Order</em> has the full ten-stage table. This notebook covers the Processing stage; OPMIG-07 covers extraction.</p>
 <h3>Processor Execution Order</h3>
 <p>Within the Processing stage, processors execute in the order they're defined, and <em>&quot;each processor output becomes the input for the next one.&quot;</em> You can reorder them in the UI.</p>
 <blockquote>
 <p>💡 <strong>Best Practice:</strong> Order processors logically — mask first, drop second, then parse, then enrich with computed fields based on parsed values.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — <em>&quot;The sequence of stages is fixed for all pipelines and cannot be modified.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — <em>&quot;The sequence of stages is fixed for all pipelines and cannot be modified.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only&quot;</em>.</sub></p>
 </blockquote>
 <hr />
 <p><a id="dql-processor-commands"></a></p>
@@ -545,14 +545,14 @@ parse content, &quot;LD? JSON:payload&quot;
 <h2>Common Parsing Patterns</h2>
 <h3>Apache/Nginx Access Logs</h3>
 <p><strong>Sample log:</strong></p>
-<pre><code>192.168.1.100 - - [12/Dec/2024:10:30:45 +0000] &quot;GET /api/users HTTP/1.1&quot; 200 1234
+<pre><code class="language-text">192.168.1.100 - - [12/Dec/2024:10:30:45 +0000] &quot;GET /api/users HTTP/1.1&quot; 200 1234
 </code></pre>
 <p><strong>DPL Pattern:</strong></p>
 <pre><code class="language-dql">parse content, &quot;IPADDR:client_ip SPACE '-' SPACE LD:user SPACE '[' LD:log_time ']' SPACE '\&quot;' LD:method SPACE LD:path SPACE LD:protocol '\&quot;' SPACE INT:status_code SPACE INT:bytes&quot;
 </code></pre>
 <h3>Key-Value Logs</h3>
 <p><strong>Sample log:</strong></p>
-<pre><code>userId=12345, action=login, status=success, duration=150ms
+<pre><code class="language-text">userId=12345, action=login, status=success, duration=150ms
 </code></pre>
 <p><strong>DPL Patterns:</strong></p>
 <pre><code class="language-dql">// Extract each key-value pair, wherever it sits in the line.
@@ -564,7 +564,7 @@ parse content, &quot;LD? 'userId=' INT:user_id&quot;
 </code></pre>
 <h3>Flexible User ID Extraction</h3>
 <p><strong>Sample logs with varying formats:</strong></p>
-<pre><code>Processing request for user=john123
+<pre><code class="language-text">Processing request for user=john123
 User userId=john123 authenticated
 Request from user_id=john123 received
 </code></pre>
@@ -578,7 +578,7 @@ parse content, &quot;TIMESTAMP('dd/MMM/yyyy:HH:mm:ss Z'):apache_time&quot;
 </code></pre>
 <h3>Optional Fields</h3>
 <p><strong>Sample log:</strong></p>
-<pre><code>Request to server:8080 completed
+<pre><code class="language-text">Request to server:8080 completed
 Request to server completed
 </code></pre>
 <p><strong>DPL Pattern (optional port):</strong></p>
@@ -837,7 +837,7 @@ parse content, &quot;LD:protocol '://' LD:hostname (':' INT:port)? '/' LD:path&q
 <ol>
 <li>Drop processor: <code>loglevel == &quot;DEBUG&quot;</code></li>
 <li>DQL parse: <code>parse content, &quot;TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts SPACE LD:level SPACE DATA:msg&quot;</code>
-This matches only timestamps with milliseconds: on <code>2024-12-12T10:30:45Z INFO started ok</code> every field parses to null. <code>ISO8601:ts</code> in place of the <code>TIMESTAMP(…)</code> matcher parses that form (and returns null on the millisecond form), so sources that emit both need one parse for each (validation tenant, 11/29/2026).</li>
+This matches only timestamps with exactly three fraction digits: on <code>2024-12-12T10:30:45Z INFO started ok</code> every field parses to null. <code>ISO8601:ts</code> in place of the <code>TIMESTAMP(…)</code> matcher parses that form (and returns null on the millisecond form), so no single matcher covers both forms (validation tenant, 11/29/2026). Six-digit fractions fail the same way: on <code>2024-12-12T10:30:45.123456Z INFO started ok</code> every field is null. <code>TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSZ'):ts</code> reads that line, but it also matches <code>.123Z</code> and reads it as <code>.000Z</code>, so never use it alone on millisecond lines. One parse handles all three forms: <code>parse content, &quot;(ISO8601:ts | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSZ'):ts) SPACE LD:level SPACE DATA:msg&quot;</code>, with the <code>.SSSZ</code> alternative before the <code>.SSSSSSZ</code> one. Microseconds are truncated to milliseconds (validation tenant, 12/04/2026).</li>
 <li>DQL add: <code>fieldsAdd env = &quot;production&quot;</code></li>
 </ol>
 <hr />
@@ -958,12 +958,12 @@ This matches only timestamps with milliseconds: on <code>2024-12-12T10:30:45Z IN
 <p>Matching conditions accept <code>matchesValue</code> (with <code>*</code> wildcards, any substring) and <code>matchesPhrase</code> (whole tokens); <code>contains()</code> is not enabled in a matcher.</p>
 </blockquote>
 <h3>Drop Processor Configuration</h3>
-<pre><code>Processor Type: Drop
+<pre><code class="language-text">Processor Type: Drop
 Name: Drop debug logs
 Matching Condition: loglevel == &quot;DEBUG&quot;
 </code></pre>
 <h3>Combining Drop Conditions</h3>
-<pre><code>// Drop all non-essential logs; never drop error-level records (OPMIG-99)
+<pre><code class="language-text">// Drop all non-essential logs; never drop error-level records (OPMIG-99)
 (loglevel == &quot;DEBUG&quot; 
   OR loglevel == &quot;TRACE&quot; 
   OR matchesValue(content, &quot;*health*&quot;) 
@@ -1027,6 +1027,8 @@ fetch logs, from: now() - 1h
 | fieldsAdd parsing_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
 </code></pre>
 <pre><code class="language-dql">// Parsing success rate by pipeline
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {
@@ -1044,6 +1046,8 @@ fetch logs, from: now() - 1h
 </code></pre>
 <pre><code class="language-dql">// Verify specific parsed fields exist
 // Replace 'your_field' with fields your parsing should create
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {
@@ -1094,7 +1098,7 @@ fetch logs, from: now() - 1h
 <h2>Complete Processing Pipeline Example</h2>
 <h3>Pipeline: <code>application-logs</code></h3>
 <p><strong>Processor 1: Drop Debug (Drop)</strong></p>
-<pre><code>Matching: (loglevel == &quot;DEBUG&quot; OR matchesValue(content, &quot;*[DEBUG]*&quot;)) AND NOT (status == &quot;ERROR&quot;)
+<pre><code class="language-text">Matching: (loglevel == &quot;DEBUG&quot; OR matchesValue(content, &quot;*[DEBUG]*&quot;)) AND NOT (status == &quot;ERROR&quot;)
 </code></pre>
 <p><strong>Processor 2: Parse Application Log (DQL)</strong></p>
 <pre><code class="language-dql">parse content, &quot;'[' TIMESTAMP('yyyy-MM-dd HH:mm:ss'):log_ts ']' SPACE '[' LD:level ']' SPACE '[' LD:thread ']' SPACE LD:class ' - ' DATA:message&quot;

@@ -1,6 +1,6 @@
 # DTM-16: Backup, Upgrade, and Disaster Recovery
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/01/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/07/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -45,7 +45,7 @@ This notebook covers what a backup protects and what it doesn't, how to set back
 | **Shared storage** | A shared file system (for example NFS) mounted at the same path on every node, for backups |
 | **Query language** | None. Managed has no Grail, so this series has **no DQL cells** |
 | **Read first** | DTM-10 (health model), DTM-12 §9 and DTM-13 §8 (what each store's backup contains) |
-| **Version basis** | Written against the Managed documentation read 10/01/2026. Support dates come from the Managed release-notes page as it stood that day |
+| **Version basis** | Written against the Managed documentation read 10/01/2026. Support dates come from the Managed release-notes page as read 11/10/2026 (§6) |
 
 <a id="short-answer"></a>
 ## 1. Short Answer
@@ -117,7 +117,7 @@ A restore is a reinstall from backup onto prepared machines. Most of what can ma
 | Node count | *"Restore the Managed Cluster to the same number of nodes as the backed-up Managed Cluster whenever possible."* At most two fewer: *"In exceptional cases, you can restore to up to two nodes fewer, but a larger shortfall risks losing the Managed Cluster configuration."* |
 | Old cluster stopped | *"Make sure the existing Managed Cluster is stopped to prevent two Managed Clusters with the same ID from connecting to Dynatrace Mission Control."* |
 | Matching identities | *"Make sure that system users created for Dynatrace Managed have the same UID:GID identifiers on all nodes."* |
-| The same installer | *"To restore the cluster, you need to use the exact same installer version as in the original one."* It is in the backup itself, under each node's `files/<backup-version-number>/` directory |
+| The same installer | *"To restore the Managed Cluster, you need to use the exact same installer version as in the original one."* It is in the backup itself, under each node's `files/<backup-version-number>/` directory |
 
 Before you start, also prepare an inventory: the node IDs (each backup sits in a `node_<node-id>` directory), the new IP address for each node, and which node will be the seed.
 
@@ -152,7 +152,7 @@ The docs don't prescribe a restore test. In community practice, a restore that h
 ### 5.2 The rules that pace it
 
 - **A day after download.** *"After an installation package is downloaded, a 24-hour waiting period is required before an automatic update can run."* An update downloaded today won't run in tonight's window.
-- **A day between updates.** *"You wait 24 hours between cluster updates to ensure that all post-processing steps are completed before initiating another update."*
+- **A day between updates.** *"You wait 24 hours between Managed Cluster updates to ensure that all post-processing steps are completed before initiating another update."*
 - **Disk.** *"You have at least 5 GB of available disk space on the partition where Dynatrace Managed is installed."*
 - **Downtime below three nodes.** *"If your Managed Cluster consists of fewer than three nodes, Dynatrace Managed will not be accessible during the update process."*
 - **Kubernetes workloads.** *"keep the Docker OneAgent installation package for every OneAgent version that's still in use, because without it the Managed Cluster fails to build the OneAgent image and your pods fail to pull it."*
@@ -250,7 +250,7 @@ Some organizations keep a second Managed cluster as a standby. The documentation
 
 The second cluster also has its own backups, versions and certificates, so the rest of this notebook applies to it unchanged. DTM-17 (D8) turns these questions into assessment checks.
 
-> <sub>**Sources:** [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-data-center).</sub>
+> <sub>**Sources:** [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-data-center), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console).</sub>
 
 <a id="doc-gaps"></a>
 ## 9. What the Documentation Does Not Say

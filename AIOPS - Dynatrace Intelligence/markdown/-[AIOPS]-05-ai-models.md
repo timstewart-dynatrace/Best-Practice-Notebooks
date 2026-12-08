@@ -1,6 +1,6 @@
 # AIOPS-05: AI Models — Causal, Predictive, and Generative
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/02/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -66,9 +66,11 @@ Causal AI does not run a statistical model over symptom signals to guess at co-o
 
 **Inputs:** the Davis event stream (`dt.davis.events`) plus the live Smartscape graph.
 
-**Output:** records in `dt.davis.problems`, each with a `root_cause_entity_id` and an array of `affected_entity_ids`.
+**Output:** records in `dt.davis.problems`, each with a root-cause node in `root_cause.smartscape_entity` and an array of `smartscape.affected_entities`. These replace the deprecated `root_cause_entity_id` / `root_cause_entity_name` and `affected_entity_ids`, which still work and fill problems the Smartscape fields leave empty.
 
 **Operator's job:** make Smartscape complete. Tag entities, instrument every service, declare custom dependencies where auto-discovery doesn't reach.
+
+> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities"*</sub>
 
 <a id="predictive"></a>
 ## 3. Predictive AI — Baselines and Forecasts
@@ -103,7 +105,7 @@ Worth a closer look because it's where most teams underuse the platform.
 
 Seasonal baseline learns the metric's recurring patterns — daily and weekly patterns, trained on the last 14 days. Detection considers the *expected value at this time of week*, not just "is the metric high."
 
-**The use case:** any metric that varies with business activity. Login traffic peaks at 8 AM and noon. Database write volume peaks at end-of-month. ETL job durations peak on Sunday night. A static threshold or even an auto-adaptive baseline misses these — they see the seasonal peak as either noise or as the new normal.
+**The use case:** any metric that varies with business activity. Login traffic peaks at 8 AM and noon. Order volume dips every weekend. ETL job durations peak on Sunday night. A static threshold or even an auto-adaptive baseline misses these — they see the seasonal peak as either noise or as the new normal.
 
 **Common mistake:** applying seasonal baseline to a metric that doesn't have seasonality. The model still produces output, but validation falls back to a simple model whose calculated interval stays constant over time.
 
@@ -129,11 +131,18 @@ Generative AI in Dynatrace is managed by Dynatrace — you do not see or swap th
 3. **Dynatrace Assist** — chat surface across the product
 4. **Agentic AI (SaaS 1.346)** — Assist's embedded conversation starters *"can reason over tools and your live environment data to investigate and analyze"*, and once the agentic AI prerequisites are met the Assist chat runs in agentic mode by default too (AIOPS-04 §1)
 
-**What you don't get:** model selection, fine-tuning on customer data, prompt-template customization. Dynatrace chooses the vendor models; the data-handling terms are the ones on the privacy page cited below — prompts go to LLMs hosted by enterprise vendors, and the DQL generation model is trained on internally generated data rather than customer data.
+**What you don't get:** model selection or fine-tuning on customer data. Dynatrace chooses the vendor models; the data-handling terms are the ones on the privacy page cited below — prompts go to LLMs hosted by enterprise vendors, and the DQL generation model is trained on internally generated data rather than customer data.
 
 **What you do get:** vector-based grounding over Dynatrace docs and (via problem context) your own observability data when the assistant is invoked from a problem. AIOPS-04 §7 walks through what that page says about where prompts go and what is retained.
 
-> <sub>**Sources:** [Agentic and generative AI data privacy and security (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346), [Get started with agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started) — *"both Dynatrace Assist and embedded conversation starters run in agentic AI mode"*.</sub>
+**What you can shape:** the responses. Personalization (SaaS 1.344) takes your profile and custom instructions — *"the more specific your profile and custom instructions, the more relevant Assist's answers"* — and the Knowledge Base app (SaaS 1.351, rollout from 11/11/2026; verify it has reached your tenant) lets you *"create your own custom skills"*, which *"give Dynatrace Assist more context about your environment"*.
+
+> <sub>**Sources:**</sub>
+> - <sub>[Agentic and generative AI data privacy and security (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy)</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346)</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344)</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351)</sub>
+> - <sub>[Get started with agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started) — *"both Dynatrace Assist and embedded conversation starters run in agentic AI mode"*</sub>
 
 <a id="byo"></a>
 ## 6. Bring Your Own Model — What's Possible
@@ -148,7 +157,7 @@ What that means in practice:
 | Problem summaries | No | Hosted; not configurable |
 | Workflow AI tasks | Yes | Workflow tasks can call external LLMs (OpenAI, Anthropic, Bedrock, Vertex) — see AIOPS-06 |
 | MCP-based agentic flows | Yes | Your agent (Claude Code, Cursor, GitHub Copilot) chooses its own LLM |
-| Dynatrace AI app (community) | Varies | Community apps can wrap external models — see AIOPS-06 |
+| Dynatrace AI app (community) | Varies | Community apps can wrap external models |
 
 **Architectural takeaway:** keep tenant-grounded, in-product AI on the platform's models. Use BYO models for orchestration, automation, and any operation that benefits from a model your team can fine-tune or audit independently.
 

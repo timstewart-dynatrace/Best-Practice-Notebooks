@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-03: Android SDK Setup (Kotlin &amp; Jetpack Compose)</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook walks through setting up Dynatrace Mobile RUM (Real User Monitoring) for Android applications using the Gradle plugin. It covers both traditional View-based architectures and modern Jetpack Compose UIs, including auto-instrumentation, manual action tracking, and data verification via DQL.</p>
@@ -440,8 +440,8 @@ configure&lt;com.dynatrace.tools.android.dsl.DynatraceExtension&gt; {
 <tbody>
 <tr>
 <td><strong>Activity lifecycle</strong></td>
-<td><code>onCreate</code>, <code>onResume</code>, <code>onPause</code>, <code>onDestroy</code></td>
-<td>Load actions generated per Activity</td>
+<td><code>onCreate</code>, <code>onStart</code>, <code>onResume</code>: the time of each lifecycle state until the Activity is visible (app start, activity display, activity redisplay)</td>
+<td>Shown as lifecycle events in the user action waterfall</td>
 </tr>
 <tr>
 <td><strong>Fragment lifecycle</strong></td>
@@ -489,6 +489,9 @@ configure&lt;com.dynatrace.tools.android.dsl.DynatraceExtension&gt; {
 </ol>
 <blockquote>
 <p><strong>Note:</strong> Auto-instrumentation covers both <code>View</code>-based layouts (XML + Activities/Fragments) and Jetpack Compose. Jetpack Compose auto-instrumentation is enabled by default from Dynatrace Android Gradle plugin 8.271. See the next section for when manual actions still help.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities">Configure monitoring capabilities (DT docs)</a> — Activity lifecycle row: <em>&quot;For activities, Dynatrace reports the time of each entered lifecycle state until the activity is visible.&quot;</em> and <em>&quot;If available, the timestamps of lifecycle callbacks are displayed in the user action waterfall analysis and are marked as a lifecycle event.&quot;</em></sub></p>
 </blockquote>
 <p><a id="jetpack-compose"></a></p>
 <h2>5. Jetpack Compose Integration</h2>
@@ -704,7 +707,7 @@ fetch user.events, from:-1h
 <tbody>
 <tr>
 <td><strong>RUM on the frontend</strong></td>
-<td>Frontend created in Experience Vitals; a RUM Classic frontend needs RUM turned on (Section 1) — with it off, <code>user.events</code> stays empty for this app</td>
+<td>Frontend created in Experience Vitals; a RUM Classic frontend needs RUM turned on (Section 1) — with it off, <code>user.events</code> stays empty for this app; RUM needs OneAgent for Android 8.329+, and user actions 8.343+ — on an older agent the user-action query above returns no rows</td>
 </tr>
 <tr>
 <td><strong>Application ID</strong></td>
@@ -732,6 +735,9 @@ fetch user.events, from:-1h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends">enable-rum-for-android-frontends (DT docs)</a> — <em>&quot;The OneAgent for Mobile version is OneAgent for Android version 8.329+.&quot;</em> and <em>&quot;user actions require OneAgent for Android version 8.343+&quot;</em></sub></p>
+</blockquote>
 <hr />
 <h2>Summary</h2>
 <p>In this notebook, you learned:</p>

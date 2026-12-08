@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-03: Collector Deployment Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/22/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Deploying the OpenTelemetry Collector</h2>
 <p>The OTel Collector can be deployed in various patterns depending on your infrastructure. This notebook covers deployment modes, Kubernetes configurations, and best practices for production.</p>
@@ -297,6 +297,8 @@ spec:
       env:
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
           value: http://localhost:4317
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: grpc  # 4317 is the gRPC port; many SDKs default to http/protobuf
     - name: otel-collector
       image: otel/opentelemetry-collector-contrib:0.151.0
       args:
@@ -308,7 +310,7 @@ spec:
 <p><strong>Collector version currency (checked 11/22/2026):</strong> the pins in this notebook (<code>otel/opentelemetry-collector-contrib:0.151.0</code>, Dynatrace distro <code>v0.48.0</code>) are the <strong>validated baseline</strong> for these examples. Newer Dynatrace-distro releases exist — up to <strong>v0.61.0</strong> (released 11/16/2026, wrapping upstream v0.165.0). Review the <a href="https://github.com/Dynatrace/dynatrace-otel-collector/releases">release notes</a> for every version you cross before bumping; earlier examples of breaking changes include the <code>filter</code> processor's default <code>error_mode</code> changing to <code>ignore</code> (0.49), <code>span_metrics</code> rejecting duplicate dimension names at startup (0.50), and <code>memory_limiter</code> self-metrics being renamed to <code>otelcol_processor_memory_limiter_*</code> (0.51 — affects self-monitoring dashboards that chart those series). Upgrade deliberately per the always-pin guidance in this section, reviewing the <a href="https://github.com/Dynatrace/dynatrace-otel-collector/releases">release notes</a> for each version you cross.</p>
 </blockquote>
 <blockquote>
-<p><strong>Production image:</strong> the DaemonSet, sidecar and gateway examples pin Contrib so the YAML runs anywhere. For production, swap in the pinned Dynatrace distribution (<code>ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0</code>) — Dynatrace <em>&quot;recommends using the Contrib distribution only for testing purposes&quot;</em>. OTEL-07 § 1 covers what Dynatrace Support covers.</p>
+<p><strong>Production image:</strong> the DaemonSet, sidecar and gateway examples pin Contrib so the YAML runs anywhere. For production, swap in the Dynatrace distribution, pinned to a supported minor version. <code>ghcr.io/dynatrace/dynatrace-otel-collector/dynatrace-otel-collector:0.48.0</code> is these examples' validated baseline, not a supported production version: <em>&quot;Each minor version is supported for three months.&quot;</em> Dynatrace <em>&quot;recommends using the Contrib distribution only for testing purposes&quot;</em>. OTEL-07 § 1 covers what Dynatrace Support covers.</p>
 </blockquote>
 <p><a id="gateway-mode"></a></p>
 <h2>3. Gateway Mode</h2>
@@ -933,6 +935,7 @@ services:
     image: my-app:latest
     environment:
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+      - OTEL_EXPORTER_OTLP_PROTOCOL=grpc  # match the gRPC port; many SDKs default to http/protobuf
       - OTEL_SERVICE_NAME=my-app
     depends_on:
       - otel-collector
@@ -1165,7 +1168,7 @@ spec:
 <li><a href="https://opentelemetry.io/docs/collector/deploy/">Collector Deployment</a></li>
 <li><a href="https://github.com/open-telemetry/opentelemetry-helm-charts">Helm Chart</a></li>
 <li><a href="https://hub.docker.com/r/otel/opentelemetry-collector-contrib">Docker Images</a></li>
-<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector">Dynatrace OTel Collector (DT docs)</a> — <em>&quot;Dynatrace recommends using the Contrib distribution only for testing purposes.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector">Dynatrace OTel Collector (DT docs)</a> — <em>&quot;Dynatrace recommends using the Contrib distribution only for testing purposes.&quot;</em>, <em>&quot;Each minor version is supported for three months.&quot;</em></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

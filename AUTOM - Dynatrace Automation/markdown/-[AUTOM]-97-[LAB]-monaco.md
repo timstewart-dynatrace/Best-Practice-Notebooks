@@ -1,6 +1,6 @@
 # AUTOM-97 LAB: Monaco Configuration as Code
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 97 — Monaco Hands-On LAB | **Created:** April 2026 | **Last Updated:** 11/28/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 97 — Monaco Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -268,7 +268,7 @@ find downloaded -type f | head -30
 
 Expected output looks like:
 
-```
+```text
 downloaded/
   manifest.yaml
   project_dev/
@@ -429,22 +429,22 @@ Create `dynatrace-config/my-project/alerting-profiles/production-critical-alerts
     {
       "severityLevel": "AVAILABILITY",
       "delayInMinutes": 0,
-      "tagFilterIncludeMode": "INCLUDE_ANY"
+      "tagFilterIncludeMode": "NONE"
     },
     {
       "severityLevel": "ERRORS",
       "delayInMinutes": 5,
-      "tagFilterIncludeMode": "INCLUDE_ANY"
+      "tagFilterIncludeMode": "NONE"
     },
     {
       "severityLevel": "PERFORMANCE",
       "delayInMinutes": 15,
-      "tagFilterIncludeMode": "INCLUDE_ANY"
+      "tagFilterIncludeMode": "NONE"
     },
     {
       "severityLevel": "RESOURCE_CONTENTION",
       "delayInMinutes": 30,
-      "tagFilterIncludeMode": "INCLUDE_ANY"
+      "tagFilterIncludeMode": "NONE"
     }
   ]
 }
@@ -529,7 +529,7 @@ monaco deploy manifest.yaml --environment dev
 
 Illustrative — exact log lines vary by Monaco version:
 
-```
+```text
 2026-04-04T10:00:00Z  INFO  Loading manifest "manifest.yaml"
 2026-04-04T10:00:00Z  INFO  Projects to deploy: my-project
 2026-04-04T10:00:01Z  INFO  Deploying config checkout-availability (slo-v2) to dev...
@@ -551,7 +551,9 @@ After deployment:
 monaco deploy manifest.yaml --project my-project
 ```
 
-> **Tip:** Monaco uses the config `id` as an idempotency key. Re-deploying the same config updates it in place rather than creating duplicates.
+> **Tip:** Re-deploying the same configuration updates the existing object rather than creating a duplicate. How Monaco finds that object depends on the type. For `api` configurations, *"the name is used to identify configurations in a Dynatrace environment"*. For other types, *"the configuration's coordinate, a combination of project, type, and configuration ID, or originObjectId, if present, is used."* So changing an `api` config's name, or another config's project, type or ID, deploys a new object instead of updating the old one, unless the config carries an `originObjectId` (written by `monaco download`): Monaco *"uses it as an additional identifier to update the existing resource when redeployed."*
+
+> <sub>**Sources:** [YAML configuration (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas). **Derived:** the last sentence's first clause follows from the two identification rules.</sub>
 
 ---
 
@@ -940,7 +942,7 @@ Use GitHub [Environments](https://docs.github.com/en/actions/how-tos/deploy/conf
 | [easytrade](https://github.com/Dynatrace/easytrade) | Real-world Monaco project structure with manifest.yaml |
 | [Dynatrace-Config-Manager](https://github.com/Dynatrace/Dynatrace-Config-Manager) | **Archived** — historical reference only |
 | [monaco-self-paced-exercises](https://github.com/dynatrace-ace/monaco-self-paced-exercises) | 6 structured exercises (install, auto-tag, download, variables, delete/restore, linking) |
-| [monaco-demo](https://github.com/dt-demos/monaco-demo) | Working GitHub Actions workflow for Monaco deploy |
+| [monaco-demo](https://github.com/dt-demos/monaco-demo) | A **Monaco v1** project (`environments.yml` with `{{ .Env.… }}`, `monaco-runner:release-v1.6.0`); Monaco v1 is no longer supported, and Monaco v2 needs the project converted first. Useful for its "crawl-walk-run" adoption approach; for a working v2 pipeline see §11 of this lab or **AUTOM-07** §3 |
 
 <a id="community-resources"></a>
 ## Community Resources & Examples
@@ -961,7 +963,7 @@ After completing the hands-on steps above, these repositories provide deeper exa
 | Repository | Description |
 |------------|-------------|
 | [monaco-self-paced-exercises](https://github.com/dynatrace-ace/monaco-self-paced-exercises) | 6 structured exercises: install, auto-tag, download, variables, delete/restore, linking configs |
-| [monaco-demo](https://github.com/dt-demos/monaco-demo) | Working GitHub Actions workflow for Monaco deploy with "crawl-walk-run" adoption methodology |
+| [monaco-demo](https://github.com/dt-demos/monaco-demo) | A **Monaco v1** project (`environments.yml` with `{{ .Env.… }}`, `monaco-runner:release-v1.6.0`); Monaco v1 is no longer supported, and Monaco v2 needs the project converted first. Useful for its "crawl-walk-run" adoption approach; for a working v2 pipeline see §11 of this lab or **AUTOM-07** §3 |
 
 ### Pipeline Observability Samples
 

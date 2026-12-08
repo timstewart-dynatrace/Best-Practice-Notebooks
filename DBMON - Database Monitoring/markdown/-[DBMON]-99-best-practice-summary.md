@@ -1,10 +1,10 @@
 # DBMON-99: Best Practice Summary
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
-This notebook consolidates every actionable best practice for Dynatrace database monitoring extracted from the DBMON series (notebooks 01 through 06). It covers SQL databases, NoSQL databases, caches, message brokers, query analysis, dashboards, and alerting. Each best practice is definitive: it specifies exactly what to configure, what threshold to set, and what priority to assign.
+This notebook consolidates every actionable best practice for Dynatrace database monitoring extracted from the DBMON series (notebooks 01 through 06). It covers SQL databases, NoSQL databases, caches, message brokers, query analysis, dashboards, and alerting. Each best practice gives a concrete configuration, threshold and priority to start from; adjust them to your environment.
 
 ---
 
@@ -33,7 +33,7 @@ This notebook consolidates every actionable best practice for Dynatrace database
 |-------------|--------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail (Managed has no Grail, so these DQL cells do not run there) |
 | **OneAgent** | Deployed on all application hosts making database, cache, and messaging calls |
-| **ActiveGate** | Environment ActiveGate for Extensions 2.0 (remote DB metrics), or — SQL extensions only, Dynatrace 1.346+ (staged rollout; verify it has reached your tenant) — SQL Extension Executor on Kubernetes via Dynatrace Operator 1.8+ |
+| **ActiveGate** | Environment ActiveGate for Extensions 2.0 (remote DB metrics), or — SQL extensions only, Dynatrace 1.346+ (tenant rollout from 08/25/2026; confirm your tenant version) — SQL Extension Executor on Kubernetes via Dynatrace Operator 1.8+ |
 | **Permissions** | `storage:spans:read`, `storage:entities:read`, `storage:metrics:read`, `storage:buckets:read` |
 | **Prior Reading** | DBMON-01 through DBMON-06 for full context |
 
@@ -56,9 +56,9 @@ This notebook consolidates every actionable best practice for Dynatrace database
 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|--------------|----------------|----------|----------|
-| 7 | Build new database integrations on Extensions 2.0 | Extensions 2.0 is the current extensions framework; Extensions Framework 1.0 reached end of support on 2025-03-31 (Python EF1.0: 2024-10-31). JMX and PMI EF1.0 extensions were the exception, supported past March 2025 as deprecated; they now have their own end-of-support date of **July 1, 2027** for SaaS environments. The SQL / Prometheus / SNMP data sources these extensions use run on an **Environment (host-based) ActiveGate**, the working path; SQL extensions (Oracle, SQL Server, PostgreSQL, MySQL/MariaDB, SAP HANA, Db2, Generic JDBC) can alternatively run on **SQL Extension Executor pods in Kubernetes** via Dynatrace Operator 1.8+, from Dynatrace 1.346 — a staged rollout, so verify it has reached your tenant; until then the Environment ActiveGate remains the working path | **Critical** | Deployment |
+| 7 | Build new database integrations on Extensions 2.0 | Extensions 2.0 is the current extensions framework; Extensions Framework 1.0 reached end of support on 2025-03-31 (Python EF1.0: 2024-10-31). JMX and PMI EF1.0 extensions were the exception, supported past March 2025 as deprecated; they now have their own end-of-support date of **July 1, 2027** for SaaS environments. The SQL / Prometheus / SNMP data sources these extensions use run on an **Environment (host-based) ActiveGate**, the working path; SQL extensions (Oracle, SQL Server, PostgreSQL, MySQL/MariaDB, SAP HANA, Db2, Generic JDBC) can alternatively run on **SQL Extension Executor pods in Kubernetes** via Dynatrace Operator 1.8+, from Dynatrace 1.346 (tenant rollout from 08/25/2026), so confirm your tenant version; below 1.346 the Environment ActiveGate remains the working path | **Critical** | Deployment |
 | 7b | Extensions are YAML-defined with optional Python data sources | YAML package executed by EEC; built-in SQL/Prometheus/SNMP data sources cover most cases; Python data source is for custom logic only — not required by default | **Recommended** | Architecture |
-| 7c | Route extension logs to the `default_database_monitoring` bucket | Default destination for extension log output; reference this bucket name in IAM policies for DB-team access scoping (see ORGNZ-02 + IAM-04/05) | **Recommended** | IAM/Bucket |
+| 7c | Extension logs land in the `default_database_monitoring` bucket — reference it in IAM policies | Default destination for extension log output; reference this bucket name in IAM policies for DB-team access scoping (see ORGNZ-02 + IAM-04/05) | **Recommended** | IAM/Bucket |
 | 8 | Install PostgreSQL extension | Captures: connections, transactions/sec, tuple operations, table/index sizes, lock waits, replication lag | **Recommended** | Extension |
 | 9 | Install MySQL extension | Captures: connections, queries/sec, buffer pool hit ratio, InnoDB row ops, slow queries | **Recommended** | Extension |
 | 10 | Install MS SQL Server extension | Captures: batch requests/sec, page life expectancy, buffer cache hit ratio, deadlocks, wait stats | **Recommended** | Extension |
@@ -73,7 +73,7 @@ This notebook consolidates every actionable best practice for Dynatrace database
 | 13b | Use the Databases app for first-pass triage | The docs list vendors *"such as PostgreSQL, MySQL, MSSQL, Oracle, MariaDB, and HanaDB"*, and *"Health highlights instances with critical, warning, or no active alerts"* — check it before running manual DQL analysis (per instance, the docs also define a weighted 0–100 health score) | **Recommended** | Triage |
 | 13c | Use the app's execution-plan visualization as a first pass, not a replacement | Normalizes execution plans across PostgreSQL, MySQL, and SQL Server; fall back to the ActiveGate extension metrics above (rows 8-11) and the DQL patterns in DBMON-02/05 for deep-dive analysis the app's UI doesn't cover | **Recommended** | Diagnostics |
 
-> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions) — the Extensions 2.0 framework and the EEC execution model, [Extension data sources (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/supported-extensions/data-sources) — the built-in SQL / Prometheus / SNMP data sources and the optional Python data source, [Run SQL extensions on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/kubernetes), [Enable Dynatrace SQL database extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/extend-observability-k8s/sql-database-extensions), [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — the `default_database_monitoring` bucket, [End-of-support announcements (DT docs)](https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news) — lists *"Dynatrace Extension Framework 1.0"* under the 2025-03-31 end-of-support date and *"Dynatrace Extension Framework 1.0 (Python 3.8)"* under 2024-10-31, with the note *"Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated"*, re-read 09/28/2026, [EF1 JMX and PMI extensions end of support (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/end-of-support/jmx-pmi-ef1-deprecation) — *"As of July 1, 2027, all Extension Framework 1.0 JMX and PMI extensions will be out of support for SaaS Environments"*, [Database health score overview (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/concepts/health-score-overview) — *"The health score is the weighted average of all checks."*</sub>
+> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions) — the Extensions 2.0 framework and the EEC execution model, [Extension data sources (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/supported-extensions/data-sources) — the built-in SQL / Prometheus / SNMP data sources and the optional Python data source, [Run SQL extensions on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/kubernetes), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — *"Rollout start on Aug 25, 2026"*, [Enable Dynatrace SQL database extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/extend-observability-k8s/sql-database-extensions), [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — the `default_database_monitoring` bucket, [End-of-support announcements (DT docs)](https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news) — lists *"Dynatrace Extension Framework 1.0"* under the 2025-03-31 end-of-support date and *"Dynatrace Extension Framework 1.0 (Python 3.8)"* under 2024-10-31, with the note *"Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated"*, re-read 09/28/2026, [EF1 JMX and PMI extensions end of support (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/end-of-support/jmx-pmi-ef1-deprecation) — *"As of July 1, 2027, all Extension Framework 1.0 JMX and PMI extensions will be out of support for SaaS Environments"*, [Databases app (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases) — the vendor list and the alert-based Health column, re-read 12/07/2026, [Database health score overview (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/concepts/health-score-overview) — *"The health score is the weighted average of all checks."*</sub>
 
 <a id="span-attribute-coverage"></a>
 
@@ -81,7 +81,7 @@ This notebook consolidates every actionable best practice for Dynatrace database
 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|--------------|----------------|----------|----------|
-| 14 | Validate all six core DB span attributes | Every database span must carry: `db.system`, `db.query.text`, `db.operation.name`, `db.namespace`, `server.address`, `server.port` | **Critical** | Data Quality |
+| 14 | Validate the six core DB span attributes per `db.system` | Check which of `db.system`, `db.query.text`, `db.operation.name`, `db.namespace`, `server.address`, `server.port` each database technology populates, before you filter or group on them. Not every instrumentation sets all six: on the validation tenant (12/06/2026, 24 h) Redis spans carried no `db.namespace`, `db.operation.name` or `db.query.text`, MongoDB spans no `db.operation.name`, and about 1% of SQL Server spans a `server.port` | **Critical** | Data Quality |
 | 15 | Check for NULL fields periodically | Run `filter isNotNull(db.operation.name)` — NULL can mean the instrumentation carries the command in another field (`code.function` for OneAgent MongoDB, `span.name` for OTel Redis) rather than a driver fault; check those before investigating the driver version | **Recommended** | Data Quality |
 | 16 | Verify span.kind is client for outgoing DB calls | All database spans from the calling application must have `span.kind == "client"` (lowercase) | **Recommended** | Data Quality |
 | 17 | For Kafka, verify `messaging.system` attribute | Kafka spans use `messaging.system` (not `db.system`); confirm `messaging.destination.name`, `messaging.operation.type`, and `messaging.consumer.group.name` are populated (older OpenTelemetry instrumentations send the deprecated `messaging.kafka.consumer.group` instead) | **Critical** | Data Quality |
@@ -144,7 +144,7 @@ This notebook consolidates every actionable best practice for Dynatrace database
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|--------------|----------------|----------|----------|
 | 37b | Confirm StackExchange.Redis instrumentation on .NET workloads | OneAgent 1.337 added StackExchange.Redis coverage for .NET applications. Verify your .NET services produce `db.system == "redis"` spans. | **Recommended** | Coverage |
-| 37c | Confirm ServiceStack.Redis instrumentation on .NET workloads | Forthcoming / rolling out with **OneAgent 1.343** (released 07/28/2026): tracing support added for **ServiceStack.Redis** in .NET applications, and only with **Advanced .NET Instrumentation Mode** enabled (opt-in, OneAgent 1.341+). Rollout is **per agent fleet, not per tenant** — **verify the OneAgent version installed on the hosts concerned** (the tenant version is not the agent version), then confirm those services produce `db.system == "redis"` spans. On **OneAgent 1.342 and earlier** only StackExchange.Redis is auto-instrumented, and ServiceStack.Redis calls produce no database spans | **Recommended** | Coverage |
+| 37c | Confirm ServiceStack.Redis instrumentation on .NET workloads | From **OneAgent 1.343** (rollout start 07/28/2026): tracing support added for **ServiceStack.Redis** in .NET applications, and only with **Advanced .NET Instrumentation Mode** enabled (opt-in, OneAgent 1.341+). Rollout is **per agent fleet, not per tenant** — **verify the OneAgent version installed on the hosts concerned** (the tenant version is not the agent version), then confirm those services produce `db.system == "redis"` spans. On **OneAgent 1.342 and earlier** only StackExchange.Redis is auto-instrumented, and ServiceStack.Redis calls produce no database spans | **Recommended** | Coverage |
 
 *In community practice these thresholds are the values teams converge on as starting points — Dynatrace publishes none of them. Treat each as a first guess to tune against your own baseline, not a recommended setting.*
 
@@ -198,8 +198,8 @@ This notebook consolidates every actionable best practice for Dynatrace database
 | 58 | Show P50 vs P95 vs P99 trend chart | 6h timeseries at 5m intervals; three lines on one chart reveals tail latency divergence | **Critical** | Dashboard |
 | 59 | Add read vs write ratio trend tile | Classify operations into READ / WRITE / OTHER (rule 20); 6h timeseries at 5m intervals | **Recommended** | Dashboard |
 | 60 | Add queries-per-minute trend by db.system | 6h timeseries at 1m intervals; used for throughput anomaly detection | **Recommended** | Dashboard |
-| 61 | Add today-vs-yesterday volume comparison | Use `append` pattern: `from:-24h` for today, `from:-48h, to:-24h` for yesterday | **Recommended** | Dashboard |
-| 62 | Include slow query detail table | Last 15m, `duration > 500ms`, fields: start_time, db.system, db.namespace, db.query.text, duration_ms, service_name | **Critical** | Dashboard |
+| 61 | Add a last-24h vs previous-24h volume comparison | Use `append` pattern: `from:-24h` and `from:-48h, to:-24h` (rolling windows, not calendar days) | **Recommended** | Dashboard |
+| 62 | Include slow query detail table | Last 15m, `duration > 500ms`, fields: start_time, db.system, db.namespace, db.query.text, duration_ms, dt.service.name | **Critical** | Dashboard |
 
 <a id="alerting-thresholds"></a>
 
@@ -282,7 +282,7 @@ DBMON covers database monitoring foundations. These topic series cover adjacent 
 | **Distributed tracing & spans** (DB spans live here) | SPANS | 9 |
 | **OpenPipeline log processing** | OPLOGS | 9 |
 | **OpenPipeline beyond logs (metrics from spans)** | OPIPE | 8 |
-| **Dynatrace Intelligence (Davis anomaly detection on DB metrics)** | AIOPS | 8 |
+| **Dynatrace Intelligence** (anomaly-detection mechanisms to apply to the DB queries in this series) | AIOPS | 8 |
 | **Workflows & alert notifications** (DB alert routing) | WFLOW | 12 |
 | **Dashboard strategy & executive reporting** | DASH | 8 |
 | **Bucket strategy** (`default_database_monitoring` and custom DB buckets) | ORGNZ | 11 |

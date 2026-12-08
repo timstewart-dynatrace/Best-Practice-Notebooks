@@ -1,6 +1,6 @@
 # OPLOGS-05: Querying & Parsing Logs
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/01/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/06/2026
 
 ## DQL Fundamentals and DPL Pattern Matching
 This notebook covers DQL query syntax, filtering, string matching, and DPL (Dynatrace Pattern Language) for extracting structured data from logs.
@@ -49,7 +49,7 @@ summarize n = count(), by:{<field1>}
 ↓
 sort n desc
 ↓
-limit 100
+limit 10
 
 Each stage processes data sequentially through the pipeline.
 -->
@@ -104,7 +104,7 @@ fetch logs, from: now() - 24h, to: now() - 12h
 | `OR` | Either condition | `loglevel == "ERROR" OR loglevel == "WARN"` |
 | `NOT` | Negate | `NOT contains(content, "health")` |
 
-> Compare durations with duration literals — `5s`, `100ms` — never a bare number: `duration < 1000` compares an integer with a duration and silently matches nothing.
+> Compare durations with duration literals — `5s`, `100ms` — never a bare number: `duration < 1000` compares an integer with a duration: it matches nothing, and Grail returns only a type-mismatch warning.
 
 ```dql
 // Filter error logs: status == "ERROR" groups SEVERE, ERROR, CRITICAL, ALERT, FATAL, EMERGENCY

@@ -1,6 +1,6 @@
 # AUTOM-06: Dynatrace SDKs
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/05/2026
 
 Dynatrace publishes official TypeScript SDK clients (`@dynatrace-sdk/*`) for programmatic access to the platform, auto-generated from OpenAPI specifications. There is no official Python SDK package — Python automation calls the REST APIs directly.
 
@@ -71,7 +71,7 @@ By the end of this notebook, you will:
 | **`eventsClient`** (`client-classic-environment-v2`) | Create (ingest) events. To query events, run DQL (`fetch events`) through `queryExecutionClient`: `getEvents` calls `GET /events`, deprecated in Dynatrace API 1.349 |
 | **`logsClient`** (`client-classic-environment-v2`) | Query and store logs |
 
-Names are the exports of `@dynatrace-sdk/client-query` 1.27.0 and `@dynatrace-sdk/client-classic-environment-v2` 9.1.0 ([client-query reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/), [client-classic-environment-v2 reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/)); a list call returns `nextPageKey` for the caller to follow. The API 1.349 changelog lists *"GET /events Deprecated"* ([Dynatrace API changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349), rollout from 10/27/2026), and `client-classic-environment-v2` 11.0.0 marks `getEvents` *"This endpoint is deprecated. Use the Grail Query API instead."*
+Names are the exports of `@dynatrace-sdk/client-query` 1.29.0 and `@dynatrace-sdk/client-classic-environment-v2` 11.0.0, checked 12/05/2026 ([client-query reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/), [client-classic-environment-v2 reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/)); a list call returns `nextPageKey` for the caller to follow. The API 1.349 changelog lists *"GET /events Deprecated"* ([Dynatrace API changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349), rollout from 10/27/2026), and `client-classic-environment-v2` 11.0.0 marks `getEvents` *"This endpoint is deprecated. Use the Grail Query API instead."*
 
 ---
 

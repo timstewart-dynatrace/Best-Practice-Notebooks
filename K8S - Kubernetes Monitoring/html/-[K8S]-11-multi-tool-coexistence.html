@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-11: Multi-Tool Coexistence &amp; Advanced Configuration</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 11 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 11 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Running Dynatrace Alongside Other Monitoring Tools</h2>
 <p>Many organizations run multiple monitoring tools during migrations or for specialized use cases. This notebook covers patterns for running Dynatrace alongside tools like New Relic, Datadog, or Prometheus without conflicts.</p>
@@ -156,7 +156,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Table of Contents</h2>
 <ol>
 <li><a href="#coexistence-patterns">Coexistence Patterns</a></li>
-<li><a href="#opt-in-mode-configuration">Opt-In Mode Configuration</a></li>
+<li><a href="#opt-in-mode-configuration">Opt-In Mode Configuration</a>
+<ul>
+<li><a href="#oneagent-otel-injector-coexistence">2a. OneAgent + OpenTelemetry Auto-Instrumentation Coexistence</a></li>
+</ul>
+</li>
 <li><a href="#feature-flags-reference">Feature Flags Reference</a></li>
 <li><a href="#build-version-propagation">Build Version Propagation</a></li>
 <li><a href="#injection-failure-policy">Injection Failure Policy</a></li>
@@ -476,7 +480,7 @@ spec:
 </tr>
 </tbody>
 </table>
-<p><code>k8s-app-enabled</code> is obsolete: the docs say it was <em>&quot;Previously used to trigger the creation of the builtin:app-transition.kubernetes settings schema. The schema is no longer available on newer Dynatrace environments, where the Kubernetes app experience is enabled automatically.&quot;</em> Do not set it.</p>
+<p><code>k8s-app-enabled</code> is obsolete: the docs say it was <em>&quot;Previously used to trigger the creation of the builtin:app-transition.kubernetes settings schema. The schema is no longer available on Latest Dynatrace, where the Kubernetes app experience is enabled automatically.&quot;</em> Do not set it.</p>
 <h3>Recommended Configuration for Coexistence</h3>
 <pre><code class="language-yaml">metadata:
   annotations:
@@ -546,6 +550,9 @@ spec:
 <p><em>&quot;Only pod labels are detected, not workload (Deployment/StatefulSet) labels. To update a version, update the pod template and trigger a rollout. Patching labels directly with kubectl label on existing pods has no effect.&quot;</em> The other <code>app.kubernetes.io/*</code> labels above are good Kubernetes practice but are not read by this flag. Build label propagation needs webhook injection, so it works with <code>applicationMonitoring</code> and <code>cloudNativeFullStack</code> only.</p>
 <blockquote>
 <p><strong>ActiveGate 1.351 (staged rollout from 12/01/2026).</strong> <em>&quot;ActiveGate now enriches Kubernetes telemetry with three release metadata fields: deployment.release_version, deployment.release_stage, and deployment.release_product.&quot;</em> <em>&quot;You can filter and group workload, pod, and namespace metrics, Kubernetes entities, custom resources, and Prometheus metrics by the release that is running.&quot;</em> The note doesn't say which labels the values come from. Verify that your ActiveGates run 1.351 before you rely on these fields; until then, the flag and pod labels above are the working path.</p>
+</blockquote>
+<blockquote>
+<p><strong>SaaS 1.352 (staged rollout from 12/01/2026): release metadata on service metrics.</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a>: <em>&quot;Service metrics now include release metadata: version, stage, and product. Dynatrace takes these values from environment variables ( DT_RELEASE_VERSION, DT_RELEASE_STAGE, DT_RELEASE_PRODUCT) or from recommended Kubernetes labels.&quot;</em> <em>&quot;You can filter any service metric by release, for example by deployment.release_version, and compare versions or stages side by side.&quot;</em> Verify that 1.352 has reached your tenant before you rely on it; until then, the process-group query below is the working check.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest">Version detection methods (DT docs)</a> — <em>&quot;Only pod labels are detected, not workload (Deployment/StatefulSet) labels.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351">ActiveGate 1.351 (DT docs)</a> — <em>&quot;ActiveGate now enriches Kubernetes telemetry with three release metadata fields&quot;</em></sub></p>

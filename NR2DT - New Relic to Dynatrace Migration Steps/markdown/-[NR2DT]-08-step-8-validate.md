@@ -1,6 +1,6 @@
 # NR2DT-08: Step 8 — Validate
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 8 of 10 | **Created:** April 2026 | **Last Updated:** 10/05/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 8 of 10 | **Created:** April 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -71,7 +71,7 @@ Tolerance per artifact:
 | Alerts (dual-run volume) | ±10% |
 | SLOs | ±0.5% |
 | Synthetics | ±0.5% |
-| Log volumes | ±5% |
+| Log volumes | Match NR after excluding the classes Dynatrace drop rules discard (NR2DT-07 §3); explain every gap |
 
 
 ![Validation Gate Decision Flow](images/08-validation-gate-flow_930x500.png)

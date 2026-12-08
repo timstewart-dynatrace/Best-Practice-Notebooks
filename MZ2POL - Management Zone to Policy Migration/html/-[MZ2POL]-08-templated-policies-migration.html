@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-08: Templated Policies for MZ Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 9 of 17 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 9 of 17 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>When migrating from Management Zones at scale, organizations with dozens of MZ-based teams face the challenge of creating and maintaining an equivalent number of IAM policies. Policy templating with <code>${bindParam:...}</code> parameters eliminates this duplication.</p>
@@ -312,7 +312,7 @@ ALLOW settings:objects:read, settings:objects:write
   WHERE settings:dt.security_context IN (&quot;${bindParam:lob}&quot;);
 </code></pre>
 <blockquote>
-<p><strong>Storage writes cannot be condition-scoped (live-verified 07/2026):</strong> wildcards are rejected and <code>storage:logs:write WHERE ...</code> fails with <code>Invalid condition name</code>. Where a LOB genuinely needs ingest/write access, grant <code>storage:logs:write, storage:metrics:write, storage:events:write</code> unscoped in a separate policy.</p>
+<p><strong>Record writes (logs, metrics, events) cannot be condition-scoped (live-verified 07/2026):</strong> wildcards are rejected and <code>storage:logs:write WHERE ...</code> fails with <code>Invalid condition name</code>. Where a LOB genuinely needs ingest/write access, grant <code>storage:logs:write, storage:metrics:write, storage:events:write</code> unscoped in a separate policy.</p>
 </blockquote>
 <blockquote>
 <p>⚠️ <strong>Events need <code>MATCH</code>, and <code>MATCH</code> with a parameter is not documented — test before rollout.</strong> Grail's permission docs: <em>&quot;Using <code>=</code>, <code>STARTSWITH</code> or <code>IN</code> when the field holds an array will always return <code>false</code>. If you expect your record filters might contain an array, use the <code>MATCH</code> operator in your IAM statements.&quot;</em> On the validation tenant (10/05/2026, 24 h), <strong>every</strong> <code>events</code> record that carried <code>dt.security_context</code> carried it as an array — <code>DAVIS_EVENT</code> 72,235, <code>SYNTHETIC_EVENT</code> 27,032, <code>FLEET_EVENT</code> 4,576, <code>DAVIS_PROBLEM</code> 460, no string-typed record — while logs carried it as a string. A template that puts <code>storage:events:read</code> in a <code>= &quot;${bindParam:…}&quot;</code>, <code>IN</code> or <code>startsWith</code> statement therefore gives the bound group none of its own Davis events, problems or synthetic events, and nothing errors — which is why the templates here put events in a separate <code>MATCH</code> statement. The policy reference lists <code>MATCH</code> for <code>storage:dt.security_context</code> on <code>storage:events:read</code>, but the templating docs show bound parameters only with <code>=</code> and <code>IN</code>, so whether <code>MATCH (&quot;${bindParam:team}&quot;)</code> is accepted — and whether a comma-separated list value expands inside it — is not documented. Before rolling these templates out, bind one to a test group and confirm a member can <code>fetch events</code> for the team's context; if not, grant events in a separate, non-templated statement that uses <code>MATCH</code> with literal values.</p>
@@ -343,13 +343,13 @@ environment:management-zone IN (&quot;LOB5&quot;);   // transitional — delete 
 <td>Vertical (environment)</td>
 <td>Environment-scoped</td>
 <td><code>environment</code></td>
-<td>Yes — restrict to environment</td>
+<td>On the platform-policy binding — three-domain boundary</td>
 </tr>
 <tr>
 <td>Horizontal (team)</td>
 <td>Team-scoped</td>
 <td><code>team</code></td>
-<td>Yes — restrict to security context</td>
+<td>On the platform-policy binding — three-domain boundary</td>
 </tr>
 <tr>
 <td>LOB</td>

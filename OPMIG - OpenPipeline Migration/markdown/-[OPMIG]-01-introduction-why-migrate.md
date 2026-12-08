@@ -1,6 +1,6 @@
 # OPMIG-01: OpenPipeline Migration Guide: Part 1
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/03/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Introduction & Why Migrate from Classic to OpenPipeline
 
@@ -98,7 +98,7 @@ Understanding the fundamental differences helps you plan your migration effectiv
 | **Processing Location** | At ingest, before storage | At ingest, before storage |
 | **Rule language** | Processing-rule commands (`PARSE`, `FIELDS_ADD`, `FILTER_OUT`, …) with DPL | DQL processors with DPL, plus no-code processors |
 | **Routing** | One ordered list of rules, each with a matcher | Dynamic routing to many pipelines, pipeline groups |
-| **Extraction** | Log metrics | Metric, Davis event, business event, SDLC event and Smartscape stages |
+| **Extraction** | Log metrics | Metric, Alerts (Davis event before SaaS 1.351), business event, SDLC event and Smartscape stages |
 | **Data Masking** | At ingest (mask, drop or rename attributes in a rule) | At ingest (Processing-stage processors) |
 | **Bucket Assignment** | — | Bucket assignment stage, or No storage assignment |
 | **Ownership** | Shared settings | Owner-based access per custom pipeline |
@@ -106,12 +106,14 @@ Understanding the fundamental differences helps you plan your migration effectiv
 
 Both pipelines process records **before** they are written to Grail. The move to OpenPipeline is not about *when* processing happens; it is about scope (every signal type, not just logs), language (DQL instead of rule commands), structure (routed pipelines with fixed stages instead of one rule list) and what you can extract.
 
-Two documented breaking changes affect existing queries when a data set moves (*"Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers"*):
+The upgrade guide lists several breaking changes that affect existing queries when a data set moves, including these four (*"Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers"*):
 
 - **Field name casing:** case-insensitive in the classic pipeline, case-sensitive in OpenPipeline. *"Update DQL queries and downstream consumers to use OpenPipeline field casing before rerouting data."*
 - **`event.type`:** *"In the classic logs pipeline, event.type was set automatically to LOG on every record. OpenPipeline does not set it and so the value is always null."* Filters on `event.type == "LOG"` stop matching.
+- **Data types:** classic supports only strings; OpenPipeline supports string, number and Boolean. *"Review queries that relied on implicit string coercion."*
+- **Classic-entity fields:** *"Classic entities, classic metrics, and classic-entity fields aren't applicable to Latest Dynatrace. Review and update DQL queries, dashboards, alerts, and automations based on classic entities, classic metrics, or classic-entity fields."*
 
-> <sub>**Sources:** [Log processing with classic pipeline (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-classic-log-processing) — *"Log processing occurs as log data arrives in the Dynatrace SaaS environment and before it is written to disk (stored)."*; [Customize incoming log data with log processing rules (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-classic-log-processing/lma-log-processing-examples) — rule examples for *Drop a log event*, *Mask attributes* and log metrics; [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — classic pipeline per configuration scope, *Logs or Business events*.</sub>
+> <sub>**Sources:** [Log processing with classic pipeline (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-classic-log-processing) — *"Log processing occurs as log data arrives in the Dynatrace SaaS environment and before it is written to disk (stored)."*; [Customize incoming log data with log processing rules (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-classic-log-processing/lma-log-processing-examples) — rule examples for *Drop a log event*, *Mask attributes* and log metrics; [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — classic pipeline per configuration scope, *Logs or Business events*. [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
 
 ### Processing Stage Comparison
 
@@ -121,7 +123,7 @@ Two documented breaking changes affect existing queries when a data set moves (*
 | Model | Flow | Key Difference |
 |-------|------|----------------|
 | **Classic pipeline** | Ingest → processing rules (PARSE, mask, drop, log metrics) → Store | Logs and business events only; one ordered rule list; rule commands + DPL; matchers in LQL or DQL |
-| **OpenPipeline** | Ingest → Route → pipeline (fixed stage sequence: Processing … Bucket assignment → Metric extraction → Davis → Data extraction) → Store | All signal types; routing to many pipelines; DQL processors; extraction and bucket stages — see OPMIG-02 § Understanding Processing Order for the full stage table |
+| **OpenPipeline** | Ingest → Route → pipeline (fixed stage sequence: Processing … Bucket assignment → Metric extraction → Alerts (Davis before SaaS 1.351) → Data extraction) → Store | All signal types; routing to many pipelines; DQL processors; extraction and bucket stages — see OPMIG-02 § Understanding Processing Order for the full stage table |
 -->
 
 > ⚠️ **Important:** With OpenPipeline, as with the classic pipeline, data processing happens **before** storage — dropping unwanted data and masking sensitive information happen before anything is written to Grail. What OpenPipeline adds is the ability to do it per pipeline, for every signal type, and to send records to buckets with different retention (or to no storage at all).
@@ -236,7 +238,7 @@ Good news: **The API endpoint remains the same!**
 |--------|---------|--------------|-------------------------------|
 | **OneAgent** | ✅ Supported | ✅ Supported | `oneagent` |
 | **Generic Log API** | ✅ Supported | ✅ Supported | `/api/v2/logs/ingest` |
-| **OTLP Protocol** | ⚠️ Limited | ✅ Full support | `/api/v2/otlp/v1/logs` |
+| **OTLP Protocol** | ⚠️ Limited: attribute keys are lowercased and values stringified | ✅ Full support | `/api/v2/otlp/v1/logs` |
 | **Fluent Bit** | ✅ Via API | ✅ Via API | the API path it sends to (usually `/api/v2/logs/ingest`) |
 | **Fluentd** | ✅ Via API | ✅ Via API | the API path it sends to (usually `/api/v2/logs/ingest`) |
 | **Logstash** | ✅ Via API | ✅ Via API | the API path it sends to (usually `/api/v2/logs/ingest`) |
@@ -244,7 +246,7 @@ Good news: **The API endpoint remains the same!**
 
 For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**, not a short name — a validation tenant showed `oneagent`, `/api/v2/otlp/v1/logs` and `/api/v2/logs/ingest` over 24 hours (09/28/2026). Run the *Analyze log volume by OpenPipeline source* query below to see your own values before writing a routing condition on this field.
 
-> <sub>**Sources:** [Data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — ingest sources *"are defined by a name and a path (dt.openpipeline.source)"*.</sub>
+> <sub>**Sources:** [Data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — ingest sources *"are defined by a name and a path (dt.openpipeline.source)"*; [Ingest OTLP logs (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/ingest-logs) — for OTLP logs routed to the classic pipeline, *"All attribute keys are lowercased and all attribute values are stringified."*, where custom OpenPipeline processing supports *"All JSON data types (string, number, boolean, null)"*.</sub>
 
 ### Required Token Permissions
 
@@ -339,6 +341,8 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 ## Understanding Your Current State
 Before migrating, you need to understand your current log ingestion landscape. The following queries help you assess what you're working with.
 
+> **Scan limit on 7-day `fetch logs` queries.** `fetch` stops reading at a scan limit on uncompressed data: *"The optional scanLimitGBytes parameter controls the amount of uncompressed data to be read by the fetch stage."* and *"The default value is 500GB unless specified otherwise."* ([Data source commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands)). Scanned bytes are not ingested bytes: on the validation tenant (12/08/2026) one 7-day `fetch logs` cell scanned about 377 GB, and the same query over 24 hours about 54 GB. To check your tenant, run a cell over `from: now() - 24h` and read its scanned bytes. Above roughly 70 GB (500 GB ÷ 7), the 7-day cells below undercount. There, run each cell over `from: now() - 24h` and drop any `/ 7` divisor (the 24-hour count is already the daily figure). For total volume, read the OpenPipeline routing metric (`dt.sfm.openpipeline.routing.records`), which scans no raw logs but has no `log.source`, host or log-level dimension.
+
 ```dql
 // Identify your current log sources and volume
 // This shows which sources are sending the most logs
@@ -376,6 +380,8 @@ fetch logs, from: now() - 24h
 ```dql
 // Identify which pipelines are processing your logs
 // Shows every pipeline id, including the classic `logs:default`
+// A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
+// For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {log_count = count()}, by: {dt.openpipeline.pipelines}

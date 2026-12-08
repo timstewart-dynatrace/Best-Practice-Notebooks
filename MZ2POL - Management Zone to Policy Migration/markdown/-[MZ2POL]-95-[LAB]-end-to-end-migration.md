@@ -1,10 +1,10 @@
 # MZ2POL-95 LAB: Migrating a Sample Zone Estate End to End
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Reference:** 95 — End-to-End Migration LAB | **Created:** October 2026 | **Last Updated:** 12/03/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Reference:** 95 — End-to-End Migration LAB | **Created:** October 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
-This LAB takes a small fictional estate — eight zones, three teams, one shared platform — through the whole migration the series describes: inventory, rule translation, enrichment, the readiness gate, IAM, segments, alerting, and the checks you then run on your own tenant.
+This LAB takes a small fictional estate — seven zones and an alerting profile, three teams, one shared platform — through the whole migration the series describes: inventory, rule translation, enrichment, the readiness gate, IAM, segments, alerting, and the checks you then run on your own tenant.
 
 Steps 1–7 run on **simulated records** built with `data record(...)` inside the query itself. They need no ingest, scan **zero bytes**, and return the same result on any tenant, so you can run the whole LAB safely and compare your output with the expected results given after each step. The simulated data has the series' traps planted in it on purpose — an array-typed security context, a mis-cased team value, untagged producers, a legacy host that must be excluded — and each step shows which check catches which trap.
 
@@ -142,7 +142,7 @@ data record(zone = "Payments - Prod", rule_type = "ME", property = "HOST_GROUP_N
 
 Two refinements the query does not show, both from the series:
 
-- **Payments also gets a security context**, although `storage:dt.host_group.id` could scope its logs, spans and metrics. Entities, user sessions and system data accept only `storage:dt.security_context` (MZ2POL-12 §1), and the alerting profile's replacement needs a team tag.
+- **Payments also gets a security context**, although `storage:dt.host_group.id` could scope its logs, spans and metrics. Entities, user sessions and system data take no host-group condition; `storage:dt.security_context` is the only field that reaches all three (MZ2POL-12 §1), and the alerting profile's replacement needs a team tag.
 - **Checkout's zone propagated to hosts** (`pgToHost`), so the zone put the shared hosts' own metrics in front of the checkout team. The process-level tag deliberately does not (MZ2POL-10 §7).
 
 <a id="step-3"></a>
@@ -191,9 +191,9 @@ metadata:
 
 **Payments logs** — nothing to set: `log.source` is on every log record.
 
-**API-ingested logs** — no host, so none of the above reaches them. The integration owner adds `dt.security_context` and `primary_tags.team` to the payload, or an OpenPipeline primary Grail tag rule fills them with an `isNull(primary_tags.team)` guard (FAQ-26 §5.8).
+**API-ingested logs** — no host, so none of the above reaches them. The integration owner adds `dt.security_context` and `primary_tags.team` to the payload, or, in OpenPipeline, a primary Grail tag rule fills `primary_tags.team` (with an `isNull(primary_tags.team)` guard) and a *Set security context* processor sets `dt.security_context` (FAQ-26 §5.8).
 
-> <sub>**Sources:** [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"Ingest enrichment configuration requires OneAgent version 1.343+ ."*; its conditions accept `matchesValue`, which takes `*` wildcards — MZ2POL-11 §4 explains why the begins-with and contains here are not `matchesPhrase`, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments) — for processes on shared hosts: *"Set DT_TAGS and OTEL_RESOURCE_ATTRIBUTES on each process with the same metadata fields used for dedicated infrastructure"*, a list that starts with `dt.security_context=<value>`, [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s) — `metadata.dynatrace.com/primary_tags.<key>` and `metadata.dynatrace.com/dt.security_context` annotation format.</sub>
+> <sub>**Sources:** [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"Ingest enrichment configuration requires OneAgent version 1.343+ ."*; its conditions accept `matchesValue`, which takes `*` wildcards — MZ2POL-11 §4 explains why the begins-with and contains here are not `matchesPhrase`, [Best practice examples: from Management Zones to Segments (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments) — for processes on shared hosts: *"Set DT_TAGS and OTEL_RESOURCE_ATTRIBUTES on each process with the same metadata fields used for dedicated infrastructure"*, a list that starts with `dt.security_context=<value>`, [Enrich Kubernetes telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-k8s) — `metadata.dynatrace.com/primary_tags.<key>` and `metadata.dynatrace.com/dt.security_context` annotation format, [Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/get-started/primary-grail-tags) — *"In the Primary Grail tag field name, enter a key after the fixed prefix primary_tags."*, [Configure security context (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-security-context) — *"define dt.security_context in OpenPipeline using dedicated Set security context processors. These are available for spans, logs, and metrics."*</sub>
 
 <a id="step-4"></a>
 ## 5. Step 4 — Run the Readiness Gate
@@ -224,7 +224,7 @@ data record(table = "logs", host = "pay-prod-01", `dt.host_group.id` = "prod-pay
 
 **Expected:** `prod-legacy` at 0% — the legacy host is unenriched; the logs row with **no host group** at 50% — the catalog pod is tagged, the API integration is not; `prod-pay` and `prod-shared` at 100%; **events** at 100% with `sc_types` = `array`.
 
-**Gate verdict:** not green. The legacy host is out of scope by design (it is excluded from *core-prod* anyway) but still needs an owner's security context if anyone must read it; the API integration needs its payload fixed; the array finding drives Step 5's operator choice.
+**Gate verdict:** not green. The legacy host is out of scope by design (it is excluded from *core-prod* anyway) but still needs an owner's security context if anyone scoped by security context must read it; the API integration needs its payload fixed; the array finding drives Step 5's operator choice.
 
 **Check 4b — value drift.**
 
@@ -300,9 +300,9 @@ Three findings, each one a trap from the series:
 
 1. **`IN` loses the team's own events** — the array-typed security context never matches. `MATCH` is required (MZ2POL-12 §6, principle 5).
 2. **The segment shows one payments log, not two** — `Payments` is a different value. Segments compare exactly; the boundary did not care, because the security context was spelled correctly. Drift hides in the layer you test least.
-3. **Two logs have no security context** — the legacy host and the API integration. No team-scoped user will ever see them, under any boundary.
+3. **Two logs have no security context** — the legacy host and the API integration. No user scoped by security context will see them; only an unscoped grant, or a boundary on another field they carry (`host.name` or `dt.host_group.id` for the legacy host, `log.source` for the API integration), reaches them.
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"This is because matchesValue used in DQL queries, performs better when word separators are present."* (the guidance on `MATCH` wildcards) and *"Using = , STARTSWITH or IN when the field holds an array will always return false ."*</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"This is because matchesValue used in DQL queries, performs better when word separators are present."* (the guidance on `MATCH` wildcards) and *"Using = , STARTSWITH or IN when the field holds an array will always return false ."*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — the `storage:logs:read` conditions include *"storage:dt.host_group.id - Id of the host group."* and *"storage:log.source - The location where the log comes from."*</sub>
 
 <a id="step-6"></a>
 ## 7. Step 6 — Segments and the Pushed-Down Exclusion
@@ -387,7 +387,7 @@ fetch logs, from:-1h
 | fields table, records, without_sc, without_pct
 ```
 
-On the validation tenant (10/13/2026), 8a showed logs as `string` and events as `array`; 8b showed about 41% of logs, no spans and 75% of events without a security context. Compare your own numbers with the simulated estate: the same three findings usually appear, just larger.
+On the validation tenant (10/13/2026), 8a showed logs as `string` and events as `array`; 8b showed about 41% of logs, no spans and 75% of events without a security context. Re-run 12/06/2026: 8b showed 25.5% of logs, no spans and 66.1% of events without a security context. Compare your own numbers with the simulated estate: the same three findings usually appear, just larger.
 
 For the full set — parity, per-zone acceptance, drift and derived-data reach — continue with MZ2POL-10 §9.
 

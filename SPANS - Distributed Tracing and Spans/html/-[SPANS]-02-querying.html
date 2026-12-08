@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-02: Querying Spans with DQL</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Mastering Span Queries in Dynatrace</h2>
 <p>This notebook covers essential techniques for querying and filtering span data to find exactly what you need. You'll learn to filter by service, operation, and attributes to quickly locate relevant traces.</p>
@@ -240,7 +240,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>2. Filtering by Service</h2>
 <p>Filter spans to focus on specific services. Use <code>dt.service.name</code> for the service name and <code>dt.smartscape.service</code> for the service ID.</p>
 <blockquote>
-<p>💡 <strong>Tip:</strong> On the validation tenant both were set on every span in an hour (322,799 of 322,799), while <code>service.name</code> — the OpenTelemetry attribute — was set on 6.7%. <code>dt.entity.service</code> still carries the same ID but is <code>deprecated</code> in the semantic dictionary.</p>
+<p>💡 <strong>Tip:</strong> On the validation tenant both were set on every span in an hour (613,544 of 613,544, 12/07/2026), while <code>service.name</code> — the OpenTelemetry attribute — was set on every OpenTelemetry span but on only about 1% of OneAgent spans. <code>dt.entity.service</code> still carries the same ID but is <code>deprecated</code> in the semantic dictionary.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Dictionary:</strong> <code>dt.service.name</code> (<code>stable</code>; the dictionary describes it as equal to the Smartscape service node name); <code>dt.smartscape.service</code> (<code>stable</code>); <code>service.name</code> (<code>stable</code>); <code>dt.entity.service</code> (<code>deprecated</code>), read 10/02/2026.</sub></p>
@@ -400,10 +400,10 @@ fetch spans, from:-1h
 <ul>
 <li>Group and filter by <code>endpoint.name</code> on request root spans (<code>isNotNull(endpoint.name)</code>) when you mean &quot;endpoint&quot;. Use <code>span.name</code> for the raw operation name.</li>
 <li>On <code>span.name</code>, prefer <code>contains()</code> / <code>startsWith()</code> on the path stem over equality with a literal URL — span names differ by framework and instrumentation.</li>
-<li>For services without the <code>http.route</code> span attribute (often Nginx, Apache, IIS in front of a backend), endpoints may collapse to <code>GET /*</code>. Use request-naming rules to recover named endpoints — see <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1">Enhanced endpoints for SDv1 (DT docs)</a>.</li>
+<li>For services without the <code>http.route</code> span attribute (often Nginx, Apache, IIS in front of a backend), Enhanced endpoints derives a fallback route from the URL path (SaaS 1.341+): <em>&quot;For services that don't emit an http.route span attribute, Dynatrace derives a fallback route based on the URL path.&quot;</em> It is included out of the box only where Enhanced endpoints was first activated on SaaS 1.341+; where it was activated on 1.340 or earlier, <em>&quot;automatic naming for services without http.route is not enabled by default&quot;</em> and the account team turns it on. Where it is off, or the URL path's first segment looks volatile, endpoints may still collapse to <code>GET /*</code>. Use request-naming rules to recover named endpoints — see <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1">Enhanced endpoints for SDv1 (DT docs)</a>.</li>
 </ul>
 <blockquote>
-<p><strong>Changed (SaaS 1.346 — staged rollout from 08/25/2026): fewer <code>/*</code> endpoints on SDv2.</strong> Verbatim: <em>&quot;SDv2 now derives a <code>http.route</code> in cases where OneAgent sent the fallback value of <code>/*</code>.&quot;</em> On services detected by <strong>SDv2</strong>, endpoints that previously collapsed to <code>GET /*</code> may now carry a real derived route — which is the outcome you want, and also a change in the data your saved queries match against. Two things to check once it reaches your tenant: queries or dashboards that <strong>filter for <code>/*</code></strong> as a proxy for &quot;unnamed endpoint&quot; will match fewer rows (that population is shrinking by design, not disappearing), and any <strong>request-naming rule you added purely to work around <code>/*</code></strong> may now be redundant or, worse, competing with a derived route. The <code>isNull(http.route)</code> diagnostic in §9 finds routes that are missing entirely. A route that Dynatrace derived carries <code>supportability.is_http_route_derived == true</code> (the semantic dictionary: derived from <code>url.path</code> by Dynatrace rather than sent by instrumentation), so the §9 query checks both. SDv1 services are unaffected.</p>
+<p><strong>Changed (SaaS 1.346 — staged rollout from 08/25/2026): fewer <code>/*</code> endpoints on SDv2.</strong> Verbatim: <em>&quot;SDv2 now derives a <code>http.route</code> in cases where OneAgent sent the fallback value of <code>/*</code>.&quot;</em> On services detected by <strong>SDv2</strong>, endpoints that previously collapsed to <code>GET /*</code> may now carry a real derived route — which is the outcome you want, and also a change in the data your saved queries match against. Two things to check once it reaches your tenant: queries or dashboards that <strong>filter for <code>/*</code></strong> as a proxy for &quot;unnamed endpoint&quot; will match fewer rows (that population is shrinking by design, not disappearing), and any <strong>request-naming rule you added purely to work around <code>/*</code></strong> may now be redundant or, worse, competing with a derived route. The <code>isNull(http.route)</code> diagnostic in §9 finds routes that are missing entirely. A route that Dynatrace derived carries <code>supportability.is_http_route_derived == true</code> (the semantic dictionary: derived from <code>url.path</code> by Dynatrace rather than sent by instrumentation), so the §9 query checks both. SDv1 services are unaffected by this 1.346 change; on SDv1 the 1.341 fallback above applies where it is enabled.</p>
 </blockquote>
 <blockquote>
 <p><strong>Following on (SaaS 1.347 — staged rollout from 09/16/2026): those derived routes now participate in matching.</strong> Calculated <code>http.route</code> values are included in URL path pattern-matching conditions, so a request-naming or service-detection rule written against a URL path can now match on a route that OneAgent never sent. Combined with the 1.346 derivation above, a rule that matched nothing while endpoints collapsed to <code>/*</code> can start matching without anyone editing it — review URL path pattern conditions for intended behaviour rather than assuming they are inert.</p>
@@ -674,8 +674,9 @@ fetch spans, from:-1h
 <h3>Feature-flag context on spans</h3>
 <p><strong>OneAgent 1.343+.</strong> OneAgent 1.343 also adds <strong>OpenFeature SDK support for Java</strong>, enriching traces with feature-flag evaluation data. The value is attribution rather than novelty: a latency or error difference can be tied to the flag <em>variant</em> that produced it, instead of inferred from deploy timing and a change log. As with gRPC status codes, this ships per agent fleet — <strong>verify the OneAgent version on the Java hosts concerned.</strong></p>
 <p><strong>Python from OneAgent 1.347</strong> (rollout from 09/30/2026): OneAgent adds OpenFeature flag monitoring for Python, for the OpenFeature SDK 0.8.0 and later. The same per-fleet rule applies — verify the OneAgent version on the Python hosts concerned.</p>
+<p><strong>PHP and Node.js from OneAgent 1.351</strong> (rollout from 12/01/2026): the PHP code module enriches distributed traces with OpenFeature feature-flag evaluations, and OneAgent adds OpenFeature tracing support for Node.js. Verify the OneAgent version on the PHP and Node.js hosts concerned; until 1.351 reaches them, the working path below applies.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347">OneAgent 1.347 release notes (DT docs)</a> — <em>&quot;Rollout start on Sep 30, 2026&quot;</em>; <em>&quot;Added reporting OpenFeature flag monitoring for Python.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/technology">Technology support news (DT docs)</a> — under <em>1.347 OneAgent</em>: <em>&quot;OpenFeature SDK 0.8.0+ (Python module)&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343">OneAgent 1.343 release notes (DT docs)</a> — <em>&quot;The OneAgent code module for Java now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347">OneAgent 1.347 release notes (DT docs)</a> — <em>&quot;Rollout start on Sep 30, 2026&quot;</em>; <em>&quot;Added reporting OpenFeature flag monitoring for Python.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351">OneAgent 1.351 release notes (DT docs)</a> — <em>&quot;Rollout start on Dec 01, 2026&quot;</em>; <em>&quot;The OneAgent code module for PHP now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK.&quot;</em>; <em>&quot;Added OpenFeature tracing support for Node.js.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/technology">Technology support news (DT docs)</a> — under <em>1.347 OneAgent</em>: <em>&quot;OpenFeature SDK 0.8.0+ (Python module)&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343">OneAgent 1.343 release notes (DT docs)</a> — <em>&quot;The OneAgent code module for Java now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK.&quot;</em></sub></p>
 </blockquote>
 <p><strong>The pre-1.343 working path is unchanged and stays valid:</strong> set the flag variant yourself as a custom span attribute at instrumentation time (see <strong>OTEL-04 § 5 — Span Attributes and Events</strong>) and query it like any other business attribute. That approach is also the portable one — it works on any runtime and any agent version, and it is what you fall back to for languages the platform-native enrichment does not cover.</p>
 <p>Either way, keep the variant a <strong>flat, low-cardinality scalar</strong> (<code>checkout-v2</code>, <code>control</code>) so it works as a <code>by:{...}</code> dimension.</p>
@@ -713,9 +714,10 @@ fetch spans, from:-1h
 </tr>
 </tbody>
 </table>
-<p>The older names in brackets are the pre-1.0 OpenTelemetry database conventions. They are null on Grail spans, so a filter on them matches nothing without raising an error.</p>
+<p>The older names in brackets are the pre-1.0 OpenTelemetry database conventions. They have no row in the semantic dictionary, but instrumentation still on the old conventions sends them: on the validation tenant one OpenTelemetry service sent <code>db.statement</code> and no <code>db.query.text</code> (12/07/2026). Check both when you audit query text.</p>
 <pre><code class="language-dql">// Field names corrected 08/12/2026 — pre-1.0 OpenTelemetry database semconv names had been
-// used throughout, and every one of them is null on Grail spans. They fail SILENTLY: a filter on a
+// used throughout, and none of them has a row in the semantic dictionary (older OTel
+// instrumentations may still emit db.statement). They fail SILENTLY: a filter on a
 // non-existent field matches nothing and a summarize groups everything under null, so these cells
 // returned empty or single-null-group results without ever erroring.
 //   db.operation         -&gt; db.operation.name    (stable; set on 50,379 of 57,295 db spans)
@@ -856,7 +858,7 @@ fetch spans, from:-1h
 <td><code>request_attribute.&lt;name&gt;</code></td>
 <td>Request</td>
 <td>Reconciled for the request as a whole</td>
-<td><strong>array</strong></td>
+<td>depends on the definition (dictionary type: array)</td>
 </tr>
 <tr>
 <td><code>captured_attribute.&lt;name&gt;</code></td>
@@ -868,7 +870,7 @@ fetch spans, from:-1h
 </table>
 <p>Use <code>request_attribute.&lt;name&gt;</code> when you want the attribute's settled value for a request; use <code>captured_attribute.&lt;name&gt;</code> when you need what an individual span actually captured before reconciliation.</p>
 <blockquote>
-<p>⚠️ <strong>Both are arrays.</strong> <code>filter request_attribute.order_id == &quot;A-1&quot;</code> matches <strong>nothing</strong> — and fails silently, with no error. Use <code>matchesValue()</code> for membership, or an array function to reach an element.</p>
+<p>⚠️ <strong>Don't rely on <code>==</code>.</strong> <code>captured_attribute.&lt;name&gt;</code> is an array, and the type of <code>request_attribute.&lt;name&gt;</code> depends on the attribute definition (dictionary: <em>&quot;The data type of the value depends on the request attribute definition.&quot;</em>). Against an array, <code>filter request_attribute.order_id == &quot;A-1&quot;</code> matches <strong>nothing</strong> — and fails silently, with no error. Use <code>matchesValue()</code>, which accepts a string or an array, or an array function to reach an element.</p>
 </blockquote>
 <p>Two further traps:</p>
 <ul>
@@ -877,7 +879,7 @@ fetch spans, from:-1h
 </ul>
 <p>For the request-attribute question in its wider context — including what happened to the classic PurePath sub-timings and why external calls carry no endpoint — see <strong>FAQ-22</strong>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/request-attributes">Request attributes (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/semantic-dictionary">Semantic Dictionary (DT docs)</a>. Field names, <code>stable</code> levels, array typing, and the mixed-type-to-string rule read from <code>dt.semantic_dictionary.fields</code> on a live SaaS tenant, 08/04/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/shortlink/request-attributes">Request attributes (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/semantic-dictionary">Semantic Dictionary (DT docs)</a>. Field names, <code>stable</code> levels, array typing, and the mixed-type-to-string rule read from <code>dt.semantic_dictionary.fields</code> on a live SaaS tenant, 08/04/2026; re-read 12/07/2026, when a string-typed <code>request_attribute</code> on the validation tenant matched <code>==</code> and <code>matchesValue()</code> alike.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Confirm the contract for both request-attribute field families
 // before writing a filter. Scans zero billable bytes.
@@ -899,7 +901,7 @@ fetch dt.semantic_dictionary.fields
 ✅ <strong>Handle NULL values</strong> with <code>isNull()</code> / <code>isNotNull()</code><br />
 ✅ <strong>Use <code>dedup</code></strong> to see unique values<br />
 ✅ <strong>Combine filters</strong> for complex, precise queries<br />
-✅ <strong>Query request attributes</strong> — <code>request_attribute.&lt;name&gt;</code> and <code>captured_attribute.&lt;name&gt;</code> are arrays, not scalars</p>
+✅ <strong>Query request attributes</strong> — <code>request_attribute.&lt;name&gt;</code> and <code>captured_attribute.&lt;name&gt;</code> are often arrays — use <code>matchesValue()</code>, which works on a string or an array</p>
 <hr />
 <h2>Next Steps</h2>
 <p>Continue to <strong>SPANS-03: Trace Analysis &amp; Troubleshooting</strong> to learn:</p>

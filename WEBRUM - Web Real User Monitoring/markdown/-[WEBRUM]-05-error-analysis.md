@@ -1,6 +1,6 @@
 # WEBRUM-05: Error Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 5 of 10 | **Created:** March 2026 | **Last Updated:** 11/29/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 5 of 10 | **Created:** March 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -40,9 +40,11 @@ Dynatrace captures several categories of browser-side errors:
 |-----------|-------------|----------|
 | **JavaScript error** | Unhandled exception or runtime error | `TypeError: Cannot read property 'x' of undefined` |
 | **XHR error** | Failed XHR/fetch request (HTTP 4xx/5xx or network error) | `HTTP 500 on POST /api/checkout` |
-| **Custom error** | Errors reported via the RUM API (`dtrum.reportError()`) | `Payment validation failed` |
+| **Custom error** | Errors reported via the RUM JavaScript API (`sendExceptionEvent` on New RUM; `dtrum.reportError()` on RUM Classic) | `Payment validation failed` |
 | **CSP violation** | Content Security Policy blocking a resource | `Refused to load script from 'http://evil.com'` |
 | **Resource error** | Failed resource loading (images, scripts, stylesheets) | `Failed to load /assets/app.js` |
+
+> <sub>**Sources:** [New RUM JavaScript API (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/new-javascript-api) — *"Send custom exception/error events using sendExceptionEvent"*</sub>
 
 ### Error Data Model
 

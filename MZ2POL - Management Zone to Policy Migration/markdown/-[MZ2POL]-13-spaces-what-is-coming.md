@@ -1,6 +1,6 @@
 # MZ2POL-13: Spaces — What Is Coming and How to Prepare
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 14 of 17 | **Created:** October 2026 | **Last Updated:** 11/26/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 14 of 17 | **Created:** October 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -89,7 +89,7 @@ Given only the two tags and the one sentence, the most that can be said is where
 | Access (MZ2POL-12) | `dt.security_context`, built-in fields | Another field of the same kind — *if* IAM conditions on it are introduced |
 | Filtering (MZ2POL-05) | `primary_tags.*`, built-in fields | A primary field can be filtered like `dt.host_group.id` is today |
 | Alerting (MZ2POL-09) | Entity tags, DQL matcher on the problem | Not indicated by the entry |
-| Configuration ownership | **Nothing today** — settings permissions, `settings:schemaId` | The entry's "delegation of monitoring responsibilities" points at this gap, but no mechanism is documented |
+| Configuration ownership | **No per-team container today** — settings permissions, `settings:schemaId`; owner-based control exists only for some schemas ([OpenPipeline access control (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control): *"Owner-based control is available for pipelines and ingest sources, and not routing."*) | The entry's "delegation of monitoring responsibilities" points at this gap, but no mechanism is documented |
 
 The last row is the honest reason Spaces attract so much interest from teams leaving management zones. A zone let a central team hand a slice of the environment — and often its settings, dashboards and alerts — to an application team. Today's replacements cover **data** access and **views** well; delegating **configuration** is the part with no clean equivalent, which FAQ-02 §2 also records. If Spaces close that gap, they will matter. Until it is documented, treat that as hope, not plan.
 

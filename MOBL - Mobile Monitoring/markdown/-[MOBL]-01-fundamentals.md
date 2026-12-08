@@ -1,6 +1,6 @@
 # MOBL-01: Mobile Monitoring Fundamentals
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -136,7 +136,7 @@ Dynatrace provides native SDKs for all major mobile platforms and cross-platform
 | Flutter | dynatrace_flutter_plugin | Dart | Navigation, HTTP |
 | React Native | @dynatrace/react-native-plugin | JavaScript/TypeScript | Navigation, Fetch/XHR |
 | Cordova | @dynatrace/cordova-plugin | JavaScript | WebView-based |
-| .NET MAUI | Dynatrace.OneAgent.MAUI | C# | Platform views |
+| .NET MAUI | Dynatrace.OneAgent.MAUI | C# | User actions, lifecycle events, web requests |
 | Xamarin | Dynatrace.OneAgent.Xamarin -- **end of support May 2025**; migrate to .NET MAUI | C# | Platform views |
 
 ### SDK Integration Methods
@@ -148,6 +148,8 @@ Dynatrace provides native SDKs for all major mobile platforms and cross-platform
 | **Hybrid** | Auto-instrumentation + manual calls for custom events | Best of both worlds |
 
 > **Note:** Auto-instrumentation coverage varies by platform and mechanism. UIKit and Android Views are instrumented at runtime/bytecode level; SwiftUI needs the build-time SwiftUI instrumentor (MOBL-02 §5); Jetpack Compose is auto-instrumented by default from Android Gradle plugin 8.271 (MOBL-03 §5).
+
+> <sub>**Sources:** [.NET MAUI (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/cross-platform-frameworks/maui) — the .NET MAUI row's features: *"Supported features Auto-instrumentation User actions Lifecycle events Web requests Crashes"*</sub>
 
 <a id="mobile-entity-types"></a>
 
@@ -167,7 +169,7 @@ Dynatrace models mobile monitoring data using specific entity types and data obj
 
 > **Correction (09/28/2026).** Earlier revisions of this table said actions, sessions and requests are business events (`bizevents`). That data model does not exist; see MOBL-10 §1 for the mapping and the semantic-dictionary evidence.
 
-> **Correction (07/30/2026).** Earlier revisions of this notebook named the mobile application entity `dt.entity.device_application` in prose. **That entity type does not exist.** `verify_dql` reports `The entity type dt.entity.device_application wasn't found` — and then still reports the statement valid, so the query runs and returns zero rows, which is indistinguishable from "this environment has no mobile applications". The only `device_application` types that exist are `dt.entity.device_application_method` and `dt.entity.device_application_method_group` (RUM action-level types, not the app). The correct classic type is **`dt.entity.mobile_application`**, which every code cell in this notebook already used — the error was confined to the narrative. Treat a `wasn't found` warning from `verify_dql` as a blocking failure, not advice.
+> **Correction (07/30/2026).** Earlier revisions of this notebook named the mobile application entity `dt.entity.device_application` in prose. **That entity type does not exist.** Query verification (for example `dtctl verify query`) reports `The entity type dt.entity.device_application wasn't found` — and then still reports the statement valid, so the query runs and returns zero rows, which is indistinguishable from "this environment has no mobile applications". The only `device_application` types that exist are `dt.entity.device_application_method` and `dt.entity.device_application_method_group` (RUM action-level types, not the app). The correct classic type is **`dt.entity.mobile_application`**, which every code cell in this notebook already used — the error was confined to the narrative. Treat a `wasn't found` warning from query verification as a blocking failure, not advice.
 
 ### Querying Mobile App Entities
 
@@ -289,7 +291,7 @@ What this changes in practice:
 
 Follow these steps to set up mobile monitoring for your application:
 
-1. **Create a mobile frontend** -- create the frontend in **Experience Vitals** with the Frontend creation wizard. A frontend already monitored with RUM Classic needs **RUM** turned on in its **Settings > Enablement and cost control**. The Grail `user.events` / `user.sessions` queries throughout this series read the data RUM sends; MOBL-02 / MOBL-03 have the step-by-step.
+1. **Create a mobile frontend** -- create the frontend in **Experience Vitals** with the Frontend creation wizard. A frontend already monitored with RUM Classic needs **RUM** turned on in its **Settings > Enablement and cost control**, and RUM needs OneAgent for Android or iOS 8.329+ (user actions 8.343+). The Grail `user.events` / `user.sessions` queries throughout this series read the data RUM sends; MOBL-02 / MOBL-03 have the step-by-step.
 
 2. **Integrate the SDK** -- Add the Dynatrace mobile SDK to your app's build system (CocoaPods/SPM for iOS, Gradle for Android, npm for React Native, pub (`pubspec.yaml`) for Flutter). Follow the platform-specific setup guide.
 
@@ -308,6 +310,7 @@ Follow these steps to set up mobile monitoring for your application:
 9. **Define custom actions (optional)** -- Use the SDK API to report custom user actions and business events that are specific to your app's workflow.
 
 10. **Create dashboards and alerts** -- Build dashboards for crash rate, app launch time, and network errors. For alerting, use **Davis anomaly detectors** for detection and **Workflows** for notification routing, rather than classic alerting profiles. The [upgrade guide (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting) says: *"For each classic alerting profile, translate the filter logic (management zone filters, severity thresholds, and tag-based rules) into equivalent workflow trigger conditions."* See ALERT-01 for the target architecture and MOBL-11 §5 for a mobile crash-rate detector.
+> <sub>**Sources:** [enable-rum-for-android-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends) — *"The OneAgent for Mobile version is OneAgent for Android version 8.329+."* and *"user actions require OneAgent for Android version 8.343+"*; [enable-rum-for-ios-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends) — *"The OneAgent for Mobile version is OneAgent for iOS version 8.329+."* and *"user actions require OneAgent for iOS version 8.343+"*</sub>
 
 ### Verify Your Mobile App Configuration
 

@@ -1,6 +1,6 @@
 # CLOUD-99: Best Practice Summary
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -50,7 +50,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 12 | Enable services in tiers, not all at once | **Tier 1 (always):** EC2, ELB, RDS, Lambda. **Tier 2:** S3, SQS, SNS, DynamoDB, ECS/EKS. **Tier 3:** CloudFront, Route 53, Kinesis, Step Functions. **Tier 4:** SageMaker, Bedrock, IoT | Critical | CLOUD-02 |
 | 13 | Use tag-based resource filtering | Tag key: `dynatrace-monitored`, value: `true`; only monitored resources are discovered | Critical | CLOUD-02 |
 | 14 | Scope monitoring to active regions only | Disable regions with no workloads in the Clouds app connection settings | Recommended | CLOUD-02 |
-| 15 | Account for CloudWatch metric delays in alert windows | Standard metrics: 5–10 min delay. Set alert evaluation window ≥ 15 min for cloud metrics | Critical | CLOUD-02 |
+| 15 | Account for CloudWatch metric delays in alert windows | Standard metrics: about 5–10 min delay (planning estimate, CLOUD-02). Set alert evaluation window ≥ 15 min for cloud metrics | Critical | CLOUD-02 |
 | 16 | Enable CloudWatch detailed monitoring for critical EC2 | Detailed monitoring: 1-min granularity (additional cost); standard: 5-min | Recommended | CLOUD-02 |
 | 17 | Combine cloud integration with OneAgent on compute | Cloud integration = cloud context (tags, AZ, instance type); OneAgent = deep observability (traces, code-level). Use both | Critical | CLOUD-01 |
 | 18 | Review CloudWatch billing dashboard monthly | Correlate API cost spikes with Dynatrace service additions | Recommended | CLOUD-02 |
@@ -83,7 +83,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 25 | Scope by the `gcp.project.id` field | The project arrives as a field on nodes, logs and metrics — build segments and filters on it instead of a hand-propagated tag | Recommended | CLOUD-06 |
 | 26 | Create Dynatrace Segments per GCP project | One Segment per project for cost attribution and scoped dashboards (segments filter; access is an IAM-policy job) | Recommended | CLOUD-06 |
 | 27 | Monitor Pub/Sub message volume for cost control | Filter logs at Cloud Logging export to reduce Pub/Sub throughput and costs | Recommended | CLOUD-06 |
-| 28 | Use Cloud Monitoring metrics scope for multi-project | Aggregate metrics from multiple projects into a single metrics scope rather than separate integrations | Optional | CLOUD-06 |
+| 28 | Scale one GCP integration across projects | Clouds-app connection: grant the service account viewer roles at folder or organization level, so one connection covers every project beneath. `dynatrace-gcp-monitor`: aggregate the projects into one Cloud Monitoring metrics scope and set `scopingProjectSupportEnabled: true` | Optional | CLOUD-06 |
 | 28a | Promote GCP labels and tags the same way | GCP label / GCP tag rule → primary Grail tag rule with `gcp.labels.<key>` and `` `tags:gcp_labels`[<key>] `` | Recommended | CLOUD-06 |
 
 > <sub>**Sources:** [Google Cloud integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform). **Derived:** the recommended settings in this table are this series' positions, distilled from CLOUD-01 through CLOUD-08 — each notebook carries the per-claim sources.</sub>
@@ -117,7 +117,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 42 | Use error-to-invocation ratio, not raw error count | `error_pct = errors / invocations * 100`; alert threshold: > 1% for critical functions | Critical | CLOUD-04 |
 | 43 | Correlate API Gateway latency with Lambda duration | End-to-end latency = API GW overhead + Lambda duration; monitor both | Recommended | CLOUD-04 |
 | 44 | Monitor DynamoDB call duration from Lambda spans | Filter: `span.kind == "client"`, `db.system == "dynamodb"`; alert on p95 > baseline | Recommended | CLOUD-04 |
-| 45 | Set alert evaluation window longer than metric delay | Cloud metric delay: 5–10 min. Minimum evaluation window for Lambda alerts: 15 min | Critical | CLOUD-02 |
+| 45 | Set alert evaluation window longer than metric delay | Cloud metric delay (planning estimate, CLOUD-02): 5–10 min. Minimum evaluation window for Lambda alerts: 15 min | Critical | CLOUD-02 |
 | 45a | Tag Lambda functions with DT_TAGS | `DT_TAGS="primary_tags.team=… aws.account.id=… aws.region=…"` — the function does not load ingest enrichment rules | Critical | CLOUD-04 |
 
 <a id="log-ingestion"></a>

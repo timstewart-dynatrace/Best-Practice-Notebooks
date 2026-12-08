@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ALERT-99: Best-Practice Summary and Setup Checklist</h1>
 <blockquote>
-<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 99 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 99 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The series on one page: the principles, a complete end-to-end setup checklist, and the cross-series map of where each piece is built. Use this as the standing reference once you have read ALERT-01 through ALERT-04.</p>
@@ -304,7 +304,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Correlation coverage</strong></td>
-<td>Alerts attached to the environment entity alone have nothing more specific to correlate on and collect in large problems. Custom alerts without <code>dt.smartscape_source.id</code> are one cause; an integration that reports against the environment is another</td>
+<td>Alerts attached to the environment entity alone have nothing more specific to correlate on, and the problem they raise points no responder at the thing that broke. Custom alerts without <code>dt.smartscape_source.id</code> are one cause; an integration that reports against the environment is another</td>
 </tr>
 </tbody>
 </table>
@@ -371,7 +371,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>The trap worth naming: <strong><code>fetch dt.davis.events | filter event.kind == &quot;DAVIS_PROBLEM&quot;</code> returns exactly zero</strong> — <code>dt.davis.events</code> carries only <code>DAVIS_EVENT</code> (AIOPS-03 §3). That is a filter on the wrong table, not a deprecated form, and it fails silently. The superficially similar <code>fetch events | filter event.kind == &quot;DAVIS_PROBLEM&quot;</code> is a different query against a different table and works fine. AIOPS-03 and ORGNZ-10 carry validated problem-feed patterns to build on.</p>
 <p>Two of the signals above are worth turning into standing trend queries rather than one-off checks, both built from the two-data-object model in AIOPS-03 §3.</p>
-<p><strong>Denoising ratio (events → problems).</strong> How much is Causal AI's grouping actually consolidating? Divide problem-worthy events by the problems they produced, trended daily — a ratio sitting near 1 for a stretch means events are arriving as separate problems rather than merging. Read it alongside &quot;Correlation coverage&quot; above rather than as the same signal: poor correlation coverage pushes the ratio the <em>other</em> way. On the tenant above, problems attached only to the environment grouped 8.5 events each, against about one for every other problem (7 days to 10/06/2026). Filter both sides of the ratio on the same event categories, or problems from an excluded category enter the denominator with no events behind them. As with the 0.1% yardstick, there's no universal healthy number here; trend it against your own baseline.</p>
+<p><strong>Denoising ratio (events → problems).</strong> How much is Causal AI's grouping actually consolidating? Divide problem-worthy events by the problems they produced, trended daily — a ratio sitting near 1 for a stretch means events are arriving as separate problems rather than merging. Read it alongside &quot;Correlation coverage&quot; above rather than as the same signal: poor correlation coverage can push the ratio the <em>other</em> way. On the tenant above, problems attached only to the environment grouped 8.5 events each, against about one for every other problem (7 days to 10/06/2026); from 11/05 to 12/05/2026 both averaged about one event per problem, so check which way it moves on your own data. Filter both sides of the ratio on the same event categories, or problems from an excluded category enter the denominator with no events behind them. As with the 0.1% yardstick, there's no universal healthy number here; trend it against your own baseline.</p>
 <pre><code class="language-dql">// Denoising ratio — problem-worthy events divided by resulting problems, trended daily
 //
 // Both streams must be confined to the SAME window. dt.davis.problems is fetched by
@@ -388,9 +388,16 @@ sub { font-size: .8em; vertical-align: baseline; }
 // Count completed days only: the current UTC day is a part-filled bucket and reads
 // high (5.48 on 11/09/2026). Re-validated 11/09/2026 with that filter: 30 daily rows,
 // ratio 1.14-3.20, no notifications.
+//
+// Both branches must also filter and bin on event.start. A dt.davis.events record's
+// timestamp is not its event.start, so binning events by timestamp puts them in a
+// different day from their problems; on 12/06/2026 that read 0.85, impossible when
+// every problem holds at least one event. Re-validated 12/06/2026 binned on
+// event.start: 30 daily rows, ratio 1.08-2.02, no notifications.
 fetch dt.davis.events, from:-30d
 | filter in(event.category, {&quot;AVAILABILITY&quot;,&quot;ERROR&quot;,&quot;RESOURCE_CONTENTION&quot;,&quot;SLOWDOWN&quot;,&quot;CUSTOM_ALERT&quot;})
-| fieldsAdd kind = &quot;event&quot;, day = bin(timestamp, 24h)
+| filter event.start &gt;= now() - 30d
+| fieldsAdd kind = &quot;event&quot;, day = bin(event.start, 24h)
 | append [
     fetch dt.davis.problems, from:-30d
     | filter not(dt.davis.is_duplicate)
@@ -404,11 +411,11 @@ fetch dt.davis.events, from:-30d
 | fieldsAdd denoising_ratio = round(toDouble(event_count) / problem_count, decimals: 2)
 | sort day asc
 </code></pre>
-<p><strong>Correlation coverage.</strong> The share of non-informational Davis events attached to something more specific than the environment entity. The docs ask for <code>dt.smartscape_source.id</code> to be an existing entity ID so that the correlation engine can resolve the entity; they do not describe what happens to an event without one. The data shows what to watch: an event attached only to the environment has nothing but the environment to be grouped on, and those events collect in large problems (ALERT-02 §3). Measure the attachment itself, not whether <code>dt.smartscape_source.id</code> is present. On the same tenant over 7 days, 88% of events without that field were still attached to a real entity, and one cloud integration's events carried a source yet were attached to the environment alone. Over 30 days to 10/06/2026 the daily share below ranged from 74% to 87%:</p>
+<p><strong>Correlation coverage.</strong> The share of non-informational Davis events attached to something more specific than the environment entity. The docs ask for <code>dt.smartscape_source.id</code> to be an existing entity ID so that the correlation engine can resolve the entity; they do not describe what happens to an event without one. The data shows what to watch: an event attached only to the environment has nothing but the environment to be grouped on, and a problem built from them points no responder at the thing that broke (ALERT-02 §3). Measure the attachment itself, not whether <code>dt.smartscape_source.id</code> is present. On the same tenant over 7 days, 88% of events without that field were still attached to a real entity, and one cloud integration's events carried a source yet were attached to the environment alone. Over 30 days to 12/05/2026 the daily share below ranged from 14% to 76%:</p>
 <pre><code class="language-dql">// Correlation coverage — share of non-informational Davis events attached to something
 // other than the environment entity alone, trended daily.
 // affected_entity_ids is populated on every Davis event; smartscape.affected_entities was
-// present on fewer than half of them. Validated 10/06/2026: 31 daily values, 73.7-87.3%,
+// present on fewer than half of them. Validated 12/05/2026: 31 daily values, 14.4-75.9%,
 // no notifications.
 fetch dt.davis.events, from:-30d
 | filter not(in(event.category, {&quot;INFO&quot;,&quot;WARNING&quot;}))

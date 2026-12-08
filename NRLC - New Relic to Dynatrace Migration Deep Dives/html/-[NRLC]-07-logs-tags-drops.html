@@ -148,11 +148,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-07: Logs, Tags &amp; Drop Rules</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The cost-optimization layer of the migration. NR's flat retention and ingest-time drop rules become DT's tiered Grail buckets, OpenPipeline filters, and entity tags. This deep dive covers log forwarding patterns, drop rule conversion, log parsing rule (Grok→DPL) translation, and tag taxonomy migration.</p>
-<p><strong>Phase 17 + 18 + 23 + 24 data-side coverage (post-2026-04-15):</strong> the engine now auto-converts a broad surface of data-layer configuration beyond drop/parse/tag:</p>
+<p><strong>Phase 17 + 18 + 23 + 24 data-side coverage (post-2026-04-15):</strong> the migration utilities now include transformers for a broad surface of data-layer configuration beyond drop/parse/tag. The <code>migrate</code> CLI calls none of them (<code>migrate.py</code> on <code>main</code>, read 12/06/2026), so this layer is not converted by a <code>migrate</code> run (see <em>Tooling for Logs-Only Migration</em>):</p>
 <table>
 <thead>
 <tr>
@@ -309,7 +309,7 @@ matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;front
 </code></pre>
 <pre><code>NSPACE:client_ip ' - ' DOUBLE:response_ms ' ' TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts
 </code></pre>
-<p>Tested with <code>data record(content = &quot;…&quot;) | parse content, &quot;…&quot;</code> on <code>10.0.0.1 - 123 2026-10-05T12:00:00.123Z</code>, <code>10.0.0.1 - 123.5 2026-10-05T12:00:00.004Z</code> and <code>api.example.com - 123 2026-10-05T12:00:00.123Z</code> — all three parse (10/05/2026). The literal translation <code>IPADDR:client_ip ' - ' INT:response_ms ' ' TIMESTAMP('yyyy-MM-dd''T''HH:mm:ss.SSS'):ts</code> returns null on all three: <code>IPADDR</code> rejects host names (Grok <code>IPORHOST</code> accepts them), <code>INT</code> rejects decimals (Grok <code>NUMBER</code> accepts them), and the timestamp format does not cover the trailing <code>Z</code>.</p>
+<p>Tested with <code>data record(content = &quot;…&quot;) | parse content, &quot;…&quot;</code> on <code>10.0.0.1 - 123 2026-10-05T12:00:00.123Z</code>, <code>10.0.0.1 - 123.5 2026-10-05T12:00:00.004Z</code> and <code>api.example.com - 123 2026-10-05T12:00:00.123Z</code> — all three parse (10/05/2026). The literal translation <code>IPADDR:client_ip ' - ' INT:response_ms ' ' TIMESTAMP('yyyy-MM-dd''T''HH:mm:ss.SSS'):ts</code> returns null on all three: <code>IPADDR</code> rejects host names (Grok <code>IPORHOST</code> accepts them), <code>INT</code> rejects decimals (Grok <code>NUMBER</code> accepts them), and the timestamp format does not cover the trailing <code>Z</code>. The <code>.SSSZ</code> timestamp matcher in the converted pattern needs exactly three fraction digits: on <code>10.0.0.1 - 123 2026-10-05T12:00:00.123456Z</code> and <code>10.0.0.1 - 123 2026-10-05T12:00:00Z</code> every field is null (12/04/2026). The §3 table gives a pattern for mixed fractions.</p>
 <h3>Tag rule (NR entity tag → OpenPipeline enrichment)</h3>
 <pre><code class="language-yaml"># OpenPipeline enrichment that adds environment attribute to ingested logs
 matcher: matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;, &quot;*-prod&quot;})   # not &quot;*prod*&quot;: it also matches non-production and preprod
@@ -435,7 +435,7 @@ matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;front
 </tr>
 <tr>
 <td><code>%{TIMESTAMP_ISO8601:timestamp}</code></td>
-<td><code>TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):timestamp</code> for fractional seconds; <code>ISO8601:timestamp</code> matches <code>2026-10-05T12:00:00Z</code> but returned null on <code>2026-10-05T12:00:00.123Z</code></td>
+<td><code>TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):timestamp</code> for fractional seconds; <code>ISO8601:timestamp</code> matches <code>2026-10-05T12:00:00Z</code> but returned null on <code>2026-10-05T12:00:00.123Z</code>. <code>.SSSZ</code> in turn returns null on 6-digit fractions (<code>2026-10-05T12:00:00.123456Z</code>) and on no fraction; for sources that mix them, <code>(ISO8601:timestamp | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):timestamp | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSZ'):timestamp)</code> parsed all three (microseconds truncated to milliseconds; 12/04/2026)</td>
 </tr>
 <tr>
 <td><code>%{WORD:method}</code></td>
@@ -487,14 +487,17 @@ matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;front
 </tr>
 </tbody>
 </table>
-<p><em>(Note: Gen2 entity tags and auto-tagging rules still exist, but the canonical Gen3 pattern enriches data at ingest so the attribute is queryable in DQL and usable in IAM bucket conditions.)</em></p>
+<p><em>(Note: Gen2 entity tags and auto-tagging rules still exist, but the canonical Gen3 pattern enriches data at ingest so the attribute is queryable in DQL and can drive bucket routing or <code>dt.security_context</code>, which IAM conditions can scope. The attribute itself is not an IAM condition.)</em></p>
 <p><strong>Recommended approach:</strong> convert NR tags to <strong>OpenPipeline enrichment rules</strong>. New ingested data automatically receives the attribute as it lands in Grail, so DQL queries and IAM bucket-scoping work without depending on Gen2 entity tagging.</p>
 <pre><code class="language-yaml"># OpenPipeline enrichment example
 matcher: matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;, &quot;*-prod&quot;})   # not &quot;*prod*&quot;: it also matches non-production and preprod
 field: environment
 value: prod
 </code></pre>
-<p>The <code>TagTransformer</code> emits one OpenPipeline enrichment rule per unique NR tag pattern. Its matchers use <code>contains(entity.name, &quot;...&quot;)</code>, which matching conditions reject (§ Embedded Translation Context), so rewrite them with <code>matchesValue</code>. (Gen2 auto-tagging is also supported for hybrid tenants but is not the recommended Gen3 approach.)</p>
+<p>The <code>TagTransformer</code> emits one OpenPipeline enrichment processor per entity and tag value (<code>addFields</code>, or <code>computeFields</code> for a <code>{TAG:…}</code> template), writing the field <code>tags.&lt;key&gt;</code>. Its matchers use <code>contains(entity.name, &quot;...&quot;)</code>, which matching conditions reject (§ Embedded Translation Context), so rewrite them with <code>matchesValue</code>. (Gen2 auto-tagging is also supported for hybrid tenants but is not the recommended Gen3 approach.)</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">iam-policystatements (DT docs)</a> — <em>&quot;Custom field for security context.&quot;</em>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/tag_transformer.py">tag_transformer.py (migration utilities GitHub)</a>.</sub></p>
+</blockquote>
 <p><a id="cost"></a></p>
 <h2>5. Cost Optimization Patterns</h2>
 <p>Migration is a chance to reset the cost profile. Common patterns:</p>
@@ -541,7 +544,7 @@ value: prod
 | summarize records = count(), by:{dt.system.bucket}
 | sort records desc
 </code></pre>
-<p>Compare against NR's <code>SELECT count(*) FROM Log SINCE 1 day ago</code> for the same window. Volumes should match within ±5%.</p>
+<p>Compare against NR's <code>SELECT count(*) FROM Log SINCE 1 day ago</code> for the same window. Run the comparison before you enable the Dynatrace-only drop rules from §5, or exclude the dropped classes from both counts: once those drops are on, Dynatrace volume is lower by design. Investigate any gap you cannot explain.</p>
 <h3>Attribute coverage (before writing a drop rule)</h3>
 <pre><code class="language-dql">fetch logs, from:-1h
 | summarize {total = count(), service_name = countIf(isNotNull(service.name)), k8s_workload = countIf(isNotNull(k8s.workload.name)), process_group = countIf(isNotNull(dt.entity.process_group))}

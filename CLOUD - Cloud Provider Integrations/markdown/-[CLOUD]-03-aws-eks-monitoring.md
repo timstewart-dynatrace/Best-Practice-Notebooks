@@ -1,6 +1,6 @@
 # CLOUD-03: AWS EKS Monitoring
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 3 of 8 | **Created:** March 2026 | **Last Updated:** 12/01/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 3 of 8 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -134,15 +134,18 @@ fetch dt.entity.kubernetes_cluster, from:-7d
 | sort entity.name asc
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes "K8S_CLUSTER"
+//   smartscapeNodes "K8S_CLUSTER", from:-7d
 //   | fieldsKeep id, name, tags
 //   | sort name asc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 // Note: entity tags are not a flat "tags" field on Smartscape (resolve via getNodeField).
 ```
 
 ### Node CPU and Memory Usage
+
+Replace `<your-eks-cluster>` with your cluster's name to scope these queries to one EKS cluster — without the filter they span every monitored cluster, on any cloud.
 
 ```dql
 // Node-level CPU usage over the last hour, derived at container grain.
@@ -157,7 +160,8 @@ fetch dt.entity.kubernetes_cluster, from:-7d
 //   metrics | filter startsWith(metric.key, "dt.kubernetes") | summarize n = count(), by:{metric.key} | sort metric.key asc
 // (`metrics` takes `from:` with NO leading comma; `summarize` requires an aggregation, and a
 //  bare `metrics | fields metric.key` is capped and will silently under-report the catalog.)
-timeseries used = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-1h, by:{dt.entity.kubernetes_node}
+timeseries used = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-1h, by:{dt.entity.kubernetes_node},
+    filter:{k8s.cluster.name == "<your-eks-cluster>"}
 | fieldsAdd avgCpu = arrayAvg(used)
 | sort avgCpu desc
 | limit 15
@@ -179,7 +183,8 @@ timeseries used = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-1h,
 //
 // The node-CPU sibling was corrected on 08/11/2026 and this cell was missed, so it kept drawing
 // an empty tile for a further day — when a key turns out not to exist, sweep the whole namespace.
-timeseries nodeMemory = sum(dt.kubernetes.container.memory_working_set, rollup: avg), from:-1h, by:{dt.entity.kubernetes_node}
+timeseries nodeMemory = sum(dt.kubernetes.container.memory_working_set, rollup: avg), from:-1h, by:{dt.entity.kubernetes_node},
+    filter:{k8s.cluster.name == "<your-eks-cluster>"}
 | fieldsAdd avgMemory = arrayAvg(nodeMemory)
 | sort avgMemory desc
 | limit 15
@@ -231,9 +236,12 @@ spec:
 
 ### Pod CPU and Memory by Namespace
 
+Replace `<your-eks-cluster>` with your cluster's name to scope these queries to one EKS cluster — without the filter they span every monitored cluster, on any cloud.
+
 ```dql
 // Namespace CPU: SUM of container CPU per namespace (avg would report the per-container mean)
-timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-1h, by:{k8s.namespace.name}
+timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-1h, by:{k8s.namespace.name},
+    filter:{k8s.cluster.name == "<your-eks-cluster>"}
 | fieldsAdd avgCpu = arrayAvg(nsCpu)
 | sort avgCpu desc
 | limit 10
@@ -241,7 +249,8 @@ timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-1h
 
 ```dql
 // Namespace memory: SUM of container working set per namespace (avg would report the per-container mean)
-timeseries containerMem = sum(dt.kubernetes.container.memory_working_set, rollup: avg), from:-1h, by:{k8s.namespace.name}
+timeseries containerMem = sum(dt.kubernetes.container.memory_working_set, rollup: avg), from:-1h, by:{k8s.namespace.name},
+    filter:{k8s.cluster.name == "<your-eks-cluster>"}
 | fieldsAdd avgMem = arrayAvg(containerMem)
 | sort avgMem desc
 | limit 10
@@ -259,7 +268,8 @@ timeseries containerMem = sum(dt.kubernetes.container.memory_working_set, rollup
 //      Kubernetes events arrive as DAVIS_EVENT; the discriminator is event.provider.
 //   2. `event.type == "Warning"` — every KUBERNETES_EVENT record carries CUSTOM_INFO
 //      (3,571 of 3,571 checked). The Warning/Normal split is in status ("WARN" / "INFO");
-//      dt.kubernetes.event.important was "true" on every event over 30 days (10/02/2026).
+//      dt.kubernetes.event.important is not that split: over 30 days to 12/08/2026 every WARN
+//      event was "true" and INFO events were both "true" and "false".
 //   3. `event.reason` — null on every record. The real field is dt.kubernetes.event.reason.
 // Each filter was valid syntax that executed cleanly, which is why this survived review.
 // Counted with countDistinctExact(event.id): an open Kubernetes event is re-written about every
@@ -267,6 +277,7 @@ timeseries containerMem = sum(dt.kubernetes.container.memory_working_set, rollup
 // distinct events vs 8,259 records in 24 h).
 fetch events, from:-6h
 | filter event.provider == "KUBERNETES_EVENT"
+| filter k8s.cluster.name == "<your-eks-cluster>"
 | filter status == "WARN"
 | summarize event_count = countDistinctExact(event.id), by:{dt.kubernetes.event.reason, k8s.namespace.name}
 | sort event_count desc
@@ -306,12 +317,15 @@ One of the key benefits of Kubernetes monitoring is the ability to allocate cost
 
 ### CPU-Based Cost Allocation by Namespace
 
+Replace `<your-eks-cluster>` with your cluster's name to scope these queries to one EKS cluster — without the filter they span every monitored cluster, on any cloud.
+
 ```dql
 // Namespace CPU usage (sum over the namespace's containers) over the last 24 hours
 // rollup: avg averages each container WITHIN a time bucket before summing across containers.
 // Without it, sum() also adds up the 1-minute points in each bucket: at 24h (10-min buckets)
 // every value reads ~10x high (verified 09/25/2026: 19,512 vs 1,955 millicores for one namespace).
-timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24h, by:{k8s.namespace.name}
+timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24h, by:{k8s.namespace.name},
+    filter:{k8s.cluster.name == "<your-eks-cluster>"}
 | fieldsAdd avgCpu = arrayAvg(nsCpu)
 | sort avgCpu desc
 | limit 15
@@ -324,7 +338,8 @@ timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24
 // rollup: avg averages each container WITHIN a time bucket before summing across containers.
 // Without it, sum() also adds up the 1-minute points in each bucket: at 24h (10-min buckets)
 // every value reads ~10x high (verified 09/25/2026: 19,512 vs 1,955 millicores for one namespace).
-timeseries nsMem = sum(dt.kubernetes.container.memory_working_set, rollup: avg), from:-24h, by:{k8s.namespace.name}
+timeseries nsMem = sum(dt.kubernetes.container.memory_working_set, rollup: avg), from:-24h, by:{k8s.namespace.name},
+    filter:{k8s.cluster.name == "<your-eks-cluster>"}
 | fieldsAdd avgMemBytes = arrayAvg(nsMem)
 | fieldsAdd avgMemGB = avgMemBytes / 1073741824.0
 | sort avgMemGB desc

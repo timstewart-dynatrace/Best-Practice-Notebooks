@@ -148,9 +148,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
-<p>This notebook consolidates every actionable best practice from the AUTOM series (notebooks 01-09) into a single reference. Each practice is definitive: it tells you exactly what to set, not what to consider.</p>
+<p>This notebook consolidates every actionable best practice from the AUTOM series (notebooks 01-09) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment.</p>
 <p>Use this as a checklist when designing, implementing, or auditing Dynatrace configuration automation.</p>
 <hr />
 <h2>Table of Contents</h2>
@@ -963,7 +963,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><a href="https://github.com/dt-demos/monaco-demo">monaco-demo</a></td>
-<td>Working GitHub Actions workflow for Monaco deploy</td>
+<td>A <strong>Monaco v1</strong> project (<code>environments.yml</code> with <code>{{ .Env.… }}</code>, <code>monaco-runner:release-v1.6.0</code>); Monaco v1 is no longer supported, and Monaco v2 needs the project converted first. Useful for its &quot;crawl-walk-run&quot; adoption approach; for a working v2 pipeline see <strong>AUTOM-97</strong> §11 or <strong>AUTOM-07</strong> §3</td>
 </tr>
 <tr>
 <td><a href="https://github.com/Dynatrace/obslab-release-validation">obslab-release-validation</a></td>

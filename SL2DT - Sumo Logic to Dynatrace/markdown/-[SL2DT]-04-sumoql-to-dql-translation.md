@@ -1,6 +1,6 @@
 # SL2DT-04: SumoQL → DQL Translation
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 11/29/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -88,7 +88,7 @@ Sumo's `parse "user=* status=*"` uses `*` wildcards. DPL uses named matchers: `L
 
 ### Rule 5 — Keyword Search Is Case-Insensitive in Sumo, Not in DQL
 
-A bare Sumo keyword (`_sourceCategory=prod/api ERROR`) matches `error`, `Error` and `ERROR`: *"Keyword expressions are case-insensitive."* `contains(content, "ERROR")` matches only the uppercase form — on a test tenant on 10/05/2026 it found 12,383 of the 76,251 lines that `contains(content, "error", caseSensitive:false)` found in the same hour. Translate a bare keyword as `contains(content, "<keyword>", caseSensitive:false)`. The Sumo `matches` operator is different: *"The string expression is case sensitive"*, so a `matches(_raw, "*ERROR*")` translates to a case-sensitive `contains`. Where the intent is "error logs" rather than the word, use `status == "ERROR"`, which also covers `SEVERE`, `CRITICAL` and the other error levels.
+A bare Sumo keyword (`_sourceCategory=prod/api ERROR`) matches `error`, `Error` and `ERROR`: *"Keyword expressions are case-insensitive."* `contains(content, "ERROR")` matches only the uppercase form — on a test tenant on 10/05/2026 it found 12,383 of the 76,251 lines that `contains(content, "error", caseSensitive:false)` found in the same hour. Translate a bare keyword as `contains(content, "<keyword>", caseSensitive:false)`. The Sumo `matches` operator is different: *"The string expression is case-sensitive"*, so a `matches(_raw, "*ERROR*")` translates to a case-sensitive `contains`. Where the intent is "error logs" rather than the word, use `status == "ERROR"`, which also covers `SEVERE`, `CRITICAL` and the other error levels.
 
 > <sub>**Sources:** [Keyword search expressions (Sumo Logic docs)](https://www.sumologic.com:443/help/docs/search/get-started-with-search/build-search/keyword-search-expressions/), [matches operator (Sumo Logic docs)](https://www.sumologic.com:443/help/docs/search/search-query-language/search-operators/matches/).</sub>
 
@@ -209,7 +209,7 @@ LOW-confidence queries fall into three buckets. Handle differently:
 Outlier / anomaly detection patterns should become anomaly detectors, not DQL queries.
 
 **Sumo:**
-```
+```sumoql
 _sourceCategory=prod/api | timeslice 1m | count | outlier _count window=10 threshold=3
 ```
 
@@ -223,7 +223,7 @@ Patterns that DQL supports but the translator couldn't match (transpose, complex
 
 Example — transpose:
 
-```
+```sumoql
 _sourceCategory=prod/api | count by status, host
 | transpose row host column status
 ```
@@ -297,7 +297,7 @@ Each example shows the source Sumo, target DQL, and confidence. These are repres
 ### Example 1 — Top errors by host (HIGH 90%)
 
 Sumo:
-```
+```sumoql
 _sourceCategory=prod/api ERROR
 | count by _sourceHost
 | sort by _count desc
@@ -320,7 +320,7 @@ fetch logs, from:-1h
 ### Example 2 — Latency percentiles by endpoint (HIGH 95%)
 
 Sumo:
-```
+```sumoql
 _sourceCategory=prod/api | parse regex "latency=(?<lat>\d+)"
 | pct(lat, 50), pct(lat, 95), pct(lat, 99) by path
 ```
@@ -343,7 +343,7 @@ fetch logs, from:-1h
 ### Example 3 — Error rate timeseries (MEDIUM 80%)
 
 Sumo:
-```
+```sumoql
 _sourceCategory=prod/api | timeslice 1m
 | if(matches(_raw, "*ERROR*"), 1, 0) as is_error
 | sum(is_error) as errors, count as total by _timeslice
@@ -366,7 +366,7 @@ fetch logs, from:-1h
 ### Example 4 — Lookup enrichment (MEDIUM 75%)
 
 Sumo:
-```
+```sumoql
 _sourceCategory=prod | count by _sourceHost
 | lookup environment, owner from path://lookups/host_metadata on _sourceHost=hostname
 ```
@@ -394,7 +394,7 @@ fetch logs, from:-1h
 ### Example 5 — Outlier (LOW — Dynatrace Intelligence redirect)
 
 Sumo:
-```
+```sumoql
 _sourceCategory=prod/api | timeslice 1m | count | outlier _count window=10 threshold=3
 ```
 

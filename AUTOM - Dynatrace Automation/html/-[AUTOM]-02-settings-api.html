@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-02: Settings API</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <p>The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.</p>
 <hr />
@@ -277,7 +277,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="api-fundamentals"></a></p>
 <h2>2. API Fundamentals</h2>
 <h3>Base URL Pattern</h3>
-<pre><code>https://{tenant-id}.live.dynatrace.com/api/v2/settings
+<pre><code class="language-text">https://{tenant-id}.live.dynatrace.com/api/v2/settings
 </code></pre>
 <h3>Authentication</h3>
 <p>Two token types work with the Settings API, and which ones your environment has depends on where it is in the upgrade to Latest Dynatrace:</p>
@@ -484,7 +484,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Alerting</td>
 <td><code>builtin:anomaly-detection.infrastructure-disks</code></td>
 <td>Classic disk anomaly detection</td>
-<td><strong>Blocked</strong> — successor is the newer disk alerting</td>
+<td><strong>Blocked</strong> — removed-schemas list: &quot;Replaced by disk edge anomaly detection&quot;</td>
 </tr>
 <tr>
 <td>Alerting</td>
@@ -508,7 +508,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Logs</td>
 <td><code>builtin:logmonitoring.log-custom-attributes</code> / <code>.log-dpp-rules</code> / <code>.log-buckets-rules</code> / <code>.log-events</code></td>
 <td>Classic log processing, attributes, buckets and events</td>
-<td><strong>Blocked</strong> — successor is OpenPipeline (OPMIG); do not point new automation at these</td>
+<td><strong>Blocked</strong> — removed-schemas list: <code>.log-dpp-rules</code> &quot;Replaced by OpenPipeline&quot; (OPMIG), <code>.log-buckets-rules</code> &quot;Replaced by Grail bucket assignment&quot;, <code>.log-custom-attributes</code> and <code>.log-events</code> &quot;Removed&quot;; do not point new automation at these</td>
 </tr>
 <tr>
 <td>Cloud</td>
@@ -555,12 +555,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <p><strong>This table is not exhaustive of what is blocked.</strong> The readiness dashboard carries roughly 70 <code>builtin:</code> schema rules; the rows above are the ones this repo teaches or that readers commonly automate. Run the scan against your own tenant rather than treating an absence here as a clean bill of health. For the full migration sequence these rows sit inside, see the <strong>Classic → Gen3 Platform</strong> doorway in the <code>-START-HERE-</code> navigation playbook.</p>
-<p><strong>Not everything is a Settings 2.0 object.</strong> <strong>FINOPS</strong> has no row above because no Settings 2.0 schema exists for it — cost/budget configuration is driven by the Account Management API. <strong>ONBRD</strong> is split: OneAgent/ActiveGate <em>installer download</em> is driven by the Deployment API's installer endpoints, not a Settings object, but update policy, update windows and the default monitoring mode <em>are</em> Settings 2.0 schemas — <code>builtin:deployment.oneagent.updates</code>, <code>builtin:deployment.activegate.updates</code>, <code>builtin:deployment.management.update-windows</code> and <code>builtin:deployment.oneagent.default-mode</code>. For cost configuration and installers, go to the API directly (see FINOPS/ONBRD REFERENCE.md for the specific endpoints).</p>
+<p><strong>Not everything is a Settings 2.0 object.</strong> <strong>FINOPS</strong> has no row above because no Settings 2.0 schema exists for it — budgets and cost monitors are configured in Account Management (Subscription → Cost management), and the Dynatrace Platform Subscription API reads cost and usage but lists no budget or cost-monitor configuration endpoint. <strong>ONBRD</strong> is split: OneAgent/ActiveGate <em>installer download</em> is driven by the Deployment API's installer endpoints, not a Settings object, but update policy, update windows and the default monitoring mode <em>are</em> Settings 2.0 schemas — <code>builtin:deployment.oneagent.updates</code>, <code>builtin:deployment.activegate.updates</code>, <code>builtin:deployment.management.update-windows</code> and <code>builtin:deployment.oneagent.default-mode</code>. For installers, go to the Deployment API directly (see ONBRD REFERENCE.md for the specific endpoints).</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em> Lists <code>builtin:issue-tracking.integration</code>, <code>builtin:cloud.azure</code> and <code>builtin:networkzones</code>; no entry for <code>builtin:networkzones.zones</code> (checked 11/11/2026)</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-339">Dynatrace API changelog 1.339 (DT docs)</a> — <em>&quot;The /networkZones endpoints are deprecated. Use the Settings API endpoint /api/v2/settings/objects with schema builtin:networkzones.zones to list network zones.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-340">1.340 (DT docs)</a> deprecates <code>PUT</code> / <code>DELETE /networkZones/{id}</code></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/manage-your-costs/control/budgets">Budget alerts (DT docs)</a> — <em>&quot;To access Budgets, go to Account Management &gt; Subscription &gt; Cost management and select the Budgets tab.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage-your-costs/control/cost-monitors">Cost monitors (DT docs)</a> — <em>&quot;To configure cost monitor notifications, go to Account Management &gt; Subscription &gt; Cost management &gt; Cost monitors.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/dynatrace-platform-subscription-api">Dynatrace Platform Subscription API (DT docs)</a> lists subscription, usage, cost, cost-forecast and cost-allocation endpoints</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields">Monaco type fields (DT docs)</a> — <em>&quot;The Settings API are defined by their schema, scope, and an optional schemaVersion.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1">Enhanced endpoints for SDv1 (DT docs)</a> — feature-availability table by environment creation version</sub></li>
 <li><sub>Deployment schemas (DT docs): <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-oneagent-updates">OneAgent updates</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-activegate-updates">ActiveGate updates</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-management-update-windows">Update windows</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-deployment-oneagent-default-mode">OneAgent default mode</a></sub></li>
@@ -769,7 +770,7 @@ sub { font-size: .8em; vertical-align: baseline; }
     }
   }'
 </code></pre>
-<p><code>updateToken</code> is optional but worth sending: it is returned on every read, and with it the update (or delete) only proceeds if nobody changed the object since you fetched it. Without it the change is applied unconditionally. The PUT reference notes that the read scope is required as well as the write scope.</p>
+<p><code>updateToken</code> is optional but worth sending. The key-concepts page says the API <em>&quot;generates and returns it with every retrieval request&quot;</em>, but also that <em>&quot;Responses don't include updateToken by default&quot;</em>; if a response lacks it, request it explicitly (<code>fields=objectId,value,scope,updateToken</code>). With it, the update (or delete) only proceeds if nobody changed the object since you fetched it. Without it the change is applied unconditionally. The PUT reference notes that the read scope is required as well as the write scope.</p>
 <h3>Delete an Object</h3>
 <pre><code class="language-bash">curl -X DELETE &quot;https://{tenant}.live.dynatrace.com/api/v2/settings/objects/{objectId}&quot; \
   -H &quot;Authorization: Bearer {platform-token}&quot;

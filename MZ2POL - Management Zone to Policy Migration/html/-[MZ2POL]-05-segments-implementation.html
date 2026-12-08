@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-05: Migrating Management Zone Filtering to Segments</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 6 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 6 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Management Zones do three jobs: <strong>access control</strong>, <strong>filtering</strong>, and <strong>alerting</strong> (see MZ2POL-09 for the third). Most migration guidance — including the rest of this series — covers the <strong>access-control</strong> job, which becomes IAM policies, boundaries, and <code>dt.security_context</code>. This notebook covers the second job: <strong>filtering and scoping what people see</strong>, which becomes <strong>Segments</strong>.</p>
@@ -247,7 +247,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="no-auto-conversion"></a></p>
 <h2>2. There Is No Automatic Conversion</h2>
 <blockquote>
-<p><strong>There is no automatic Management Zone to Segment conversion.</strong> No button, no API endpoint, no wizard. Unlike Metric Events, which have a supported automatic upgrade path to Anomaly Detectors, Management Zones must be re-expressed as segments by hand.</p>
+<p><strong>There is no automatic Management Zone to Segment conversion.</strong> No button, no API endpoint, no wizard. Unlike Metric Events, which have an assisted path (the Anomaly Detection app's <strong>Transform</strong> action converts metric selectors; you then check by hand that the data and tags are present), Management Zones must be re-expressed as segments by hand.</p>
 </blockquote>
 <p>This matters for planning. A 200-zone estate is 200 hand-authored segment definitions unless you consolidate first — and consolidation is usually the right move, because MZ estates typically accumulate zones that no longer have owners or users.</p>
 <h3>What tooling does exist</h3>
@@ -329,7 +329,7 @@ For environments where SVG doesn't render
 <li>Zones that duplicate a dimension already carried by a Primary Grail field (host group, K8s namespace, cloud tags) — those come nearly free via §4.2 and §4.4.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments">Best practice examples: from Management Zones to Segments (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/segments">Segments (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields">Monaco configuration type fields (DT docs)</a> — <em>&quot;the segment type is supported&quot;</em> (Monaco CLI 2.19.0+), <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/segment">dynatrace_segment (Dynatrace Terraform provider)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments">Best practice examples: from Management Zones to Segments (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/segments">Segments (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields">Monaco configuration type fields (DT docs)</a> — <em>&quot;the segment type is supported&quot;</em> (Monaco CLI 2.19.0+), <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/segment">dynatrace_segment (Dynatrace Terraform provider)</a>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/metric-alerting">Upgrade metric alerting (DT docs)</a> — <em>&quot;Only metric selectors are available to transform.&quot;</em>, <em>&quot;the check can't detect whether the data from the metric is available or the necessary tags are present.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="segment-mechanics"></a></p>
@@ -730,7 +730,7 @@ For environments where SVG doesn't render
 <p>Entity includes alone do <strong>not</strong> filter the problem feed. To scope problems, the segment needs an <code>events</code> include with <code>event.kind = &quot;DAVIS_PROBLEM&quot;</code> plus the scoping condition.</p>
 <p>If the Management Zone was used to give a team a filtered problem view — a very common use — this is the include that does the work. ORGNZ-10 §12 has the full include shape and a worked example.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits">Segment limits (DT docs)</a> — classic entities: <em>&quot;starts-with, contains, and ends-with are not supported&quot;</em>, <em>&quot;entity.name supports starts-with&quot;</em>, <em>&quot;Other properties only support equals&quot;</em>, <em>&quot;Only selected properties (suggested in the filter field) are allowed&quot;</em>, <em>&quot;These limits don't apply to Smartscape on Grail.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;This is because matchesValue used in DQL queries, performs better when word separators are present.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments">Best practice examples: from Management Zones to Segments (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app">Problems app (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/reference/segments-reference-limits">Segment limits (DT docs)</a> — classic entities: <em>&quot;starts-with, contains, and ends-with are not supported&quot;</em>, <em>&quot;The only exception is entity.name, which supports starts-with&quot;</em>, <em>&quot;Other properties only support equals&quot;</em>, <em>&quot;Only selected properties (suggested in the filter field) are allowed&quot;</em>, <em>&quot;These limits don't apply to Smartscape on Grail.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;This is because matchesValue used in DQL queries, performs better when word separators are present.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-guide-segments">Best practice examples: from Management Zones to Segments (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app">Problems app (DT docs)</a>.</sub></p>
 </blockquote>
 <hr />
 <p><a id="mapping-mz-rules"></a></p>
@@ -912,6 +912,10 @@ fetch events, from:-24h
 <td>Segments: a <code>metrics</code> variable that collects <code>dt.smartscape.service</code> IDs, plus an <code>Entities</code> include, <code>type = &quot;SERVICE&quot; AND id in ($dt.smartscape.service)</code></td>
 </tr>
 <tr>
+<td>Infrastructure &amp; Operations, Kubernetes, Clouds, Databases</td>
+<td>Segments on primary Grail fields and tags, from SaaS 1.348 (staged tenant rollout from 10/12/2026): <em>&quot;Infrastructure Observability apps support segment filtering by primary Grail fields and tags&quot;</em>. Verify it has reached your tenant before relying on it</td>
+</tr>
+<tr>
 <td>Classic apps</td>
 <td>Management Zones — segments do not apply</td>
 </tr>
@@ -921,6 +925,9 @@ fetch events, from:-24h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a> — <em>&quot;Infrastructure Observability apps support segment filtering by primary Grail fields and tags&quot;</em> and <em>&quot;Rollout start on Oct 12, 2026&quot;</em>.</sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Corrected 10/14/2026: no classic include for services.</strong> Earlier versions of this section said to keep a hand-built classic-entity include (typically an <code>application:$app</code> tag filter) so that the Services app's default Explorer could be filtered. Dynatrace's Services and Smartscape segment tutorial says the opposite: <em>&quot;Do not use dt.entity.service in your segments. Instead, use dt.smartscape.service.&quot;</em> Legacy <code>dt.entity.*</code> attributes <em>&quot;might incorrectly filter the service list&quot;</em>, and the segment editor shows a warning on them.</p>
 <p>Build the service part of a migrated zone in three parts instead:</p>

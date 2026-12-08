@@ -1,6 +1,6 @@
 # WFLOW-01: Workflow Fundamentals
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 1 of 10 | **Created:** January 2026 | **Last Updated:** 12/01/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 1 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Introduction to Dynatrace Workflows
 Dynatrace Workflows is the automation engine that enables event-driven automation, scheduled tasks, and integration orchestration. This notebook introduces core concepts, components, and your first workflow.
@@ -117,7 +117,7 @@ conditions:
 
 Dynamic values using Jinja2 syntax:
 
-```
+```jinja
 {{ event()["event.name"] }}      # Access trigger data (problem title)
 {{ problem_link() }}             # Link to the problem (Problem trigger only)
 {{ result("task_name") }}        # Previous task result — shape depends on task type; see WFLOW-08 §7.2
@@ -130,13 +130,13 @@ There is no `env` object in the expression language. Secrets belong in a **conne
 
 Three more concepts decide whether a workflow runs at all and what it costs.
 
-**Simple or standard.** *"Simple workflows are limited to a single task, with reduced task options and a restricted set of available actions."* They cannot use Run JavaScript or Run workflow, and *"They do not generate any consumption of workflow hours."* Standard workflows support multiple tasks, branches, loops and JavaScript, and *"They consume workflow hours."* Billing counts how long a standard workflow exists, not how often it runs: *"Workflow hours are the number of hours that a workflow has existed in your environment, measured since the point of its creation."* A one-destination notification is a good fit for a simple workflow; ALERT-03 covers the cost trade-off.
+**Simple or standard.** *"Simple workflows are limited to a single task, with reduced task options and a restricted set of available actions."* They cannot use Run JavaScript, Run workflow or Approval Request, and *"They do not generate any consumption of workflow hours."* Standard workflows support multiple tasks, branches, loops and JavaScript, and *"They consume workflow hours."* Billing counts how long a standard workflow exists, not how often it runs: *"Workflow hours are the number of hours that a workflow has existed in your environment, measured since the point of its creation."* A one-destination notification is a good fit for a simple workflow; ALERT-03 covers the cost trade-off.
 
 **Live or draft.** *"Triggers only start on live workflows."* Select **Deploy** to make the draft live. A draft can still be run by hand from the **Run** button, and *"Draft-only workflows do not directly consume workflow hours"*.
 
 **Actor.** *"Every task executes under the actor's permissions, regardless of how the workflow was started."* By default the actor is the user who created or last updated the workflow, and event triggers only see events that user can read. For production workflows Dynatrace recommends a service user: *"We highly recommend using service users as actors for all workflows that are worked on collaboratively and serve a production grade use case."*
 
-> <sub>**Sources:** [Workflows concepts (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/concepts), [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation), [Workflow triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger), [Workflow security (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security).</sub>
+> <sub>**Sources:** [Workflows concepts (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/concepts), [Automation Workflow consumption (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation), [Workflow triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger), [Workflow security (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/security), [Simple workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow) — *"Any action (except Run JavaScript , Run Workflow , Approval Request )"*.</sub>
 
 ### Visual: Workflow Execution Flow
 
@@ -186,19 +186,14 @@ Understanding how workflows execute is important for designing reliable automati
 
 ### Execution Flow
 
-```
-Trigger fires
-    ↓
-Workflow instance created
-    ↓
-Tasks execute (sequential or parallel)
-    ↓
-Conditions evaluated at each step
-    ↓
-Results captured
-    ↓
-Execution complete (success/failure)
-```
+| Step | What happens |
+|------|--------------|
+| 1 | Trigger fires |
+| 2 | Workflow instance created |
+| 3 | Tasks execute (sequential or parallel) |
+| 4 | Conditions evaluated at each step |
+| 5 | Results captured |
+| 6 | Execution complete (success/failure) |
 
 ### Platform Limits
 

@@ -1,6 +1,6 @@
 # MOBL-06: Crash Reporting & ANR Detection
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 6 of 12 | **Created:** February 2026 | **Last Updated:** 12/02/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 6 of 12 | **Created:** February 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -17,7 +17,7 @@ Mobile app crashes are the single most damaging event for user retention and app
 3. [Android Crash & ANR Detection](#android-crash-anr)
 4. [Crash Grouping](#crash-grouping)
 5. [Querying Crash Data](#querying-crash-data)
-6. [Crash Rate Trends](#crash-rate-trends)
+6. [Crash Trends by Platform](#crash-rate-trends)
 7. [Manual Error Reporting](#manual-error-reporting)
 
 ---
@@ -46,9 +46,9 @@ When a mobile app crashes, the Dynatrace SDK captures the crash details and send
 | 1 | App Crash | The app encounters an unhandled exception or fatal signal |
 | 2 | SDK Captures Stack Trace | The Dynatrace SDK's crash handler captures the full stack trace, thread state, and device context |
 | 3 | Beacon Sent | Android: in general the crash details are sent immediately after the crash, so the user does not have to relaunch the app. iOS: crash reports are sent only when the app is restarted after a crash |
-| 4 | Fallback: Next Launch Within 10 Minutes | Android: in some cases the app must be reopened within 10 minutes for the report to be sent; reports older than 10 minutes are not sent |
-| 5 | Server-Side Symbolication | The backend matches memory addresses against uploaded symbol files (dSYM/ProGuard) to produce human-readable stack traces |
-| 6 | Crash Appears in UI | The symbolicated crash is grouped, stored in Grail, and visible in the Dynatrace mobile crash analysis view |
+| 4 | Fallback: Relaunch (Android only, within 10 min) | Android: in some cases the app must be reopened within 10 minutes for the report to be sent |
+| 5 | Fallback Beacon | The crash report is sent on that relaunch; reports older than 10 minutes are not sent |
+| 6 | Symbolication | The backend matches memory addresses against uploaded symbol files (dSYM/ProGuard) to produce human-readable stack traces; the symbolicated crash is grouped, stored in Grail, and visible in the Dynatrace mobile crash analysis view |
 For environments where SVG doesn't render
 -->
 
@@ -261,11 +261,11 @@ fetch user.events, from:-7d
 
 <a id="crash-rate-trends"></a>
 
-## 6. Crash Rate Trends
+## 6. Crash Trends by Platform
 
-Looking at raw crash counts is useful, but breaking them down by platform reveals whether iOS or Android is experiencing more instability. The following queries help you compare crash rates across platforms and identify handled exceptions reported through the SDK API.
+Looking at raw crash counts is useful, but breaking them down by platform reveals whether iOS or Android is experiencing more instability. The following queries help you compare crash counts across platforms and identify handled exceptions reported through the SDK API.
 
-### Crash Rate by Platform
+### Crash Count by Platform
 
 Compare daily crash volumes between iOS and Android to spot platform-specific regressions:
 
@@ -338,7 +338,7 @@ In this notebook, you learned:
 - **Android crash types** -- unhandled exceptions, ANRs (main thread blocked >5 seconds), and native NDK crashes, plus ProGuard/R8 mapping file upload
 - **Crash grouping** -- the `error.id` fingerprint that groups similar crashes so you can prioritize fixes by frequency
 - **Querying crash data with DQL** -- reading `user.events` with `characteristics.has_crash`: fetching recent crashes, counting by application, and visualizing daily crash trends
-- **Crash rate trends** -- comparing crash volumes across iOS and Android platforms, plus querying handled exceptions
+- **Crash trends by platform** -- comparing crash counts across iOS and Android platforms, plus querying handled exceptions
 - **Manual error reporting** -- using the SDK API to report handled exceptions in Swift and Kotlin with best practices for naming and context
 
 ---

@@ -1,6 +1,6 @@
 # ONBRD-07: Understanding Your Data
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/01/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Exploring What Dynatrace Discovered
 With OneAgent deployed, Dynatrace has automatically discovered your infrastructure, processes, and services. This notebook helps you understand what's been found and how to explore your data.
@@ -95,12 +95,11 @@ The topology view shows the visual representation of your environment.
 |-------|------------|--------------|
 | Application / Frontend | RUM web and mobile frontends; user-facing entry point | smartscapeNodes "FRONTEND" (frontend.type == "web" / "mobile") |
 | Service | Auto-detected by OneAgent code instrumentation; `dt.service.name` on every span | smartscapeNodes "SERVICE" |
-| Process Group / Process | Detected processes, grouped by command line + version | smartscapeNodes "PROCESS" (process instances — there is no process-group node) |
-| Host | OneAgent-monitored; grouped by host group | smartscapeNodes "HOST" |
+| Process Group / Process | Detected processes, grouped by technology-specific process properties (e.g. JAR or main class, CATALINA_HOME) | smartscapeNodes "PROCESS" (process instances — there is no process-group node) |
+| Host | OneAgent-monitored; grouped by host group; primary tags + properties at source | smartscapeNodes "HOST" |
 | Container / K8s Pod | k8s.namespace · k8s.deployment · pod labels | smartscapeNodes for K8s entity types |
-| Cloud Resource | AWS/Azure/GCP; cloud-tag enriched | smartscapeNodes for cloud entity types |
-Legacy fetch dt.entity.* still works on hybrid tenants but is deprecated
-For environments where SVG doesn't render
+| Cloud Resource | AWS/Azure/GCP; cloud-tag enriched; via Clouds app or ActiveGate polling | smartscapeNodes for cloud entity types |
+| Legacy query (deprecated) | fetch dt.entity.host / service / process_*; still works on hybrid tenants — migrate | — |
 -->
 
 | Layer | Shows | Use Case |
@@ -123,6 +122,8 @@ For environments where SVG doesn't render
 - Use filters to focus on specific services
 - Hover over connections to see traffic metrics
 - Use the Services app for service-to-service dependencies
+
+> <sub>**Sources:** [Process groups (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/process-groups) — *"To create process groups, Dynatrace uses specific process properties."*, *"For generic Java processes, Dynatrace uses the JAR file or the main class used to start the process."*</sub>
 
 <a id="data-types-in-grail"></a>
 ## 4. Data Types in Grail
@@ -313,9 +314,9 @@ fetch dt.entity.process_group, from:-7d
 
 > **Coverage vs. volume — the log-module self-monitoring events.** During onboarding, confirm not just *what volume* is arriving but *what OneAgent discovered and whether each source is actually being ingested*. The log module emits a `log_source.status` event per discovered source into `dt.system.events`, carrying `log.source.file_status` and `log.source.ingest_status` — so it reveals sources OneAgent **detected but is not ingesting**, which a `fetch logs` count cannot show (no stored records means nothing to count). It scans events, not raw logs; reading them requires `storage:system:read` on `dt.system.events`.
 >
-> The log module emits these self-monitoring (SFM) events **by default** — the feature is generally available from **OneAgent 1.339+ and SaaS 1.340+**, and is adjusted through the `builtin:logmonitoring.log-sfm-settings` settings schema. The same events feed the ready-made *Log ingest overview* dashboard. Hosts on older agents send none, so confirm the stream is flowing before relying on it. See **FAQ-08** (Recommended Approach) for the full file-status × ingest-status coverage matrix and the `fetch logs` fallback.
+> The log module emits these self-monitoring (SFM) events **by default** — the feature is generally available from **OneAgent 1.339+ and SaaS 1.340+**, and is adjusted through the `builtin:logmonitoring.log-sfm-settings` settings schema. Rolling out in **SaaS 1.351** (rollout start 11/11/2026, staged per tenant): a UI for the same configuration under **Settings > Collect and capture > Log monitoring > Configure log module > Advanced settings > SFM Events**. Until it reaches your tenant, the settings schema is the working path. The same events feed the ready-made *Log ingest overview* dashboard. Hosts on older agents send none, so confirm the stream is flowing before relying on it. See **FAQ-08** (Recommended Approach) for the full file-status × ingest-status coverage matrix and the `fetch logs` fallback.
 >
-> <sub>**Sources:** [Monitor log source health with SFM events (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-agent-sfm) — *"generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+"*, [Assign permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail).</sub>
+> <sub>**Sources:** [Monitor log source health with SFM events (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-agent-sfm) — *"generally available and turned on by default in OneAgent version 1.339+ and SaaS version 1.340+"*, [Assign permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail), [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Dynatrace now provides a user interface to configure the Log module's self-monitoring"*.</sub>
 
 ```dql
 // Log-source coverage from the OneAgent log-module self-monitoring events.

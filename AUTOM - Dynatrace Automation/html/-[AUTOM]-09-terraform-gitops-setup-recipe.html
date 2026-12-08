@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-09: Terraform GitOps Setup Recipe</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <p>A practical, opinionated recipe for standing up a Terraform GitOps shop for Dynatrace from scratch. This notebook covers what AUTOM-04 (Terraform resources) and AUTOM-07 (CI/CD integration) deliberately don't — repo layout, state backend choices, multi-environment promotion, lifecycle protections, secrets handling end-to-end, team onboarding, and operational realities. Use it as the bootstrap reference; consult AUTOM-04 for resource-level patterns and AUTOM-07 for CI/CD pipeline specifics.</p>
 <blockquote>
@@ -325,7 +325,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <p>The consumer repo organizes by ownership rather than by environment alone:</p>
-<pre><code>dynatrace-config-platform/
+<pre><code class="language-text">dynatrace-config-platform/
 ├─ org/
 │  ├─ _account_template/             # ← Shared root used by every environment below
 │  │  ├─ backend.tf                  # Remote state backend config (S3, native lockfile locking)
@@ -1080,7 +1080,7 @@ resource &quot;dynatrace_automation_workflow&quot; &quot;payments_route&quot; {
 </ol>
 <h3>Repo template</h3>
 <p>Maintain a <code>templates/team-onboarding/</code> directory containing:</p>
-<pre><code>templates/team-onboarding/
+<pre><code class="language-text">templates/team-onboarding/
 ├── main.tf              # Minimal example with one module
 ├── terraform.tfvars     # Placeholder values
 ├── README.md            # Team-specific conventions

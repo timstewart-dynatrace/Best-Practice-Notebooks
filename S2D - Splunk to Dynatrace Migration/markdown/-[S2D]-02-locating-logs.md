@@ -1,6 +1,6 @@
 # S2D-02: Locating Logs in Dynatrace
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
@@ -13,11 +13,20 @@ This notebook describes the process of determining where the required logs can b
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Step | Action | Output |
 |---|--------|--------|
-| 1 | Establish Scope | Infrastructure footprint |
-| 2 | Determine Specifics | Required log sources |
-| 3 | Locate in Dynatrace | DQL verification queries |
+| 1 | Establish Scope | Hosts, clusters, namespaces |
+| 2 | Determine Specifics | SPL discovery queries |
+| 3 | Locate in Dynatrace | DQL validation queries |
 | 4 | Configure Ingest | Ingest rules if needed |
-| 5 | Resolve Discrepancies | Troubleshooting steps |
+| 5 | Resolve Issues | Custom sources, timestamps |
+
+Quick reference queries shown in the diagram:
+
+| Purpose | Query line |
+|---|---|
+| VM logs | `filter matchesPhrase(host.name, "server")` |
+| K8s logs | `filter matchesPhrase(k8s.cluster.name, "prod")` |
+| By source | `filter matchesPhrase(log.source, "/var/log")` |
+| Compare | `summarize count = count(), by:{host.name}` |
 For environments where SVG doesn't render
 -->
 

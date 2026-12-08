@@ -1,6 +1,6 @@
 # ORGNZ-09: Enterprise Data Organization Patterns
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
@@ -131,7 +131,7 @@ Different access levels for production vs non-production:
 | Tier | Buckets | Security Context | Policy | Access | Audit |
 |------|---------|------------------|--------|--------|-------|
 | **Production** | prod_logs, prod_events, prod_spans | `env:production` | `ALLOW WHERE storage:dt.security_context MATCH ('env:production')` | Restricted to production support team | Full audit logging enabled |
-| **Non-Production** | default_logs, default_metrics, default_spans | `env:dev`, `env:staging`, `env:qa` | `ALLOW WHERE storage:dt.security_context MATCH ('env:dev*', 'env:staging*')` | Broader developer access | Reduced audit requirements |
+| **Non-Production** | default_logs, default_metrics, default_spans | `env:dev`, `env:staging`, `env:qa` | `ALLOW WHERE storage:dt.security_context MATCH ('env:dev*', 'env:staging*', 'env:qa*')` | Broader developer access | Reduced audit requirements |
 
 ### Tiered Access Groups
 

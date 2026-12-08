@@ -18,9 +18,9 @@ Read only the file(s) matching the question. All paths are under `markdown/`.
 |---|---|
 | The ABAC model, governance roles, account vs environment permissions, centralized vs federated ownership | `-[IAM]-01-governance-foundations.md` |
 | SAML 2.0 configuration, IdP integration (Okta/Azure AD), attribute mapping, MFA, SSO troubleshooting | `-[IAM]-02-sso-authentication.md` |
-| Group design and hierarchy, naming conventions, SAML group mapping, separation of duties | `-[IAM]-03-group-architecture.md` |
+| Flat group design patterns (no nesting or inheritance), naming conventions, SAML group mapping, separation of duties | `-[IAM]-03-group-architecture.md` |
 | Policy statement syntax (`ALLOW service:resource:action WHERE …`), condition expressions, `environment:roles:*`, managed vs custom policies, GitOps for policies | `-[IAM]-04-policy-authoring.md` |
-| Boundaries vs policies, the three-domain model, `dt.security_context` partitioning, multi-tenant isolation | `-[IAM]-05-boundary-design.md` |
+| Boundaries vs policies, the three-domain model, `dt.security_context` partitioning, multi-tenant isolation, scoping lookup files by folder (`storage:files:*`, `storage:file-path`) | `-[IAM]-05-boundary-design.md` |
 | SCIM provisioning, JIT access, onboarding/offboarding, service accounts and OAuth clients, token management and rotation (API 1.348 `/apiTokens` deprecation, Phase 3 classic-token creation disabled), external users | `-[IAM]-06-user-lifecycle.md` |
 | Audit-trail queries against `dt.system.events` (`event.kind == "AUDIT_EVENT"` — platform audit records are **not** in `logs`), sign-ins (`event.type == "LOGIN"`) vs authenticated API calls, failed-access and off-hours review, SOC2/SOX/HIPAA compliance reports (write reports exclude read-style POSTs such as DQL queries and permission checks; the HIPAA data-access report includes DQL query executions), access reviews; account-level IAM changes (groups, policies, boundaries) live in the Account Management audit log, not `AUDIT_EVENT` | `-[IAM]-07-audit-compliance.md` |
 | IAM across dev/staging/prod, account vs environment level, break-glass procedures, syncing IAM config | `-[IAM]-08-multi-environment.md` |

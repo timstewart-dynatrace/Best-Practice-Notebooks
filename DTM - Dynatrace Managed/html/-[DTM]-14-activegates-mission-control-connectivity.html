@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-14: Cluster ActiveGates and Mission Control Connectivity</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 14 — Cluster ActiveGates and Mission Control Connectivity | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 14 — Cluster ActiveGates and Mission Control Connectivity | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -275,7 +275,7 @@ For environments where SVG doesn't render
 <p><a id="load-balancers"></a></p>
 <h2>3. NGINX and Load Balancers</h2>
 <p><strong>Inside the cluster, NGINX already balances.</strong> <em>&quot;NGINX, which is installed on each Cluster node, performs load balancing and routing of traffic between nodes.&quot;</em> It routes around failed nodes: <em>&quot;If a node is unreachable, that node is marked as unhealthy, and traffic is forwarded only to healthy nodes.&quot;</em></p>
-<p><strong>For OneAgent traffic, an external load balancer is optional.</strong> <em>&quot;Load balancing is less needed for OneAgent traffic because OneAgent is capable of switching between endpoints and performing client-side load balancing.&quot;</em> It pays off for beacon traffic: <em>&quot;offloading TLS termination to a load balancer is beneficial, particularly if the load balancer has hardware-accelerated TLS handling or autoscaling capabilities&quot;</em>, and it <em>&quot;can shield the Managed Cluster from overload and separate the access path between beacon traffic and web UI/OneAgent traffic.&quot;</em></p>
+<p><strong>For OneAgent traffic, an external load balancer is optional.</strong> <em>&quot;Load balancing is less needed for OneAgent traffic because OneAgent is capable of switching between endpoints and performing client-side load balancing.&quot;</em> It pays off for beacon traffic: <em>&quot;offloading TLS termination to a load balancer is beneficial, particularly if the load balancer has hardware-accelerated TLS handling or autoscaling capabilities&quot;</em>, and it <em>&quot;can shield the Managed Cluster from overload and separate the access path between beacon traffic and web UI and OneAgent traffic.&quot;</em></p>
 <p><strong>If you put one in front, it must:</strong></p>
 <table>
 <thead>
@@ -363,7 +363,7 @@ For environments where SVG doesn't render
 </blockquote>
 <p><a id="mission-control"></a></p>
 <h2>6. The Mission Control Link</h2>
-<p><strong>Direction and transport.</strong> <em>&quot;All communication between a Managed Cluster and Mission Control is encrypted and initiated only by the Cluster.&quot;</em> <em>&quot;Mission Control communication uses HTTPS and WSS over port 443 with TLS v1.2.&quot;</em> <em>&quot;All cluster nodes must be able to communicate with Mission Control to receive software updates and exchange data.&quot;</em> The documented hosts are <code>mcsvc.dynatrace.com</code>, <code>mcsvc-us.dynatrace.com</code>, <code>mcsvc-eu.dynatrace.com</code> and <code>mcsvc-ap.dynatrace.com</code>. The cluster-node-ports page also lists their IP addresses, for firewalls that allow by address.</p>
+<p><strong>Direction and transport.</strong> <em>&quot;All communication between a Managed Cluster and Mission Control is encrypted and initiated only by the Managed Cluster.&quot;</em> <em>&quot;Mission Control communication uses HTTPS and WSS over port 443 with TLS v1.2.&quot;</em> <em>&quot;All cluster nodes must be able to communicate with Mission Control to receive software updates and exchange data.&quot;</em> The documented hosts are <code>mcsvc.dynatrace.com</code>, <code>mcsvc-us.dynatrace.com</code>, <code>mcsvc-eu.dynatrace.com</code> and <code>mcsvc-ap.dynatrace.com</code>. The cluster-node-ports page also lists their IP addresses, for firewalls that allow by address.</p>
 <p><strong>What is sent, and how often:</strong></p>
 <table>
 <thead>
@@ -460,7 +460,7 @@ For environments where SVG doesn't render
 </blockquote>
 <p><a id="remote-access"></a></p>
 <h2>8. Remote Access for Dynatrace Support</h2>
-<p>The Mission Control link also carries remote access for Dynatrace product experts, and it starts switched on: <em>&quot;By default, remote access to Mission Control is enabled to provide you with proactive support.&quot;</em> It's controlled in the CMC under <strong>Settings &gt; Remote access permissions</strong>, with three scopes: full access, read-only access, or <em>Approved</em>, where <em>&quot;The cluster administrator needs to approve each request to grant permissions.&quot;</em></p>
+<p>The Mission Control link also carries remote access for Dynatrace product experts, and it starts switched on: <em>&quot;By default, remote access to Mission Control is enabled to provide you with proactive support.&quot;</em> It's controlled in the CMC under <strong>Settings &gt; Remote access permissions</strong>, with three scopes: full access, read-only access, or <em>Approved</em>, where <em>&quot;The Managed Cluster administrator needs to approve each request to grant permissions.&quot;</em></p>
 <p>What it can and can't do:</p>
 <ul>
 <li><strong>Logged.</strong> <em>&quot;All Dynatrace Managed configuration changes are fully audit-logged and each remote access is logged as a separate event&quot;</em>, in the CMC Events list.</li>
@@ -524,7 +524,7 @@ For environments where SVG doesn't render
 <p>The last two are what connectivity trouble looks like from the cluster's side. One node refusing agent traffic, or the cluster turning off monitoring on new hosts to protect itself, is the point where layer 4 meets layer 3 (capacity, DTM-15).</p>
 <p><strong>Tenant token rotation (Managed 1.346).</strong> <em>&quot;The tenant token is used by OneAgents and ActiveGates to report data to Dynatrace.&quot;</em> Rotating it means putting the new token on every ActiveGate and OneAgent, then finishing the rotation, which <em>&quot;renders the old token invalid.&quot;</em> Until then, <em>&quot;both old and new tokens are valid during the rotation process.&quot;</em> Managed 1.346 made an unfinished rotation visible: <em>&quot;You can now query the current status of a tenant token rotation in your Dynatrace Managed environment using the new api/v2/tenantTokenRotation/status endpoint. While a rotation is in progress, a severe Cluster event is raised daily for the duration of the rotation&quot;</em>. The reason it matters: <em>&quot;An incomplete rotation persisted undetected and directly affected monitoring continuity.&quot;</em> The event reference (read 11/11/2026) doesn't list this event, so whether it emails is not documented; on a cluster before 1.346, track rotations yourself.</p>
 <h3>9.3 Self-monitoring metrics</h3>
-<p>ActiveGates report self-monitoring metrics under <code>dsfm:active_gate.*</code>. The Managed docs list 80 of them, with descriptions. Four worth charting for Cluster ActiveGates:</p>
+<p>ActiveGates report self-monitoring metrics under <code>dsfm:active_gate.*</code>. The Managed docs list 81 of them, with descriptions. Four worth charting for Cluster ActiveGates:</p>
 <table>
 <thead>
 <tr>
@@ -557,7 +557,7 @@ For environments where SVG doesn't render
 <p>Release changes that affect Cluster ActiveGates and the agents behind them:</p>
 <ul>
 <li><strong>Managed 1.332:</strong> <em>&quot;Removed backward compatibility for ActiveGates older than version 1.172&quot;</em>. Very old ActiveGates stop working once the cluster reaches 1.332.</li>
-<li><strong>Managed 1.344:</strong> <em>&quot;ActiveGate download links now require a token with the UnattendedInstall or ServiceApiProvider scope.&quot;</em> <em>&quot;Existing UI workflows are not affected.&quot;</em>, but scripted downloads need such a token from 1.344. The same release adds <em>&quot;Configurable update windows and target versions for Environment ActiveGate&quot;</em> — update control is covered in DTM-16.</li>
+<li><strong>Managed 1.344:</strong> <em>&quot;ActiveGate download links now require a token with the UnattendedInstall or ServiceApiProvider scope.&quot;</em> <em>&quot;Existing UI workflows are not affected.&quot;</em>, but scripted downloads need such a token from 1.344. The same release adds <em>&quot;Configurable update windows and target versions for Environment ActiveGate&quot;</em> — update control is covered in DTM-04 §7.</li>
 <li><strong>Managed 1.342:</strong> <em>&quot;Dynatrace rejects connections from OneAgent versions 1.141 and earlier.&quot;</em></li>
 <li><strong>Managed 1.346:</strong> <em>&quot;Dynatrace now rejects connections from OneAgent version 1.215 and earlier.&quot;</em></li>
 <li><strong>Managed 1.348:</strong> <em>&quot;Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier.&quot;</em></li>

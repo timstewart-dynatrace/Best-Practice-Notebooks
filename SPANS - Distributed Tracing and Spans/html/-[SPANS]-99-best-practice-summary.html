@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <p>Recommended starting settings for distributed tracing and span analysis. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -218,7 +218,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Service field</td>
-<td><code>dt.service.name</code> (every span) — not <code>service.name</code> (OpenTelemetry spans, rarely OneAgent ones; 6.7% on the validation tenant). Joins and identity: <code>dt.smartscape.service</code> (<code>dt.entity.service</code> is deprecated) — names can repeat across applications</td>
+<td><code>dt.service.name</code> (every span) — not <code>service.name</code> (OpenTelemetry spans, rarely OneAgent ones; about 1% of OneAgent spans on the validation tenant, 12/07/2026). Joins and identity: <code>dt.smartscape.service</code> (<code>dt.entity.service</code> is deprecated) — names can repeat across applications</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -285,8 +285,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Recommended</td>
 </tr>
 <tr>
-<td>Sort after summarize, never after fetch</td>
-<td>Sorting before aggregation wastes resources</td>
+<td>Sort late: after filter and summarize, just before limit</td>
+<td>Sorting rows that a later filter or summarize would drop wastes resources</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -529,7 +529,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Weekly audit: sensitive data in <code>db.query.text</code></td>
-<td><code>contains(db.query.text, &quot;password&quot;, caseSensitive: false)</code> and similar (<code>db.statement</code> is the null pre-1.0 name)</td>
+<td><code>contains(db.query.text, &quot;password&quot;, caseSensitive: false)</code> and similar (also check <code>db.statement</code>, the pre-1.0 name older OpenTelemetry instrumentations still send)</td>
 <td>Critical</td>
 </tr>
 <tr>

@@ -1,6 +1,6 @@
 # IAM-04: Policy Authoring and Management
 
-> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 12/06/2026
 
 ## Mastering Dynatrace Policy Syntax
 Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can perform. This notebook provides a comprehensive guide to policy authoring, from basic syntax to advanced patterns.
@@ -31,7 +31,7 @@ Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can
 
 ### SaaS 1.337: `frontend.name` as a permission field
 
-SaaS 1.337 added `frontend.name` as a condition for metrics, RUM and Smartscape data, so access can be scoped per frontend without splitting buckets. The condition is `storage:frontend.name` on each table permission, and the policy reference lists `=`, `IN`, `startsWith` and `MATCH` for it:
+SaaS 1.337 added `frontend.name` as a condition for metrics and Smartscape data, so access can be scoped per frontend without splitting buckets. The condition is `storage:frontend.name` on each table permission, and the policy reference lists `=`, `IN`, `startsWith` and `MATCH` for it:
 
 ```text
 ALLOW storage:metrics:read WHERE storage:frontend.name IN ("checkout-web", "account-web");
@@ -52,7 +52,9 @@ Use `MATCH` for `user.sessions`: a session can span several frontends. Check eac
 ## 1. Policy Fundamentals
 Policies define **what actions** users can perform. They're separate from boundaries (which control **what data** users can see).
 
-> **One policy language for all authorization.** Dynatrace's security policies are the single configuration surface for *every* authorization requirement — environment access, Grail data access, and AppEngine capabilities alike. What used to be split between classic *roles* (RBAC — "viewer", "admin") and attribute-based permissions is now unified: classic roles are expressed as `environment:roles:*` permissions inside the same `ALLOW` grammar as `storage:*` and `app-engine:*`. There is no separate RBAC subsystem to manage — one policy, one language, optionally scoped by `WHERE` conditions or boundaries.
+> **One policy language for all authorization.** Dynatrace's security policies are the single configuration surface for *every* authorization requirement — environment access, Grail data access, and AppEngine capabilities alike. What used to be split between classic *roles* (RBAC — "viewer", "admin") and attribute-based permissions is now unified: classic roles are expressed as `environment:roles:*` permissions inside the same `ALLOW` grammar as `storage:*` and `app-engine:*`. Within policies it is one language, optionally scoped by `WHERE` conditions or boundaries. Role-based permissions have not gone away, though, and boundaries do not reach them: *"Policy boundaries can only be assigned to policies, they are not compatible with role-based permissions."*
+
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Policy boundaries can only be assigned to policies, they are not compatible with role-based permissions."*</sub>
 
 ### Policy Scope Levels
 
@@ -121,7 +123,7 @@ Enumerate permissions explicitly — comma-separated lists keep statements compa
 | `ALLOW storage:logs:*` | `ALLOW storage:logs:read, storage:logs:write;` |
 | `ALLOW settings:objects:*` | `ALLOW settings:objects:read, settings:objects:write;` |
 
-> **Also live-verified — storage WRITE permissions accept no WHERE conditions.** `ALLOW storage:logs:write WHERE storage:bucket-name = "x"` is rejected (`Invalid condition name for permission storage:logs:write`). Storage writes are all-or-nothing: only `storage:logs:write`, `storage:metrics:write`, `storage:events:write` exist (`storage:spans:write` and `storage:bizevents:write` do **not**), and none can be scoped by `WHERE`. Scope *reads* with conditions; grant *writes* unscoped and only to trusted ingest paths — or control ingest via OpenPipeline instead. (Settings writes are different: `settings:objects:write` **does** accept `settings:schemaId` and `settings:dt.security_context` conditions.)
+> **Also live-verified — storage WRITE permissions accept no WHERE conditions.** `ALLOW storage:logs:write WHERE storage:bucket-name = "x"` is rejected (`Invalid condition name for permission storage:logs:write`). Record writes are all-or-nothing: only `storage:logs:write`, `storage:metrics:write`, `storage:events:write` exist (`storage:spans:write` and `storage:bizevents:write` do **not**), and none can be scoped by `WHERE`. Lookup files are the exception: `storage:files:write` accepts `storage:file-path` (see § 4). Scope *reads* with conditions; grant *writes* unscoped and only to trusted ingest paths — or control ingest via OpenPipeline instead. (Settings writes are different: `settings:objects:write` **does** accept `settings:schemaId` and `settings:dt.security_context` conditions.)
 
 ### Multiple Statements
 
@@ -474,7 +476,7 @@ ALLOW settings:objects:read, settings:schemas:read;
 
 ```
 // Parameterized — one policy template, bound per team via binding parameters.
-// Reads are condition-scoped; storage writes cannot take WHERE conditions
+// Reads are condition-scoped; record writes (logs, metrics, events) cannot take WHERE conditions
 // (live-verified) — grant them separately and unscoped only where justified.
 ALLOW storage:buckets:read;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,

@@ -1,6 +1,6 @@
 # AIOPS-03: Davis AI — Problems and Root Cause Analysis
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/01/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -69,7 +69,7 @@ Grouping is not a black box you have to take on faith — it runs on fields you 
 
 This is the field a custom alert most often gets wrong. The documentation asks for it to be set "to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string", the entity the same-entity rule above groups on. It does not say what happens to an event without one. The one documented fallback is narrower: an event posted through the Events API v2 without an `entitySelector` "is associated with the environment (`dt.entity.environment`) entity."
 
-What the data shows is where to look: an event attached to the environment entity alone has nothing but the environment to be grouped on, and those events collect in large problems. On a validation tenant over 7 days to 10/12/2026, problems attached only to the environment averaged 14.7 events each, against 1.1 for every other problem. That is not the same thing as a missing source. Of the problem-eligible events with no `dt.smartscape_source.id`, 91% were still attached to a real entity, and 1,775 events from a cloud integration (all `Amazon EC2 CPU Utilization High`) carried a source yet were attached to the environment alone.
+What the data shows is where to look: an event attached to the environment entity alone has nothing but the environment to be grouped on, so the problem it raises points no responder at the thing that broke. How many such events land in one problem varies: on a validation tenant over 7 days to 10/12/2026, problems attached only to the environment averaged 14.7 events each, against 1.1 for every other problem; on the same tenant from 11/05 to 12/05/2026 they averaged about one event each (at most 2). That is not the same thing as a missing source. Of the problem-eligible events with no `dt.smartscape_source.id`, 91% were still attached to a real entity, and 1,775 events from a cloud integration (all `Amazon EC2 CPU Utilization High`) carried a source yet were attached to the environment alone.
 
 Treat environment-only attachment as the symptom to hunt — a problem with an implausibly broad, unrelated blast radius and no usable root cause — and a missing source in your own event templates as one cause of it. The remedy for your own detectors is unchanged: set the event template's entity to a real host, service, or workload ID (AIOPS-02 §4); AIOPS-02 §8 has a query that finds these detectors.
 
@@ -141,7 +141,7 @@ Custom string-typed fields can be propagated onto problems via Settings — usef
 >
 > The upside is that a propagated field is now unambiguous — one value, the newest — rather than a list whose length depended on how long the problem stayed open.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — the propagated-problem-field change quoted above. [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity) — *"If an event source doesn't set severity, the field is empty."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — the propagated-problem-field change quoted above. [Standardized event severity (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/standardized-event-severity) — *"If an event source doesn't set severity, the field is empty."* [Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app) — *"You can only define problem fields for source fields with values of type string. Fields that contain values of other types aren't supported."*</sub>
 
 <a id="data-objects"></a>
 ## 3. The Two Data Objects: `dt.davis.problems` vs. `dt.davis.events`
@@ -209,7 +209,7 @@ fetch dt.davis.problems, from:-2h
 
 Two different axes, both useful in weekly operational reviews and for trending detection volume month over month:
 
-- **Severity** (`event.severity`, integer 1–5) — *how bad* — for prioritization, SLA reporting, and routing. 1 = Critical, 2 = Major, 3 = Minor, 4 = Warning, 5 = Informational (ITIL-aligned). **`stable`** in the semantic dictionary (read 12/01/2026); if your tenant still reports `experimental`, pin a fallback before routing on it. Expect a narrow spread unless your event sources set severity: on the validation tenant most days were 100% severity 3, and a 7-day window to 10/12/2026 held 3,557 severity-3 problems alongside 747 severity-1 and 788 severity-5 problems from a few sources that set their own. A one- or two-row rollup is a normal result, not a broken query.
+- **Severity** (`event.severity`, integer 1–5) — *how bad* — for prioritization, SLA reporting, and routing. 1 = Critical, 2 = Major, 3 = Minor, 4 = Warning, 5 = Informational (ITIL-aligned). **`stable`** in the semantic dictionary (read 12/01/2026); if your tenant still reports `experimental`, pin a fallback before routing on it. Expect a narrow spread unless your event sources set severity: on the validation tenant a 7-day window to 12/05/2026 held 8,161 problems, all severity 5, and a 30-day window held 27,315 severity-5 and 14 severity-3 problems. A one- or two-row rollup is a normal result, not a broken query.
 - **Category** (`event.category`) — *what kind* — for spotting which failure modes dominate.
 
 Start with the severity rollup, then break down by category.

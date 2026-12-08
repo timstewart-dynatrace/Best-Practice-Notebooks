@@ -1,6 +1,6 @@
 # AIOPS-02: Anomaly Detection
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 11/30/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -47,10 +47,10 @@ For environments where SVG doesn't render
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with Anomaly Detection app installed (custom alerts are created in **Settings** from SaaS 1.344 — § 3) |
 | **Permissions** | `davis:analyzers:execute`, `settings:objects:read/write`, `storage:events:read`, `storage:buckets:read`, `storage:metrics:read` (§4, §5), `storage:logs:read` (§4 Step 1a) |
+| **MCP** | Dynatrace MCP server (for AIOPS-04 / AIOPS-06 integration); four of the five analyzers also run from the Davis AI panel in Notebooks and Dashboards (§7) |
+| **Optional** | Monaco / Terraform for config-as-code (see AUTOM-03 / AUTOM-04) |
 
 > <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"storage:metrics:read Grants permission to read timeseries from the metrics-table"* and *"storage:logs:read Grants permission to read records from the logs-table"*</sub>
-| **MCP** | Dynatrace MCP server (for AIOPS-04 / AIOPS-06 integration); analyzers also exposed in the app |
-| **Optional** | Monaco / Terraform for config-as-code (see AUTOM-03 / AUTOM-04) |
 
 <a id="mechanisms"></a>
 ## 1. The Five Detection Mechanisms
@@ -68,7 +68,7 @@ Davis learns the metric's baseline and shifts the detection threshold as the bas
 ### 1.3 Seasonal baseline
 Davis learns the metric's daily and weekly patterns, trained on the last 14 days. Detection considers the *expected* pattern — Tuesday at 3 AM and Friday at noon get different thresholds.
 
-**Use when:** the metric has obvious recurrence — business hours, weekday/weekend differences, monthly billing cycles. Give it roughly two weeks before trusting day-of-week distinctions — see below.
+**Use when:** the metric has obvious recurrence — business hours, weekday/weekend differences. It trains on the last 14 days, so a longer cycle such as a month-end peak is outside what it learns. Give it roughly two weeks before trusting day-of-week distinctions — see below.
 
 ### 1.4 Multi-dimensional (automated) baseline
 Davis builds baselines per-dimension automatically — per region, per browser, per OS, per user-action. You don't configure this; the platform does it under the hood for RUM-like metrics.
@@ -84,7 +84,7 @@ Davis builds baselines per-dimension automatically — per region, per browser, 
 
 **How much history before you can trust it.** Auto-adaptive detection calculates its threshold from a trailing **7-day** reference window; seasonal baseline uses a trailing **14-day** window. A service that was just deployed, or whose traffic pattern just changed, won't have a representative auto-adaptive baseline for about a week, and won't have enough history to distinguish weekday from weekend behavior for about two — a detector built on either mechanism before then is judging against an incomplete picture, not a wrong one.
 
-> <sub>**Sources:** [Auto-adaptive thresholds for anomaly detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold), [Seasonal baseline (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline), [Adjust the sensitivity of anomaly detection for services (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/adjust-sensitivity-anomaly-detection/adjust-sensitivity-services).</sub>
+> <sub>**Sources:** [Auto-adaptive thresholds for anomaly detection (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold), [Seasonal baseline (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline), [Adjust the sensitivity of anomaly detection for services (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/adjust-sensitivity-anomaly-detection/adjust-sensitivity-services), [Automated multidimensional baselining (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/automated-multidimensional-baselining) (§1.4) — *"Dynatrace AI will identify baselines for the combinations of each user action with each geolocation"*, *"each geolocation is combined with the browser type and each browser type in turn is combined with the operating system"*.</sub>
 
 <a id="picking"></a>
 ## 2. Picking the Right Detector
@@ -212,6 +212,8 @@ Alongside the analyzer, the custom-alert editor offers **Set scope** (Simple or 
 ### Step 3 — The event template (this is what makes routing possible)
 
 When the detector fires it emits a Davis event whose shape *you* define: an event **name** and **description** (both support `{dims:...}` placeholders that interpolate the breaching dimensions), an event **type** (`CUSTOM_ALERT`, `ERROR_EVENT`, `PERFORMANCE_EVENT`, …), and **properties** — key/value pairs such as team, area, or service.
+
+**Keep personal data out of placeholders.** The documentation warns that placeholders such as `{dims}` *"inject dimension values directly from your DQL query result into the event title and description"*, and that *"Since events can be forwarded to third-party notification channels, such as email or Slack integrations, we highly recommend avoiding placeholders that reference PII-containing fields."* Its remedy is in the query: *"exclude sensitive fields from your DQL query before they are added to the event template. You can do so by adding fieldsRemove or fieldsKeep commands to your query."* ([Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration))
 
 Those properties are the metadata a downstream workflow filters on. **Enrich here or you cannot route later** — a detector that fires a bare event with no team/area property forces every workflow to re-derive ownership from the affected entity. Spend the effort in the template. Prefer primary Grail tags, which are copied onto the problem record, and ownership tags on the affected entity over free-form properties (ALERT-01 §4, FAQ-21).
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-04: Step 4 — Prepare: Export and Pre-Stage</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With the target tenant architecture designed (Step 3), this step builds the foundation. Preparation is the longest step in any SaaS-to-SaaS migration — it involves exporting configuration from the source tenant, provisioning the target tenant, deploying IAM, installing ActiveGates, preparing Kubernetes operators, and freezing the source tenant to prevent drift during execution.</p>
@@ -413,7 +413,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Cloud monitoring on the target</strong></td>
 <td>Azure Cloud Platform Monitoring (Clouds app) as documented</td>
-<td><strong>Open question:</strong> the Azure Native page is labelled Dynatrace Classic and says nothing about Azure Cloud Platform Monitoring or the Clouds app on an environment it creates. Confirm with Dynatrace before choosing this path</td>
+<td><strong>Open question:</strong> the Azure Native page is labelled Dynatrace Classic and says nothing about Azure Cloud Platform Monitoring or the Clouds app on an environment it creates. SaaS 1.352 (staged rollout from 12/01/2026) says a new Azure Native environment <em>&quot;now uses the latest Dynatrace Azure Cloud Platform Monitoring&quot;</em>; it does not mention the Clouds app. Until 1.352 has reached your tenant, confirm with Dynatrace before choosing this path</td>
 </tr>
 </tbody>
 </table>
@@ -424,12 +424,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><sub><a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-security/data-security-controls">Data security controls (DT docs)</a> — <em>&quot;Data is stored in Amazon Web Services (AWS), Microsoft Azure, or Google Cloud data centers.&quot;</em>; Azure regions <em>&quot;Available on request. Talk to your Dynatrace sales contact.&quot;</em>; <em>&quot;Environments hosted on Azure use dedicated Azure storage accounts.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/azure-native-integration">Azure Native Dynatrace Service (DT docs)</a> — <em>&quot;The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment.&quot;</em>; <em>&quot;The integration works across a single Entra ID environment.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/azure-onboarding">Azure Cloud Platform Monitoring (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <h3>Pre-Migration Baseline: Entity Counts</h3>
 <p>Before any migration begins, capture entity counts from the source tenant. These serve as validation targets after agent cutover in Step 5.</p>
 <blockquote>
-<p><strong>Compare like with like.</strong> The three host surfaces do not agree. Over the same 24 hours on a validation tenant (10/01/2026), <code>smartscapeNodes &quot;HOST&quot;</code> returned <strong>7</strong> hosts, <code>fetch dt.entity.host</code> returned <strong>33</strong>, and the billing usage events named <strong>39</strong>. FAQ-16 explains why Smartscape and the classic entity store differ. Pick one surface, use it in both the source and the target, and run the same query on both. For license sizing, read host consumption from the billing usage events (ADOPT-02 § 6) rather than from either entity count.</p>
+<p><strong>Compare like with like.</strong> The three host surfaces do not agree. Over the same 24 hours on a validation tenant (10/01/2026), <code>smartscapeNodes &quot;HOST&quot;</code> returned <strong>7</strong> hosts, <code>fetch dt.entity.host</code> returned <strong>33</strong>, and the billing usage events named <strong>39</strong>. Pick one surface, use it in both the source and the target, and run the same query on both. For license sizing, read host consumption from the billing usage events (ADOPT-02 § 6) rather than from either entity count.</p>
 </blockquote>
 <pre><code class="language-dql">// Source tenant: baseline host count (Smartscape)
 smartscapeNodes &quot;HOST&quot;, from:-7d
@@ -505,7 +506,7 @@ fetch dt.system.buckets
 <p>If the source environment restricts access with an IP allowlist, rebuild it on the target before users and automation cut over. It is configured per environment, and it blocks inbound access to the UI and API: <em>&quot;If a user's IP isn't contained in the IP allowlist, they're blocked from accessing and using the latest Dynatrace web UI and API.&quot;</em> Include the addresses of your CI/CD runners and any automation that calls the target API.</p>
 <p>The reverse direction — <strong>egress</strong> addresses of the new Azure-hosted cluster that your firewalls or webhook receivers may need to admit — is <strong>unverified</strong>: no primary source for them was found for this update. Ask Dynatrace for them rather than reusing the AWS-hosted source's addresses.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response).&quot;</em> and <em>&quot;Go to Account Management &gt; your account &gt; Identity &amp; access management &gt; SAML configuration to list all SAML configurations for the selected account&quot;</em>; <a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options">Advanced certificate signing options in a SAML token (Microsoft Learn)</a> — <em>&quot;default option set for most of the gallery applications&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/account-management/settings/ip-allowlist">IP allowlist (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/idp-specific/saml-azure">Azure SAML configuration for Dynatrace (DT docs)</a> — <em>&quot;Follow the examples below to configure Azure as the SAML identity provider (IdP) for Dynatrace SSO.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;The entire SAML message must be signed (signing only SAML assertions is insufficient and generates a 400 Bad Request response).&quot;</em> and <em>&quot;Go to Account Management &gt; your account &gt; Identity &amp; access management &gt; SAML configuration to list all SAML configurations for the selected account&quot;</em>; <a href="https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/certificate-signing-options">Advanced certificate signing options in a SAML token (Microsoft Learn)</a> — <em>&quot;This default option is set for most of the gallery applications.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/account-management/settings/ip-allowlist">IP allowlist (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml/idp-specific/saml-azure">Azure SAML configuration for Dynatrace (DT docs)</a> — <em>&quot;Follow the examples below to configure Azure as the SAML identity provider (IdP) for Dynatrace SSO.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Warning:</strong> Do not enable SSO enforcement until you have confirmed that at least one admin account can log in via SSO. A misconfigured SSO with enforcement enabled will lock all users out of the tenant.</p>
@@ -586,18 +587,19 @@ monaco download \
 <p>After <code>monaco download</code>, the export directory contains:</p>
 <pre><code class="language-text">export/
 ├── project/
-│   ├── alerting-profile/          # Alerting profiles
-│   ├── anomaly-detection-*/       # Anomaly detection rules
-│   ├── auto-tag/                  # Auto-tag rules
+│   ├── builtinalerting.profile/   # Alerting profiles
+│   ├── builtinanomaly-detection.*/ # Anomaly detection rules
+│   ├── builtintags.auto-tagging/  # Auto-tag rules
 │   ├── dashboard/                 # Classic dashboards
-│   ├── management-zone/           # Management zones
-│   ├── notification/              # Notification integrations
+│   ├── builtinmanagement-zones/   # Management zones
+│   ├── builtinproblem.notifications/ # Notification integrations
 │   ├── request-attributes/        # Request attributes
 │   ├── slo/                       # SLO definitions
 │   ├── synthetic-*/               # Synthetic monitors
 │   └── ... (50+ config types)
 └── manifest.yaml              # Monaco manifest
 </code></pre>
+<p>A full download skips every classic API that a Settings 2.0 schema has replaced and exports those objects under the schema instead, in a folder named for the schema ID without its colon (<code>builtin:alerting.profile</code> → <code>builtinalerting.profile/</code>). Only <code>--api &lt;name&gt;</code> downloads a deprecated classic API: the commands reference describes it as <em>&quot;Download one or more classic configuration APIs, including deprecated ones&quot;</em> (<a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco CLI commands (DT docs)</a>); the skip and the folder naming are in the Monaco v2.31.0 source (<a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/cmd/monaco/download/downloadopts.go">download options (Dynatrace GitHub)</a>, <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.31.0/pkg/config/writer/config_writer.go">config writer (Dynatrace GitHub)</a>).</p>
 <h3>Export Validation</h3>
 <p>After export, validate the output before proceeding:</p>
 <pre><code class="language-bash"># Count exported configuration items

@@ -1,6 +1,6 @@
 # OPIPE-02: Span Processing & Enrichment
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/07/2026
 
 ## Filtering, Enriching, and Routing Distributed Traces at Ingestion
 
@@ -53,7 +53,7 @@ Before configuring span processing, you need to understand what fields are avail
 | `k8s.namespace.name` | Kubernetes namespace | Route by environment |
 | `dt.smartscape.service` | Dynatrace service ID (`stable`; `dt.entity.service` is `deprecated` in the semantic dictionary) | Route by service entity |
 
-> **Which service field?** On the validation tenant, `service.name` was set on 21,586 of 322,799 spans in an hour (6.7%, mostly the OTel ones) while `dt.service.name` was set on all of them. A query grouped by `service.name` puts almost every OneAgent span in one null row, so the DQL cells in this series use `dt.service.name`. For a pipeline matcher, check in the pipeline's sample-data preview that the field you match on is present on the records at that point.
+> **Which service field?** On the validation tenant (12/07/2026, one hour), `dt.service.name` was set on all 614,397 spans, while `service.name` was set on every OpenTelemetry span but on only about 1% of OneAgent spans (3,574 of 331,180). A query grouped by `service.name` puts almost every OneAgent span in one null row, so the DQL cells in this series use `dt.service.name`. For a pipeline matcher, check in the pipeline's sample-data preview that the field you match on is present on the records at that point.
 
 > <sub>**Dictionary:** `service.name` (`stable`), `dt.service.name` (`stable`), `dt.smartscape.service` (`stable`), `dt.entity.service` (`deprecated`), read 10/02/2026.</sub>
 
@@ -159,13 +159,13 @@ fetch spans, from:-1h
 <a id="span-generation"></a>
 ## 4. Span-to-Event Extraction
 
-OpenPipeline can extract **business events** and **SDLC events** (Data extraction stage) or **Davis events** (Davis stage) from span data at ingestion. It does not generate log records from spans. This is useful for:
+OpenPipeline can extract **business events** and **SDLC events** (Data extraction stage) or **Davis events** (Alerts stage, called the Davis stage before SaaS 1.351) from span data at ingestion. It does not generate log records from spans. This is useful for:
 
 - **Error alerting**: Extract a Davis event when a span has `http.response.status_code >= 500`, sending it to root cause analysis without querying spans directly
 - **Audit trail**: Extract a business event for every span that touches a sensitive service
 - **SLO tracking**: Extract business events from spans that represent key user transactions
 
-> <sub>**Sources:** [Data extraction stage (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/data-extraction) — *"In the Data extraction stage, you can extract new records from incoming records that match a condition and re-ingest them as a different data type into another pipeline."*; [Davis stage (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/davis-stage) — *"In the Davis stage, you can extract Davis events from incoming records that match a condition and send them to root cause analysis."*</sub>
+> <sub>**Sources:** [Data extraction stage (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/data-extraction) — *"In the Data extraction stage, you can extract new records from incoming records that match a condition and re-ingest them as a different data type into another pipeline."*; [Davis stage (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/extraction/davis-stage) — *"In the Davis stage, you can extract Davis events from incoming records that match a condition and send them to root cause analysis."*; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*.</sub>
 
 ### Generation vs. Metric Extraction
 

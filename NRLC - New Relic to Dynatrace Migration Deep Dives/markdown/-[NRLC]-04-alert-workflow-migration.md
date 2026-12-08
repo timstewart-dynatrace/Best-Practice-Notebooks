@@ -1,6 +1,6 @@
 # NRLC-04: Alert & Workflow Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 11/30/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
@@ -356,6 +356,8 @@ python3 migrate.py audit --baseline ./alerts-run/transformed/dynatrace_config.js
 # 6. Promote to production channels (re-enter secrets in Workflow tasks)
 # 7. Silence NR alerts for the migrated policies
 ```
+
+> **Known tool behaviour (commit `78cbfce`, the tool's `main` on 12/04/2026):** `audit` matches anomaly detectors on `value.name` ([audit.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/audit.py)), but the detectors the tool imports carry `value.title` and no `name` ([alert_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/alert_transformer.py)). So every migrated detector is reported `DELETED`, its live copy `EXTRA`, and the command exits 1 even after a clean import. Every migrated workflow is reported `DELETED` too: the tool reads the Automation API's workflow list from a `workflows` key, but the API returns it under `results` ([automation_client.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/clients/automation_client.py)). Check migrated detectors and workflows in the tenant directly, and re-check against your checkout of the tool.
 
 > **Flags checked against `migrate.py` on the tool's `main` branch (10/05/2026).** There is no `--transform-only`: `--dry-run` runs export and transform, writes `<output>/transformed/dynatrace_config.json`, and skips the import. `--diff` takes effect only on a full or dry run — with `--import-only` it is ignored, and without `--dry-run` it is computed *after* the import. `--import-only` needs `--input <dir>` and does not write a rollback manifest; a full run writes `<output>/rollback-manifest.json`. Run `python3 migrate.py migrate --help` against your checkout before relying on a flag.
 

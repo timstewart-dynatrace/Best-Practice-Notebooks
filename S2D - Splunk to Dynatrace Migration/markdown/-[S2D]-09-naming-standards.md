@@ -1,6 +1,6 @@
 # S2D-09: Naming Standards & Organization
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 9 of 9 | **Created:** January 2026 | **Last Updated:** 10/05/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 9 of 9 | **Created:** January 2026 | **Last Updated:** 12/04/2026
 
 ## Overview
 
@@ -129,7 +129,7 @@ Lookup tables should be organized by application to enable access control.
 
 ### Structure
 
-```
+```text
 /lookups/
 ├── easytravel/
 │   ├── users

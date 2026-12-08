@@ -1,6 +1,6 @@
 # DTM-03: Environment Best Practices
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 03 — Environment Best Practices | **Created:** October 2026 | **Last Updated:** 11/30/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 03 — Environment Best Practices | **Created:** October 2026 | **Last Updated:** 12/07/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -168,11 +168,11 @@ ALLOW environment:roles:viewer WHERE environment:management-zone IN ("prod");
 |-----|-------------------------------------|
 | A recommended number of environments, or criteria for splitting one | Split where quotas, retention, settings or visibility must differ (§2) |
 | How the administrator account signs in when the login page is set to *SSO* and the identity provider is down | Confirm the recovery path before choosing *SSO* (§5) |
-| Default values for an environment's quotas and retention | Set every one deliberately (§3) |
+| Default values for an environment's quotas (retention defaults are documented: *"User session data retention is configurable 1–90 days, with a default of 35 days."*) | Set every one deliberately (§3) |
 
 **Old pages.** The user-group, LDAP, SAML and OpenID pages carry publication dates from 2017 and 2018 and no later update date. The environment page was updated 10/22/2026 and the IAM policy page 11/16/2026. Check the CMC itself where a page and the console disagree.
 
-> <sub>**Sources:** [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments), [User groups, permissions, and policies (DT docs)](https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/user-groups-and-permissions), [Upgrade role-based permissions to Dynatrace IAM policies (Dynatrace Classic) (DT docs)](https://docs.dynatrace.com/managed/manage/identity-access-management-classic/permission-management/manage-user-permissions-policies/advanced/migrate-roles-classic).</sub>
+> <sub>**Sources:** [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments), [User groups, permissions, and policies (DT docs)](https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/user-groups-and-permissions), [Upgrade role-based permissions to Dynatrace IAM policies (Dynatrace Classic) (DT docs)](https://docs.dynatrace.com/managed/manage/identity-access-management-classic/permission-management/manage-user-permissions-policies/advanced/migrate-roles-classic), [Data retention periods (DT docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/data-privacy/data-retention-periods).</sub>
 
 <a id="recommendation"></a>
 ## 9. Recommended Approach

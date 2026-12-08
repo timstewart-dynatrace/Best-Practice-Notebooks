@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-05: User Action Tracking</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>User actions are the foundation of mobile Real User Monitoring (RUM) in Dynatrace. Every tap, swipe, app launch, and custom interaction is captured as a <strong>user action</strong> — a discrete, measurable event that reveals how users interact with your mobile application. This notebook explores how Dynatrace captures these interactions, from auto-detected taps and navigation events to custom actions you instrument yourself. You will also learn about rage tap detection (a key frustration signal) and how to query action data with DQL for performance analysis and optimization.</p>
@@ -380,6 +380,9 @@ For environments where SVG doesn't render
 <blockquote>
 <p><strong>Important:</strong> The action timeout directly affects duration measurement. If the timeout is set too long, actions will appear artificially slow. If set too short, child events may not be properly associated.</p>
 </blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md">react-native-plugin README (unpkg)</a> — <em>&quot;the timeout/wait time for sub actions or web requests cannot be modified on the Android side for React Native Auto actions. The timeout is fixed to a 1000ms.&quot;</em></sub></p>
+</blockquote>
 <p><a id="rage-tap-detection"></a></p>
 <h2>4. Rage Tap Detection</h2>
 <p><strong>Rage taps</strong> occur when a user rapidly and repeatedly taps the same area of the screen. This behavior is a strong signal of <strong>user frustration</strong> — typically caused by unresponsive UI elements, slow loading, or confusing interaction patterns.</p>
@@ -450,7 +453,7 @@ action.leaveAction();
 <tbody>
 <tr>
 <td><strong>Always call leave/leaveAction</strong></td>
-<td>Forgetting to close an action causes it to time out, inflating duration metrics</td>
+<td>Forgetting to close an action loses it: a custom action still open after 9 minutes is discarded and not reported to Dynatrace</td>
 </tr>
 <tr>
 <td><strong>Use descriptive names</strong></td>
@@ -470,6 +473,9 @@ action.leaveAction();
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a> — <em>&quot;If a custom action takes longer than 9 minutes and is not closed, such an action is discarded and not reported to Dynatrace.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a> — <em>&quot;If a custom action takes longer than 9 minutes and is not closed, such an action is discarded.&quot;</em></sub></p>
+</blockquote>
 <p><a id="querying-actions"></a></p>
 <h2>6. Querying Actions with DQL</h2>
 <p>Mobile user-action data is stored in the Grail <strong><code>user.events</code></strong> store, one record per event, with <code>characteristics.has_user_action</code> marking user actions and <code>in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;})</code> separating mobile from web events (MOBL-10 §1). Session-level data (one record per session) is in <strong><code>user.sessions</code></strong>. The useful action fields are <code>frontend.name</code> (the app), <code>ui_element.detected_name</code> (the control), <code>interaction.type</code>, and <code>duration</code> (a duration value, so compare it with <code>duration &gt; 2s</code>, not a number).</p>

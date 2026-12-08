@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>This notebook consolidates every actionable best practice for Dynatrace Kubernetes monitoring and DynaKube configuration extracted from the K8S series (notebooks 01-14). Each practice specifies the exact setting, value, priority, and category. Use this as a definitive checklist for new deployments and audits of existing environments.</p>
+<p>This notebook consolidates every actionable best practice for Dynatrace Kubernetes monitoring and DynaKube configuration extracted from the K8S series (notebooks 01-14). Each practice gives a concrete setting or value to start from, with its priority and category; adjust it to your environment. Use this as a checklist for new deployments and audits of existing environments.</p>
 <p><strong>Operator Version:</strong> 1.10.4 (validated pin in this series; 1.11.1, released 10/22/2026, is the newest; 1.11.0 is in the note below) | <strong>DynaKube API:</strong> <code>dynatrace.com/v1beta6</code> — current, use for new DynaKubes (<code>v1beta5</code> remains accepted; no rewrite required) | <strong>Helm:</strong> <code>oci://public.ecr.aws/dynatrace/dynatrace-operator --version 1.10.4</code> — skip 1.10.0 (pin the version you have validated in your estate)</p>
 <blockquote>
 <p><strong>Operator version policy (as of 11/03/2026).</strong> <strong>1.10.4 is the recommendation</strong> — released October 22, 2026. <strong>1.10.3</strong> (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and <strong>1.10.4</strong> fixes CVE-2026-111943 — its release notes say <em>&quot;We recommend that you upgrade to this version.&quot;</em> <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4">1.10.4 (DT docs)</a> is <em>&quot;released only on GitHub (Helm and manifests)&quot;</em>; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. It also carries the four 1.10.2 fixes (July 30, 2026): a workload/namespace <strong>tagging-precedence regression</strong>, a <code>dynatrace-webhook</code> <code>CrashLoopBackOff</code> under the gVisor runtime class, injected pods hanging on the OneAgent-binary download (timeout raised to 15 minutes), and metadata-enrichment rules that could not be applied being silently disregarded rather than logged.</p>
@@ -159,7 +159,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Earlier 1.10.x pins keep running.</strong> Estates upgrade operators on their own schedule; 1.10.1 and 1.10.2 still fix the 1.10.0 defects but lack the CSI cleanup and CVE fixes, and 1.10.1 is subject to the OpenShift-manifest caveat in K8S-09 §2. <strong>Skip 1.10.0</strong> — its own release notes advise skipping it (auto-update defect) and it is flagged <strong><code>prerelease: true</code></strong> on the <a href="https://github.com/Dynatrace/dynatrace-operator/releases">GitHub releases page</a>, a signal you can verify before pinning. Do not pin below 1.4.1 in any case (CSI liveness-probe crash-loop window — K8S-09 §2).</p>
 </blockquote>
 <blockquote>
-<p><strong>Operator 1.11.0 (released 10/01/2026).</strong> Removes the <code>v1beta4</code> DynaKube API from the CRD (<em>&quot;Applying DynaKube resources that still use v1beta4 will fail&quot;</em>), adds image-volume code-module injection, which <em>&quot;replaces the CSI driver as the recommended approach&quot;</em> (Kubernetes 1.35+ and containerd 2.2+ or CRI-O 1.33+ required; rule 7), adds <code>spec.kubernetesMonitoring</code> to size the Kubernetes-monitoring ActiveGate separately in one DynaKube, and accepts workload and pod labels and annotations as enrichment sources (rules 39–41). Minimum version for a direct upgrade: 1.6.0. Move the pin to 1.11.1, which adds the CVE-2026-111943 fix to 1.11.0, once you have validated it on a non-production cluster.</p>
+<p><strong>Operator 1.11.0 (released 10/01/2026).</strong> Removes the <code>v1beta4</code> DynaKube API from the CRD (<em>&quot;Applying DynaKube resources that still use v1beta4 will fail&quot;</em>), adds image-volume code-module injection, which <em>&quot;replaces the CSI driver as the recommended approach&quot;</em> (Kubernetes 1.35+ and containerd 2.2+ or CRI-O 1.33+ required; rule 7), adds <code>spec.kubernetesMonitoring</code> to size the Kubernetes-monitoring ActiveGate separately in one DynaKube, and accepts workload and pod labels and annotations as enrichment sources (rules 39–41). Minimum version for a direct upgrade: 1.6.0. Move the pin to 1.11.1, which adds the CVE-2026-111943 fix to 1.11.0, once you have validated it on a non-production cluster. Known issue, per the <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1">Operator 1.11.1 release notes (DT docs)</a>: <em>&quot;If your DynaKube configures both spec.kubernetesMonitoring and spec.trustedCAs, Kubernetes monitoring doesn't use the custom CA certificates from spec.trustedCAs&quot;</em>. If you set <code>spec.trustedCAs</code>, <em>&quot;Configure Kubernetes monitoring with the kubernetes-monitoring capability in spec.activeGate instead of spec.kubernetesMonitoring&quot;</em> (K8S-09 §2).</p>
 </blockquote>
 <blockquote>
 <p><strong>Token currency note:</strong> Platform Tokens (<code>dt0s16</code>) are what the Operator documentation now directs you to (<em>&quot;For each Kubernetes cluster, Dynatrace Operator uses two platform tokens associated with a dedicated service user&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions">Tokens and permissions (DT docs)</a>); the Operator itself accepts platform tokens from <strong>Operator 1.10.0</strong> (July 15, 2026) — Classic API Tokens (<code>dt0c01</code>) continue to be accepted and remain the working path on earlier Operator versions. See K8S-02 §Prerequisites.</p>
@@ -577,7 +577,7 @@ spec:
 <tr>
 <td>26</td>
 <td>Use <code>matchExpressions</code> to exclude system namespaces</td>
-<td><code>operator: NotIn, values: [kube-system, newrelic, datadog]</code></td>
+<td><code>{key: kubernetes.io/metadata.name, operator: NotIn, values: [kube-system, newrelic, datadog]}</code></td>
 <td>Recommended</td>
 <td>Injection</td>
 </tr>
@@ -627,7 +627,7 @@ spec:
 <tr>
 <td>31</td>
 <td>Do not set the obsolete <code>k8s-app-enabled</code> flag</td>
-<td>The docs: <em>&quot;The schema is no longer available on newer Dynatrace environments, where the Kubernetes app experience is enabled automatically.&quot;</em></td>
+<td>The docs: <em>&quot;The schema is no longer available on Latest Dynatrace, where the Kubernetes app experience is enabled automatically.&quot;</em></td>
 <td>Recommended</td>
 <td>Feature Flag</td>
 </tr>

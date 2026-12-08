@@ -1,6 +1,6 @@
 # NRLC-01: New Relic vs. Dynatrace — Platform Comparison
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 11/30/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
 
 ## Overview
 
@@ -15,8 +15,10 @@ Three sprint-1.337 changes affect the NR→DT component conversion patterns:
 1. **OTel `service.name` customizes SDv1 service names** — the OpenTelemetry `service.name` attribute can now customize the name of SDv1 services; Smartscape shows `service.name (detected name)`. This also changes the value of the existing `dt.service.name` attribute on spans and metrics.
 
    > <sub>**Sources:** [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — *"You can now use the OTel service.name attribute to customize the name of SDv1 services in Smartscape."*; *"This affects the service name in all Smartscape use cases and the dt.service.name attribute on spans and metrics."*</sub>
-2. **OneAgent primary fields/tags at the source** (`dt.security_context`, `dt.cost.costcenter`, `dt.cost.product` + customer-defined primary tags) — top-level on all signals. Reduces parse-processor work for migrated NR data.
-3. **Entity API: `attributes` removed** + **Event API: `metadata` removed from `GET /events`** (sprint-337 Dynatrace API). Update any conversion-engine code (Dynatrace-NewRelic / nrql-engine / nrql-translator) that parses these properties — the engine repositories are listed in **NRLC-09 §1**.
+2. **OneAgent primary fields on AWS Lambda logs and spans** — OneAgent 1.337 adds primary fields set via `DT_TAGS` to logs and spans from its AWS Lambda deployments. For migrated Lambda workloads, that can reduce parse-processor work; verify against your own data.
+
+   > <sub>**Sources:** [What's new in OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337) — *"Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent."*</sub>
+3. **Environment API v1: `attributes` removed from `GET /entity/...` responses** + **`metadata` removed from `GET /events`** ([Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337) — *"Changed Service schema (application/json; charset=utf-8) Removed properties: attributes"*). Update any conversion-engine code (Dynatrace-NewRelic / nrql-engine / nrql-translator) that parses these properties — the engine repositories are listed in **NRLC-09 §1**.
 
 ---
 
@@ -103,13 +105,13 @@ For environments where SVG doesn't render
 
 ### Dynatrace
 - **OneAgent + ActiveGate + OpenPipeline + Grail** — multiple ingest paths
-- Data routed to **named buckets** with tiered retention (14d / 30d / 365d depending on use case)
+- Data routed to **named buckets**, each with its own retention period, configured per bucket (for distributed traces, *"from 10 days to 10 years"*)
 - OpenPipeline performs parse, mask, enrich, route, and metric extraction *before* storage
 - Per-bucket pricing: "Retain with Included Queries" or "Usage-based"
 
 **Migration implication:** New Relic's per-data-type retention maps poorly to Dynatrace's per-bucket retention. Plan retention per data class during migration design (see **ORGNZ-02 — Understanding Grail Buckets** and **ORGNZ-99 — Best Practice Summary** for the recommended bucket strategy template).
 
-> <sub>**Sources:** [Manage data retention (New Relic docs)](https://docs.newrelic.com/docs/data-apis/manage-data/manage-data-retention/).</sub>
+> <sub>**Sources:** [Manage data retention (New Relic docs)](https://docs.newrelic.com/docs/data-apis/manage-data/manage-data-retention/), [data-retention-periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods).</sub>
 
 <a id="queries"></a>
 ## 3. Query Languages: NRQL vs. DQL
@@ -162,7 +164,7 @@ Plus: services, web and mobile applications, custom devices, and Kubernetes enti
 | APM Application | Service | Auto-detected by OneAgent code instrumentation |
 | Host | Host | Auto-discovered; assigned to host groups |
 | Container | Container Group | K8s container / pod-aware |
-| Workload | OpenPipeline enrichment + IAM policy condition on enriched attribute | Manual definition; rules-based selectors |
+| Workload | OpenPipeline enrichment + IAM policy bucket or `dt.security_context` condition | Manual definition; rules-based selectors |
 | Synthetic Monitor | HTTP/Browser Monitor | Direct mapping for ping; scripts need adaptation |
 | Browser App | RUM Application | OneAgent JS injection or manual tag |
 | Mobile App | Mobile Application | Native SDK |
@@ -180,19 +182,19 @@ Plus: services, web and mobile applications, custom devices, and Kubernetes enti
 
 ### Dynatrace
 - **Tenant** (single environment) with **Groups** ↔ **Policies** ↔ **Permissions** model
-- IAM policies use ALLOW-WHERE statements with conditions on `storage:bucket-name`, `storage:table-name`, and DQL attribute filters
+- IAM policies use ALLOW-WHERE statements with record-level conditions from a fixed list per permission, such as `storage:bucket-name`, `storage:k8s.namespace.name`, `storage:host.name` and `storage:dt.security_context` (*"Custom field for security context."*) for custom scoping; arbitrary DQL attributes are not IAM conditions
 - **Bucket routing** + **OpenPipeline enrichment** define the data boundaries; IAM scopes access to those boundaries
-- **Policy boundaries** (DT Gen3) constrain what conditions a policy can include
+- **Policy boundaries** (DT Gen3) further restrict a policy's permissions when the two are bound together to a group
 
 | NR Concept | DT Equivalent | Mapping |
 |-----------|--------------|---------|
-| Sub-account isolation | Tenant + OpenPipeline-enriched data + IAM policy bucket/attribute condition | Soft isolation via data-level attribute scoping |
-| Read only role | Policy with bucket scope + DQL-attribute conditions | Fine-grained per-resource (Gen3 pattern) |
+| Sub-account isolation | Tenant + OpenPipeline-enriched data + IAM policy bucket or `dt.security_context` condition | Soft isolation via data-level scoping |
+| Read only role | Policy with bucket scope + record-level conditions (e.g. `storage:dt.security_context`) | Fine-grained per-resource (Gen3 pattern) |
 | All product admin role | Tenant admin policy | Full tenant access |
 
 **Migration implication:** A NR multi-account setup typically becomes a single DT tenant + an attribute taxonomy applied via OpenPipeline enrichment + bucket-scoped IAM policies. See **FAQ-01 — Host Group Naming Strategy**, **ORGNZ-02 / ORGNZ-99** (Grail bucket strategy), and the **IAM** series (especially IAM-04 / IAM-05 / IAM-11 WORKSHOP) for the design patterns.
 
-> <sub>**Sources:** [User management concepts (New Relic docs)](https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/user-management-concepts/) — *"The only standard roles that can be replicated with a custom role are Standard user and Read only"*.</sub>
+> <sub>**Sources:** [User management concepts (New Relic docs)](https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-user-management/user-management-concepts/) — *"The only standard roles that can be replicated with a custom role are Standard user and Read only"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"Custom field for security context."*; [iam-policy-boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Whenever a boundary is selected in combination with a security policy, it further restricts the existing policy"*</sub>
 
 <a id="pricing"></a>
 ## 6. Pricing Models
@@ -241,7 +243,7 @@ Quick-reference table for every major concept this series touches:
 | Synthetic API | HTTP Monitor (multi-step) | NRLC-05 |
 | Synthetic Step Monitor | Browser Monitor (clickpath) | NRLC-05 |
 | SLO | SLO (Service-Level Objectives app) | NRLC-06 |
-| Workload | OpenPipeline enrichment + IAM policy condition on enriched attribute | NRLC-06 |
+| Workload | OpenPipeline enrichment + IAM policy bucket or `dt.security_context` condition | NRLC-06 |
 | Tag | Tag (entity / Grail dimension) | NRLC-07 |
 | Drop Rule | OpenPipeline `Drop record` processor | NRLC-07 |
 | Notification Channel (Email/Slack/PD) | Workflow task (connector or HTTP Request) | NRLC-04 |

@@ -1,10 +1,10 @@
 # ADOPT-99: Best Practice Summary
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 10/23/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
-This notebook consolidates every actionable best practice from the ADOPT series (notebooks 01 through 06) into definitive, categorized guidance. Each practice specifies exactly what to set, the priority level, and the source notebook. Use this as a checklist for platform maturity and adoption readiness. Numeric targets are community starting points, not Dynatrace-published thresholds — replace them with your own once you have a baseline.
+This notebook consolidates every actionable best practice from the ADOPT series (notebooks 01 through 06) into categorized recommended starting settings. Each practice gives a concrete setting to start from, its priority level, and the source notebook. Use this as a checklist for platform maturity and adoption readiness. Numeric targets are community starting points, not Dynatrace-published thresholds — replace them with your own once you have a baseline.
 
 ---
 
@@ -42,13 +42,15 @@ This notebook consolidates every actionable best practice from the ADOPT series 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|----------------|----------|--------|
 | 1.1 | **OneAgent host coverage** | > 95% of all known hosts monitored (compare entity count against CMDB) | Critical | ADOPT-02 |
-| 1.2 | **Monitoring mode for application hosts** | Set to `FULL_STACK` for all hosts running application workloads | Critical | ADOPT-01, ADOPT-02 |
+| 1.2 | **Monitoring mode for application hosts** | Set to `FULL_STACK` for hosts running business-critical application workloads; backing services and the long tail take the modes in 13.2 | Critical | ADOPT-06 |
 | 1.3 | **Monitoring mode for non-application hosts** | Set to `INFRASTRUCTURE` for hosts that only need OS-level metrics (billed per host-hour instead of per GiB-hour of memory) | Recommended | ADOPT-05 |
 | 1.4 | **Agent version currency** | Every host on a OneAgent release still inside its support window (9 months Standard, 12 months Enterprise, from release); keep the number of distinct releases small | Critical | ADOPT-02, ADOPT-05 |
 | 1.5 | **Auto-update for non-production** | Enable OneAgent auto-update on all non-production hosts | Recommended | ADOPT-05 |
 | 1.6 | **Automated agent deployment** | Use cloud-init, Ansible, or equivalent to deploy OneAgent on every new host automatically | Recommended | ADOPT-05 |
 | 1.7 | **Host CPU/memory health check** | Run a weekly health query confirming that every host without a `paasVendorType` reports CPU and memory metrics; a missing series there is an agent issue. PaaS hosts (Kubernetes application-only, Fargate) report no host metrics, so check them through their workloads instead | Recommended | ADOPT-02 |
 | 1.8 | **Read monitoring mode from billing** | Use the billing usage events, not the classic `monitoringMode` property, which is empty for many hosts | Recommended | ADOPT-02, ADOPT-06 |
+
+> <sub>**Sources:** [Monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes) — *"We recommend deploying OneAgent in Full-Stack monitoring mode to monitor your business-critical applications."*, *"OneAgent in Discovery mode can be deployed across the remainder of your infrastructure"* (row 1.2).</sub>
 
 <a id="data-ingestion"></a>
 
@@ -102,7 +104,7 @@ This notebook consolidates every actionable best practice from the ADOPT series 
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|----------------|----------|--------|
-| 5.1 | **Audit high-volume log sources** | Identify top 15 log sources by volume weekly; evaluate each for filtering, sampling, or reduced retention | Recommended | ADOPT-05 |
+| 5.1 | **Audit high-volume log sources** | Identify top 15 log sources by record count weekly (confirm billed GiB per ADOPT-02 § 6.2); evaluate each for filtering, sampling, or reduced retention | Recommended | ADOPT-05 |
 | 5.2 | **Log retention tiers** | High-value logs: 35+ days. Standard logs: 7-14 days. Debug/verbose: drop at ingest, or 7 days | Recommended | ADOPT-05 |
 | 5.3 | **Span sampling for high-volume services** | Low-value spans: sample at 10:1. Medium-value: 2:1. High-value: full retention | Recommended | ADOPT-05 |
 | 5.4 | **Use `samplingRatio` for exploratory queries** | Set `samplingRatio:10` or `samplingRatio:100` on ad-hoc `fetch logs` queries against large datasets; multiply counts back up | Optional | OPLOGS-99 |
@@ -117,12 +119,12 @@ This notebook consolidates every actionable best practice from the ADOPT series 
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|----------------|----------|--------|
-| 6.1 | **Automate alert triage and routing** | Create a Dynatrace Workflow that routes detected problems to the correct team channel; run daily | Critical | ADOPT-05 |
+| 6.1 | **Automate alert triage and routing** | Create a problem-triggered Dynatrace Workflow that routes each detected problem to the correct team channel | Critical | ADOPT-05 |
 | 6.2 | **Automate top 5 frequent problem responses** | Build Workflows for the 5 most frequent, well-understood problem types; start with triage, progress to remediation | Recommended | ADOPT-05 |
 | 6.3 | **Minimum duration for transient problems** | Set a 5-minute Minimum duration on the problem-triggered workflows that notify people, for problem types that auto-resolve within 5 minutes (FAQ-21) | Recommended | ADOPT-05 |
-| 6.4 | **Scheduled DQL reports for leadership** | Create a weekly scheduled notebook that runs MTTR, MTTD, noise ratio, and problem count queries automatically | Recommended | ADOPT-05 |
+| 6.4 | **Scheduled DQL reports for leadership** | Create a weekly scheduled notebook that runs MTTR, MTTD, short-lived problem share, and problem count queries automatically | Recommended | ADOPT-05 |
 | 6.5 | **Automated postmortem data collection** | Build a Workflow triggered by problem closure that collects timeline, root cause, affected entities, and duration into a structured record | Optional | ADOPT-05 |
-| 6.6 | **Dynatrace Intelligence forecasting for capacity** | Enable Dynatrace Intelligence metric forecasting for CPU, memory, and disk on all production hosts; review monthly | Optional | ADOPT-01, ADOPT-05 |
+| 6.6 | **Dynatrace Intelligence forecasting for capacity** | Schedule a workflow that runs Generic Forecast Analysis on CPU, memory, and disk metrics for production hosts; review monthly | Optional | ADOPT-01, ADOPT-05 |
 
 <a id="iam-access"></a>
 

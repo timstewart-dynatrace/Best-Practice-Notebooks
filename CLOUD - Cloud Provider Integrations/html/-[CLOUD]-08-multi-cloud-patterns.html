@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-08: Multi-Cloud Observability Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers strategies for building unified observability across multiple cloud providers with Dynatrace. You will learn how to create cross-cloud dashboards, establish consistent naming conventions, build unified alerting, compare costs across providers, and implement governance patterns for multi-cloud environments.</p>
@@ -377,10 +377,11 @@ fetch dt.entity.kubernetes_cluster, from:-7d
 // only entities SEEN in the query window, not the standing inventory. Without an explicit from:
 // this under-counted against the notebook default window and still looked like a valid answer.
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;K8S_CLUSTER&quot;
+//   smartscapeNodes &quot;K8S_CLUSTER&quot;, from:-7d
 //   | fieldsKeep id, name, tags
 //   | sort name asc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 // Note: entity tags are not a flat &quot;tags&quot; field on Smartscape (resolve via getNodeField).
 </code></pre>
@@ -392,11 +393,11 @@ fetch dt.davis.problems, from:-7d
 | sort problem_count desc
 </code></pre>
 <h3>Unified Log Analysis</h3>
-<pre><code class="language-dql">// Error log count by source across all providers in the last 6 hours
+<pre><code class="language-dql">// Error log count by provider and source in the last 6 hours (log.source is often empty on forwarded cloud logs)
 fetch logs, from:-6h
 // status == &quot;ERROR&quot; also counts SEVERE, CRITICAL and FATAL logs; loglevel == &quot;ERROR&quot; misses them
 | filter status == &quot;ERROR&quot;
-| summarize error_count = count(), by:{log.source}
+| summarize error_count = count(), by:{cloud.provider, log.source}
 | sort error_count desc
 | limit 15
 </code></pre>
@@ -628,7 +629,10 @@ fetch spans, from:-1h
 </table>
 <p><a id="cost-comparison"></a></p>
 <h2>7. Cost Comparison Patterns</h2>
-<p>While Dynatrace is not a cost management tool, you can use monitoring data to inform cost decisions.</p>
+<p>From SaaS 1.352 (staged rollout from 12/01/2026; verify it has reached your tenant), <em>&quot;Cost &amp; Carbon Optimization now supports ingesting and exploring AWS and Azure costs. Its Cost Explorer feature lets you report on cloud billing costs.&quot;</em> Independently of that, you can use monitoring data to inform cost decisions.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a> — <em>&quot;Cost &amp; Carbon Optimization now supports ingesting and exploring AWS and Azure costs.&quot;</em></sub></p>
+</blockquote>
 <h3>Resource Utilization Comparison</h3>
 <pre><code class="language-dql">// Host utilization over the last 24 hours - identify underutilized hosts
 timeseries avgCpu = avg(dt.host.cpu.usage), from:-24h, by:{dt.entity.host}
@@ -674,8 +678,8 @@ timeseries avgCpu = avg(dt.host.cpu.usage), from:-24h, by:{dt.entity.host}
 </tr>
 </tbody>
 </table>
-<pre><code class="language-dql">// Kubernetes namespaces with highest resource consumption (cost proxies)
-timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24h, by:{k8s.namespace.name}
+<pre><code class="language-dql">// Kubernetes namespaces with highest resource consumption (cost proxies), per cluster
+timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24h, by:{k8s.cluster.name, k8s.namespace.name}
 | fieldsAdd avgCpu = arrayAvg(nsCpu)
 | sort avgCpu desc
 | limit 10
@@ -701,7 +705,7 @@ timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24
 </tr>
 <tr>
 <td><strong>Cost allocation</strong></td>
-<td>Tag-based DPS/DDU cost attribution per team/application</td>
+<td>DPS cost attribution through the two cost allocation attributes, <code>dt.cost.costcenter</code> and <code>dt.cost.product</code>, mapped from host groups, host tags or Kubernetes namespaces</td>
 </tr>
 <tr>
 <td><strong>Security posture</strong></td>
@@ -714,7 +718,7 @@ timeseries nsCpu = sum(dt.kubernetes.container.cpu_usage, rollup: avg), from:-24
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility">Segment visibility (DT docs)</a> — <em>&quot;Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility">Segment visibility (DT docs)</a> — <em>&quot;Regardless of configured visibility, any segment can be accessed with storage:filter-segments:read permission.&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/tags/tags-cost-allocation">Cost allocation (DT docs)</a> — <em>&quot;These attributes enable precise attribution of Dynatrace consumption (DPS) to organizational units, applications, or cost centers.&quot;</em></sub></p>
 </blockquote>
 <h3>Tagging Compliance Check</h3>
 <pre><code class="language-dql">// Find hosts with no tags (potential compliance issue)
@@ -735,9 +739,10 @@ fetch dt.entity.host, from:-7d
 // this under-counted against the notebook default window and still looked like a valid answer.
 
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
-//   smartscapeNodes &quot;HOST&quot;
+//   smartscapeNodes &quot;HOST&quot;, from:-7d
 //   | fieldsKeep id, name
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 // Note: entity tags are not a flat &quot;tags&quot; field on Smartscape (resolve via getNodeField).
 </code></pre>

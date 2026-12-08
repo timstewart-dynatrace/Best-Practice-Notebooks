@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-15: Finding Every Zone Consumer</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 16 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 16 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Purpose:</strong> Before a zone can be deleted, everything that still uses it has to be found. A zone has no &quot;used by&quot; view, consumers store it in three different identifier formats, and some consumers reach it only through another object. This notebook finds them — in tenant settings, in classic configuration, in the account, and in code outside Dynatrace — and turns the result into the dependency matrix that gates deletion.</p>
@@ -1194,7 +1194,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td>Classic dashboard</td>
-<td>Dashboards with segments — <em>&quot;Instead of management zones, use segments in the latest Dynatrace for data segmentation.&quot;</em> No automatic upgrade of the zone filter</td>
+<td>Dashboards with segments — <em>&quot;Instead of management zones, use segments in the Latest Dynatrace for data segmentation.&quot;</em> No automatic upgrade of the zone filter</td>
 <td>MZ2POL-05</td>
 </tr>
 <tr>
@@ -1257,7 +1257,7 @@ For environments where SVG doesn't render
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-from-classic-maintenance-windows">Upgrade from Classic maintenance windows to Latest maintenance windows (DT docs)</a> — <em>&quot;Classic maintenance windows are not migrated automatically, so use this guide to recreate them in Latest Dynatrace.&quot;</em>, <em>&quot;Translate the scope from management zones and entity IDs to DQL matcher filter criteria on Grail primary fields.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-341">SaaS 1.341 release notes (DT docs)</a> — <em>&quot;Maintenance windows are available in Early Access.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/service-level-objective-upgrade-classic">Upgrade from Service-Level Objectives Classic to Service-Level Objectives (DT docs)</a> — <em>&quot;In this step, management zones become segments&quot;</em>, <em>&quot;Segments aren't related to permissions or access control.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/get-apps-and-surfaces-working/upgrade-guide-dashboards">Upgrade from Dashboards Classic to Dashboards (DT docs)</a> — <em>&quot;Management zones no longer exist in the latest Dynatrace, however, so there is no automatic upgrade available.&quot;</em>, <em>&quot;Instead of management zones, use segments in the latest Dynatrace for data segmentation.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/get-apps-and-surfaces-working/upgrade-guide-dashboards">Upgrade from Dashboards Classic to Dashboards (DT docs)</a> — <em>&quot;Management zones no longer exist in the Latest Dynatrace, however, so there is no automatic upgrade available.&quot;</em>, <em>&quot;Instead of management zones, use segments in the Latest Dynatrace for data segmentation.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/migrate-roles">Upgrade role-based permissions to Dynatrace IAM policies (DT docs)</a> — <em>&quot;Classic RBAC roles can also be expressed in policies.&quot;</em>, <em>&quot;This guide does not cover how to migrate your use of management zones into Grail permissions.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-scoped-settings-objects">Upgrade your security policies for scoped settings access (DT docs)</a> — <em>&quot;Scope access by schema instead of by management zone&quot;</em>, <em>&quot;security context must be set at the edge&quot;</em></sub></li>
 </ul>

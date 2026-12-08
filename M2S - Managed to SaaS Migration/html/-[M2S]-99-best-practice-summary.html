@@ -148,9 +148,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
-<p>An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice specifies the exact setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.</p>
+<p>An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice names a concrete setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.</p>
 <h2>The 9-Step Migration Framework</h2>
 <p>The M2S series follows a structured, step-based approach to Managed-to-SaaS migration:</p>
 <table>
@@ -307,7 +307,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>Complete entity discovery before strategy</td>
-<td>Run Entities API v2 inventory: <code>type(HOST)</code>, <code>type(SERVICE)</code>, <code>type(APPLICATION)</code>, <code>type(SYNTHETIC_TEST)</code>. Document counts in a spreadsheet before any other planning work.</td>
+<td>Run Entities API v2 inventory: <code>type(HOST)</code>, <code>type(SERVICE)</code>, <code>type(APPLICATION)</code>, <code>type(SYNTHETIC_TEST)</code> (browser monitors), <code>type(HTTP_CHECK)</code> (HTTP monitors), <code>type(MULTIPROTOCOL_MONITOR)</code> (network availability monitors). Document counts in a spreadsheet before any other planning work.</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -469,7 +469,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Install SaaS Upgrade Assistant</td>
-<td>Install the app on the target SaaS tenant and verify connectivity to the Managed cluster. Confirm all required permissions are in place.</td>
+<td>Install the app on the target SaaS tenant, then export the configuration archive from the Managed Cluster Management Console and upload it to the app (the app does not connect to the Managed cluster). Confirm all required permissions are in place.</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -749,7 +749,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Get stakeholder sign-off</td>
-<td>Obtain written approval from: Platform Team Lead, Security Team, Application Teams, Executive Sponsor.</td>
+<td>Obtain written approval from: Platform Team Lead, Security Team, Application Teams, Operations Team, Executive Sponsor.</td>
 <td>Critical</td>
 </tr>
 <tr>

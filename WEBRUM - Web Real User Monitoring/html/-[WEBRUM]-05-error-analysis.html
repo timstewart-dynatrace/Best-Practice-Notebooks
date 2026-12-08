@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-05: Error Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>JavaScript errors are among the most impactful issues affecting web application user experience. A single unhandled exception can break page functionality, prevent form submissions, or cause entire features to stop working. Dynatrace RUM captures JavaScript errors, XHR/fetch errors, and custom errors in real-time, enabling you to quantify error impact on real users.</p>
@@ -216,7 +216,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Custom error</strong></td>
-<td>Errors reported via the RUM API (<code>dtrum.reportError()</code>)</td>
+<td>Errors reported via the RUM JavaScript API (<code>sendExceptionEvent</code> on New RUM; <code>dtrum.reportError()</code> on RUM Classic)</td>
 <td><code>Payment validation failed</code></td>
 </tr>
 <tr>
@@ -231,6 +231,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/new-javascript-api">New RUM JavaScript API (DT docs)</a> — <em>&quot;Send custom exception/error events using sendExceptionEvent&quot;</em></sub></p>
+</blockquote>
 <h3>Error Data Model</h3>
 <p>Error events are <code>user.events</code> records with <code>characteristics.has_error == true</code>:</p>
 <table>

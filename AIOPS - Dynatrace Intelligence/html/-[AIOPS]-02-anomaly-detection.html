@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-02: Anomaly Detection</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Anomaly detection in Dynatrace is <strong>Predictive AI in action</strong> — the platform learns what normal looks like and surfaces deviations. Five mechanisms cover the practical detection landscape: static thresholds, auto-adaptive thresholds, seasonal baselines, multi-dimensional baselines, and novelty / forecasting.</p>
@@ -197,12 +197,18 @@ For environments where SVG doesn't render
 <td><strong>Permissions</strong></td>
 <td><code>davis:analyzers:execute</code>, <code>settings:objects:read/write</code>, <code>storage:events:read</code>, <code>storage:buckets:read</code>, <code>storage:metrics:read</code> (§4, §5), <code>storage:logs:read</code> (§4 Step 1a)</td>
 </tr>
+<tr>
+<td><strong>MCP</strong></td>
+<td>Dynatrace MCP server (for AIOPS-04 / AIOPS-06 integration); four of the five analyzers also run from the Davis AI panel in Notebooks and Dashboards (§7)</td>
+</tr>
+<tr>
+<td><strong>Optional</strong></td>
+<td>Monaco / Terraform for config-as-code (see AUTOM-03 / AUTOM-04)</td>
+</tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;storage:metrics:read Grants permission to read timeseries from the metrics-table&quot;</em> and <em>&quot;storage:logs:read Grants permission to read records from the logs-table&quot;</em></sub>
-| <strong>MCP</strong> | Dynatrace MCP server (for AIOPS-04 / AIOPS-06 integration); analyzers also exposed in the app |
-| <strong>Optional</strong> | Monaco / Terraform for config-as-code (see AUTOM-03 / AUTOM-04) |</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;storage:metrics:read Grants permission to read timeseries from the metrics-table&quot;</em> and <em>&quot;storage:logs:read Grants permission to read records from the logs-table&quot;</em></sub></p>
 </blockquote>
 <p><a id="mechanisms"></a></p>
 <h2>1. The Five Detection Mechanisms</h2>
@@ -214,7 +220,7 @@ For environments where SVG doesn't render
 <p><strong>Use when:</strong> the metric trends over time but doesn't have weekly / daily seasonality. Service throughput on a steadily-growing app is a classic fit. Newly deployed or newly changed traffic needs about a week to produce a representative baseline — see the history-window note below.</p>
 <h3>1.3 Seasonal baseline</h3>
 <p>Davis learns the metric's daily and weekly patterns, trained on the last 14 days. Detection considers the <em>expected</em> pattern — Tuesday at 3 AM and Friday at noon get different thresholds.</p>
-<p><strong>Use when:</strong> the metric has obvious recurrence — business hours, weekday/weekend differences, monthly billing cycles. Give it roughly two weeks before trusting day-of-week distinctions — see below.</p>
+<p><strong>Use when:</strong> the metric has obvious recurrence — business hours, weekday/weekend differences. It trains on the last 14 days, so a longer cycle such as a month-end peak is outside what it learns. Give it roughly two weeks before trusting day-of-week distinctions — see below.</p>
 <h3>1.4 Multi-dimensional (automated) baseline</h3>
 <p>Davis builds baselines per-dimension automatically — per region, per browser, per OS, per user-action. You don't configure this; the platform does it under the hood for RUM-like metrics.</p>
 <p><strong>Use when:</strong> you don't — Davis chooses. Your job is to let the high-cardinality dimensions through to it (don't pre-aggregate them away).</p>
@@ -226,7 +232,7 @@ For environments where SVG doesn't render
 <p><strong>Use when:</strong> you're hunting for <em>unknown unknowns</em> (novelty) or projecting growth (forecast). Both available as Davis analyzers — see Section 7.</p>
 <p><strong>How much history before you can trust it.</strong> Auto-adaptive detection calculates its threshold from a trailing <strong>7-day</strong> reference window; seasonal baseline uses a trailing <strong>14-day</strong> window. A service that was just deployed, or whose traffic pattern just changed, won't have a representative auto-adaptive baseline for about a week, and won't have enough history to distinguish weekday from weekend behavior for about two — a detector built on either mechanism before then is judging against an incomplete picture, not a wrong one.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold">Auto-adaptive thresholds for anomaly detection (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline">Seasonal baseline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/adjust-sensitivity-anomaly-detection/adjust-sensitivity-services">Adjust the sensitivity of anomaly detection for services (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold">Auto-adaptive thresholds for anomaly detection (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline">Seasonal baseline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/adjust-sensitivity-anomaly-detection/adjust-sensitivity-services">Adjust the sensitivity of anomaly detection for services (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/automated-multidimensional-baselining">Automated multidimensional baselining (DT docs)</a> (§1.4) — <em>&quot;Dynatrace AI will identify baselines for the combinations of each user action with each geolocation&quot;</em>, <em>&quot;each geolocation is combined with the browser type and each browser type in turn is combined with the operating system&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="picking"></a></p>
 <h2>2. Picking the Right Detector</h2>
@@ -409,6 +415,7 @@ For environments where SVG doesn't render
 <p><strong>A detector transformed from a zone-scoped metric event arrives here unscoped.</strong> The zone does not carry over (§6), so this Segments field is where its scope has to be restored before the alert is relied on.</p>
 <h3>Step 3 — The event template (this is what makes routing possible)</h3>
 <p>When the detector fires it emits a Davis event whose shape <em>you</em> define: an event <strong>name</strong> and <strong>description</strong> (both support <code>{dims:...}</code> placeholders that interpolate the breaching dimensions), an event <strong>type</strong> (<code>CUSTOM_ALERT</code>, <code>ERROR_EVENT</code>, <code>PERFORMANCE_EVENT</code>, …), and <strong>properties</strong> — key/value pairs such as team, area, or service.</p>
+<p><strong>Keep personal data out of placeholders.</strong> The documentation warns that placeholders such as <code>{dims}</code> <em>&quot;inject dimension values directly from your DQL query result into the event title and description&quot;</em>, and that <em>&quot;Since events can be forwarded to third-party notification channels, such as email or Slack integrations, we highly recommend avoiding placeholders that reference PII-containing fields.&quot;</em> Its remedy is in the query: <em>&quot;exclude sensitive fields from your DQL query before they are added to the event template. You can do so by adding fieldsRemove or fieldsKeep commands to your query.&quot;</em> (<a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration">Anomaly detection configuration (DT docs)</a>)</p>
 <p>Those properties are the metadata a downstream workflow filters on. <strong>Enrich here or you cannot route later</strong> — a detector that fires a bare event with no team/area property forces every workflow to re-derive ownership from the affected entity. Spend the effort in the template. Prefer primary Grail tags, which are copied onto the problem record, and ownership tags on the affected entity over free-form properties (ALERT-01 §4, FAQ-21).</p>
 <p><strong>Attribute the event to a real entity, or it correlates against the wrong one.</strong> Alongside name, description, type and properties, a Davis event carries <code>dt.smartscape_source.id</code> — the Smartscape entity ID of whatever the signal is <em>about</em>. Davis's universal correlation rule merges every event naming the same entity into a single problem (AIOPS-03 §1). Set it to an actual host, service, or workload ID, normally interpolated from a <code>by:{}</code> dimension the query already groups on.</p>
 <p>The documentation asks for this field to be set &quot;to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string&quot; — it does not say where a detector's event lands when the field is left unset. The one documented fallback belongs to the Events API v2: an event posted without an <code>entitySelector</code> &quot;is associated with the environment&quot; entity. For detector events no page says where an unset source lands. On a validation tenant (7 days to 10/12/2026), most problem-eligible events without one were still attached to a real entity, but those attached to the environment entity alone collected in large problems: 14.7 events per problem against 1.1 for the rest. Either way no threshold change fixes it; only the event template does (AIOPS-03 §1). Section 8 has a query that finds these in your own tenant.</p>

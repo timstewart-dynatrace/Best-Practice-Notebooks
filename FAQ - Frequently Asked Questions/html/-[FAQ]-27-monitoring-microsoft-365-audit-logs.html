@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-27: How Do I Get Microsoft 365 Audit Logs Into Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 27 — Microsoft 365 Audit Logs Into Dynatrace | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 27 — Microsoft 365 Audit Logs Into Dynatrace | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The request usually arrives as one line — &quot;get the O365 audit logs into Dynatrace&quot; — and the design that comes back is usually one pipeline: a collector polls the Office 365 Management Activity API and posts everything to the Dynatrace log ingest API. That design is half right. Three things about this integration change it:</p>
@@ -1275,7 +1275,7 @@ export default async function () {
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;The AppEngine scope is selected.&quot;</em>; <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em>; <em>&quot;JavaScript tasks run without an app context.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action">Run JavaScript action (DT docs)</a> — <em>&quot;The AppEngine scope is selected for the credential.&quot;</em>; <em>&quot;All HTTP calls are validated against the global allowlist.&quot;</em>; <em>&quot;JavaScript tasks run without an app context.&quot;</em></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/platform-services/services/state-service/">State service (Dynatrace Developer)</a> — <em>&quot;These states are only accessible from their respective apps and can't be accessed using a different app or ad-hoc functions.&quot;</em></sub></li>
 <li><sub><a href="https://developer.dynatrace.com/develop/reference/javascript-runtime/">JavaScript runtime (Dynatrace Developer)</a> — <em>&quot;Function execution times out after 120 seconds.&quot;</em></sub></li>
 <li><sub><strong>Observation (10/27/2026):</strong> <code>storeLog</code> returning <code>SuccessEnvelope | void</code> — a body on <code>200</code>, nothing on <code>204</code> — was read from <code>@dynatrace-sdk/client-classic-environment-v2</code> 9.1.0</sub></li>
@@ -1495,7 +1495,7 @@ fetch logs, from:-24h
 <h3>13.4 How late is Microsoft?</h3>
 <p>The number that decides whether § 5 bites. Lag is collection time minus event time; <code>over_23h</code> counts records that arrived with ingest time as <code>timestamp</code>. Checked on 10/27/2026 against two synthetic records 1 hour and 26 hours late, which returned 60 and 1,560 minutes and one record over 23 hours.</p>
 <pre><code class="language-dql">// How late does Microsoft deliver, per content type? Lag is collection time
-// minus event time. Watch p99 against the 24 h ingest window.
+// minus event time. Watch p99 against your log age limit (24 h or 72 h, see § 5).
 fetch logs, from:-24h
 | filter log.source == &quot;microsoft365.audit&quot;
 | fieldsAdd lag = toTimestamp(m365.collected_at) - toTimestamp(m365.creation_time)

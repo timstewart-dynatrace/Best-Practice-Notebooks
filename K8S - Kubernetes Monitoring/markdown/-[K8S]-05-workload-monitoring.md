@@ -1,6 +1,6 @@
 # K8S-05: Workload Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 5 of 14 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 5 of 14 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Application-Level Observability in Kubernetes
 Workload monitoring focuses on the application layer: deployments, pods, containers, and the services they provide. This notebook covers monitoring Kubernetes workloads from deployment health to service performance.
@@ -82,7 +82,7 @@ smartscapeNodes "K8S_DEPLOYMENT"
 | **Updated Replicas** | Pods with latest spec | Equals desired |
 | **Collision Count** | Hash collisions | Zero |
 
-> <sub>**Sources:** [Deployment v1 API (kubernetes.io)](https://kubernetes.io/docs/reference/kubernetes-api/workload-resources/deployment-v1/) — `availableReplicas`: *"Total number of available non-terminating pods (ready for at least minReadySeconds) targeted by this deployment."*; `readyReplicas`: *"Total number of non-terminating pods targeted by this Deployment with a Ready Condition."*</sub>
+> <sub>**Sources:** [Deployment v1 API (kubernetes.io)](https://kubernetes.io/docs/reference/kubernetes-api/apps/deployment-v1/) — `availableReplicas`: *"Total number of available non-terminating pods (ready for at least minReadySeconds) targeted by this deployment."*; `readyReplicas`: *"Total number of non-terminating pods targeted by this Deployment with a Ready Condition."*</sub>
 
 Dynatrace records the Deployment conditions as the metric `dt.kubernetes.workload.conditions` (dimensions `workload_condition`, boolean `condition_status`). A workload whose `Available` condition is false has fewer available replicas than its minimum — the query below lists them.
 
@@ -120,8 +120,8 @@ timeseries c = max(dt.kubernetes.workload.conditions), from:-1h,
 //   dt.kubernetes.event.count / .first_seen / .last_seen
 //   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
 // NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT "Warning". The Warning/Normal
-// split is in status ("WARN" / "INFO"). dt.kubernetes.event.important was "true" on all 204,078
-// event records over 30 days (10/02/2026), so it separates nothing. Enumerate reasons with:
+// split is in status ("WARN" / "INFO"), not dt.kubernetes.event.important: over 30 days to 12/08/2026
+// every WARN event was "true" and INFO events were both "true" and "false". Enumerate reasons with:
 //   fetch events, from:-24h | filter event.provider == "KUBERNETES_EVENT"
 //   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
 // Each open event is re-written about every 5 min under the same event.id with a cumulative
@@ -323,9 +323,7 @@ fetch spans, from:-1h
 ## 6. Application Logs
 ### Container Log Collection
 
-OneAgent collects container logs from:
-- stdout/stderr streams
-- Mounted log files (with configuration)
+OneAgent collects container logs from stdout/stderr streams. Per [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/k8s-log-monitoring), the Log module *"only captures logs that are written to the container's stdout/stderr streams."* Logs an application writes to files inside the container need a forwarder or a custom log source (**K8S-07** §3).
 
 ### Log Attributes
 
@@ -433,7 +431,8 @@ In this notebook, you learned:
 - [Kubernetes app — workloads view (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app)
 - [Container platform monitoring — Classic (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic)
 - [Service monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services)
-- [smartscapeNodes command (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
+- [Kubernetes log monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/k8s-log-monitoring)
+- [smartscapeNodes command (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/smartscape-commands)
 
 ---
 

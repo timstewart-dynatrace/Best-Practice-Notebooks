@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-04: ActiveGate Deployment on Managed</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 04 — ActiveGate Deployment on Managed | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 04 — ActiveGate Deployment on Managed | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -208,7 +208,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p><a id="short-answer"></a></p>
 <h2>1. Short Answer</h2>
-<p>Use <strong>Cluster ActiveGates</strong> as the public entry point and <strong>Environment ActiveGates</strong> next to your OneAgents. Run <strong>at least two of each kind per data center</strong>, sized so the survivors can take the load. Give synthetic monitoring its <strong>own</strong> ActiveGates. Use <strong>network zones</strong> to keep traffic local, and set <code>dnsEntryPoint</code> when a load balancer sits in front of an ActiveGate. Use a <strong>multi-environment</strong> ActiveGate only for routing; extensions need a <strong>dedicated Environment ActiveGate per environment</strong> in its own group. Choose an <strong>update mode and target version</strong> for Environment ActiveGates, and keep Cluster ActiveGates within five versions of current.</p>
+<p>Use <strong>Cluster ActiveGates</strong> as the public entry point and <strong>Environment ActiveGates</strong> next to your OneAgents. Run <strong>at least two of each kind per data center</strong>, sized so the survivors can take the load. Give synthetic monitoring its <strong>own</strong> ActiveGates. Use <strong>network zones</strong> to keep traffic local, and set <code>dnsEntryPoint</code> when a load balancer sits in front of an ActiveGate. A <strong>multi-environment</strong> ActiveGate supports every ActiveGate feature except a documented few, among them extensions, zRemote, private Synthetic locations and Database insights; extensions need a <strong>dedicated Environment ActiveGate per environment</strong> in an ActiveGate group (a group of its own if a single ActiveGate runs the extension). Choose an <strong>update mode and target version</strong> for Environment ActiveGates, and keep Cluster ActiveGates within five versions of current.</p>
 <p><a id="ag-types"></a></p>
 <h2>2. The Three ActiveGate Types on Managed</h2>
 <p>The docs arrange ActiveGates in a hierarchy, and <em>&quot;ActiveGates can only send data to higher hierarchy levels.&quot;</em></p>
@@ -285,7 +285,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p><a id="multi-environment"></a></p>
 <h2>6. Multi-Environment ActiveGates and Extensions</h2>
-<p>One Environment ActiveGate can serve several environments of the same cluster, which <em>&quot;significantly reduces the maintenance and setup overhead.&quot;</em> It is a routing ActiveGate only. The documented limits:</p>
+<p>One Environment ActiveGate can serve several environments of the same cluster, which <em>&quot;significantly reduces the maintenance and setup overhead.&quot;</em> Everything except the documented limits is supported: <em>&quot;All other ActiveGate features are supported.&quot;</em> The limits:</p>
 <table>
 <thead>
 <tr>
@@ -380,7 +380,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Install the ActiveGate before the OneAgents behind it</strong> (§3).</li>
 <li><strong>Run at least two per data center for each job</strong>, sized at 50% CPU and 80% memory with one down (§4).</li>
 <li><strong>Design network zones with the data centers</strong>, and set <code>dnsEntryPoint</code> for every load balancer in front of an ActiveGate (§5).</li>
-<li><strong>Use multi-environment ActiveGates for routing only</strong>; give extensions a dedicated Environment ActiveGate per environment in its own group (§6).</li>
+<li><strong>Keep multi-environment ActiveGates away from their documented limits</strong> (other clusters, zRemote, extensions, private Synthetic locations, Database insights); give extensions a dedicated Environment ActiveGate per environment in an ActiveGate group, a group of its own if a single ActiveGate runs the extension (§6).</li>
 <li><strong>Set an update mode and target version</strong> for Environment ActiveGates, and update Cluster ActiveGates before they fall five versions behind (§7).</li>
 </ol>
 <p><a id="summary"></a></p>

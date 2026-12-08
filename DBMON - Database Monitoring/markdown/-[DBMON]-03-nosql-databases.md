@@ -1,10 +1,10 @@
 # DBMON-03: NoSQL Database Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/06/2026
 
 ## Overview
 
-This notebook covers monitoring NoSQL databases with Dynatrace, including document stores (MongoDB, Cosmos DB), key-value stores (DynamoDB), and wide-column stores (Cassandra). You will learn how to analyze operation performance, read/write ratios, collection-level metrics, and replica health using distributed trace spans.
+This notebook covers monitoring NoSQL databases with Dynatrace, including document stores (MongoDB, Cosmos DB), key-value stores (DynamoDB), and wide-column stores (Cassandra). You will learn how to analyze operation performance, read/write ratios, and collection-level metrics using distributed trace spans.
 
 ---
 
@@ -43,9 +43,11 @@ NoSQL databases use different data models and operations than SQL databases. Dyn
 | DynamoDB | Key-Value / Document | `dynamodb` | `GetItem`, `PutItem`, `Query`, `Scan`, `BatchWriteItem` | Partition keys, provisioned/on-demand capacity |
 | Cassandra | Wide-Column | `cassandra` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` (CQL) | Partition keys, consistent hashing |
 | Cosmos DB | Multi-Model | `cosmosdb` | `ReadItem`, `CreateItem`, `Query`, `ReplaceItem` | Request Units (RU), multiple consistency levels |
-| Couchbase | Document Store | `couchbase` | `get`, `upsert`, `query`, `search` | Memory-first, N1QL query language |
+| Couchbase | Document Store | `couchbase` | `get`, `upsert`, `query`, `search` | Memory-first, SQL++ query language (formerly N1QL) |
 
 Let's discover which NoSQL databases are active in your environment.
+
+> <sub>**Sources:** [SQL++ language reference (Couchbase docs)](https://docs.couchbase.com/server/current/n1ql/n1ql-language-reference/index.html) — *"The Couchbase implementation of SQL++ was formerly known as N1QL."*</sub>
 
 *In community practice the thresholds in this notebook are the values teams converge on as starting points — Dynatrace publishes none of them. Treat each as a first guess to tune against your own baseline, not a recommended setting.*
 
@@ -79,7 +81,7 @@ fetch spans, from:-1h
 
 ## 2. MongoDB Monitoring
 
-MongoDB is the most widely used document database. Dynatrace captures MongoDB operations through the official MongoDB driver instrumentation, providing visibility into query patterns, collection access, and replica set behavior.
+MongoDB is a document database. Dynatrace captures MongoDB operations through the official MongoDB driver instrumentation, providing visibility into query patterns, collection access, and which server (`server.address`) each call reached.
 
 ### Key MongoDB Span Attributes
 
@@ -245,7 +247,7 @@ fetch spans, from:-1h
 ```dql
 // Read/Write ratio trend over time — detect shifting workload patterns
 fetch spans, from:-6h
-| filter in(db.system, {"mongodb", "dynamodb", "cassandra", "cosmosdb"})
+| filter in(db.system, {"mongodb", "dynamodb", "cassandra", "cosmosdb", "couchbase"})
 | fieldsAdd operation = coalesce(db.operation.name, code.function)
 | filter isNotNull(operation)
 | fieldsAdd rw_type = if(

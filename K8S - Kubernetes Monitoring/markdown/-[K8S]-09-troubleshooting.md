@@ -1,6 +1,6 @@
 # K8S-09: Troubleshooting Kubernetes Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 9 of 14 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 9 of 14 | **Created:** January 2026 | **Last Updated:** 12/07/2026
 
 ## Debugging Dynatrace Monitoring in Kubernetes
 When monitoring doesn't work as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic procedures, and resolution steps for Dynatrace Kubernetes monitoring.
@@ -46,6 +46,17 @@ When monitoring doesn't work as expected, systematic troubleshooting is essentia
 | 4 | Verify config | DynaKube YAML |
 | 5 | Test connectivity | curl endpoints |
 | 6 | Apply fix & validate | Fix, verify, document |
+
+Quick Symptom Guide (first place to look when each symptom appears):
+
+| Symptom | Look at |
+|---------|---------|
+| No cluster data | ActiveGate kubernetes-monitoring capability + token scopes |
+| No node / pod data | OneAgent DaemonSet running, tolerations on control plane |
+| No app traces | Injection webhook + namespaceSelector match labels |
+| Partial data | The cluster's Kubernetes monitoring settings |
+| Operator CrashLoop | Operator logs + token scopes + RBAC ClusterRole |
+| Logs missing | spec.logMonitoring: {} + templates.logMonitoring resources |
 For environments where SVG doesn't render
 -->
 
@@ -123,8 +134,8 @@ Some failures are not configuration mistakes — they are known defects in speci
 
 | First affected | Fixed / Mitigated | Issue |
 |----------------|-------------------|-------|
-| Not stated in the release notes | **1.9.1** and **1.10.3** (both released October 15, 2026 — adopt on your own schedule), and **1.11.0** | **CSI driver cleanup removes code modules still in use.** The [Operator 1.10.3 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-3) say: *"Fixed an issue where the CSI driver cleanup could delete OneAgent code module binaries still in use by running pods. Without this fix, a container restart (for example, after an out-of-memory termination) could leave the application without its OneAgent files, so the application would no longer be monitored."* The [1.9.1 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-1) and [1.11.0 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0) release notes carry the same fix. |
-| 1.9.0 | **Still open at 1.11.0** — listed under *Known issues* in the 1.11.0 release notes; the fix is cluster-side | **OpenShift only** — the injected init container carries `seccompProfile: RuntimeDefault` by default from 1.9.0 (the `feature.dynatrace.com/init-container-seccomp-profile` flag flipped to `true`). Pods that previously ran under the **`anyuid`** SCC are rejected at admission with `Forbidden: seccomp may not be set` — before scheduling, with no Dynatrace component logging an error. This is not a defect being fixed in a later Operator: the default is unchanged through 1.10.2 (verified from the operator source at each tag, 08/27/2026), the 1.11.0 release notes still list it (*"Since Dynatrace Operator 1.9.0, a RuntimeDefault seccomp profile is applied to the Dynatrace init container by default."*), and the flag that disables it was **marked deprecated for removal** at 1.10.2. The durable fix is a custom SCC that permits `runtime/default` seccomp for the affected workloads. **FAQ-13** covers admission mechanics, the SCC matrix, the custom-SCC manifest and the RBAC gotcha. |
+| Not stated in the release notes | **1.9.1** and **1.10.3** (both released October 15, 2026 — adopt on your own schedule), and **1.11.0** | **CSI driver cleanup removes code modules still in use.** The [Operator 1.10.3 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-3) say: *"Fixed an issue where the CSI driver cleanup could delete OneAgent code module binaries still in use by running pods. Without this fix, a container restart (for example, after an out-of-memory termination) could leave the application without its OneAgent files, so the application would no longer be monitored."* The [1.9.1 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-1) and [1.11.0 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0) release notes carry the same fix. Until you can upgrade, the [Operator 1.10.2 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-2) give an interim mitigation: *"Until you upgrade, pin codeModulesImage to a specific version to avoid triggering the cleanup."* |
+| 1.9.0 | **Still open at 1.11.0** — listed under *Known issues* in the 1.11.0 release notes; the fix is cluster-side | **OpenShift only** — the injected init container carries `seccompProfile: RuntimeDefault` by default from 1.9.0 (the `feature.dynatrace.com/init-container-seccomp-profile` flag flipped to `true`). Pods that previously ran under the **`anyuid`** SCC are rejected at admission with `Forbidden: seccomp may not be set` — before scheduling, with no Dynatrace component logging an error. This is not a defect being fixed in a later Operator: the default is unchanged through 1.10.2 (verified from the operator source at each tag, 08/27/2026), the 1.11.0 release notes still list it (*"Since Dynatrace Operator 1.9.0, a RuntimeDefault seccomp profile is applied to the Dynatrace init container by default."*), and the flag that disables it was **marked deprecated for removal** at 1.10.2. The same release notes describe a quieter outcome as well — an SCC that forbids the field can stop matching, *"causing the system to fall back to a different SCC (for example restricted-v2)"* — and give the immediate workaround: *"Disable seccomp profile for Dynatrace init containers if you are affected"* (set `feature.dynatrace.com/init-container-seccomp-profile: "false"` on the DynaKube). That rolls back the hardening and relies on the deprecated flag, so treat it as interim. The durable fix is a custom SCC that permits `runtime/default` seccomp for the affected workloads. **FAQ-13** covers admission mechanics, the SCC matrix, the custom-SCC manifest and the RBAC gotcha. |
 | 1.11.0 | **Still open at 1.11.1** — listed under *Known issues* in the [1.11.1 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1); workaround: *"Configure Kubernetes monitoring with the kubernetes-monitoring capability in spec.activeGate instead of spec.kubernetesMonitoring."* | **`spec.kubernetesMonitoring` with `spec.trustedCAs`.** *"If your DynaKube configures both spec.kubernetesMonitoring and spec.trustedCAs, Kubernetes monitoring doesn't use the custom CA certificates from spec.trustedCAs. As a result, the ActiveGate may not be able to connect to your Dynatrace environment, and Kubernetes monitoring data may not be reported."* |
 | 1.10.1 and earlier | **1.10.2** (released July 30, 2026 — staged adoption; upgrade on your own schedule) | Four defects fixed at once: (1) **Kubernetes workload and namespace tagging regression** — where several rules matched the same key, each later rule overwrote the previous one; from 1.10.2 **only the first matching rule for a key applies**, which is a *behaviour change*, not just a fix (see K8S-10). (2) **`dynatrace-webhook` `CrashLoopBackOff` on gVisor** runtime-class nodes. (3) **Injected pods hanging at startup** when the OneAgent-binary download init container timed out — the timeout is now 15 minutes. (4) **Metadata-enrichment rules that cannot be applied are now logged** instead of being silently disregarded, so a rule that never took effect is finally visible. |
 | 1.10.1 (OpenShift manifests) | 1.10.1 (corrected manifests re-uploaded 07/2026) | **OpenShift only** — on a fresh install, or an upgrade where the operator resource was deleted first, the operator pod hangs at `Init:0/1` and `dynatrace-webhook` pods stay `0/1`, waiting for a `dynatrace-webhook-certs` secret that is never created. Root cause is a bootstrap deadlock between the two Operator 1.10.x init containers: **`crd-storage-migrator`** waits for webhook readiness, the webhook waits for its cert secret, and the OpenShift manifest omitted the **`webhook-cert-generator`** init container that creates it. Vanilla-Kubernetes Helm and kubectl manifests ship it and are unaffected. **Fix:** re-download the corrected v1.10.1 OpenShift manifests and reinstall — there is no new Operator version. Interim: run the operator image's `certgen` command as a `Job` or `oc run` pod to create the secret and patch the webhook caBundle. |
@@ -140,7 +151,8 @@ kubectl -n dynatrace get deployment dynatrace-operator \
   -o jsonpath='{.spec.template.spec.containers[0].image}'
 
 # Which init containers does the operator pod have? (maps an Init:0/1 hang to a diagnosis)
-kubectl -n dynatrace get pod -l app.kubernetes.io/name=dynatrace-operator \
+# component=operator excludes the CSI driver and webhook pods, which carry the same name label
+kubectl -n dynatrace get pod -l app.kubernetes.io/name=dynatrace-operator,app.kubernetes.io/component=operator \
   -o jsonpath='{.items[*].spec.initContainers[*].name}'
 ```
 
@@ -178,8 +190,8 @@ csidriver:
         memory: 200Mi
 ```
 
-3. **Tune the liveness-probe timeouts** directly on the `dynatrace-oneagent-csi-driver` DaemonSet (`initialDelaySeconds: 15`, `periodSeconds: 15`, `timeoutSeconds: 10`, and `--probe-timeout=9s` on the liveness-probe container). Helm does not expose these — GitOps setups need a post-renderer.
-4. **Disable the liveness probe** — last resort only; not recommended.
+3. **Tune the liveness-probe timeouts** directly on the `dynatrace-oneagent-csi-driver` DaemonSet (`initialDelaySeconds: 15`, `periodSeconds: 15`, `timeoutSeconds: 10`, and `--probe-timeout=9s` on the liveness-probe container). From Operator 1.7.0 the Helm chart exposes these as `csidriver.server.livenessProbe.*` (`enabled`, `failureThreshold`, `initialDelaySeconds`, `periodSeconds`, `successThreshold`, `timeoutSeconds`); 15/15/10 with `failureThreshold: 5` are the chart defaults. Only `--probe-timeout=9s` is fixed in the chart template. On older charts, patch the DaemonSet ([Helm chart values.yaml v1.11.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/v1.11.0/config/helm/chart/default/values.yaml), [CSI driver DaemonSet template v1.11.0 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/v1.11.0/config/helm/chart/default/templates/Common/csi/daemonset.yaml)).
+4. **Disable the liveness probe** (`csidriver.server.livenessProbe.enabled: false`) — last resort only; not recommended.
 
 Alternatively, reduce simultaneous mounts by lowering max pods per node. If none of this resolves it, collect a support archive (Section 8) and open a support ticket.
 
@@ -333,6 +345,10 @@ When the webhook skips injection it stamps the pod with `oneagent.dynatrace.com/
 | `OwnerLookupFailed` | Webhook can't determine the pod owner (name and kind) | Usually transient — Kubernetes API temporarily unreachable or slow; re-create the pod |
 | `NoOTLPExporterConfigSecret` | Webhook can't find or create the OTLP exporter configuration Secret | Incomplete reconciliation or configuration preventing Secret creation |
 | `IngestEndpointUnavailable` | Webhook can't construct a valid ingest endpoint URL at injection time | Check DynaKube `apiUrl` and tenant connectivity |
+| `NoMutationNeeded` | Webhook determines the pod doesn't require injection | Usually injection is disabled through annotations; remove the opt-out annotation if the pod should be injected |
+| `NoOTLPExporterActiveGateCertSecret` | Webhook can't find or create the ActiveGate certificate Secret in the pod's namespace | Incomplete reconciliation or configuration preventing Secret creation; needed only when the OTLP exporter talks to ActiveGate over TLS |
+
+> <sub>**Sources:** [Troubleshooting (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/troubleshooting) — *"The webhook determines that the pod doesn't require injection. This typically occurs when injection is disabled via annotations."*; *"The webhook can't find or create an ActiveGate certificate Secret in the pod's namespace at injection time."*; *"This secret is required only when the OTLP exporter communicates with ActiveGate over TLS."*</sub>
 
 <a id="data-collection-issues"></a>
 ## 6. Data Collection Issues
@@ -557,8 +573,8 @@ Complement kubectl diagnostics with DQL queries that detect Dynatrace component 
 
 | Pattern | Symptoms | Detection Method |
 |---------|----------|------------------|
-| **CSI Volume Timeout** | Pods stuck in ContainerCreating | `dt.kubernetes.event.reason == "FailedMount"` |
-| **Injection Failure** | Missing init container | `dt.kubernetes.event.reason` in `Failed` / `InspectFailed`, namespace `dynatrace` |
+| **CSI Volume Timeout** | Pods stuck in ContainerCreating | `dt.kubernetes.event.reason == "FailedMount"` on the application pods, in their own namespaces; the message names `oneagent-bin` or `csi.oneagent.dynatrace.com` (second query below) |
+| **Injection Failure** | Missing init container | `dt.kubernetes.event.reason` in `Failed` / `InspectFailed`, on the application pods |
 | **ActiveGate scheduling failure** | AG never starts, data gaps | `dt.kubernetes.event.reason == "FailedScheduling"` |
 | **OneAgent CrashLoop** | Incomplete monitoring | `dt.kubernetes.event.reason == "BackOff"` (`CrashLoopBackOff` appears in `.message`) |
 | **OOM kill** | AG/OA restarts, data gaps | `dt.kubernetes.container.oom_kills` metric — no reliable event reason |
@@ -566,6 +582,8 @@ Complement kubectl diagnostics with DQL queries that detect Dynatrace component 
 
 ```dql
 // Detect Dynatrace component failures in the last 24h
+// Scoped to Dynatrace's own pods. CSI mount failures on injected application pods land in the
+// application's namespace: use the next query for those.
 // One open event is re-written about every 5 min under the same event.id, so it can repeat here.
 // Discriminator is event.provider == "KUBERNETES_EVENT" — NOT event.kind, which
 // carries "DAVIS_EVENT" on these records and never takes a "K8S_EVENT" value.
@@ -577,6 +595,22 @@ fetch events, from:-24h
     {"Failed", "FailedMount", "FailedScheduling", "BackOff", "Killing", "Unhealthy", "InspectFailed"})
 | fields timestamp, k8s.cluster.name, k8s.workload.name,
          dt.kubernetes.event.reason,
+         dt.kubernetes.event.involved_object.name,
+         dt.kubernetes.event.message
+| sort timestamp desc
+| limit 50
+```
+
+```dql
+// OneAgent CSI mount failures on application pods, in any namespace
+// A failed oneagent-bin mount is an event on the injected pod, not in the dynatrace namespace,
+// so the query above does not see it.
+fetch events, from:-24h
+| filter event.provider == "KUBERNETES_EVENT"
+| filter dt.kubernetes.event.reason == "FailedMount"
+| filter contains(dt.kubernetes.event.message, "csi.oneagent.dynatrace.com")
+    or contains(dt.kubernetes.event.message, "\"oneagent-bin\"")
+| fields timestamp, k8s.cluster.name, k8s.namespace.name,
          dt.kubernetes.event.involved_object.name,
          dt.kubernetes.event.message
 | sort timestamp desc

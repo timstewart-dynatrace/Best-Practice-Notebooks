@@ -1,6 +1,6 @@
 # OPIPE-07: Pipeline Group Governance Patterns
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 7 of 7 | **Created:** October 2026 | **Last Updated:** 11/30/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 7 of 7 | **Created:** October 2026 | **Last Updated:** 12/06/2026
 
 ## Central Control, Team Autonomy
 
@@ -102,7 +102,7 @@ The group decides which stages a member pipeline may run. The stage identifiers 
 | Cost allocation | `costAllocation` |
 | Bucket assignment | `storage` |
 | Metric extraction | `metricExtraction` |
-| Davis | `davis` |
+| Alerts (Davis before SaaS 1.351) | `davis` |
 | Data extraction | `dataExtraction` |
 
 The schema also lists a `security` stage value that the processing page's stage table does not describe; leave it out of policy until it is documented.
@@ -113,11 +113,11 @@ The schema also lists a `security` stage value that the processing page's stage 
 |------|--------|-----|
 | **Always central** | Permission (`securityContext`), Cost allocation, Product allocation, Bucket assignment (`storage`) | These decide who can see the data, who pays for it, and how long it is kept. A team that can set them can widen its own access or move cost elsewhere. |
 | **Member by default** | Processing, Metric extraction, Data extraction (business and SDLC events) | Domain knowledge lives with the team; the risks (§10) are manageable with naming and cardinality gates (§11). |
-| **Judgment call** | Davis, Smartscape node/edge, and Bucket assignment for a team with a real retention need | Davis events open problems for everyone who watches the environment; Smartscape extraction creates topology others rely on. Grant them to teams that have shown they can tune them. |
+| **Judgment call** | Alerts (formerly Davis), Smartscape node/edge, and Bucket assignment for a team with a real retention need | Davis events open problems for everyone who watches the environment; Smartscape extraction creates topology others rely on. Grant them to teams that have shown they can tune them. |
 
 Teams can still add their own stages after the mandated ones — *"Teams can add optional stages after mandated ones, but can't override restricted stages."*
 
-> <sub>**Sources:** [OpenPipeline pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups), [Configure multi-cloud ingest governance with pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud). Stage values read from `builtin:openpipeline.logs.pipeline-groups` (version 1.77) on 10/26/2026.</sub>
+> <sub>**Sources:** [OpenPipeline pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups), [Configure multi-cloud ingest governance with pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud). Stage values read from `builtin:openpipeline.logs.pipeline-groups` (version 1.77) on 10/26/2026. [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*</sub>
 
 <a id="stage-overlap-and-memberstages"></a>
 ## 4. Stage Overlap and memberStages
@@ -159,7 +159,7 @@ The composition is an ordered list. The docs: *"Base pipelines above the placeho
 | 6. Cost allocation | runs | blocked by memberStages | not enabled |
 | 7. Bucket assignment | runs | blocked by memberStages | not enabled |
 | 8. Metric extraction | not enabled | runs | not enabled |
-| 9. Davis | not enabled | blocked by memberStages | not enabled |
+| 9. Alerts (formerly Davis) | not enabled | blocked by memberStages | not enabled |
 | 10. Data extraction | not enabled | runs | not enabled |
 Stages run in their fixed order; within each stage, composition entries run top to bottom. A base pipeline below the placeholder still runs its Processing before the member reaches Metric extraction, so member-side extraction sees the security context the composition set (verified on a tenant, 10/26/2026).
 -->
@@ -250,15 +250,17 @@ The docs allow a ready-made pipeline in either role — base or member — and a
 <a id="risks-of-member-side-extraction"></a>
 ## 10. Risks of Member-Side Extraction
 
-Handing Metric extraction, Davis or Data extraction to teams moves three risks out of the platform team's view:
+Handing Metric extraction, Alerts (formerly Davis) or Data extraction to teams moves three risks out of the platform team's view:
 
 | Risk | What happens | Control |
 |------|--------------|---------|
 | **Cardinality** | A team adds `k8s.pod.name` or a request ID as a metric dimension; storage and query cost grow with every pod | Dimension allow-list and the cardinality budget from **OPIPE-04** |
 | **Metric-key collisions** | Two teams both extract `log.error_count` with different meanings | Prefix keys with the team or domain (`log.payments.error_count`) — a naming convention, enforced in CI (§11) |
-| **Davis noise and attribution** | Davis events open problems for everyone; an event without a real `dt.smartscape_source.id` lands on the environment entity and merges with unrelated events | Allow the Davis stage only for teams that set `dt.smartscape_source.id` — **OPLOGS-03** covers the prerequisite |
+| **Davis noise and attribution** | Davis events open problems for everyone; an event without a real `dt.smartscape_source.id` lands on the environment entity and merges with unrelated events | Allow the Alerts stage (called the Davis stage before SaaS 1.351) only for teams that set `dt.smartscape_source.id` — **OPLOGS-03** covers the prerequisite |
 
 None of these is stopped by `memberStages` alone, which is all-or-nothing per stage for the whole group. The finer control is a pipeline check (§11).
+
+> <sub>**Sources:** [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*</sub>
 
 <a id="enablement-and-automated-gating"></a>
 ## 11. Enablement and Automated Gating

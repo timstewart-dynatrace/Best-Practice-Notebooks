@@ -16,7 +16,7 @@ Dynatrace mobile Real User Monitoring (RUM) — SDK setup, user action tracking,
 4. [Cross-Platform Frameworks](markdown/-[MOBL]-04-cross-platform-frameworks.md) — Instrumenting Flutter, React Native, Cordova, and .NET MAUI (Xamarin end of support)
 5. [User Action Tracking](markdown/-[MOBL]-05-user-action-tracking.md) — Capturing auto-detected and custom user interactions
 6. [Crash Reporting & ANR Detection](markdown/-[MOBL]-06-crash-reporting.md) — Automatic crash capture, symbolication, and grouping
-7. [Network Request Monitoring](markdown/-[MOBL]-07-network-request-monitoring.md) — HTTP(S) request visibility and timing breakdown
+7. [Network Request Monitoring](markdown/-[MOBL]-07-network-request-monitoring.md) — HTTP(S) request visibility and latency diagnosis by connection type
 8. [Session Replay for Mobile](markdown/-[MOBL]-08-session-replay.md) — Visual session recording with privacy masking
 9. [Session Properties & Data Privacy](markdown/-[MOBL]-09-session-properties-and-privacy.md) — Custom session enrichment and GDPR/CCPA compliance
 10. [DQL for Mobile Analytics](markdown/-[MOBL]-10-dql-for-mobile.md) — Query reference for mobile RUM in user.events and user.sessions

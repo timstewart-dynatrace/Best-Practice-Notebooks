@@ -966,7 +966,7 @@ fetch dt.system.events, from:-24h
 fetch dt.system.events, from:-7d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter event.type == &quot;LOGIN&quot; and event.outcome == &quot;failure&quot;
-| fields timestamp, user.id, authentication.type, event.outcome, origin.address
+| fields timestamp, user.id, authentication.type, event.outcome, origin.address, event.provider
 | sort timestamp desc
 | limit 50
 </code></pre>

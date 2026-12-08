@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-02: SPA Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Single-Page Applications (SPAs) present unique challenges for Real User Monitoring. Unlike traditional multi-page apps where each navigation triggers a full page load, SPAs dynamically update content via JavaScript — meaning route changes, data fetches, and user interactions happen without the browser firing standard navigation events. Dynatrace addresses this with automatic SPA detection, XHR/fetch monitoring, route change tracking, and custom action naming.</p>
@@ -464,6 +464,10 @@ dtrum.leaveAction(actionId);
 <blockquote>
 <p><strong>Naming on New RUM (SaaS 1.348, rollout from 10/12/2026, staged).</strong> On the latest Dynatrace you can name and group RUM user actions, errors, pages and views with OpenPipeline rules, or report the names from your frontend. Events are grouped by name, so a naming rule decides which events are analysed and alerted on together. The naming rules above are the RUM Classic settings, and they remain the working path for RUM Classic applications.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;You can now customize how Dynatrace names RUM user actions, errors, pages, and views with OpenPipeline rules or by reporting names from your frontend.&quot;</em>, <em>&quot;Because events are grouped by name, you can combine them into a single group or split them into finer ones&quot;</em>; re-read 11/11/2026.</sub></p>
+</blockquote>
+<blockquote>
+<p><strong>Which field carries the grouped page name.</strong> The semantic dictionary describes <code>page.name</code> as <em>&quot;An identifier for grouping pages (human-readable version of page.id). The value is automatically calculated by Dynatrace from page.detected_name.&quot;</em> Dynatrace's own DQL examples group pages by it (<code>by: {page.name}</code>). The page queries in this series group by <code>page.detected_name</code>, the value <code>page.name</code> is calculated from. To group by the calculated name, use <code>by: {page = coalesce(page.name, page.detected_name)}</code>: <code>page.name</code> can be empty on some page summaries (it was on part of them on the validation tenant, 12/08/2026), and grouping by <code>page.name</code> alone puts those in one empty row.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;The value is automatically calculated by Dynatrace from page.detected_name.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance">Monitor web performance with DQL (DT docs)</a> — <code>summarize LCP = percentile(web_vitals.largest_contentful_paint, 75), by: {page.name}</code>.</sub></p>
 </blockquote>
 <p><a id="xhr-fetch-monitoring"></a></p>
 <h2>6. XHR and Fetch Monitoring</h2>

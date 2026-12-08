@@ -1,6 +1,6 @@
 # DASH-07: Sharing and Reporting
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/05/2026
 
 ## Overview
 
@@ -304,7 +304,7 @@ New dashboards are the Monaco **`document`** type (Monaco CLI 2.15.0+), not an `
 
 ### Repository Structure for Dashboard Code
 
-```
+```text
 dashboards/
 ├── executive/
 │   ├── business-kpi.json
@@ -349,7 +349,8 @@ fetch dt.entity.service, from:-7d
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
 //   smartscapeNodes "SERVICE", from:-7d
 //   | summarize total_services = count()
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 ```
 
@@ -362,7 +363,8 @@ fetch dt.entity.host, from:-7d
 // Smartscape equivalent (dt.entity.* is deprecated but still functional):
 //   smartscapeNodes "HOST", from:-7d
 //   | summarize total_hosts = count()
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 ```
 

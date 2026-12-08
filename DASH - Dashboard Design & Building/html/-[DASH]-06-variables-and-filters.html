@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-06: Variables and Filters</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Variables transform a static dashboard into a dynamic, reusable tool. Instead of building separate dashboards for each service, environment, or team, a single template dashboard with variables can serve everyone. This notebook covers variable types in Dynatrace dashboards, filter propagation across tiles, variable-driven DQL queries, DQL-populated dropdowns for services and hosts, and strategies for building template dashboards that work across environments.</p>
@@ -265,6 +265,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <blockquote>
 <p><strong>Update (April 2026): Variables can drive dynamic coloring.</strong> Dashboard variables now feed into tile coloring and threshold conditions, not just query filters. A single template can apply different color thresholds per selected environment or team — for example, a stricter &quot;red above 2%&quot; error threshold in prod versus a looser one in dev — by referencing the variable in the tile's color rules. This keeps visual rules in sync with the variable selection instead of hard-coding one threshold for all contexts.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-336">SaaS 1.336 release notes (DT docs)</a> — <em>&quot;you can now use dashboard variables in your coloring and threshold conditions for fully dynamic styling&quot;</em>; <em>&quot;Rollout start on Apr 07, 2026&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="entity-selector-variables"></a></p>
 <h2>2. Service and Host Variables (DQL Type)</h2>
@@ -302,6 +303,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>Querying Available Entities for Variable Population</h3>
+<p>The variables page warns that <em>&quot;The deprecated dt.entity.</em> fields will eventually be removed.&quot;* (<a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable">Dashboard variables (DT docs)</a>). <strong>FAQ-16</strong> walks through moving <code>dt.entity.*</code> queries like the one below to Smartscape.</p>
 <pre><code class="language-dql">// List all services — useful for populating a service variable
 fetch dt.entity.service
 | fieldsKeep id, entity.name
@@ -311,7 +313,8 @@ fetch dt.entity.service
 //   smartscapeNodes &quot;SERVICE&quot;
 //   | fieldsKeep id, name
 //   | sort name asc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 </code></pre>
 <h3>Querying Hosts for Variable Population</h3>
@@ -324,7 +327,8 @@ fetch dt.entity.host
 //   smartscapeNodes &quot;HOST&quot;
 //   | fieldsKeep id, name
 //   | sort name asc
-// Caveat: Smartscape reflects CURRENT live topology and can report fewer entities than
+// Caveat: like dt.entity.*, Smartscape returns only entities seen in the query timeframe (use
+// the same from: on both) and can report fewer entities than
 // the classic entity store; for a pre-migration inventory keep the classic query above.
 </code></pre>
 <p><a id="string-variables"></a></p>
@@ -464,8 +468,8 @@ For environments where SVG doesn't render
 <td>Add a markdown tile listing variable-tile mappings</td>
 </tr>
 <tr>
-<td><strong>Provide an &quot;All&quot; option</strong></td>
-<td>Let users remove the filter to see aggregate data</td>
+<td><strong>Turn on Multi-select where users need several values at once</strong></td>
+<td>The documented way to let users &quot;select multiple values at the same time&quot;; filter tiles with <code>in(field, array($var))</code></td>
 </tr>
 <tr>
 <td><strong>Test with extreme values</strong></td>

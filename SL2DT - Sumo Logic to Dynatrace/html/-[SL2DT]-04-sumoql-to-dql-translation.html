@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-04: SumoQL → DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 4 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 4 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> translate the SumoQL query surface (dashboard panels, scheduled searches, saved searches, monitor conditions) into DQL. Use the <code>sumoql-to-dql</code> skill as the canonical mapping reference. Track confidence per query; flag LOW-confidence queries for manual review before they ship.</p>
@@ -259,7 +259,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Rule 4 — Parse Uses DPL Matchers, Not Sumo Wildcards</h3>
 <p>Sumo's <code>parse &quot;user=* status=*&quot;</code> uses <code>*</code> wildcards. DPL uses named matchers: <code>LD? 'user=' DATA:user ' status=' DATA:status</code>. Start with <code>LD?</code>, not <code>LD</code> — <code>LD</code> needs at least one character, so it misses lines that begin with <code>user=</code>.</p>
 <h3>Rule 5 — Keyword Search Is Case-Insensitive in Sumo, Not in DQL</h3>
-<p>A bare Sumo keyword (<code>_sourceCategory=prod/api ERROR</code>) matches <code>error</code>, <code>Error</code> and <code>ERROR</code>: <em>&quot;Keyword expressions are case-insensitive.&quot;</em> <code>contains(content, &quot;ERROR&quot;)</code> matches only the uppercase form — on a test tenant on 10/05/2026 it found 12,383 of the 76,251 lines that <code>contains(content, &quot;error&quot;, caseSensitive:false)</code> found in the same hour. Translate a bare keyword as <code>contains(content, &quot;&lt;keyword&gt;&quot;, caseSensitive:false)</code>. The Sumo <code>matches</code> operator is different: <em>&quot;The string expression is case sensitive&quot;</em>, so a <code>matches(_raw, &quot;*ERROR*&quot;)</code> translates to a case-sensitive <code>contains</code>. Where the intent is &quot;error logs&quot; rather than the word, use <code>status == &quot;ERROR&quot;</code>, which also covers <code>SEVERE</code>, <code>CRITICAL</code> and the other error levels.</p>
+<p>A bare Sumo keyword (<code>_sourceCategory=prod/api ERROR</code>) matches <code>error</code>, <code>Error</code> and <code>ERROR</code>: <em>&quot;Keyword expressions are case-insensitive.&quot;</em> <code>contains(content, &quot;ERROR&quot;)</code> matches only the uppercase form — on a test tenant on 10/05/2026 it found 12,383 of the 76,251 lines that <code>contains(content, &quot;error&quot;, caseSensitive:false)</code> found in the same hour. Translate a bare keyword as <code>contains(content, &quot;&lt;keyword&gt;&quot;, caseSensitive:false)</code>. The Sumo <code>matches</code> operator is different: <em>&quot;The string expression is case-sensitive&quot;</em>, so a <code>matches(_raw, &quot;*ERROR*&quot;)</code> translates to a case-sensitive <code>contains</code>. Where the intent is &quot;error logs&quot; rather than the word, use <code>status == &quot;ERROR&quot;</code>, which also covers <code>SEVERE</code>, <code>CRITICAL</code> and the other error levels.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://www.sumologic.com:443/help/docs/search/get-started-with-search/build-search/keyword-search-expressions/">Keyword search expressions (Sumo Logic docs)</a>, <a href="https://www.sumologic.com:443/help/docs/search/search-query-language/search-operators/matches/">matches operator (Sumo Logic docs)</a>.</sub></p>
 </blockquote>
@@ -443,14 +443,14 @@ jq -s 'add' queries-*.json &gt; translations/input.json
 <h3>6.1 Redirect to Dynatrace Intelligence</h3>
 <p>Outlier / anomaly detection patterns should become anomaly detectors, not DQL queries.</p>
 <p><strong>Sumo:</strong></p>
-<pre><code>_sourceCategory=prod/api | timeslice 1m | count | outlier _count window=10 threshold=3
+<pre><code class="language-sumoql">_sourceCategory=prod/api | timeslice 1m | count | outlier _count window=10 threshold=3
 </code></pre>
 <p><strong>Do:</strong> Configure an anomaly detector on a metric derived from the same log source. See SL2DT-05.</p>
 <p><strong>Don't:</strong> Try to recreate outlier math in DQL. The baseline is brittle and doesn't adapt to seasonality.</p>
 <h3>6.2 Manual Rewrite</h3>
 <p>Patterns that DQL supports but the translator couldn't match (transpose, complex join, custom functions).</p>
 <p>Example — transpose:</p>
-<pre><code>_sourceCategory=prod/api | count by status, host
+<pre><code class="language-sumoql">_sourceCategory=prod/api | count by status, host
 | transpose row host column status
 </code></pre>
 <p>No direct DQL. Use:</p>
@@ -525,7 +525,7 @@ mcp__dynatrace__execute-dql               — runs the query; confirms results a
 <p>Each example shows the source Sumo, target DQL, and confidence. These are representative; the skill's <code>references/examples.md</code> has 15 more.</p>
 <h3>Example 1 — Top errors by host (HIGH 90%)</h3>
 <p>Sumo:</p>
-<pre><code>_sourceCategory=prod/api ERROR
+<pre><code class="language-sumoql">_sourceCategory=prod/api ERROR
 | count by _sourceHost
 | sort by _count desc
 | limit 10
@@ -542,7 +542,7 @@ fetch logs, from:-1h
 </code></pre>
 <h3>Example 2 — Latency percentiles by endpoint (HIGH 95%)</h3>
 <p>Sumo:</p>
-<pre><code>_sourceCategory=prod/api | parse regex &quot;latency=(?&lt;lat&gt;\d+)&quot;
+<pre><code class="language-sumoql">_sourceCategory=prod/api | parse regex &quot;latency=(?&lt;lat&gt;\d+)&quot;
 | pct(lat, 50), pct(lat, 95), pct(lat, 99) by path
 </code></pre>
 <p>DQL:</p>
@@ -559,7 +559,7 @@ fetch logs, from:-1h
 </code></pre>
 <h3>Example 3 — Error rate timeseries (MEDIUM 80%)</h3>
 <p>Sumo:</p>
-<pre><code>_sourceCategory=prod/api | timeslice 1m
+<pre><code class="language-sumoql">_sourceCategory=prod/api | timeslice 1m
 | if(matches(_raw, &quot;*ERROR*&quot;), 1, 0) as is_error
 | sum(is_error) as errors, count as total by _timeslice
 | errors / total * 100 as error_pct
@@ -576,7 +576,7 @@ fetch logs, from:-1h
 </code></pre>
 <h3>Example 4 — Lookup enrichment (MEDIUM 75%)</h3>
 <p>Sumo:</p>
-<pre><code>_sourceCategory=prod | count by _sourceHost
+<pre><code class="language-sumoql">_sourceCategory=prod | count by _sourceHost
 | lookup environment, owner from path://lookups/host_metadata on _sourceHost=hostname
 </code></pre>
 <p>DQL (requires entity attributes or a Grail lookup table):</p>
@@ -598,7 +598,7 @@ fetch logs, from:-1h
 </code></pre>
 <h3>Example 5 — Outlier (LOW — Dynatrace Intelligence redirect)</h3>
 <p>Sumo:</p>
-<pre><code>_sourceCategory=prod/api | timeslice 1m | count | outlier _count window=10 threshold=3
+<pre><code class="language-sumoql">_sourceCategory=prod/api | timeslice 1m | count | outlier _count window=10 threshold=3
 </code></pre>
 <p><strong>Action:</strong> configure anomaly detector. DQL baseline is a fallback only if Dynatrace Intelligence can't be used (rare):</p>
 <pre><code class="language-dql">// LOW CONFIDENCE: prefer an anomaly detector.
