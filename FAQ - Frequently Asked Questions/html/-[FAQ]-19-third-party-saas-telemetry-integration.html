@@ -150,6 +150,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 19 — Integrating Third-Party SaaS Telemetry | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
+<blockquote>
+<p><strong>Applies to: Dynatrace SaaS</strong> with Grail and OpenPipeline.</p>
+</blockquote>
 <h2>Overview</h2>
 <p>Sooner or later a platform you do not run becomes something you have to answer for. A secure-access service sits between every user and every application. A CDN fronts your customer traffic. An identity provider gates every login. A payment gateway carries revenue. None of them will ever host a OneAgent, and none of them will appear in Smartscape on their own — yet when they degrade, the tickets land on your team.</p>
 <p>These platforms all present the same shape of problem, and it is not the shape most integration guides assume. The vendor does not publish one feed; it publishes <strong>several, in different formats, over different transports, with different retention implications</strong> — and the most operationally valuable signal is usually the one that is not a log at all. The temptation is to point all of it at Grail and sort it out later. That is the expensive answer, and it is expensive in two directions at once: storage cost for records nobody queries, and a compliance surface for user identities and destinations you did not intend to retain.</p>

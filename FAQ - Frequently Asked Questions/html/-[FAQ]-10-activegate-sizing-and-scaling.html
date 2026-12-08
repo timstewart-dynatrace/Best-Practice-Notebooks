@@ -148,7 +148,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-10: How Do I Size and Scale ActiveGates?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 10 — ActiveGate Sizing and Scaling | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 10 — ActiveGate Sizing and Scaling | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+</blockquote>
+<blockquote>
+<p><strong>Applies to: Dynatrace SaaS.</strong> On <strong>Dynatrace Managed</strong>, the 50% CPU / 80% memory rule also applies, and the host-based baselines broadly transfer (see the scope note in §1). Every DQL query in §7 needs Grail and <strong>won't run on Managed</strong>. Read the same signals from the classic <code>dsfm:active_gate.*</code> metrics (§7, <em>The classic (Gen2) counterpart</em>) through Data Explorer or the Metrics API v2, and check the CMC's <strong>Deployment status &gt; ActiveGates</strong> view. Managed ActiveGate design is in <strong>DTM-04</strong>, and Cluster ActiveGate health and sizing in <strong>DTM-14</strong>. Adding cluster nodes is in <strong>FAQ-29</strong>.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements">Linux ActiveGate hardware and system requirements (DT docs, Managed)</a> — <em>&quot;It is recommended that the machine on which ActiveGate is running should not exceed 50% CPU and 80% memory.&quot;</em>, <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/activegate-sfm-metrics">ActiveGate self-monitoring metrics (DT docs, Managed)</a>, <a href="https://docs.dynatrace.com/managed/dynatrace-api/environment-api/metric-v2">Metrics API v2 (DT docs, Managed)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console">Cluster Management Console (DT docs)</a>.</sub></p>
 </blockquote>
 <h2>Overview</h2>
 <p>&quot;How big should my ActiveGate be?&quot; is really three questions wearing one coat: <strong>what jobs</strong> will this ActiveGate do, <strong>how much volume</strong> does each job carry, and <strong>how much headroom</strong> do you need for failover and growth. Dynatrace publishes baseline sizing for each job — but the numbers live on different documentation pages (host-based routing, containerized Kubernetes monitoring, private synthetic locations), and none of them tells you when an ActiveGate you already run has outgrown its size.</p>
@@ -188,7 +194,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Deployment</strong></td>
-<td>Dynatrace SaaS; Environment ActiveGates (host-based and/or containerized)</td>
+<td>Dynatrace SaaS; Environment ActiveGates (host-based and/or containerized). Managed readers: see the notice at the top; §7's DQL does not run on Managed</td>
 </tr>
 <tr>
 <td><strong>Related topic series</strong></td>
@@ -610,6 +616,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p><a id="saturation"></a></p>
 <h2>7. Detecting Saturation — Self-Monitoring Signals</h2>
+<blockquote>
+<p><strong>Grail only.</strong> The <code>dql</code> queries in this section run on SaaS. On Managed, read the same signals from the <code>dsfm:active_gate.*</code> family at the end of this section. <strong>DTM-14</strong> §9 lists the Managed keys to watch.</p>
+</blockquote>
 <p>Every SaaS and Managed environment ships ActiveGate <strong>self-monitoring metrics</strong> — no setup required. They exist on two surfaces: a Grail-native <strong>Gen3</strong> family, <code>dt.sfm.active_gate.*</code>, and a classic <strong>Gen2</strong> family, <code>dsfm:active_gate.*</code> (covered at the end of this section). This entry works in the Gen3 namespace throughout — it is what Dynatrace's own diagnostic dashboard queries, it lives in Grail metric buckets (<code>dt_system_metrics</code> / <code>default_metrics</code>) where DQL <code>timeseries</code> reaches it directly, and every key carries fleet-slicing dimensions (<code>dt.active_gate.id</code>, <code>host.name</code>, <code>dt.active_gate.group.name</code>, <code>dt.network_zone.id</code>). Four signals, watched per ActiveGate, answer &quot;is this ActiveGate the right size&quot; continuously:</p>
 <table>
 <thead>

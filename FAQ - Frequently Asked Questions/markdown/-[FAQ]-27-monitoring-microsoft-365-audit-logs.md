@@ -1,6 +1,8 @@
 # FAQ-27: How Do I Get Microsoft 365 Audit Logs Into Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 12/07/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 12/08/2026
+
+> **Applies to: Dynatrace SaaS** with Grail and OpenPipeline.
 
 ## Overview
 

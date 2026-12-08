@@ -341,7 +341,7 @@ input:
 | 3 (Minor) | `:large_yellow_circle:` | `Accent` |
 | 4 (Warning) | `:large_blue_circle:` | `Good` |
 
-Level names follow the Davis severity scale (see WFLOW-04 § 3); Warning and Informational events never open a problem on their own, so a problem-triggered workflow normally sees levels 1–3; a Davis event processor that sets a default severity can put 4 or 5 on a problem (SaaS 1.350, WFLOW-04 § 3).
+Level names follow the Davis severity scale (see WFLOW-04 § 3); Warning and Informational events never open a problem on their own, so a problem-triggered workflow normally sees levels 1–3; a Davis event processor (shown as **Alerts processor** in OpenPipeline from [SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351), staged rollout from 11/11/2026) that sets a default severity can put 4 or 5 on a problem (SaaS 1.350, WFLOW-04 § 3).
 
 ### Inline Severity Mapping
 

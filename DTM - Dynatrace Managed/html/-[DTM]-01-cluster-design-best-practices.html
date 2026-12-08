@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-01: Cluster Design Best Practices</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 01 — Cluster Design Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 01 — Cluster Design Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -332,6 +332,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Don't count the second data center as capacity.</strong> <em>&quot;For capacity planning in a PHA deployment, treat the nodes in the additional DC as redundant rather than as expanded capacity.&quot;</em> The per-node sizing figures for PHA are lower than for a single data center (DTM-15 §2).</p>
 <p><strong>Plan headroom for a lost node, whatever the model.</strong> <em>&quot;Plan for a processing capacity one-third higher than typical utilization.&quot;</em> A cluster at full capacity <em>&quot;can drop data during a node failure.&quot;</em></p>
 <p><strong>Rack awareness needs nodes, not just labels.</strong> A six-node PHA cluster gains nothing from racks: <em>&quot;In a rack-aware PHA deployment, six nodes leave one node per rack, where rack awareness gains no failover tolerance.&quot;</em> For each rack, <em>&quot;Dynatrace doesn't enforce this, but fewer nodes per rack reduce the protection rack awareness provides.&quot;</em></p>
+<p><strong>Premium High Availability end to end</strong> — requirements, sizing, the migration, two-site operations and a readiness checklist — is in DTM-06.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>

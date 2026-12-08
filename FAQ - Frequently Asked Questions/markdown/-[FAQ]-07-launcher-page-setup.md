@@ -1,6 +1,8 @@
 # FAQ-07: How Do I Set Up a Launcher Page? (Default + Persona-Based)
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 07 — Launcher Page Setup (Default + Persona-Based) | **Created:** May 2026 | **Last Updated:** 10/02/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 07 — Launcher Page Setup (Default + Persona-Based) | **Created:** May 2026 | **Last Updated:** 12/08/2026
+
+> **Applies to: Dynatrace SaaS.**
 
 ## Overview
 

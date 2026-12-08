@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ALERT-99: Best-Practice Summary and Setup Checklist</h1>
 <blockquote>
-<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 99 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 99 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The series on one page: the principles, a complete end-to-end setup checklist, and the cross-series map of where each piece is built. Use this as the standing reference once you have read ALERT-01 through ALERT-04.</p>
@@ -210,7 +210,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>[ ] Detector event templates carry team / area / service properties</li>
 <li>[ ] Primary Grail tags (<code>primary_tags.*</code>) set for the routing dimensions — they carry onto the problem, as a deduplicated union across its entities</li>
 <li>[ ] Entity tags and Smartscape ownership populated for OOTB problems (a workflow reads ownership with the <code>get_owners</code> action, which is a second task and so a standard workflow)</li>
-<li>[ ] <code>event.severity</code> used to drive priority, and each event source confirmed to actually <em>set</em> it: from SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout) Davis events and problems no longer default it to 3, so severity filters and priority mappings need a plan for a missing value, or a default set by a Davis event processor in OpenPipeline, which propagates to problems from SaaS 1.350 (rollout start 11/04/2026, staged tenant rollout) (ALERT-04 §5)</li>
+<li>[ ] <code>event.severity</code> used to drive priority, and each event source confirmed to actually <em>set</em> it: from SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout) Davis events and problems no longer default it to 3, so severity filters and priority mappings need a plan for a missing value, or a default set by a Davis event processor (shown as <strong>Alerts processor</strong> from <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">SaaS 1.351 (DT docs)</a>, staged rollout from 11/11/2026) in OpenPipeline, which propagates to problems from SaaS 1.350 (rollout start 11/04/2026, staged tenant rollout) (ALERT-04 §5)</li>
 <li>[ ] Custom detector event templates set <code>dt.smartscape_source.id</code> to an existing entity ID, as the docs recommend — custom alerts raised without one have been seen attached to the environment entity alone (ALERT-02 §3)</li>
 </ul>
 <p><strong>Routing</strong></p>

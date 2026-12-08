@@ -148,7 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-05: How to manage ActiveGate updates on Dynatrace SaaS</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 05 — Managing ActiveGate Updates (SaaS) | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 05 — Managing ActiveGate Updates (SaaS) | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+</blockquote>
+<blockquote>
+<p><strong>Applies to: Dynatrace SaaS</strong> Environment ActiveGates. Managed Cluster ActiveGates are out of scope.</p>
 </blockquote>
 <h2>Overview</h2>
 <p>ActiveGate updates differ from OneAgent updates in a way that matters operationally: ActiveGates are infrastructure, not endpoints. A single ActiveGate sits in the path of many OneAgents, hosts a set of extensions, and may run a synthetic browser engine. When an ActiveGate updates, the impact is concentrated — not distributed across thousands of hosts the way a OneAgent restart is.</p>

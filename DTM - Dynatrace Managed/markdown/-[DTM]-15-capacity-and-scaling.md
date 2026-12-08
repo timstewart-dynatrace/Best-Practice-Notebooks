@@ -1,6 +1,6 @@
 # DTM-15: Capacity and Scaling
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 15 — Capacity and Scaling | **Created:** September 2026 | **Last Updated:** 12/04/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 15 — Capacity and Scaling | **Created:** September 2026 | **Last Updated:** 12/08/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -11,7 +11,7 @@ A Managed cluster can have every node up, every store healthy and every link ope
 **What you'll learn:**
 
 - How node size maps to host units, user actions and storage, and why Premium HA halves it
-- When to scale out, up, or just add disk
+- When to scale out, up, or just add disk, and when the answer is more ActiveGates
 - The headroom rule, and why it exists
 - Which capacity events can email you, and which can't
 - The environment-level settings that cap load, and the one to change after every hardware change when you use Log Monitoring
@@ -73,7 +73,7 @@ Storage per node size is in DTM-12 §3 (metrics) and DTM-13 §3 (Elasticsearch).
 
 **What a host unit is.** Host units are sized by memory, not by what runs on the host: *"We use the amount of RAM on a monitored server as a measuring stick to determine the size of a host"* For full-stack monitoring, *"a host with 16 GB of RAM (or any portion thereof) equates to one host unit."*
 
-**Premium HA sizes differently.** The Premium High Availability table gives a Large node 600 host units, 350 Full-Stack OneAgents and 25,000 user actions per minute (standard: 1,250, 500 and 50,000), and an XLarge node 1,250, 700 and 50,000 (standard: 2,500, 800 and 100,000), so roughly half for host units and user actions. Its worked example needs twice the nodes for the same load: *"you need six XLarge nodes. Place three nodes in one data center and three nodes in a second data center"*.
+**Premium HA sizes differently.** The Premium High Availability table gives a Large node 600 host units, 350 Full-Stack OneAgents and 25,000 user actions per minute (standard: 1,250, 500 and 50,000), and an XLarge node 1,250, 700 and 50,000 (standard: 2,500, 800 and 100,000), so roughly half for host units and user actions. Its worked example needs twice the nodes for the same load: *"you need six XLarge nodes. Place three nodes in one data center and three nodes in a second data center"*. DTM-06 §4 sizes both data centers end to end.
 
 **Bigger isn't better.** *"Dynatrace Managed runs resiliently on instances with 1 TB+ RAM/128 cores (2XLarge) and lets you monitor more entities, but this setup doesn't use the hardware optimally. Instead, consider using smaller instances (Large or XLarge)."*
 
@@ -97,6 +97,41 @@ The hardware guide names three dimensions:
 Two storage rules make later growth possible: *"Store Dynatrace binaries and the data store on separate mount points so you can resize the data store independently."* and *"Don't store Dynatrace data on the root volume to avoid complexity when resizing later."*
 
 > <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) — *"Previously, a Managed Cluster was limited to 30 nodes (15 nodes per data center with Premium High Availability)."* **Derived:** "scaling out spreads the replicas" combines the scale-out dimension with replication across nodes (DTM-12 §2, DTM-13 §2).</sub>
+
+### 3.1 Which lever? Start from what is constrained
+
+The three dimensions answer different shortages, and one more lever sits outside the cluster: the Environment ActiveGates that carry OneAgent traffic to it. Match the signal you actually see to the lever. Don't start from the hardware you would like to buy.
+
+![Which Lever? Start From What Is Constrained](images/15-scaling-decision-tree.png)
+
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| If this is what you see | Reach for |
+|-------------------------|-----------|
+| An ActiveGate over 50% CPU / 80% memory with one ActiveGate of its pool down | Add Environment ActiveGates in the same zone, group and purpose (DTM-04 §8) |
+| Adaptive load reduction for 15+ minutes, or the "should be scaled-out!" event | Scale out: add nodes, same hardware, one at a time, up to 42 nodes |
+| Node count fixed, CPU or RAM short on every node alike | Scale up every node equally; keep nodes identical; 2XLarge is not optimal |
+| Disk filling, CPU and memory comfortable | Grow storage: resizable volumes, same partition size on all nodes. Metrics store over 2 TB per node: scale out instead |
+| Load you did not plan for (new hosts, raised capture settings, a noisy environment) | Shape the load first: quotas, overload prevention, OneAgent settings (§6) |
+After any change: re-check one-third headroom; with Log Monitoring, update the ingest limit.
+Deciding whether to keep growing Managed at all? The M2S series covers the move to SaaS.
+For environments where SVG doesn't render
+-->
+
+**Why each branch points where it does:**
+
+- **ActiveGates first, when only they are hot.** The ActiveGate guide's limit is per machine: *"It is recommended that the machine on which ActiveGate is running should not exceed 50% CPU and 80% memory."* A saturated ActiveGate pool is fixed by growing the pool, not the cluster (DTM-04 §8). Check that the cluster's own signals (§5) are quiet before adding nodes.
+- **Sustained load reduction means nodes.** Brief episodes are tolerable, but *"consistent use for intervals of 15 minutes or longer can impact the accuracy of your monitoring data and metrics"*. The documented fixes are *"Adding hardware and a new Dynatrace Managed cluster node"* or *"Adjusting OneAgent settings to reduce the incoming traffic."* The *"Your Dynatrace Managed cluster should be scaled-out!"* event says the same thing, and it always emails.
+- **Scale up only across the board.** *"Vertical scaling: Add more random access memory (RAM) or central processing unit (CPU) capacity per node."* Every node must still *"Have the same hardware configuration"*, so it means every node. At the top end, bigger stops paying: the 2XLarge note says such a setup *"doesn't use the hardware optimally."* With Log Monitoring, the docs prefer nodes: *"Add more Cluster nodes rather than increasing hardware per node for a more resilient configuration."*
+- **Disk alone is a storage job, until the metrics store is too large per node.** *"Storage scaling: Use resizable disk volumes."* The metrics store has its own per-node ceiling: *"Keep the Long-term Metrics Store data below 2 TB per node."* More disk doesn't lower that figure, but more nodes do: *"For four or more nodes, the per-node storage requirement decreases."* (DTM-12 §3, §7).
+- **Unplanned load is shaped before it is bought for.** Quotas, cluster overload prevention and adaptive capture control decide how much load reaches the cluster (§6).
+
+**Whatever the lever,** re-check the one-third headroom at the new size (§4), and with Log Monitoring update the ingest limit after the hardware change (§6). If the question is whether to keep growing Managed at all, the **M2S** series (Managed to SaaS Migration) covers that path.
+
+> <sub>**Sources:**</sub>
+> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements) — *"For four or more nodes, the per-node storage requirement decreases."*</sub>
+> - <sub>[Adaptive traffic management for Managed (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-oneagent/adaptive-traffic-management-managed), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference)</sub>
+> - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements)</sub>
+> - <sub>**Derived:** the tree maps each documented signal to the documented lever for the resource it measures. "ActiveGates first, when only they are hot" and "shape before buying" are this notebook's ordering, not a documented sequence.</sub>
 
 <a id="headroom"></a>
 ## 4. Headroom for a Node Failure
@@ -224,13 +259,14 @@ DTM-11 §5 covers the operations and DTM-12 §7 what they do to Cassandra. From 
 <a id="recommendation"></a>
 ## 9. Recommended Approach
 
-1. **Size from the table, then plan the second step.** Know which dimension you'll grow in first, and keep the storage layout resizable (separate mounts, LVM).
-2. **Keep one-third headroom**, and re-check it whenever load grows and before removing a node. On three nodes, keep typical load nearer two-thirds (§4.1).
-3. **Treat repeated adaptive load reduction as a capacity finding**, not noise. Episodes of 15 minutes or more mean scaling or reducing load.
-4. **Read CMC Events for traffic control and heap-memory events.** Neither emails.
-5. **Watch the throughput metrics** (`dsfm:server.*`) for steady growth, and for drops.
-6. **Make every hardware change a two-part change:** the hardware, then the load balancer and DNS — and, with Log Monitoring, the ingest limit.
-7. **Keep Premium HA sizing separate.** It needs roughly twice the nodes for the same load.
+1. **Pick the lever from the constrained resource** (§3.1): ActiveGates, nodes, every node's CPU and RAM, storage, or the load itself.
+2. **Size from the table, then plan the second step.** Know which dimension you'll grow in first, and keep the storage layout resizable (separate mounts, LVM).
+3. **Keep one-third headroom**, and re-check it whenever load grows and before removing a node. On three nodes, keep typical load nearer two-thirds (§4.1).
+4. **Treat repeated adaptive load reduction as a capacity finding**, not noise. Episodes of 15 minutes or more mean scaling or reducing load.
+5. **Read CMC Events for traffic control and heap-memory events.** Neither emails.
+6. **Watch the throughput metrics** (`dsfm:server.*`) for steady growth, and for drops.
+7. **Make every hardware change a two-part change:** the hardware, then the load balancer and DNS — and, with Log Monitoring, the ingest limit.
+8. **Keep Premium HA sizing separate.** It needs roughly twice the nodes for the same load.
 
 <a id="summary"></a>
 ## 10. Summary and Next Steps

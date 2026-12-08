@@ -1,6 +1,6 @@
 # NRLC-04: Alert & Workflow Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/04/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -259,7 +259,7 @@ In Gen3, notifications are not standalone objects — they are **tasks inside a 
 | Email | Email: *Send email* (`dynatrace.email:send-email`) | Email addresses copy directly into task config |
 | Slack | Slack Connector: *Send message* (`dynatrace.slack:slack-send-message`) | The task references a Slack **connection** holding a bot OAuth token — not a webhook URL. Create the connection; NR's Slack webhook is not reused |
 | PagerDuty | PagerDuty Connector: *Send event* | The routing (integration) key lives in a PagerDuty **Events connection**, not in the task |
-| OpsGenie | *HTTP Request* (`dynatrace.automations:http-function`), or the Jira Service Management Connector | No dedicated Opsgenie connector; the API key goes into the request — **reissue required** |
+| OpsGenie | *HTTP Request* (`dynatrace.automations:http-function`), or the Jira Service Management Connector (SaaS 1.349, rollout from 10/27/2026) | No dedicated Opsgenie connector; the API key goes into the request — **reissue required** |
 | ServiceNow | ServiceNow Connector (e.g. `dynatrace.servicenow:snow-create-incident`) | Instance credentials live in a ServiceNow connection |
 | Webhook | *HTTP Request* (`dynatrace.automations:http-function`) | URL + headers + payload template migrate; **secrets do not** |
 | User (channel) | Email: *Send email* | Resolved to user's email |
@@ -269,7 +269,7 @@ In Gen3, notifications are not standalone objects — they are **tasks inside a 
 
 **Workflow task ordering:** *"The tasks run as a directed acyclic graph (DAG)."* Order comes from the transitions between tasks, not the order they are declared or placed: *"Rearranging the tasks alone doesn't change the logical flow."* A task runs when its predecessors finish in the state its task condition requires (the *"default condition configuration (success and skipped)"*). Make the critical task the predecessor, and set the condition on any task that must also run after a failure.
 
-> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — classic integration → workflow connector mapping, incl. Opsgenie and xMatters, [Slack Connector setup (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup) — *"Your Dynatrace Slack Connector requires an OAuth token to authorize sending messages to Slack."*, [PagerDuty Connector setup (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-setup), [Dynatrace workflow samples — AGENTS.md (Dynatrace GitHub)](https://github.com/Dynatrace/Dynatrace-workflow-samples/blob/main/AGENTS.md) — action identifiers `dynatrace.email:send-email`, `dynatrace.slack:slack-send-message`, `dynatrace.automations:http-function`, [Build workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build).</sub>
+> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — classic integration → workflow connector mapping, incl. Opsgenie and xMatters, [Slack Connector setup (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/slack/automation-workflows-slack-setup) — *"Your Dynatrace Slack Connector requires an OAuth token to authorize sending messages to Slack."*, [PagerDuty Connector setup (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/pagerduty/pagerduty-workflows-setup), [Dynatrace workflow samples — AGENTS.md (Dynatrace GitHub)](https://github.com/Dynatrace/Dynatrace-workflow-samples/blob/main/AGENTS.md) — action identifiers `dynatrace.email:send-email`, `dynatrace.slack:slack-send-message`, `dynatrace.automations:http-function`, [Build workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build), [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Rollout start on Oct 27, 2026"*.</sub>
 
 <a id="dual-alert"></a>
 ## 7. Dual-Alert Window Pattern

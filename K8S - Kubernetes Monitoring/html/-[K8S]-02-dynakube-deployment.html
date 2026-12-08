@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-02: DynaKube Operator Deployment</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Installing and Configuring the Dynatrace Operator</h2>
 <p>The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and deployment modes for different use cases.</p>
@@ -867,7 +867,10 @@ kubectl -n dynatrace get dynakube -w
           operator: Exists
 </code></pre>
 <blockquote>
-<p><strong>Note:</strong> Log monitoring is enabled with <code>spec.logMonitoring: {}</code> but resource configuration goes under <code>spec.templates.logMonitoring</code>.</p>
+<p><strong>Note:</strong> Log monitoring is enabled with <code>spec.logMonitoring: {}</code> but resource configuration goes under <code>spec.templates.logMonitoring</code>. That template configures the standalone <strong>Kubernetes Log module</strong>: <em>&quot;The Kubernetes Log module is used in combination with Kubernetes platform monitoring or Application observability, whereas the OneAgent Log module is used as part of Full-Stack observability.&quot;</em> With <code>cloudNativeFullStack</code>, <em>&quot;The OneAgent running on the node already includes the OneAgent Log module. To enable log monitoring, you only need to add the spec.logMonitoring: {} section to your DynaKube custom resource.&quot;</em></p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/k8s-log-monitoring">Kubernetes log monitoring (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>OTel Collector and Log Monitoring Sizing Guide</h3>
 <table>

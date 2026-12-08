@@ -1,6 +1,6 @@
 # K8S-09: Troubleshooting Kubernetes Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 9 of 14 | **Created:** January 2026 | **Last Updated:** 12/07/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 9 of 14 | **Created:** January 2026 | **Last Updated:** 12/08/2026
 
 ## Debugging Dynatrace Monitoring in Kubernetes
 When monitoring doesn't work as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic procedures, and resolution steps for Dynatrace Kubernetes monitoring.
@@ -56,7 +56,7 @@ Quick Symptom Guide (first place to look when each symptom appears):
 | No app traces | Injection webhook + namespaceSelector match labels |
 | Partial data | The cluster's Kubernetes monitoring settings |
 | Operator CrashLoop | Operator logs + token scopes + RBAC ClusterRole |
-| Logs missing | spec.logMonitoring: {} + templates.logMonitoring resources |
+| Logs missing | spec.logMonitoring: {} (full-stack: the OneAgent Log module); the standalone Kubernetes Log module also needs templates.logMonitoring |
 For environments where SVG doesn't render
 -->
 

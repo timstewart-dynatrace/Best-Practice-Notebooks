@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-99: Best Practice Summary and Health-Check Checklist</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 99 — Best Practice Summary and Health-Check Checklist | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 99 — Best Practice Summary and Health-Check Checklist | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -510,6 +510,103 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<p><a id="before-expand"></a></p>
+<h3>3.1 Before You Expand</h3>
+<p>Adding nodes or ActiveGates changes the cluster's layout, so the review above applies again. The checks below are the ones a scale-out depends on. Run them before the first new node or ActiveGate goes in, and keep the answers with the change record.</p>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Check</th>
+<th>Good looks like</th>
+<th>Notebook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Load</td>
+<td>Peak load per sizing dimension</td>
+<td>Per-minute peaks for host units, Full-Stack OneAgents and user actions, read from the self-monitoring metrics over a representative period. The dimension that reaches its limit first is identified, because <em>&quot;Both columns are limits, so check which one your environment reaches first.&quot;</em></td>
+<td>DTM-15 §2, §5.3; DTM-16 §8.2 for a second cluster</td>
+</tr>
+<tr>
+<td>Lever</td>
+<td>What is actually constrained</td>
+<td>The signal is named (sustained adaptive load reduction, the scale-out event, ActiveGate saturation, or disk) and the lever matches it</td>
+<td>DTM-15 §3, §3.1</td>
+</tr>
+<tr>
+<td>Headroom</td>
+<td>The new size, with a node lost</td>
+<td>Typical load at the new size leaves one-third headroom (<em>&quot;Plan for a processing capacity one-third higher than typical utilization.&quot;</em>), and the survivors carry it with one node down</td>
+<td>DTM-15 §4</td>
+</tr>
+<tr>
+<td>Eligibility</td>
+<td>Each new host</td>
+<td><em>&quot;Have the same hardware configuration&quot;</em>, <em>&quot;Synchronize with NTP&quot;</em>, <em>&quot;Have a network latency between nodes of 10 ms or less&quot;</em>, <em>&quot;Have matching Dynatrace Managed system user and group identifiers on all nodes&quot;</em></td>
+<td>DTM-15 §7</td>
+</tr>
+<tr>
+<td>Disk</td>
+<td>Each new node's volumes</td>
+<td>At or above the calculated minimum (<em>&quot;Anything below the calculated minimum is a misconfiguration.&quot;</em>), with the same partition sizes as the other nodes</td>
+<td>DTM-15 §7</td>
+</tr>
+<tr>
+<td>Cluster health</td>
+<td>Starting point</td>
+<td>Every node <code>RUNNING</code> and <code>UN</code>. Time is budgeted to add nodes one at a time (<em>&quot;You can't add more Cluster nodes until synchronization completes.&quot;</em>) and for one Cassandra cleanup after the last node</td>
+<td>DTM-11 §5, DTM-12 §7</td>
+</tr>
+<tr>
+<td>Rack layout</td>
+<td>Rack-aware clusters</td>
+<td>Three racks, <em>&quot;Each rack holds at least three nodes.&quot;</em> Each new node's rack is agreed in advance, and placement confirmed with Dynatrace support</td>
+<td>DTM-01 §4, DTM-12 §10</td>
+</tr>
+<tr>
+<td>Premium HA</td>
+<td>Two data centers</td>
+<td>Both sites grow together: <em>&quot;Size both data centers symmetrically, with the same number of nodes and the same hardware, including disk storage, in each.&quot;</em></td>
+<td>DTM-01 §4, DTM-06 §9</td>
+</tr>
+<tr>
+<td>Backup</td>
+<td>Before and after</td>
+<td>A recent successful backup before the first node. The restore kit is updated for the new node count, because a restore targets <em>&quot;the same number of nodes as the backed-up Managed Cluster whenever possible.&quot;</em></td>
+<td>DTM-16 §4</td>
+</tr>
+<tr>
+<td>Release level</td>
+<td>Cluster version</td>
+<td>Inside &quot;Currently supported&quot;. In community practice, no cluster update is scheduled inside the expansion window</td>
+<td>DTM-16 §6</td>
+</tr>
+<tr>
+<td>ActiveGates</td>
+<td>Capacity and versions</td>
+<td>Each pool stays under <em>&quot;50% CPU and 80% memory&quot;</em> with one ActiveGate down. Update mode and target version are set, and a manually updated pool is on one version, because <em>&quot;Downgrade is prohibited&quot;</em>. Cluster ActiveGates are within five versions</td>
+<td>DTM-04 §4, §7, §8</td>
+</tr>
+<tr>
+<td>Follow-ups</td>
+<td>Planned, not remembered</td>
+<td>Load balancer targets (<em>&quot;This list needs to be updated after node join or removal.&quot;</em>), the Log Monitoring ingest limit, and environment quotas if load moves between environments</td>
+<td>DTM-15 §6, §7</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements">Hardware requirements (DT docs)</a> — <em>&quot;Both columns are limits, so check which one your environment reaches first.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability">Single-cluster high availability (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node">Add a cluster node (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness">Rack awareness (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster">Backup and restore a cluster (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/configuration/set-up-load-balancer">Set up load balancer (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements">Linux ActiveGate hardware and system requirements (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate">Update ActiveGate (DT docs)</a></sub></li>
+<li><sub><strong>Derived:</strong> the checklist gathers each documented precondition of a node or ActiveGate addition into one place. &quot;Confirm rack placement with support&quot; reflects that the add-node page doesn't describe rack placement. &quot;No cluster update in the expansion window&quot; is community practice.</sub></li>
+</ul>
+</blockquote>
 <p><a id="not-emailed"></a></p>
 <h2>4. Signals That Never Email You</h2>
 <p>Cluster events appear in the CMC <strong>Events</strong> list, and the docs' event table gives each one an email column. These are the ones in this series whose email column is <strong>No</strong>, grouped by layer. None of them will reach you unless someone reads the Events list:</p>

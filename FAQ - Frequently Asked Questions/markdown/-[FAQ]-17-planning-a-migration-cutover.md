@@ -1,6 +1,8 @@
 # FAQ-17: How Do I Plan a Migration Cutover?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 17 — Planning a Migration Cutover | **Created:** July 2026 | **Last Updated:** 11/30/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 17 — Planning a Migration Cutover | **Created:** July 2026 | **Last Updated:** 12/08/2026
+
+> **Applies to: Dynatrace SaaS, with Dynatrace Managed as a migration source.** The DQL checks run on SaaS. For a Managed source, take the "before" inventory from the Managed API, as the *Managed → SaaS* step explains.
 
 ## Overview
 

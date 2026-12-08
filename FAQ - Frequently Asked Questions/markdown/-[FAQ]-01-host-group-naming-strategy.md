@@ -1,6 +1,8 @@
 # FAQ-01: Why you need a good Host Group naming strategy
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 01 — Host Group Naming Strategy | **Created:** May 2026 | **Last Updated:** 10/02/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 01 — Host Group Naming Strategy | **Created:** May 2026 | **Last Updated:** 12/08/2026
+
+> **Applies to: Dynatrace SaaS.** Written for the latest Dynatrace, where host-group dimensions belong in primary Grail tags.
 
 ## Overview
 

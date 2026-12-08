@@ -1,6 +1,6 @@
 # AIOPS-05: AI Models — Causal, Predictive, and Generative
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -26,7 +26,7 @@ For environments where SVG doesn't render
 ## Table of Contents
 
 1. [The Three Model Categories Recap](#categories)
-2. [Causal Correlation Analysis](#causal)
+2. [Causal AI Root Cause Analysis](#causal)
 3. [Predictive AI — Baselines and Forecasts](#predictive)
 4. [Seasonal Baseline](#seasonal)
 5. [Generative Models — Where They Live](#generative)
@@ -50,15 +50,15 @@ For environments where SVG doesn't render
 | Category | What it does | Where it runs | Configurable? |
 |----------|--------------|---------------|---------------|
 | **Causal** | Topology-aware root cause | Davis backend | No (Smartscape itself is the configuration) |
-| **Predictive** | Baselines, forecasts, novelty | Davis analyzer engine | Yes — sensitivity, lookback, scope |
+| **Predictive** | Baselines, forecasts, novelty | Davis analyzer engine | Yes — sensitivity, sliding window, scope |
 | **Generative** | LLM-backed Assist & summaries | Enterprise-vendor LLMs (Azure AI, AWS Bedrock) via Dynatrace; DQL generation uses a custom Dynatrace model | Limited — you can't swap the LLM |
 
 Three different model families. Three different architectural approaches. Treat them differently.
 
-> <sub>**Sources:** [AI models (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-intelligence-ai-models) — *"Dynatrace Intelligence uses specialized AI models to analyze your environment and provide actionable insights."* It lists causal correlation, predictive AI and seasonal baseline under anomaly detection models, and DQL generation under generative AI models.</sub>
+> <sub>**Sources:** [AI models (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-intelligence-ai-models) — *"Dynatrace Intelligence uses specialized AI models to analyze your environment and provide actionable insights."* It lists causal correlation, predictive AI and seasonal baseline under anomaly detection models, and DQL generation under generative AI models. [Auto-adaptive thresholds (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold) — *"Another important parameter for dynamic thresholds is the sliding window that is used to compare current measurements against the calculated threshold."*</sub>
 
 <a id="causal"></a>
-## 2. Causal Correlation Analysis
+## 2. Causal AI Root Cause Analysis
 
 **The single biggest differentiator** of Dynatrace AI vs. correlation-based AIOps tools.
 
@@ -70,7 +70,7 @@ Causal AI does not run a statistical model over symptom signals to guess at co-o
 
 **Operator's job:** make Smartscape complete. Tag entities, instrument every service, declare custom dependencies where auto-discovery doesn't reach.
 
-> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities"*</sub>
+> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities"*, [Root cause analysis (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/root-cause-analysis) — *"Dynatrace Intelligence causal AI root cause analysis automatically evaluates all captured and ingested information"*</sub>
 
 <a id="predictive"></a>
 ## 3. Predictive AI — Baselines and Forecasts
@@ -92,11 +92,13 @@ Predictive AI is a **family of statistical models** wrapped as Davis analyzers. 
 All five accept a `timeseries` query as input. Their output is a structured analyzer result — anomaly intervals, forecast bands with confidence intervals, novelty flags. Embeddable in workflows for scheduled analysis.
 
 **Configuration knobs:**
-- *Lookback window* (how far back is "learned")
+- *Sliding window* (how many violating minutes within the window raise an event; up to 60 minutes)
 - *Sensitivity* (how aggressive to be about flagging anomalies)
 - *Scope* (per-entity, per-dimension, global)
 
-Tuning these is the difference between alert fatigue and silent failure.
+Tuning these is the difference between alert fatigue and silent failure. The reference window (how far back is "learned") is not a knob: the model pages give a fixed span, the last seven days for auto-adaptive thresholds and the last 14 days for seasonal baseline.
+
+> <sub>**Sources:** [Auto-adaptive thresholds (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold) — *"The reference values for threshold calculation are the metric data values over the last seven days."*, *"You can set the sliding window to a maximum of 60 minutes."*, [Seasonal baseline (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline) — *"The seasonal baseline model uses the metric values for each minute during the last 14 days as the reference for the baseline calculation."*</sub>
 
 <a id="seasonal"></a>
 ## 4. Seasonal Baseline

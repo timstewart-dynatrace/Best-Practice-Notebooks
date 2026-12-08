@@ -1,6 +1,6 @@
 # DTM-16: Backup, Upgrade, and Disaster Recovery
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/07/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/08/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -216,6 +216,8 @@ Two conditions apply. *"To transfer responsibility to another DC, it must be hea
 - **During the outage:** *"To avoid data inconsistency while a DC is unavailable, shut down the Dynatrace Server service on all Cluster nodes in the affected DC. Start the services only when network connectivity is stable again."*
 - **Past 72 hours:** *"After 72 hours, Mission Control marks the Managed Cluster as not repaired after failover. Such a Managed Cluster is not reliable."* The data center must then be rebuilt, either from the surviving data center (*Rebuild data center*) or from backup (*Recover from a backup*). Both are long, Cluster-API-driven procedures.
 
+**Premium High Availability end to end** — requirements, sizing, the migration, two-site operations and a readiness checklist — is in DTM-06.
+
 > <sub>**Sources:** [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-data-center), [Rebuild data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rebuild-data-center), [Recover from a backup (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-backup).</sub>
 
 <a id="recovery-paths"></a>
@@ -252,6 +254,61 @@ The second cluster also has its own backups, versions and certificates, so the r
 
 > <sub>**Sources:** [Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Multi-data center failover (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/failover), [Recover from another data center (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/recover-from-data-center), [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console).</sub>
 
+### 8.2 Sizing a second cluster to carry production
+
+This subsection is about a **second, independent cluster**, not Premium HA. A Premium HA cluster keeps both data centers in one cluster, sized together (§7). A second cluster is a cluster of its own. After a failover it takes the primary's traffic on top of its own load, and it has to stay healthy while doing so, including losing one of its own nodes.
+
+**Combine the loads one sizing dimension at a time.** The hardware guide sizes a node on three limits: *"Max host units"*, *"Max Full-Stack OneAgents"* and *"Peak user actions/min"*. It adds: *"Both columns are limits, so check which one your environment reaches first."* So add the primary's figure to the second cluster's own figure in each column separately. Then divide by the per-node limit for the node size you run. The column with the highest result decides the node count.
+
+| Node size | Max host units | Max Full-Stack OneAgents | Peak user actions/min |
+|-----------|----------------|--------------------------|-----------------------|
+| Small | 300 | 100 | 10,000 |
+| Medium | 600 | 250 | 25,000 |
+| Large | 1,250 | 500 | 50,000 |
+| XLarge | 2,500 | 800 | 100,000 |
+
+**Then apply the two headroom checks to the combined load:**
+
+1. **One-third headroom.** *"Plan for a processing capacity one-third higher than typical utilization."* Typical combined load stays at or below three-quarters of the cluster's capacity.
+2. **One lost node.** *"If a node fails, the NGINX load balancer automatically redirects all OneAgent traffic to the remaining working nodes."* The survivors, *n − 1* nodes, must carry the combined load (DTM-15 §4.1).
+
+Two losses are a different matter. *"The loss of two or more nodes might affect Managed Cluster performance and availability"*, so a two-loss calculation shows load only. It is not a promise that the cluster stays up.
+
+**Take peaks, not averages.** The user-actions column is a peak per minute. Measure it, and the other two, from the self-monitoring metrics, for example `dsfm:server.rum.action_count` (*"number of user actions"*) and `dsfm:cluster.oneagent.agent_modules` (*"number of monitored hosts"*), over a representative period on both clusters (DTM-15 §5.3). The docs give no percentile to size on. In community practice, teams size on the 95th percentile of the per-minute peaks and confirm that the 99th still fits with one node lost. Verify the approach against your own load. Adding the two clusters' peaks assumes they coincide, which is the safe assumption for a failover that may happen in the busiest hour.
+
+**Quotas move with the load.** Production's environments on the second cluster need quotas sized for production's hosts and sessions. *"Once any one of these limits is consumed, the respective monitoring will no longer be available"* (DTM-15 §6). With Log Monitoring, also update the cluster's ingest limit after the hardware change: *"Update the Managed Cluster ingest limit via Cluster Management Console or REST API whenever hardware changes."*
+
+**Worked example.** *All figures are invented, round numbers.* The second cluster runs Medium nodes.
+
+| | Host units | Full-Stack OneAgents | Peak user actions/min (p95 / p99) |
+|---|---|---|---|
+| Second cluster's own load | 400 | 150 | 8,000 / 10,000 |
+| Primary's load, after failover | 1,800 | 600 | 40,000 / 46,000 |
+| **Combined** | **2,200** | **750** | **48,000 / 56,000** |
+| Nodes at 100% (combined ÷ Medium limit) | 3.7 | 3.0 | 1.9 / 2.2 |
+
+Host units decide the count here. With all nodes up and no headroom, the cluster needs four nodes.
+
+| Second-cluster size | Combined host-unit load, all nodes up | One node lost | Two nodes lost (load only) | Verdict |
+|---|---|---|---|---|
+| 3 Medium (today) | about 122% | about 183% | — | Can't take production even with every node up |
+| 5 Medium | about 73% | about 92% | about 122% | Minimum: meets one-third headroom and survives one loss |
+| 6 Medium | about 61% | about 73% | about 92% | Meets both, with room for growth |
+
+The OneAgent and user-action columns stay well below their limits at five and six nodes. On six nodes, OneAgents are at 50% (750 of 1,500), or 60% with one node lost. User actions at p99 are at about 37% (56,000 of 150,000), or about 45% with one node lost. In this example the cluster grows from three nodes to six. Adding the nodes is DTM-15 §7 and DTM-12 §7: one at a time, and Cassandra cleanup only after the last.
+
+**What the second cluster does not give you:**
+
+- **Production's history.** It holds only the data sent to it, under its own retention (§8.1). After a failover, trends start again from the switch.
+- **Production's traces.** Transaction storage is neither replicated nor backed up on either cluster (§2, DTM-10).
+- **A restore target.** Restoring production's backup is a separate path, with production's node count and installer version (§4). The second cluster's own backups restore at *its* node count, so growing it from three to six changes what its future restores need.
+
+> <sub>**Sources:**</sub>
+> - <sub>[Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements) — *"Both columns are limits, so check which one your environment reaches first."*</sub>
+> - <sub>[Single-cluster high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/single-cluster-high-availability) — *"The loss of two or more nodes might affect Managed Cluster performance and availability"*</sub>
+> - <sub>[Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments), [Self-monitoring metrics (DT docs)](https://docs.dynatrace.com/managed/analyze-explore-automate/metrics-classic/self-monitoring-metrics), [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster)</sub>
+> - <sub>**Derived:** the per-dimension combination applies the "both columns are limits" rule to the summed load. The worked example applies one-third headroom and the *u × n ÷ (n − 1)* survivor arithmetic from DTM-15 §4.1 to invented inputs, assuming even load spread. The p95/p99 method is community practice; the docs give no percentile.</sub>
+
 <a id="doc-gaps"></a>
 ## 9. What the Documentation Does Not Say
 
@@ -263,12 +320,13 @@ The second cluster also has its own backups, versions and certificates, so the r
 | Whether Session Replay data is backed up | Assume it isn't. It isn't in the documented scope (§2) |
 | A replacement procedure for a single failed node in a single-DC cluster | Remove the node and add a new one (DTM-12 §7) |
 | A standby arrangement between two independent clusters, or a way to keep their configuration in step | Treat the second cluster as a cluster in its own right and check it as in §8.1 |
+| A percentile, or a measurement window, to size a cluster's peak load on | Size on the 95th percentile of per-minute peaks and check the 99th with one node lost (§8.2, community practice) |
 
 **One conflict.** The Elasticsearch snapshot interval: the backup page says *"every two hours"*, while the *Pre-upgrade information* comparison table says *"Elasticsearch snapshots every 2 days"*. This series follows the backup page (DTM-13 §10). Confirm in CMC **Settings > Backup**.
 
 **One caution.** The backup-and-restore page was reworded on Oct 22, 2026 (*Updated on Oct 22, 2026*, read 11/10/2026). Read its procedure against your installed version.
 
-> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information). **Observed 10/01/2026:** the first three gaps were searched for across the Managed cluster operation and high-availability pages; none is filled. The standby row was added 10/29/2026 after the same pages and the [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console) page were re-read.</sub>
+> <sub>**Sources:** [Backup and restore a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/back-up-and-restore-a-cluster), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information). **Observed 10/01/2026:** the first three gaps were searched for across the Managed cluster operation and high-availability pages; none is filled. The percentile row was added 12/08/2026 after the hardware page was re-read. The standby row was added 10/29/2026 after the same pages and the [Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console) page were re-read.</sub>
 
 <a id="recommendation"></a>
 ## 10. Recommended Approach
@@ -279,7 +337,8 @@ The second cluster also has its own backups, versions and certificates, so the r
 4. **Keep the restore kit ready:** node inventory, seed choice, matching UID:GID, and the installer version taken from the latest backup. After any restore, re-enable backups.
 5. **Let automatic updates run** in a weekly maintenance window, and plan around the two 24-hour waits.
 6. **Stay inside the supported releases.** Treat the "Currently supported" column as the deadline.
-7. **On Premium HA, know your 72 hours.** Stop the Server service in a failed data center, bring it back while it's still inside 72 hours, and treat anything longer as a rebuild.
+7. **Size a second cluster for production plus its own load,** per dimension, with one-third headroom and one node lost (§8.2).
+8. **On Premium HA, know your 72 hours.** Stop the Server service in a failed data center, bring it back while it's still inside 72 hours, and treat anything longer as a rebuild.
 
 <a id="summary"></a>
 ## 11. Summary and Next Steps

@@ -148,7 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-13: How Do Dynatrace Injection and OpenShift SCCs Interact? (seccomp, anyuid, and the Operator 1.9.0 Change)</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 13 — Dynatrace Injection and OpenShift SCCs: seccomp, anyuid, and the Operator 1.9.0 Change | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 13 — Dynatrace Injection and OpenShift SCCs: seccomp, anyuid, and the Operator 1.9.0 Change | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+</blockquote>
+<blockquote>
+<p><strong>Applies to: Dynatrace SaaS.</strong> Written and checked against SaaS; not checked against Dynatrace Managed.</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A recurring incident pattern on OpenShift: after upgrading Dynatrace Operator to <strong>v1.9.0+</strong>, pods that previously ran fine under the <strong><code>anyuid</code></strong> SCC are rejected at admission with <code>Forbidden: seccomp may not be set</code> — before they are even scheduled. Nothing crashed and no Dynatrace component errored; the pods simply stopped being admitted, which is why the break often surfaces first in production restarts.</p>

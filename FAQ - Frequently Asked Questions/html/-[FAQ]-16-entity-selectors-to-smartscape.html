@@ -150,6 +150,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 16 — Migrating Classic Entity Selectors to Smartscape | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
+<blockquote>
+<p><strong>Applies to: Dynatrace SaaS</strong> with Grail and Smartscape on Grail.</p>
+</blockquote>
 <h2>Overview</h2>
 <p><code>dt.entity.*</code>, <code>classicEntitySelector()</code>, <code>entityName()</code>, and <code>entityAttr()</code> are deprecated in favour of Smartscape — <code>smartscapeNodes</code>, <code>smartscapeEdges</code>, and <code>traverse</code>. The legacy forms still run, but they are on a support window rather than open-ended: SaaS 1.334 (rollout from 03/10/2026) states that classic queries <em>&quot;remain fully supported for the next year&quot;</em>. There is no published removal date yet, so plan the migration inside that window rather than waiting for something to break.</p>
 <p><strong>The most common mistake is not a syntax error.</strong> It is reaching for Smartscape when the query never needed an entity lookup in the first place. A metrics or logs query filtered by an entity condition can usually resolve that condition to a raw dimension on the data itself — no topology lookup, no subquery, less scanned data. Smartscape is the fallback for that shape, not the default.</p>

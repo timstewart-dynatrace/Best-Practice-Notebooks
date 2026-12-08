@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the WFLOW series (notebooks 01-09 and the WFLOW-94 and WFLOW-95 LABs) into tables of recommended starting settings, organized by category. Each best practice gives a concrete setting or value to start from, a priority rating, and the source notebook; adjust it to your environment.</p>
@@ -476,7 +476,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>3</td>
 <td>Slack only for Minor problems</td>
-<td><code>event.severity</code> 3, or unset: Slack #alerts-production; staging gets a daily digest. Problems can carry 4 or 5 when a Davis event processor sets that severity (SaaS 1.350); the <code>&gt;= 3</code> condition catches them</td>
+<td><code>event.severity</code> 3, or unset: Slack #alerts-production; staging gets a daily digest. Problems can carry 4 or 5 when a Davis event processor (shown as <strong>Alerts processor</strong> in OpenPipeline from <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">SaaS 1.351 (DT docs)</a>, staged rollout from 11/11/2026) sets that severity (SaaS 1.350); the <code>&gt;= 3</code> condition catches them</td>
 <td>Recommended</td>
 <td>WFLOW-04</td>
 </tr>

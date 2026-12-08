@@ -1,6 +1,6 @@
 # AIOPS-99: Series Summary
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -36,7 +36,7 @@ Closing notebook for the AIOPS series. Recaps the seven chapters, indexes the ca
 | AIOPS-02 | Anomaly Detection | Five mechanisms; pick by metric character, not by habit |
 | AIOPS-03 | Problems & RCA | `fetch dt.davis.problems`; topology completeness gates RCA quality |
 | AIOPS-04 | Davis CoPilot / Dynatrace Assist | Generative AI for DQL, summaries, explanations; not a replacement for tenant-specific knowledge |
-| AIOPS-05 | AI Models | Causal correlation, predictive baselines, generative LLM — three different model families |
+| AIOPS-05 | AI Models | Causal root cause analysis, predictive baselines, generative LLM — three different model families |
 | AIOPS-06 | Integrations & Agentic | Workflow AI tasks, MCP server, AutomationEngine; agentic in suggest-mode first |
 | AIOPS-07 | Putting It Together | Detect → Investigate → Remediate; capacity, incident, regression scenarios |
 

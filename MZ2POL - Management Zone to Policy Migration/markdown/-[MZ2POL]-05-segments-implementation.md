@@ -1,6 +1,6 @@
 # MZ2POL-05: Migrating Management Zone Filtering to Segments
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 12/07/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -579,8 +579,10 @@ Segments and Management Zones coexist, which makes a staged migration practical.
 > - The variable *"works reliably for up to 10,000 services"*, so split broad zones by cluster or region.
 >
 > The tutorial checks the result in **Services > Explorer (Early Access)** and does not mention the default Explorer.
+>
+> **The docs disagree on entity-ID variables.** The general [Variables in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables) page says *"Avoid replicating entity lookups through segment variables filtering on entity IDs."* The services tutorial is newer (published 10/07/2026) and specific to services, and it documents this variable build, so this notebook follows it for services. For other entity types, follow the general advice.
 
-> <sub>**Sources:** [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — published 10/07/2026; all quotes above.</sub>
+> <sub>**Sources:** [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — published 10/07/2026; all quotes above except the Variables one, [Variables in segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables) — *"Avoid replicating entity lookups through segment variables filtering on entity IDs."* **Derived:** the services tutorial is newer and more specific, so it is followed for services; the general advice applies to other entity types.</sub>
 
 The practical consequence: **do not delete the Management Zones when the segments go live.** Keep both running until the classic surfaces that depend on MZs are themselves retired or migrated. MZ2POL-06 covers the parallel-running period, cutover sequencing, and rollback; MZ2POL-07 covers post-cutover validation.
 
