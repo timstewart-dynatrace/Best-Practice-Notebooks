@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-05: How to manage ActiveGate updates on Dynatrace SaaS</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 05 — Managing ActiveGate Updates (SaaS) | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 05 — Managing ActiveGate Updates (SaaS) | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> Environment ActiveGates. Managed Cluster ActiveGates are out of scope.</p>
@@ -655,7 +655,7 @@ For environments where SVG doesn't render
 <li>Leave auto-update on for every AG; use update windows (not &quot;off&quot;) where a role needs a known time, and record an owner for any AG left on manual.</li>
 <li>Check the manual-mode AGs against your vulnerability-remediation SLA; where the SLA cannot be met, plan the second AG.</li>
 <li>If you automate Dynatrace Managed AG auto-update, check your request bodies against the API 1.344 change — <code>targetVersion</code> and <code>updateWindows</code> are gone from six Cluster API endpoints (§2), and API 1.350 (staged rollout from 11/04/2026) lists them again on the same six.</li>
-<li>Confirm auto-update is actually on for your ActiveGates — existing environments keep their earlier setting. Where it is off, confirm AG versions are at or ahead of the OneAgents behind them.</li>
+<li>Confirm auto-update is actually on for your ActiveGates — existing environments keep their earlier setting. Where it is off, update the ActiveGates before the OneAgents (§ 4), and check the release notes for any ActiveGate minimum that a OneAgent change names.</li>
 <li>Read <strong>FAQ-04</strong> for the OneAgent-side of the same problem, and <strong>FAQ-16 §2</strong> for why ActiveGate is the odd row in the classic-to-Smartscape mapping.</li>
 <li>Document AG roles, HA topology, and update policy alongside your host-group naming (see <strong>FAQ-01</strong>) and tagging strategy (see <strong>FAQ-02</strong>).</li>
 </ul>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-02: Browser Monitors</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Creating and Optimizing Browser-Based Synthetic Tests</h2>
 <p>This notebook covers browser monitors in Dynatrace, including single-URL monitors, browser clickpaths, and performance analysis using the latest Dynatrace platform capabilities.</p>
@@ -403,7 +403,7 @@ timeseries step_duration_ms = avg(dt.synthetic.browser.step.duration),
 <p>Authenticated journeys are the most requested clickpath and the most failure-prone. Section 3 covered the generic mechanics; this section walks the specific case end to end, because a login introduces three problems a public-page clickpath never hits: a secret has to come from somewhere safe, &quot;the page loaded&quot; is not the same as &quot;the user got in&quot;, and the credential will eventually rotate out from under the monitor.</p>
 <h3>4.1 Before you build: the account</h3>
 <p>Use a <strong>dedicated synthetic test account</strong>, never a real user's. A monitor running every 5 minutes from 10 locations is roughly 86,400 logins a month against that identity — enough to trip lockout policies, distort audit trails, and skew any product analytics keyed on user activity.</p>
-<p>Dynatrace enumerates three authentication mechanisms for single-URL browser monitors and clickpaths:</p>
+<p>Dynatrace enumerates three authentication mechanisms for browser monitors. HTTP and certificate authentication work in single-URL monitors and clickpaths; form-based login works in clickpaths only:</p>
 <table>
 <thead>
 <tr>
@@ -416,12 +416,12 @@ timeseries step_duration_ms = avg(dt.synthetic.browser.step.duration),
 <tr>
 <td><strong>Form-based (HTML)</strong></td>
 <td>Keystroke steps against the page's own fields</td>
-<td>The common case — this section's walkthrough</td>
+<td>The common case — this section's walkthrough. Clickpaths only: <em>&quot;Web form authentication is no longer supported for the single-URL browser monitors.&quot;</em></td>
 </tr>
 <tr>
 <td><strong>HTTP (basic, digest, NTLM, Negotiate/Kerberos)</strong></td>
 <td><code>Enable HTTP authentication</code> on the <strong>Navigate</strong> step</td>
-<td>Browser-native dialog, not a page form. Usernames accept <code>&lt;username&gt;</code> or <code>&lt;domain&gt;\&lt;username&gt;</code></td>
+<td>Browser-native dialog, not a page form. Usernames accept <code>&lt;username&gt;</code> or <code>&lt;domain&gt;\&lt;username&gt;</code>. <em>&quot;Negotiate (Kerberos) is supported for browser monitors executed in private locations&quot;</em>, not public ones</td>
 </tr>
 <tr>
 <td><strong>Certificate</strong></td>
@@ -587,7 +587,7 @@ Each execution starts with a clean cache and empty local storage, so no session 
 </ul>
 <p>In community practice, the single most common cause of a healthy login monitor going red overnight is credential rotation — the vault entry still holds the previous password. It is worth putting the synthetic test account on the same rotation calendar as the credential vault entry, so the two move together rather than one discovering the other has changed. Verify against your own rotation policy.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/general-information/synthetic-authentication">Supported authentication methods in Synthetic Monitoring (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/credential-vault">Credential vault (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/browser-monitors/browser-clickpath-events">Browser clickpath events (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-configure-browser-monitors/browser-clickpath-steps">Types of clickpath steps (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/browser-monitors/record-a-browser-clickpath">Record a browser clickpath (DT docs)</a>. Credential-portion behavior, Keystroke data-type labels, step-type limits, and validation targets confirmed at source 08/03/2026; validation targets and pass/fail evaluation re-read 09/28/2026 — <em>&quot;If pass criteria are not met (or fail criteria are met), the monitor/event fails and the execution is aborted.&quot;</em> <strong>Derived:</strong> § 4.4 pass/fail criterion pairing combines the documented validation targets with that pass/fail evaluation.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/general-information/synthetic-authentication">Supported authentication methods in Synthetic Monitoring (DT docs)</a> — <em>&quot;The HTTP authentication and certificate authentication methods are supported for both single-URL browser monitors and browser clickpaths&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/credential-vault">Credential vault (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/browser-monitors/browser-clickpath-events">Browser clickpath events (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-configure-browser-monitors/browser-clickpath-steps">Types of clickpath steps (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/synthetic-monitoring-classic/browser-monitors/record-a-browser-clickpath">Record a browser clickpath (DT docs)</a>. Credential-portion behavior, Keystroke data-type labels, step-type limits, and validation targets confirmed at source 08/03/2026; validation targets and pass/fail evaluation re-read 09/28/2026 — <em>&quot;If pass criteria are not met (or fail criteria are met), the monitor/event fails and the execution is aborted.&quot;</em> <strong>Derived:</strong> § 4.4 pass/fail criterion pairing combines the documented validation targets with that pass/fail evaluation.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Login clickpath — is every step running everywhere, and which step costs the most?
 // Smartscape fields: dt.entity.synthetic_location / dt.entity.synthetic_test on synthetic data are

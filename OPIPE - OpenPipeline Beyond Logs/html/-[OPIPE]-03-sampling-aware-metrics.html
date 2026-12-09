@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-03: Sampling-Aware Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Extracting Accurate Metrics from Sampled Trace Data</h2>
 <p>When distributed tracing uses sampling (head sampling, tail sampling, or adaptive sampling), only a fraction of spans are stored. Extracting metrics from these sampled spans requires special handling — a naive <code>count()</code> on sampled data gives you a fraction of reality, not the truth.</p>
@@ -418,7 +418,7 @@ fetch spans, from:-1h
 <li><strong>Source</strong>: Request root spans, <code>duration</code> field</li>
 <li><strong>Aggregation</strong>: Average, P50, P95, P99</li>
 <li><strong>Dimensions</strong>: <code>dt.service.name</code>, <code>http.route</code></li>
-<li><strong>Sampling-aware</strong>: No — duration distributions from sampled data are statistically representative</li>
+<li><strong>Sampling-aware</strong>: No, if sampling is uniform — duration distributions from a uniform sample are statistically representative. Under tail sampling or per-request-type rates (Adaptive Traffic Management), weight by multiplicity or compute per request type (section 1)</li>
 </ul>
 <pre><code class="language-dql">// RED: Request rate by service (from stored spans)
 fetch spans, from:-1h
@@ -570,7 +570,7 @@ timeseries request_count = sum(dt.service.request.count), from:-1h, by:{dt.smart
 <p><a id="cardinality-considerations"></a></p>
 <h2>6. Cardinality Considerations</h2>
 <p>Metric extraction creates new metric data points. The total number of data points (cardinality) is the product of all dimension values:</p>
-<pre><code>Cardinality = unique(dt.service.name) x unique(http.route) x unique(status_code) x ...
+<pre><code class="language-text">Cardinality = unique(dt.service.name) x unique(http.route) x unique(status_code) x ...
 </code></pre>
 <p><strong>Example</strong>: 50 services x 200 routes x 5 status codes = <strong>50,000 time series</strong></p>
 <h3>Cardinality Guardrails</h3>

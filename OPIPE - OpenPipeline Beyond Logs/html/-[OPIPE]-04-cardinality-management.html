@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-04: Cardinality Management</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 11/30/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Controlling Dimension Explosion Across All Scopes</h2>
 <p>Cardinality — the number of unique combinations of dimension values in your data — is the single biggest cost and performance driver in observability. High cardinality slows queries, inflates storage, and can cause metric data to be dropped entirely. OpenPipeline is the first line of defense: it lets you normalize, reduce, and manage cardinality <strong>before</strong> data reaches Grail.</p>
@@ -198,13 +198,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Cardinality</strong> is the number of unique combinations of values across the dimensions of your data.</p>
 <h3>A Simple Example</h3>
 <p>A metric with dimensions <code>dt.service.name</code> (50 services) and <code>http.route</code> (200 routes) produces:</p>
-<pre><code>50 x 200 = 10,000 unique time series
+<pre><code class="language-text">50 x 200 = 10,000 unique time series
 </code></pre>
 <p>Add <code>http.response.status_code</code> (5 values) and <code>k8s.namespace.name</code> (10 namespaces):</p>
-<pre><code>50 x 200 x 5 x 10 = 500,000 unique time series
+<pre><code class="language-text">50 x 200 x 5 x 10 = 500,000 unique time series
 </code></pre>
 <p>Now add <code>user.id</code> (100,000 unique users):</p>
-<pre><code>50 x 200 x 5 x 10 x 100,000 = 50,000,000,000
+<pre><code class="language-text">50 x 200 x 5 x 10 x 100,000 = 50,000,000,000
 </code></pre>
 <p>That is far past the 1 million per-metric dimension limit Metrics Classic enforces, and exactly the volatile-dimension configuration that Grail <em>&quot;may restrict or reject&quot;</em> (row below).</p>
 <h3>Impact of High Cardinality</h3>

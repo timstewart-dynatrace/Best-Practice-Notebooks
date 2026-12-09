@@ -1,6 +1,6 @@
 # FAQ-27: How Do I Get Microsoft 365 Audit Logs Into Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 27 — Microsoft 365 Audit Logs Into Dynatrace | **Created:** October 2026 | **Last Updated:** 12/09/2026
 
 > **Applies to: Dynatrace SaaS** with Grail and OpenPipeline.
 
@@ -101,7 +101,7 @@ For Exchange, SharePoint and OneDrive, Teams and the other workloads, and for DL
 There is one ready-made component. The `m365` receiver for the OpenTelemetry Collector polls the same Management Activity API. It is maintained in a Dynatrace GitHub repository and built into the Dynatrace Bindplane Distribution of the Collector. In v1.2.0 it reads only the first page of each content listing and shares one checkpoint across all content types; § 8.1 sets out where that matters and how to configure it safely. Whether you adopt it or build your own, you run and own the collector, and the rest of this entry is about doing that well.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Microsoft 365, Office 365 extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/microsoft-365-office-365) — *"The extension uses audit logs to count O365 service users."*; *"No change logs are recorded or exported by the extension."*; *"The extension runs on Dynatrace ActiveGate."*</sub>
+> - <sub>[Microsoft 365, Office 365 extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/microsoft-365-office-365) — *"The extension uses audit logs to count O365 service users and, optionally, report per-user service usage."*; *"No change logs are recorded or exported by the extension."*; *"The extension runs on Dynatrace ActiveGate and connects to your Microsoft 365 tenant using dedicated monitoring credentials."*</sub>
 > - <sub>[Forward Azure logs (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/ingest-telemetry/azure-logs-and-events/azure-logs) — *"Entra ID diagnostic settings are tenant-scoped, not subscription-scoped."*</sub>
 > - <sub>[Ingest Microsoft Entra ID sign-in logs (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/security-events-ingest/ingest-microsoft-entra-id)</sub>
 > - <sub>[m365receiver README (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/receiver/m365receiver/README.md)</sub>
@@ -136,18 +136,18 @@ Many organizations already forward Azure logs. Check before building anything:
 
 ```dql
 // Is Route A (Entra ID via Azure log forwarding) already delivering sign-ins?
-// Matches the routing condition of the built-in Entra ID bundle.
-// Control on the validation tenant (10/27/2026): cloud.provider == "azure" alone
-// returned 35,750 records in the same hour, so an empty result here means no
-// sign-in forwarding — not a broken query.
+// Uses the dynamic-route matching condition the Entra ID ingest page gives.
+// Control on the validation tenant (12/09/2026): cloud.provider == "azure" alone
+// returned 0 records in the last hour and 101,818 over 7 days. Run that control
+// first: an empty result here means no sign-in forwarding only when it returns rows.
 fetch logs, from:-1h
-| filter cloud.provider == "azure" and contains(content, "SignInLogs")
+| filter matchesValue(cloud.provider, "azure") and matchesPhrase(content, "\"SignInLogs\"")
 | summarize {records = count(), last_seen = takeMax(timestamp)}
 ```
 
-A non-zero count means sign-ins are arriving, and § 3.1 applies. Zero means one of three things — Route A is not set up, Entra ID's diagnostic setting does not include `SignInLogs`, or nothing is forwarding Azure logs at all. Run the query without the `contains` clause to tell the last one apart.
+A non-zero count means sign-ins are arriving, and § 3.1 applies. Zero means one of three things — Route A is not set up, Entra ID's diagnostic setting does not include `SignInLogs`, or nothing is forwarding Azure logs at all. Run the query without the `matchesPhrase` clause to tell the last one apart.
 
-> <sub>**Sources:** [Troubleshooting the Management Activity API (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api) — *"audit logs for Microsoft Entra sign-in activities are ingested into the unified audit log from Microsoft Entra Event Hubs."*; [Ingest Microsoft Entra ID sign-in logs (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/security-events-ingest/ingest-microsoft-entra-id). **Derived:** § 3.1's leave-it-out rule combines Microsoft's statement that the API's sign-ins come from Entra ID's Event Hubs with the Dynatrace route that reads those Event Hubs directly.</sub>
+> <sub>**Sources:** [Troubleshooting the Management Activity API (Microsoft Learn)](https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api) — *"audit logs for Microsoft Entra sign-in activities are ingested into the unified audit log from Microsoft Entra Event Hubs."*; [Ingest Microsoft Entra ID sign-in logs (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/security-events-ingest/ingest-microsoft-entra-id) — matching condition `matchesValue(cloud.provider, "azure") AND matchesPhrase(content, "\"SignInLogs\"")`. **Derived:** § 3.1's leave-it-out rule combines Microsoft's statement that the API's sign-ins come from Entra ID's Event Hubs with the Dynatrace route that reads those Event Hubs directly.</sub>
 
 ---
 

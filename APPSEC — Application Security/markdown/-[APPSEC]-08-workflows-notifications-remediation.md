@@ -1,6 +1,6 @@
 # APPSEC-08: Workflows, Notifications and Remediation
 
-> **Series:** APPSEC — Application Security | **Notebook:** 8 of 10 | **Created:** June 2026 | **Last Updated:** 12/02/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 8 of 10 | **Created:** June 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -95,10 +95,10 @@ For programmatic changes, the IAM scope is `vulnerability-service:vulnerabilitie
 
 For regulated environments, security findings have remediation SLAs (e.g., Critical: 7 days, High: 30 days, Medium: 90 days). In community practice — borrowed from SLO burn-rate alerting — two complementary alerts are common; verify the pairing against your governance model:
 
-1. **Per-problem SLA breach** — fires when an individual problem crosses its deadline.
+1. **Per-vulnerability SLA breach** — fires when an individual vulnerability crosses its deadline.
 2. **Backlog burn-rate** — fires when the *rate of new high-severity findings* exceeds the *rate of remediation* for several days running, signaling the team can't keep up.
 
-Burn-rate alerts catch the systemic-overload pattern that per-problem alerts miss — a team can close every individual ticket on time and still be accumulating debt if new findings outpace remediation.
+Burn-rate alerts catch the systemic-overload pattern that per-vulnerability alerts miss — a team can close every individual ticket on time and still be accumulating debt if new findings outpace remediation.
 
 > <sub>**Softened:** the SLA tiers and the burn-rate pairing above are community practice, not Dynatrace defaults.</sub>
 

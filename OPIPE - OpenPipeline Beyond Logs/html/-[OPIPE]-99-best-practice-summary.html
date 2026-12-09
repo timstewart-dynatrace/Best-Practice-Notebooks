@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <p>Recommended starting settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -486,7 +486,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Run cardinality estimation before extraction</td>
-<td><code>countDistinct()</code> across proposed dimensions on 1h data — reject if &gt;100,000</td>
+<td><code>countDistinct()</code> across proposed dimensions on 1h data — in community practice, treat &gt;100,000 series as a red flag</td>
 <td>Critical</td>
 </tr>
 <tr>

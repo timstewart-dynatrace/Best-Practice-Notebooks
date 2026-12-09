@@ -1,6 +1,6 @@
 # SYNTH-03: HTTP Monitors
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 3 of 6 | **Created:** December 2025 | **Last Updated:** 12/04/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 3 of 6 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Lightweight API and Endpoint Monitoring
 This notebook covers HTTP monitors for API health checks, endpoint validation, and multi-step API workflows using the latest Dynatrace platform.
@@ -76,9 +76,9 @@ HTTP monitors execute lightweight HTTP requests without browser overhead:
 | Method | Use Case | Body |
 |--------|----------|------|
 | `GET` | Retrieve data | None |
-| `POST` | Create resource | Required |
-| `PUT` | Update resource | Required |
-| `PATCH` | Partial update | Required |
+| `POST` | Create resource | Optional |
+| `PUT` | Update resource | Optional |
+| `PATCH` | Partial update | Optional |
 | `DELETE` | Remove resource | Optional |
 | `HEAD` | Check existence | None |
 | `OPTIONS` | CORS preflight | None |
@@ -94,7 +94,7 @@ X-API-Key: <key>
 
 No `User-Agent` header is needed to identify the monitor: Dynatrace appends `DynatraceSynthetic/{version}` to every user agent, including a custom one. Set one only when the target requires it, and never put `DynatraceSynthetic/` in it, which is reserved for Dynatrace.
 
-> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified."*, *"Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use."*</sub>
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Even if you define a custom user agent, Dynatrace automatically appends DynatraceSynthetic/{version} to the user agent to make sure that synthetic monitoring traffic can be identified."*, *"Do not use DynatraceSynthetic/ in your custom user agent; this is reserved for Dynatrace use."*, *"You can send a payload with your POST, PUT, DELETE, and PATCH requests."*</sub>
 
 ```dql
 // List all HTTP monitors

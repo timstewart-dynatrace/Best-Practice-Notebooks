@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-10: Dashboards, Reporting and Governance</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>AppSec produces signal continuously — dashboards and governance turn that signal into decisions. This closing notebook covers the executive-facing dashboard composition, the cadence of the governance review, and the FinOps angle (RVA and RAP are DPS-billed per monitored GiB-hour, so cost follows where they are enabled).</p>
@@ -166,7 +166,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Table of Contents</h2>
 <ol>
 <li><a href="#dss-trend">Open Vulnerabilities by DSS Level — the Trend</a></li>
-<li><a href="#severity-mix">Open Problems by Severity</a></li>
+<li><a href="#severity-mix">Open Vulnerabilities by Risk Level</a></li>
 <li><a href="#mttr">MTTR by Team</a></li>
 <li><a href="#compliance-coverage">Compliance Framework Coverage</a></li>
 <li><a href="#cadence">Governance Cadence</a></li>
@@ -218,7 +218,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/vulnerabilities/concepts">Vulnerabilities concepts (DT docs)</a> — <em>&quot;This scoring system forms the foundation for the Dynatrace Security Score (DSS), which adds environmental context to help prioritize remediation.&quot;</em>; <a href="https://docs.dynatrace.com/docs/secure/application-security">Application Security (DT docs)</a> — <em>&quot;the DSS will be the same as the CVSS base score&quot;</em> in Infrastructure Monitoring deployments (both re-read 09/18/2026); <a href="https://docs.dynatrace.com/docs/secure/threat-observability/migrate-security-events-storage">Migrate to the new security.events bucket setup (DT docs)</a> for the 1.353 retention change (read 12/01/2026). <strong>Derived:</strong> the cross-tenant caution follows from DSS falling back to the CVSS base score in Infrastructure Monitoring.</sub></p>
 </blockquote>
 <p><a id="severity-mix"></a></p>
-<h2>2. Open Problems by Severity</h2>
+<h2>2. Open Vulnerabilities by Risk Level</h2>
 <p>The underlying view: how many vulnerabilities are open right now, by DSS level? The query keeps the latest vulnerability-level snapshot per vulnerability, so each open vulnerability counts once however often RVA re-reports it.</p>
 <table>
 <thead>

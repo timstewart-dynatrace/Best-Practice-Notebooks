@@ -1,6 +1,6 @@
 # FAQ-26: What Metadata Should We Set, Where, and Why?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 26 — Metadata Strategy | **Created:** October 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 26 — Metadata Strategy | **Created:** October 2026 | **Last Updated:** 12/09/2026
 
 > **Applies to: Dynatrace SaaS** with Grail, Smartscape on Grail and OpenPipeline.
 
@@ -153,7 +153,7 @@ Every producer has its own enrichment surface, its own precedence rules and its 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Producer | Version floor | Inherited automatically | primary_tags at source | Special fields at source | Where you configure it |
 |---|---|---|---|---|---|
-| OneAgent | OneAgent 1.333+ | Host group, Kubernetes, cloud IDs | Host tags, DT_TAGS | Host tags, DT_TAGS | oneagentctl, installer, central rules |
+| OneAgent | OneAgent 1.333+ (plan on 1.337+ for `primary_tags.*` and `dt.security_context`, § 5.1) | Host group, Kubernetes, cloud IDs | Host tags, DT_TAGS | Host tags, DT_TAGS | oneagentctl, installer, central rules |
 | Kubernetes | Operator 1.10+ (workload-level annotations: Operator 1.11.0+, ActiveGate 1.347+; Primary tag target: Dynatrace 1.348+, ActiveGate 1.345+) | Cluster, namespace | Labels, annotations | Labels, annotations | Central rules, metadata.dynatrace.com annotations, DynaKube |
 | OpenTelemetry | SDK or Collector | Only via OneAgent or Operator | Resource attributes | Resource attributes | OTEL_RESOURCE_ATTRIBUTES, Collector processor |
 | Cloud connections | Dynatrace 1.348+ | Account, region | Via OpenPipeline (for now) | Central configuration | Ingest enrichment configuration |

@@ -1,6 +1,6 @@
 # OPIPE-99: Best Practice Summary
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 Recommended starting settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -101,7 +101,7 @@ Recommended starting settings for OpenPipeline beyond logs — spans, metrics, e
 | Cardinality budget: SLO metrics (community practice) | <1,000 series, max 2-3 dimensions | Recommended |
 | Cardinality budget: operational metrics (community practice) | <10,000 series, max 3-4 dimensions | Recommended |
 | Cardinality budget: exploratory metrics (community practice) | <50,000 series, max 4-5 dimensions | Recommended |
-| Run cardinality estimation before extraction | `countDistinct()` across proposed dimensions on 1h data — reject if >100,000 | Critical |
+| Run cardinality estimation before extraction | `countDistinct()` across proposed dimensions on 1h data — in community practice, treat >100,000 series as a red flag | Critical |
 | Bucket continuous values into tiers | Duration: <100ms=fast, 100-500ms=normal, 500ms-2s=slow, >2s=very_slow | Recommended |
 | Hashing pseudonymizes PII (salt it) but does NOT reduce cardinality | An unsalted hash of an IP or email can be reversed by enumeration — use a secret salt or drop the field. 100K emails → 100K hashes: use removal/grouping to reduce | Recommended |
 

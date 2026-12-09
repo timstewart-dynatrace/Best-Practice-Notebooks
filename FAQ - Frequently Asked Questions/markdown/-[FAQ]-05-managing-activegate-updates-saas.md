@@ -1,6 +1,6 @@
 # FAQ-05: How to manage ActiveGate updates on Dynatrace SaaS
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 05 — Managing ActiveGate Updates (SaaS) | **Created:** May 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 05 — Managing ActiveGate Updates (SaaS) | **Created:** May 2026 | **Last Updated:** 12/09/2026
 
 > **Applies to: Dynatrace SaaS** Environment ActiveGates. Managed Cluster ActiveGates are out of scope.
 
@@ -411,7 +411,7 @@ ActiveGate update management is operationally distinct from OneAgent update mana
 - Leave auto-update on for every AG; use update windows (not "off") where a role needs a known time, and record an owner for any AG left on manual.
 - Check the manual-mode AGs against your vulnerability-remediation SLA; where the SLA cannot be met, plan the second AG.
 - If you automate Dynatrace Managed AG auto-update, check your request bodies against the API 1.344 change — `targetVersion` and `updateWindows` are gone from six Cluster API endpoints (§2), and API 1.350 (staged rollout from 11/04/2026) lists them again on the same six.
-- Confirm auto-update is actually on for your ActiveGates — existing environments keep their earlier setting. Where it is off, confirm AG versions are at or ahead of the OneAgents behind them.
+- Confirm auto-update is actually on for your ActiveGates — existing environments keep their earlier setting. Where it is off, update the ActiveGates before the OneAgents (§ 4), and check the release notes for any ActiveGate minimum that a OneAgent change names.
 - Read **FAQ-04** for the OneAgent-side of the same problem, and **FAQ-16 §2** for why ActiveGate is the odd row in the classic-to-Smartscape mapping.
 - Document AG roles, HA topology, and update policy alongside your host-group naming (see **FAQ-01**) and tagging strategy (see **FAQ-02**).
 

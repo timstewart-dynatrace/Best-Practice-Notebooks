@@ -1,6 +1,6 @@
 # OPIPE-04: Cardinality Management
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 11/30/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Controlling Dimension Explosion Across All Scopes
 
@@ -45,19 +45,19 @@ For bucket-level cost controls, see **OPLOGS-04: Buckets & Data Governance**. Fo
 
 A metric with dimensions `dt.service.name` (50 services) and `http.route` (200 routes) produces:
 
-```
+```text
 50 x 200 = 10,000 unique time series
 ```
 
 Add `http.response.status_code` (5 values) and `k8s.namespace.name` (10 namespaces):
 
-```
+```text
 50 x 200 x 5 x 10 = 500,000 unique time series
 ```
 
 Now add `user.id` (100,000 unique users):
 
-```
+```text
 50 x 200 x 5 x 10 x 100,000 = 50,000,000,000
 ```
 

@@ -979,7 +979,7 @@ data record(box.event_id = "evt-001", box.event_type = "LOGIN"),
      record(box.event_id = "evt-001", box.event_type = "LOGIN"),
      record(box.event_id = "evt-002", box.event_type = "DOWNLOAD"),
      record(box.event_id = "evt-003", box.event_type = "SHIELD_ALERT")
-| summarize {ingested = count(), unique = countDistinct(box.event_id)}
+| summarize {ingested = count(), unique = countDistinctExact(box.event_id)}
 | fieldsAdd duplicates = ingested - unique
 | fieldsAdd duplicate_pct = round(100.0 * duplicates / ingested, decimals: 1)
 ```
