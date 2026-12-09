@@ -1,6 +1,6 @@
 # IAM-02: SSO and Authentication Configuration
 
-> **Series:** IAM — IAM Administration | **Notebook:** 2 of 12 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 2 of 12 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Setting Up Enterprise Authentication
 Single Sign-On (SSO) is the foundation of enterprise IAM. Configure SSO before setting up groups, policies, or user provisioning. This notebook covers SAML configuration, IdP integration, and authentication best practices.
@@ -232,10 +232,10 @@ Configure Dynatrace to accept SAML assertions from your IdP.
 |--------|----------------|-------|
 | **Sign the whole SAML response** | Required | Signing only the assertion is not enough — the IdP must sign the entire message |
 | **Encrypt assertions** | Not supported | Leave assertion encryption off in the IdP |
-| **Sign requests** | Optional | SP signs auth requests |
+| **Sign requests** | Optional | With Microsoft Entra ID, if *Signature Verification* is enabled on the Dynatrace application, IdP-initiated sign-in (for example from the M365 app launcher) fails; users sign in from the Dynatrace environment URL, or Signature Verification is disabled |
 | **Allow IdP-initiated** | Optional | Supported, with RelayState |
 
-> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed"*, *"No assertion encryption."*, *"Yes, both IdP-initiated sign-in and RelayState are supported."*</sub>
+> <sub>**Sources:** [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"The entire SAML message must be signed"*, *"No assertion encryption."*, *"Yes, both IdP-initiated sign-in and RelayState are supported."*, *"the user tried to sign in to Dynatrace by IdP-initiated login (via M365 app launcher) while the Azure application had Signature Verification enabled"*, *"Users need to use the Dynatrace environment URL to sign in to Dynatrace"*, *"Signature Verification needs to be disabled"*</sub>
 
 <a id="attribute-mapping"></a>
 ## 5. Attribute Mapping

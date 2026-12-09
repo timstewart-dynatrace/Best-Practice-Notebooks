@@ -1,6 +1,6 @@
 # K8S-04: Cluster Health Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/08/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Deep-Dive into Kubernetes Cluster Metrics
 Cluster health monitoring provides visibility into the infrastructure layer of Kubernetes: nodes, control plane, and cluster-wide resources. This notebook covers key metrics, thresholds, and DQL queries for proactive cluster management.
@@ -228,6 +228,8 @@ timeseries diskUsed = avg(dt.host.disk.used.percent), from:-1h, by:{dt.entity.ho
 For environments where SVG doesn't render
 -->
 
+> <sub>**Sources:** [Reserve Compute Resources for System Daemons (kubernetes.io)](https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/) — *"Pods can consume all the available capacity on a node by default."*, *"kubeReserved is meant to capture resource reservation for kubernetes system daemons like the kubelet"*, *"systemReserved is meant to capture resource reservation for OS system daemons"*. **Derived:** the diagram's System Reserved band has no upstream default size.</sub>
+
 > **Capacity planning across ActiveGate 1.343 / 1.345 upgrades:** the request and limit metrics — `dt.kubernetes.container.requests_cpu` / `requests_memory` and `limits_cpu` / `limits_memory` — **carry an effective pod value**: init containers are accounted for from ActiveGate 1.343, and pod-level `spec.resources` (Kubernetes 1.34+) and pod `overhead` from 1.345. The *Requested* line can therefore step at either upgrade — up for init containers, up or down for pod-level limits — while *Used* (`dt.kubernetes.container.cpu_usage`, `memory_working_set`) does not move. Read a trend spanning either boundary as **two series, not one** — otherwise the discontinuity reads as a genuine reservation increase and skews right-sizing conclusions. Full explanation: K8S-08 §2.
 
 ```dql
@@ -370,10 +372,11 @@ fetch events, from:-24h
 
 ```dql
 // Scheduling and placement failures — the pods that could not be placed
-// One open event is re-written about every 5 min under the same event.id, so it can repeat here.
+// One open event is re-written about every 5 min under the same event.id; dedup keeps its latest record.
 fetch events, from:-24h
 | filter event.provider == "KUBERNETES_EVENT"
 | filter dt.kubernetes.event.reason == "FailedScheduling"
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.cluster.name, k8s.namespace.name,
          dt.kubernetes.event.involved_object.kind,
          dt.kubernetes.event.involved_object.name,

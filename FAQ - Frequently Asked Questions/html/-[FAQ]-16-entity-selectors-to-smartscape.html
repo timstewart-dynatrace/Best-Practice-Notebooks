@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-16: How Do I Migrate Classic Entity Selectors to Smartscape?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 16 — Migrating Classic Entity Selectors to Smartscape | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 16 — Migrating Classic Entity Selectors to Smartscape | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail and Smartscape on Grail.</p>
@@ -524,7 +524,7 @@ smartscapeEdges &quot;*&quot;
 | summarize edge_count = count(), by:{type}
 | sort edge_count desc
 </code></pre>
-<p>On the validation tenant this returned 12 edge types, led by <code>belongs_to</code> (4,075), <code>runs_on</code> (2,237), <code>is_part_of</code> (1,875), <code>contains</code> (1,411), and <code>uses</code> (896), with <code>calls</code>, <code>routes_to</code>, <code>balances</code>, <code>is_attached_to</code>, <code>monitors</code>, <code>balanced_by</code>, and <code>is_assigned_to</code> behind them.</p>
+<p>On the validation tenant on 07/23/2026 this returned 12 edge types, led by <code>belongs_to</code> (4,075), <code>runs_on</code> (2,237), <code>is_part_of</code> (1,875), <code>contains</code> (1,411), and <code>uses</code> (896), with <code>calls</code>, <code>routes_to</code>, <code>balances</code>, <code>is_attached_to</code>, <code>monitors</code>, <code>balanced_by</code>, and <code>is_assigned_to</code> behind them.</p>
 <p><strong>Edge types are lowercase.</strong> Node types are uppercase (<code>&quot;HOST&quot;</code>), edge types are lowercase (<code>runs_on</code>). Passing <code>&quot;RUNS_ON&quot;</code> returns zero rows rather than an error — it parses, matches nothing, and looks exactly like a tenant with no such relationship.</p>
 <p>Now the traversal itself:</p>
 <pre><code class="language-dql">// Walk from processes to the hosts they run on.

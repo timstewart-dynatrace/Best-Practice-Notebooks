@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-07: Putting It Together — Detect, Investigate, Remediate</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The previous six notebooks each focused on one slice of Dynatrace Intelligence. This one composes them into the operational pattern most teams want from AIOps: <strong>Detect → Investigate → Remediate</strong>, with each phase backed by the right AI category.</p>
@@ -241,7 +241,7 @@ timeseries disk_used = avg(dt.host.disk.used.percent),
 <p><strong>Detect:</strong> auto-adaptive baseline on response time fires. Davis event lands in <code>dt.davis.events</code>.</p>
 <p><strong>Investigate:</strong> Causal AI groups the latency anomaly with related signals from downstream services. Problem appears in <code>dt.davis.problems</code> with root cause attributed to (say) a database. Dynatrace Assist composes the summary.</p>
 <p><strong>Remediate:</strong> WFLOW notifies on-call. On-call uses Assist to ask follow-up questions while reading the problem. If remediation is well-known (restart a pod, scale a deployment), the team triggers an AutomationEngine workflow with the right scope.</p>
-<pre><code class="language-dql">// Latency-related active problems and their root cause entities
+<pre><code class="language-dql">// Active slowdown and error problems and their root cause entities
 fetch dt.davis.problems, from:-2h
 | filter event.status == &quot;ACTIVE&quot;
 | filter event.category == &quot;SLOWDOWN&quot; or event.category == &quot;ERROR&quot;

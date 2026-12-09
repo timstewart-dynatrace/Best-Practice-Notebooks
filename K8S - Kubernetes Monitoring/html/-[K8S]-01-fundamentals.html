@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-01: Kubernetes Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Introduction to Kubernetes Observability with Dynatrace</h2>
 <p>Kubernetes introduces unique observability challenges: ephemeral workloads, dynamic scaling, complex networking, and multi-layer abstractions. Dynatrace provides comprehensive Kubernetes monitoring through the DynaKube operator, which deploys and manages monitoring components automatically.</p>
@@ -738,30 +738,16 @@ fetch events, from:-1h
 | limit 25
 </code></pre>
 <pre><code class="language-dql">// Pod restarts - find crashlooping workloads
-// Data object corrected 08/12/2026. Kubernetes events are NOT logs. This cell scraped
-// `fetch logs` for `log.source` containing &quot;kubernetes&quot; or for content substrings like &quot;BackOff&quot; —
-// no log.source matches, and kubelet event text is not in the log stream, so it returned nothing
-// while the cluster emitted 231,296 Kubernetes event records in the same window.
-// They arrive as `fetch events | filter event.provider == &quot;KUBERNETES_EVENT&quot;`, STRUCTURED:
-//   dt.kubernetes.event.reason            Unhealthy · BackOff · Killing · FailedScheduling ·
-//                                         FailedMount · BackoffLimitExceeded · EvictionThresholdMet …
-//   dt.kubernetes.event.message           the human-readable text
-//   status                                &quot;WARN&quot; for Kubernetes Warning events, &quot;INFO&quot; for Normal
-//   dt.kubernetes.event.involved_object.kind / .name
-//   dt.kubernetes.event.count / .first_seen / .last_seen
-//   plus k8s.cluster.name · k8s.namespace.name · k8s.pod.name · k8s.workload.name · k8s.node.name
-// NOTE: event.type is CUSTOM_INFO on every one of these — it is NOT &quot;Warning&quot;. The Warning/Normal
-// split is in status (&quot;WARN&quot; / &quot;INFO&quot;), not dt.kubernetes.event.important: over 30 days to 12/08/2026
-// every WARN event was &quot;true&quot; and INFO events were both &quot;true&quot; and &quot;false&quot;. Enumerate reasons with:
-//   fetch events, from:-24h | filter event.provider == &quot;KUBERNETES_EVENT&quot;
-//   | summarize n = countDistinctExact(event.id), by:{dt.kubernetes.event.reason} | sort n desc
-// Each open event is re-written about every 5 min under the same event.id with a cumulative
-// dt.kubernetes.event.count — count events with countDistinctExact(event.id), never count().
-fetch events, from:-24h
-| filter event.provider == &quot;KUBERNETES_EVENT&quot;
-| filter in(dt.kubernetes.event.reason, {&quot;BackOff&quot;, &quot;BackoffLimitExceeded&quot;, &quot;Killing&quot;})
-| summarize events = countDistinctExact(event.id), by:{k8s.namespace.name, k8s.pod.name, dt.kubernetes.event.reason}
-| sort events desc
+// Use the restart counter, not events: a BackOff or Killing event is not a restart, and one
+// restart loop can produce many events or few.
+// The event view is the cell above. Executed 12/09/2026: top pod 405 restarts in 24 h, where the
+// event version's top rows were all Killing events.
+timeseries r = sum(dt.kubernetes.container.restarts), from:-24h,
+  by:{k8s.cluster.name, k8s.namespace.name, k8s.workload.name, k8s.pod.name}
+| fieldsAdd restarts = arraySum(r)
+| filter restarts &gt; 0
+| fields k8s.cluster.name, k8s.namespace.name, k8s.workload.name, k8s.pod.name, restarts
+| sort restarts desc
 | limit 25
 </code></pre>
 <p><a id="next-steps"></a></p>

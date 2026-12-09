@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-02: SSO and Authentication Configuration</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Setting Up Enterprise Authentication</h2>
 <p>Single Sign-On (SSO) is the foundation of enterprise IAM. Configure SSO before setting up groups, policies, or user provisioning. This notebook covers SAML configuration, IdP integration, and authentication best practices.</p>
@@ -605,7 +605,7 @@ Reply URL (ACS URL): &lt;ACS URL from the Dynatrace SP metadata&gt;
 <tr>
 <td><strong>Sign requests</strong></td>
 <td>Optional</td>
-<td>SP signs auth requests</td>
+<td>With Microsoft Entra ID, if <em>Signature Verification</em> is enabled on the Dynatrace application, IdP-initiated sign-in (for example from the M365 app launcher) fails; users sign in from the Dynatrace environment URL, or Signature Verification is disabled</td>
 </tr>
 <tr>
 <td><strong>Allow IdP-initiated</strong></td>
@@ -615,7 +615,7 @@ Reply URL (ACS URL): &lt;ACS URL from the Dynatrace SP metadata&gt;
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;The entire SAML message must be signed&quot;</em>, <em>&quot;No assertion encryption.&quot;</em>, <em>&quot;Yes, both IdP-initiated sign-in and RelayState are supported.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;The entire SAML message must be signed&quot;</em>, <em>&quot;No assertion encryption.&quot;</em>, <em>&quot;Yes, both IdP-initiated sign-in and RelayState are supported.&quot;</em>, <em>&quot;the user tried to sign in to Dynatrace by IdP-initiated login (via M365 app launcher) while the Azure application had Signature Verification enabled&quot;</em>, <em>&quot;Users need to use the Dynatrace environment URL to sign in to Dynatrace&quot;</em>, <em>&quot;Signature Verification needs to be disabled&quot;</em></sub></p>
 </blockquote>
 <p><a id="attribute-mapping"></a></p>
 <h2>5. Attribute Mapping</h2>

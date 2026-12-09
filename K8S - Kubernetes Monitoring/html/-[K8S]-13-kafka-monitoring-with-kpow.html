@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-13: Kafka Monitoring with Kpow</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 13 of 14 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 13 of 14 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Kpow (by Factor House) is an all-in-one toolkit for managing, monitoring, and learning about Apache Kafka clusters. When deployed on Kubernetes alongside Dynatrace, you get deep Kafka observability by combining Kpow's calculated telemetry with Dynatrace's infrastructure monitoring and alerting capabilities.</p>
@@ -713,6 +713,7 @@ fetch logs, from:-1h
 fetch events, from:-24h
 | filter event.provider == &quot;KUBERNETES_EVENT&quot;
 | filter k8s.namespace.name == &quot;kpow&quot;
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, dt.kubernetes.event.reason, dt.kubernetes.event.involved_object.name, dt.kubernetes.event.message
 | sort timestamp desc
 | limit 20

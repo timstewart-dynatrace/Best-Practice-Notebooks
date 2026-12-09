@@ -1,6 +1,6 @@
 # IAM-99: Best Practice Summary
 
-> **Series:** IAM — IAM Administration | **Notebook:** Bonus Summary | **Created:** March 2026 | **Last Updated:** 12/04/2026
+> **Series:** IAM — IAM Administration | **Notebook:** Bonus Summary | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -110,7 +110,7 @@ This notebook distills every actionable best practice from the IAM series (IAM-0
 | 30 | Measure security context coverage on the data records, not on entities | Count records without `dt.security_context` per table (logs, spans, events) — query in MZ2POL-06 §3. Entity coverage can read 100% while a large share of logs and events carry none, and records without it are invisible to users scoped only by it. Target: >95% per table | **Critical** | Boundaries |
 | 31 | Set security context at the source, not with auto-tags | OneAgent `--set-host-tag="dt.security_context=<value>"`, `DT_TAGS` per process, Kubernetes labels/annotations, OTel resource attributes; OpenPipeline enrichment last. Auto-tagging rules *"have no effect on Smartscape on Grail"* | **Recommended** | Boundaries |
 | 32 | Plan Grail buckets carefully: names are immutable, data cannot move | Naming: `<org>_<datatype>_<retention>` (e.g., `team_a_logs_90d`). Up to 250 custom buckets per environment by default from SaaS 1.346 (80 before). 1 data type per bucket | **Critical** | Boundaries |
-| 33 | Size log buckets at 1–3 TB/day | Target 1–3 TB/day per log bucket; split other tables above 2 TB/day. No per-bucket cap is documented, but the 500 GB scan limit shrinks the queryable window as a bucket grows; Dynatrace's split guidance varies between pages (IAM-05) | **Recommended** | Boundaries |
+| 33 | Size log buckets at 1–3 TB/day | Target 1–3 TB/day per log bucket; split other tables above 2 TB/day. No per-bucket cap is documented, but the default 500 GB scan limit shrinks the queryable window as a bucket grows; Dynatrace's split guidance varies between pages (IAM-05) | **Recommended** | Boundaries |
 | 34 | Use Primary Grail Fields for pipeline routing | Route to buckets based on `k8s.cluster.name`, `k8s.namespace.name`, `aws.account.id`, `azure.subscription`, `dt.host_group.id` | **Recommended** | Boundaries |
 | 35 | Give broad access by leaving bindings unbounded, not by wildcards | Leave admin/platform bindings **unbounded** rather than writing a wildcard; `IN ("*")` matches a zone literally named `*` | **Critical** | Boundaries |
 | 35a | Scope lookup files by folder, not by security context | `storage:files:*` accept only `storage:file-path`. Give every team a folder `/lookups/<team>/`. Bind one central read/write policy per team group with a boundary `storage:file-path startsWith "/lookups/<team>/";`. Put shared read on `/lookups/global/` in a separate unbounded policy. Keep both slashes in every prefix (IAM-05 Pattern 8) | **Recommended** | Boundaries |

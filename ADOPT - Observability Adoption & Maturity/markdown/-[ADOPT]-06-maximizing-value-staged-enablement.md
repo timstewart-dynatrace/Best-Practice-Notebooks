@@ -1,6 +1,6 @@
 # ADOPT-06: Maximizing Platform Value — Coverage Audit and Staged Enablement
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 6 of 6 | **Created:** July 2026 | **Last Updated:** 11/26/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 6 of 6 | **Created:** July 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -112,6 +112,7 @@ Match mode to segment before matching budget to mode (the documented guidance, e
 | Revenue-path / business-critical applications | **Full-Stack** (+ logs, RUM, AppSec) | Where tracing, Davis RCA, user impact, and runtime security earn their keep — the docs' explicit Full-Stack recommendation |
 | Backing services (databases, queues, messaging) | **Infrastructure** | Saturation/disk/network/process health; transaction context comes from the app tier calling them |
 | Long-tail / undifferentiated fleet | **Discovery** | Cheap inventory + upgrade signals — designed exactly for "the remainder of your infrastructure" |
+| Container workloads on Kubernetes (no OneAgent host monitoring on the node) | **Kubernetes Platform Monitoring**, plus **Container Application Monitoring** where APM is needed | The DPS overview: *"On Kubernetes, start with Kubernetes Platform Monitoring … and add Container Application Monitoring when you also need application performance monitoring."* Never enable Container Application Monitoring on a node that OneAgent already monitors in a host mode: *"Don't enable Container Application Monitoring on containers that run on a host monitored by OneAgent in any host monitoring mode"* |
 | Short-lived, frequently-restarting process groups | Per-PG deep-monitoring exclusion | The documented injection-overhead case — a rule, not a host-mode decision |
 | Decommission-scheduled hosts | Discovery or none | No value accrues to a host with a shutdown date |
 
@@ -168,6 +169,7 @@ Coverage gaps are a value decision usually made by default rather than on purpos
 - [OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes) — mode capability matrix and segment recommendations
 - [Enable OneAgent monitoring modes (DT docs)](https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/enable-monitoring-modes)
 - [Application & Infrastructure Observability overview — DPS (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability)
+- [Container Application Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/container-application-monitoring) — *"Don't enable Container Application Monitoring on containers that run on a host monitored by OneAgent in any host monitoring mode"*
 - [Process deep monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/process-groups/configuration/pg-monitoring) — injection-at-start mechanics, per-PG rules, short-lived-process guidance
 
 ---

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-08: DQL Queries for Kubernetes</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 8 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 8 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Advanced Query Patterns for Kubernetes Data</h2>
 <p>This notebook provides a comprehensive reference of DQL queries for Kubernetes monitoring. From basic entity queries to complex performance analysis, these patterns help you extract insights from your Kubernetes data.</p>
@@ -434,8 +434,15 @@ smartscapeNodes &quot;K8S_NODE&quot;
 <td>Count</td>
 <td>cluster</td>
 </tr>
+<tr>
+<td><code>dt.kubernetes.cluster.readyz</code></td>
+<td>Current status of the Kubernetes API server reported by the readyz endpoint</td>
+<td>0 or 1</td>
+<td>cluster</td>
+</tr>
 </tbody>
 </table>
+<p><sub>Sources: <code>dt.kubernetes.cluster.readyz</code> row: <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/metrics-classic/built-in-metrics">built-in-metrics (DT docs)</a> — <em>&quot;Current status of the Kubernetes API server reported by the readyz endpoint&quot;</em>; it maps to the Grail key per <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail">built-in-metrics-on-grail (DT docs)</a>. Key present on the validation tenant 12/09/2026. Read 12/09/2026.</sub></p>
 <blockquote>
 <p><strong>There is no node- or workload-grain <em>usage</em> or <em>requests</em> metric.</strong> <code>dt.kubernetes.node.cpu_usage</code>, <code>dt.kubernetes.node.memory_usage</code>, <code>dt.kubernetes.workload.requests_cpu</code> and <code>dt.kubernetes.workload.requests_memory</code> <strong>do not exist</strong> — each returns zero rows from <code>metrics | filter metric.key == &quot;…&quot;</code> (checked 08/11/2026). Node and workload views are <strong>derived</strong>: sum the <code>dt.kubernetes.container.*</code> series across <code>k8s.node.name</code> or <code>k8s.workload.name</code>. Only the <code>*_allocatable</code> family is genuinely node-grain.</p>
 <p>This is worth stating plainly because a <code>timeseries</code> against a key that does not exist is syntactically valid, executes without error, and returns nothing — the same shape as a correct query against an idle cluster. §5 below shows the derivation for nodes.</p>
@@ -597,10 +604,11 @@ fetch events, from:-1h
 | limit 30
 </code></pre>
 <pre><code class="language-dql">// Pod crash / restart loops — the BackOff event carries the pod and the reason
-// One open event is re-written about every 5 min under the same event.id, so it can repeat here.
+// One open event is re-written about every 5 min under the same event.id; dedup keeps its latest record.
 fetch events, from:-1h
 | filter event.provider == &quot;KUBERNETES_EVENT&quot;
 | filter dt.kubernetes.event.reason == &quot;BackOff&quot;
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.cluster.name, k8s.namespace.name,
          dt.kubernetes.event.involved_object.name,
          dt.kubernetes.event.message

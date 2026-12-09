@@ -1,6 +1,6 @@
 # K8S-07: Kubernetes Events and Log Ingestion
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 12/08/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Capturing and Analyzing Kubernetes Events and Logs
 Kubernetes events and container logs provide crucial insights for debugging and operational awareness. This notebook covers event monitoring, log ingestion configuration, and analysis patterns in Dynatrace.
@@ -292,6 +292,7 @@ Building, testing and ordering pipelines is covered in the OPLOGS series.
 fetch events, from:-7d
 | filter event.provider == "KUBERNETES_EVENT"
 | filter dt.kubernetes.event.reason == "FailedScheduling"
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.namespace.name, dt.kubernetes.event.involved_object.name, dt.kubernetes.event.message
 | sort timestamp desc
 | limit 25
@@ -352,6 +353,7 @@ fetch events, from:-24h
 fetch events, from:-7d
 | filter event.provider == "KUBERNETES_EVENT"
 | filter in(dt.kubernetes.event.reason, {"FailedMount", "FailedAttachVolume", "FreeDiskSpaceFailed", "EvictionThresholdMet"})
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.namespace.name, dt.kubernetes.event.reason, dt.kubernetes.event.message
 | sort timestamp desc
 | limit 25
@@ -405,6 +407,7 @@ fetch logs, from:-1h
 ```dql
 // Pattern: Identify noisy pods
 fetch logs, from:-1h
+| filter isNotNull(k8s.pod.name)
 | summarize count = count(), by:{k8s.pod.name}
 | sort count desc
 | limit 10

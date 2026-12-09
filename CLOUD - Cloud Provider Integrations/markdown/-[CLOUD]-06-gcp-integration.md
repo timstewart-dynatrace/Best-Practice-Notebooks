@@ -1,6 +1,6 @@
 # CLOUD-06: GCP Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -58,6 +58,7 @@ Dynatrace reads Google Cloud through two different integration models, and they 
 |-------|------|--------|
 | Clouds-app connection (GA) | Cloud Asset Inventory → Dynatrace SaaS | Topology (hourly scan + change feed) |
 | Clouds-app connection (GA) | Cloud Monitoring API → Dynatrace SaaS | Metrics |
+| Clouds-app connection (GA) | Cloud Logging → your log sink → Pub/Sub topic (dt-logs) → Dataflow job in your project → Dynatrace SaaS | Logs (optional) |
 | dynatrace-gcp-monitor on GKE | Cloud Monitoring API → (polled every 1–10 min, default 3) → monitor → Dynatrace metrics API | Metrics |
 | dynatrace-gcp-monitor on GKE | Cloud Logging → Log Router sink → Pub/Sub topic → subscription → (pulled) → monitor → Logs Ingest API | Logs |
 For environments where SVG doesn't render

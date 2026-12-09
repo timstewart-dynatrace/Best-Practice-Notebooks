@@ -1,6 +1,6 @@
 # K8S-11: Multi-Tool Coexistence & Advanced Configuration
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 12/08/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Running Dynatrace Alongside Other Monitoring Tools
 Many organizations run multiple monitoring tools during migrations or for specialized use cases. This notebook covers patterns for running Dynatrace alongside tools like New Relic, Datadog, or Prometheus without conflicts.
@@ -176,7 +176,7 @@ The two injectors can conflict in several ways:
 | **Double instrumentation of the same process** | Duplicate spans, doubled metrics, increased CPU/memory overhead | Set `OTEL_INSTRUMENTATION_<lib>_ENABLED=false` for libraries OneAgent already covers, OR scope OTel injection by namespace selector |
 | **Two injectors in one pod** | Pod stuck in `Init:CrashLoopBackOff`, or only one agent attaches | Pick one injector per namespace (or per workload) |
 | **Conflicting `LD_PRELOAD` / `JAVA_TOOL_OPTIONS`** | Application starts but only one agent attaches; the other's env vars are clobbered | Keep OTel injection (the OpenTelemetry Operator's `instrumentation.opentelemetry.io/inject-*` annotations) and OneAgent injection on separate namespaces |
-| **Trace context conflicts** | Spans appear in both backends but parent-child links are broken | Ensure both agents emit W3C trace context (`traceparent`); newer OneAgent versions and OTel SDKs both default to W3C |
+| **Trace context conflicts** | Spans appear in both backends but parent-child links are broken | Ensure both agents emit W3C trace context (`traceparent`). OTel SDKs read `OTEL_PROPAGATORS`, whose documented default is `tracecontext,baggage` ([SDK configuration (opentelemetry.io)](https://opentelemetry.io/docs/languages/sdk-configuration/general/)). For OneAgent, go to **Settings > Collect and capture > General monitoring settings > OneAgent features** and, in the docs' words, *"Turn on Send W3C Trace Context HTTP headers and Send W3C Trace Context gRPC headers"* ([tracking-transactions (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/tracking-transactions)) |
 
 ### Analyzing the conflict surface
 

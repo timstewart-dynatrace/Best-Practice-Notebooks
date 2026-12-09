@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-14: Should I Replace My Custom SQL Server Monitoring Scripts with the Dynatrace Extension?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 14 — Custom SQL Server Scripts vs. the Dynatrace Extension | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 14 — Custom SQL Server Scripts vs. the Dynatrace Extension | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
@@ -478,7 +478,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <pre><code class="language-dql">// Blocked processes from the SQL Server extension (Default feature set)
 timeseries blocked = avg(`sql-server.general.processesBlocked`), from:-24h
 </code></pre>
-<p>And the failed-jobs log stream — the failure message text is right there in Grail. Two details matter. Filter on the extension and the <code>failed_jobs</code> event group, the way the extension documentation does, rather than on <code>last_run_outcome</code>: that field is on the <code>current_jobs</code> stream, a snapshot taken every 5 minutes, so counting its records counts snapshots rather than failures. And count distinct <code>stop_execution_date</code> values, so a failure that appears in more than one 5-minute fetch is counted once. <strong>This query follows the documented field list but has not been run against live SQL Server data</strong> (the validation tenant has no SQL Server extension deployed; it executes and returns no rows) — confirm the counts on your own estate before alerting on them. Extension 3.1.2 and later route its logs through dedicated OpenPipeline pipelines, and the extension notes that <em>&quot;OpenPipeline also handles some field names differently, for example, capitalization&quot;</em> — check <code>job_name</code> and <code>stop_execution_date</code> on one live record first:</p>
+<p>And the failed-jobs log stream — the failure message text is right there in Grail. Two details matter. Filter on the extension and the <code>failed_jobs</code> event group, the same fields the extension documentation filters on (it uses <code>matchesValue</code>), rather than on <code>last_run_outcome</code>: that field is on the <code>current_jobs</code> stream, a snapshot taken every 5 minutes, so counting its records counts snapshots rather than failures. And count distinct <code>stop_execution_date</code> values, so a failure that appears in more than one 5-minute fetch is counted once. <strong>This query follows the documented field list but has not been run against live SQL Server data</strong> (the validation tenant has no SQL Server extension deployed; it executes and returns no rows) — confirm the counts on your own estate before alerting on them. Extension 3.1.2 and later route its logs through dedicated OpenPipeline pipelines, and the extension notes that <em>&quot;OpenPipeline also handles some field names differently, for example, capitalization&quot;</em> — check <code>job_name</code> and <code>stop_execution_date</code> on one live record first:</p>
 <pre><code class="language-dql">// Failed SQL Server Agent jobs in the last 24h (Jobs feature set, failed_jobs stream).
 // Not yet run against live SQL Server data — verify on your estate.
 fetch logs, from:-24h

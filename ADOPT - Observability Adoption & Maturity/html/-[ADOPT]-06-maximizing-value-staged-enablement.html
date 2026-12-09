@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-06: Maximizing Platform Value — Coverage Audit and Staged Enablement</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 6 of 6 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 6 of 6 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Most Dynatrace estates run below the coverage they pay for, and well below the coverage that would change outcomes: hosts in Infrastructure mode on the revenue path, Full-Stack hosts whose main process group has deep monitoring switched off, logs shipped to a tool nobody correlates, RUM &quot;planned for next quarter&quot; three quarters running. The impact of each gap — what specifically stops working — is cataloged in <strong>FAQ-12</strong> (<em>Coming from Another Tool — How Partial Enablement Handicaps Your Dynatrace Coverage</em>); this notebook is the <strong>program</strong> that closes the gaps: audit current coverage, segment the estate, enable in waves, and prove value at a gate before each next wave.</p>
@@ -275,6 +275,11 @@ timeseries {
 <td>Cheap inventory + upgrade signals — designed exactly for &quot;the remainder of your infrastructure&quot;</td>
 </tr>
 <tr>
+<td>Container workloads on Kubernetes (no OneAgent host monitoring on the node)</td>
+<td><strong>Kubernetes Platform Monitoring</strong>, plus <strong>Container Application Monitoring</strong> where APM is needed</td>
+<td>The DPS overview: <em>&quot;On Kubernetes, start with Kubernetes Platform Monitoring … and add Container Application Monitoring when you also need application performance monitoring.&quot;</em> Never enable Container Application Monitoring on a node that OneAgent already monitors in a host mode: <em>&quot;Don't enable Container Application Monitoring on containers that run on a host monitored by OneAgent in any host monitoring mode&quot;</em></td>
+</tr>
+<tr>
 <td>Short-lived, frequently-restarting process groups</td>
 <td>Per-PG deep-monitoring exclusion</td>
 <td>The documented injection-overhead case — a rule, not a host-mode decision</td>
@@ -384,6 +389,7 @@ timeseries {
 <li><a href="https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/monitoring-modes">OneAgent monitoring modes (DT docs)</a> — mode capability matrix and segment recommendations</li>
 <li><a href="https://docs.dynatrace.com/docs/platform/oneagent/monitoring-modes/enable-monitoring-modes">Enable OneAgent monitoring modes (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability">Application &amp; Infrastructure Observability overview — DPS (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/container-application-monitoring">Container Application Monitoring (DT docs)</a> — <em>&quot;Don't enable Container Application Monitoring on containers that run on a host monitored by OneAgent in any host monitoring mode&quot;</em></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/process-groups/configuration/pg-monitoring">Process deep monitoring (DT docs)</a> — injection-at-start mechanics, per-PG rules, short-lived-process guidance</li>
 </ul>
 <hr />

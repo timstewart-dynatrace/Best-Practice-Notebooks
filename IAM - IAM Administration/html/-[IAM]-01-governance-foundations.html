@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-01: IAM Governance Foundations</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Building a Strong Foundation for Identity Management</h2>
 <p>Effective IAM governance is the cornerstone of enterprise security. This notebook establishes the framework for managing identities, groups, policies, and access controls in Dynatrace's Gen3 IAM system.</p>
@@ -279,12 +279,15 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Why Gen3?</h3>
 <p>The Gen3 model provides several advantages over legacy Management Zones:</p>
 <ul>
-<li><strong>Scalability</strong>: Policies and boundaries scale to thousands of entities</li>
+<li><strong>Scalability</strong>: Dynatrace describes its IAM as <em>&quot;scalable, effortless, and flexible access management for the whole Dynatrace ecosystem&quot;</em></li>
 <li><strong>Flexibility</strong>: Attribute-based rules adapt as your environment changes</li>
 <li><strong>Separation of Concerns</strong>: Policies (actions) separate from boundaries (visibility)</li>
 <li><strong>Grail Integration</strong>: Native support for Grail data lakehouse permissions</li>
 <li><strong>Record-level Permissions</strong>: Grail access scoped per record, e.g. by <code>dt.security_context</code></li>
 </ul>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management">Identity and access management (DT docs)</a> — <em>&quot;We provide scalable, effortless, and flexible access management for the whole Dynatrace ecosystem&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Note:</strong> If you're migrating from Management Zones, see the <strong>MZ2POL</strong> series for migration guidance. This series assumes you're using Gen3 IAM.</p>
 </blockquote>
@@ -732,8 +735,9 @@ policies:
 <p><strong>Classic and Smartscape service coverage are not the same number.</strong> A Smartscape <code>SERVICE</code> node holds <code>dt.security_context</code> as an array (<code>[]</code> when unset), and its value <em>&quot;comes from the resource level, so from each deployed instance&quot;</em>; one service can aggregate instances with different contexts, so the value can change between observations. Run the Smartscape form given in the query comments next to the classic query, and look into any difference before you rely on either.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/services-security-context">Set up Grail permissions for Services (DT docs)</a> — <em>&quot;A single service entity can aggregate instances with different dt.security_context values, which is why the value on the service entity can change between observations&quot;</em>.</sub></p>
 </blockquote>
+<p>The queries below use the classic <code>dt.entity.*</code> surface (each carries a Smartscape note). For the Smartscape equivalents and when to switch, see <strong>FAQ-16: How Do I Migrate Classic Entity Selectors to Smartscape?</strong></p>
 <pre><code class="language-dql">// Count entities by security context - see how data is partitioned
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | summarize 
     total = count(),
     withContext = countIf(isNotNull(dt.security_context)),
@@ -773,7 +777,7 @@ fetch dt.entity.service, from:-7d
 // (entity tags are also not a flat &quot;tags&quot; field on Smartscape — resolve via getNodeField.)
 </code></pre>
 <pre><code class="language-dql">// Review security context distribution
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | filter isNotNull(dt.security_context)
 | summarize serviceCount = count(), by:{dt.security_context}
 | sort serviceCount desc
@@ -785,7 +789,7 @@ fetch dt.entity.service
 // Keep the classic query above.
 </code></pre>
 <pre><code class="language-dql">// Check host security context coverage
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | summarize 
     total = count(),
     withContext = countIf(isNotNull(dt.security_context)),

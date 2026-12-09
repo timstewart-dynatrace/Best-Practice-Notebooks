@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-05: Boundary Design Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Controlling Data Visibility with Boundaries</h2>
 <p>Boundaries determine <strong>what data</strong> users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.</p>
@@ -583,7 +583,7 @@ ALLOW environment:roles:manage-settings, environment:roles:viewer;
 </tr>
 <tr>
 <td><strong>Naming rules</strong></td>
-<td>3-100 chars, lowercase alphanumeric, underscores, hyphens only</td>
+<td>3-100 chars, starting with a letter; lowercase alphanumeric, underscores, hyphens only</td>
 </tr>
 <tr>
 <td><strong>Maximum buckets</strong></td>
@@ -599,10 +599,13 @@ ALLOW environment:roles:manage-settings, environment:roles:viewer;
 </tr>
 <tr>
 <td><strong>Maximum ingest</strong></td>
-<td>No per-bucket ingest cap is documented. The 500 GB scan limit shrinks the queryable window as a bucket grows, and Dynatrace's split guidance differs between pages — see the note below</td>
+<td>No per-bucket ingest cap is documented. The default 500 GB scan limit shrinks the queryable window as a bucket grows, and Dynatrace's split guidance differs between pages — see the note below</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">How to organize your data stored in Grail (DT docs)</a> — <em>&quot;It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens.&quot;</em>, <em>&quot;The bucket name can't be edited or changed at a later time.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Partition data with Grail buckets (DT docs)</a> — <em>&quot;each record can only reside in one bucket, and you can't move data between buckets once it's been ingested&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Sizing guidance varies.</strong> Dynatrace pages describe single buckets well above 3 TB/day as possible but slow to query, and they give different points at which to split. Size against your own query windows rather than a fixed ceiling.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Partition data with Grail buckets (DT docs)</a> — <em>&quot;We recommend splitting up buckets that receive more than 2 TB of daily ingest.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data">How to organize your data stored in Grail (DT docs)</a> — <em>&quot;The default limit per environment is 250 custom buckets.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy">Logs bucket strategy best practices (DT docs)</a> — <em>&quot;Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day.&quot;</em>, <em>&quot;At 100 TB/day in a single bucket, the same 500 GB scan covers only a few minutes of logs, making historical queries impractical without increasing scan limits.&quot;</em></sub></p>
@@ -618,9 +621,9 @@ ALLOW environment:roles:manage-settings, environment:roles:viewer;
 </thead>
 <tbody>
 <tr>
-<td><strong>Maximum data scanned</strong></td>
-<td>500 GB</td>
-<td>Limits queryable time window</td>
+<td><strong>Data scanned per query</strong></td>
+<td>500 GB by default (<code>scanLimitGBytes</code>; <code>-1</code> reads the whole time range)</td>
+<td>Limits the queryable time window unless the query raises it</td>
 </tr>
 <tr>
 <td><strong>Records returned</strong></td>
@@ -635,7 +638,8 @@ ALLOW environment:roles:manage-settings, environment:roles:viewer;
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Tenant observation</strong> (12/06/2026): a <code>fetch logs</code> query with no record limit set returned 1,000 records and the notification <em>&quot;Your result has been limited to 1000.&quot;</em> (<code>API_RECORDS_LIMIT_ADDED</code>); with the record limit raised, 20,000 records (about 8 MB) came back untruncated. No docs page found states a fixed record or payload maximum.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands">Data source commands (DT docs)</a> — <em>&quot;The default value is 500GB unless specified otherwise.&quot;</em>, <em>&quot;If set to -1, all data available in the query time range is analyzed.&quot;</em></sub></p>
+<p><sub><strong>Tenant observation</strong> (12/06/2026): a <code>fetch logs</code> query with no record limit set returned 1,000 records and the notification <code>Your result has been limited to 1000.</code> (<code>API_RECORDS_LIMIT_ADDED</code>); with the record limit raised, 20,000 records (about 8 MB) came back untruncated. No docs page found states a fixed record or payload maximum.</sub></p>
 </blockquote>
 <h3>Default Bucket Retentions</h3>
 <table>
@@ -758,7 +762,7 @@ Group: Checkout-Team
 <h3>Primary Grail Tags</h3>
 <p>Beyond fields, <strong>Primary Grail Tags</strong> can be configured from:</p>
 <ul>
-<li>Kubernetes labels (first 3 selected during setup)</li>
+<li>Kubernetes namespace or cluster labels and annotations</li>
 <li>AWS resource tags</li>
 <li>Azure resource tags</li>
 </ul>
@@ -770,7 +774,7 @@ Group: Checkout-Team
 </ul>
 <p>Access control uses the permission-relevant primary Grail fields and <code>dt.security_context</code>, not primary Grail tags: the IAM policy statement reference lists no primary-tag condition.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a> — <em>&quot;A subset of primary Grail fields can be used as conditions in IAM policies for record-level access control.&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>. <strong>Derived:</strong> the policy statement reference names no <code>primary_tags</code> condition.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a> — <em>&quot;Kubernetes: Namespace or cluster labels and annotations, scoped to the environment or to a specific Kubernetes cluster.&quot;</em>, <em>&quot;A subset of primary Grail fields can be used as conditions in IAM policies for record-level access control.&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>. <strong>Derived:</strong> the policy statement reference names no <code>primary_tags</code> condition.</sub></p>
 </blockquote>
 <h3>Assigning Security Context</h3>
 <p>Dynatrace says to <em>&quot;Set the dt.security_context field as early as possible in the data pipeline, ideally at the source&quot;</em>, and lists three patterns in order of preference:</p>
@@ -1295,7 +1299,7 @@ environment:management-zone  IN (&quot;platform&quot;, &quot;shared&quot;);   # 
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/services-security-context">Set up Grail permissions for Services (DT docs)</a> — <em>&quot;A single service entity can aggregate instances with different dt.security_context values, which is why the value on the service entity can change between observations&quot;</em>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Check security context distribution on services
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | summarize count = count(), by:{dt.security_context}
 | sort count desc
 | limit 20
@@ -1328,7 +1332,7 @@ fetch dt.entity.service, from:-7d
 // (entity tags are also not a flat &quot;tags&quot; field on Smartscape — resolve via getNodeField.)
 </code></pre>
 <pre><code class="language-dql">// Check host security context coverage
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | summarize 
     total = count(),
     withContext = countIf(isNotNull(dt.security_context)),

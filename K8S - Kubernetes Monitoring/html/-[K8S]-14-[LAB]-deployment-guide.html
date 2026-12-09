@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-14: Kubernetes Deployment Guide</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Step-by-step guide to deploy Dynatrace monitoring on Kubernetes with all recommended production settings. Covers operator installation, DynaKube configuration, metadata enrichment, build propagation, segments, and verification.</p>
@@ -683,7 +683,7 @@ metadata:
 <li>Change the version in the pod template, roll out, and confirm the new version appears</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest">Version detection methods (DT docs)</a> — <em>&quot;Only pod labels are detected, not workload (Deployment/StatefulSet) labels.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest">Version detection methods (DT docs)</a> — <em>&quot;Only pod labels are detected, not workload (Deployment/StatefulSet) labels.&quot;</em>. <strong>Code read (12/09/2026):</strong> the custom-mapping annotations are not on that docs page; at the lab's pinned tag, <a href="https://github.com/Dynatrace/dynatrace-operator/blob/v1.10.4/pkg/webhook/mutation/pod/mutator/oneagent/versionlabel.go"><code>versionlabel.go</code> at v1.10.4 (Dynatrace GitHub)</a> reads <code>mapping.release.dynatrace.com/version</code>, <code>/product</code>, <code>/stage</code> and <code>/build-version</code> from the namespace's annotations, each value a field path, and falls back to <code>metadata.labels['app.kubernetes.io/version']</code> and <code>metadata.labels['app.kubernetes.io/part-of']</code> for version and product.</sub></p>
 </blockquote>
 <p><a id="create-segments"></a></p>
 <h2>8. Create Segments</h2>
@@ -819,12 +819,13 @@ timeseries oaMem = avg(dt.kubernetes.container.memory_working_set), from:-1h,
 <p>There is no published healthy range. Record the baseline for your nodes after the first week and alert on sustained growth above it.</p>
 <h3>10.2 Dynatrace Component Failures</h3>
 <pre><code class="language-dql">// Kubernetes events for Dynatrace components — restarts, back-offs, mount and scheduling failures
-// One open event is re-written about every 5 min under the same event.id, so it can repeat here.
+// One open event is re-written about every 5 min under the same event.id; dedup keeps its latest record.
 // event.provider is the discriminator. event.kind never takes a &quot;K8S_EVENT&quot; value: these
 // records carry &quot;DAVIS_EVENT&quot;, so filtering on kind returns zero rows and looks like health.
 fetch events, from:-24h
 | filter event.provider == &quot;KUBERNETES_EVENT&quot;
 | filter k8s.namespace.name == &quot;dynatrace&quot;
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.cluster.name, k8s.workload.name,
          dt.kubernetes.event.reason,
          dt.kubernetes.event.involved_object.name,

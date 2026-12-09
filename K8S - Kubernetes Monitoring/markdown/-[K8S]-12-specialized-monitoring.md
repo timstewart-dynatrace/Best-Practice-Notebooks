@@ -1,6 +1,6 @@
 # K8S-12: Specialized Monitoring Scenarios
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 12/08/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## NGINX Ingress, Code-Module Delivery, Resource Tuning, and StatsD Ingestion
 This notebook covers specialized monitoring scenarios including NGINX Ingress Controller instrumentation, how code modules reach pods (image volumes, CSI driver, ephemeral volumes), resource sizing, and StatsD metric ingestion on Kubernetes.
@@ -146,6 +146,8 @@ There are three ways to get OneAgent code modules into application pods. Operato
 > - <sub>**Derived:** "not the overall default" combines the chart default with the guide's sentence, which describes what pods revert to *"If the CSI driver is disabled"*</sub>
 
 **Decision guidance:** on Operator 1.11.0+ with Kubernetes 1.35+ and a supported runtime, move to image volumes. Otherwise stay on the CSI driver unless platform policy rules out a privileged DaemonSet, in which case use ephemeral volumes.
+
+**If you stay on the CSI driver, run an Operator release that carries the CSI cleanup fix:** 1.9.1 or later on the 1.9 line, 1.10.3 or later on the 1.10 line, or 1.11.0 or later. The [Operator 1.10.3 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-3) describe the defect: *"Fixed an issue where the CSI driver cleanup could delete OneAgent code module binaries still in use by running pods."* The [1.9.1 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-1) and [1.11.0 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0) release notes carry the same fix. K8S-09 §2 gives the interim mitigation until you can upgrade.
 
 **Turning image volumes on.** Set the DynaKube feature flag `feature.dynatrace.com/mount-code-modules-via-image-volume: "true"` (it cannot be combined with `node-image-pull`). Existing pods keep their current mounts until restarted, so a full switch needs a rolling restart of instrumented workloads. To try it on one workload first, annotate that pod `oneagent.dynatrace.com/volume-type: "image"`.
 

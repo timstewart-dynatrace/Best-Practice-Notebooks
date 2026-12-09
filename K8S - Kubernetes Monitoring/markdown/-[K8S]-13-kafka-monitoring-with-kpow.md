@@ -1,6 +1,6 @@
 # K8S-13: Kafka Monitoring with Kpow
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 12/07/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -421,6 +421,7 @@ fetch logs, from:-1h
 fetch events, from:-24h
 | filter event.provider == "KUBERNETES_EVENT"
 | filter k8s.namespace.name == "kpow"
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, dt.kubernetes.event.reason, dt.kubernetes.event.involved_object.name, dt.kubernetes.event.message
 | sort timestamp desc
 | limit 20
