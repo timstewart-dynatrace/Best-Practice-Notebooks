@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-09: Troubleshooting &amp; Validation</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026
 <strong>Level:</strong> Intermediate<br />
 <strong>Prerequisites:</strong> OPMIG-01 through OPMIG-08<br />
 <strong>Estimated Time:</strong> 45 minutes</p>
@@ -274,7 +274,7 @@ fetch dt.system.events, from: now() - 24h
 <blockquote>
 <p><em>&quot;Data that doesn't match is processed by the default route and continues to be processed by the classic pipeline until you turn off the rules.&quot;</em></p>
 </blockquote>
-<p>The classic pipeline is not permanent, though. The processing page says <em>&quot;Processing with the classic pipeline will be deactivated in a future release.&quot;</em> (<a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a>)</p>
+<p>The classic pipeline is not permanent, though. The pipelines page says <em>&quot;Processing with the classic pipeline will be deactivated in a future release.&quot;</em> (<a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a>)</p>
 <p>That makes &quot;how much still takes the classic pipeline&quot; the most direct measure of whether this migration is finished. The classic pipeline is also what the ready-made <strong>Check your upgrade readiness</strong> dashboard reports under <em>OpenPipeline adoption</em>. Records it processed carry the pipeline id <code>logs:default</code> (or <code>bizevents:default</code>) in <code>dt.openpipeline.pipelines</code>. That field is populated for classic records too, which is why the <em>Final migration validation summary</em> at the end of this notebook counts them separately. A plain <code>isNotNull(dt.openpipeline.pipelines)</code> check reads as fully routed even when nothing has been migrated. The migration guide's own check uses the ready-made <strong>OpenPipeline usage overview</strong> dashboard: <em>&quot;Go to Dashboards &gt; OpenPipeline usage overview and verify that the percentage in Ingest via OpenPipeline vs. classic pipeline is 0%.&quot;</em></p>
 <p><strong>Record-level check, the method the migration guide documents.</strong> This scans raw records, so keep the window short:</p>
 <pre><code class="language-dql">// Records still processed by the classic pipeline, last 24 hours.
@@ -723,7 +723,7 @@ fetch logs, from: now() - 1h
 <hr />
 <h3>Emergency Rollback Checklist</h3>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/get-objects">Settings API - GET objects (DT docs)</a> — <em>&quot;To execute this request, you need an access token with settings.read scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/put-object">Settings API - PUT an object (DT docs)</a> — <em>&quot;If true, the request runs only validation of the submitted settings object, without saving it.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;We recommend to migrate your legacy configurations to the Settings API.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow">Data flow (DT docs)</a> — <em>&quot;If no route matches the record, the record is routed via the Default route.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/get-objects">Settings API - GET objects (DT docs)</a> — <em>&quot;To execute this request, you need an access token with settings.read scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/put-object">Settings API - PUT an object (DT docs)</a> — <em>&quot;If true, the request runs only validation of the submitted settings object, without saving it.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;We recommend to migrate your legacy configurations to the Settings API.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow">Data flow (DT docs)</a> — <em>&quot;If no route matches the record, the record is routed via the Default route.&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing">Routing in OpenPipeline (DT docs)</a></sub></p>
 </blockquote>
 <p>The schema IDs (<code>builtin:openpipeline.logs.pipelines</code>, <code>builtin:openpipeline.logs.routing</code>, <code>builtin:openpipeline.logs.ingest-sources</code>) and the per-processor and per-route <code>enabled</code> flags used above were read from a validation tenant's settings objects on 09/28/2026 — confirm them in your own tenant with the GET before you edit anything.</p>
 <p><strong>Before ANY pipeline changes:</strong></p>
@@ -1282,7 +1282,7 @@ fetch logs, from: now() - 1h
 <h3>Version History</h3>
 <p>If your tenant's OpenPipeline UI offers a version history for the pipeline, you can restore a previous version from there — this series has not verified that such a view exists. The dependable path is the Settings API backup described in <em>Scenario 5</em> above: take a <code>GET</code> of the pipeline and routing objects before every change and <code>PUT</code> the saved value back to roll back.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — <em>&quot;For new accounts created from September 2026, classic pipeline is not available.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;For new accounts created from September 2026, classic pipeline is not available.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="ongoing-maintenance"></a></p>

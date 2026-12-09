@@ -18,7 +18,7 @@ The first step in any SaaS-to-SaaS migration is understanding *why* you are migr
 2. **Platform tokens** for new automation in S2S-04/05/10 — this is the right time to retire classic `dt0c01` token use in migration tooling where a platform token or OAuth client is accepted. Use the right scheme: platform tokens go in `Authorization: Bearer …`, classic API tokens in `Authorization: Api-Token …`.
 3. **Extensions review** — if either tenant carries custom **Extensions Framework 1.0** extensions, rebuild them as **Extensions 2.0**. Extensions Framework 1.0 reached end of support on 2025-03-31 (its Python 3.8 variant on 2024-10-31); JMX and PMI extensions on Framework 1.0 have their own end-of-support date, **July 1, 2027**.
 
-> <sub>**Sources:** [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment) — *"OneAgent version 1.333"*; [Extensions end-of-support news (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/extensions) — *"EF1 JMX and PMI extensions reach end of support on July 1, 2027."*</sub>
+> <sub>**Sources:** [Primary Grail fields and tags enrichment through OneAgent (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment) — *"OneAgent version 1.333"*; [Extensions end-of-support news (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/extensions) — *"EF1 JMX and PMI extensions reach end of support on July 1, 2027."*; [OneAgent end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent) — *"Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated."*</sub>
 
 ---
 

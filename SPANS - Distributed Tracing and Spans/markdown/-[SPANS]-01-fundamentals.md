@@ -1,6 +1,6 @@
 # SPANS-01: Spans & Distributed Tracing Fundamentals
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/07/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/09/2026
 
 ## Understanding the Building Blocks of Observability
 
@@ -131,7 +131,7 @@ Every span contains these essential fields:
 
 Because unset is stored as a missing field, `span.status_code != "error"` does not count successes — on the validation tenant 307,312 of 318,628 spans in an hour had no status at all, against 240 `ok` and 11,076 `error`. Count failures with `span.status_code == "error"` and derive successes as total minus errors.
 
-> <sub>**Sources:** [Trace semantic conventions (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/trace) — *"The span status is only present if it is explicitly set to error or ok."*, [SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"To rename dt.service.name, use OpenPipeline to add a span-processing renaming step."* **Dictionary:** `trace.id`/`span.id`/`span.parent_id` (`stable`, `uid`), `duration` (`stable`, `duration`), `span.status_code` (`stable`), `span.status_message` (`experimental`), `dt.service.name` (`stable`), `service.name` (`stable`), `service.namespace` (`experimental`), `dt.entity.service` (`deprecated`), read 10/02/2026.</sub>
+> <sub>**Sources:** [Trace semantic conventions (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/trace/rum) — *"The span status is only present if it is explicitly set to error or ok."*, [SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"To rename dt.service.name, use OpenPipeline to add a span-processing renaming step."* **Dictionary:** `trace.id`/`span.id`/`span.parent_id` (`stable`, `uid`), `duration` (`stable`, `duration`), `span.status_code` (`stable`), `span.status_message` (`experimental`), `dt.service.name` (`stable`), `service.name` (`stable`), `service.namespace` (`experimental`), `dt.entity.service` (`deprecated`), read 10/02/2026.</sub>
 
 <a id="span-kinds"></a>
 ## 4. Span Kinds

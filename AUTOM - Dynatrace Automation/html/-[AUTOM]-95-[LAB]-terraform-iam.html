@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-95 LAB: Terraform IAM Management</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 95 — Terraform IAM Management LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 95 — Terraform IAM Management LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This hands-on LAB walks the full lifecycle of managing Dynatrace <strong>account-level IAM</strong> with the <code>dynatrace-oss/dynatrace</code> Terraform provider: groups, policies, permission boundaries, and policy bindings. It assumes you have read <strong>AUTOM-04</strong> (Terraform Provider) and want to take IAM specifically to production.</p>
@@ -832,7 +832,7 @@ resource &quot;dynatrace_iam_policy_bindings_v2&quot; &quot;dashboard_readers&qu
 <li><strong>If someone adds a policy via the UI</strong>, your next Terraform apply will <strong>remove it</strong>. The provider documents this for <code>bindings_v2</code>: it <em>&quot;re-assigns all policies bound to a group&quot;</em>.</li>
 <li><strong>There is a brief window during apply where the group has zero policies attached</strong> — plan apply timing accordingly for production.</li>
 </ol>
-<p>For groups whose policy set is partly Terraform-managed and partly UI-managed, bring every assignment under Terraform. The V1 resource (<code>dynatrace_iam_policy_bindings</code>) is no escape hatch: it writes through the same Account Management endpoint, which <em>&quot;overwrites an existing set of policies&quot;</em> (<a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/bindings/put-group-bindings">PUT bindings of a user group (DT docs)</a>). Both binding resources replace the group's policy set at their level.</p>
+<p>For groups whose policy set is partly Terraform-managed and partly UI-managed, bring every assignment under Terraform. The V1 resource (<code>dynatrace_iam_policy_bindings</code>) is no escape hatch: it writes through the same Account Management endpoint: <em>&quot;The request overwrites an existing set of policy bindings&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-groups-group-uuid-put">PUT bindings of a user group (DT docs)</a>). Both binding resources replace the group's policy set at their level.</p>
 <h3>After apply</h3>
 <p>A successful apply against a fresh account leaves these 9 resources in state:</p>
 <ul>

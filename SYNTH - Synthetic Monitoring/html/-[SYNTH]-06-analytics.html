@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-06: Synthetic Analytics &amp; Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 6 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 6 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Dashboards, SLOs, and Alerting Strategies</h2>
 <p>This notebook covers advanced analytics for synthetic monitoring, including building dashboards, configuring SLOs, and implementing effective alerting strategies using the latest Dynatrace platform.</p>
@@ -281,7 +281,7 @@ Example SLA Targets:
 <p><strong>Monitor names are not unique.</strong> A browser monitor and an HTTP monitor can share a name, so per-monitor queries group by <code>dt.synthetic.monitor.id</code> as well as <code>monitor.name</code>.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic">Synthetic events model (DT docs)</a> — <em>&quot;execution.type MUST be one of the following&quot;</em> (the list includes <code>re-run</code> and <code>standard</code>; the tenant returned <code>RE_RUN</code> / <code>STANDARD</code> for browser until 12/03/2026 and <code>re-run</code> / <code>standard</code> since, and <code>standard</code> for HTTP; read 12/08/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/batch">synthetic batch and browser model (DT docs)</a> — <em>&quot;execution.type MUST be one of the following&quot;</em> (the list includes <code>re-run</code> and <code>standard</code>; the tenant returned <code>RE_RUN</code> / <code>STANDARD</code> for browser until 12/03/2026 and <code>re-run</code> / <code>standard</code> since, and <code>standard</code> for HTTP; read 12/08/2026).</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Overall synthetic availability (last 7 days)
 // Execution-weighted across every monitor and location. For a downtime estimate,

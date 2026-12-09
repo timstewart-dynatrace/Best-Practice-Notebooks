@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-10: Dashboards, Reporting and Governance</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>AppSec produces signal continuously — dashboards and governance turn that signal into decisions. This closing notebook covers the executive-facing dashboard composition, the cadence of the governance review, and the FinOps angle (RVA and RAP are DPS-billed per monitored GiB-hour, so cost follows where they are enabled).</p>
@@ -262,7 +262,7 @@ fetch security.events, from:-7d
 </code></pre>
 <blockquote>
 <p><strong>Validation note:</strong> validated for syntax and field names on 09/18/2026 and executes cleanly; the validation tenant has no RVA data, so it returned 0 rows there.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/vulnerability">Vulnerability events (DT semantic dictionary)</a> — <em>&quot;A vulnerability state event is a periodic snapshot, emitted by Dynatrace Runtime Vulnerability Analytics (RVA), of a vulnerability's current status and risk aggregated across every entity it affects.&quot;</em> (re-read 09/18/2026). <strong>Dictionary:</strong> <code>vulnerability.risk.level</code> (<code>stable</code>), <code>vulnerability.resolution.status</code> (<code>stable</code>), <code>vulnerability.mute.status</code> (<code>stable</code>), <code>vulnerability.display_id</code> (<code>stable</code>), read 09/18/2026. <strong>Softened:</strong> the SLA day counts (7/30/90) are common but should be set per your governance regime, not adopted blindly.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability/vulnerability-state">Vulnerability state events (DT semantic dictionary)</a> — <em>&quot;A vulnerability state event is a periodic snapshot, emitted by Dynatrace Runtime Vulnerability Analytics (RVA), of a vulnerability's current status and risk aggregated across every entity it affects.&quot;</em> (re-read 12/09/2026). <strong>Dictionary:</strong> <code>vulnerability.risk.level</code> (<code>stable</code>), <code>vulnerability.resolution.status</code> (<code>stable</code>), <code>vulnerability.mute.status</code> (<code>stable</code>), <code>vulnerability.display_id</code> (<code>stable</code>), read 09/18/2026. <strong>Softened:</strong> the SLA day counts (7/30/90) are common but should be set per your governance regime, not adopted blindly.</sub></p>
 </blockquote>
 <p><a id="mttr"></a></p>
 <h2>3. MTTR by Team</h2>

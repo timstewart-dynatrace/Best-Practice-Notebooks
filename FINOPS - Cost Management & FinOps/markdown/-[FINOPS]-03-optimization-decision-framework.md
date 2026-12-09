@@ -1,6 +1,6 @@
 # FINOPS-03: DPS Consumption Optimization — When to Cut, Tune, or Filter
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | **Created:** May 2026 | **Last Updated:** 12/07/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | **Created:** May 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -206,8 +206,8 @@ Query-side tuning has one property that makes it unusually easy to sell: unlike 
 
 > <sub>**Sources:**</sub>
 > - <sub>[Best practices for Log Management and Analytics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-best-practices) — per-bucket retention periods</sub>
-> - <sub>[What's new in SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — *"Dashboard queries now stop automatically when you close the tab or navigate away."*; the page shows *"Rollout start on Jul 29, 2026"*</sub>
-> - <sub>[What's new in SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Tiles in a collapsed row skip their queries, which reduces load time and query cost."*; the page shows *"Rollout start on Nov 4, 2026"*</sub>
+> - <sub>[What's new in SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — *"Dashboard queries now stop automatically when you close the tab or navigate away."*; the page shows *"Rollout start: July 29, 2026"*</sub>
+> - <sub>[What's new in SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Tiles in a collapsed row skip their queries, which reduces load time and query cost."*; the page shows *"Rollout start: November 4, 2026"*</sub>
 > - <sub>[Probabilistic Sampling Processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/probabilisticsamplerprocessor) — *"To achieve consistency, sampling randomness is taken from a deterministic aspect of the input data."*; *"For traces pipelines, the source of randomness is always the TraceID."*</sub>
 > - <sub>[Dynatrace OTel Collector manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/main/manifest.yaml) — lists `probabilisticsamplerprocessor` and `tailsamplingprocessor`, read 10/29/2026; [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
 > - <sub>**Derived:** a sampler that decides span by span, rather than by trace ID, keeps partial traces — the contrast with the probabilistic-sampler quote above.</sub>

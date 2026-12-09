@@ -1,6 +1,6 @@
 # OPMIG-01: OpenPipeline Migration Guide: Part 1
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
 
 ## Introduction & Why Migrate from Classic to OpenPipeline
 
@@ -192,7 +192,7 @@ OpenPipeline supports multiple **configuration scopes** - each handling a differ
 | **User Events** | Real user monitoring | User events |
 | **User Sessions** | Real user monitoring | User sessions |
 
-> <sub>**Sources:** [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — Availability table lists *System events* as *Limited support*, and lists *User events* and *User sessions*; *"System events supported by OpenPipeline are limited to: App Lifecycle Notifications"*, followed by Workflow Execution events and ECC self-monitoring events.</sub>
+> <sub>**Sources:** [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — Availability table lists *System events* as *Limited support*, and lists *User events* and *User sessions*; *"System events supported by OpenPipeline are limited to: App Lifecycle Notifications"*, followed by Workflow Execution events and ECC self-monitoring events. See also: [OpenPipeline overview (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline).</sub>
 
 ### Ingest Sources per Scope
 
@@ -256,7 +256,7 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 | `metrics.ingest` / `events.ingest` | N/A | Not needed for extraction | Metric and event extraction run as pipeline stages on records already ingested — add these scopes only if a client sends metrics or events to those APIs directly |
 | `settings:objects:read` / `settings:objects:write` | N/A | ✅ Required to configure | Permissions for creating and editing custom pipelines and routes (not a token scope for the log shipper) |
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Metric extraction: *"Extract metrics from the records that match the query."*; custom pipelines: *"Permissions settings:read, settings:write"*; [Migrate from the classic pipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Processing page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Metric extraction: *"Extract metrics from the records that match the query."*; custom pipelines: *"Permissions settings:read, settings:write"*; [Migrate from the classic pipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Processing page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`. See also: [Ingest sources in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/ingest-sources).</sub>
 
 ### Migration Strategy for API Clients
 

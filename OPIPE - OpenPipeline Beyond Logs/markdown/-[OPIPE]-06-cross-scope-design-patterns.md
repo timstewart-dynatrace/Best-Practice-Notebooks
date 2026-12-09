@@ -1,6 +1,6 @@
 # OPIPE-06: Cross-Scope Design Patterns
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Correlating Logs, Spans, Metrics, and Events Across Scopes
 
@@ -66,7 +66,7 @@ If a critical dimension is missing from one scope, add it **at the source** or *
 
 The **Inline lookup** processor (SaaS 1.345+, staged rollout from 08/11/2026) maps *"an existing attribute on a record to a new or updated value using a lookup table you define directly in the pipeline"*. Processing *"is based on available records and doesn't take into account record enrichment from external services"*, so the mapping has to come from the record itself or from a table you maintain.
 
-> <sub>**Sources:** [SaaS 1.345 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-345), [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing).</sub>
+> <sub>**Sources:** [SaaS 1.345 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-345), [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing), [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines).</sub>
 
 ```dql
 // Cross-scope: Correlate error logs with error spans by service entity

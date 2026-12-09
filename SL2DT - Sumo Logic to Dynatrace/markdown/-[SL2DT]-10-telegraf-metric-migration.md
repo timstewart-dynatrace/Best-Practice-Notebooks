@@ -1,6 +1,6 @@
 # SL2DT-10: Migrating Telegraf-Collected Metrics
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 10 of 11 | **Created:** July 2026 | **Last Updated:** 12/01/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 10 of 11 | **Created:** July 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -145,7 +145,7 @@ The local route needs Telegraf 1.16+ **and** Telegraf metric ingestion turned on
 | Behaviour | Detail |
 |-----------|--------|
 | **Everything is a gauge by default** | "All metrics are reported as gauges, unless they are specified to be delta counters using the `additional_counters` or `additional_counters_patterns` config option." A Telegraf counter you do not list lands as a gauge. |
-| **Batching is 1,000 lines per request** | This is a **client-side** batching constant in the metric library the plugin uses. It matches the local OneAgent endpoint's limit: *"The payload is limited to 1,000 lines."* The remote environment endpoint (`/api/v2/metrics/ingest`) limits the **payload to 1 MB** and states there is no limit on the number of metrics, so for the remote mode do not size your pipeline against 1,000. |
+| **Batching is 1,000 lines per request** | This is a **client-side** batching constant in the metric library the plugin uses. It matches the local OneAgent endpoint's limit: *"The payload is limited to 1,000 lines."* The remote environment endpoint (`/api/v2/metrics/ingest`) limits the **payload to 1 MB**, so for the remote mode do not size your pipeline against 1,000. |
 | **`prefix` supplies its own separator** | The plugin documents `prefix` as "prepended to all metric names (will be separated with a `.`)" — you do not add the dot. |
 
 > **`prefix` trailing-dot trap.** The Dynatrace documentation page shows `prefix = "telegraf."` *with* a trailing dot, while the plugin's own sample configuration uses `prefix = "telegraf"` *without* one and states the separator is added automatically. Use the no-dot form, then **verify the resulting keys in your tenant** before building dashboards on them — a doubled dot is easy to ship and awkward to unpick after ingest.

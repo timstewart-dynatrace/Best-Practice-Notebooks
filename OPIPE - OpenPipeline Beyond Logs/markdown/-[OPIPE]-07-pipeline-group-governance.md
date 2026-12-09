@@ -1,6 +1,6 @@
 # OPIPE-07: Pipeline Group Governance Patterns
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 7 of 7 | **Created:** October 2026 | **Last Updated:** 12/06/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 7 of 7 | **Created:** October 2026 | **Last Updated:** 12/09/2026
 
 ## Central Control, Team Autonomy
 
@@ -84,6 +84,7 @@ How the access control works underneath:
 > - <sub>[OpenPipeline pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups)</sub>
 > - <sub>[Configure multi-cloud ingest governance with pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud)</sub>
 > - <sub>[Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)</sub>
+> - <sub>[Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines)</sub>
 > - <sub>[Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control)</sub>
 > - <sub>Owner-based access control on the pipeline and pipeline-group schemas, and the single routing object, were read from the settings schemas on 10/26/2026.</sub>
 
@@ -183,7 +184,7 @@ The stage sequence is fixed — *"The sequence of stages is fixed for all pipeli
 
 Masking goes in position 1 so no member processor ever sees the raw value — **OPMIG-08** covers masking order. The masking pipeline only protects downstream processors; routing still sees the raw record (§7).
 
-> <sub>**Sources:** [OpenPipeline pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups), [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing). **Derived:** the stage-by-stage reading of composition order combines the fixed stage sequence with the tenant test above.</sub>
+> <sub>**Sources:** [OpenPipeline pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups), [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing), [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines). **Derived:** the stage-by-stage reading of composition order combines the fixed stage sequence with the tenant test above.</sub>
 
 <a id="grouping-topologies"></a>
 ## 6. Grouping Topologies

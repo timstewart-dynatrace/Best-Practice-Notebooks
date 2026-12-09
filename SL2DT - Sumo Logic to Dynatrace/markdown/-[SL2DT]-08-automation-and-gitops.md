@@ -512,7 +512,7 @@ Critical pattern — every HTTP call must pick the right header:
 
 `dt0s01.` is not an OAuth token: it is the account SCIM token — *"This is an API token. It's used as an authorization method: a valid token allows the user to make changes within the Dynatrace account through SCIM."* The OAuth prefix is `dt0s02`: *"OAuth2 Clients created by users through Account Management to be used with Dynatrace Apps and Account Management API."*
 
-> <sub>**Sources:** [Dynatrace API authentication (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/basics/dynatrace-api-authentication), [Dashboard document structure (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards) — *"Schema version. Use 21 for new dashboards."*, [Create a document (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post) — *"The binary content of this document. Its exact type is taken from the Content-Type header, which is thus mandatory."*</sub>
+> <sub>**Sources:** [Dynatrace API authentication (DT docs)](https://docs.dynatrace.com/classic/reference/api-basics/api-authentication), [Dashboard document structure (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards) — *"Schema version. Use 21 for new dashboards."*, [Create a document (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post) — *"The binary content of this document. Its exact type is taken from the Content-Type header, which is thus mandatory."*</sub>
 
 Wrong scheme → `401 Unsupported authorization scheme`, even with every scope.
 

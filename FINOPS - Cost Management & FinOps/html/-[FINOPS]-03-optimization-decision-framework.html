@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FINOPS-03: DPS Consumption Optimization — When to Cut, Tune, or Filter</h1>
 <blockquote>
-<p><strong>Series:</strong> FINOPS — Cost Management &amp; FinOps | <strong>Reference:</strong> 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> FINOPS — Cost Management &amp; FinOps | <strong>Reference:</strong> 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>FINOPS-01 told you what's being consumed. FINOPS-02 told you when an alert should fire. <strong>FINOPS-03 answers the only question that matters after the alert fires: what do you actually change?</strong></p>
@@ -361,8 +361,8 @@ Bias toward upstream levers: Cut (emission) → Filter (Collector or OpenPipelin
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-best-practices">Best practices for Log Management and Analytics (DT docs)</a> — per-bucket retention periods</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">What's new in SaaS 1.344 (DT docs)</a> — <em>&quot;Dashboard queries now stop automatically when you close the tab or navigate away.&quot;</em>; the page shows <em>&quot;Rollout start on Jul 29, 2026&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">What's new in SaaS 1.350 (DT docs)</a> — <em>&quot;Tiles in a collapsed row skip their queries, which reduces load time and query cost.&quot;</em>; the page shows <em>&quot;Rollout start on Nov 4, 2026&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">What's new in SaaS 1.344 (DT docs)</a> — <em>&quot;Dashboard queries now stop automatically when you close the tab or navigate away.&quot;</em>; the page shows <em>&quot;Rollout start: July 29, 2026&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">What's new in SaaS 1.350 (DT docs)</a> — <em>&quot;Tiles in a collapsed row skip their queries, which reduces load time and query cost.&quot;</em>; the page shows <em>&quot;Rollout start: November 4, 2026&quot;</em></sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/probabilisticsamplerprocessor">Probabilistic Sampling Processor (OpenTelemetry Collector Contrib GitHub)</a> — <em>&quot;To achieve consistency, sampling randomness is taken from a deterministic aspect of the input data.&quot;</em>; <em>&quot;For traces pipelines, the source of randomness is always the TraceID.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-otel-collector/blob/main/manifest.yaml">Dynatrace OTel Collector manifest (Dynatrace GitHub)</a> — lists <code>probabilisticsamplerprocessor</code> and <code>tailsamplingprocessor</code>, read 10/29/2026; <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector">Dynatrace OTel Collector (DT docs)</a> — <em>&quot;This support covers only the components and their versions that are included in the Dynatrace OTel Collector.&quot;</em></sub></li>
 <li><sub><strong>Derived:</strong> a sampler that decides span by span, rather than by trace ID, keeps partial traces — the contrast with the probabilistic-sampler quote above.</sub></li>

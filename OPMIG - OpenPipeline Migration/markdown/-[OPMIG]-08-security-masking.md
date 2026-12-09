@@ -1,6 +1,6 @@
 # OPMIG-08: Security, Masking & Compliance
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
 
 ---
 
@@ -70,7 +70,7 @@ Place masking processors **first within the Processing stage**, before any proce
 | **Before storage** | Compliance-safe from the start |
 | **Before extraction** | Metrics/events don't contain PII |
 
-> <sub>**Sources:** [Data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — *"After data is ingested (and optionally pre-processed), it's routed to pipelines."*, *"Fields that you extract or restructure during pre-processing are available for routing matching conditions"*, *"Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes."*; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"The processor order in the stage; each processor output becomes the input for the next one."* **Derived:** masking in pre-processing combines *"You add processors and they run in the order you list them"* (Data flow) with the routing-conditions quote.</sub>
+> <sub>**Sources:** [Data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — *"After data is ingested (and optionally pre-processed), it's routed to pipelines."*, *"Fields that you extract or restructure during pre-processing are available for routing matching conditions"*, *"Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes."*; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"The processor order in the stage; each processor output becomes the input for the next one."* **Derived:** masking in pre-processing combines *"You add processors and they run in the order you list them"* (Data flow) with the routing-conditions quote. See also: [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing); [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines).</sub>
 
 ---
 

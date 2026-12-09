@@ -1,6 +1,6 @@
 # SPANS-02: Querying Spans with DQL
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/07/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/09/2026
 
 ## Mastering Span Queries in Dynatrace
 This notebook covers essential techniques for querying and filtering span data to find exactly what you need. You'll learn to filter by service, operation, and attributes to quickly locate relevant traces.
@@ -402,7 +402,7 @@ Until 1.343 reaches those hosts, .NET gRPC spans are **still captured** — you 
 
 The query below separates those two populations so you can see which is which.
 
-> <sub>**Sources:** [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — *"Rollout start on Jul 28, 2026"*; *"Support for .NET applications now includes the gRPC status code in traces."*</sub>
+> <sub>**Sources:** [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — *"Rollout start: July 28, 2026"*; *"Support for .NET applications now includes the gRPC status code in traces."*</sub>
 
 ```dql
 // gRPC status-code coverage: populated vs. not-yet-instrumented.
@@ -428,7 +428,7 @@ fetch spans, from:-1h
 
 **PHP and Node.js from OneAgent 1.351** (rollout from 12/01/2026): the PHP code module enriches distributed traces with OpenFeature feature-flag evaluations, and OneAgent adds OpenFeature tracing support for Node.js. Verify the OneAgent version on the PHP and Node.js hosts concerned; until 1.351 reaches them, the working path below applies.
 
-> <sub>**Sources:** [OneAgent 1.347 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347) — *"Rollout start on Sep 30, 2026"*; *"Added reporting OpenFeature flag monitoring for Python."*, [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Rollout start on Dec 01, 2026"*; *"The OneAgent code module for PHP now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK."*; *"Added OpenFeature tracing support for Node.js."*, [Technology support news (DT docs)](https://docs.dynatrace.com/docs/whats-new/technology) — under *1.347 OneAgent*: *"OpenFeature SDK 0.8.0+ (Python module)"*, [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — *"The OneAgent code module for Java now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK."*</sub>
+> <sub>**Sources:** [OneAgent 1.347 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347) — *"Rollout start: September 30, 2026"*; *"Added reporting OpenFeature flag monitoring for Python."*, [OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Rollout start: December 1, 2026"*; *"The OneAgent code module for PHP now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK."*; *"Added OpenFeature tracing support for Node.js."*, [Technology support news (DT docs)](https://docs.dynatrace.com/docs/whats-new/technology) — under *1.347 OneAgent*: *"OpenFeature SDK 0.8.0+ (Python module)"*, [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — *"The OneAgent code module for Java now enriches distributed traces with information about feature flag evaluations of the OpenFeature SDK."*</sub>
 
 **The pre-1.343 working path is unchanged and stays valid:** set the flag variant yourself as a custom span attribute at instrumentation time (see **OTEL-04 § 5 — Span Attributes and Events**) and query it like any other business attribute. That approach is also the portable one — it works on any runtime and any agent version, and it is what you fall back to for languages the platform-native enrichment does not cover.
 
@@ -619,7 +619,7 @@ Two further traps:
 
 For the request-attribute question in its wider context — including what happened to the classic PurePath sub-timings and why external calls carry no endpoint — see **FAQ-22**.
 
-> <sub>**Sources:** [Request attributes (DT docs)](https://docs.dynatrace.com/docs/shortlink/request-attributes), [Semantic Dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary). Field names, `stable` levels, array typing, and the mixed-type-to-string rule read from `dt.semantic_dictionary.fields` on a live SaaS tenant, 08/04/2026; re-read 12/07/2026, when a string-typed `request_attribute` on the validation tenant matched `==` and `matchesValue()` alike.</sub>
+> <sub>**Sources:** [Request attributes (DT docs)](https://docs.dynatrace.com/docs/shortlink/request-attributes), [Semantic Dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary), [Sensitive spans fields (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/tags/sensitive-spans). Field names, `stable` levels, array typing, and the mixed-type-to-string rule read from `dt.semantic_dictionary.fields` on a live SaaS tenant, 08/04/2026; re-read 12/07/2026, when a string-typed `request_attribute` on the validation tenant matched `==` and `matchesValue()` alike.</sub>
 
 ```dql
 // Confirm the contract for both request-attribute field families

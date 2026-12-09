@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-03: Monaco Configuration-as-Code</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <p>Monaco (Monitoring as Code) is Dynatrace's official CLI tool for configuration management. It uses YAML files to define configurations and supports version control, CI/CD integration, and multi-environment deployments.</p>
 <hr />
@@ -710,7 +710,7 @@ monaco account download \
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands — Filtering of downloaded files (DT docs)</a> — <em>&quot;Typically, these types contain secrets that must not be exported&quot;</em>; <em>&quot;Read-only configurations are also excluded.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields">Monaco YAML configuration — type fields (DT docs)</a> — <em>&quot;Monaco does not download Ready-made documents.&quot;</em>; <em>&quot;existing commands like monaco deploy ignore any account configuration&quot;</em>; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.1/pkg/client/dtclient/settings_client.go">Monaco settings client, v2.30.1 (Dynatrace GitHub)</a> — <em>&quot;AdminAccess requests resources of all owners for owner-based OpenPipeline schemas&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/classic/operate/monaco/configuration/yaml-configuration-type-fields-classic">Monaco YAML configuration — type fields (DT docs)</a> — <em>&quot;Monaco does not download Ready-made documents.&quot;</em>; <em>&quot;existing commands like monaco deploy ignore any account configuration&quot;</em>; <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.1/pkg/client/dtclient/settings_client.go">Monaco settings client, v2.30.1 (Dynatrace GitHub)</a> — <em>&quot;AdminAccess requests resources of all owners for owner-based OpenPipeline schemas&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/blob/v2.30.0/pkg/resource/settings/filter.go">Default settings download filters (Dynatrace GitHub)</a> — <em>&quot;builtin:host.monitoring.mode is not reliable during download&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.30.0">Monaco v2.30.0 release notes (Dynatrace GitHub)</a> — <em>&quot;Requires <code>settings:objects:admin</code>.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.26.0">Monaco v2.26.0 release notes (Dynatrace GitHub)</a> — <em>&quot;Account management: deploy, download, and delete boundaries&quot;</em></sub></li>

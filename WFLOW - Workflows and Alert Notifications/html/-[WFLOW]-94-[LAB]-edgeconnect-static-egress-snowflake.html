@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-94 LAB: Static Egress IP for Workflow Connectors — EdgeConnect on AWS ECS (Snowflake)</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Reference:</strong> 94 — EdgeConnect Static Egress LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Reference:</strong> 94 — EdgeConnect Static Egress LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Many SaaS and internal targets a Dynatrace Workflow needs to call are <strong>IP-allow-listed</strong>: the target rejects any client whose source address isn't on a short approved list. Workflow actions run in the Dynatrace AppEngine runtime and egress from Dynatrace's <strong>shared SaaS IP ranges</strong> — addresses you don't control and wouldn't want to allow-list wholesale.</p>
@@ -216,9 +216,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>2. The Problem: Shared Egress vs IP Allow-Lists</h2>
 <p>A Dynatrace Workflow using the <strong>Snowflake for Workflows</strong> connector executes SQL statements against a Snowflake SaaS endpoint (<code>xy12345.eu-central-1.snowflakecomputing.com</code>). The Snowflake account enforces a <strong>network policy</strong>: any client whose source IP is not on the allow-list is rejected (the classic <em>&quot;IP xx.xx.xx.xx is not allowed to access Snowflake&quot;</em> login failure).</p>
 <p>By default the connector's HTTPS calls originate from Dynatrace's shared SaaS IP ranges. Allow-listing those wholesale would admit every tenant of that Dynatrace region — a non-starter for most security teams.</p>
-<p><strong>EdgeConnect changes where the request executes.</strong> Per the Dynatrace EdgeConnect documentation, once a configuration with matching host patterns exists:</p>
+<p><strong>EdgeConnect changes where the request executes.</strong> Per <a href="https://docs.dynatrace.com/latest/operate/edgeconnect-guides/deploy-edgeconnect-kubernetes">deploy-edgeconnect-kubernetes (DT docs)</a>, once a configuration with matching host patterns exists:</p>
 <blockquote>
-<p><em>&quot;any HTTP request that occurs as part of an app function, ad hoc function, or workflow action matching a host pattern, will be transparently run by EdgeConnect instead of directly by the Dynatrace runtime.&quot;</em></p>
+<p><em>&quot;Any HTTP request from an app function, ad hoc function, or workflow action whose target host matches a configured host pattern runs transparently through EdgeConnect instead of directly through the Dynatrace runtime.&quot;</em></p>
 </blockquote>
 <p>The docs list workflow actions as a covered surface generally; they do not name the Snowflake connector specifically — treat connector coverage as expected-but-verify, and make the <strong>URL verification</strong> check in §10 a mandatory gate before you allow-list anything.</p>
 <p>Because the EdgeConnect tasks live in a private subnet whose only route to the internet is a NAT Gateway with an Elastic IP, every call to Snowflake originates from <strong>one static, dedicated IP</strong> — the only address the Snowflake network policy needs to admit.</p>

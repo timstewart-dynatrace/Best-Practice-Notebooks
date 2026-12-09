@@ -461,8 +461,8 @@ The script prints one TSV row per reference. `zone` is resolved from any of the 
 > - <sub>[Service metrics API - GET a metric (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/calculated-metrics/service-metrics/get-calculated-metric) — `managementZones`: *"Restricts the metric usage to specified management zones."*</sub>
 > - <sub>[Service metrics API - PUT a metric (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/calculated-metrics/service-metrics/put-calculated-metric) — *"Not available in Phase 3."*, *"Management zones are not supported and configurations using this field will be ignored."*</sub>
 > - <sub>[Request naming API - GET a request naming rule (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/service-api/request-naming-api/get-a-rule) — `managementZones`: *"Management zones are not supported and this field will be ignored."*</sub>
-> - <sub>[Synthetic monitors API - GET all monitors (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic/synthetic-monitors/get-all-monitors) — `managementZone`: *"Filters the resulting set of monitors to those which are part of the specified management zone."*</sub>
-> - <sub>[Synthetic monitors API - GET a monitor (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic/synthetic-monitors/get-a-monitor) — *"A set of management zones to which the monitor belongs to."*</sub>
+> - <sub>[Synthetic monitors API - GET all monitors (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/synthetic/synthetic-monitors-get) — `managementZone`: *"Filters the resulting set of monitors to those which are part of the specified management zone."*</sub>
+> - <sub>[Synthetic monitors API - GET a monitor (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/synthetic/synthetic-monitors-monitor-id-get) — *"A set of management zones to which the monitor belongs to."*</sub>
 
 ---
 
@@ -628,7 +628,7 @@ done
 > <sub>**Sources:**</sub>
 > - <sub>[Group management API - GET all groups (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/group-management-api/get-all-groups) — scope `account-idm-read`</sub>
 > - <sub>[Permission management API - GET permissions (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/permission-management-api/get-permissions) — *"The ID of the management zone from an environment in {environment-id}:{management-zone-id} format."*</sub>
-> - <sub>[Policy management API - GET all policies (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/policies/get-all-policies) — *"Lists all access policies that are available at a policy level, including those inherited from higher levels."*</sub>
+> - <sub>[Policy management API - GET all policies (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-policies-aggregate-get) — *"Lists all policies for a level, including inherited from higher levels"*</sub>
 > - <sub>[Policy management API - GET a policy (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/policies/get-policy) — `statementQuery`, `statements[].conditions[]`</sub>
 > - <sub>[Policy management API - GET all policy boundaries (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/boundaries/get-all-boundaries) — `boundaryQuery`, `boundaryConditions`</sub>
 > - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `extensions:management-zone`: *"A string that uniquely identifies a single management zone for monitoring configuration assignment"*</sub>

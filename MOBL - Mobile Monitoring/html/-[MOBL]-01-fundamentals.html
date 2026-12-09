@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-01: Mobile Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces Dynatrace mobile Real User Monitoring (RUM) -- the architecture, supported platforms, mobile entity types, and how beacon data flows from device to Grail. Whether you're a mobile developer instrumenting an app or an SRE analyzing mobile performance, this is your starting point.</p>
@@ -269,7 +269,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p><strong>The 8.351 session rules.</strong> Verbatim: <em>&quot;Only user actions and navigations keep a session active, a session ends after 30 minutes of inactivity, and a session still active after 8 hours ends and a new one starts. There's no longer an event limit per session; each event is assigned to the session that was active when the event started.&quot;</em> Session counts, session duration, actions per session, crash-free-session rates and bounce rate are all computed over sessions, so expect them to shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as user behaviour, and re-baseline session-based alerts. Older app builds keep the old rules until users update.</p>
+<p><strong>The 8.351 session rules.</strong> Verbatim: <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions, so that only user actions and navigations keep a session active, and a session ends after 30 minutes of inactivity; if it's still active after 8 hours, a new session starts. There's no event limit per session anymore, and each event is assigned to the session that was active when the event started.&quot;</em> Session counts, session duration, actions per session, crash-free-session rates and bounce rate are all computed over sessions, so expect them to shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as user behaviour, and re-baseline session-based alerts. Older app builds keep the old rules until users update.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-347">What's new in OneAgent for Mobile 8.347 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-349">What's new in OneAgent for Mobile 8.349 (DT docs)</a> — <em>&quot;R8 full mode is enabled automatically with Android Gradle Plugin 9.0 or higher.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — the session rules quoted above, all re-read 11/11/2026. <strong>Derived:</strong> the list of affected session metrics follows from the new start and end rules.</sub></p>
 </blockquote>

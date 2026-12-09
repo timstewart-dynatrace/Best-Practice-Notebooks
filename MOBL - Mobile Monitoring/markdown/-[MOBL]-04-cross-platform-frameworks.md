@@ -1,6 +1,6 @@
 # MOBL-04: Cross-Platform Frameworks
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/04/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -64,7 +64,7 @@ For environments where SVG doesn't render
 
 > **Note:** Flutter and React Native are the most actively developed plugins with the broadest feature coverage. Cordova remains supported. **Xamarin is past end of support**: Dynatrace deprecated its Xamarin NuGet package in May 2024 and ended support in May 2025, and recommends the **.NET MAUI** NuGet package instead (§6).
 
-> <sub>**Sources:** [Session Replay for Flutter (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-flutter) — *"Session Replay for Flutter is available as a preview."*, *"The preview is available to customers with Latest Dynatrace and DPS licensing."*; [Session Replay for React Native (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-react-native) — *"Session Replay for React Native is available as a preview."*; [Session Replay Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic) — *"is not supported on Cordova, React Native, Flutter, Xamarin, and .NET MAUI"* (the Flutter and React Native preview pages above are newer); [.NET MAUI (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/cross-platform-frameworks/maui) — *"Supported features Auto-instrumentation User actions Lifecycle events Web requests Crashes Manual instrumentation Custom actions"*</sub>
+> <sub>**Sources:** [Session Replay for Flutter (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-flutter) — *"Session Replay for Flutter is available as a preview."*, *"The preview is available to customers with latest and DPS licensing."*; [Session Replay for React Native (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-react-native) — *"Session Replay for React Native is available as a preview."*; [Session Replay Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic) — *"is not supported on Cordova, React Native, Flutter, Xamarin, and .NET MAUI"* (the Flutter and React Native preview pages above are newer); [.NET MAUI (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/cross-platform-frameworks/maui) — *"Supported features Auto-instrumentation User actions Lifecycle events Web requests Crashes Manual instrumentation Custom actions"*</sub>
 
 <a id="flutter-setup"></a>
 

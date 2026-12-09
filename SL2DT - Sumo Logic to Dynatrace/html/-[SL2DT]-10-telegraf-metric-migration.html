@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-10: Migrating Telegraf-Collected Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 10 of 11 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 10 of 11 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> bring a Telegraf-collected metric estate across to Dynatrace — inventory it, choose a target ingest path per source, reshape the metric keys, and prove parity during the parallel run.</p>
@@ -399,7 +399,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Batching is 1,000 lines per request</strong></td>
-<td>This is a <strong>client-side</strong> batching constant in the metric library the plugin uses. It matches the local OneAgent endpoint's limit: <em>&quot;The payload is limited to 1,000 lines.&quot;</em> The remote environment endpoint (<code>/api/v2/metrics/ingest</code>) limits the <strong>payload to 1 MB</strong> and states there is no limit on the number of metrics, so for the remote mode do not size your pipeline against 1,000.</td>
+<td>This is a <strong>client-side</strong> batching constant in the metric library the plugin uses. It matches the local OneAgent endpoint's limit: <em>&quot;The payload is limited to 1,000 lines.&quot;</em> The remote environment endpoint (<code>/api/v2/metrics/ingest</code>) limits the <strong>payload to 1 MB</strong>, so for the remote mode do not size your pipeline against 1,000.</td>
 </tr>
 <tr>
 <td><strong><code>prefix</code> supplies its own separator</strong></td>

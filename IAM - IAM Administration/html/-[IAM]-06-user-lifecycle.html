@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-06: User Lifecycle and Provisioning</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Automating User Management at Scale</h2>
 <p>Manual user management doesn't scale. This notebook covers user lifecycle automation including SCIM provisioning, JIT access, service accounts, token management, and inviting external users from other domains.</p>
@@ -643,7 +643,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Critical: User-created tokens remain active until explicitly revoked.</p>
 <p>Tokens live in two places, so revoke in both:</p>
 <ol>
-<li><strong>Classic access tokens — in each environment.</strong> They are generated per environment on the <strong>Access Tokens</strong> page, so check every environment the user could reach. To find them by owner across many environments, the Tokens API v2 lists <em>&quot;all API tokens available in your environment&quot;</em> and filters with <code>apiTokenSelector=owner(&quot;&lt;owner&gt;&quot;)</code> (<em>&quot;The user that owns the token. Case-sensitive.&quot;</em>):<pre><code class="language-bash">curl -s -H &quot;Authorization: Api-Token $TOKEN&quot; \
+<li><strong>Classic access tokens — in each environment.</strong> They are generated per environment on the <strong>Access Tokens</strong> page, so check every environment the user could reach. To find them by owner across many environments, the Tokens API v2 <em>List Api Tokens</em> endpoint (<em>&quot;Lists all available API tokens&quot;</em>) filters with <code>apiTokenSelector=owner(&quot;&lt;owner&gt;&quot;)</code> (<em>&quot;The user that owns the token. Case-sensitive.&quot;</em>):<pre><code class="language-bash">curl -s -H &quot;Authorization: Api-Token $TOKEN&quot; \
   &quot;https://&lt;env-id&gt;.live.dynatrace.com/api/v2/apiTokens?apiTokenSelector=owner(%22&lt;owner&gt;%22)&quot;
 </code></pre>
 Then revoke each returned token on the Access Tokens page (or <code>DELETE /api/v2/apiTokens/{id}</code>). API 1.348 marks the <code>/apiTokens</code> endpoints deprecated; they keep working during the deprecation period (§ 7, <em>Token Rotation Process</em>).</li>
@@ -652,7 +652,7 @@ Then revoke each returned token on the Access Tokens page (or <code>DELETE /api/
 </ol>
 <p>For evidence an auditor can keep, the token-lifecycle query in <strong>IAM-07</strong> (§ 4) lists every token creation and deletion in the environment, with who did it.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens">Access tokens classic (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/tokens-v2/api-tokens/get-all">Access tokens API - GET all tokens (DT docs)</a> — <em>&quot;Lists all API tokens available in your environment.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;Account admins can disable or delete platform tokens created by all users under their account.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management-classic/access-tokens-and-oauth-clients/access-tokens">Access tokens classic (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/access-tokens/api-tokens-get">List Api Tokens (DT docs)</a> — <em>&quot;Lists all available API tokens&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;Account admins can disable or delete platform tokens created by all users under their account.&quot;</em></sub></p>
 </blockquote>
 <h3>Verification</h3>
 <p>After offboarding, verify:</p>

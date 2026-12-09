@@ -1,6 +1,6 @@
 # OPIPE-05: Business & Security Event Pipelines
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 11/27/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Processing Business Transactions and Security Events at Ingestion
 
@@ -191,7 +191,7 @@ Tell the two kinds apart by `dt.openpipeline.source`, not by bucket name: *"Ever
 
 > **Forthcoming — SaaS 1.353 (planned December 2026), announced in the SaaS 1.350 release notes:** *"With Dynatrace SaaS version 1.353, planned for December 2026, security events become fully configurable in OpenPipeline, and security event storage consolidates into a single Grail bucket with a new default retention period."* *"All events will flow into the new default_security bucket automatically."* Four vulnerability types are excepted: *"VULNERABILITY_STATE_REPORT_EVENT, VULNERABILITY_ASSESSMENT_CHANGE_EVENT, VULNERABILITY_TRACKING_LINK_CHANGE_EVENT, and VULNERABILITY_STATUS_CHANGE_EVENT remain non-configurable, because a future release will deprecate them in favor of native concepts."* A `VULNERABILITY_*` route such as `vulnerability-events` above therefore does not cover those four once 1.353 lands; their retention is set on `default_security`. Act before it reaches your tenant if you query security events by bucket name — *"Notebooks, dashboards, and workflows filtering on default_securityevents or default_securityevents_builtin need updating."* — or if *"You rely on retention beyond 35 days."* — *"Either extend the retention of default_security, or add an OpenPipeline routing rule sending the data you need to keep to a longer-retention bucket."* Until SaaS 1.353 reaches your tenant, the routing above remains the working path.
 >
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Rollout start on Nov 4, 2026"*. **Derived:** the four excepted types cannot be routed to a custom bucket, so `default_security` retention is the only lever the note leaves for them.</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Rollout start: November 4, 2026"*. **Derived:** the four excepted types cannot be routed to a custom bucket, so `default_security` retention is the only lever the note leaves for them.</sub>
 
 ### Compliance Framework Requirements
 
