@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-03: Step 3 — Design: Create Target Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <p>With discovery and strategy complete, it's time to design the target architecture for your Dynatrace SaaS environment. This step produces the technical blueprints that guide every subsequent migration activity—network connectivity, ActiveGate topology, security controls, and high availability.</p>
 <blockquote>
@@ -715,7 +715,7 @@ For environments where SVG doesn't render
 <p>This approach maintains monitoring continuity and provides easy rollback if issues occur.</p>
 <hr />
 <h3>3.6 ActiveGate Footprint for Cloud-Native and Serverless Estates</h3>
-<p>The sizing table above is keyed on <strong>routed host count</strong> — the right model for a VM-heavy estate. A Cloud Run / GKE / OTLP-heavy estate routes very little through ActiveGates, so its AG footprint is minimal and driven by specific needs rather than by total workload count:</p>
+<p>The sizing guidance in § 3.2 (FAQ-10) is keyed on <strong>routed host count</strong> — the right model for a VM-heavy estate. A Cloud Run / GKE / OTLP-heavy estate routes very little through ActiveGates, so its AG footprint is minimal and driven by specific needs rather than by total workload count:</p>
 <table>
 <thead>
 <tr>

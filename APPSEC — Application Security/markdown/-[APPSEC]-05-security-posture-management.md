@@ -1,6 +1,6 @@
 # APPSEC-05: Security Posture Management
 
-> **Series:** APPSEC — Application Security | **Notebook:** 5 of 10 | **Created:** June 2026 | **Last Updated:** 12/06/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 5 of 10 | **Created:** June 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -71,7 +71,7 @@ SPM results are `COMPLIANCE_FINDING` records with `product.name == "Security Pos
 
 > **SaaS 1.351 (rollout start 11/11/2026, staged tenant rollout): a Findings page for KSPM.** *"Security Posture Management now includes a dedicated Findings page that consolidates compliance findings from Kubernetes (KSPM)."* *"The Findings page also integrates with Kubernetes so you can go straight from a Kubernetes resource to its related compliance findings."* Check that the release has reached your tenant. Until it arrives, the query below remains the working path.
 >
-> <sub>**Sources:** [SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start on Nov 11, 2026"*.</sub>
+> <sub>**Sources:** [SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start: November 11, 2026"*.</sub>
 
 ```dql
 // Currently failing compliance rules by standard and severity (latest result per object + rule)

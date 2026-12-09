@@ -317,7 +317,7 @@ If these return nothing, check in order: the sink's writer identity has `roles/p
 > - <sub>[LogSink REST reference (Google Cloud)](https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/projects.sinks) — *"Until you grant this identity write-access to the destination, log entry exports from this sink will fail."*</sub>
 > - <sub>[Routing and storage overview (Google Cloud)](https://docs.cloud.google.com/logging/docs/routing/overview) — *"You can't modify or delete the _Required log sink."*</sub>
 > - <sub>[Pub/Sub pricing (Google Cloud)](https://cloud.google.com/pubsub/pricing) — *"Pub/Sub service charges are based on usage (the number of published, delivered, or stored bytes)."*</sub>
-> - <sub>[SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start on Nov 11, 2026"*; *"Dynatrace now provides log parsers for the following Google Cloud logs:"* Google Cloud Audit Logs, Google Kubernetes Engine (GKE) logs, Cloud Run</sub>
+> - <sub>[SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start: November 11, 2026"*; *"Dynatrace now provides log parsers for the following Google Cloud logs:"* Google Cloud Audit Logs, Google Kubernetes Engine (GKE) logs, Cloud Run</sub>
 > - <sub>**Derived:** the log-field list and the audit attributes come from the monitor's log-processing configuration (`src/config_logs`) in the repository above.</sub>
 
 <a id="gke-monitoring"></a>

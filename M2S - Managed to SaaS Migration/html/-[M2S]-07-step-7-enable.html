@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-07: Step 7 — Enable: User Enablement and Communication</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <p>A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.</p>
 <blockquote>
@@ -719,11 +719,11 @@ fetch spans, from:-1h
 </tr>
 <tr>
 <td>Where did USQL go?</td>
-<td>USQL is not available in SaaS. Use DQL in Notebooks — it is more powerful and covers all data sources</td>
+<td>USQL remains part of RUM Classic on SaaS (<strong>Query user sessions</strong>). For data in Grail, use DQL in Notebooks — it is more powerful and covers all data sources. <strong>WEBRUM-09</strong> maps USQL queries to DQL</td>
 </tr>
 <tr>
 <td>How do I create a new API token?</td>
-<td>Go to Account Management &gt; Identity &amp; Access Management &gt; OAuth clients, or use Settings &gt; Access Tokens for environment tokens</td>
+<td>For platform APIs, create a <strong>platform token</strong> under <strong>My platform tokens</strong> in Account Management. For classic environment APIs, use Settings &gt; Access Tokens. For OAuth clients, go to Account Management &gt; Identity &amp; Access Management &gt; OAuth clients</td>
 </tr>
 <tr>
 <td>Why does the UI look different?</td>
@@ -773,6 +773,9 @@ fetch spans, from:-1h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data">RUM Classic custom queries (DT docs)</a> — <em>&quot;using either the Dynatrace API or Dynatrace User Sessions Query Language (USQL)&quot;</em>, <em>&quot;go to Query user sessions&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">platform tokens (DT docs)</a> — <em>&quot;Platform tokens are directly usable with the APIs offered by the Dynatrace platform services.&quot;</em>, <em>&quot;Go to My platform tokens&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="support-channels"></a></p>
 <h2>5. Support Channels</h2>
 <p>Establish clear support channels before the migration goes live. Users need to know exactly where to go when they have questions. Ambiguity leads to frustration and shadow IT workarounds.</p>

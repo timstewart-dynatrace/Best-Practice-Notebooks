@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-01: New Relic vs. Dynatrace — Platform Comparison</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This deep dive establishes the conceptual foundation for migrating from New Relic to Dynatrace. Before any tooling, queries, or transformations, a clear understanding of how the two platforms differ in <strong>architecture, ingest model, query language, entity hierarchy, IAM, and pricing</strong> prevents the most common migration mistakes — those that come from assuming the platforms are functionally equivalent.</p>
@@ -520,7 +520,7 @@ FACET host.hostname TIMESERIES 5 minutes
 </tr>
 </tbody>
 </table>
-<p><strong>Migration implication:</strong> NR's flat rate often appears cheaper at small scale but doesn't scale efficiently. DT's tiered model lets you right-size cost per data class. A 30–60% reduction is typical when an OpenPipeline + tiered bucket strategy replaces NR's flat ingest. See <strong>NRLC-07 Logs/Tags/Drops</strong> for cost-optimization patterns.</p>
+<p><strong>Migration implication:</strong> NR's flat rate often appears cheaper at small scale but doesn't scale efficiently. DT's tiered model lets you right-size cost per data class. In community practice, teams report substantial reductions when an OpenPipeline + tiered bucket strategy replaces NR's flat ingest; measure your own baseline before committing to a number. See <strong>NRLC-07 Logs/Tags/Drops</strong> for cost-optimization patterns.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>

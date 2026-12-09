@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-05: Migrating Management Zone Filtering to Segments</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 6 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 6 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Management Zones do three jobs: <strong>access control</strong>, <strong>filtering</strong>, and <strong>alerting</strong> (see MZ2POL-09 for the third). Most migration guidance — including the rest of this series — covers the <strong>access-control</strong> job, which becomes IAM policies, boundaries, and <code>dt.security_context</code>. This notebook covers the second job: <strong>filtering and scoping what people see</strong>, which becomes <strong>Segments</strong>.</p>
@@ -926,7 +926,7 @@ fetch events, from:-24h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a> — <em>&quot;Infrastructure Observability apps support segment filtering by primary Grail fields and tags&quot;</em> and <em>&quot;Rollout start on Oct 12, 2026&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a> — <em>&quot;Infrastructure Observability apps support segment filtering by primary Grail fields and tags&quot;</em> and <em>&quot;Rollout start: October 12, 2026&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Corrected 10/14/2026: no classic include for services.</strong> Earlier versions of this section said to keep a hand-built classic-entity include (typically an <code>application:$app</code> tag filter) so that the Services app's default Explorer could be filtered. Dynatrace's Services and Smartscape segment tutorial says the opposite: <em>&quot;Do not use dt.entity.service in your segments. Instead, use dt.smartscape.service.&quot;</em> Legacy <code>dt.entity.*</code> attributes <em>&quot;might incorrectly filter the service list&quot;</em>, and the segment editor shows a warning on them.</p>

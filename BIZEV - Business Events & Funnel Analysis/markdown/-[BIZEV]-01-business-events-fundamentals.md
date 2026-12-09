@@ -1,6 +1,6 @@
 # BIZEV-01: Business Events Fundamentals
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -116,7 +116,7 @@ Every business event in Grail follows a standard schema with core and optional f
 
 Set `event.type` and `event.provider` on every event. If either is missing, the field holds `unknown`: *"If not set, automatically set to value unknown"*.
 
-> <sub>**Sources:** [Business analytics model (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/business-analytics).</sub>
+> <sub>**Sources:** [Business analytics model (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/business-analytics), [Bizevent model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/business-analytics/bizevent).</sub>
 
 ### Common Optional Fields
 

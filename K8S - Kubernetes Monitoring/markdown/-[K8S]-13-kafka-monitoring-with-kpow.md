@@ -277,11 +277,11 @@ Ensure Prometheus scraping is enabled in the cluster's Kubernetes monitoring set
 
 1. Open the cluster's monitoring settings
 2. Enable **Monitor Kubernetes namespaces, services, workloads, and pods**
-3. Enable **Monitor annotated Prometheus exporters** — the settings schema notes *"Prometheus metrics in kubernetes environments are subject to licensing."*
+3. Enable **Monitor annotated Prometheus exporters** — the scraped metrics count toward consumption: under DPS as custom metrics, and *"If you have Dynatrace classic licensing, Prometheus metrics in Kubernetes environments are subject to DDU consumption."*
 
 > **Note:** Dynatrace ingests Prometheus Counter, Gauge, Histogram and Summary types. Kpow's glossary also lists *meter* types (for example `topic_urp_total`); check those arrive before building on them.
 
-> <sub>**Sources:** [Monitor Prometheus metrics on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic/kubernetes-monitoring/monitor-prometheus-metrics) — *"For new deployments, and for any setup approaching these limits, we recommend scraping Prometheus with the OpenTelemetry Collector instead."*, [Kubernetes monitoring settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-cloud-kubernetes-monitoring) — *"Prometheus metrics in kubernetes environments are subject to licensing."*</sub>
+> <sub>**Sources:** [Monitor Prometheus metrics on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic/kubernetes-monitoring/monitor-prometheus-metrics) — *"For new deployments, and for any setup approaching these limits, we recommend scraping Prometheus with the OpenTelemetry Collector instead."*, *"If you have Dynatrace classic licensing, Prometheus metrics in Kubernetes environments are subject to DDU consumption."*, *"If you have DPS licensing, you can get more information about your environment's custom metric consumption from our licensing documentation."*; [Kubernetes monitoring settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-cloud-kubernetes-monitoring)</sub>
 
 ```dql
 // Verify Kpow metrics are being ingested

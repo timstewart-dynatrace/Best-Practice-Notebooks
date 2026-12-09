@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-06: Step 6 — Integrate: Reconnect Integrations</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <p>With OneAgents reporting to SaaS and configurations migrated, the next challenge is ensuring every external system that depends on Dynatrace is reconnected. Dashboards need updated links, alerting channels need validation, CI/CD pipelines need new API endpoints, and ITSM integrations need reconfiguration. This notebook provides a systematic approach to reconnecting every integration point.</p>
 <blockquote>
@@ -325,13 +325,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 curl -s &quot;https://{tenant}.apps.dynatrace.com/platform/document/v1/documents?filter=type='dashboard'&amp;admin-access=true&quot; \
   -H &quot;Authorization: Bearer {PLATFORM_TOKEN}&quot; | jq '.totalCount'
 
-# List dashboard names and owners
-curl -s &quot;https://{tenant}.apps.dynatrace.com/platform/document/v1/documents?filter=type='dashboard'&amp;admin-access=true&quot; \
+# List dashboard names and owners (the default page holds 20; page-size allows up to 1000.
+# If totalCount is higher, repeat with page-key=&lt;nextPageKey&gt; from the previous response)
+curl -s &quot;https://{tenant}.apps.dynatrace.com/platform/document/v1/documents?filter=type='dashboard'&amp;admin-access=true&amp;page-size=1000&quot; \
   -H &quot;Authorization: Bearer {PLATFORM_TOKEN}&quot; | jq -r '.documents[] | &quot;\(.name)\t\(.owner)&quot;'
 </code></pre>
 <p>This lists dashboards built on the new Dashboards app. Classic dashboards migrated by the Upgrade Assistant are listed in the classic <strong>Dashboards (classic)</strong> page and the classic Dashboards API (<code>/api/config/v1/dashboards</code>, <code>ReadConfig</code> scope). Alternatively, open each app in the SaaS UI and compare against your Managed dashboard inventory.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;Platform tokens are directly usable with the APIs offered by the Dynatrace platform services.&quot;</em>; <a href="https://developer.dynatrace.com/develop/sdks/client-document/">Document SDK (Dynatrace Developer)</a> — <em>&quot;Regular users can only access documents owned by them or shared with them&quot;</em>; <em>&quot;The admin-access can be enabled on a per-request basis, by setting the optional request parameter admin-access to true.&quot;</em>; <em>&quot;Unique user id derived from Authorization header.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;Platform tokens are directly usable with the APIs offered by the Dynatrace platform services.&quot;</em>; <a href="https://developer.dynatrace.com/develop/sdks/client-document/">Document SDK (Dynatrace Developer)</a> — <em>&quot;Regular users can only access documents owned by them or shared with them&quot;</em>; <em>&quot;The admin-access can be enabled on a per-request basis, by setting the optional request parameter admin-access to true.&quot;</em>; <em>&quot;Unique user id derived from Authorization header.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-get">List documents (DT docs)</a> — <em>&quot;You can request a maximum of 1000 result entries. If this parameter is omitted, the default value of 20 will be used.&quot;</em>; <em>&quot;You get a nextPageKey parameter in the return value of this method to use here.&quot;</em></sub></p>
 </blockquote>
 <h3>URL Format Changes</h3>
 <p>Every internal link in dashboards must be updated from Managed format to SaaS format. For <strong>classic</strong> pages, the path after the environment is unchanged — only the host part moves:</p>

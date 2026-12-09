@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-07: Logs, Tags &amp; Drop Rules</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The cost-optimization layer of the migration. NR's flat retention and ingest-time drop rules become DT's tiered Grail buckets, OpenPipeline filters, and entity tags. This deep dive covers log forwarding patterns, drop rule conversion, log parsing rule (Grok→DPL) translation, and tag taxonomy migration.</p>
@@ -511,7 +511,7 @@ value: prod
 <tbody>
 <tr>
 <td>Drop noisy health-check logs</td>
-<td>OpenPipeline drop rule (catches 15–25% of log volume). Scope it to the emitting workload, as in §2, and add <code>and not(status == &quot;ERROR&quot;)</code>: a bare <code>*health*</code> term also matches error records whose text mentions a health check. Run the condition as a query over an hour of logs before enabling it</td>
+<td>OpenPipeline drop rule. Scope it to the emitting workload, as in §2, and add <code>and not(status == &quot;ERROR&quot;)</code>: a bare <code>*health*</code> term also matches error records whose text mentions a health check. Run the condition as a query over an hour of logs before enabling it</td>
 </tr>
 <tr>
 <td>Drop DEBUG in production</td>
@@ -535,7 +535,7 @@ value: prod
 </tr>
 </tbody>
 </table>
-<p>Combined, these typically yield <strong>30–60% lower DPS spend</strong> than a default-bucket-only deployment. See <strong>ORGNZ-02 / ORGNZ-99</strong> for the full Grail bucket design pattern.</p>
+<p>Combined, these can lower DPS spend substantially compared with a default-bucket-only deployment; in community practice the saving varies by estate, so measure your own baseline before committing to a number. See <strong>ORGNZ-02 / ORGNZ-99</strong> for the full Grail bucket design pattern.</p>
 <p><a id="validation"></a></p>
 <h2>6. Validation Queries</h2>
 <p>After log migration, run these DQL queries to confirm:</p>
@@ -555,7 +555,7 @@ value: prod
 | filter matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;frontend&quot;
 | summarize records = count()
 </code></pre>
-<p>Use the <strong>same condition as the rule</strong>. If the drop rule is working, this returns 0. An unscoped check (<code>contains(content, &quot;health&quot;)</code> alone) also counts health-check lines from sources the rule was never meant to drop, so it cannot reach 0.</p>
+<p>Use the <strong>same condition as the rule</strong>. If the drop rule is working, this returns 0. A 0 is only evidence if the same query returned records over a window before the rule took effect: a wrong workload name, a missing attribute or no matching logs in the window also return 0. An unscoped check (<code>contains(content, &quot;health&quot;)</code> alone) also counts health-check lines from sources the rule was never meant to drop, so it cannot reach 0.</p>
 <h3>Parsing extraction</h3>
 <pre><code class="language-dql">fetch logs, from:-1h
 | filter isNotNull(client_ip)
@@ -576,7 +576,7 @@ value: prod
 </code></pre>
 <p>The string must match the tag exactly as stored, including any <code>[Context]</code> prefix (for example <code>[Environment]dt.cost.product:Product1</code>). There is no <code>tag()</code> function in DQL.</p>
 <h2>Summary</h2>
-<p>The logs/tags/drops layer is where migration pays for itself in cost terms. Drop rules port directly; Grok→DPL parsing is mostly mechanical; tags become OpenPipeline enrichment rules that attach attributes to ingested data (Gen3 pattern). Combined with a tiered Grail bucket strategy (see <strong>ORGNZ-02 / ORGNZ-99</strong>), expect 30–60% cost reduction.</p>
+<p>The logs/tags/drops layer is where migration pays for itself in cost terms. Drop rules port directly; Grok→DPL parsing is mostly mechanical; tags become OpenPipeline enrichment rules that attach attributes to ingested data (Gen3 pattern). Combined with a tiered Grail bucket strategy (see <strong>ORGNZ-02 / ORGNZ-99</strong>), expect a substantial cost reduction; measure your own baseline to size it.</p>
 <p>Continue to <strong>NRLC-08 Validation, Diff &amp; Rollback</strong> for the verification layer.</p>
 <p><a id="tooling-logs"></a></p>
 <h2>Tooling for Logs-Only Migration</h2>

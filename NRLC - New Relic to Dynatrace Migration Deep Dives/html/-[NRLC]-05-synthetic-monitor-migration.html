@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-05: Synthetic Monitor Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>New Relic has seven synthetic monitor types: Ping, Simple Browser, Step, Scripted Browser, Scripted API, Certificate Check, and Broken Links. Dynatrace offers HTTP, Browser, and Multi-step HTTP monitors. This deep dive maps the NR types to their DT equivalents, covers locations (the transformer does not map them), and flags the scripted-browser caveat that drives most of the manual migration effort.</p>
@@ -361,7 +361,7 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 <tr>
 <td>Browser engine</td>
 <td>Chromium-based</td>
-<td>Chromium (private locations) / multi-engine (public)</td>
+<td>Chrome user agent on public and private locations (<a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-configure-browser-monitors">browser monitors (DT docs)</a>)</td>
 </tr>
 <tr>
 <td>Page load metrics</td>

@@ -1,6 +1,6 @@
 # NRLC-03: Dashboard Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -35,7 +35,7 @@ Dashboards are the highest-volume migration artifact and the most user-visible. 
 <a id="translation-ctx"></a>
 ## Embedded Translation Context — Dashboard Query Patterns
 
-Every dashboard widget contains a query. These are the NRQL→DQL patterns that show up in 95% of dashboard widgets — enough to migrate dashboards without consulting the full NRLC-02 compiler reference.
+Every dashboard widget contains a query. These are the NRQL→DQL patterns that cover most dashboard widgets in practice — enough to migrate dashboards without consulting the full NRLC-02 compiler reference.
 
 ### Simple aggregation
 ```sql

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-02: Triggers &amp; Event Types</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Event-Driven Workflow Triggers</h2>
 <p>Triggers determine when workflows execute. This notebook covers all trigger types, detected problem events, Davis events, schedules, and custom event triggers.</p>
@@ -653,7 +653,7 @@ For environments where SVG doesn't render
     &quot;total&quot;: 1500
   }'
 </code></pre>
-<p>The platform token needs the <code>openpipeline:bizevents:ingest</code> scope. The same page documents two alternatives: an OAuth bearer token on <code>https://&lt;environment-id&gt;.apps.dynatrace.com/platform/classic/environment-api/v2/bizevents/ingest</code> (<em>&quot;This URL only supports OAuth authentication.&quot;</em>), and a Classic access token with the <code>bizevents.ingest</code> scope, sent as <code>Authorization: Api-Token …</code> to the <code>live</code> URL above.</p>
+<p>The platform token needs the <code>openpipeline:bizevents:ingest</code> scope. The same page lists two alternatives on the same <code>live</code> URL: an OAuth bearer token (<em>&quot;Authentication: Access token or OAuth&quot;</em>), and a Classic access token with the <code>bizevents.ingest</code> scope, sent as <code>Authorization: Api-Token …</code>. Don't send business events to the platform URL (<code>https://&lt;environment-id&gt;.apps.dynatrace.com/platform/classic/environment-api/v2/bizevents/ingest</code>): the page's change log removes that endpoint on 12/01/2026, and SaaS 1.353 (rollout planned from 12/14/2026) rejects external ingest requests sent through the platform URL: <em>&quot;Send ingest requests to the Classic environment URL&quot;</em>.</p>
 <h3>Event Data</h3>
 <p>Top-level fields are read directly in tasks:</p>
 <pre><code class="language-jinja">{{ event()[&quot;order_id&quot;] }}
@@ -663,7 +663,7 @@ For environments where SVG doesn't render
 </code></pre>
 <p>Before you deploy, run <strong>Query past events</strong> in the trigger, or <code>fetch bizevents, from:-1h | filter event.type == &quot;com.company.order-completed&quot;</code>, to confirm the events arrive with the fields your filter uses.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources">Ingest business events via API (DT docs)</a> — <em>&quot;type : Automatically converted to event.type&quot;</em> (CloudEvents), the pure-JSON example, and the platform-token scope; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Event triggers for workflows (DT docs)</a> — event types and permissions.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources">Ingest business events via API (DT docs)</a> — <em>&quot;type : Automatically converted to event.type&quot;</em> (CloudEvents), the pure-JSON example, and the platform-token scope; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Event triggers for workflows (DT docs)</a> — event types and permissions; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">What's new in Dynatrace SaaS 1.353 (DT docs)</a> — <em>&quot;Send ingest requests to the Classic environment URL&quot;</em>.</sub></p>
 </blockquote>
 <h3>Business events never open problems</h3>
 <p>That is a feature of this trigger, not a gap. A record ingested through <code>/api/v2/bizevents/ingest</code> lands in Grail as a business event: queryable, and able to trigger a workflow exactly as shown above — but it never raises a Davis problem and never enters problem correlation. <code>dt.smartscape_source.id</code>, the correlation key that decides which Davis events merge into one problem (AIOPS-03 §1), is not part of this path and does not apply here.</p>

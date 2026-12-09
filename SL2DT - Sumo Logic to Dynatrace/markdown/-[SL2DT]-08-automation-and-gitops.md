@@ -1,6 +1,6 @@
 # SL2DT-08: Automation & GitOps
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -350,9 +350,9 @@ The workflow-level `env:` above hands each job what it needs. Terraform reads a 
 > - <sub>[Monaco commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas) — *"If neither --group nor --environment is present, all environments are used."*</sub>
 > - <sub>[Contexts reference (GitHub Docs)](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts)</sub>
 
-**Workload identity federation (SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout)).** A CI job or other workload that already has its own identity — a GitHub Actions job, an Azure VM with a managed identity, a Kubernetes pod with a projected service account token — can call the Dynatrace API with a short-lived token from its own identity provider, which Dynatrace maps to a service user through a trust policy. That removes the stored Dynatrace secret altogether. The feature page carries a *Preview* label and says *"Workload identity federation is an Early Access feature."* — access is requested through the Preview program. Check that 1.348 has reached your tenant and that your tenant has Early Access; until then, the CI secret stores above remain the working path.
+**Workload identity federation (SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout)).** A CI job or other workload that already has its own identity — a GitHub Actions job, an Azure VM with a managed identity, a Kubernetes pod with a projected service account token — can call the Dynatrace API with a short-lived token from its own identity provider, which Dynatrace maps to a service user through a trust policy. That removes the stored Dynatrace secret altogether. The feature page carries a *Preview* label and says *"Workload identity federation is a preview feature."* The preview page adds that *"All preview slots are currently taken, and the preview isn't accepting new participants."* Check that 1.348 has reached your tenant and that your account is already enrolled in the preview; until then, the CI secret stores above remain the working path.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"so no Dynatrace client secret or platform token is ever stored alongside your workload, baked into an image, or saved in a CI secret."*; [Workload identity federation (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation) — *"Workload identity federation is an Early Access feature."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"so no Dynatrace client secret or platform token is ever stored alongside your workload, baked into an image, or saved in a CI secret."*; [Workload identity federation (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation) — *"Workload identity federation is a preview feature."*; [Workload identity federation preview (DT docs)](https://docs.dynatrace.com/latest/news/preview-releases/workload-identity-federation) — *"All preview slots are currently taken, and the preview isn't accepting new participants."*</sub>
 
 <a id="import-pipeline"></a>
 ## 6. Automating the Sumo Extract → DT Import Flow

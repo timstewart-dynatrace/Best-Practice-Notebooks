@@ -1,6 +1,6 @@
 # MZ2POL-05: Migrating Management Zone Filtering to Segments
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 6 of 17 | **Created:** December 2025 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -563,7 +563,7 @@ Segments and Management Zones coexist, which makes a staged migration practical.
 | Classic apps | Management Zones — segments do not apply |
 | Alerting profiles | Management Zones, for as long as you keep the profiles. Segment support for alerting profiles is **not** pending — the exit is a problem-triggered workflow, not a segment |
 
-> <sub>**Sources:** [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Infrastructure Observability apps support segment filtering by primary Grail fields and tags"* and *"Rollout start on Oct 12, 2026"*.</sub>
+> <sub>**Sources:** [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Infrastructure Observability apps support segment filtering by primary Grail fields and tags"* and *"Rollout start: October 12, 2026"*.</sub>
 
 > **Corrected 10/14/2026: no classic include for services.** Earlier versions of this section said to keep a hand-built classic-entity include (typically an `application:$app` tag filter) so that the Services app's default Explorer could be filtered. Dynatrace's Services and Smartscape segment tutorial says the opposite: *"Do not use dt.entity.service in your segments. Instead, use dt.smartscape.service."* Legacy `dt.entity.*` attributes *"might incorrectly filter the service list"*, and the segment editor shows a warning on them.
 >

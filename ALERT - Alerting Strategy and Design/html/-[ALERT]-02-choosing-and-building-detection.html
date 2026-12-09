@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ALERT-02: Choosing and Building Detection</h1>
 <blockquote>
-<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 02 of 05 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 02 of 05 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Detection is a choice between four mechanisms, and picking the wrong one is the root of most alert noise. This notebook is the <strong>decision framework</strong> — which mechanism for which signal, and why — then it hands off to AIOPS-02 for the build mechanics and SLO-04 for reliability alerting. It deliberately does not re-document the anomaly detector's knobs; it tells you <em>which</em> tool to reach for.</p>
@@ -234,7 +234,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Where a custom detector is created (SaaS 1.344+).</strong> <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones.&quot;</em> SaaS 1.344's staged rollout started 07/29/2026, so Settings is the place to create a custom detector. On a tenant still below 1.344, the <strong>Anomaly Detection</strong> app is where custom alerts are created, and AIOPS-02 § 4 walks that build.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">SaaS 1.344 release notes (DT docs)</a> — <em>&quot;Rollout start on Jul 29, 2026&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">SaaS 1.344 release notes (DT docs)</a> — <em>&quot;Rollout start: July 29, 2026&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="antipatterns"></a></p>
 <h2>3. Anti-Patterns</h2>

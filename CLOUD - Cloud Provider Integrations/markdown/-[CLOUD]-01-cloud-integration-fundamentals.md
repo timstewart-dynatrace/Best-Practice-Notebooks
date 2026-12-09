@@ -1,6 +1,6 @@
 # CLOUD-01: Cloud Integration Fundamentals
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 11/30/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -110,7 +110,7 @@ For Managed deployments or environments with specific network constraints, the c
 
 ### Two Directions of Authentication
 
-A cloud connection is *Dynatrace reading your cloud*: AWS role assumption, an Azure service principal, or GCP service-account impersonation. **Workload identity federation** is the opposite direction — *"Workload identity federation (WIF) lets an external workload call the Dynatrace API with a token issued by its own identity provider."* It suits CI jobs, Azure and GCP workloads and Kubernetes pods that call Dynatrace APIs, and it is configured through the Account Management API. It is Preview: *"Workload identity federation is an Early Access feature."*
+A cloud connection is *Dynatrace reading your cloud*: AWS role assumption, an Azure service principal, or GCP service-account impersonation. **Workload identity federation** is the opposite direction — *"Workload identity federation (WIF) lets an external workload call the Dynatrace API with a token issued by its own identity provider."* It suits CI jobs, Azure and GCP workloads and Kubernetes pods that call Dynatrace APIs, and it is configured through the Account Management API. It is Preview: *"Workload identity federation is a preview feature."*
 
 It does not replace the tokens that push paths such as Firehose and CloudWatch Metric Streams authenticate with; those send a static key. The page does not list which ingest endpoints accept a federated token, so verify before designing around it.
 

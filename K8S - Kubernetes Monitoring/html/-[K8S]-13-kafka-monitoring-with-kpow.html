@@ -582,13 +582,13 @@ spec:
 <ol>
 <li>Open the cluster's monitoring settings</li>
 <li>Enable <strong>Monitor Kubernetes namespaces, services, workloads, and pods</strong></li>
-<li>Enable <strong>Monitor annotated Prometheus exporters</strong> — the settings schema notes <em>&quot;Prometheus metrics in kubernetes environments are subject to licensing.&quot;</em></li>
+<li>Enable <strong>Monitor annotated Prometheus exporters</strong> — the scraped metrics count toward consumption: under DPS as custom metrics, and <em>&quot;If you have Dynatrace classic licensing, Prometheus metrics in Kubernetes environments are subject to DDU consumption.&quot;</em></li>
 </ol>
 <blockquote>
 <p><strong>Note:</strong> Dynatrace ingests Prometheus Counter, Gauge, Histogram and Summary types. Kpow's glossary also lists <em>meter</em> types (for example <code>topic_urp_total</code>); check those arrive before building on them.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic/kubernetes-monitoring/monitor-prometheus-metrics">Monitor Prometheus metrics on Kubernetes (DT docs)</a> — <em>&quot;For new deployments, and for any setup approaching these limits, we recommend scraping Prometheus with the OpenTelemetry Collector instead.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-cloud-kubernetes-monitoring">Kubernetes monitoring settings schema (DT docs)</a> — <em>&quot;Prometheus metrics in kubernetes environments are subject to licensing.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic/kubernetes-monitoring/monitor-prometheus-metrics">Monitor Prometheus metrics on Kubernetes (DT docs)</a> — <em>&quot;For new deployments, and for any setup approaching these limits, we recommend scraping Prometheus with the OpenTelemetry Collector instead.&quot;</em>, <em>&quot;If you have Dynatrace classic licensing, Prometheus metrics in Kubernetes environments are subject to DDU consumption.&quot;</em>, <em>&quot;If you have DPS licensing, you can get more information about your environment's custom metric consumption from our licensing documentation.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-cloud-kubernetes-monitoring">Kubernetes monitoring settings schema (DT docs)</a></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Verify Kpow metrics are being ingested
 timeseries brokerCount = avg(broker_count), from:-1h

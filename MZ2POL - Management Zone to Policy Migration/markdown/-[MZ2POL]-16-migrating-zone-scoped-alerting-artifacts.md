@@ -1,6 +1,6 @@
 # MZ2POL-16: Migrating the Rest of Zone-Scoped Alerting
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 17 of 17 | **Created:** October 2026 | **Last Updated:** 12/06/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 17 of 17 | **Created:** October 2026 | **Last Updated:** 12/09/2026
 
 > **Purpose:** MZ2POL-09 moves zone-scoped alerting profiles and problem notifications onto problem-triggered workflows. A zone also scopes metric events, maintenance windows and classic SLOs, and notification payloads may have printed it. Each of these has its own successor, its own upgrade guide and its own trap. This notebook migrates them, then proves the result per problem before anything classic is switched off.
 
@@ -165,7 +165,7 @@ Filter on `dt.settings.schema_id`, not on `event.provider` — ALERT-02 §4 show
 > - <sub>[Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/configure-a-simple-ad) — *"Management zones aren't supported in"*, *"and will be lost after transforming metric events."*; *"The converted metric event is automatically disabled, and the newly created configuration is active instead."*; *"Check the Status of the new configuration shortly after creation to ensure there are no errors in the execution."*; *"Settings > Analyze and alert > Alerts > All alerts"*</sub>
 > - <sub>[Use segments with Anomaly Detection custom alerts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection) — *"In Segments , choose one or more segments you want to filter by."*; *"Don't duplicate filters that are already covered by segments you've selected."*; *"Segment filters are automatically applied to your query during execution."*; *"storage:filter-segments:write and storage:filter-segments:read permissions."*</sub>
 > - <sub>[Anomaly Detection app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"custom alerts have moved to"*; *"Every execution of custom alert is performed in the context of a user."*</sub>
-> - <sub>[SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — *"Rollout start on Jul 29, 2026"*</sub>
+> - <sub>[SaaS 1.344 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — *"Rollout start: July 29, 2026"*</sub>
 > - <sub>**Dictionary:** `dt.source_entity` (`deprecated`), `dt.smartscape_source.id` (`stable`), read 12/06/2026. The query keeps `dt.source_entity`: on the validation tenant (12/06/2026, 7 days) `dt.smartscape_source.id` counted 0 sources for 9 of the 11 configurations that raised alerts, so it is not a drop-in replacement here yet.</sub>
 > - <sub>**Dictionary:** `dt.settings.schema_id` (`experimental`), `dt.settings.object_id` (`experimental`), read 10/14/2026 ([Semantic Dictionary 1.351 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-351), published 10/05/2026, promotes the `dt.settings.*` fields to `stable`; the validation tenant still returned `experimental` on 10/23/2026). **Derived:** the widening follows from the two *Configure a simple custom alert* quotes together.</sub>
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-03: Deploying ActiveGate</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Your Network Gateway to Dynatrace</h2>
 <p>ActiveGate is a lightweight component that routes traffic between your infrastructure and Dynatrace. This notebook covers when you need ActiveGate, how many to deploy, where to place them, and installation steps - including comprehensive Kubernetes deployment options.</p>
@@ -276,7 +276,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>Version floor (1.351 release notes).</strong> The OneAgent 1.351 and ActiveGate 1.351 release notes (staged rollout from 12/01/2026) list the oldest supported version as <strong>1.333</strong> (Standard Support) and <strong>1.327</strong> (Enterprise Success and Support); 1.349 listed 1.331 and 1.325 — the floor moves with every release, so re-read it from the current release notes rather than from this table. Separately, <strong>SaaS 1.347</strong> (staged tenant rollout) <em>rejects</em> connections from <strong>OneAgent 1.241 and earlier</strong> once it reaches your tenant — those hosts stop reporting rather than merely falling out of support. See <strong>FAQ-04: Managing OneAgent updates on Dynatrace SaaS</strong>. Sources: <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351">OneAgent 1.351 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351">ActiveGate 1.351 (DT docs)</a> — <em>&quot;Rollout start on Dec 01, 2026&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349">OneAgent 1.349 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349">ActiveGate 1.349 (DT docs)</a> — <em>&quot;With this release, the following are the oldest supported ActiveGate versions.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-347">SaaS 1.347 (DT docs)</a> — <em>&quot;Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier.&quot;</em></p>
+<p><strong>Version floor (1.351 release notes).</strong> The OneAgent 1.351 and ActiveGate 1.351 release notes (staged rollout from 12/01/2026) list the oldest supported version as <strong>1.333</strong> (Standard Support) and <strong>1.327</strong> (Enterprise Success and Support); 1.349 listed 1.331 and 1.325 — the floor moves with every release, so re-read it from the current release notes rather than from this table. Separately, <strong>SaaS 1.347</strong> (staged tenant rollout) <em>rejects</em> connections from <strong>OneAgent 1.241 and earlier</strong> once it reaches your tenant — those hosts stop reporting rather than merely falling out of support. See <strong>FAQ-04: Managing OneAgent updates on Dynatrace SaaS</strong>. Sources: <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351">OneAgent 1.351 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351">ActiveGate 1.351 (DT docs)</a> — <em>&quot;Rollout start: December 1, 2026&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349">OneAgent 1.349 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349">ActiveGate 1.349 (DT docs)</a> — <em>&quot;With this release, the following are the oldest supported ActiveGate versions.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-347">SaaS 1.347 (DT docs)</a> — <em>&quot;Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier.&quot;</em></p>
 </blockquote>
 <h3>Technology Support Levels</h3>
 <p>Dynatrace defines two support levels for third-party technologies:</p>
@@ -301,7 +301,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Third-Party Technology EOL Policy</h3>
 <p><em>&quot;Dynatrace typically supports technologies and their versions six months longer than the vendor to give you enough time to upgrade your environment.&quot;</em> <em>&quot;End of support announcements are provided six months in advance.&quot;</em> Treat the six months as the usual pattern, not a guarantee — read the announcement for the technology you run.</p>
 <blockquote>
-<p><strong>Reference:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/technology-support">Technology support (DT docs)</a> | <a href="https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news">End-of-support announcements (DT docs)</a> | <a href="https://www.dynatrace.com/company/trust-center/support-policy/">Support Policy</a></p>
+<p><strong>Reference:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/technology-support">Technology support (DT docs)</a> | <a href="https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news">End-of-support announcements (DT docs)</a> | <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent">OneAgent end-of-support news (DT docs)</a> | <a href="https://www.dynatrace.com/company/trust-center/support-policy/">Support Policy</a></p>
 </blockquote>
 <p><a id="when-do-you-need-activegate"></a></p>
 <h2>2. When Do You Need ActiveGate?</h2>
@@ -698,7 +698,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <h4>Operating System Support</h4>
 <p>The routing/monitoring ActiveGate matrix changes every few sprints, so <strong>the official requirements pages are the authority</strong> — re-check them before you provision, not just when something breaks: <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements">Linux ActiveGate hardware and system requirements</a> and <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/windows/windows-activegate-hardware-and-system-requirements">Windows ActiveGate hardware and system requirements</a>.</p>
-<p>Currently listed for routing/monitoring ActiveGates (verified 12/07/2026 against the Linux page, updated 07/07/2026, and 10/21/2026 against the Windows page, updated 07/15/2026). Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 have left the matrix: ActiveGate 1.349 lists them under <em>&quot;The following operating systems are no longer supported since 01 November 2026&quot;</em>. Architectures vary by distribution: ARM64 and x86-64 throughout, s390 on RHEL, SUSE and Ubuntu 20.04+. Only x86-64 supports every function (see above).</p>
+<p>Currently listed for routing/monitoring ActiveGates (verified 12/09/2026 against the Linux page, updated 12/02/2026, and 10/21/2026 against the Windows page, updated 07/15/2026). Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 have left the matrix: the ActiveGate end-of-support page lists them under <em>&quot;The following operating systems are no longer supported since 01 November 2026&quot;</em>. Architectures vary by distribution: ARM64 and x86-64 throughout, s390 on RHEL, SUSE and Ubuntu 20.04+. Only x86-64 supports every function (see above).</p>
 <table>
 <thead>
 <tr>
@@ -729,7 +729,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>SUSE Linux Enterprise Server</strong></td>
-<td>15.7, 16.0 (16.0 from ActiveGate 1.351)</td>
+<td>15.7 (16.0 listed as &quot;Pending (1.351+)&quot;)</td>
 </tr>
 <tr>
 <td><strong>Windows Server</strong></td>
@@ -738,12 +738,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <p><strong>Added in ActiveGate 1.343:</strong> Oracle Linux 9.8 and 10.2, Rocky Linux 9.8 and 10.2. ActiveGate 1.343 was published 07/15/2026 with a staged fleet rollout from 07/28/2026 — the ActiveGates already running in your environment carry whatever version they last updated to, so check the version of the specific ActiveGate before assuming a newly added OS is installable on it.</p>
-<p><strong>Added in ActiveGate 1.351:</strong> SUSE Linux Enterprise Server 16.0. The Linux requirements page already lists it, but the <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351">ActiveGate 1.351 release notes (DT docs)</a> (published 11/17/2026) list <em>&quot;Rollout start on Dec 01, 2026&quot;</em> for a staged rollout: <em>&quot;Added support for SUSE Enterprise Linux 16.0.&quot;</em> Until your ActiveGate runs 1.351, SUSE 15.7 remains the working choice.</p>
+<p><strong>SUSE Linux Enterprise Server 16.0 is pending.</strong> The Linux requirements page lists it with the ActiveGate version &quot;Pending (1.351+)&quot; (table updated 12/02/2026), and the <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351">ActiveGate 1.351 release notes (DT docs)</a> no longer list it. Until the requirements page gives it a released version, SUSE 15.7 remains the working choice.</p>
 <blockquote>
 <p><strong>On CentOS and Debian:</strong> neither CentOS Linux, CentOS Stream, nor Debian appears on the current routing/monitoring ActiveGate matrix (verified 07/30/2026). Earlier revisions of this notebook combined &quot;RHEL/CentOS&quot; into a single row, which reads as an endorsement of CentOS that the requirements page does not make — and CentOS Linux is end-of-life upstream regardless of what Dynatrace supports. If you are planning ActiveGates on CentOS Stream or Debian, check the requirements page directly before provisioning rather than inferring support from the RHEL row.</p>
 </blockquote>
 <h4>Support Ending — Do Not Provision New ActiveGates on These</h4>
-<p>Dynatrace de-supports an OS version <em>&quot;at least 6 months after its end of life (EOL), to give you enough time to upgrade your environment.&quot;</em> The announced removals below have either ended (the ActiveGate 1.349 release notes: <em>&quot;no longer supported since 01 December 2026&quot;</em>) or fall inside the next six months:</p>
+<p>Dynatrace de-supports an OS version <em>&quot;at least 6 months after its end of life (EOL), to give you enough time to upgrade your environment.&quot;</em> The announced removals below have either ended (the ActiveGate end-of-support page: <em>&quot;no longer supported since 01 December 2026&quot;</em>) or fall inside the next six months:</p>
 <table>
 <thead>
 <tr>
@@ -773,11 +773,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Already ended (11/01/2026):</strong> Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 — no longer supported for ActiveGate since that date.</p>
 <p><strong>Existing ActiveGates on these versions keep working right up to the date</strong> — nothing stops the moment the announcement lands. What ends is Dynatrace's commitment to fix issues and ship new ActiveGate versions for that OS. Two practical consequences for an onboarding plan:</p>
 <ul>
-<li><strong>Do not provision new ActiveGates on any version in this table.</strong> Amazon Linux 2 and RHEL 9.4 were the obvious defaults a year ago; RHEL 9.4 is already out of support and Amazon Linux 2 is next — pick Amazon Linux 2023, RHEL 9.8/10.2, Oracle Linux 9.8/10.2, or Rocky Linux 9.8/10.2 instead. Oracle Linux and Rocky Linux 9.8 and 10.2 are themselves already announced for de-support from <strong>06/01/2027</strong> (ActiveGate 1.349 release notes: <em>&quot;The following operating systems will no longer be supported starting 01 June 2027&quot;</em>), so on those distributions plan the move to the next listed minor version. On Windows, <em>&quot;The following operating systems will no longer be supported starting 01 August 2027 Windows: Windows Server 2016&quot;</em> — start new Windows ActiveGates on 2019 or later.</li>
+<li><strong>Do not provision new ActiveGates on any version in this table.</strong> Amazon Linux 2 and RHEL 9.4 were the obvious defaults a year ago; RHEL 9.4 is already out of support and Amazon Linux 2 is next — pick Amazon Linux 2023, RHEL 9.8/10.2, Oracle Linux 9.8/10.2, or Rocky Linux 9.8/10.2 instead. Oracle Linux and Rocky Linux 9.8 and 10.2 are themselves already announced for de-support from <strong>06/01/2027</strong> (ActiveGate end-of-support page: <em>&quot;The following operating systems will no longer be supported starting 01 June 2027&quot;</em>), so on those distributions plan the move to the next listed minor version. On Windows, <em>&quot;The following operating systems will no longer be supported starting 01 August 2027 Windows: Windows Server 2016&quot;</em> — start new Windows ActiveGates on 2019 or later.</li>
 <li><strong>Fold the OS upgrade into the next ActiveGate update window</strong> rather than scheduling it as separate work. The update mechanics, auto-update behavior, and how to schedule those windows are covered in <em>FAQ-05: Managing ActiveGate updates on Dynatrace SaaS</em>.</li>
 </ul>
 <blockquote>
-<p><strong>Reference:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news">End-of-support announcements (DT docs)</a> — the dates and the 6-month policy statement above are quoted from this page, verified 07/30/2026; the dates also match <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349">ActiveGate 1.349 (DT docs)</a>, read 11/11/2026 — <em>&quot;The following operating systems are no longer supported since 01 November 2026&quot;</em>. The Windows Server 2016 date is from <a href="https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news">End of support announcements (DT docs)</a>, read 11/16/2026.</p>
+<p><strong>Reference:</strong> <a href="https://docs.dynatrace.com/latest/news/end-of-support-news/activegate">ActiveGate end-of-support news (DT docs)</a> — the dates, the Windows Server 2016 date and the 6-month policy statement above are quoted from this page, read 12/09/2026 — <em>&quot;The following operating systems are no longer supported since 01 November 2026&quot;</em>. The docs relaunch moved them there from <a href="https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news">End-of-support announcements (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349">ActiveGate 1.349 (DT docs)</a>.</p>
 </blockquote>
 <h4>Disk Space per Directory (Linux defaults)</h4>
 <p>Most of the space an ActiveGate needs sits under <code>/var</code>, not under <code>/opt/dynatrace</code>:</p>

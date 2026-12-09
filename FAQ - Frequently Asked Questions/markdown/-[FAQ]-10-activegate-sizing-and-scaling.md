@@ -1,6 +1,6 @@
 # FAQ-10: How Do I Size and Scale ActiveGates?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 10 — ActiveGate Sizing and Scaling | **Created:** July 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 10 — ActiveGate Sizing and Scaling | **Created:** July 2026 | **Last Updated:** 12/09/2026
 
 > **Applies to: Dynatrace SaaS.** On **Dynatrace Managed**, the 50% CPU / 80% memory rule also applies, and the host-based baselines broadly transfer (see the scope note in §1). Every DQL query in §7 needs Grail and **won't run on Managed**. Read the same signals from the classic `dsfm:active_gate.*` metrics (§7, *The classic (Gen2) counterpart*) through Data Explorer or the Metrics API v2, and check the CMC's **Deployment status > ActiveGates** view. Managed ActiveGate design is in **DTM-04**, and Cluster ActiveGate health and sizing in **DTM-14**. Adding cluster nodes is in **FAQ-29**.
 
@@ -420,8 +420,8 @@ If you do query `dsfm:` keys in DQL, mind the colon: `timeseries` parses an unqu
 > - <sub>[Linux ActiveGate hardware and system requirements (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements) — 50%/80% thresholds</sub>
 > - <sub>[ActiveGate 1.335 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-335) — *"storage.volume.path and storage.volume.mountpoint now replace the previous volume dimension."* (re-read 10/22/2026; the 1.347 notes, updated 10/16/2026, no longer list a disk-space metric removal)</sub>
 > - <sub>[ActiveGate 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-343) — the Kubernetes module now calls the Kubernetes API once per minute, down from multiple calls per collection cycle</sub>
-> - <sub>[ActiveGate 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349) — *"Rollout start on Nov 09, 2026"*; *"ActiveGate now calls the Kubernetes API endpoint multiple times per cycle, up from only once per minute."*; *"A new metric, dt.sfm.active_gate.system.available_memory, shows correct available memory on Linux and Windows machines."*</sub>
-> - <sub>[ActiveGate 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351) — *"Rollout start on Dec 01, 2026"*; *"Removed the volume and module_name dimensions from these ActiveGate disk space self-monitoring metrics."*</sub>
+> - <sub>[ActiveGate 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349) — *"Rollout start: November 9, 2026"*; *"ActiveGate now calls the Kubernetes API endpoint multiple times per cycle, up from only once per minute."*; *"A new metric, dt.sfm.active_gate.system.available_memory, shows correct available memory on Linux and Windows machines."*</sub>
+> - <sub>[ActiveGate 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/activegate/sprint-351) — *"Rollout start: December 1, 2026"*; *"Removed the volume and module_name dimensions from these ActiveGate disk space self-monitoring metrics."*</sub>
 > - <sub>**Derived:** the Gen2/Gen3 split, the 50%/80% thresholds applied to JVM-level metrics, and the `dt.sfm.active_gate.*` catalog are all inferred rather than documented on the sfm page</sub>
 
 <a id="scale-up-or-out"></a>
