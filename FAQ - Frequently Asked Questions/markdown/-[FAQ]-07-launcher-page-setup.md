@@ -69,7 +69,7 @@ A Launchpad is composed of three content types:
 |----------------|------------|-------------|
 | **Links** | A pointer to a Dynatrace app, a document (dashboard, notebook), an internal URL, or an external URL | "Open the Problems app", "Jump to the team SLO dashboard", "Go to the on-call runbook in Confluence" |
 | **Markdown** | Formatted text with inline links and images | "This week's priorities", "Where to file tickets", "Contact list for the platform team" |
-| **Cards** | A brief explanation + optional image + destination button | High-value visual entry points — "Start a CoPilot conversation", "Open the executive KPI dashboard" |
+| **Cards** | A brief explanation + optional image + destination button | High-value visual entry points — "Start a Dynatrace Assist conversation", "Open the executive KPI dashboard" |
 
 ### What a Launchpad is *not*
 
@@ -179,7 +179,7 @@ Treat this as a starting point, not a final spec. The persona content discipline
 | **Security / IAM** | Vulnerabilities, Audit Log, IAM | Security findings dashboard, audit-trail notebook | Compliance contact list, escalation flow | Critical vulnerabilities count |
 | **Executive / Business** | Dashboards | Executive KPI dashboard, business funnel notebook | Strategic priorities, monthly business focus | Top-3 business KPIs (card-deep-link to dashboard) |
 | **Migration / Onboarding** | Documents, Launcher itself | Migration tracker dashboard, ONBRD runbook | "Where to find help", DT docs deep-links | Migration progress percentage |
-| **AIOps / Davis-CoPilot heavy** | Davis CoPilot, Problems | AI Observability dashboards, model-monitoring notebook | Davis CoPilot prompt tips, "ask Davis first" guide | Davis CoPilot launch card |
+| **AIOps / Dynatrace Assist heavy** | Dynatrace Assist (formerly Davis CoPilot), Problems | AI Observability dashboards, model-monitoring notebook | Dynatrace Assist prompt tips, "ask Davis first" guide | Dynatrace Assist launch card |
 
 ### Why each shape works
 
@@ -189,7 +189,7 @@ Treat this as a starting point, not a final spec. The persona content discipline
 - **Security** — vulnerability count and audit log surface the two highest-priority signals. The escalation flow on markdown reduces the "who do I tell?" friction during a security event.
 - **Executive / Business** — strategic dashboards as cards (a brief explanation, an optional static image, and a button that deep-links to the dashboard) give the executive a single glance. Avoid raw Problems lists — executives don't act on individual problems.
 - **Migration / Onboarding** — for users in their first 30 days, surface the runbook and the migration tracker. Don't assume they know where anything else is. This persona's Launchpad will be retired or auto-rotated as they graduate.
-- **AIOps / Davis-CoPilot heavy** — for teams using Davis CoPilot as a primary workflow, surface it first. The Davis CoPilot launch card is a single click into the conversation interface.
+- **AIOps / Dynatrace Assist heavy** — for teams using Dynatrace Assist as a primary workflow, surface it first. The Dynatrace Assist launch card is a single click into the conversation interface.
 
 ### Anti-patterns
 
@@ -197,7 +197,7 @@ Treat this as a starting point, not a final spec. The persona content discipline
 - **Persona Launchpads with no content owner.** A Launchpad with no team owner goes stale within a quarter. Assign each persona's Launchpad to a named maintainer.
 - **Confusing the Launchpad with a dashboard.** Don't try to show data on the Launchpad. Cards can *deep-link* to a dashboard, and that's the right pattern — but the Launchpad itself doesn't render charts.
 
-> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/launchpads), [Dynatrace launchpads — customizable home pages (Dynatrace News)](https://www.dynatrace.com/news/blog/dynatrace-launchpads-focus-on-what-matters-with-customizable-home-pages/) — confirms team-level customization scenarios (onboarding, developer-team daily routine).</sub>
+> <sub>**Sources:** [Launchpads (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/launchpads), [Dynatrace launchpads — customizable home pages (Dynatrace News)](https://www.dynatrace.com/news/blog/dynatrace-launchpads-focus-on-what-matters-with-customizable-home-pages/) — confirms team-level customization scenarios (onboarding, developer-team daily routine). [Agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai) — *"Ask Dynatrace Assist to provide contextual insights"* (current product name).</sub>
 
 <a id="iam-binding"></a>
 ## 6. The IAM Binding and Document Service Backing

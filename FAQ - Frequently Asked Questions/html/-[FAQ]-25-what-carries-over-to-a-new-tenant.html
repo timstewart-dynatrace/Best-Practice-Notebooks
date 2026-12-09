@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-25: What Actually Carries Over When We Migrate to a New Tenant?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 25 — What Carries Over to a New Tenant | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 25 — What Carries Over to a New Tenant | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS as the target, from a SaaS or Managed source.</strong></p>
@@ -485,7 +485,7 @@ smartscapeNodes &quot;HOST&quot;
 smartscapeNodes &quot;HOST&quot;
 | summarize hosts = count(),
     with_host_group = countIf(isNotNull(dt.host_group.id)),
-    distinct_names  = countDistinct(name)
+    distinct_names  = countDistinctExact(name)
 | fieldsAdd name_collisions = hosts - distinct_names
 | fieldsAdd reconcilable = if(name_collisions == 0,
     then: &quot;names are unique - safe to reconcile on name&quot;,
@@ -495,7 +495,7 @@ smartscapeNodes &quot;HOST&quot;
 <p>The <code>with_host_group</code> count is the second signal: hosts without a host group have one less stable attribute to match on, and host group is the single most useful one to have in place before a migration because <code>oneagentctl --set-host-group</code> carries it across the move with the agent.</p>
 <p>Swap <code>&quot;HOST&quot;</code> for <code>&quot;SERVICE&quot;</code>, <code>&quot;K8S_POD&quot;</code> or any type from the mapping query above to check the rest of the estate.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> executed against a live Dynatrace tenant 09/21/2026 — 7 hosts, 6 with <code>dt.host_group.id</code>, 7 distinct names, 0 collisions. <strong>Derived:</strong> the &quot;name plus host group or tag&quot; recommendation follows from the collision count being the thing that invalidates a name-only key; no Dynatrace page prescribes a reconciliation key.</sub></p>
+<p><sub><strong>Sources:</strong> executed against a live Dynatrace tenant 09/21/2026 — 7 hosts, 6 with <code>dt.host_group.id</code>, 7 distinct names, 0 collisions; re-run with <code>countDistinctExact</code> 12/08/2026, same result. <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/aggregation-functions">Aggregation functions (DT docs)</a> — <code>countDistinct</code> <em>&quot;is an alias for the countDistinctApprox function&quot;</em>, which works <em>&quot;based on a stochastic estimation&quot;</em>, so the collision check uses the exact count. <strong>Derived:</strong> the &quot;name plus host group or tag&quot; recommendation follows from the collision count being the thing that invalidates a name-only key; no Dynatrace page prescribes a reconciliation key.</sub></p>
 </blockquote>
 <p><a id="accumulated-state"></a></p>
 <h2>5. Class 3 — Accumulated State: The Relearn Clock</h2>
@@ -570,7 +570,7 @@ timeseries cpu = avg(dt.host.cpu.usage), from:-30d, interval:24h, by:{dt.entity.
 <tbody>
 <tr>
 <td><strong>Credential-vault secrets</strong></td>
-<td>The Upgrade Assistant documents importing <em>configuration</em>, not secrets, and the vault returns a secret value only for AppEngine-scoped credentials, to an authorized caller</td>
+<td>The Upgrade Assistant documents importing <em>configuration</em>, not secrets, and the vault returns secret values only to an authorized caller, and only for credentials with an allowed scope (AppEngine; the list lookup also accepts Synthetic)</td>
 <td>Recreate each credential; inventory them <em>before</em> cutover</td>
 </tr>
 <tr>
@@ -612,7 +612,7 @@ timeseries cpu = avg(dt.host.cpu.usage), from:-30d, interval:24h, by:{dt.entity.
 </table>
 <p>The secrets row is the one that bites hardest on migration day, because it is invisible until something fails to authenticate. <strong>Inventory every credential before the cutover, not during it</strong> — a workflow that silently stops running because its vault entry does not exist in the new tenant looks like a workflow bug, not a migration gap.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> the history-depth query was executed against a live Dynatrace tenant 09/21/2026 (least-covered hosts: 1, 2 and 4 days within a 31-day window); the <code>interval:1d</code> → <code>24h</code> rewrite was observed in that query's own response notifications. <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT docs)</a> — <em>&quot;imports your Dynatrace Managed environment configuration&quot;</em>, <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">Credential vault client (Dynatrace Developer)</a> — <code>getCredentialsDetails</code>: <em>&quot;The credentials set including username/certificate, password or token is included in the response.&quot;</em> (checked in <code>@dynatrace-sdk/client-classic-environment-v2</code> 9.1.0 typings, 10/02/2026, which also reject other scopes: <em>&quot;Only APP_ENGINE scope is supported.&quot;</em>).</sub></p>
+<p><sub><strong>Sources:</strong> the history-depth query was executed against a live Dynatrace tenant 09/21/2026 (least-covered hosts: 1, 2 and 4 days within a 31-day window); the <code>interval:1d</code> → <code>24h</code> rewrite was observed in that query's own response notifications. <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT docs)</a> — <em>&quot;imports your Dynatrace Managed environment configuration&quot;</em>, <a href="https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/">Credential vault client (Dynatrace Developer)</a> — <code>getCredentialsDetails</code>: <em>&quot;The credentials set including username/certificate, password or token is included in the response.&quot;</em> (checked in <code>@dynatrace-sdk/client-classic-environment-v2</code> 11.0.0 typings, 12/09/2026: <code>getCredentialsDetails</code> rejects other scopes, <em>&quot;Only APP_ENGINE scope is supported.&quot;</em>, and the list lookup <code>getCredentialsDetailsList</code> <em>&quot;Only SYNTHETIC and APP_ENGINE scope are supported.&quot;</em>).</sub></p>
 </blockquote>
 <p><a id="the-dual-run-question"></a></p>
 <h2>6. The Dual-Run Question</h2>

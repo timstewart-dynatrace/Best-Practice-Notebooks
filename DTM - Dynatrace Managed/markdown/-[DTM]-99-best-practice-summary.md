@@ -293,7 +293,7 @@ Each notebook ends with its own gaps. Taken together, they say where to rely on 
 | Local self-monitoring | Every cluster vs. DDU licensing only | Both recorded; a Dynatrace blog sides with "every cluster" (DTM-10, DTM-15) |
 | Premium HA copy count | Two copies vs. three copies in each DC | Unresolved; confirm with Dynatrace support (DTM-10) |
 
-> <sub>**Observed 10/01/2026:** this table consolidates the documentation-gap sections of DTM-10 to DTM-16; each row was searched for, and each conflict quoted, in the notebook named.</sub>
+> <sub>**Observed 10/01/2026:** this table collects selected rows from the documentation-gap sections of DTM-10 to DTM-16, and each of those notebooks lists more; each row was searched for, and each conflict quoted, in the notebook named.</sub>
 
 <a id="beyond-the-docs"></a>
 ## 9. Beyond the Docs

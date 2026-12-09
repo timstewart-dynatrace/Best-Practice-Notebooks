@@ -1,6 +1,6 @@
 # SYNTH-05: Synthetic Network Monitoring
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 5 of 6 | **Created:** December 2025 | **Last Updated:** 12/04/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 5 of 6 | **Created:** December 2025 | **Last Updated:** 12/08/2026
 
 ## Network Availability, DNS, and ICMP Monitoring
 This notebook covers Dynatrace Synthetic **Network Availability Monitors** (multi-protocol monitors), which test ICMP (ping), DNS, and TCP port reachability.
@@ -123,7 +123,7 @@ smartscapeNodes "NETWORK_AVAILABILITY_MONITOR", from: now() - 30d  // the defaul
 
 ### Creating an ICMP Monitor
 
-**Dynatrace menu → Synthetic → Create synthetic monitor → Create network availability monitor → ICMP**
+Per [Create a NAM monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-a-nam-monitor-synthetic-app), *"To create a NAM monitor, go to Synthetic and select Create monitor"*. Then select **Network monitor (NAM)** and, under **Select a protocol**, choose **ICMP**.
 
 ### Metrics Captured
 

@@ -1,6 +1,6 @@
 # SYNTH-99: Best Practice Summary
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/04/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -178,12 +178,10 @@ NAM monitors run only on private locations. The values below are starting points
 | Use OAuth2 client_credentials flow for API authentication | Step 1: POST to token endpoint, Step 2: Bearer token in header | Recommended |
 | Use Bearer token auth (not Basic auth) for modern APIs | Header: `Authorization: Bearer {token}` | Recommended |
 | Use client certificates (mTLS) for high-security API endpoints | Credential type: certificate in vault | Optional |
-| Set SSL certificate expiration warning at **30 days** | Alert: warning at 30 days before expiry | Critical |
-| Set SSL certificate expiration critical alert at **14 days** | Alert: critical at 14 days before expiry | Critical |
-| Set SSL certificate expiration emergency alert at **7 days** | Alert: emergency at 7 days before expiry | Critical |
+| Turn on the SSL certificate expiry problem on every HTTPS monitor, with n set to leave time to renew | One setting: *Generate a problem if the SSL certificate expires within the next n days* (n ≤ 100); 30 days is common in community practice | Critical |
 | Validate SSL certificate chain, hostname match, and trusted CA on every HTTPS monitor | SSL checks: validity + chain + hostname + trust (all enabled) | Critical |
 
-> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Use the format {<credential ID>|token} , {<credential ID>|username} , or {<credential ID>|password}"*.</sub>
+> <sub>**Sources:** [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"Use the format {<credential ID>|token} , {<credential ID>|username} , or {<credential ID>|password}"* and *"will expire within the specified number of days (must be 100 or less)"*.</sub>
 
 <a id="performance-thresholds"></a>
 ## 10. Performance Thresholds
@@ -213,10 +211,10 @@ Set starting thresholds for synthetic response time, then tune them to your own 
 | Configure availability alerts for outage detection | Alert type: availability, trigger on consecutive failures | Critical |
 | Configure performance alerts for degradation detection | Alert type: P95 response time > threshold | Recommended |
 | Configure SLO-based alerts for error budget consumption | Alert type: error budget burn rate | Recommended |
-| Configure SSL certificate expiration alerts at 30/14/7 day thresholds | Three alert tiers: warning/critical/emergency | Critical |
+| Configure the SSL certificate expiration problem on HTTPS monitors | One n-day threshold (n ≤ 100); the problem does not fail the monitor | Critical |
 | Use multi-location failure detection to classify local vs global outages | Severity: WARNING at 2 locations, CRITICAL at 3+ locations | Recommended |
 
-> <sub>**Sources:** [Synthetic alerting overview (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-alerting-overview-on-grail) — *"it configures the monitor to avoid false positives by making one more execution after the first one failed"* and *"no performance threshold is violated in the five most recent executions"*.</sub>
+> <sub>**Sources:** [Synthetic alerting overview (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-alerting-overview-on-grail) — *"it configures the monitor to avoid false positives by making one more execution after the first one failed"* and *"no performance threshold is violated in the five most recent executions"*; [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"this problem is generated without failing the monitor or affecting monitor availability"*.</sub>
 
 <a id="slos-and-error-budgets"></a>
 ## 12. SLOs and Error Budgets

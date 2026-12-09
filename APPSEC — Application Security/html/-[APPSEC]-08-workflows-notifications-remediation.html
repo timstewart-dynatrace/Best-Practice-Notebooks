@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-08: Workflows, Notifications and Remediation</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A vulnerability that sits in the Dynatrace UI helps nobody. The value of AppSec is realized when findings reach the people who can act on them — the SOC for triage, AppDev for code fixes, the platform team for infrastructure changes. <strong>Workflows</strong> are the bridge.</p>
@@ -290,10 +290,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>4. SLA and Burn-Rate Alerts</h2>
 <p>For regulated environments, security findings have remediation SLAs (e.g., Critical: 7 days, High: 30 days, Medium: 90 days). In community practice — borrowed from SLO burn-rate alerting — two complementary alerts are common; verify the pairing against your governance model:</p>
 <ol>
-<li><strong>Per-problem SLA breach</strong> — fires when an individual problem crosses its deadline.</li>
+<li><strong>Per-vulnerability SLA breach</strong> — fires when an individual vulnerability crosses its deadline.</li>
 <li><strong>Backlog burn-rate</strong> — fires when the <em>rate of new high-severity findings</em> exceeds the <em>rate of remediation</em> for several days running, signaling the team can't keep up.</li>
 </ol>
-<p>Burn-rate alerts catch the systemic-overload pattern that per-problem alerts miss — a team can close every individual ticket on time and still be accumulating debt if new findings outpace remediation.</p>
+<p>Burn-rate alerts catch the systemic-overload pattern that per-vulnerability alerts miss — a team can close every individual ticket on time and still be accumulating debt if new findings outpace remediation.</p>
 <blockquote>
 <p><sub><strong>Softened:</strong> the SLA tiers and the burn-rate pairing above are community practice, not Dynatrace defaults.</sub></p>
 </blockquote>

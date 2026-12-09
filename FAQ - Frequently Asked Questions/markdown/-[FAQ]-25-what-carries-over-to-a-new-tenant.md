@@ -1,6 +1,6 @@
 # FAQ-25: What Actually Carries Over When We Migrate to a New Tenant?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 25 — What Carries Over to a New Tenant | **Created:** September 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 25 — What Carries Over to a New Tenant | **Created:** September 2026 | **Last Updated:** 12/09/2026
 
 > **Applies to: Dynatrace SaaS as the target, from a SaaS or Managed source.**
 
@@ -242,7 +242,7 @@ Name-based reconciliation is the fallback when IDs change, so it is worth knowin
 smartscapeNodes "HOST"
 | summarize hosts = count(),
     with_host_group = countIf(isNotNull(dt.host_group.id)),
-    distinct_names  = countDistinct(name)
+    distinct_names  = countDistinctExact(name)
 | fieldsAdd name_collisions = hosts - distinct_names
 | fieldsAdd reconcilable = if(name_collisions == 0,
     then: "names are unique - safe to reconcile on name",
@@ -255,7 +255,7 @@ The `with_host_group` count is the second signal: hosts without a host group hav
 
 Swap `"HOST"` for `"SERVICE"`, `"K8S_POD"` or any type from the mapping query above to check the rest of the estate.
 
-> <sub>**Sources:** executed against a live Dynatrace tenant 09/21/2026 — 7 hosts, 6 with `dt.host_group.id`, 7 distinct names, 0 collisions. **Derived:** the "name plus host group or tag" recommendation follows from the collision count being the thing that invalidates a name-only key; no Dynatrace page prescribes a reconciliation key.</sub>
+> <sub>**Sources:** executed against a live Dynatrace tenant 09/21/2026 — 7 hosts, 6 with `dt.host_group.id`, 7 distinct names, 0 collisions; re-run with `countDistinctExact` 12/08/2026, same result. [Aggregation functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/aggregation-functions) — `countDistinct` *"is an alias for the countDistinctApprox function"*, which works *"based on a stochastic estimation"*, so the collision check uses the exact count. **Derived:** the "name plus host group or tag" recommendation follows from the collision count being the thing that invalidates a name-only key; no Dynatrace page prescribes a reconciliation key.</sub>
 
 <a id="accumulated-state"></a>
 ## 5. Class 3 — Accumulated State: The Relearn Clock
@@ -311,7 +311,7 @@ These have no clock. They are simply absent in the new tenant until a human puts
 
 | Item | Why it cannot move | What to do |
 |---|---|---|
-| **Credential-vault secrets** | The Upgrade Assistant documents importing *configuration*, not secrets, and the vault returns a secret value only for AppEngine-scoped credentials, to an authorized caller | Recreate each credential; inventory them *before* cutover |
+| **Credential-vault secrets** | The Upgrade Assistant documents importing *configuration*, not secrets, and the vault returns secret values only to an authorized caller, and only for credentials with an allowed scope (AppEngine; the list lookup also accepts Synthetic) | Recreate each credential; inventory them *before* cutover |
 | **API tokens** | Same | Create new tokens, update every consumer |
 | **OAuth client secrets** | Same | Create new clients |
 | **Cloud integration credentials** | Tenant-scoped keys | New integration credentials per tenant |
@@ -322,7 +322,7 @@ These have no clock. They are simply absent in the new tenant until a human puts
 
 The secrets row is the one that bites hardest on migration day, because it is invisible until something fails to authenticate. **Inventory every credential before the cutover, not during it** — a workflow that silently stops running because its vault entry does not exist in the new tenant looks like a workflow bug, not a migration gap.
 
-> <sub>**Sources:** the history-depth query was executed against a live Dynatrace tenant 09/21/2026 (least-covered hosts: 1, 2 and 4 days within a 31-day window); the `interval:1d` → `24h` rewrite was observed in that query's own response notifications. [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — *"imports your Dynatrace Managed environment configuration"*, [Credential vault client (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/) — `getCredentialsDetails`: *"The credentials set including username/certificate, password or token is included in the response."* (checked in `@dynatrace-sdk/client-classic-environment-v2` 9.1.0 typings, 10/02/2026, which also reject other scopes: *"Only APP_ENGINE scope is supported."*).</sub>
+> <sub>**Sources:** the history-depth query was executed against a live Dynatrace tenant 09/21/2026 (least-covered hosts: 1, 2 and 4 days within a 31-day window); the `interval:1d` → `24h` rewrite was observed in that query's own response notifications. [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — *"imports your Dynatrace Managed environment configuration"*, [Credential vault client (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/) — `getCredentialsDetails`: *"The credentials set including username/certificate, password or token is included in the response."* (checked in `@dynatrace-sdk/client-classic-environment-v2` 11.0.0 typings, 12/09/2026: `getCredentialsDetails` rejects other scopes, *"Only APP_ENGINE scope is supported."*, and the list lookup `getCredentialsDetailsList` *"Only SYNTHETIC and APP_ENGINE scope are supported."*).</sub>
 
 <a id="the-dual-run-question"></a>
 ## 6. The Dual-Run Question

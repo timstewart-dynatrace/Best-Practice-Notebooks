@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the SYNTH series (notebooks 01-06) into a single reference of recommended starting settings. Each practice gives a concrete setting or value to start from, its priority level, and category; adjust it to your environment. Use this as a checklist when deploying or auditing Dynatrace synthetic monitoring.</p>
@@ -664,18 +664,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Optional</td>
 </tr>
 <tr>
-<td>Set SSL certificate expiration warning at <strong>30 days</strong></td>
-<td>Alert: warning at 30 days before expiry</td>
-<td>Critical</td>
-</tr>
-<tr>
-<td>Set SSL certificate expiration critical alert at <strong>14 days</strong></td>
-<td>Alert: critical at 14 days before expiry</td>
-<td>Critical</td>
-</tr>
-<tr>
-<td>Set SSL certificate expiration emergency alert at <strong>7 days</strong></td>
-<td>Alert: emergency at 7 days before expiry</td>
+<td>Turn on the SSL certificate expiry problem on every HTTPS monitor, with n set to leave time to renew</td>
+<td>One setting: <em>Generate a problem if the SSL certificate expires within the next n days</em> (n ≤ 100); 30 days is common in community practice</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -686,7 +676,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;Use the format {<credential ID>|token} , {<credential ID>|username} , or {<credential ID>|password}&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;Use the format {<credential ID>|token} , {<credential ID>|username} , or {<credential ID>|password}&quot;</em> and <em>&quot;will expire within the specified number of days (must be 100 or less)&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="performance-thresholds"></a></p>
 <h2>10. Performance Thresholds</h2>
@@ -782,8 +772,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Recommended</td>
 </tr>
 <tr>
-<td>Configure SSL certificate expiration alerts at 30/14/7 day thresholds</td>
-<td>Three alert tiers: warning/critical/emergency</td>
+<td>Configure the SSL certificate expiration problem on HTTPS monitors</td>
+<td>One n-day threshold (n ≤ 100); the problem does not fail the monitor</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -794,7 +784,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-alerting-overview-on-grail">Synthetic alerting overview (DT docs)</a> — <em>&quot;it configures the monitor to avoid false positives by making one more execution after the first one failed&quot;</em> and <em>&quot;no performance threshold is violated in the five most recent executions&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-alerting-overview-on-grail">Synthetic alerting overview (DT docs)</a> — <em>&quot;it configures the monitor to avoid false positives by making one more execution after the first one failed&quot;</em> and <em>&quot;no performance threshold is violated in the five most recent executions&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;this problem is generated without failing the monitor or affecting monitor availability&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="slos-and-error-budgets"></a></p>
 <h2>12. SLOs and Error Budgets</h2>

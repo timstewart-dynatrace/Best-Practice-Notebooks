@@ -1,6 +1,6 @@
 # APPSEC-10: Dashboards, Reporting and Governance
 
-> **Series:** APPSEC — Application Security | **Notebook:** 10 of 10 | **Created:** June 2026 | **Last Updated:** 12/02/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 10 of 10 | **Created:** June 2026 | **Last Updated:** 12/08/2026
 
 ## Overview
 
@@ -24,7 +24,7 @@ This is the final notebook in the series. The other nine cover the data sources;
 ## Table of Contents
 
 1. [Open Vulnerabilities by DSS Level — the Trend](#dss-trend)
-2. [Open Problems by Severity](#severity-mix)
+2. [Open Vulnerabilities by Risk Level](#severity-mix)
 3. [MTTR by Team](#mttr)
 4. [Compliance Framework Coverage](#compliance-coverage)
 5. [Governance Cadence](#cadence)
@@ -59,7 +59,7 @@ Do **not** compare these counts across tenants or business units without normali
 > <sub>**Sources:** [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/docs/secure/vulnerabilities/concepts) — *"This scoring system forms the foundation for the Dynatrace Security Score (DSS), which adds environmental context to help prioritize remediation."*; [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) — *"the DSS will be the same as the CVSS base score"* in Infrastructure Monitoring deployments (both re-read 09/18/2026); [Migrate to the new security.events bucket setup (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/migrate-security-events-storage) for the 1.353 retention change (read 12/01/2026). **Derived:** the cross-tenant caution follows from DSS falling back to the CVSS base score in Infrastructure Monitoring.</sub>
 
 <a id="severity-mix"></a>
-## 2. Open Problems by Severity
+## 2. Open Vulnerabilities by Risk Level
 
 The underlying view: how many vulnerabilities are open right now, by DSS level? The query keeps the latest vulnerability-level snapshot per vulnerability, so each open vulnerability counts once however often RVA re-reports it.
 

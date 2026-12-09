@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-06: Security Analysis with Spans</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
 </blockquote>
 <h2>Protecting Distributed Traces and Ensuring Compliance</h2>
 <p>This notebook demonstrates how to use span data for security analysis, audit for sensitive data exposure, and ensure compliance with regulations.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 | PII in Spans: common exposure points (audit regularly) | OpenPipeline: data processing (configure before ingestion) | Access Control: protection layers (least privilege principle) |
 |--------------------------------------------------------|-----------------------------------------------------------|----------------------------------------------------------------|
 | `url.path` / `url.query` / `url.full` | Mask sensitive fields | Bucket-level permissions |
-| `db.query.text` with values | Drop specific attributes | Field-level restrictions |
+| `db.query.text` with values | Drop specific attributes | Field-level restrictions (Grail fieldsets) |
 | `span.name` with user IDs | Redact patterns (SSN, CC) | Data segments |
 | Custom attributes | Hash identifiers | IAM policies |
 | Error messages | Route to secure buckets | Audit logging |
@@ -239,7 +239,7 @@ PII audit query: fetch spans, from:-1h | filter contains(url.query, "email", cas
 </table>
 <p>Exceptions are recorded as <strong>span events</strong>, not span fields: on the validation tenant 6,004 spans in an hour carried an <code>exception</code> event with <code>exception.message</code> and <code>exception.stack_trace</code> inside <code>span.events</code>, while a top-level <code>exception.stacktrace</code> field has no dictionary row and was set on none.</p>
 <blockquote>
-<p><sub><strong>Dictionary:</strong> <code>url.path</code>, <code>url.query</code>, <code>url.full</code>, <code>db.query.text</code>, <code>exception.message</code>, <code>http.request.header.__key__</code> (all <code>stable</code>); no row for <code>exception.stacktrace</code> or <code>messaging.payload</code>, read 10/02/2026 (control: <code>exception.message</code> returned a row); <code>client.ip</code> (<code>experimental</code>, tagged <code>sensitive-spans</code>), read 12/04/2026. <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/personal-data-captured-by-dynatrace">Personal data captured by Dynatrace (DT docs)</a> lists client IP addresses as captured and masked by default; <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/configure-global-privacy-settings">Configure global privacy settings (DT docs)</a> — <em>&quot;With the Mask end-user IP addresses and GPS coordinates option turned on, Dynatrace masks end-user IP addresses and GPS coordinates captured by Real User Monitoring and server-side monitoring.&quot;</em></sub></p>
+<p><sub><strong>Dictionary:</strong> <code>url.path</code>, <code>url.query</code>, <code>url.full</code>, <code>db.query.text</code>, <code>exception.message</code>, <code>http.request.header.__key__</code> (all <code>stable</code>); no row for <code>exception.stacktrace</code> or <code>messaging.payload</code>, read 10/02/2026 (control: <code>exception.message</code> returned a row); <code>client.ip</code> (<code>experimental</code>, tagged <code>sensitive-spans</code>), read 12/04/2026. <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/personal-data-captured-by-dynatrace">Personal data captured by Dynatrace (DT docs)</a> lists client IP addresses as captured and masked by default; <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/configure-global-privacy-settings">Configure global privacy settings (DT docs)</a> — <em>&quot;With the Mask end-user IP addresses and GPS coordinates option turned on, Dynatrace masks end-user IP addresses and GPS coordinates captured by Real User Monitoring and server-side monitoring.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;You can use field permissions to hide fields that might contain sensitive data. For this purpose, we provide fieldsets.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="pii-audit-queries"></a></p>

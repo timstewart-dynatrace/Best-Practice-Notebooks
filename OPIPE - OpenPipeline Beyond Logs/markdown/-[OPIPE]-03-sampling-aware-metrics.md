@@ -1,6 +1,6 @@
 # OPIPE-03: Sampling-Aware Metrics
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/04/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/08/2026
 
 ## Extracting Accurate Metrics from Sampled Trace Data
 
@@ -180,7 +180,7 @@ Measures how long requests take to complete.
 - **Source**: Request root spans, `duration` field
 - **Aggregation**: Average, P50, P95, P99
 - **Dimensions**: `dt.service.name`, `http.route`
-- **Sampling-aware**: No — duration distributions from sampled data are statistically representative
+- **Sampling-aware**: No, if sampling is uniform — duration distributions from a uniform sample are statistically representative. Under tail sampling or per-request-type rates (Adaptive Traffic Management), weight by multiplicity or compute per request type (section 1)
 
 ```dql
 // RED: Request rate by service (from stored spans)
@@ -289,7 +289,7 @@ timeseries request_count = sum(dt.service.request.count), from:-1h, by:{dt.smart
 
 Metric extraction creates new metric data points. The total number of data points (cardinality) is the product of all dimension values:
 
-```
+```text
 Cardinality = unique(dt.service.name) x unique(http.route) x unique(status_code) x ...
 ```
 

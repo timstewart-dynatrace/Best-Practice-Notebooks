@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-27: How Do I Get Microsoft 365 Audit Logs Into Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 27 — Microsoft 365 Audit Logs Into Dynatrace | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 27 — Microsoft 365 Audit Logs Into Dynatrace | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail and OpenPipeline.</p>
@@ -302,7 +302,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/microsoft-365-office-365">Microsoft 365, Office 365 extension (DT docs)</a> — <em>&quot;The extension uses audit logs to count O365 service users.&quot;</em>; <em>&quot;No change logs are recorded or exported by the extension.&quot;</em>; <em>&quot;The extension runs on Dynatrace ActiveGate.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/extensions/microsoft-365-office-365">Microsoft 365, Office 365 extension (DT docs)</a> — <em>&quot;The extension uses audit logs to count O365 service users and, optionally, report per-user service usage.&quot;</em>; <em>&quot;No change logs are recorded or exported by the extension.&quot;</em>; <em>&quot;The extension runs on Dynatrace ActiveGate and connects to your Microsoft 365 tenant using dedicated monitoring credentials.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/ingest-telemetry/azure-logs-and-events/azure-logs">Forward Azure logs (DT docs)</a> — <em>&quot;Entra ID diagnostic settings are tenant-scoped, not subscription-scoped.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/secure/threat-observability/security-events-ingest/ingest-microsoft-entra-id">Ingest Microsoft Entra ID sign-in logs (DT docs)</a></sub></li>
 <li><sub><a href="https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/blob/v1.2.0/receiver/m365receiver/README.md">m365receiver README (Dynatrace GitHub)</a></sub></li>
@@ -327,17 +327,17 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>3.2 Is Route A already running?</h3>
 <p>Many organizations already forward Azure logs. Check before building anything:</p>
 <pre><code class="language-dql">// Is Route A (Entra ID via Azure log forwarding) already delivering sign-ins?
-// Matches the routing condition of the built-in Entra ID bundle.
-// Control on the validation tenant (10/27/2026): cloud.provider == &quot;azure&quot; alone
-// returned 35,750 records in the same hour, so an empty result here means no
-// sign-in forwarding — not a broken query.
+// Uses the dynamic-route matching condition the Entra ID ingest page gives.
+// Control on the validation tenant (12/09/2026): cloud.provider == &quot;azure&quot; alone
+// returned 0 records in the last hour and 101,818 over 7 days. Run that control
+// first: an empty result here means no sign-in forwarding only when it returns rows.
 fetch logs, from:-1h
-| filter cloud.provider == &quot;azure&quot; and contains(content, &quot;SignInLogs&quot;)
+| filter matchesValue(cloud.provider, &quot;azure&quot;) and matchesPhrase(content, &quot;\&quot;SignInLogs\&quot;&quot;)
 | summarize {records = count(), last_seen = takeMax(timestamp)}
 </code></pre>
-<p>A non-zero count means sign-ins are arriving, and § 3.1 applies. Zero means one of three things — Route A is not set up, Entra ID's diagnostic setting does not include <code>SignInLogs</code>, or nothing is forwarding Azure logs at all. Run the query without the <code>contains</code> clause to tell the last one apart.</p>
+<p>A non-zero count means sign-ins are arriving, and § 3.1 applies. Zero means one of three things — Route A is not set up, Entra ID's diagnostic setting does not include <code>SignInLogs</code>, or nothing is forwarding Azure logs at all. Run the query without the <code>matchesPhrase</code> clause to tell the last one apart.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api">Troubleshooting the Management Activity API (Microsoft Learn)</a> — <em>&quot;audit logs for Microsoft Entra sign-in activities are ingested into the unified audit log from Microsoft Entra Event Hubs.&quot;</em>; <a href="https://docs.dynatrace.com/docs/secure/threat-observability/security-events-ingest/ingest-microsoft-entra-id">Ingest Microsoft Entra ID sign-in logs (DT docs)</a>. <strong>Derived:</strong> § 3.1's leave-it-out rule combines Microsoft's statement that the API's sign-ins come from Entra ID's Event Hubs with the Dynatrace route that reads those Event Hubs directly.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://learn.microsoft.com/en-us/office/office-365-management-api/troubleshooting-the-office-365-management-activity-api">Troubleshooting the Management Activity API (Microsoft Learn)</a> — <em>&quot;audit logs for Microsoft Entra sign-in activities are ingested into the unified audit log from Microsoft Entra Event Hubs.&quot;</em>; <a href="https://docs.dynatrace.com/docs/secure/threat-observability/security-events-ingest/ingest-microsoft-entra-id">Ingest Microsoft Entra ID sign-in logs (DT docs)</a> — matching condition <code>matchesValue(cloud.provider, &quot;azure&quot;) AND matchesPhrase(content, &quot;\&quot;SignInLogs\&quot;&quot;)</code>. <strong>Derived:</strong> § 3.1's leave-it-out rule combines Microsoft's statement that the API's sign-ins come from Entra ID's Event Hubs with the Dynatrace route that reads those Event Hubs directly.</sub></p>
 </blockquote>
 <hr />
 <p><a id="api-constraints"></a></p>
