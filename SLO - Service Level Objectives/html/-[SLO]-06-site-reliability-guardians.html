@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-06: Site Reliability Guardians</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An SLO answers <em>&quot;is this service reliable over time?&quot;</em> — evaluated continuously against a rolling or calendar window (SLO-01). A <strong>Site Reliability Guardian (SRG)</strong> answers a narrower, sharper question: <em>&quot;is this specific change safe to release?&quot;</em> — a set of DQL-based objectives validated once, at a point in time, against a deployment or business event. This notebook covers what a guardian validates, how objectives and thresholds work, creating and triggering guardians, provisioning them as code, where guardians plug into a CI/CD pipeline, and how guardians and SLOs complement rather than compete with each other.</p>
@@ -280,7 +280,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <p>A <code>comparisonOperator</code> says which direction is good — &quot;a higher value is good&quot; (<code>GREATER_THAN_OR_EQUAL</code>) or &quot;a lower value is good&quot; (<code>LESS_THAN_OR_EQUAL</code>). An error-rate objective is a lower-is-good comparison against a <code>target</code>/<code>warning</code> pair; a request-count or bizevent-count objective is usually higher-is-good.</p>
-<p>DQL objectives can also be filtered with segments. The Site Reliability Guardian page says to <em>&quot;Leverage Segments in DQL-based objectives to logically structure and conveniently filter observability data.&quot;</em></p>
+<p>DQL objectives can also be filtered with segments. The <em>Add Site Reliability Guardian objective</em> page says: <em>&quot;You can specify Segments for an objective to structure and conveniently filter data.&quot;</em></p>
 <h3>Result model</h3>
 <p>Each objective resolves to one of five states, and <strong>the guardian's overall result is the most severe individual objective result</strong>:</p>
 <table>
@@ -315,7 +315,7 @@ For environments where SVG doesn't render
 </table>
 <p>Two objective queries below, live-verified against the validation tenant, in the shape a guardian would actually run them — a short window, since a guardian validates one change, not a rolling reliability posture.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/reference">Add Site Reliability Guardian objective (DT docs)</a> — under a <em>Deprecated</em> badge: <em>&quot;If you want to reference a Classic SLO, you need to create a Classic SLO first and then the SRG allows you to select it.&quot;</em> <a href="https://docs.dynatrace.com/docs/deliver/site-reliability-guardian">Site Reliability Guardian (DT docs)</a> — <em>&quot;The Dynatrace Intelligence threshold analyzer requires a minimum of 5 validations for auto-adaptive thresholds to take effect. During this learning phase, the objective validation returns an info state.&quot;</em> Read 10/12/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/reference">Add Site Reliability Guardian objective (DT docs)</a> — under a <em>Deprecated</em> badge: <em>&quot;If you want to reference a Classic SLO, you need to create a Classic SLO first and then the SRG allows you to select it.&quot;</em> <a href="https://docs.dynatrace.com/latest/operate/srg-concepts">Site Reliability Guardian concepts (DT docs)</a> — <em>&quot;The Dynatrace Intelligence threshold analyzer requires a minimum of 5 validations before auto-adaptive thresholds take effect; during this learning phase, the objective validation returns an info state.&quot;</em> Read 10/12/2026; re-read 12/09/2026.</sub></p>
 </blockquote>
 <p><strong>Error rate — lower is good (<code>LESS_THAN_OR_EQUAL</code> comparison):</strong></p>
 <pre><code class="language-dql">// Guardian objective — error rate. Lower is good; compare against target/warning with LESS_THAN_OR_EQUAL.

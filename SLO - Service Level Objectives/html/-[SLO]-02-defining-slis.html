@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-02: Defining SLIs</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 11/26/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An SLI is a <code>good ÷ total</code> ratio expressed as a percentage. This notebook builds the four SLI shapes you will use most — availability, latency, error rate, and custom business SLIs — as DQL queries. Each SLI comes in two forms: a <strong>notebook read-out</strong> that collapses the result to one number you can read, and an <strong>SLO-ready form</strong> that keeps <code>sli</code> as a timeseries array, which is what the SLO app requires. Every query here was validated against a live tenant.</p>
@@ -298,7 +298,7 @@ fetch spans, from:-1h
 <p><strong>Note the field values:</strong> <code>duration</code> compares directly against a duration literal (<code>500ms</code>) — no nanosecond constants. If you filter on <code>span.kind</code>, its values are lowercase (<code>&quot;server&quot;</code>, <code>&quot;client&quot;</code>). Both are common mistakes that silently return zero rows.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/trace">Traces — semantic dictionary (DT docs)</a> — <code>request.is_root_span</code>: <em>&quot;Replaced by transaction.is_root_span in combination with transaction.is_endpoint_request&quot;</em>; page updated Sep 21, 2026, read 10/14/2026. <strong>Dictionary:</strong> <code>transaction.is_root_span</code> (<code>experimental</code>), <code>transaction.is_endpoint_request</code> (<code>experimental</code>), <code>request.is_root_span</code> (<code>deprecated</code>), read 11/09/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/trace/rum">Traces — semantic dictionary (DT docs)</a> — <code>request.is_root_span</code>: <em>&quot;Replaced by transaction.is_root_span in combination with transaction.is_endpoint_request&quot;</em>; page updated Sep 21, 2026, read 10/14/2026. <strong>Dictionary:</strong> <code>transaction.is_root_span</code> (<code>experimental</code>), <code>transaction.is_endpoint_request</code> (<code>experimental</code>), <code>request.is_root_span</code> (<code>deprecated</code>), read 11/09/2026.</sub></p>
 </blockquote>
 <p>The query above is the notebook read-out. The SLO-ready form uses <code>makeTimeseries</code> instead of <code>summarize</code>, so <code>sli</code> stays an array:</p>
 <pre><code class="language-dql">// SLO-ready latency SLI — makeTimeseries, as the SLO docs require for event data

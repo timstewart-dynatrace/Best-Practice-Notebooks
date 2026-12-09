@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-01: OpenPipeline Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Understanding the Unified Data Ingestion Framework</h2>
 <p>This notebook introduces OpenPipeline, Dynatrace's unified data processing framework for logs, traces, metrics, and events.</p>
@@ -496,7 +496,7 @@ fetch logs, from: now() - 24h
 <p>SaaS 1.351 renamed stage 9 and its processor in the UI only (staged rollout from 11/11/2026): tenants not yet upgraded still show the <strong>Davis</strong> stage and the <strong>Davis event</strong> processor.</p>
 <p>Masking, dropping and parsing are not separate stages: they are processors in stage 1, and within a stage they run in the order you place them. Storage in the chosen Grail bucket happens after the pipeline, so a record's retention is set by stage 7 — which is also why the extraction stages (8–10) still see records assigned to <strong>No storage assignment</strong>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — <em>&quot;each processor output becomes the input for the next one&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples">OpenPipeline processing examples (DT docs)</a> — <em>&quot;The record continues through all pipeline stages, including metric extraction, and is not stored only at the end.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;each processor output becomes the input for the next one&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples">OpenPipeline processing examples (DT docs)</a> — <em>&quot;The record continues through all pipeline stages, including metric extraction, and is not stored only at the end.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
 </blockquote>
 <p><a id="environment-summary"></a></p>
 <h2>7. Environment Summary</h2>

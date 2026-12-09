@@ -1,6 +1,6 @@
 # S2D-02: Locating Logs in Dynatrace
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/04/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -227,7 +227,7 @@ If logs appear but counts differ or content seems incorrect, you may need [Times
 > <sub>**Sources:**</sub>
 > - <sub>[SaaS 1.340 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-340)</sub>
 > - <sub>[Monitor log source health with SFM events (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-log-agent-sfm) — *"To customize this functionality, update your configuration via the Settings API. Use the builtin:logmonitoring.log-sfm-settings schema ID."*; *"Keep the suppression scope as narrow as needed."*</sub>
-> - <sub>[SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start on Nov 11, 2026"*; *"You can configure self-monitoring event suppression without working directly with the configuration API."*</sub>
+> - <sub>[SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start: November 11, 2026"*; *"You can configure self-monitoring event suppression without working directly with the configuration API."*</sub>
 
 ```dql
 // Log-source coverage from the OneAgent log-module self-monitoring events.

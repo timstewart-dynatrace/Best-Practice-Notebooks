@@ -1,6 +1,6 @@
 # SLO-06: Site Reliability Guardians
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 6 of 7 | **Created:** August 2026 | **Last Updated:** 12/06/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 6 of 7 | **Created:** August 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -81,7 +81,7 @@ Each objective is, at its core, a DQL query returning a single scalar value, che
 
 A `comparisonOperator` says which direction is good — "a higher value is good" (`GREATER_THAN_OR_EQUAL`) or "a lower value is good" (`LESS_THAN_OR_EQUAL`). An error-rate objective is a lower-is-good comparison against a `target`/`warning` pair; a request-count or bizevent-count objective is usually higher-is-good.
 
-DQL objectives can also be filtered with segments. The Site Reliability Guardian page says to *"Leverage Segments in DQL-based objectives to logically structure and conveniently filter observability data."*
+DQL objectives can also be filtered with segments. The *Add Site Reliability Guardian objective* page says: *"You can specify Segments for an objective to structure and conveniently filter data."*
 
 ### Result model
 
@@ -97,7 +97,7 @@ Each objective resolves to one of five states, and **the guardian's overall resu
 
 Two objective queries below, live-verified against the validation tenant, in the shape a guardian would actually run them — a short window, since a guardian validates one change, not a rolling reliability posture.
 
-> <sub>**Sources:** [Add Site Reliability Guardian objective (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/reference) — under a *Deprecated* badge: *"If you want to reference a Classic SLO, you need to create a Classic SLO first and then the SRG allows you to select it."* [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian) — *"The Dynatrace Intelligence threshold analyzer requires a minimum of 5 validations for auto-adaptive thresholds to take effect. During this learning phase, the objective validation returns an info state."* Read 10/12/2026.</sub>
+> <sub>**Sources:** [Add Site Reliability Guardian objective (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian/reference) — under a *Deprecated* badge: *"If you want to reference a Classic SLO, you need to create a Classic SLO first and then the SRG allows you to select it."* [Site Reliability Guardian concepts (DT docs)](https://docs.dynatrace.com/latest/operate/srg-concepts) — *"The Dynatrace Intelligence threshold analyzer requires a minimum of 5 validations before auto-adaptive thresholds take effect; during this learning phase, the objective validation returns an info state."* Read 10/12/2026; re-read 12/09/2026.</sub>
 
 **Error rate — lower is good (`LESS_THAN_OR_EQUAL` comparison):**
 

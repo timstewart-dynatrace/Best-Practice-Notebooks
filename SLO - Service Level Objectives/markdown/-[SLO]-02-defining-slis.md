@@ -1,6 +1,6 @@
 # SLO-02: Defining SLIs
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 2 of 7 | **Created:** June 2026 | **Last Updated:** 11/26/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 2 of 7 | **Created:** June 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -139,7 +139,7 @@ fetch spans, from:-1h
 
 > **Note the field values:** `duration` compares directly against a duration literal (`500ms`) — no nanosecond constants. If you filter on `span.kind`, its values are lowercase (`"server"`, `"client"`). Both are common mistakes that silently return zero rows.
 
-> <sub>**Sources:** [Traces — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/trace) — `request.is_root_span`: *"Replaced by transaction.is_root_span in combination with transaction.is_endpoint_request"*; page updated Sep 21, 2026, read 10/14/2026. **Dictionary:** `transaction.is_root_span` (`experimental`), `transaction.is_endpoint_request` (`experimental`), `request.is_root_span` (`deprecated`), read 11/09/2026.</sub>
+> <sub>**Sources:** [Traces — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/trace/rum) — `request.is_root_span`: *"Replaced by transaction.is_root_span in combination with transaction.is_endpoint_request"*; page updated Sep 21, 2026, read 10/14/2026. **Dictionary:** `transaction.is_root_span` (`experimental`), `transaction.is_endpoint_request` (`experimental`), `request.is_root_span` (`deprecated`), read 11/09/2026.</sub>
 
 The query above is the notebook read-out. The SLO-ready form uses `makeTimeseries` instead of `summarize`, so `sli` stays an array:
 

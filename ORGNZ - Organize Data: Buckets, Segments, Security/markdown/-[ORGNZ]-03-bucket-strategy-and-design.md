@@ -1,6 +1,6 @@
 # ORGNZ-03: Bucket Strategy and Design
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -320,6 +320,7 @@ Continue with the ORGNZ series:
 - [Grail Buckets](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data)
 - [Data Retention](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods)
 - [OpenPipeline Routing](https://docs.dynatrace.com/docs/platform/openpipeline)
+- [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines)
 - [Log Analytics (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics)
 - [Best practices for data partitioning (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning)
 - [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy)

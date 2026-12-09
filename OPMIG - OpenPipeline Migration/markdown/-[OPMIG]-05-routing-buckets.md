@@ -1,6 +1,6 @@
 # OPMIG-05: Dynamic Routing & Bucket Management
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
 
 ---
 
@@ -73,7 +73,7 @@ Dynamic routing is the mechanism that directs incoming data to specific pipeline
 | **Default route** | Catches all records not matching any route — for logs and business events, the classic pipeline, which applies your classic processing rules (environments created before September 2026) |
 | **More than one pipeline** | Route to a member pipeline of a **pipeline group**; the group's base pipelines run with it |
 
-> <sub>**Sources:** [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — *"The route order is relevant—the position in the list establishes the order of execution."*; [Pipeline groups — multi-cloud ingest governance (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud) — *"Each record is routed to and processed by only one member pipeline, according to the first matching route."*</sub>
+> <sub>**Sources:** [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing) — *"The route order is relevant—the position in the list establishes the order of execution."*; [Pipeline groups — multi-cloud ingest governance (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud) — *"Each record is routed to and processed by only one member pipeline, according to the first matching route."*</sub>
 
 ---
 
@@ -254,7 +254,7 @@ Do not use a **Drop record** processor for this — it runs in the Processing st
 
 SaaS 1.349 (staged tenant rollout from 10/27/2026) adds custom buckets for metrics: *"You can optionally route subsets of metrics into custom buckets using configuration rules"* and *"Configure custom retention per bucket"*. Verify it has reached your tenant; until then, extracted metrics are kept in `default_metrics`.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Drop record: *"Drops a record. The record isn't processed further and isn't stored."*; No storage assignment: *"The record continues through all configured pipeline stages and isn't stored only at the end of the pipeline."*, [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Rollout start on Oct 27, 2026"*.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Drop record: *"Drops a record. The record isn't processed further and isn't stored."*; No storage assignment: *"The record continues through all configured pipeline stages and isn't stored only at the end of the pipeline."*, [What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Rollout start: October 27, 2026"*.</sub>
 
 ---
 

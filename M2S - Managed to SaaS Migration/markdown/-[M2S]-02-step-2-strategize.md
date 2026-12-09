@@ -454,7 +454,7 @@ In community practice, migration teams describe a consistent pattern — treat t
 | **Custom scripts and automation** | Hardcoded Managed URLs and tokens | Medium — update all references |
 | **Third-party ITSM integrations** | Webhook endpoints change | Medium — reconfigure each connection |
 
-> <sub>**Sources:** [End-of-support news (DT docs)](https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news) — *"Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated."*; *"EF1 JMX and PMI extensions reach end of support on July 1, 2027."*; *"After this date, they will no longer be supported in SaaS environments."*</sub>
+> <sub>**Sources:** [OneAgent end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent) — *"Note that JMX and PMI Extensions Framework 1.0 are supported past March 2025 but are deprecated."*; [Extensions end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/extensions) — *"EF1 JMX and PMI extensions reach end of support on July 1, 2027."*; *"After this date, they will no longer be supported in SaaS environments."*</sub>
 
 ### Budget Accordingly
 

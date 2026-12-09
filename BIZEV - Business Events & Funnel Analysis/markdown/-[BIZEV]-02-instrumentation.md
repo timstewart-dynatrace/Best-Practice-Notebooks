@@ -1,6 +1,6 @@
 # BIZEV-02: Instrumentation
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -330,7 +330,7 @@ In this notebook, you learned:
 - [Get business events via OneAgent (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-oneagent) — *"OneAgent Full-Stack Monitoring mode is mandatory for the hosts in which you want to capture business events."*
 - [Get business events from web and mobile RUM (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/web-and-mobile-rum) — *"Business events are available for all Dynatrace RUM technologies (web RUM, mobile RUM, and OpenKit)."*
 - [RUM JavaScript API — dynatrace (DT docs)](https://docs.dynatrace.com/javascriptapi/doc/types/dynatrace.html) — *"Business events are only supported on Dynatrace SaaS deployments currently."*
-- [Business event capture (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing) — *"Use the Ingest business event action within Workflows to generate business events from automated tasks."*
+- [Business event capture (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-workflows-overview) — *"Generate business events from automated workflow tasks."*
 - [Get business events from logs and spans (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-logs-and-spans) — *"When spans are captured by OneAgent, span-level request attributes are available and can be mapped as data fields."*
 - [DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline)
 - [OpenPipeline Processing](https://docs.dynatrace.com/docs/platform/openpipeline)

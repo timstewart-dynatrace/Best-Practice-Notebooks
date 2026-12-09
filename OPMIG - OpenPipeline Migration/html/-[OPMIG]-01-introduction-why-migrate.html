@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-01: OpenPipeline Migration Guide: Part 1</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Introduction &amp; Why Migrate from Classic to OpenPipeline</h2>
 <blockquote>
@@ -459,7 +459,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow">Data flow in OpenPipeline (DT docs)</a> — Availability table lists <em>System events</em> as <em>Limited support</em>, and lists <em>User events</em> and <em>User sessions</em>; <em>&quot;System events supported by OpenPipeline are limited to: App Lifecycle Notifications&quot;</em>, followed by Workflow Execution events and ECC self-monitoring events.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow">Data flow in OpenPipeline (DT docs)</a> — Availability table lists <em>System events</em> as <em>Limited support</em>, and lists <em>User events</em> and <em>User sessions</em>; <em>&quot;System events supported by OpenPipeline are limited to: App Lifecycle Notifications&quot;</em>, followed by Workflow Execution events and ECC self-monitoring events. See also: <a href="https://docs.dynatrace.com/latest/ingest/openpipeline">OpenPipeline overview (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Ingest Sources per Scope</h3>
 <p>Each scope supports different ingest sources:</p>
@@ -614,7 +614,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — Metric extraction: <em>&quot;Extract metrics from the records that match the query.&quot;</em>; custom pipelines: <em>&quot;Permissions settings:read, settings:write&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline">Migrate from the classic pipeline (DT docs)</a> — <em>&quot;ALLOW settings:objects:write WHERE settings:schemaId IN&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>settings:objects:write</code>: <em>&quot;Enables writing of settings objects belonging to the&quot;</em> schema. <strong>Derived:</strong> extraction acts on records already ingested, so it adds no client-side ingest scope; the Processing page's <code>settings:read</code> / <code>settings:write</code> are written in policies as <code>settings:objects:read</code> / <code>settings:objects:write</code>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — Metric extraction: <em>&quot;Extract metrics from the records that match the query.&quot;</em>; custom pipelines: <em>&quot;Permissions settings:read, settings:write&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline">Migrate from the classic pipeline (DT docs)</a> — <em>&quot;ALLOW settings:objects:write WHERE settings:schemaId IN&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>settings:objects:write</code>: <em>&quot;Enables writing of settings objects belonging to the&quot;</em> schema. <strong>Derived:</strong> extraction acts on records already ingested, so it adds no client-side ingest scope; the Processing page's <code>settings:read</code> / <code>settings:write</code> are written in policies as <code>settings:objects:read</code> / <code>settings:objects:write</code>. See also: <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/ingest-sources">Ingest sources in OpenPipeline (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Migration Strategy for API Clients</h3>
 <table>

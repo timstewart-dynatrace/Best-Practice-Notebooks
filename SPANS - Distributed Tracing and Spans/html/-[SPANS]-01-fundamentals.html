@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-01: Spans &amp; Distributed Tracing Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Understanding the Building Blocks of Observability</h2>
 <p>This notebook introduces distributed tracing concepts and demonstrates how to query span data in Dynatrace using DQL. You'll learn what spans are, how they form traces, and how to explore your distributed systems.</p>
@@ -365,7 +365,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>Because unset is stored as a missing field, <code>span.status_code != &quot;error&quot;</code> does not count successes — on the validation tenant 307,312 of 318,628 spans in an hour had no status at all, against 240 <code>ok</code> and 11,076 <code>error</code>. Count failures with <code>span.status_code == &quot;error&quot;</code> and derive successes as total minus errors.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/trace">Trace semantic conventions (DT docs)</a> — <em>&quot;The span status is only present if it is explicitly set to error or ok.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">SaaS 1.351 release notes (DT docs)</a> — <em>&quot;To rename dt.service.name, use OpenPipeline to add a span-processing renaming step.&quot;</em> <strong>Dictionary:</strong> <code>trace.id</code>/<code>span.id</code>/<code>span.parent_id</code> (<code>stable</code>, <code>uid</code>), <code>duration</code> (<code>stable</code>, <code>duration</code>), <code>span.status_code</code> (<code>stable</code>), <code>span.status_message</code> (<code>experimental</code>), <code>dt.service.name</code> (<code>stable</code>), <code>service.name</code> (<code>stable</code>), <code>service.namespace</code> (<code>experimental</code>), <code>dt.entity.service</code> (<code>deprecated</code>), read 10/02/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/trace/rum">Trace semantic conventions (DT docs)</a> — <em>&quot;The span status is only present if it is explicitly set to error or ok.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">SaaS 1.351 release notes (DT docs)</a> — <em>&quot;To rename dt.service.name, use OpenPipeline to add a span-processing renaming step.&quot;</em> <strong>Dictionary:</strong> <code>trace.id</code>/<code>span.id</code>/<code>span.parent_id</code> (<code>stable</code>, <code>uid</code>), <code>duration</code> (<code>stable</code>, <code>duration</code>), <code>span.status_code</code> (<code>stable</code>), <code>span.status_message</code> (<code>experimental</code>), <code>dt.service.name</code> (<code>stable</code>), <code>service.name</code> (<code>stable</code>), <code>service.namespace</code> (<code>experimental</code>), <code>dt.entity.service</code> (<code>deprecated</code>), read 10/02/2026.</sub></p>
 </blockquote>
 <p><a id="span-kinds"></a></p>
 <h2>4. Span Kinds</h2>

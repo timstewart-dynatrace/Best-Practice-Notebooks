@@ -1,6 +1,6 @@
 # SYNTH-01: Synthetic Monitoring Fundamentals
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 1 of 6 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 1 of 6 | **Created:** December 2025 | **Last Updated:** 12/09/2026
 
 ## Understanding Proactive Availability and Performance Testing
 This notebook introduces Dynatrace Synthetic Monitoring, which enables proactive testing of application availability, functionality, and performance from locations around the world.
@@ -192,8 +192,8 @@ Pre-aggregated series for dashboards and trends — already scaled to millisecon
 | `dt.synthetic.monitor.name` | string | Monitor display name (replaces `monitor.name`) |
 | `step.name` | string | Step display name. Deprecated: *"Replaced with dt.synthetic.step.name"* |
 | `dt.synthetic.step.name` | string | Step display name (replaces `step.name`) |
-| `dt.entity.http_check` | string | HTTP monitor entity |
-| `dt.entity.synthetic_location` | string | Location entity (resolve with `entityName()`) |
+| `dt.entity.http_check` | string | HTTP monitor entity — deprecated: use `dt.smartscape.http_monitor` |
+| `dt.entity.synthetic_location` | string | Location entity — deprecated: use `dt.smartscape.synthetic_location` (resolve with `getNodeName()`) |
 | `result.state` | string | `SUCCESS` / `FAIL` (on monitor-execution events) |
 | `result.status.message` | string | e.g. `HEALTHY`, `UNKNOWN_HOST` |
 | `result.status.code` | long | `0` = success; non-zero = failure |
@@ -202,7 +202,7 @@ Pre-aggregated series for dashboards and trends — already scaled to millisecon
 
 The queries in this series still use `monitor.name` and `step.name`. On the validation tenant on 12/04/2026, the old and replacement fields carried the same values on every record. Verify that on your tenant before switching a query.
 
-> <sub>**Sources:** [synthetic model (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic) — `monitor.name` *"Replaced with dt.synthetic.monitor.name"*, `step.name` *"Replaced with dt.synthetic.step.name"*. **Dictionary:** `monitor.name` (`deprecated`), `step.name` (`deprecated`), `dt.synthetic.monitor.name` (`experimental`), `dt.synthetic.step.name` (`experimental`), read 12/04/2026.</sub>
+> <sub>**Sources:** [synthetic batch and browser model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/batch) — `monitor.name` *"Replaced with dt.synthetic.monitor.name"*, `step.name` *"Replaced with dt.synthetic.step.name"*. **Dictionary:** `monitor.name` (`deprecated`), `step.name` (`deprecated`), `dt.synthetic.monitor.name` (`experimental`), `dt.synthetic.step.name` (`experimental`), read 12/04/2026. [synthetic HTTP model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/http) — *"This field is deprecated and will be removed in the future. Use dt.smartscape.http_monitor instead."* and *"This field is deprecated and will be removed in the future. Use dt.smartscape.synthetic_location instead."*</sub>
 
 ### Path 3 — Entity definitions (classic tables and their Smartscape equivalents)
 
@@ -310,7 +310,7 @@ Let's explore synthetic monitoring data in your environment.
 >
 > **Monitor names are not unique.** A browser monitor and an HTTP monitor can share a name, so per-monitor queries group by `dt.synthetic.monitor.id` as well as `monitor.name`.
 
-> <sub>**Sources:** [Synthetic events model (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic) — *"execution.type MUST be one of the following"* (the list includes `re-run` and `standard`; the tenant returned `RE_RUN` / `STANDARD` for browser until 12/03/2026 and `re-run` / `standard` since, and `standard` for HTTP; read 12/08/2026).</sub>
+> <sub>**Sources:** [synthetic batch and browser model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/batch) — *"execution.type MUST be one of the following"* (the list includes `re-run` and `standard`; the tenant returned `RE_RUN` / `STANDARD` for browser until 12/03/2026 and `re-run` / `standard` since, and `standard` for HTTP; read 12/08/2026).</sub>
 
 ```dql
 // Discover configured synthetic monitors in your environment

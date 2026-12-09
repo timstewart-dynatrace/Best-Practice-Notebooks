@@ -1,6 +1,6 @@
 # SYNTH-05: Synthetic Network Monitoring
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 5 of 6 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 5 of 6 | **Created:** December 2025 | **Last Updated:** 12/09/2026
 
 ## Network Availability, DNS, and ICMP Monitoring
 This notebook covers Dynatrace Synthetic **Network Availability Monitors** (multi-protocol monitors), which test ICMP (ping), DNS, and TCP port reachability.
@@ -29,7 +29,7 @@ This notebook covers Dynatrace Synthetic **Network Availability Monitors** (mult
 > **⚠️ Data model — read first:** the docs describe *"three types of network availability monitors"* — ICMP, TCP and DNS. All three are the same entity in the data model (the classic name is *multi-protocol monitor*):
 > - **Entity (classic):** `dt.entity.multiprotocol_monitor` — deprecated in DQL, supported for as long as Dynatrace Classic is supported
 > - **Entity (Smartscape, preferred):** node type **`NETWORK_AVAILABILITY_MONITOR`** (model `dt.smartscape.network_availability_monitor`) — note the **name changed**; it is *not* `MULTIPROTOCOL_MONITOR`
-> - **Events:** `fetch dt.synthetic.events | filter event.type == "network_availability_monitor_execution"` — the literal the [synthetic model (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic) gives in its *"Synthetic network availability monitor execution event"* section. The validation tenant had no NAM executions, so it is not confirmed on live data: run `fetch dt.synthetic.events, from:-24h | summarize count(), by:{event.type}` on a tenant with NAM monitors to check
+> - **Events:** `fetch dt.synthetic.events | filter event.type == "network_availability_monitor_execution"` — the literal the [synthetic HTTP and network model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/http) gives in its *"Synthetic network availability monitor execution event"* section. The validation tenant had no NAM executions, so it is not confirmed on live data: run `fetch dt.synthetic.events, from:-24h | summarize count(), by:{event.type}` on a tenant with NAM monitors to check
 > - **Metric:** `dt.synthetic.multi_protocol.executions` (execution count, by `dt.entity.multiprotocol_monitor`)
 > - **Success/failure:** `result.state` (`SUCCESS`/`FAIL`) / `result.status.code` — same as other monitor types
 >

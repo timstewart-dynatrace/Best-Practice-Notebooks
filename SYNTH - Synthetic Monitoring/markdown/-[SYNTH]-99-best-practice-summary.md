@@ -1,6 +1,6 @@
 # SYNTH-99: Best Practice Summary
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -234,7 +234,7 @@ Set starting thresholds for synthetic response time, then tune them to your own 
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
-| Build a synthetic dashboard with these 6 tiles: Overall Availability (single value), Availability Trend (line chart), P95 Response Time by Monitor (categorical chart), Location Map, Failures Table, SLO Status (gauge) | Dashboard layout: KPI row + trend row + detail row + table row | Recommended |
+| Build a synthetic dashboard with these 6 tiles: Overall Availability (single value), Availability Trend (line chart), P95 Response Time by Monitor (categorical chart), Location Map, Failures Table, SLO Status (gauge) | Dashboard layout: KPI row + trend row + recent-failures table | Recommended |
 | Show overall availability as a single-value tile | Tile: `countIf(result.state == "SUCCESS") * 100 / count()` over 24h, one result per scheduled run (retried failures filtered out, as in **SYNTH-06** § 7) | Recommended |
 | Show hourly availability trend as a line chart over 24 hours | Tile: availability_pct by 1h buckets | Recommended |
 | Show P95 response time by monitor as a categorical chart, sorted descending | Tile: `percentile(result.statistics.duration / 1ms, 95)` by monitor, top 10 | Recommended |

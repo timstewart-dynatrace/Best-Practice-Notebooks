@@ -1,6 +1,6 @@
 # S2D-05: Alert Migration - Workflow-Based Alerts
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/03/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -333,7 +333,7 @@ This preserves the benefits of Dynatrace Intelligence while limiting alert times
 ## Important Disclaimers
 1. **This pattern raises an event rather than notifying directly**
    - The alert then flows through Davis problem correlation and your problem-triggered notification workflows (see WFLOW and ALERT-03)
-   - A workflow *can* send email or Slack directly (*"Automate sending out-of-the-box emails based on the events and schedules defined for your workflows."*), but that bypasses correlation
+   - A workflow *can* send email or Slack directly (*"Automate sending out-of-the-box emails based on the events and schedules defined for your workflows."* — [Email (DT docs)](https://docs.dynatrace.com/latest/operate/email)), but that bypasses correlation
 
 2. **Event lifecycle is manual**
    - *"Problem-opening events can be refreshed and therefore kept open by sending the same payload again."*

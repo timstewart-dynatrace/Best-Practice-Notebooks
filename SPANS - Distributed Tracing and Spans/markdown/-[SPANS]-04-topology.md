@@ -1,6 +1,6 @@
 # SPANS-04: Service Dependencies & Flow Analysis
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/07/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/09/2026
 
 ## Mapping Your Distributed System
 This notebook teaches you how to use span data to understand service relationships, analyze request flows, and identify critical dependencies in your system.
@@ -71,7 +71,7 @@ The linkage the graph draws on is modelled in the semantic dictionary as **`fron
 | `dt.rum.instance.id` | A persistent pseudonymous ID of the device (browser or mobile app installation) across sessions, formerly "Visitor ID". It is not a page or view load |
 | `dt.rum.is_linking_candidate` | Whether the span is eligible for frontend linking |
 
-> <sub>**Sources:** [semantic-dictionary/model/trace (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/trace) — *"A persistent pseudonymous identifier representing the same device (browser user agent or mobile app installation) across multiple user sessions."* **Dictionary:** `dt.rum.instance.id` (`stable`), read 11/30/2026.</sub>
+> <sub>**Sources:** [trace model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/trace/ctg) — *"A persistent pseudonymous identifier representing the same device (browser user agent or mobile app installation) across multiple user sessions."* **Dictionary:** `dt.rum.instance.id` (`stable`), read 11/30/2026.</sub>
 
 Session-side configuration of this linkage belongs to the **WEBRUM** series. For how the session identifier travels between browser and backend, see **OTEL-04 § 4 — Context Propagation**.
 

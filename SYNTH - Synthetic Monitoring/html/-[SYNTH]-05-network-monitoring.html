@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-05: Synthetic Network Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 5 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Network Availability, DNS, and ICMP Monitoring</h2>
 <p>This notebook covers Dynatrace Synthetic <strong>Network Availability Monitors</strong> (multi-protocol monitors), which test ICMP (ping), DNS, and TCP port reachability.</p>
@@ -175,7 +175,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li><strong>Entity (classic):</strong> <code>dt.entity.multiprotocol_monitor</code> — deprecated in DQL, supported for as long as Dynatrace Classic is supported</li>
 <li><strong>Entity (Smartscape, preferred):</strong> node type <strong><code>NETWORK_AVAILABILITY_MONITOR</code></strong> (model <code>dt.smartscape.network_availability_monitor</code>) — note the <strong>name changed</strong>; it is <em>not</em> <code>MULTIPROTOCOL_MONITOR</code></li>
-<li><strong>Events:</strong> <code>fetch dt.synthetic.events | filter event.type == &quot;network_availability_monitor_execution&quot;</code> — the literal the <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic">synthetic model (DT docs)</a> gives in its <em>&quot;Synthetic network availability monitor execution event&quot;</em> section. The validation tenant had no NAM executions, so it is not confirmed on live data: run <code>fetch dt.synthetic.events, from:-24h | summarize count(), by:{event.type}</code> on a tenant with NAM monitors to check</li>
+<li><strong>Events:</strong> <code>fetch dt.synthetic.events | filter event.type == &quot;network_availability_monitor_execution&quot;</code> — the literal the <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/http">synthetic HTTP and network model (DT docs)</a> gives in its <em>&quot;Synthetic network availability monitor execution event&quot;</em> section. The validation tenant had no NAM executions, so it is not confirmed on live data: run <code>fetch dt.synthetic.events, from:-24h | summarize count(), by:{event.type}</code> on a tenant with NAM monitors to check</li>
 <li><strong>Metric:</strong> <code>dt.synthetic.multi_protocol.executions</code> (execution count, by <code>dt.entity.multiprotocol_monitor</code>)</li>
 <li><strong>Success/failure:</strong> <code>result.state</code> (<code>SUCCESS</code>/<code>FAIL</code>) / <code>result.status.code</code> — same as other monitor types</li>
 </ul>

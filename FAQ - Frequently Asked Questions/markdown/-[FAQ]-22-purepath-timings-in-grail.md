@@ -1,6 +1,6 @@
 # FAQ-22: What Happened to My PurePath Timings in Grail?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 22 — PurePath Timings in the Grail Span Model | **Created:** August 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 22 — PurePath Timings in the Grail Span Model | **Created:** August 2026 | **Last Updated:** 12/09/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -264,7 +264,7 @@ fetch dt.semantic_dictionary.models
 
 **On the DPS question that usually arrives with these** — trace Ingest & Process, Retain, and Query are documented in **FINOPS-01** §6, including the footgun that Traces-Ingest meters `ingested_bytes` while Retain and Query meter `billed_bytes`. To find out whether a given platform app consumes trace Query budget in *your* tenant, FINOPS-01 §9 has the pattern: filter `dt.system.events` to `event.type == "Traces - Query"` and group by `client.source` (`client.application_context` may be empty on billing records). On the validation tenant used for this entry no `Traces - Query` records existed in a 30-day window, so this entry makes no claim about which apps appear — run it yourself rather than assuming either answer.
 
-> <sub>**Sources:** [Semantic Dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary), [Request attributes (DT docs)](https://docs.dynatrace.com/docs/shortlink/request-attributes), [System event models (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/dt-system-events) — `client.source`: *"Dynatrace application that executed the query."* The zero-`Traces - Query`-records observation is from the validation tenant on 08/04/2026 and is reported as a limit on this entry's evidence, not as a property of the platform. On the same tenant on 12/04/2026, `client.source` was set on all 91,782 Log and Events query billing records in 30 days and `client.application_context` on none.</sub>
+> <sub>**Sources:** [Semantic Dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary), [Request attributes (DT docs)](https://docs.dynatrace.com/docs/shortlink/request-attributes), [System event models (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/dt-system-events/ingest) — `client.source`: *"Dynatrace application that executed the query."* The zero-`Traces - Query`-records observation is from the validation tenant on 08/04/2026 and is reported as a limit on this entry's evidence, not as a property of the platform. On the same tenant on 12/04/2026, `client.source` was set on all 91,782 Log and Events query billing records in 30 days and `client.application_context` on none.</sub>
 
 <a id="summary-and-next-steps"></a>
 ## 8. Summary and Next Steps

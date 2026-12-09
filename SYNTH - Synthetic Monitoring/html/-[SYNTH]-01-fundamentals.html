@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-01: Synthetic Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 1 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 1 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Understanding Proactive Availability and Performance Testing</h2>
 <p>This notebook introduces Dynatrace Synthetic Monitoring, which enables proactive testing of application availability, functionality, and performance from locations around the world.</p>
@@ -531,12 +531,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><code>dt.entity.http_check</code></td>
 <td>string</td>
-<td>HTTP monitor entity</td>
+<td>HTTP monitor entity — deprecated: use <code>dt.smartscape.http_monitor</code></td>
 </tr>
 <tr>
 <td><code>dt.entity.synthetic_location</code></td>
 <td>string</td>
-<td>Location entity (resolve with <code>entityName()</code>)</td>
+<td>Location entity — deprecated: use <code>dt.smartscape.synthetic_location</code> (resolve with <code>getNodeName()</code>)</td>
 </tr>
 <tr>
 <td><code>result.state</code></td>
@@ -567,7 +567,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>The queries in this series still use <code>monitor.name</code> and <code>step.name</code>. On the validation tenant on 12/04/2026, the old and replacement fields carried the same values on every record. Verify that on your tenant before switching a query.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic">synthetic model (DT docs)</a> — <code>monitor.name</code> <em>&quot;Replaced with dt.synthetic.monitor.name&quot;</em>, <code>step.name</code> <em>&quot;Replaced with dt.synthetic.step.name&quot;</em>. <strong>Dictionary:</strong> <code>monitor.name</code> (<code>deprecated</code>), <code>step.name</code> (<code>deprecated</code>), <code>dt.synthetic.monitor.name</code> (<code>experimental</code>), <code>dt.synthetic.step.name</code> (<code>experimental</code>), read 12/04/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/batch">synthetic batch and browser model (DT docs)</a> — <code>monitor.name</code> <em>&quot;Replaced with dt.synthetic.monitor.name&quot;</em>, <code>step.name</code> <em>&quot;Replaced with dt.synthetic.step.name&quot;</em>. <strong>Dictionary:</strong> <code>monitor.name</code> (<code>deprecated</code>), <code>step.name</code> (<code>deprecated</code>), <code>dt.synthetic.monitor.name</code> (<code>experimental</code>), <code>dt.synthetic.step.name</code> (<code>experimental</code>), read 12/04/2026. <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/http">synthetic HTTP model (DT docs)</a> — <em>&quot;This field is deprecated and will be removed in the future. Use dt.smartscape.http_monitor instead.&quot;</em> and <em>&quot;This field is deprecated and will be removed in the future. Use dt.smartscape.synthetic_location instead.&quot;</em></sub></p>
 </blockquote>
 <h3>Path 3 — Entity definitions (classic tables and their Smartscape equivalents)</h3>
 <p><strong>Entity tables</strong> (<code>fetch dt.entity.synthetic_test</code>, <code>fetch dt.entity.http_check</code>, <code>fetch dt.entity.synthetic_location</code>) hold monitor and location <em>definitions</em> — use them to enumerate configured monitors and resolve names. They still exist and still return rows, but DQL queries against them are now documented as deprecated: <em>&quot;Queries against classic synthetic entities in DQL are deprecated. They remain supported for as long as Dynatrace Classic is supported, so you can adopt the new model at your own pace.&quot;</em></p>
@@ -714,7 +714,7 @@ fetch dt.synthetic.events, from: now() - 24h
 <p><strong>Monitor names are not unique.</strong> A browser monitor and an HTTP monitor can share a name, so per-monitor queries group by <code>dt.synthetic.monitor.id</code> as well as <code>monitor.name</code>.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/synthetic">Synthetic events model (DT docs)</a> — <em>&quot;execution.type MUST be one of the following&quot;</em> (the list includes <code>re-run</code> and <code>standard</code>; the tenant returned <code>RE_RUN</code> / <code>STANDARD</code> for browser until 12/03/2026 and <code>re-run</code> / <code>standard</code> since, and <code>standard</code> for HTTP; read 12/08/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/batch">synthetic batch and browser model (DT docs)</a> — <em>&quot;execution.type MUST be one of the following&quot;</em> (the list includes <code>re-run</code> and <code>standard</code>; the tenant returned <code>RE_RUN</code> / <code>STANDARD</code> for browser until 12/03/2026 and <code>re-run</code> / <code>standard</code> since, and <code>standard</code> for HTTP; read 12/08/2026).</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Discover configured synthetic monitors in your environment
 // PREFERRED -- Smartscape. Browser monitors are BROWSER_MONITOR; the node's `name`

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-22: What Happened to My PurePath Timings in Grail?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 22 — PurePath Timings in the Grail Span Model | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 22 — PurePath Timings in the Grail Span Model | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
@@ -550,7 +550,7 @@ fetch dt.semantic_dictionary.models
 </ol>
 <p><strong>On the DPS question that usually arrives with these</strong> — trace Ingest &amp; Process, Retain, and Query are documented in <strong>FINOPS-01</strong> §6, including the footgun that Traces-Ingest meters <code>ingested_bytes</code> while Retain and Query meter <code>billed_bytes</code>. To find out whether a given platform app consumes trace Query budget in <em>your</em> tenant, FINOPS-01 §9 has the pattern: filter <code>dt.system.events</code> to <code>event.type == &quot;Traces - Query&quot;</code> and group by <code>client.source</code> (<code>client.application_context</code> may be empty on billing records). On the validation tenant used for this entry no <code>Traces - Query</code> records existed in a 30-day window, so this entry makes no claim about which apps appear — run it yourself rather than assuming either answer.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary">Semantic Dictionary (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/request-attributes">Request attributes (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/dt-system-events">System event models (DT docs)</a> — <code>client.source</code>: <em>&quot;Dynatrace application that executed the query.&quot;</em> The zero-<code>Traces - Query</code>-records observation is from the validation tenant on 08/04/2026 and is reported as a limit on this entry's evidence, not as a property of the platform. On the same tenant on 12/04/2026, <code>client.source</code> was set on all 91,782 Log and Events query billing records in 30 days and <code>client.application_context</code> on none.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary">Semantic Dictionary (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/shortlink/request-attributes">Request attributes (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/dt-system-events/ingest">System event models (DT docs)</a> — <code>client.source</code>: <em>&quot;Dynatrace application that executed the query.&quot;</em> The zero-<code>Traces - Query</code>-records observation is from the validation tenant on 08/04/2026 and is reported as a limit on this entry's evidence, not as a property of the platform. On the same tenant on 12/04/2026, <code>client.source</code> was set on all 91,782 Log and Events query billing records in 30 days and <code>client.application_context</code> on none.</sub></p>
 </blockquote>
 <p><a id="summary-and-next-steps"></a></p>
 <h2>8. Summary and Next Steps</h2>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-05: Alert Migration - Workflow-Based Alerts</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>While Davis Anomaly Detectors are preferred for continuous monitoring, some Splunk alerts are better suited for workflow-based alerting. This notebook explains when and how to use Dynatrace Workflows for alert migration.</p>
@@ -534,7 +534,7 @@ fetch logs, from:-24h
 <p><strong>This pattern raises an event rather than notifying directly</strong></p>
 <ul>
 <li>The alert then flows through Davis problem correlation and your problem-triggered notification workflows (see WFLOW and ALERT-03)</li>
-<li>A workflow <em>can</em> send email or Slack directly (<em>&quot;Automate sending out-of-the-box emails based on the events and schedules defined for your workflows.&quot;</em>), but that bypasses correlation</li>
+<li>A workflow <em>can</em> send email or Slack directly (<em>&quot;Automate sending out-of-the-box emails based on the events and schedules defined for your workflows.&quot;</em> — <a href="https://docs.dynatrace.com/latest/operate/email">Email (DT docs)</a>), but that bypasses correlation</li>
 </ul>
 </li>
 <li>

@@ -1,6 +1,6 @@
 # AUTOM-95 LAB: Terraform IAM Management
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 12/05/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -611,7 +611,7 @@ Three consequences:
 2. **If someone adds a policy via the UI**, your next Terraform apply will **remove it**. The provider documents this for `bindings_v2`: it *"re-assigns all policies bound to a group"*.
 3. **There is a brief window during apply where the group has zero policies attached** — plan apply timing accordingly for production.
 
-For groups whose policy set is partly Terraform-managed and partly UI-managed, bring every assignment under Terraform. The V1 resource (`dynatrace_iam_policy_bindings`) is no escape hatch: it writes through the same Account Management endpoint, which *"overwrites an existing set of policies"* ([PUT bindings of a user group (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/bindings/put-group-bindings)). Both binding resources replace the group's policy set at their level.
+For groups whose policy set is partly Terraform-managed and partly UI-managed, bring every assignment under Terraform. The V1 resource (`dynatrace_iam_policy_bindings`) is no escape hatch: it writes through the same Account Management endpoint: *"The request overwrites an existing set of policy bindings"* ([PUT bindings of a user group (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-groups-group-uuid-put)). Both binding resources replace the group's policy set at their level.
 
 ### After apply
 

@@ -1,6 +1,6 @@
 # ONBRD-01: Getting Started: Your First Steps in Dynatrace
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
 
 ## Finding Your Way Around
 Welcome to Dynatrace. This notebook helps you get oriented in your new environment—where to find things, how to navigate, and what to do first.
@@ -37,7 +37,7 @@ Also: **OneAgent primary fields/tags at the source** (OneAgent 1.333+, Latest Dy
 > <sub>**Sources:**</sub>
 > - <sub>[Upgrade from access tokens classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
 > - <sub>[SaaS 1.337 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — *"Many Configuration API endpoints are now covered by the Settings endpoints in the Environment API v2."*</sub>
-> - <sub>[End-of-support news (DT docs)](https://docs.dynatrace.com/docs/whats-new/technology/end-of-support-news) — *"If you plan to use JMX and PMI EF1.0 extensions further, please contact Dynatrace."* and *"JMX and PMI EF1.0 will reach End of Support on July 1, 2027."*</sub>
+> - <sub>[End-of-support news (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent) — *"If you plan to use JMX and PMI EF1.0 extensions further, please contact Dynatrace."* and *"JMX and PMI EF1.0 will reach End of Support on July 1, 2027."*</sub>
 > - <sub>[SaaS 1.347 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"A new in-product banner in Settings informs you that JMX/PMI EF1 will be deprecated in SaaS deployments."*</sub>
 > - <sub>[Manage extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/manage-extensions), [Terraform provider resources (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/tree/main/docs/resources), [Primary Grail fields and tags enrichment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment)</sub>
 
