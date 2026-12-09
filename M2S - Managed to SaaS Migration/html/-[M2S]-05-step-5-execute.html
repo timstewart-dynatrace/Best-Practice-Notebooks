@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-05: Step 5 — Execute: Migrate Configuration and Agents</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <p>With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.</p>
 <blockquote>
@@ -968,6 +968,7 @@ fetch dt.entity.host, from:-2h
 <h2>6. SaaS Upgrade Assistant Deploy Results</h2>
 <p>After each configuration wave deployment, download and review the deploy result CSV from the SaaS Upgrade Assistant.</p>
 <h3>Result Categories</h3>
+<p>The app marks failed and skipped configurations, with error messages to troubleshoot them, and the deploy result CSV lists every configuration's status. The Upgrade Assistant pages do not define the status names below; they reflect community practice. Confirm them against the statuses in your own CSV.</p>
 <table>
 <thead>
 <tr>
@@ -1008,6 +1009,7 @@ fetch dt.entity.host, from:-2h
 <li><strong>Or exclude with justification</strong> — If the configuration is no longer needed or will be rebuilt differently in SaaS</li>
 </ol>
 <h3>Common Failure Reasons</h3>
+<p>The Upgrade Assistant docs list known deploy issues to fix in edit mode, including <em>Failed to store configuration (Unacceptable space in the configuration name)</em> and <em>Exception when parsing DQL query</em> (log matching rules must be converted from LQL to DQL before deployment). The other failures below are not on that list: in community practice, migration teams report causes like them. Read the error message the app shows for each failed configuration before acting.</p>
 <table>
 <thead>
 <tr>
@@ -1033,6 +1035,11 @@ fetch dt.entity.host, from:-2h
 <td>Rename or merge with existing</td>
 </tr>
 <tr>
+<td>Failed to store configuration (Unacceptable space in the configuration name)</td>
+<td>Leading or trailing space in a name, for example in application web configurations</td>
+<td>Edit the name property in edit mode</td>
+</tr>
+<tr>
 <td>Permission denied</td>
 <td>Missing IAM policy</td>
 <td>Add <code>upgrade-assistant:environments:write</code> policy</td>
@@ -1049,6 +1056,9 @@ fetch dt.entity.host, from:-2h
 </code></pre>
 <blockquote>
 <p><strong>Best Practice:</strong> Store deploy result CSVs in your migration project repository alongside your migration runbook. This creates an auditable record of every configuration change.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/">SaaS Upgrade Assistant (Dynatrace Hub)</a> — <em>&quot;Troubleshoot failed and skipped configurations with ease thanks to error messages&quot;</em>, <em>&quot;download the deploy result with configurations' statuses&quot;</em>, <em>&quot;Added a warning if the permission upgrade-assistant:environments:write is not present.&quot;</em>; <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant/sua-update-config">Update configuration in SaaS Upgrade Assistant (DT docs, Managed)</a> — <em>&quot;Use edit mode to solve known issues&quot;</em>, <em>&quot;Failed to store configuration (Unacceptable space in the configuration name)&quot;</em>, <em>&quot;Log matching rules must be converted from LQL to DQL&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="step-completion-checklist"></a></p>
 <h2>7. Step Completion Checklist</h2>

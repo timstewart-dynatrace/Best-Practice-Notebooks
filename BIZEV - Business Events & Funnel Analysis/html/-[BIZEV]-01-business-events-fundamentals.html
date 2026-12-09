@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-01: Business Events Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Business events are purpose-built telemetry that captures meaningful business transactions — purchases, logins, form submissions, API calls — as first-class observability data in Dynatrace Grail. Unlike generic events or logs that focus on infrastructure health, business events (<code>bizevents</code>) tie technical signals directly to business outcomes. This notebook introduces the business events data model, explains how they differ from generic events, and demonstrates the core DQL patterns for exploring business event data.</p>
@@ -342,7 +342,7 @@ fetch bizevents, from:-24h
 </table>
 <p>Set <code>event.type</code> and <code>event.provider</code> on every event. If either is missing, the field holds <code>unknown</code>: <em>&quot;If not set, automatically set to value unknown&quot;</em>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/business-analytics">Business analytics model (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/business-analytics">Business analytics model (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/business-analytics/bizevent">Bizevent model (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Common Optional Fields</h3>
 <table>

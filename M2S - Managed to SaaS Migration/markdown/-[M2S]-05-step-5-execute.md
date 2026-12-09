@@ -1,6 +1,6 @@
 # M2S-05: Step 5 — Execute: Migrate Configuration and Agents
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.
 
@@ -484,6 +484,8 @@ After each configuration wave deployment, download and review the deploy result 
 
 ### Result Categories
 
+The app marks failed and skipped configurations, with error messages to troubleshoot them, and the deploy result CSV lists every configuration's status. The Upgrade Assistant pages do not define the status names below; they reflect community practice. Confirm them against the statuses in your own CSV.
+
 | Status | Meaning | Action |
 |--------|---------|--------|
 | **Deployed** | Configuration successfully created or updated in SaaS | No action needed |
@@ -502,11 +504,14 @@ For each failed configuration:
 
 ### Common Failure Reasons
 
+The Upgrade Assistant docs list known deploy issues to fix in edit mode, including *Failed to store configuration (Unacceptable space in the configuration name)* and *Exception when parsing DQL query* (log matching rules must be converted from LQL to DQL before deployment). The other failures below are not on that list: in community practice, migration teams report causes like them. Read the error message the app shows for each failed configuration before acting.
+
 | Failure | Cause | Resolution |
 |---------|-------|------------|
 | Entity reference not found | Entity ID changed between Managed and SaaS | Update entity reference or let it auto-resolve after agents report |
 | Unsupported configuration type | Legacy feature not available in SaaS | Rebuild using SaaS-native equivalent |
 | Duplicate name conflict | Configuration with same name already exists | Rename or merge with existing |
+| Failed to store configuration (Unacceptable space in the configuration name) | Leading or trailing space in a name, for example in application web configurations | Edit the name property in edit mode |
 | Permission denied | Missing IAM policy | Add `upgrade-assistant:environments:write` policy |
 
 ### Archiving Deploy Results
@@ -522,6 +527,8 @@ deploy-results/
 ```
 
 > **Best Practice:** Store deploy result CSVs in your migration project repository alongside your migration runbook. This creates an auditable record of every configuration change.
+
+> <sub>**Sources:** [SaaS Upgrade Assistant (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/) — *"Troubleshoot failed and skipped configurations with ease thanks to error messages"*, *"download the deploy result with configurations' statuses"*, *"Added a warning if the permission upgrade-assistant:environments:write is not present."*; [Update configuration in SaaS Upgrade Assistant (DT docs, Managed)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant/sua-update-config) — *"Use edit mode to solve known issues"*, *"Failed to store configuration (Unacceptable space in the configuration name)"*, *"Log matching rules must be converted from LQL to DQL"*.</sub>
 
 <a id="step-completion-checklist"></a>
 

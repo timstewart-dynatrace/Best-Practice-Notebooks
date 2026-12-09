@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-11: How Do Metrics Work in Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 11 — How Metrics Work in Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 11 — How Metrics Work in Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> The Grail sections need Grail; the Metrics Classic sections cover the classic surfaces.</p>
@@ -540,7 +540,7 @@ myapp.request.duration,region=&quot;us-east-1&quot; gauge,min=12.1,max=340.7,sum
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">OpenPipeline processing (DT docs)</a> — counter/value/histogram processors, supported scopes</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/tutorial-extract-metrics-from-spans">Extract metrics from spans (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-processing/lma-log-metrics">Log metrics (DT docs)</a> — counter/value/histogram log metrics, the <code>log.</code> prefix, and Grail storage (page updated 08/20/2026, read 10/02/2026; Grail-storage quote re-read 12/03/2026)</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-343">SaaS 1.343 release notes (DT docs)</a> — histogram metric extraction; <em>&quot;Rollout start on Jul 14, 2026&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-343">SaaS 1.343 release notes (DT docs)</a> — histogram metric extraction; <em>&quot;Rollout start: July 14, 2026&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/observe/application-observability/services/calculated-service-metric">Calculated metrics for services (DT docs)</a> — replacement by OpenPipeline, existing vs new customers</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/metrics/calculated-service-metrics-upgrade">Upgrade from calculated service metrics to Grail (DT docs)</a> — cardinality-based conversion, billing, top-100 vs full cardinality</sub></li>
 </ul>
@@ -613,7 +613,7 @@ myapp.request.duration,region=&quot;us-east-1&quot; gauge,min=12.1,max=340.7,sum
 <h3>7.3 The cardinality–cost interplay</h3>
 <p>Dimensions do not bill directly — per the DPS docs, <em>&quot;Adding additional metric dimensions does not inherently generate consumption. Consumption is generated only when additional metric data points are stored in Dynatrace.&quot;</em> The catch is the second sentence: every new tuple is a new series, and every series emits data points per interval. Splitting one metric into 1,000 series multiplies ingested data points by up to 1,000. Cardinality discipline is therefore simultaneously a reliability practice (Classic limits) and a cost practice (DPS ingest) — OPIPE-04 and FINOPS-03 §9 cover remediation patterns.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/best-practices">Metrics API best practices (DT docs)</a> — limits, sliding window, rejection behavior, volatile-dimension math, self-monitoring dashboard, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits">Metric limits (DT docs)</a> — Grail limitless-dimensions posture, 100,000 custom keys, <a href="https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics#dimensions-consumption">Metrics consumption (DPS) (DT docs)</a> — dimensions-vs-data-points billing rule, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">What's new in Dynatrace SaaS 1.349 (DT docs)</a> — <em>&quot;Rollout start on Oct 27, 2026&quot;</em>; the <code>builtin:internal.metric.limits-alerts</code> deactivation and action plan quoted above.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/best-practices">Metrics API best practices (DT docs)</a> — limits, sliding window, rejection behavior, volatile-dimension math, self-monitoring dashboard, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits">Metric limits (DT docs)</a> — Grail limitless-dimensions posture, 100,000 custom keys, <a href="https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics#dimensions-consumption">Metrics consumption (DPS) (DT docs)</a> — dimensions-vs-data-points billing rule, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">What's new in Dynatrace SaaS 1.349 (DT docs)</a> — <em>&quot;Rollout start: October 27, 2026&quot;</em>; the <code>builtin:internal.metric.limits-alerts</code> deactivation and action plan quoted above.</sub></p>
 </blockquote>
 <p><a id="querying"></a></p>
 <h2>8. Querying Metrics</h2>

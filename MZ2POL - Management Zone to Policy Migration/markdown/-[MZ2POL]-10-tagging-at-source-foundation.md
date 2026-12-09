@@ -1,6 +1,6 @@
 # MZ2POL-10: Tagging at Source — The Foundation Under Every MZ Replacement
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/08/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -268,7 +268,7 @@ An OpenPipeline primary Grail tag rule is the right tool for normalizing a key t
 > - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"When the same key is set at both scopes, the process-level value wins for that process."*, *"Enriching all data from a host based on a process or service property is not supported."*; and *"Rules applied by the Dynatrace Operator on Kubernetes are treated as at-source enrichment by OneAgent."*, *"take precedence over other ingest enrichment rules that write to the same key, regardless of the rule order"* and *"the value from the pod annotation is used."*</sub>
 > - <sub>[Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/get-started/primary-grail-tags) — *"All rules are evaluated before ingest-preprocessing time, before routing, and apply globally, to any incoming record of any type."*</sub>
 > - <sub>[Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-oneagent-tagging-classic)</sub>
-> - <sub>[What's new in Dynatrace OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Rollout start on Dec 01, 2026"*; *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."*</sub>
+> - <sub>[What's new in Dynatrace OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Rollout start: December 1, 2026"*; *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."*</sub>
 
 <a id="tag-shapes"></a>
 ## 6. Three Tag Shapes You Will Query During the Migration
@@ -363,6 +363,8 @@ For environments where SVG doesn't render
 | **Version floors** | 1.333+ for enrichment; 1.337+ per the metadata best-practice page for `primary_tags.*` and `dt.security_context`; 1.343+ for central rules | An older OneAgent ignores the rule and its data stays untagged |
 
 **Rule and key limits (SaaS 1.352, staged rollout from 12/01/2026).** These limit the central rules themselves, not the data. [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352): *"Cloud type rules (AWS tag, Azure tag, GCP label/tag) are limited to 20 rules in total. Kubernetes, Host/Process property, and custom rules are limited to 50 rules each. The number of unique primary_tags.* target keys per scope is limited to 20."* In `primary_tags.*` keys, *"underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* Size a one-for-one auto-tag conversion against these limits, and verify that 1.352 has reached your tenant before you rely on them.
+
+[SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353), rollout planned from 12/14/2026, changes the cloud-rule limit: *"up to 30 cloud rules may be created per scope and cloud type (previous limit: 20 rules across all cloud types)"*, and *"up to 20 rules per scope and cloud type may have a Cloud Tag target"*. *"The Ingest Enrichment Configuration now allows up to 100 rules to be created per scope. Per-category limits remain unchanged."* Until 1.353 reaches your tenant, the 1.352 limits above apply. Verify which version your tenant runs before you size against either set.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-02-post-ingest-enrichment/metadata-enrichment) — *"Enrichment applies only to signals ingested after the configuration is active."*, *"Plan your Primary Grail Tag schema before installing OneAgent or Dynatrace Operator."* and *"OneAgent version 1.337 or later is required for primary_tags.* and dt.security_context enrichment."*</sub>

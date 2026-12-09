@@ -1,6 +1,6 @@
 # MZ2POL-15: Finding Every Zone Consumer
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 16 of 17 | **Created:** October 2026 | **Last Updated:** 12/07/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 16 of 17 | **Created:** October 2026 | **Last Updated:** 12/09/2026
 
 > **Purpose:** Before a zone can be deleted, everything that still uses it has to be found. A zone has no "used by" view, consumers store it in three different identifier formats, and some consumers reach it only through another object. This notebook finds them — in tenant settings, in classic configuration, in the account, and in code outside Dynatrace — and turns the result into the dependency matrix that gates deletion.
 
@@ -677,7 +677,7 @@ The audit log cannot show the selector, but it can name the callers that use the
 > - <sub>[Metrics API - GET metric data points (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/get-data-points) — `mzSelector`: *"The management zone scope of the query."*, *"Only metrics data relating to the specified management zones are included to the response."*</sub>
 > - <sub>[Entity selector (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/entity-v2/entity-selector) — `mzId("123456789","987654321")`</sub>
 > - <sub>[Problems API v2 - GET problems list (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/problems-v2/problems/get-problems-list) — `managementZoneIds("mZId-1", "mzId-2")`</sub>
-> - <sub>[Dynatrace API changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349) — Environment API v2: *"GET /problems Deprecated"*, *"Rollout start on Oct 27, 2026"*</sub>
+> - <sub>[Dynatrace API changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349) — Environment API v2: *"GET /problems Deprecated"*, *"Rollout start: October 27, 2026"*</sub>
 > - <sub>[Monaco configuration YAML - type fields (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields) — *"classic Dynatrace only"*</sub>
 > - <sub>[Monaco configuration YAML - special configuration types (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/special-configuration-types-saas) — *"Sets a management zone filter on the entire dashboard"*</sub>
 > - <sub>[dynatrace_management_zone_v2 (Dynatrace GitHub)](https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/docs/resources/management_zone_v2.md) — *"The resource `dynatrace_management_zone_v2` covers configuration for management zones"*</sub>

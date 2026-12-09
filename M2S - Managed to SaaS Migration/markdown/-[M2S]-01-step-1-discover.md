@@ -1,6 +1,6 @@
 # M2S-01: Step 1 — Discover: Understand SaaS Differences
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 The first step in any Managed-to-SaaS migration is understanding what you are moving to and why. This notebook helps you document the benefits of Dynatrace SaaS for your organization, take inventory of your current Managed environment, and confirm your use cases and goals for the upgrade.
 
@@ -124,13 +124,14 @@ Migrating to SaaS eliminates operational overhead associated with running Manage
 | **SOC 2 Type II** | Annual audit of security controls |
 | **ISO 27001** | Information security management certification |
 | **HIPAA** | Health data handling compliance |
-| **FedRAMP** | US government security authorization (select regions) |
+| **FedRAMP Moderate** | US government security authorization; confirm which SaaS deployment it covers before relying on it |
 | **Automatic patching** | Security vulnerabilities addressed without customer action |
 
 > <sub>**Sources:**</sub>
 > - <sub>[Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information) — Managed: *"Automatic upgrades every 4 weeks; OS Patches by Customer"*; SaaS: *"Automatic upgrades every 2 weeks; OS Security patches by Dynatrace ACE team."*</sub>
 > - <sub>[Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster) — *"If your Managed Cluster consists of fewer than three nodes, Dynatrace Managed will not be accessible during the update process."*</sub>
 > - <sub>[Dynatrace SaaS SLA (Dynatrace)](https://www.dynatrace.com/company/trust-center/sla/saas/)</sub>
+> - <sub>[Trust Center (Dynatrace)](https://www.dynatrace.com/company/trust-center/) — *"FedRAMP Moderate GDPR HIPAA IRAP ISO 27001:2022"*</sub>
 
 <a id="review-your-current-environment"></a>
 
@@ -266,7 +267,7 @@ Understanding your OneAgent version spread is important because SaaS supports a 
 >
 > **The same cutoff on the source cluster (Managed 1.348):** the Managed 1.348 release notes carry the identical breaking change. It changes the inventory only if the source cluster is already on 1.348 or later. There, agents at or below 1.241 are rejected by Managed too, so they are not reporting and an inventory of the hosts the cluster monitors will not list them. Find them in your own deployment records, and upgrade them before Step 5. On a cluster still on 1.346, they connect to Managed and are rejected only after the redirect to SaaS. DTM-14 lists every Managed cutoff.
 >
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."*; [What's new in Dynatrace Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) — *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."* **Derived:** "will not list them" combines the Managed rejection with an inventory taken from monitored hosts.</sub>
+> <sub>**Sources:** [Support policy (Dynatrace)](https://www.dynatrace.com/company/trust-center/support-policy/) — *"Standard Support Enterprise Support OneAgents ActiveGates 9 months 12 months"*; *"Timeframes indicated commence upon version release date"*; [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."*; [What's new in Dynatrace Managed 1.348 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-348) — *"Starting with this release, Dynatrace rejects connections from OneAgent versions 1.241 and earlier."* **Derived:** "will not list them" combines the Managed rejection with an inventory taken from monitored hosts.</sub>
 
 ```dql
 // OneAgent versions across hosts
@@ -293,7 +294,7 @@ smartscapeNodes "ACTIVEGATE", from:-24h
 // underscore) is the working path, and it works on tenants today.
 // Field maps: entity.name → name, softwareVersion → dt.active_gate.version,
 // networkZone → dt.network_zone.id.
-// ActiveGate 1.343 (published 07/15/2026, staged tenant rollout from 07/28/2026) deprecates
+// ActiveGate 1.343 (staged tenant rollout from 07/28/2026) deprecates
 // GET /api/v2/activeGates, /api/v2/activeGates/{agId} and /api/v2/activeGates/groups in favour of
 // this same Smartscape node — the classic REST endpoints are deprecated on SaaS, not
 // removed. If you need a REST surface in the meantime, the classic Entities API v2 selector
@@ -385,6 +386,8 @@ The **[SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/upgrade/saas-u
 
 > **Tip:** Contact your Dynatrace account team for guided migration support. They can help plan waves and troubleshoot incompatible configurations.
 
+> <sub>**Sources:** [Dynatrace Hub (DT docs)](https://docs.dynatrace.com/docs/manage/hub) — *"You need app-engine:apps:install permissions to install apps"*.</sub>
+
 <a id="what-migrates-and-what-doesnt"></a>
 
 ## 5. What Migrates and What Doesn't
@@ -444,10 +447,10 @@ During discovery, inventory the product safeguards and platform limits that beha
 
 | Licensing model | Capture behavior | Plan for |
 |-----------------|------------------|----------|
-| **Classic (host-unit) license** | Safeguard caps apply: roughly **250 full-service calls/min per in-use host unit**, an environment floor of **5,000 full-service calls/min**, and per-process bounds of **50–50,000 calls/min**. | Environments near these caps may sample. Compare captured-vs-total call volume before assuming 100% trace fidelity. |
+| **Classic (host-unit) license** | Safeguard caps apply: roughly **250 full-service calls/min per in-use host unit** (derived: the docs give the 5,000 floor as *"the equivalent of 20 host units"*), an environment floor of **5,000 full-service calls/min**, and per-process bounds of **50–50,000 calls/min**. | Environments near these caps may sample. Compare captured-vs-total call volume before assuming 100% trace fidelity. |
 | **Dynatrace Platform Subscription (DPS) / ATM v3** | **Adaptive** — sampling adjusts to your licensed volume and typically approaches ~100% capture, with **no fixed per-host-unit number**. | DPS tenants scale capture to licensed volume rather than a static cap. Verify your tenant's ATM version, as capture behavior differs from the classic model. |
 
-**SQL bind-variable capture** is off by default and is a **self-service toggle** — *Settings > Server-side service monitoring > Deep monitoring > Database > "Capture SQL bind values"* (global, with an optional process-group override), **not** a Support request. It is DPS-gated, consumes additional trace ingress volume (which can lower the overall OneAgent capture rate on SaaS), and bind values are masked when a batch (`executeBatch()`) runs more than one command. Inventory where it is enabled on Managed so you can reproduce it deliberately — and narrowly — on SaaS.
+**SQL bind-variable capture** is a **self-service toggle** (the docs say to *"turn on or off Capture SQL bind values on the global level"* and give no default, so check its current state on Managed) — *Settings > Server-side service monitoring > Deep monitoring > Database > "Capture SQL bind values"* (global, with an optional process-group override), **not** a Support request. It is DPS-gated, consumes additional trace ingress volume (which can lower the overall OneAgent capture rate on SaaS), and bind values are masked when a batch (`executeBatch()`) runs more than one command. Inventory where it is enabled on Managed so you can reproduce it deliberately — and narrowly — on SaaS.
 
 This setting is on the documented manual-migration list: *"Server-side service deep monitoring settings: Capture SQL bind variables"* ([Settings that require manual migration (DT docs)](https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration)). The SaaS Upgrade Assistant does not carry it over, so re-apply it on SaaS yourself.
 
@@ -476,7 +479,7 @@ Identity, notification, and data-control surfaces differ on SaaS. Confirm each d
 | **Network access control** | — | **IP allow-list** (CIDR) for UI and API | Caveat: it protects the latest (Grail/Gen3) UI and API only — it does **not** block the classic `*.live.dynatrace.com` UI or the data-ingest APIs. |
 | **Dynatrace Support access** | Customer-grantable | Role-based and approved internally; *"restricted to the Dynatrace corporate network and requires multi-factor authentication when accessed remotely"*; *"every access and all changes are audit logged"*. The data-security page documents no customer grant/deny toggle | Governance shifts from a prospective switch to auditable, least-privilege access. |
 
-> <sub>**Sources:** [Adaptive Traffic Management — classic license (DT docs)](https://docs.dynatrace.com/docs/shortlink/adaptive-traffic-management-saas-classic), [Support for SQL bind variables (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/support-for-sql-bind-variables), [SAML SSO (DT docs)](https://docs.dynatrace.com/docs/shortlink/access-saml), [up-plan (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/up-plan), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information) — *"SSO with SAML/SCIM; LDAP via SCIM"*, [Email workflow action (DT docs)](https://docs.dynatrace.com/docs/shortlink/email-integration), [Sensitive Data Center (DT docs)](https://docs.dynatrace.com/docs/shortlink/privacy-rights) — *"Sensitive Data Center currently supports export, deletion, and cleanup of Grail logs. Other data types are not supported."*, [Record deletion in Grail (DT docs)](https://docs.dynatrace.com/docs/shortlink/record-deletion-in-grail), [IP allow-listing (DT docs)](https://docs.dynatrace.com/docs/shortlink/ip-allowlist), [Data security controls (DT docs)](https://docs.dynatrace.com/docs/shortlink/data-security-controls), [Settings that require manual migration (DT docs)](https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information).</sub>
+> <sub>**Sources:** [Adaptive Traffic Management — classic license (DT docs)](https://docs.dynatrace.com/docs/shortlink/adaptive-traffic-management-saas-classic), [Adaptive Traffic Management — DPS (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/adaptive-traffic-management/adaptive-traffic-management-saas-dps) — *"In many cases, this results in a trace capture rate of 100% of all possible traces."*, [Support for SQL bind variables (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/support-for-sql-bind-variables), [SAML SSO (DT docs)](https://docs.dynatrace.com/docs/shortlink/access-saml), [up-plan (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/up-plan), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information) — *"SSO with SAML/SCIM; LDAP via SCIM"*, [Email workflow action (DT docs)](https://docs.dynatrace.com/docs/shortlink/email-integration), [Sensitive Data Center (DT docs)](https://docs.dynatrace.com/docs/shortlink/privacy-rights) — *"Sensitive Data Center currently supports export, deletion, and cleanup of Grail logs. Other data types are not supported."*, [Record deletion in Grail (DT docs)](https://docs.dynatrace.com/docs/shortlink/record-deletion-in-grail), [IP allow-listing (DT docs)](https://docs.dynatrace.com/docs/shortlink/ip-allowlist), [Data security controls (DT docs)](https://docs.dynatrace.com/docs/shortlink/data-security-controls), [Settings that require manual migration (DT docs)](https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration), [Pre-upgrade information (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-information).</sub>
 
 <a id="step-completion-checklist"></a>
 

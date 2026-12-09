@@ -1,6 +1,6 @@
 # M2S-06: Step 6 — Integrate: Reconnect Integrations
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 With OneAgents reporting to SaaS and configurations migrated, the next challenge is ensuring every external system that depends on Dynatrace is reconnected. Dashboards need updated links, alerting channels need validation, CI/CD pipelines need new API endpoints, and ITSM integrations need reconfiguration. This notebook provides a systematic approach to reconnecting every integration point.
 
@@ -89,14 +89,15 @@ Dashboards are **Document Service** objects on SaaS, not Grail entities — `fet
 curl -s "https://{tenant}.apps.dynatrace.com/platform/document/v1/documents?filter=type='dashboard'&admin-access=true" \
   -H "Authorization: Bearer {PLATFORM_TOKEN}" | jq '.totalCount'
 
-# List dashboard names and owners
-curl -s "https://{tenant}.apps.dynatrace.com/platform/document/v1/documents?filter=type='dashboard'&admin-access=true" \
+# List dashboard names and owners (the default page holds 20; page-size allows up to 1000.
+# If totalCount is higher, repeat with page-key=<nextPageKey> from the previous response)
+curl -s "https://{tenant}.apps.dynatrace.com/platform/document/v1/documents?filter=type='dashboard'&admin-access=true&page-size=1000" \
   -H "Authorization: Bearer {PLATFORM_TOKEN}" | jq -r '.documents[] | "\(.name)\t\(.owner)"'
 ```
 
 This lists dashboards built on the new Dashboards app. Classic dashboards migrated by the Upgrade Assistant are listed in the classic **Dashboards (classic)** page and the classic Dashboards API (`/api/config/v1/dashboards`, `ReadConfig` scope). Alternatively, open each app in the SaaS UI and compare against your Managed dashboard inventory.
 
-> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"Platform tokens are directly usable with the APIs offered by the Dynatrace platform services."*; [Document SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-document/) — *"Regular users can only access documents owned by them or shared with them"*; *"The admin-access can be enabled on a per-request basis, by setting the optional request parameter admin-access to true."*; *"Unique user id derived from Authorization header."*</sub>
+> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"Platform tokens are directly usable with the APIs offered by the Dynatrace platform services."*; [Document SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-document/) — *"Regular users can only access documents owned by them or shared with them"*; *"The admin-access can be enabled on a per-request basis, by setting the optional request parameter admin-access to true."*; *"Unique user id derived from Authorization header."*; [List documents (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-get) — *"You can request a maximum of 1000 result entries. If this parameter is omitted, the default value of 20 will be used."*; *"You get a nextPageKey parameter in the return value of this method to use here."*</sub>
 
 ### URL Format Changes
 

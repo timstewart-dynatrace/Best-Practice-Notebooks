@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-04: Alert &amp; Workflow Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Alerts are the highest-stakes migration artifact — they wake people up. This deep dive covers the structural mismatch between NR alert policies and Gen3 Dynatrace, where alert routing lives in <strong>Workflows</strong> (not the Gen2 Alerting Profile object). It covers how NRQL conditions become anomaly detectors, why APM conditions still merit review even though Phase 17 now auto-converts them, the notification mapping (Workflow tasks instead of standalone Notification Channels), and the dual-alert window pattern that protects on-call during cutover.</p>
@@ -487,7 +487,7 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 </tr>
 <tr>
 <td>Apdex below N</td>
-<td>Custom DT Apdex calculation + DQL anomaly detector (DT has no native Apdex)</td>
+<td>Custom DT Apdex calculation + DQL anomaly detector. Dynatrace rates Apdex natively for RUM Classic applications (<a href="https://docs.dynatrace.com/classic/observe/rum/configure/configure-apdex-web">configure-apdex-web (DT docs)</a>: <em>&quot;You can adjust the Apdex thresholds (Satisfactory, Tolerable, and Frustrating) for your application&quot;</em>)</td>
 <td>Phase 19 apdex-bucket uplift raises compiler confidence to HIGH for bucketed queries</td>
 </tr>
 <tr>

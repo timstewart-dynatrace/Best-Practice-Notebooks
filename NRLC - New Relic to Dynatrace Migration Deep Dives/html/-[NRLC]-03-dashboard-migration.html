@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-03: Dashboard Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dashboards are the highest-volume migration artifact and the most user-visible. This deep dive covers the structural differences between NR dashboards and DT documents, the conversion behavior of the <code>DashboardTransformer</code>, the widget-level translation pipeline, the gaps you should plan for (variables, dynamic content), and the validation pattern.</p>
@@ -195,7 +195,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p><a id="translation-ctx"></a></p>
 <h2>Embedded Translation Context — Dashboard Query Patterns</h2>
-<p>Every dashboard widget contains a query. These are the NRQL→DQL patterns that show up in 95% of dashboard widgets — enough to migrate dashboards without consulting the full NRLC-02 compiler reference.</p>
+<p>Every dashboard widget contains a query. These are the NRQL→DQL patterns that cover most dashboard widgets in practice — enough to migrate dashboards without consulting the full NRLC-02 compiler reference.</p>
 <h3>Simple aggregation</h3>
 <pre><code class="language-sql">-- NRQL
 SELECT count(*), average(duration) FROM Transaction

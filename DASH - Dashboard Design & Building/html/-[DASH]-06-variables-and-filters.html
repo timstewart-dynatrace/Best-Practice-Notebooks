@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-06: Variables and Filters</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Variables transform a static dashboard into a dynamic, reusable tool. Instead of building separate dashboards for each service, environment, or team, a single template dashboard with variables can serve everyone. This notebook covers variable types in Dynatrace dashboards, filter propagation across tiles, variable-driven DQL queries, DQL-populated dropdowns for services and hosts, and strategies for building template dashboards that work across environments.</p>
@@ -265,7 +265,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <blockquote>
 <p><strong>Update (April 2026): Variables can drive dynamic coloring.</strong> Dashboard variables now feed into tile coloring and threshold conditions, not just query filters. A single template can apply different color thresholds per selected environment or team — for example, a stricter &quot;red above 2%&quot; error threshold in prod versus a looser one in dev — by referencing the variable in the tile's color rules. This keeps visual rules in sync with the variable selection instead of hard-coding one threshold for all contexts.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-336">SaaS 1.336 release notes (DT docs)</a> — <em>&quot;you can now use dashboard variables in your coloring and threshold conditions for fully dynamic styling&quot;</em>; <em>&quot;Rollout start on Apr 07, 2026&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-336">SaaS 1.336 release notes (DT docs)</a> — <em>&quot;you can now use dashboard variables in your coloring and threshold conditions for fully dynamic styling&quot;</em>; <em>&quot;Rollout start: April 7, 2026&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="entity-selector-variables"></a></p>
 <h2>2. Service and Host Variables (DQL Type)</h2>

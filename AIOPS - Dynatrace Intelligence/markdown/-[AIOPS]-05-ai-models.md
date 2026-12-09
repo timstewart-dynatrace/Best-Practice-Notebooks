@@ -1,6 +1,6 @@
 # AIOPS-05: AI Models — Causal, Predictive, and Generative
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/08/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -70,7 +70,7 @@ Causal AI does not run a statistical model over symptom signals to guess at co-o
 
 **Operator's job:** make Smartscape complete. Tag entities, instrument every service, declare custom dependencies where auto-discovery doesn't reach.
 
-> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities"*, [Root cause analysis (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/root-cause-analysis) — *"Dynatrace Intelligence causal AI root cause analysis automatically evaluates all captured and ingested information"*</sub>
+> <sub>**Sources:** [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities"*, [Root cause analysis (DT docs)](https://docs.dynatrace.com/latest/intelligence/root-cause-analysis-concepts) — *"Dynatrace Intelligence root cause analysis uses all related monitoring data to identify interdependencies between the problem and other components"*</sub>
 
 <a id="predictive"></a>
 ## 3. Predictive AI — Baselines and Forecasts
@@ -137,13 +137,13 @@ Generative AI in Dynatrace is managed by Dynatrace — you do not see or swap th
 
 **What you do get:** vector-based grounding over Dynatrace docs and (via problem context) your own observability data when the assistant is invoked from a problem. AIOPS-04 §7 walks through what that page says about where prompts go and what is retained.
 
-**What you can shape:** the responses. Personalization (SaaS 1.344) takes your profile and custom instructions — *"the more specific your profile and custom instructions, the more relevant Assist's answers"* — and the Knowledge Base app (SaaS 1.351, rollout from 11/11/2026; verify it has reached your tenant) lets you *"create your own custom skills"*, which *"give Dynatrace Assist more context about your environment"*.
+**What you can shape:** the responses. Personalization (SaaS 1.344) takes your profile and custom instructions — *"the more specific your profile and custom instructions, the more relevant Assist's answers"* — and the Knowledge Base app (SaaS 1.352, rollout from 12/01/2026; verify it has reached your tenant) *"lets you create and manage skills for Dynatrace Assist"*; *"Assist uses your skills as context when it answers questions and investigates issues."*
 
 > <sub>**Sources:**</sub>
 > - <sub>[Agentic and generative AI data privacy and security (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy)</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346)</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344)</sub>
-> - <sub>[What's new in Dynatrace SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351)</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352)</sub>
 > - <sub>[Get started with agentic and generative AI (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-getting-started) — *"both Dynatrace Assist and embedded conversation starters run in agentic AI mode"*</sub>
 
 <a id="byo"></a>

@@ -1,6 +1,6 @@
 # WFLOW-02: Triggers & Event Types
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/07/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Event-Driven Workflow Triggers
 Triggers determine when workflows execute. This notebook covers all trigger types, detected problem events, Davis events, schedules, and custom event triggers.
@@ -344,7 +344,7 @@ curl -X POST "https://<environment-id>.live.dynatrace.com/api/v2/bizevents/inges
   }'
 ```
 
-The platform token needs the `openpipeline:bizevents:ingest` scope. The same page documents two alternatives: an OAuth bearer token on `https://<environment-id>.apps.dynatrace.com/platform/classic/environment-api/v2/bizevents/ingest` (*"This URL only supports OAuth authentication."*), and a Classic access token with the `bizevents.ingest` scope, sent as `Authorization: Api-Token …` to the `live` URL above.
+The platform token needs the `openpipeline:bizevents:ingest` scope. The same page lists two alternatives on the same `live` URL: an OAuth bearer token (*"Authentication: Access token or OAuth"*), and a Classic access token with the `bizevents.ingest` scope, sent as `Authorization: Api-Token …`. Don't send business events to the platform URL (`https://<environment-id>.apps.dynatrace.com/platform/classic/environment-api/v2/bizevents/ingest`): the page's change log removes that endpoint on 12/01/2026, and SaaS 1.353 (rollout planned from 12/14/2026) rejects external ingest requests sent through the platform URL: *"Send ingest requests to the Classic environment URL"*.
 
 ### Event Data
 
@@ -359,7 +359,7 @@ Top-level fields are read directly in tasks:
 
 Before you deploy, run **Query past events** in the trigger, or `fetch bizevents, from:-1h | filter event.type == "com.company.order-completed"`, to confirm the events arrive with the fields your filter uses.
 
-> <sub>**Sources:** [Ingest business events via API (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources) — *"type : Automatically converted to event.type"* (CloudEvents), the pure-JSON example, and the platform-token scope; [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — event types and permissions.</sub>
+> <sub>**Sources:** [Ingest business events via API (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources) — *"type : Automatically converted to event.type"* (CloudEvents), the pure-JSON example, and the platform-token scope; [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — event types and permissions; [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"Send ingest requests to the Classic environment URL"*.</sub>
 
 ### Business events never open problems
 

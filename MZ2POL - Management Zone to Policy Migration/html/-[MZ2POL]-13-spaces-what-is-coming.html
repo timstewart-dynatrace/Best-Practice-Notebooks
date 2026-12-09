@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-13: Spaces — What Is Coming and How to Prepare</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 14 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 14 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <blockquote>
@@ -282,7 +282,7 @@ For environments where SVG doesn't render
 </table>
 <p><strong>What this means for a migration plan:</strong> none of the MZ2POL replacements may depend on Spaces. Access goes through <code>dt.security_context</code> and boundaries (MZ2POL-12), filtering through segments (MZ2POL-05), alerting through workflows (MZ2POL-09). Those are documented and available, and they do not need to be undone if Spaces arrive.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a> — no <code>dt.space</code> condition, checked 10/13/2026. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a> — read 09/24/2026 (pre-release) with a Spaces entry; 10/13/2026 and 10/23/2026 (GA, rollout start 10/12/2026) without one. <strong>Dictionary:</strong> no <code>dt.space</code> row under <code>filter contains(name, &quot;space&quot;)</code>, read 10/13/2026 (control: <code>dt.security_context</code> returned, <code>stable</code>, tagged <code>permission</code>); <code>dt.space</code> (<code>experimental</code>, tagged <code>permission</code>) present, read 11/11/2026. <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-351">Dynatrace API changelog 1.351 (DT docs)</a> — <em>&quot;Rollout start on Nov 11, 2026&quot;</em>, <code>spaceAware</code> listed under <em>Added property</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a> — no <code>dt.space</code> condition, checked 10/13/2026. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a> — read 09/24/2026 (pre-release) with a Spaces entry; 10/13/2026 and 10/23/2026 (GA, rollout start 10/12/2026) without one. <strong>Dictionary:</strong> no <code>dt.space</code> row under <code>filter contains(name, &quot;space&quot;)</code>, read 10/13/2026 (control: <code>dt.security_context</code> returned, <code>stable</code>, tagged <code>permission</code>); <code>dt.space</code> (<code>experimental</code>, tagged <code>permission</code>) present, read 11/11/2026. <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-351">Dynatrace API changelog 1.351 (DT docs)</a> — <em>&quot;Rollout start: November 11, 2026&quot;</em>, <code>spaceAware</code> listed under <em>Added property</em>.</sub></p>
 </blockquote>
 <p><a id="where-it-would-sit"></a></p>
 <h2>3. Where a Space Field Would Sit</h2>

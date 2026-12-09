@@ -1,6 +1,6 @@
 # NRLC-04: Alert & Workflow Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/08/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -242,7 +242,7 @@ NR's APM conditions ("alert when error rate above 5% for 10 minutes") use a buil
 | Error rate above N% (APM) | Dynatrace Intelligence error-rate anomaly detector | Raise/lower sensitivity based on baseline width |
 | Response time above N ms | Dynatrace Intelligence response-time adaptive detector | Consider pairing with SLO for burn-rate alerts |
 | Throughput drop | Dynatrace Intelligence throughput adaptive baseline | — |
-| Apdex below N | Custom DT Apdex calculation + DQL anomaly detector (DT has no native Apdex) | Phase 19 apdex-bucket uplift raises compiler confidence to HIGH for bucketed queries |
+| Apdex below N | Custom DT Apdex calculation + DQL anomaly detector. Dynatrace rates Apdex natively for RUM Classic applications ([configure-apdex-web (DT docs)](https://docs.dynatrace.com/classic/observe/rum/configure/configure-apdex-web): *"You can adjust the Apdex thresholds (Satisfactory, Tolerable, and Frustrating) for your application"*) | Phase 19 apdex-bucket uplift raises compiler confidence to HIGH for bucketed queries |
 | NR baseline condition | Dynatrace Intelligence adaptive baseline (direct) | — |
 | NR outlier condition | Dynatrace Intelligence outlier detector | — |
 | Multi-location synthetic | Dynatrace Intelligence detector with location-count expression | Adjust minimum-failed-locations threshold |

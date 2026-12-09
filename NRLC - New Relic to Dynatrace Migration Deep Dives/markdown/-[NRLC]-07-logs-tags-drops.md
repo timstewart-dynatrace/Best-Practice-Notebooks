@@ -1,6 +1,6 @@
 # NRLC-07: Logs, Tags & Drop Rules
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -200,14 +200,14 @@ Migration is a chance to reset the cost profile. Common patterns:
 
 | Optimization | Approach |
 |--------------|----------|
-| Drop noisy health-check logs | OpenPipeline drop rule (catches 15–25% of log volume). Scope it to the emitting workload, as in §2, and add `and not(status == "ERROR")`: a bare `*health*` term also matches error records whose text mentions a health check. Run the condition as a query over an hour of logs before enabling it |
+| Drop noisy health-check logs | OpenPipeline drop rule. Scope it to the emitting workload, as in §2, and add `and not(status == "ERROR")`: a bare `*health*` term also matches error records whose text mentions a health check. Run the condition as a query over an hour of logs before enabling it |
 | Drop DEBUG in production | OpenPipeline drop rule scoped to prod namespaces |
 | Tier infra logs to 14 days | Route to a 14-day bucket (vs. 35-day default) |
 | Tier compliance logs to 365 days | Route to a usage-based pricing bucket |
 | Extract metrics from logs | OpenPipeline metric extraction (avoids querying raw logs) |
 | Reduce low-value high-volume logs | Sample at the source or forwarder; OpenPipeline has no log sampling processor. In OpenPipeline, use a Drop record condition, or No storage assignment to keep metric extraction |
 
-Combined, these typically yield **30–60% lower DPS spend** than a default-bucket-only deployment. See **ORGNZ-02 / ORGNZ-99** for the full Grail bucket design pattern.
+Combined, these can lower DPS spend substantially compared with a default-bucket-only deployment; in community practice the saving varies by estate, so measure your own baseline before committing to a number. See **ORGNZ-02 / ORGNZ-99** for the full Grail bucket design pattern.
 
 <a id="validation"></a>
 ## 6. Validation Queries
@@ -238,7 +238,7 @@ fetch logs, from:-1h
 | summarize records = count()
 ```
 
-Use the **same condition as the rule**. If the drop rule is working, this returns 0. An unscoped check (`contains(content, "health")` alone) also counts health-check lines from sources the rule was never meant to drop, so it cannot reach 0.
+Use the **same condition as the rule**. If the drop rule is working, this returns 0. A 0 is only evidence if the same query returned records over a window before the rule took effect: a wrong workload name, a missing attribute or no matching logs in the window also return 0. An unscoped check (`contains(content, "health")` alone) also counts health-check lines from sources the rule was never meant to drop, so it cannot reach 0.
 
 ### Parsing extraction
 ```dql
@@ -270,7 +270,7 @@ The string must match the tag exactly as stored, including any `[Context]` prefi
 
 ## Summary
 
-The logs/tags/drops layer is where migration pays for itself in cost terms. Drop rules port directly; Grok→DPL parsing is mostly mechanical; tags become OpenPipeline enrichment rules that attach attributes to ingested data (Gen3 pattern). Combined with a tiered Grail bucket strategy (see **ORGNZ-02 / ORGNZ-99**), expect 30–60% cost reduction.
+The logs/tags/drops layer is where migration pays for itself in cost terms. Drop rules port directly; Grok→DPL parsing is mostly mechanical; tags become OpenPipeline enrichment rules that attach attributes to ingested data (Gen3 pattern). Combined with a tiered Grail bucket strategy (see **ORGNZ-02 / ORGNZ-99**), expect a substantial cost reduction; measure your own baseline to size it.
 
 Continue to **NRLC-08 Validation, Diff & Rollback** for the verification layer.
 

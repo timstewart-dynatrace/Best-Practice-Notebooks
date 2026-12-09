@@ -1,6 +1,6 @@
 # M2S-07: Step 7 — Enable: User Enablement and Communication
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.
 
@@ -322,8 +322,8 @@ Publish answers to the questions you know users will ask:
 | Where are my management zones? | Migrated by the Upgrade Assistant where your archive carried them — find them by searching *Management zones* in Settings. For data access on the new platform, see the IAM and ORGNZ series |
 | Why do problem counts look different? | Dynatrace Intelligence is relearning baselines on the new SaaS environment — in community practice roughly one to four weeks depending on the signal. FAQ-25 § 5 has a query that measures each host's history depth |
 | Can I still use the old Managed URL? | Until decommission, yes — it still holds the history for every migrated host, but no new data for them. After decommission, no |
-| Where did USQL go? | USQL is not available in SaaS. Use DQL in Notebooks — it is more powerful and covers all data sources |
-| How do I create a new API token? | Go to Account Management > Identity & Access Management > OAuth clients, or use Settings > Access Tokens for environment tokens |
+| Where did USQL go? | USQL remains part of RUM Classic on SaaS (**Query user sessions**). For data in Grail, use DQL in Notebooks — it is more powerful and covers all data sources. **WEBRUM-09** maps USQL queries to DQL |
+| How do I create a new API token? | For platform APIs, create a **platform token** under **My platform tokens** in Account Management. For classic environment APIs, use Settings > Access Tokens. For OAuth clients, go to Account Management > Identity & Access Management > OAuth clients |
 | Why does the UI look different? | SaaS uses the unified platform UI. The app launcher on the left provides access to all features |
 | Who do I contact for help? | Use the #dynatrace-migration-support channel (Slack/Teams) or attend weekly office hours |
 
@@ -338,6 +338,8 @@ Record short (5–10 minute) screen recordings covering:
 | Workflow-based alerting | SRE/Operations | Creating a workflow trigger, conditional routing, Slack notification |
 | IAM and token management | Platform Admins | Groups, policies, environment tokens, OAuth clients |
 | Dashboard management | Management | Finding dashboards, sharing, scheduling PDF exports |
+
+> <sub>**Sources:** [RUM Classic custom queries (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data) — *"using either the Dynatrace API or Dynatrace User Sessions Query Language (USQL)"*, *"go to Query user sessions"*; [platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) — *"Platform tokens are directly usable with the APIs offered by the Dynatrace platform services."*, *"Go to My platform tokens"*.</sub>
 
 <a id="support-channels"></a>
 

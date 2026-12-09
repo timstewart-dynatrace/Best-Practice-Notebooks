@@ -1,6 +1,6 @@
 # M2S-08: Step 8 — Expand: Adopt New SaaS Capabilities
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 With the migration complete and integrations reconnected, the real value of moving to SaaS begins. Dynatrace SaaS includes an entire generation of capabilities that were never available in Managed — Grail, Notebooks, OpenPipeline, Dynatrace Assist, AppEngine, and AutomationEngine. This notebook provides a structured approach to adopting each capability, with a recommended timeline that avoids overwhelming teams while ensuring steady progress.
 
@@ -330,7 +330,7 @@ fetch dt.davis.problems, from:-7d
 
 ## 6. Dynatrace Assist
 
-Dynatrace Assist brings AI-assisted querying and analysis to Dynatrace. Users can ask questions in natural language and Copilot generates DQL queries, explains results, and assists with root cause analysis.
+Dynatrace Assist brings AI-assisted querying and analysis to Dynatrace. Users can ask questions in natural language and Dynatrace Assist generates DQL queries, explains results, and assists with root cause analysis.
 
 ### What Dynatrace Assist Can Do
 
@@ -339,8 +339,8 @@ Dynatrace Assist brings AI-assisted querying and analysis to Dynatrace. Users ca
 | **Natural language queries** | Ask "Show me error logs from the last hour" and get DQL |
 | **Query explanation** | Paste a DQL query and get a plain-English explanation |
 | **Root cause analysis** | Ask about a specific problem and get AI-driven investigation |
-| **Notebook integration** | Use Copilot directly within Notebooks for guided analysis |
-| **Dashboard interpretation** | Ask Copilot to explain what a dashboard is showing |
+| **Notebook integration** | Use Dynatrace Assist directly within Notebooks for guided analysis |
+| **Dashboard interpretation** | Ask Dynatrace Assist to explain what a dashboard is showing |
 
 ### Enabling Dynatrace Assist
 
@@ -352,11 +352,11 @@ Dynatrace Assist brings AI-assisted querying and analysis to Dynatrace. Users ca
 
 Dynatrace Assist is most valuable for:
 
-- **New DQL users** — Copilot generates queries from natural language, accelerating the learning curve
+- **New DQL users** — Dynatrace Assist generates queries from natural language, accelerating the learning curve
 - **Incident responders** — Natural language investigation during high-pressure incidents
 - **Executives** — Ask business questions without needing DQL knowledge
 
-> **Recommended adoption:** Weeks 7–8 post-migration. By this point teams have basic DQL literacy, and Copilot becomes a force multiplier rather than a crutch.
+> **Recommended adoption:** Weeks 7–8 post-migration. By this point teams have basic DQL literacy, and Dynatrace Assist becomes a force multiplier rather than a crutch.
 
 <a id="platform-apps"></a>
 
@@ -465,7 +465,7 @@ This timeline begins after Step 6 (Integrate) is complete and the migration is s
 | **1–2** | Stabilize | Core monitoring | Tune alerts, validate data parity, fix integration issues |
 | **3–4** | Query and Analyze | Notebooks, Grail, DQL | Create team notebooks, train on DQL basics, build starter queries |
 | **5–6** | Process and Protect | OpenPipeline, Grail Buckets | Configure log processing, create custom buckets, set up PII masking |
-| **7–8** | Automate | AutomationEngine, Dynatrace Assist | Convert notification rules to Workflows, enable Copilot |
+| **7–8** | Automate | AutomationEngine, Dynatrace Assist | Convert notification rules to Workflows, enable Dynatrace Assist |
 | **9–10** | Extend | Platform Apps, AppEngine | Explore Hub apps, evaluate custom app needs, deploy first apps |
 
 ### Success Metrics for Each Phase

@@ -1,6 +1,6 @@
 # M2S-09: Step 9 — Optimize: Validate, Optimize, and Decommission
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 The migration is functionally complete. Agents are reporting, configurations are applied, integrations are reconnected, SaaS-exclusive features are adopted, and users are trained. This final step closes the loop: validate that every success criterion is met, optimize the SaaS environment for long-term performance, obtain stakeholder sign-off, and decommission the Managed cluster.
 
@@ -258,7 +258,7 @@ Slow dashboards are the most visible symptom of unoptimized queries. Prioritize 
 
 | Issue | Root Cause | Solution |
 |-------|-----------|----------|
-| Slow loading | Too many tiles, unoptimized queries | Reduce tile count to < 20; optimize each tile's DQL |
+| Slow loading | Too many tiles, unoptimized queries | Reduce the tile count (compare load time before and after in your environment); optimize each tile's DQL |
 | Tile timeouts | Missing time filters, broad scan scope | Add `from:` and `bucket:` to every query |
 | Excessive data | Raw data tiles instead of aggregations | Replace with `summarize` or `makeTimeseries` |
 | Redundant queries | Multiple tiles querying the same data | Use shared variables or combine into fewer queries |

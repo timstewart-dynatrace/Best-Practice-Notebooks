@@ -1,6 +1,6 @@
 # NRLC-01: New Relic vs. Dynatrace — Platform Comparison
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -217,7 +217,7 @@ Plus: services, web and mobile applications, custom devices, and Kubernetes enti
 | Hosts | Per user (full-stack indirectly) | DPS per GiB-hour of host memory (FSM) |
 | Synthetics | Per check | DPS per synthetic action (browser) or synthetic request (HTTP) |
 
-**Migration implication:** NR's flat rate often appears cheaper at small scale but doesn't scale efficiently. DT's tiered model lets you right-size cost per data class. A 30–60% reduction is typical when an OpenPipeline + tiered bucket strategy replaces NR's flat ingest. See **NRLC-07 Logs/Tags/Drops** for cost-optimization patterns.
+**Migration implication:** NR's flat rate often appears cheaper at small scale but doesn't scale efficiently. DT's tiered model lets you right-size cost per data class. In community practice, teams report substantial reductions when an OpenPipeline + tiered bucket strategy replaces NR's flat ingest; measure your own baseline before committing to a number. See **NRLC-07 Logs/Tags/Drops** for cost-optimization patterns.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Full-Stack Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/full-stack-monitoring) — *"Consumption is based on host memory"*</sub>

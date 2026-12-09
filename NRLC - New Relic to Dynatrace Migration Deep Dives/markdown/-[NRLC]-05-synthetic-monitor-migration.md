@@ -1,6 +1,6 @@
 # NRLC-05: Synthetic Monitor Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 5 of 9 | **Created:** April 2026 | **Last Updated:** 12/03/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 5 of 9 | **Created:** April 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -107,7 +107,7 @@ Same structure as Ping but `type: BROWSER`. The browser engine differences:
 
 | Aspect | NR | DT |
 |--------|----|----|
-| Browser engine | Chromium-based | Chromium (private locations) / multi-engine (public) |
+| Browser engine | Chromium-based | Chrome user agent on public and private locations ([browser monitors (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-configure-browser-monitors)) |
 | Page load metrics | first-paint, DCL, LCP, etc. | LCP, FCP, TBT, CLS, page load (DT W3C-aligned) |
 | RUM injection | optional | optional (separate from synthetic; DT RUM is its own module) |
 
