@@ -1,6 +1,6 @@
 # IAM-95 LAB: Terraform IAM Provisioning — Groups, Policies, Boundaries, Bindings
 
-> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/03/2026
+> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -444,6 +444,12 @@ cat > modules/policy_boundaries/main.tf <<'EOF'
 #     storage:bucket-name IN ("checkout_logs");
 #   Gen2 / Classic (environment:* policies, transitional while MZs still exist):
 #     environment:management-zone IN ("Checkout");
+#
+# Each line scopes only the permissions of its own service: "Only conditions
+# added to service configuration will be applied to relative permissions."
+# A statement whose service has no line in the boundary stays unscoped
+# ("this may cause unintended unconditional access"; Policy boundaries,
+# docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries).
 #
 # Pair Gen2 boundaries with Gen2 policies and Gen3 boundaries with Gen3
 # policies — conditions from the wrong generation are silently ignored.

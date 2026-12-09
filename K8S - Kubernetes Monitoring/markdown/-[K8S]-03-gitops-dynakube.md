@@ -1,6 +1,6 @@
 # K8S-03: GitOps for DynaKube
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 3 of 14 | **Created:** January 2026 | **Last Updated:** 12/04/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 3 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Managing DynaKube with ArgoCD and Flux
 GitOps enables declarative, version-controlled management of your Dynatrace monitoring configuration. This notebook covers integrating DynaKube with popular GitOps tools: ArgoCD and Flux.
@@ -23,7 +23,7 @@ GitOps enables declarative, version-controlled management of your Dynatrace moni
 
 | Requirement | Details |
 |-------------|----------|
-| **GitOps Tool** | ArgoCD v2.x or Flux v2.x |
+| **GitOps Tool** | ArgoCD 2.x or 3.x, or Flux v2.x |
 | **Git Repository** | Write access for configuration |
 | **Kubernetes** | Dynatrace Operator installed |
 | **Knowledge** | Familiarity with K8S-02: DynaKube Deployment |
@@ -120,7 +120,7 @@ spec:
 > | Constraint | Why |
 > |------------|-----|
 > | **Do not pin below 1.4.1** | Operator 1.3.0 through 1.4.0 are inside the CSI driver liveness-probe crash-loop window; 1.4.1 adjusted the probe parameters. See K8S-09 §2. |
-> | **Skip 1.10.0** | Its own release notes advise skipping it (auto-update defect), and it is now flagged `prerelease: true` on the GitHub releases page — a signal you can verify yourself before pinning. Fixed in 1.10.1. |
+> | **Skip 1.10.0** | The [v1.10.0 release (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases/tag/v1.10.0) says *"We strongly recommend skipping this release and waiting for v1.10.1"* (auto-update defect), and it is now flagged `prerelease: true` on the GitHub releases page — a signal you can verify yourself before pinning. Fixed in 1.10.1. |
 > | **1.11.1 is the newest release** (10/22/2026) | A patch on 1.11.0. [Operator 1.11.1 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1): *"Fixed a security vulnerability (CVE-2026-111943) by updating the Go version used to build Dynatrace Operator to 1.27.3."* 1.11.0 (10/01/2026) removes DynaKube `v1beta4` from the CRD — a manifest still declaring it fails to apply after the upgrade — and adds image-volume injection and `spec.kubernetesMonitoring`. Move every DynaKube manifest in Git to `v1beta6` *before* bumping this pin, and read the notes of each minor version you cross (K8S-02 §8). |
 > | **1.10.4 is the validated pin in this series** | Released October 22, 2026. **1.10.3** (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and **1.10.4** fixes CVE-2026-111943 — its release notes say *"We recommend that you upgrade to this version."* [1.10.4 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4) is *"released only on GitHub (Helm and manifests)"*; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. It also carries the 1.10.2 fixes (July 30, 2026): a workload/namespace **tagging-precedence regression** (subsequent matching rules used to overwrite earlier ones; now only the *first* matching rule per key applies — a behaviour change, see K8S-10), a `dynatrace-webhook` `CrashLoopBackOff` under the gVisor runtime class, injected pods hanging on the OneAgent-binary download (timeout raised to 15 minutes), and it now logs metadata-enrichment rules it cannot apply instead of dropping them silently. |
 > | **Earlier 1.10.x pins keep running** | Estates move GitOps pins on their own cadence. 1.10.1 and 1.10.2 still fix the 1.10.0 defects, but lack the CSI cleanup and CVE fixes; 1.10.1 is also subject to the OpenShift-manifest caveat in K8S-09 §2. Read the K8S-10 tagging note before bumping a cluster whose enrichment relies on last-rule-wins ordering. |
@@ -420,6 +420,10 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
 ```
 
+Waves 1 and 2 here are child `Application` resources (app-of-apps), so the wave gate depends on Argo CD assessing an `Application`'s health, which it no longer does out of the box. The [Argo CD health docs (argo-cd.readthedocs.io)](https://argo-cd.readthedocs.io/en/stable/operator-manual/health/) say: *"The health assessment of argoproj.io/Application CRD has been removed in argocd 1.8"* and *"You might need to restore it if you are using app-of-apps pattern and orchestrating synchronization using sync waves."* The same page gives the `resource.customizations` health entry for `argoproj.io/Application` to add to the `argocd-cm` ConfigMap.
+
+> <sub>**Sources:** [Argo CD health assessment (argo-cd.readthedocs.io)](https://argo-cd.readthedocs.io/en/stable/operator-manual/health/), [Argo CD upgrading 2.14 to 3.0 (argo-cd.readthedocs.io)](https://argo-cd.readthedocs.io/en/stable/operator-manual/upgrading/2.14-3.0/) — *"Argo CD 3.0 is meant to be a low risk upgrade containing only minor breaking changes."* **Derived:** the 2.x or 3.x prerequisite follows from the 3.0 upgrade guide. Read 12/09/2026.</sub>
+
 ### Flux Dependency Ordering
 
 ```yaml
@@ -491,6 +495,7 @@ kubectl -n flux-system get events --sort-by='.lastTimestamp'
 fetch events, from:-24h
 | filter event.provider == "KUBERNETES_EVENT"
 | filter in(k8s.namespace.name, {"argocd", "flux-system"})
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.namespace.name, dt.kubernetes.event.involved_object.kind,
     dt.kubernetes.event.involved_object.name, dt.kubernetes.event.reason, dt.kubernetes.event.message
 | sort timestamp desc

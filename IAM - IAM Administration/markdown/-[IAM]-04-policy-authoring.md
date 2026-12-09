@@ -1,6 +1,6 @@
 # IAM-04: Policy Authoring and Management
 
-> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 12/06/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Mastering Dynatrace Policy Syntax
 Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can perform. This notebook provides a comprehensive guide to policy authoring, from basic syntax to advanced patterns.
@@ -649,10 +649,10 @@ ALLOW storage:spans:read WHERE storage:bucket-name = "pci_spans";
 
 ### Pattern 10: Tiered Environment Access (Management Zones)
 
-Grant full access in lower environments and read-only in production — using `environment:roles:*` permissions scoped by the `environment:management-zone` attribute (the classic-role surface, complementary to the Grail patterns above):
+Grant view and settings access in lower environments and read-only in production — using `environment:roles:*` permissions scoped by the `environment:management-zone` attribute (the classic-role surface, complementary to the Grail patterns above):
 
 ```
-// Full access in dev and hardening
+// View and change settings in dev and hardening
 ALLOW environment:roles:viewer, environment:roles:manage-settings
 WHERE environment:management-zone IN ("dev", "hardening");
 
@@ -663,6 +663,8 @@ WHERE environment:management-zone IN ("prod");
 
 This is the canonical app-developer shape: iterate freely in non-prod, observe-only in prod. Add `environment:roles:logviewer` to the prod statement if the team needs production log access without settings rights.
 
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `environment:roles:viewer` *"Grants user the Access environment permission"*; `environment:roles:manage-settings` *"Grants user the Change monitoring settings permission"*. The same page lists further `environment:roles:*` permissions (logs, sensitive request data, session replay, security problems), so the dev statement is not full access.</sub>
+
 ### Choosing Between Patterns
 
 | Requirement | Recommended Pattern |
@@ -672,7 +674,7 @@ This is the canonical app-developer shape: iterate freely in non-prod, observe-o
 | Compliance/regulatory data separation | **Pattern 9 (Bucket-Based)** |
 | Temporary project access | Pattern 2 (Security Context) |
 | Data already split into per-team buckets for cost allocation | **Pattern 3 (Buckets)** |
-| Full in non-prod, read-only in prod | **Pattern 10 (Management Zones)** |
+| View and change settings in non-prod, read-only in prod | **Pattern 10 (Management Zones)** |
 
 <a id="default-vs-custom-policies"></a>
 ## 6. Default vs Custom Policies
@@ -965,12 +967,8 @@ In this notebook, you learned:
 
 ## References
 
-- [Policy Statements Reference](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)
 - [Permission Management](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management)
 - [Account Policies](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
-
-### References
-
 - [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — authoritative permission + attribute catalog
 - [Tailored access management, Part 1 — one configuration for all authorization requirements (Dynatrace News)](https://www.dynatrace.com/news/blog/tailored-access-management-for-dynatrace-part-1-one-configuration-for-all-authorization-requirements/)
 - [Tailored access management, Part 2 — onboard users to Grail and AppEngine (Dynatrace News)](https://www.dynatrace.com/news/blog/tailored-access-management-part-2-onboard-users-to-grail-and-appengine/)

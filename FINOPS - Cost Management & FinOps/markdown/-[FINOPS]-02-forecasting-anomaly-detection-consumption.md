@@ -1,6 +1,6 @@
 # FINOPS-02: Forecasting and Anomaly Detection on DPS Consumption
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 02 — Forecasting and Anomaly Detection on DPS Consumption | **Created:** May 2026 | **Last Updated:** 12/04/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 02 — Forecasting and Anomaly Detection on DPS Consumption | **Created:** May 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -10,7 +10,7 @@ Knowing *current* consumption (covered in FINOPS-01) is operational. Knowing *pr
 
 **Native first, DIY where native is silent.** Cost Monitors and Budget Alerts cover most strategic and tactical use cases out of the box. DIY DQL forecasting is for the operational layer where you want a custom signal (per-bucket trajectory, per-team burn, per-capability projection), or when the native surface doesn't yet exist for the cut you need.
 
-> **Scope:** Dynatrace SaaS on DPS. Davis Predictive AI's `timeseries-forecast` and `seasonal-baseline-anomaly-detector` analyzers run on any time-aligned metric series, including `dt.billing.*`. The portal-side Cost Monitors evolve sprint-to-sprint — verify specific UI affordances against current docs at procurement-review time.
+> **Scope:** Dynatrace SaaS on DPS. Davis Predictive AI's forecast analyzer (`dt.statistics.GenericForecastAnalyzer`) and seasonal baseline anomaly detection analyzer (`dt.statistics.anomaly_detection.SeasonalBaselineAnomalyDetectionAnalyzer`) run on any time-aligned metric series, including `dt.billing.*`. The portal-side Cost Monitors evolve sprint-to-sprint — verify specific UI affordances against current docs at procurement-review time.
 
 ---
 
@@ -36,7 +36,7 @@ Knowing *current* consumption (covered in FINOPS-01) is operational. Knowing *pr
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS on DPS. Davis Predictive AI is available platform-wide. Cost Monitors and Budget Alerts require Account Management portal access (separate IAM scope from tenant IAM). |
-| **Permissions** | `storage:system:read` and `storage:buckets:read` for the `fetch dt.system.events` queries; `storage:metrics:read` for `timeseries dt.billing.*` queries; `davis:analyzers:execute` for `timeseries-forecast` and `seasonal-baseline-anomaly-detector`; `automation:workflows:write` for workflow-based burn-rate alerts; account-level admin or finance role for Cost Monitors and Budget Alerts configuration. |
+| **Permissions** | `storage:system:read` and `storage:buckets:read` for the `fetch dt.system.events` queries; `storage:metrics:read` for `timeseries dt.billing.*` queries; `davis:analyzers:execute` for the forecast and seasonal baseline analyzers; `automation:workflows:write` for workflow-based burn-rate alerts; account-level admin or finance role for Cost Monitors and Budget Alerts configuration. |
 | **FINOPS-01 understanding** | This entry assumes familiarity with `dt.billing.*` vs `dt.system.events` and the per-capability schema. |
 | **Audience** | Platform / Observability Lead (DIY surfaces), Executive / Procurement (native surfaces and §11 recommendation). |
 
@@ -50,7 +50,7 @@ Knowing *current* consumption (covered in FINOPS-01) is operational. Knowing *pr
 | Will we hit our annual commit? | Account Management → **Cost Overview** → forecast line on Cost Overview. Native, automatic, billing-period-aligned. |
 | Alert me if we're on course to overshoot | Account Management → **Budgets**. 75% / 90% / 100% of the annual commitment are pre-configured; add account-, environment-, or capability-level budgets. Notifications via the Notification Center and email, evaluated daily. |
 | Alert me if a *specific capability* is spiking | Account Management → **Cost Monitors** — on automatically; they check each capability in each environment daily. |
-| Forecast per-bucket / per-team consumption | DIY — `timeseries dt.billing.*` + Davis `timeseries-forecast` analyzer. |
+| Forecast per-bucket / per-team consumption | DIY — `timeseries dt.billing.*` + Davis forecast analyzer. |
 | Alert when per-bucket burn exceeds threshold | DIY — Workflow with scheduled DQL trigger + Davis anomaly analyzer or static threshold. |
 | 7-day / 30-day trend visualization | DIY — `timeseries dt.billing.<capability>.usage` for host-based; `fetch dt.system.events \| makeTimeseries` for byte/count-based. |
 | Day-over-day or week-over-week comparison | DIY — one DQL fetch over both periods, split by timestamp; pattern in § 5. |
@@ -82,7 +82,7 @@ In community practice, a working FinOps program operates at three time horizons,
 | Layer | Time horizon | Question | Best surface | Cadence |
 |-------|-------------|----------|--------------|---------|
 | **Operational** | minutes to hours | What's happening right now? | `timeseries dt.billing.*` in a Dynatrace dashboard; Workflow burn-rate alerts | continuous |
-| **Tactical** | days to weeks | Where are we trending this week / this month? | DQL forecast (Davis `timeseries-forecast`); Cost Monitors anomaly alerts | daily / weekly review |
+| **Tactical** | days to weeks | Where are we trending this week / this month? | DQL forecast (Davis forecast analyzer); Cost Monitors anomaly alerts | daily / weekly review |
 | **Strategic** | months to year | Will we hit our annual commit? | Account Management → Cost Overview forecast; Budget Alerts | monthly review |
 
 ### Why all three matter
@@ -292,7 +292,7 @@ Suppose this returns `mtd_gib = 540`. The team has consumed 540 GiB in the first
 
 **Step 3 — Davis-forecast projection (better):**
 
-Run the 28-day input through the `timeseries-forecast` analyzer for a 12-day horizon (the rest of the month). The forecast accounts for daily / weekly seasonality (e.g., lower weekend traffic), which the naive projection ignores.
+Run the 28-day input through the forecast analyzer (`dt.statistics.GenericForecastAnalyzer`) for a 12-day horizon (the rest of the month). The forecast accounts for daily / weekly seasonality (e.g., lower weekend traffic), which the naive projection ignores.
 
 **Step 4 — Decision:**
 
@@ -310,8 +310,8 @@ In community practice, the decision rule is simple. If both projections agree th
 |------|-----------|--------|
 | 1 | Schedule trigger | Weekly, Monday 09:00 (platform-team time zone) |
 | 2 | DQL query | timeseries dt.billing.* — 28-day daily history per capability |
-| 3 | Davis analyzer | seasonal-baseline-anomaly-detector scores the last complete day |
-| 4 | Conditional | Anomaly score > threshold? |
+| 3 | Davis analyzer | Seasonal baseline anomaly detection analyzer scores the last complete day |
+| 4 | Conditional | Outside the confidence band? |
 | 5 | Notify + drill-down | Slack/email with capability + link to FINOPS-01 §10 attribution query |
 Two-step diagnosis: anomaly says WHAT is up; attribution says WHO is driving it.
 -->

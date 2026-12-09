@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-12: Specialized Monitoring Scenarios</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 12 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 12 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>NGINX Ingress, Code-Module Delivery, Resource Tuning, and StatsD Ingestion</h2>
 <p>This notebook covers specialized monitoring scenarios including NGINX Ingress Controller instrumentation, how code modules reach pods (image volumes, CSI driver, ephemeral volumes), resource sizing, and StatsD metric ingestion on Kubernetes.</p>
@@ -361,6 +361,7 @@ fetch spans, from:-1h
 </ul>
 </blockquote>
 <p><strong>Decision guidance:</strong> on Operator 1.11.0+ with Kubernetes 1.35+ and a supported runtime, move to image volumes. Otherwise stay on the CSI driver unless platform policy rules out a privileged DaemonSet, in which case use ephemeral volumes.</p>
+<p><strong>If you stay on the CSI driver, run an Operator release that carries the CSI cleanup fix:</strong> 1.9.1 or later on the 1.9 line, 1.10.3 or later on the 1.10 line, or 1.11.0 or later. The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-3">Operator 1.10.3 release notes (DT docs)</a> describe the defect: <em>&quot;Fixed an issue where the CSI driver cleanup could delete OneAgent code module binaries still in use by running pods.&quot;</em> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-1">1.9.1 (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0">1.11.0 (DT docs)</a> release notes carry the same fix. K8S-09 §2 gives the interim mitigation until you can upgrade.</p>
 <p><strong>Turning image volumes on.</strong> Set the DynaKube feature flag <code>feature.dynatrace.com/mount-code-modules-via-image-volume: &quot;true&quot;</code> (it cannot be combined with <code>node-image-pull</code>). Existing pods keep their current mounts until restarted, so a full switch needs a rolling restart of instrumented workloads. To try it on one workload first, annotate that pod <code>oneagent.dynatrace.com/volume-type: &quot;image&quot;</code>.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0">Operator 1.11.0 release notes (DT docs)</a> — <em>&quot;replaces the CSI driver as the recommended approach&quot;</em>.</sub></p>

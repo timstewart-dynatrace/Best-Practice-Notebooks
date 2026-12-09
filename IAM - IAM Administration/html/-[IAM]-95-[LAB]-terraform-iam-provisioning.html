@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-95 LAB: Terraform IAM Provisioning — Groups, Policies, Boundaries, Bindings</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 95 — Terraform IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 95 — Terraform IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab: provision a complete persona + team IAM model with <strong>Terraform</strong>. The lab is <strong>self-contained</strong> — Step 1 gives you every module and the composition that wires them, so there is nothing to clone. Commands and outputs were verified live against the Account Management API on 07/16/2026. The current revision (10/14/2026) was checked with <code>terraform validate</code> and <code>terraform plan -refresh=false</code> only, so its apply and destroy counts are expected, not observed. The HCL is schema-verified against <code>dynatrace-oss/dynatrace</code> v1.100.0.</p>
@@ -634,6 +634,12 @@ EOF
 #     storage:bucket-name IN (&quot;checkout_logs&quot;);
 #   Gen2 / Classic (environment:* policies, transitional while MZs still exist):
 #     environment:management-zone IN (&quot;Checkout&quot;);
+#
+# Each line scopes only the permissions of its own service: &quot;Only conditions
+# added to service configuration will be applied to relative permissions.&quot;
+# A statement whose service has no line in the boundary stays unscoped
+# (&quot;this may cause unintended unconditional access&quot;; Policy boundaries,
+# docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries).
 #
 # Pair Gen2 boundaries with Gen2 policies and Gen3 boundaries with Gen3
 # policies — conditions from the wrong generation are silently ignored.

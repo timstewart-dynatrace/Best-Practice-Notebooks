@@ -1,6 +1,6 @@
 # IAM-05: Boundary Design Patterns
 
-> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/06/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Controlling Data Visibility with Boundaries
 Boundaries determine **what data** users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.
@@ -280,11 +280,13 @@ These fields are automatically enriched from infrastructure metadata and provide
 | **One data type per bucket** | Logs, metrics, events, OR spans - not mixed |
 | **Names are immutable** | Bucket names CANNOT be changed after creation |
 | **No data migration** | Data CANNOT be moved between buckets |
-| **Naming rules** | 3-100 chars, lowercase alphanumeric, underscores, hyphens only |
+| **Naming rules** | 3-100 chars, starting with a letter; lowercase alphanumeric, underscores, hyphens only |
 | **Maximum buckets** | 250 custom buckets per environment by default from SaaS 1.346 (tenant rollout from 08/25/2026); 80 before it |
 | **Target ingest (logs)** | 1–3 TB/day per log bucket — *"Design your bucket strategy so that each bucket receives between 1 TB and 3 TB of log data per day."* |
 | **Split point (other tables)** | Above 2 TB/day — *"We recommend splitting up buckets that receive more than 2 TB of daily ingest."* |
-| **Maximum ingest** | No per-bucket ingest cap is documented. The 500 GB scan limit shrinks the queryable window as a bucket grows, and Dynatrace's split guidance differs between pages — see the note below |
+| **Maximum ingest** | No per-bucket ingest cap is documented. The default 500 GB scan limit shrinks the queryable window as a bucket grows, and Dynatrace's split guidance differs between pages — see the note below |
+
+> <sub>**Sources:** [How to organize your data stored in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens."*, *"The bucket name can't be edited or changed at a later time."*; [Partition data with Grail buckets (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"each record can only reside in one bucket, and you can't move data between buckets once it's been ingested"*</sub>
 
 > **Sizing guidance varies.** Dynatrace pages describe single buckets well above 3 TB/day as possible but slow to query, and they give different points at which to split. Size against your own query windows rather than a fixed ceiling.
 >
@@ -294,11 +296,13 @@ These fields are automatically enriched from infrastructure metadata and provide
 
 | Limit | Value | Impact |
 |-------|-------|--------|
-| **Maximum data scanned** | 500 GB | Limits queryable time window |
+| **Data scanned per query** | 500 GB by default (`scanLimitGBytes`; `-1` reads the whole time range) | Limits the queryable time window unless the query raises it |
 | **Records returned** | 1,000 by default; the caller can request more | Use aggregations for larger datasets |
 | **Response size** | Can be capped by the client or the API call | Large result sets may be truncated |
 
-> <sub>**Tenant observation** (12/06/2026): a `fetch logs` query with no record limit set returned 1,000 records and the notification *"Your result has been limited to 1000."* (`API_RECORDS_LIMIT_ADDED`); with the record limit raised, 20,000 records (about 8 MB) came back untruncated. No docs page found states a fixed record or payload maximum.</sub>
+> <sub>**Sources:** [Data source commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/data-source-commands) — *"The default value is 500GB unless specified otherwise."*, *"If set to -1, all data available in the query time range is analyzed."*</sub>
+>
+> <sub>**Tenant observation** (12/06/2026): a `fetch logs` query with no record limit set returned 1,000 records and the notification `Your result has been limited to 1000.` (`API_RECORDS_LIMIT_ADDED`); with the record limit raised, 20,000 records (about 8 MB) came back untruncated. No docs page found states a fixed record or payload maximum.</sub>
 
 ### Default Bucket Retentions
 
@@ -417,7 +421,7 @@ Adding a new team is one boundary YAML + one binding YAML — the policy stays u
 ### Primary Grail Tags
 
 Beyond fields, **Primary Grail Tags** can be configured from:
-- Kubernetes labels (first 3 selected during setup)
+- Kubernetes namespace or cluster labels and annotations
 - AWS resource tags
 - Azure resource tags
 
@@ -428,7 +432,7 @@ These tags become first-class Grail attributes available for:
 
 Access control uses the permission-relevant primary Grail fields and `dt.security_context`, not primary Grail tags: the IAM policy statement reference lists no primary-tag condition.
 
-> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — *"A subset of primary Grail fields can be used as conditions in IAM policies for record-level access control."*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements). **Derived:** the policy statement reference names no `primary_tags` condition.</sub>
+> <sub>**Sources:** [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — *"Kubernetes: Namespace or cluster labels and annotations, scoped to the environment or to a specific Kubernetes cluster."*, *"A subset of primary Grail fields can be used as conditions in IAM policies for record-level access control."*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements). **Derived:** the policy statement reference names no `primary_tags` condition.</sub>
 
 ### Assigning Security Context
 
@@ -857,7 +861,7 @@ Verify boundaries work as expected before production use.
 
 ```dql
 // Check security context distribution on services
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | summarize count = count(), by:{dt.security_context}
 | sort count desc
 | limit 20
@@ -894,7 +898,7 @@ fetch dt.entity.service, from:-7d
 
 ```dql
 // Check host security context coverage
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | summarize 
     total = count(),
     withContext = countIf(isNotNull(dt.security_context)),

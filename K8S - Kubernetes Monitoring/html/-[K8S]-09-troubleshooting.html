@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-09: Troubleshooting Kubernetes Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 9 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 9 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Debugging Dynatrace Monitoring in Kubernetes</h2>
 <p>When monitoring doesn't work as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic procedures, and resolution steps for Dynatrace Kubernetes monitoring.</p>
@@ -353,6 +353,11 @@ kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].status.conditions}' | 
 <tbody>
 <tr>
 <td>Not stated in the release notes</td>
+<td><strong>1.11.1</strong>, <strong>1.10.4</strong> and <strong>1.9.2</strong> (released October 22, 2026), <strong>1.8.2</strong> (October 28, 2026) and <strong>1.7.4</strong> (November 3, 2026)</td>
+<td><strong>Security vulnerability CVE-2026-111943.</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1">Operator 1.11.1 release notes (DT docs)</a> say: <em>&quot;Fixed a security vulnerability (CVE-2026-111943) by updating the Go version used to build Dynatrace Operator to 1.27.3.&quot;</em> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4">1.10.4 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-2">1.9.2 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-8-2">1.8.2 (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-7-4">1.7.4 (DT docs)</a> release notes carry the same fix, and each says <em>&quot;We recommend that you upgrade to this version.&quot;</em> 1.10.4 and 1.9.2 are not published to OperatorHub or cloud marketplaces; if you installed from one of those, the 1.10.4 notes say to <em>&quot;upgrade to version 1.11.1 to get this fix.&quot;</em></td>
+</tr>
+<tr>
+<td>Not stated in the release notes</td>
 <td><strong>1.9.1</strong> and <strong>1.10.3</strong> (both released October 15, 2026 — adopt on your own schedule), and <strong>1.11.0</strong></td>
 <td><strong>CSI driver cleanup removes code modules still in use.</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-3">Operator 1.10.3 release notes (DT docs)</a> say: <em>&quot;Fixed an issue where the CSI driver cleanup could delete OneAgent code module binaries still in use by running pods. Without this fix, a container restart (for example, after an out-of-memory termination) could leave the application without its OneAgent files, so the application would no longer be monitored.&quot;</em> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-1">1.9.1 (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0">1.11.0 (DT docs)</a> release notes carry the same fix. Until you can upgrade, the <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-2">Operator 1.10.2 release notes (DT docs)</a> give an interim mitigation: <em>&quot;Until you upgrade, pin codeModulesImage to a specific version to avoid triggering the cleanup.&quot;</em></td>
 </tr>
@@ -379,7 +384,7 @@ kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].status.conditions}' | 
 <tr>
 <td>1.10.0</td>
 <td>1.10.1</td>
-<td><strong>Auto-update failures</strong> across ActiveGate, CodeModule, and OneAgent, plus the <strong>OneAgent rollout integrity check hanging</strong> — a rollout that never completes rather than one that visibly fails. The 1.10.0 release notes themselves recommend skipping the release, and it is now flagged <strong><code>prerelease: true</code></strong> on the <a href="https://github.com/Dynatrace/dynatrace-operator/releases">GitHub releases page</a> — a structural signal you can check yourself before pinning. <strong>Fix:</strong> upgrade to 1.10.1.</td>
+<td><strong>Auto-update failures</strong> across ActiveGate, CodeModule, and OneAgent, plus the <strong>OneAgent rollout integrity check hanging</strong> — a rollout that never completes rather than one that visibly fails. The <a href="https://github.com/Dynatrace/dynatrace-operator/releases/tag/v1.10.0">v1.10.0 release (Dynatrace GitHub)</a> says <em>&quot;We strongly recommend skipping this release and waiting for v1.10.1&quot;</em>, and it is now flagged <strong><code>prerelease: true</code></strong> on the <a href="https://github.com/Dynatrace/dynatrace-operator/releases">GitHub releases page</a> — a structural signal you can check yourself before pinning. <strong>Fix:</strong> upgrade to 1.10.1.</td>
 </tr>
 <tr>
 <td>1.10.0</td>
@@ -970,7 +975,7 @@ tar -czf dynatrace-debug.tar.gz dynatrace-debug/
 <pre><code class="language-dql">// Detect Dynatrace component failures in the last 24h
 // Scoped to Dynatrace's own pods. CSI mount failures on injected application pods land in the
 // application's namespace: use the next query for those.
-// One open event is re-written about every 5 min under the same event.id, so it can repeat here.
+// One open event is re-written about every 5 min under the same event.id; dedup keeps its latest record.
 // Discriminator is event.provider == &quot;KUBERNETES_EVENT&quot; — NOT event.kind, which
 // carries &quot;DAVIS_EVENT&quot; on these records and never takes a &quot;K8S_EVENT&quot; value.
 // The reason field is dt.kubernetes.event.reason; k8s.event.reason is null throughout.
@@ -979,6 +984,7 @@ fetch events, from:-24h
 | filter k8s.namespace.name == &quot;dynatrace&quot;
 | filter in(dt.kubernetes.event.reason,
     {&quot;Failed&quot;, &quot;FailedMount&quot;, &quot;FailedScheduling&quot;, &quot;BackOff&quot;, &quot;Killing&quot;, &quot;Unhealthy&quot;, &quot;InspectFailed&quot;})
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.cluster.name, k8s.workload.name,
          dt.kubernetes.event.reason,
          dt.kubernetes.event.involved_object.name,
@@ -994,6 +1000,7 @@ fetch events, from:-24h
 | filter dt.kubernetes.event.reason == &quot;FailedMount&quot;
 | filter contains(dt.kubernetes.event.message, &quot;csi.oneagent.dynatrace.com&quot;)
     or contains(dt.kubernetes.event.message, &quot;\&quot;oneagent-bin\&quot;&quot;)
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.cluster.name, k8s.namespace.name,
          dt.kubernetes.event.involved_object.name,
          dt.kubernetes.event.message

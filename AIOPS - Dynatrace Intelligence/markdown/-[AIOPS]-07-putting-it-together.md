@@ -1,6 +1,6 @@
 # AIOPS-07: Putting It Together — Detect, Investigate, Remediate
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 7 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 7 of 8 | **Created:** May 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -96,7 +96,7 @@ timeseries disk_used = avg(dt.host.disk.used.percent),
 **Remediate:** WFLOW notifies on-call. On-call uses Assist to ask follow-up questions while reading the problem. If remediation is well-known (restart a pod, scale a deployment), the team triggers an AutomationEngine workflow with the right scope.
 
 ```dql
-// Latency-related active problems and their root cause entities
+// Active slowdown and error problems and their root cause entities
 fetch dt.davis.problems, from:-2h
 | filter event.status == "ACTIVE"
 | filter event.category == "SLOWDOWN" or event.category == "ERROR"

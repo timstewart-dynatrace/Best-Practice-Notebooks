@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-04: Policy Authoring and Management</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Mastering Dynatrace Policy Syntax</h2>
 <p>Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can perform. This notebook provides a comprehensive guide to policy authoring, from basic syntax to advanced patterns.</p>
@@ -1064,8 +1064,8 @@ ALLOW storage:spans:read WHERE storage:bucket-name = &quot;pci_spans&quot;;
 // No access to non-PCI buckets
 </code></pre>
 <h3>Pattern 10: Tiered Environment Access (Management Zones)</h3>
-<p>Grant full access in lower environments and read-only in production — using <code>environment:roles:*</code> permissions scoped by the <code>environment:management-zone</code> attribute (the classic-role surface, complementary to the Grail patterns above):</p>
-<pre><code>// Full access in dev and hardening
+<p>Grant view and settings access in lower environments and read-only in production — using <code>environment:roles:*</code> permissions scoped by the <code>environment:management-zone</code> attribute (the classic-role surface, complementary to the Grail patterns above):</p>
+<pre><code>// View and change settings in dev and hardening
 ALLOW environment:roles:viewer, environment:roles:manage-settings
 WHERE environment:management-zone IN (&quot;dev&quot;, &quot;hardening&quot;);
 
@@ -1074,6 +1074,9 @@ ALLOW environment:roles:viewer
 WHERE environment:management-zone IN (&quot;prod&quot;);
 </code></pre>
 <p>This is the canonical app-developer shape: iterate freely in non-prod, observe-only in prod. Add <code>environment:roles:logviewer</code> to the prod statement if the team needs production log access without settings rights.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>environment:roles:viewer</code> <em>&quot;Grants user the Access environment permission&quot;</em>; <code>environment:roles:manage-settings</code> <em>&quot;Grants user the Change monitoring settings permission&quot;</em>. The same page lists further <code>environment:roles:*</code> permissions (logs, sensitive request data, session replay, security problems), so the dev statement is not full access.</sub></p>
+</blockquote>
 <h3>Choosing Between Patterns</h3>
 <table>
 <thead>
@@ -1104,7 +1107,7 @@ WHERE environment:management-zone IN (&quot;prod&quot;);
 <td><strong>Pattern 3 (Buckets)</strong></td>
 </tr>
 <tr>
-<td>Full in non-prod, read-only in prod</td>
+<td>View and change settings in non-prod, read-only in prod</td>
 <td><strong>Pattern 10 (Management Zones)</strong></td>
 </tr>
 </tbody>
@@ -1485,12 +1488,8 @@ fetch dt.system.events, from:-7d
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">Policy Statements Reference</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management">Permission Management</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies">Account Policies</a></li>
-</ul>
-<h3>References</h3>
-<ul>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements reference (DT docs)</a> — authoritative permission + attribute catalog</li>
 <li><a href="https://www.dynatrace.com/news/blog/tailored-access-management-for-dynatrace-part-1-one-configuration-for-all-authorization-requirements/">Tailored access management, Part 1 — one configuration for all authorization requirements (Dynatrace News)</a></li>
 <li><a href="https://www.dynatrace.com/news/blog/tailored-access-management-part-2-onboard-users-to-grail-and-appengine/">Tailored access management, Part 2 — onboard users to Grail and AppEngine (Dynatrace News)</a></li>

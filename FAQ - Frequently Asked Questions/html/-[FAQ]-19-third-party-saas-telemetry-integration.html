@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-19: How Do I Bring a Third-Party SaaS Platform's Telemetry Into Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 19 — Integrating Third-Party SaaS Telemetry | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 19 — Integrating Third-Party SaaS Telemetry | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail and OpenPipeline.</p>
@@ -345,7 +345,7 @@ For environments where SVG doesn't render
 <li><sub><a href="https://www.dynatrace.com/hub/detail/syslog-via-opentelemetry-collector/">Syslog via OpenTelemetry Collector (Dynatrace Hub)</a> — the listed collector-hop routes for feeds that cannot post directly. The two Cribl listings read <em>&quot;Provided by Cribl&quot;</em> and <em>&quot;Support By the partner&quot;</em>; the syslog collector listing reads <em>&quot;Provided by Dynatrace&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/ingest-telemetry/aws-logs/amazon-s3-log-forwarder">Ingest AWS logs from Amazon S3 (DT docs)</a> — the forwarder runs as <em>&quot;an event-driven AWS Lambda function that you deploy in your own AWS account&quot;</em>; <em>&quot;Additionally, you can forward and ingest generic text logs and JSON streams&quot;</em>; <em>&quot;Log records with timestamps older than 24 hours are dropped at ingest.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-cloud-provider-log-forwarding">Cloud provider log forwarding (DT docs)</a> — <em>&quot;Dynatrace automatically discovers and connects to these Azure Event Hubs and starts to pull logs and events&quot;</em>; for Google Cloud, <em>&quot;During setup, a new Pub/Sub subscription will be created.&quot;</em></sub></li>
-<li><sub><strong>Docs check (10/29/2026):</strong> the cloud provider log forwarding page, the Azure log forwarder setup page and the S3 forwarder page were read for a route that ingests objects already stored in Azure Blob Storage or Google Cloud Storage. None was found (control: the same pages document the S3 route). The Azure forwarder deploys a storage account as part of its own resources, not as a log source</sub></li>
+<li><sub><strong>Docs check (10/29/2026):</strong> the cloud provider log forwarding page, the Azure log forwarder setup page and the S3 forwarder page were read for a route that ingests objects already stored in Azure Blob Storage or Google Cloud Storage. None was found (control: the same pages document the S3 route). The Dynatrace Classic Azure log forwarder (an Azure Function App) deploys a storage account as part of its own resources, not as a log source — <em>&quot;Deployment of Azure log forwarder results in creating the following resources&quot;</em>, starting with <em>&quot;Storage account (Microsoft.Storage/storageAccounts)&quot;</em> (<a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure">Set up the Azure log forwarder (DT docs)</a>); the current Azure log forwarding pulls from Event Hubs</sub></li>
 </ul>
 </blockquote>
 <h3>3.1 The multi-home pattern — usually the right enterprise answer</h3>

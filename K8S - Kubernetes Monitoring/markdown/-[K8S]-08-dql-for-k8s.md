@@ -1,6 +1,6 @@
 # K8S-08: DQL Queries for Kubernetes
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 8 of 14 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 8 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Advanced Query Patterns for Kubernetes Data
 This notebook provides a comprehensive reference of DQL queries for Kubernetes monitoring. From basic entity queries to complex performance analysis, these patterns help you extract insights from your Kubernetes data.
@@ -145,6 +145,9 @@ metrics
 | `dt.kubernetes.workload.pods_desired` | Desired pods per workload | Count | workload |
 | `dt.kubernetes.workload.conditions` | Workload condition status | — | workload |
 | `dt.kubernetes.nodes` / `.pods` / `.containers` / `.workloads` / `.events` | Object counts | Count | cluster |
+| `dt.kubernetes.cluster.readyz` | Current status of the Kubernetes API server reported by the readyz endpoint | 0 or 1 | cluster |
+
+<sub>Sources: `dt.kubernetes.cluster.readyz` row: [built-in-metrics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics-classic/built-in-metrics) — *"Current status of the Kubernetes API server reported by the readyz endpoint"*; it maps to the Grail key per [built-in-metrics-on-grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail). Key present on the validation tenant 12/09/2026. Read 12/09/2026.</sub>
 
 > **There is no node- or workload-grain *usage* or *requests* metric.** `dt.kubernetes.node.cpu_usage`, `dt.kubernetes.node.memory_usage`, `dt.kubernetes.workload.requests_cpu` and `dt.kubernetes.workload.requests_memory` **do not exist** — each returns zero rows from `metrics | filter metric.key == "…"` (checked 08/11/2026). Node and workload views are **derived**: sum the `dt.kubernetes.container.*` series across `k8s.node.name` or `k8s.workload.name`. Only the `*_allocatable` family is genuinely node-grain.
 >
@@ -280,10 +283,11 @@ fetch events, from:-1h
 
 ```dql
 // Pod crash / restart loops — the BackOff event carries the pod and the reason
-// One open event is re-written about every 5 min under the same event.id, so it can repeat here.
+// One open event is re-written about every 5 min under the same event.id; dedup keeps its latest record.
 fetch events, from:-1h
 | filter event.provider == "KUBERNETES_EVENT"
 | filter dt.kubernetes.event.reason == "BackOff"
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.cluster.name, k8s.namespace.name,
          dt.kubernetes.event.involved_object.name,
          dt.kubernetes.event.message

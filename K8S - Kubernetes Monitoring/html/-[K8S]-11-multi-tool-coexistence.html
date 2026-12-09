@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-11: Multi-Tool Coexistence &amp; Advanced Configuration</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 11 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 11 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Running Dynatrace Alongside Other Monitoring Tools</h2>
 <p>Many organizations run multiple monitoring tools during migrations or for specialized use cases. This notebook covers patterns for running Dynatrace alongside tools like New Relic, Datadog, or Prometheus without conflicts.</p>
@@ -408,7 +408,7 @@ spec:
 <tr>
 <td><strong>Trace context conflicts</strong></td>
 <td>Spans appear in both backends but parent-child links are broken</td>
-<td>Ensure both agents emit W3C trace context (<code>traceparent</code>); newer OneAgent versions and OTel SDKs both default to W3C</td>
+<td>Ensure both agents emit W3C trace context (<code>traceparent</code>). OTel SDKs read <code>OTEL_PROPAGATORS</code>, whose documented default is <code>tracecontext,baggage</code> (<a href="https://opentelemetry.io/docs/languages/sdk-configuration/general/">SDK configuration (opentelemetry.io)</a>). For OneAgent, go to <strong>Settings &gt; Collect and capture &gt; General monitoring settings &gt; OneAgent features</strong> and, in the docs' words, <em>&quot;Turn on Send W3C Trace Context HTTP headers and Send W3C Trace Context gRPC headers&quot;</em> (<a href="https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing/tracking-transactions">tracking-transactions (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>

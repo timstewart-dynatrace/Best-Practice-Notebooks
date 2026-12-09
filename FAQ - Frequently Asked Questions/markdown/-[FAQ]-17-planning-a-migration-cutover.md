@@ -1,6 +1,6 @@
 # FAQ-17: How Do I Plan a Migration Cutover?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 17 — Planning a Migration Cutover | **Created:** July 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 17 — Planning a Migration Cutover | **Created:** July 2026 | **Last Updated:** 12/09/2026
 
 > **Applies to: Dynatrace SaaS, with Dynatrace Managed as a migration source.** The DQL checks run on SaaS. For a Managed source, take the "before" inventory from the Managed API, as the *Managed → SaaS* step explains.
 
@@ -259,6 +259,7 @@ What belongs in your series rather than here: the inventory, what translates cle
 | Per-concern validation for a pipeline migration | OPMIG-09 (troubleshooting and validation) |
 | Phase-gated execution for an access-model migration | MZ2POL-06 (migration execution) |
 | Why output parity beats row-count parity | FAQ-16 § 4 |
+| Which state survives the move to a new tenant, and how each class fails | FAQ-25 (what carries over) |
 | Which doorway your migration sits in | The -START-HERE- playbook |
 
 ---

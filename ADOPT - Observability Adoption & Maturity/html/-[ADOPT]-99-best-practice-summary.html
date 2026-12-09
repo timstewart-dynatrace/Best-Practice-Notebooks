@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the ADOPT series (notebooks 01 through 06) into categorized recommended starting settings. Each practice gives a concrete setting to start from, its priority level, and the source notebook. Use this as a checklist for platform maturity and adoption readiness. Numeric targets are community starting points, not Dynatrace-published thresholds — replace them with your own once you have a baseline.</p>
@@ -942,7 +942,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>13.2</td>
 <td><strong>Segment the estate before enabling</strong></td>
-<td>Match mode to segment: revenue-path apps → Full-Stack, backing services → Infrastructure, long-tail fleet → Discovery</td>
+<td>Match mode to segment: revenue-path apps → Full-Stack, backing services → Infrastructure, long-tail fleet → Discovery; container workloads on Kubernetes without OneAgent host monitoring → Kubernetes Platform Monitoring, plus Container Application Monitoring where APM is needed</td>
 <td>Critical</td>
 <td>ADOPT-06</td>
 </tr>

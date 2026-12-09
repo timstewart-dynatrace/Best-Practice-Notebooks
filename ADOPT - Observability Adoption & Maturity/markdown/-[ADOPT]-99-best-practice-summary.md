@@ -1,6 +1,6 @@
 # ADOPT-99: Best Practice Summary
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/05/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -205,7 +205,7 @@ This notebook consolidates every actionable best practice from the ADOPT series 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|----------------|----------|--------|
 | 13.1 | **Run a Wave-0 coverage audit** | Measure hosts by monitoring mode, log coverage, consumption by mode, and deep-monitoring exceptions; record as the enablement baseline | Critical | ADOPT-06 |
-| 13.2 | **Segment the estate before enabling** | Match mode to segment: revenue-path apps → Full-Stack, backing services → Infrastructure, long-tail fleet → Discovery | Critical | ADOPT-06 |
+| 13.2 | **Segment the estate before enabling** | Match mode to segment: revenue-path apps → Full-Stack, backing services → Infrastructure, long-tail fleet → Discovery; container workloads on Kubernetes without OneAgent host monitoring → Kubernetes Platform Monitoring, plus Container Application Monitoring where APM is needed | Critical | ADOPT-06 |
 | 13.3 | **Enable in connected segments, not layers** | Bring one application's full path (Full-Stack + logs + RUM) online before spreading a single layer estate-wide | Recommended | ADOPT-06 |
 | 13.4 | **Sequence Waves 1–4 in order** | Core apps to Full-Stack → logs → RUM/synthetic → AppSec and optimization; each wave rides the modules the prior wave already enabled | Recommended | ADOPT-06 |
 | 13.5 | **Gate each wave on a moved metric** | Use ADOPT-03's success metrics as value gates (MTTR delta, log-evidence rate, user-impact rate, vulnerability-backlog trend) before funding the next wave | Critical | ADOPT-06 |

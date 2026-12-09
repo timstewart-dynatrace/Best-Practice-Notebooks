@@ -1,6 +1,6 @@
 # K8S-14: Kubernetes Deployment Guide
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 12/08/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -393,7 +393,7 @@ After deploying workloads with the required labels:
 2. Confirm your workloads appear with version information
 3. Change the version in the pod template, roll out, and confirm the new version appears
 
-> <sub>**Sources:** [Version detection methods (DT docs)](https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest) — *"Only pod labels are detected, not workload (Deployment/StatefulSet) labels."*</sub>
+> <sub>**Sources:** [Version detection methods (DT docs)](https://docs.dynatrace.com/docs/deliver/release-monitoring/version-detection-strategies-latest) — *"Only pod labels are detected, not workload (Deployment/StatefulSet) labels."*. **Code read (12/09/2026):** the custom-mapping annotations are not on that docs page; at the lab's pinned tag, [`versionlabel.go` at v1.10.4 (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/v1.10.4/pkg/webhook/mutation/pod/mutator/oneagent/versionlabel.go) reads `mapping.release.dynatrace.com/version`, `/product`, `/stage` and `/build-version` from the namespace's annotations, each value a field path, and falls back to `metadata.labels['app.kubernetes.io/version']` and `metadata.labels['app.kubernetes.io/part-of']` for version and product.</sub>
 
 <a id="create-segments"></a>
 ## 8. Create Segments
@@ -540,12 +540,13 @@ There is no published healthy range. Record the baseline for your nodes after th
 
 ```dql
 // Kubernetes events for Dynatrace components — restarts, back-offs, mount and scheduling failures
-// One open event is re-written about every 5 min under the same event.id, so it can repeat here.
+// One open event is re-written about every 5 min under the same event.id; dedup keeps its latest record.
 // event.provider is the discriminator. event.kind never takes a "K8S_EVENT" value: these
 // records carry "DAVIS_EVENT", so filtering on kind returns zero rows and looks like health.
 fetch events, from:-24h
 | filter event.provider == "KUBERNETES_EVENT"
 | filter k8s.namespace.name == "dynatrace"
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.cluster.name, k8s.workload.name,
          dt.kubernetes.event.reason,
          dt.kubernetes.event.involved_object.name,

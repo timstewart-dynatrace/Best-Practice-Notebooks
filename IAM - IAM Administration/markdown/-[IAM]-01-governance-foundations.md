@@ -1,6 +1,6 @@
 # IAM-01: IAM Governance Foundations
 
-> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/01/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/09/2026
 
 ## Building a Strong Foundation for Identity Management
 Effective IAM governance is the cornerstone of enterprise security. This notebook establishes the framework for managing identities, groups, policies, and access controls in Dynatrace's Gen3 IAM system.
@@ -64,11 +64,13 @@ Choose the right isolation mechanism for your needs:
 
 The Gen3 model provides several advantages over legacy Management Zones:
 
-- **Scalability**: Policies and boundaries scale to thousands of entities
+- **Scalability**: Dynatrace describes its IAM as *"scalable, effortless, and flexible access management for the whole Dynatrace ecosystem"*
 - **Flexibility**: Attribute-based rules adapt as your environment changes
 - **Separation of Concerns**: Policies (actions) separate from boundaries (visibility)
 - **Grail Integration**: Native support for Grail data lakehouse permissions
 - **Record-level Permissions**: Grail access scoped per record, e.g. by `dt.security_context`
+
+> <sub>**Sources:** [Identity and access management (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management) — *"We provide scalable, effortless, and flexible access management for the whole Dynatrace ecosystem"*</sub>
 
 > **Note:** If you're migrating from Management Zones, see the **MZ2POL** series for migration guidance. This series assumes you're using Gen3 IAM.
 
@@ -328,9 +330,11 @@ Use these queries to assess your current IAM governance posture.
 >
 > <sub>**Sources:** [Set up Grail permissions for Services (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-security-context) — *"A single service entity can aggregate instances with different dt.security_context values, which is why the value on the service entity can change between observations"*.</sub>
 
+The queries below use the classic `dt.entity.*` surface (each carries a Smartscape note). For the Smartscape equivalents and when to switch, see **FAQ-16: How Do I Migrate Classic Entity Selectors to Smartscape?**
+
 ```dql
 // Count entities by security context - see how data is partitioned
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | summarize 
     total = count(),
     withContext = countIf(isNotNull(dt.security_context)),
@@ -374,7 +378,7 @@ fetch dt.entity.service, from:-7d
 
 ```dql
 // Review security context distribution
-fetch dt.entity.service
+fetch dt.entity.service, from:-7d
 | filter isNotNull(dt.security_context)
 | summarize serviceCount = count(), by:{dt.security_context}
 | sort serviceCount desc
@@ -388,7 +392,7 @@ fetch dt.entity.service
 
 ```dql
 // Check host security context coverage
-fetch dt.entity.host
+fetch dt.entity.host, from:-7d
 | summarize 
     total = count(),
     withContext = countIf(isNotNull(dt.security_context)),

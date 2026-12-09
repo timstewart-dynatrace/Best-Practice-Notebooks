@@ -353,7 +353,7 @@ The failure mode here is a reasoning one. Installing a second agent *sounds* lik
 |---|---|
 | **Both tenants carrying real traffic** | Phased waves. Migrated hosts report to the target, pending hosts report to the source. The overlap is real; it is just distributed across the estate rather than stacked on one machine. |
 | **Traces that cross the boundary** | Connect the environments and enable cross-environment tracing, so a call from a migrated service into an unmigrated one still stitches into one trace. |
-| **A single view during the overlap** | Cross-environment dashboard tiles surface remote-environment metrics on a local dashboard — a Dashboards Classic feature, not available in the new Dashboards app. |
+| **A single view during the overlap** | Cross-environment dashboard tiles surface remote-environment metrics on a local dashboard — a Dashboards Classic feature. |
 | **Guaranteed continuity on one signal** | The non-OneAgent sources genuinely can dual-send: cloud integrations, OpenTelemetry collectors and API log/metric ingest all take two destinations with separate credentials. |
 
 **Both overlap mechanisms are Dynatrace Classic features.** The cross-environment tracing page is tagged *Dynatrace Classic* and is configured with a classic access token, and the multi-environment dashboard page *"refers to classic dashboards created using the Dashboards Classic functionality integrated with Dynatrace Classic."* Classic access tokens do not exist in an environment that has completed the move to Latest Dynatrace. Confirm the target environment still offers both before you design the overlap around them; if it does not, plan seam validation without them (per-side traces and per-tenant dashboards).

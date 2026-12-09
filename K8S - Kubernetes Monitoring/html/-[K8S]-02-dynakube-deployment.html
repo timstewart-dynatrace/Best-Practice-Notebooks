@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-02: DynaKube Operator Deployment</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Installing and Configuring the Dynatrace Operator</h2>
 <p>The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and deployment modes for different use cases.</p>
@@ -973,6 +973,7 @@ fetch dt.entity.kubernetes_cluster
 // here point at OneAgent, ActiveGate, webhook or CSI pods that are not settling.
 fetch events, from:-1h
 | filter event.provider == &quot;KUBERNETES_EVENT&quot; and k8s.namespace.name == &quot;dynatrace&quot;
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.pod.name, dt.kubernetes.event.reason, dt.kubernetes.event.message
 | sort timestamp desc
 | limit 20
@@ -1032,7 +1033,7 @@ helm upgrade dynatrace-operator dynatrace/dynatrace-operator \
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability">full-stack-observability (DT docs)</a> — <em>&quot;If you're using Helm version 4.0+, replace --atomic with --rollback-on-failure&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
-<p><strong>Pin the target, do not upgrade to &quot;latest&quot;.</strong> Omitting <code>--version</code> takes whatever is newest at run time — which is how a cluster lands on a release its own notes advise skipping.</p>
+<p><strong>Pin the target, do not upgrade to &quot;latest&quot;.</strong> Omitting <code>--version</code> takes whatever is newest at run time — which is how a cluster lands on a release its GitHub release notes advise skipping.</p>
 </blockquote>
 <h3>Version Compatibility</h3>
 <p>Dynatrace publishes Kubernetes compatibility per <strong>Kubernetes version</strong>, not per Operator line. <a href="https://docs.dynatrace.com/docs/ingest-from/technology-support/support-model-and-issues">Dynatrace Operator support and known issues (DT docs)</a> says <em>&quot;The table below lists the verified and tested Kubernetes and OpenShift release versions and the minimum versions of OneAgent, ActiveGate, and Dynatrace Operator required for each&quot;</em>: it gives a minimum Dynatrace Operator version for each Kubernetes and OpenShift version, and no maximum, and adds <em>&quot;We recommend that you always run the latest Dynatrace Operator version.&quot;</em> Look up your Kubernetes version there before choosing an Operator release.</p>
@@ -1050,7 +1051,7 @@ helm upgrade dynatrace-operator dynatrace/dynatrace-operator \
 </tr>
 <tr>
 <td>1.10.x</td>
-<td><strong>Validated pin in this series: v1.10.4</strong> (October 22, 2026). It carries every 1.10.x fix. <strong>1.10.3</strong> (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and <strong>1.10.4</strong> fixes CVE-2026-111943 — its release notes say <em>&quot;We recommend that you upgrade to this version.&quot;</em> <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4">1.10.4 (DT docs)</a> is <em>&quot;released only on GitHub (Helm and manifests)&quot;</em>; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. Chart defaults (<code>values.yaml</code>) and the served DynaKube API versions are the same as in 1.10.2. <strong>v1.10.2</strong> (July 30, 2026) fixed a workload/namespace <strong>tagging-precedence regression</strong> (now only the first matching rule per key applies — a behaviour change, see K8S-10), <code>dynatrace-webhook</code> <code>CrashLoopBackOff</code> on gVisor nodes, and injected pods hanging on the OneAgent-binary download (timeout raised to 15 min); it also logs metadata-enrichment rules it cannot apply instead of dropping them silently. <strong>Earlier 1.10.x pins keep running</strong> until you upgrade — estates adopt on their own schedule — but lack the CSI cleanup and CVE fixes; v1.10.1 is also subject to the OpenShift-manifest caveat in K8S-09 §2. <strong>Skip 1.10.0</strong> — its own release notes advise skipping it (auto-update defect) and it is flagged <code>prerelease: true</code> on the GitHub releases page. Release notes per tag: <a href="https://github.com/Dynatrace/dynatrace-operator/releases">Operator releases (Dynatrace GitHub)</a></td>
+<td><strong>Validated pin in this series: v1.10.4</strong> (October 22, 2026). It carries every 1.10.x fix. <strong>1.10.3</strong> (October 15, 2026) fixed the CSI driver cleanup that could delete OneAgent code modules still in use by running pods (K8S-09 §2; the Helm chart enables the CSI driver by default), and <strong>1.10.4</strong> fixes CVE-2026-111943 — its release notes say <em>&quot;We recommend that you upgrade to this version.&quot;</em> <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4">1.10.4 (DT docs)</a> is <em>&quot;released only on GitHub (Helm and manifests)&quot;</em>; OperatorHub and cloud-marketplace installs get the same fix in 1.11.1. Chart defaults (<code>values.yaml</code>) and the served DynaKube API versions are the same as in 1.10.2. <strong>v1.10.2</strong> (July 30, 2026) fixed a workload/namespace <strong>tagging-precedence regression</strong> (now only the first matching rule per key applies — a behaviour change, see K8S-10), <code>dynatrace-webhook</code> <code>CrashLoopBackOff</code> on gVisor nodes, and injected pods hanging on the OneAgent-binary download (timeout raised to 15 min); it also logs metadata-enrichment rules it cannot apply instead of dropping them silently. <strong>Earlier 1.10.x pins keep running</strong> until you upgrade — estates adopt on their own schedule — but lack the CSI cleanup and CVE fixes; v1.10.1 is also subject to the OpenShift-manifest caveat in K8S-09 §2. <strong>Skip 1.10.0</strong> — its GitHub release notes advise skipping it (auto-update defect) and it is flagged <code>prerelease: true</code> on the GitHub releases page. Release notes per tag: <a href="https://github.com/Dynatrace/dynatrace-operator/releases">Operator releases (Dynatrace GitHub)</a></td>
 </tr>
 </tbody>
 </table>
