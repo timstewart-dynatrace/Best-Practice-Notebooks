@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-05: Azure Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers Dynatrace's integration with Microsoft Azure: the connection options and how they authenticate, which Azure services are covered and at what depth, how to query Azure resources and Azure Monitor metrics with DQL, how to forward Azure activity, Entra ID and resource logs into Grail, how to run Dynatrace on Azure Kubernetes Service (AKS), and how Azure's subscription and resource-group structure maps onto Dynatrace governance.</p>
@@ -1023,10 +1023,10 @@ timeseries nsMem = sum(dt.kubernetes.container.memory_working_set, rollup: avg),
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/marketplaces/aks-dto">Dynatrace Operator on the AKS Marketplace (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/technology-support">Technology support — Microsoft Azure (DT docs)</a> — <em>&quot;Windows Pods and Nodes unsupported.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/technology-support/cloud-platforms/azure">Technology support — Microsoft Azure (DT docs)</a> — <em>&quot;Windows Pods and Nodes unsupported.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/pod-runtime">Pod runtime injection (DT docs)</a> — <em>&quot;This option refers to .NET applications in Windows containers.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/supported-technologies">Kubernetes supported distributions (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/technology-support">Technology support — Azure Linux (DT docs)</a> — <em>&quot;Supported only on standalone hosts and VMs. Kubernetes node OS (including AKS) are not supported.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/technology-support/servers/linux">Technology support — Azure Linux (DT docs)</a> — <em>&quot;Supported only on standalone hosts and VMs. Kubernetes node OS (including AKS) are not supported.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-operator/blob/main/config/crd/bases/dynatrace.com_dynakubes.yaml">DynaKube CRD (Dynatrace GitHub)</a> — <em>&quot;This dynakube API version is deprecated and will be removed in a future operator version.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/Dynatrace/dynatrace-operator/blob/main/doc/network.md">Operator network requirements (Dynatrace GitHub)</a></sub></li>
 <li><sub><a href="https://learn.microsoft.com/en-us/azure/aks/virtual-nodes">Virtual nodes (Microsoft Learn)</a> — <em>&quot;DaemonSets won't deploy pods to the virtual nodes.&quot;</em></sub></li>

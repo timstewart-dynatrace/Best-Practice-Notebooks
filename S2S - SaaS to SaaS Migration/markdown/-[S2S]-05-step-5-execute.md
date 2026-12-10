@@ -1,6 +1,6 @@
 # S2S-05: Step 5 — Execute: Configuration Import and Agent Cutover
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -229,6 +229,8 @@ resource "dynatrace_iam_policy" "sre_access" {
   EOT
 }
 ```
+
+> **Provider deprecation.** The Terraform provider marks `environment` on `dynatrace_iam_policy` as deprecated: [iam_policy (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy.md) — *"`environment` (String, Deprecated) The ID of the environment"*. Its deprecation message reads *"Configuring policies on environment level has been deprecated by Dynatrace. Please consider creating an account wide policy instead"* ([policy.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/iam/policies/settings/policy.go)). Both examples above set it. Run `terraform plan` with your provider version and read its warnings before you build on these examples.
 
 > **Bucket permission.** Each table read is paired with `storage:buckets:read`, which the [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) describes as *"Required additionally to a table permission"*. Scoping that permission by `storage:bucket-name` is what limits a team to specific buckets.
 

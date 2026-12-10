@@ -1,6 +1,6 @@
 # SPANS-04: Service Dependencies & Flow Analysis
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Mapping Your Distributed System
 This notebook teaches you how to use span data to understand service relationships, analyze request flows, and identify critical dependencies in your system.
@@ -433,6 +433,9 @@ fetch spans, from:-1h
 
 ```dql
 // Time spent per service in traces
+// sum(duration) is INCLUSIVE time: a span's duration includes the child calls it waits on,
+// so a caller is credited with its callees' time as well. Use it to rank where time is
+// spent, not as each service's own (self) time.
 fetch spans, from:-1h
 | summarize {
     total_time_ms = sum(duration) / 1ms,

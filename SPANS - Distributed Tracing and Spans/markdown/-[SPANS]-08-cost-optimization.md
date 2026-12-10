@@ -1,6 +1,6 @@
 # SPANS-08: Cost-Efficient DQL Queries
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 11/27/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Optimizing Span Queries for Performance and Cost Efficiency
 This notebook covers best practices for writing cost-efficient DQL queries, minimizing query consumption while maintaining effective observability.
@@ -33,7 +33,7 @@ Before starting this notebook, ensure you have:
 
 <a id="understanding-query-costs"></a>
 ## 1. Understanding Query Costs
-Query cost is driven by how much data a query scans. Under the **Dynatrace Platform Subscription (DPS)**, span queries bill under the **Traces - Query** capability, metered in bytes scanned. Every query result reports its `scannedBytes`, so you can measure each change below instead of guessing.
+Query cost is driven by how much data a query scans. Under the **Dynatrace Platform Subscription (DPS)**, span queries bill under the **Traces - Query** capability, metered in GiB of uncompressed span data scanned. Queries from Notebooks, Dashboards, Workflows, custom apps and the API consume it; the Distributed Tracing and Services apps do not. Every query result reports its `scannedBytes`, so you can measure each change below instead of guessing.
 
 ![Query Cost Optimization](images/08-query-cost-optimization.png)
 
@@ -60,7 +60,7 @@ Query cost is driven by how much data a query scans. Under the **Dynatrace Platf
 
 All figures: one hour of spans on the validation tenant, 10/02/2026.
 
-> <sub>**Sources:** [DQL best practices (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/dql-best-practices) — *"A shorter analysis window provides better performance based on identical data sets."*</sub>
+> <sub>**Sources:** [DQL best practices (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/dql-best-practices) — *"A shorter analysis window provides better performance based on identical data sets."*, [Traces (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/traces) — *"Distributed Tracing and Services generate no query consumption—their usage is included with Dynatrace."*</sub>
 
 ---
 

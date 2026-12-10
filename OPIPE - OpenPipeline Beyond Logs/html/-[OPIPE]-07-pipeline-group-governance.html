@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-07: Pipeline Group Governance Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Central Control, Team Autonomy</h2>
 <p>A pipeline group lets a central team enforce stages — permissions, cost and product allocation, bucket assignment, masking — on many pipelines that other teams own. <strong>OPIPE-01</strong> covers <em>when</em> a group is the right tool. This notebook covers <em>how to run one</em>: who owns which object, which stages to mandate or hand to teams, how the composition executes, what to budget for, how to gate changes, and how to verify that data really flows through the group.</p>
@@ -349,7 +349,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><code>metricExtraction</code></td>
 </tr>
 <tr>
-<td>Alerts (Davis before SaaS 1.351)</td>
+<td>Alerts (Davis before SaaS 1.351, staged rollout)</td>
 <td><code>davis</code></td>
 </tr>
 <tr>
@@ -388,7 +388,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>Teams can still add their own stages after the mandated ones — <em>&quot;Teams can add optional stages after mandated ones, but can't override restricted stages.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a>. Stage values read from <code>builtin:openpipeline.logs.pipeline-groups</code> (version 1.77) on 10/26/2026. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups">OpenPipeline pipeline groups (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud">Configure multi-cloud ingest governance with pipeline groups (DT docs)</a>. Stage values read from <code>builtin:openpipeline.logs.pipeline-groups</code> (version 1.77) on 10/26/2026. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;Rollout start: November 11, 2026&quot;</em>; <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
 </blockquote>
 <p><a id="stage-overlap-and-memberstages"></a></p>
 <h2>4. Stage Overlap and memberStages</h2>
@@ -639,13 +639,13 @@ Stages run in their fixed order; within each stage, composition entries run top 
 <tr>
 <td><strong>Davis noise and attribution</strong></td>
 <td>Davis events open problems for everyone; an event without a real <code>dt.smartscape_source.id</code> lands on the environment entity and merges with unrelated events</td>
-<td>Allow the Alerts stage (called the Davis stage before SaaS 1.351) only for teams that set <code>dt.smartscape_source.id</code> — <strong>OPLOGS-03</strong> covers the prerequisite</td>
+<td>Allow the Alerts stage (called the Davis stage before SaaS 1.351; the release rolls out to tenants in stages, so a tenant without it still shows Davis) only for teams that set <code>dt.smartscape_source.id</code> — <strong>OPLOGS-03</strong> covers the prerequisite</td>
 </tr>
 </tbody>
 </table>
 <p>None of these is stopped by <code>memberStages</code> alone, which is all-or-nothing per stage for the whole group. The finer control is a pipeline check (§11).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;Rollout start: November 11, 2026&quot;</em>; <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The change affects names in the UI only.&quot;</em></sub></p>
 </blockquote>
 <p><a id="enablement-and-automated-gating"></a></p>
 <h2>11. Enablement and Automated Gating</h2>

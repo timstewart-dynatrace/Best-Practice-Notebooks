@@ -1,6 +1,6 @@
 # CLOUD-05: Azure Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 5 of 8 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 5 of 8 | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -537,10 +537,10 @@ timeseries nsMem = sum(dt.kubernetes.container.memory_working_set, rollup: avg),
 
 > <sub>**Sources:**</sub>
 > - <sub>[Dynatrace Operator on the AKS Marketplace (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/marketplaces/aks-dto)</sub>
-> - <sub>[Technology support — Microsoft Azure (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support) — *"Windows Pods and Nodes unsupported."*</sub>
+> - <sub>[Technology support — Microsoft Azure (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/cloud-platforms/azure) — *"Windows Pods and Nodes unsupported."*</sub>
 > - <sub>[Pod runtime injection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/pod-runtime) — *"This option refers to .NET applications in Windows containers."*</sub>
 > - <sub>[Kubernetes supported distributions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/supported-technologies)</sub>
-> - <sub>[Technology support — Azure Linux (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support) — *"Supported only on standalone hosts and VMs. Kubernetes node OS (including AKS) are not supported."*</sub>
+> - <sub>[Technology support — Azure Linux (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/servers/linux) — *"Supported only on standalone hosts and VMs. Kubernetes node OS (including AKS) are not supported."*</sub>
 > - <sub>[DynaKube CRD (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/main/config/crd/bases/dynatrace.com_dynakubes.yaml) — *"This dynakube API version is deprecated and will be removed in a future operator version."*</sub>
 > - <sub>[Operator network requirements (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/main/doc/network.md)</sub>
 > - <sub>[Virtual nodes (Microsoft Learn)](https://learn.microsoft.com/en-us/azure/aks/virtual-nodes) — *"DaemonSets won't deploy pods to the virtual nodes."*</sub>

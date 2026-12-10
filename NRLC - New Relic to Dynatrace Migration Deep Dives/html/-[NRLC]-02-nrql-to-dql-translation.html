@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-02: NRQL → DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Query translation is the technical core of any New Relic → Dynatrace migration. NRQL is SQL-like and declarative; DQL is pipeline-based. A direct string substitution doesn't work — the structure, source resolution, and time semantics all differ. This deep dive covers the <strong>architecture and behavior of the open-source <a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a> compiler</strong> (292 tested patterns, AST-based), the translation surface it covers, the confidence scoring it produces, the gaps it flags for manual review, and the patterns to recognize when reading its output.</p>
@@ -325,7 +325,6 @@ For environments where SVG doesn't render
 </ul>
 <p><strong>Not supported:</strong></p>
 <ul>
-<li><code>cohort()</code> — retention analysis is a different DT capability (Dynatrace Intelligence or custom DQL)</li>
 <li>Custom event types not present in DT (manual mapping required)</li>
 <li>Some metric streaming integrations — routed through OneAgent or OTLP instead</li>
 </ul>
@@ -647,11 +646,6 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 <td><code>funnel(...)</code></td>
 <td>one <code>countIf()</code> per step, with a compiler warning</td>
 <td>manual review</td>
-</tr>
-<tr>
-<td><code>cohort(...)</code></td>
-<td>unsupported</td>
-<td>use Dynatrace Intelligence or custom DQL</td>
 </tr>
 </tbody>
 </table>

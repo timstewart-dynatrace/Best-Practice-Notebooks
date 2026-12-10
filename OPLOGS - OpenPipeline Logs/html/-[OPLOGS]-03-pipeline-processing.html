@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-03: OpenPipeline Processing</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Configuring Pipeline Stages for Log Transformation</h2>
 <p>This notebook covers OpenPipeline processing stages: parsing, enrichment, metric extraction, event generation, bucket routing, and filtering.</p>
@@ -530,7 +530,7 @@ fetch logs, from: now() - 1h
 </code></pre>
 <pre><code class="language-dql">// Categorize logs by content patterns
 fetch logs, from: now() - 1h
-| fieldsAdd log_category = if(contains(content, &quot;Exception&quot;) OR contains(content, &quot;Error&quot;), &quot;exception&quot;,
+| fieldsAdd log_category = if(contains(content, &quot;exception&quot;, caseSensitive: false) OR contains(content, &quot;error&quot;, caseSensitive: false), &quot;exception&quot;,
                            else: if(contains(content, &quot;request&quot;) OR contains(content, &quot;response&quot;), &quot;http&quot;,
                            else: if(contains(content, &quot;database&quot;) OR contains(content, &quot;query&quot;), &quot;database&quot;,
                            else: if(contains(content, &quot;auth&quot;) OR contains(content, &quot;login&quot;), &quot;security&quot;,

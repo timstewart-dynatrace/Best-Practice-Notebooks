@@ -1,6 +1,6 @@
 # M2S-04: Step 4 — Prepare: Readiness and Pre-Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.
 
@@ -549,9 +549,9 @@ Compare the SaaS zone topology against your Design step:
 | | | | [ ] |
 | | | | [ ] |
 
-> **Important:** Plan at least two ActiveGates per network zone for high availability. This is community practice; no Dynatrace page found states a minimum. With one, an outage of that ActiveGate leaves the zone to its alternative zones and fallback mode, and under fallback mode *None*: *"If no ActiveGate in those zones is available, OneAgents don't send data to another zone."* Verify each zone's ActiveGate count and fallback mode before proceeding.
+> **Important:** Plan at least two ActiveGates per network zone for high availability. The Managed upgrade plan states a minimum per data center — *"Dynatrace best practices dictate at least two ActiveGates per data center, with additional instances added based on capacity requirements."* — and applying it per network zone is community practice. With one, an outage of that ActiveGate leaves the zone to its alternative zones and fallback mode, and under fallback mode *None*: *"If no ActiveGate in those zones is available, OneAgents don't send data to another zone."* Verify each zone's ActiveGate count and fallback mode before proceeding.
 >
-> <sub>**Sources:** [Network zones (DT docs)](https://docs.dynatrace.com/docs/manage/network-zones/network-zones-basic-info).</sub>
+> <sub>**Sources:** [Network zones (DT docs)](https://docs.dynatrace.com/docs/manage/network-zones-classic/network-zones-basic-info), [Plan deployment upgrade (DT docs)](https://docs.dynatrace.com/managed/upgrade/up-plan) — *"Dynatrace best practices dictate at least two ActiveGates per data center, with additional instances added based on capacity requirements."*</sub>
 
 ---
 

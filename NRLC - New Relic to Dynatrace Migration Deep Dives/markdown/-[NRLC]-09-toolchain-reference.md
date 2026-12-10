@@ -1,6 +1,6 @@
 # NRLC-09: Toolchain Reference & End-to-End Runbook
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -111,9 +111,9 @@ cp .env.example .env
 
 > **Future home note:** The `nrql-engine` underlying this orchestrator is planned to relocate to the [`dynatrace-dma`](https://github.com/dynatrace-dma) (**Dynatrace Migration Assistant**) organization, joining the existing `splunk-to-dynatrace` and `datadog-to-dynatrace` repos. Track that org for the official Dynatrace-supported install going forward.
 
-### Required NR API Token Scopes
+### Required New Relic API key
 
-- `read:dashboards`, `read:alerts`, `read:nrql`, `read:synthetics`, `read:slo`, `read:workloads`, `read:logs`
+Use a New Relic **user key** (`NEW_RELIC_API_KEY` below). New Relic documents no per-key scopes for user keys; the key carries its user's access. Create it as a user who can read the dashboards, alerts, synthetics, SLOs, workloads and logs you are migrating.
 
 ### Required DT API Token Scopes
 
@@ -151,6 +151,8 @@ LOG_LEVEL=INFO
 `audit-slos` additionally reads `DYNATRACE_OAUTH_TOKEN` from the environment and exits without it.
 
 Settings are loaded via Pydantic; missing required values fail fast with descriptive errors.
+
+> <sub>**Sources:** [New Relic API keys (New Relic docs)](https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/) — *"A user key is tied to a specific New Relic user and cannot be transferred."*, read 12/10/2026. **Derived:** the page describes user-key access through the user and lists no scopes for user keys.</sub>
 
 <a id="cli"></a>
 ## 3. `migrate.py` CLI Reference
