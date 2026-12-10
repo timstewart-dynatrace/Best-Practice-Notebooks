@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-06: GCP Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers Dynatrace's integration with Google Cloud (GCP): the two connection models and where each is in its lifecycle, how each authenticates without long-lived keys, which services are covered, how to query GCP resources and Cloud Monitoring metrics with DQL, how to forward Cloud Logging into Grail, and how to monitor GKE and Cloud Run workloads.</p>
@@ -461,9 +461,6 @@ timeseries cpu = avg(cloud.gcp.compute_googleapis_com.instance.cpu.utilization),
 <li><strong>Deploy the monitor in logs mode</strong> with a Dynatrace token holding <code>logs.ingest</code>. It pulls the subscription, batches, and sends to the Logs Ingest API.</li>
 </ol>
 <p>For the Clouds-app connection, follow the log setup in the connection's onboarding flow.</p>
-<blockquote>
-<p><strong>SaaS 1.351 (rollout started 11/11/2026, staged — verify it has reached your tenant):</strong> Dynatrace-provided OpenPipeline log parsers for three Google Cloud log types — <strong>Cloud Audit Logs</strong>, <strong>GKE logs</strong> and <strong>Cloud Run</strong>. The release note does not say which ingest path's records they apply to or which fields they write. Until that is documented, the field list in <em>Find GCP Logs in Grail</em> below — the fields <code>dynatrace-gcp-monitor</code> writes — stays the working reference. Inspect one parsed record before you build queries on new field names.</p>
-</blockquote>
 <h3>Sink Design Rules</h3>
 <table>
 <thead>
@@ -551,7 +548,6 @@ fetch logs, from:-24h
 <li><sub><a href="https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/projects.sinks">LogSink REST reference (Google Cloud)</a> — <em>&quot;Until you grant this identity write-access to the destination, log entry exports from this sink will fail.&quot;</em></sub></li>
 <li><sub><a href="https://docs.cloud.google.com/logging/docs/routing/overview">Routing and storage overview (Google Cloud)</a> — <em>&quot;You can't modify or delete the _Required log sink.&quot;</em></sub></li>
 <li><sub><a href="https://cloud.google.com/pubsub/pricing">Pub/Sub pricing (Google Cloud)</a> — <em>&quot;Pub/Sub service charges are based on usage (the number of published, delivered, or stored bytes).&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">SaaS 1.351 release notes (DT docs)</a> — <em>&quot;Rollout start: November 11, 2026&quot;</em>; <em>&quot;Dynatrace now provides log parsers for the following Google Cloud logs:&quot;</em> Google Cloud Audit Logs, Google Kubernetes Engine (GKE) logs, Cloud Run</sub></li>
 <li><sub><strong>Derived:</strong> the log-field list and the audit attributes come from the monitor's log-processing configuration (<code>src/config_logs</code>) in the repository above.</sub></li>
 </ul>
 </blockquote>

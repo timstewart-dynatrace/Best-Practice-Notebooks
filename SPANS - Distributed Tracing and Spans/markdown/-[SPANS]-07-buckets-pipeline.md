@@ -1,6 +1,6 @@
 # SPANS-07: Grail Buckets & OpenPipeline
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/04/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Data Architecture and Processing for Distributed Traces
 This notebook covers Dynatrace Grail's bucket architecture for span storage, OpenPipeline configuration patterns, and data governance strategies.
@@ -517,7 +517,7 @@ Continue to **SPANS-08: Cost-Efficient DQL Queries** to learn:
 - Best practices for production queries
 - Selective filters and data skipping (Grail has no field indexes)
 
-🆕 **New Addition (March 2026):** For configuring span processing pipelines (filtering, enrichment, sampling-aware metrics), see **OPIPE-02: Span Processing & Enrichment**.
+For configuring span processing pipelines (filtering, enrichment, sampling-aware metrics), see **OPIPE-02: Span Processing & Enrichment**.
 
 ---
 

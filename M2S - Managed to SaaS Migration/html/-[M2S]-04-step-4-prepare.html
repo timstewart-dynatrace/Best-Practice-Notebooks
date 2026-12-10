@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-04: Step 4 — Prepare: Readiness and Pre-Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <p>With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.</p>
 <blockquote>
@@ -1167,8 +1167,8 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tbody>
 </table>
 <blockquote>
-<p><strong>Important:</strong> Plan at least two ActiveGates per network zone for high availability. This is community practice; no Dynatrace page found states a minimum. With one, an outage of that ActiveGate leaves the zone to its alternative zones and fallback mode, and under fallback mode <em>None</em>: <em>&quot;If no ActiveGate in those zones is available, OneAgents don't send data to another zone.&quot;</em> Verify each zone's ActiveGate count and fallback mode before proceeding.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/network-zones/network-zones-basic-info">Network zones (DT docs)</a>.</sub></p>
+<p><strong>Important:</strong> Plan at least two ActiveGates per network zone for high availability. The Managed upgrade plan states a minimum per data center — <em>&quot;Dynatrace best practices dictate at least two ActiveGates per data center, with additional instances added based on capacity requirements.&quot;</em> — and applying it per network zone is community practice. With one, an outage of that ActiveGate leaves the zone to its alternative zones and fallback mode, and under fallback mode <em>None</em>: <em>&quot;If no ActiveGate in those zones is available, OneAgents don't send data to another zone.&quot;</em> Verify each zone's ActiveGate count and fallback mode before proceeding.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/network-zones-classic/network-zones-basic-info">Network zones (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/up-plan">Plan deployment upgrade (DT docs)</a> — <em>&quot;Dynatrace best practices dictate at least two ActiveGates per data center, with additional instances added based on capacity requirements.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="configuration-freeze"></a></p>

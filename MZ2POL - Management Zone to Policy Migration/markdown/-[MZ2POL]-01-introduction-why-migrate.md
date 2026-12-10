@@ -1,6 +1,6 @@
 # MZ2POL-01: Introduction - Why Migrate from Management Zones
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/07/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -76,11 +76,11 @@ Management Zones were designed for **classic Dynatrace** and have fundamental li
 
 | Limitation | Impact |
 |------------|--------|
-| Rule-based assignment to entities | Rules referencing other zones *"can greatly delay management-zone assignment"*; all rules share a limit of *"100,000 conditions"* per environment |
+| Rule-based assignment to entities | Rules referencing other zones *"can greatly delay management-zone assignment"*; rules share a limit of *"100,000 conditions"* per environment (the page's limits list excludes entity-selector rules from it) |
 | Not compatible with Grail | Cannot filter Grail-stored data |
 | Tight coupling | Access, filtering and alerting scope in a single construct |
 
-> <sub>**Sources:** [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules) — *"100,000 conditions for all management-zone rules taken together."*</sub>
+> <sub>**Sources:** [Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules) — *"100,000 conditions for all management-zone rules taken together (does not apply to entity selector rules )"*; *"100,000 conditions for all rules taken together per environment."*</sub>
 
 ### The New Platform Architecture
 

@@ -4,8 +4,6 @@
 
 ## Introduction & Why Migrate from Classic to OpenPipeline
 
-> 🆕 **New Addition (March 2026)**
->
 > **Companion Series**
 > - **OPLOGS** — Already migrated? Deep-dive into log processing with **OPLOGS-01: OpenPipeline Fundamentals**
 > - **OPIPE** — Need spans, metrics, or event processing? See **OPIPE-01: OpenPipeline as a Multi-Scope Platform**

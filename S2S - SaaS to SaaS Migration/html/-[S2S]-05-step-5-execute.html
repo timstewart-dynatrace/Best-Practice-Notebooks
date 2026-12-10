@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-05: Step 5 — Execute: Configuration Import and Agent Cutover</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With the target tenant provisioned and all prerequisites staged (Step 4), this step performs the actual migration: importing configuration, redirecting agents, and validating data flow. Execution follows a wave-based approach — non-production environments first, production last — with DQL validation gates between each wave.</p>
@@ -642,6 +642,9 @@ resource &quot;dynatrace_iam_policy&quot; &quot;sre_access&quot; {
   EOT
 }
 </code></pre>
+<blockquote>
+<p><strong>Provider deprecation.</strong> The Terraform provider marks <code>environment</code> on <code>dynatrace_iam_policy</code> as deprecated: <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy.md">iam_policy (Dynatrace GitHub)</a> — <em>&quot;<code>environment</code> (String, Deprecated) The ID of the environment&quot;</em>. Its deprecation message reads <em>&quot;Configuring policies on environment level has been deprecated by Dynatrace. Please consider creating an account wide policy instead&quot;</em> (<a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/iam/policies/settings/policy.go">policy.go (Dynatrace GitHub)</a>). Both examples above set it. Run <code>terraform plan</code> with your provider version and read its warnings before you build on these examples.</p>
+</blockquote>
 <blockquote>
 <p><strong>Bucket permission.</strong> Each table read is paired with <code>storage:buckets:read</code>, which the <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a> describes as <em>&quot;Required additionally to a table permission&quot;</em>. Scoping that permission by <code>storage:bucket-name</code> is what limits a team to specific buckets.</p>
 </blockquote>

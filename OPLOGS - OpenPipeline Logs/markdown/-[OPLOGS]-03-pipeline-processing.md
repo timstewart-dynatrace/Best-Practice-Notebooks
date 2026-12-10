@@ -1,6 +1,6 @@
 # OPLOGS-03: OpenPipeline Processing
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Configuring Pipeline Stages for Log Transformation
 This notebook covers OpenPipeline processing stages: parsing, enrichment, metric extraction, event generation, bucket routing, and filtering.
@@ -282,7 +282,7 @@ fetch logs, from: now() - 1h
 ```dql
 // Categorize logs by content patterns
 fetch logs, from: now() - 1h
-| fieldsAdd log_category = if(contains(content, "Exception") OR contains(content, "Error"), "exception",
+| fieldsAdd log_category = if(contains(content, "exception", caseSensitive: false) OR contains(content, "error", caseSensitive: false), "exception",
                            else: if(contains(content, "request") OR contains(content, "response"), "http",
                            else: if(contains(content, "database") OR contains(content, "query"), "database",
                            else: if(contains(content, "auth") OR contains(content, "login"), "security",

@@ -1,6 +1,6 @@
 # OPIPE-07: Pipeline Group Governance Patterns
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 7 of 7 | **Created:** October 2026 | **Last Updated:** 12/09/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 7 of 7 | **Created:** October 2026 | **Last Updated:** 12/10/2026
 
 ## Central Control, Team Autonomy
 
@@ -103,7 +103,7 @@ The group decides which stages a member pipeline may run. The stage identifiers 
 | Cost allocation | `costAllocation` |
 | Bucket assignment | `storage` |
 | Metric extraction | `metricExtraction` |
-| Alerts (Davis before SaaS 1.351) | `davis` |
+| Alerts (Davis before SaaS 1.351, staged rollout) | `davis` |
 | Data extraction | `dataExtraction` |
 
 The schema also lists a `security` stage value that the processing page's stage table does not describe; leave it out of policy until it is documented.
@@ -118,7 +118,7 @@ The schema also lists a `security` stage value that the processing page's stage 
 
 Teams can still add their own stages after the mandated ones — *"Teams can add optional stages after mandated ones, but can't override restricted stages."*
 
-> <sub>**Sources:** [OpenPipeline pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups), [Configure multi-cloud ingest governance with pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud). Stage values read from `builtin:openpipeline.logs.pipeline-groups` (version 1.77) on 10/26/2026. [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*</sub>
+> <sub>**Sources:** [OpenPipeline pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/pipeline-groups), [Configure multi-cloud ingest governance with pipeline groups (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud). Stage values read from `builtin:openpipeline.logs.pipeline-groups` (version 1.77) on 10/26/2026. [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start: November 11, 2026"*; *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*</sub>
 
 <a id="stage-overlap-and-memberstages"></a>
 ## 4. Stage Overlap and memberStages
@@ -257,11 +257,11 @@ Handing Metric extraction, Alerts (formerly Davis) or Data extraction to teams m
 |------|--------------|---------|
 | **Cardinality** | A team adds `k8s.pod.name` or a request ID as a metric dimension; storage and query cost grow with every pod | Dimension allow-list and the cardinality budget from **OPIPE-04** |
 | **Metric-key collisions** | Two teams both extract `log.error_count` with different meanings | Prefix keys with the team or domain (`log.payments.error_count`) — a naming convention, enforced in CI (§11) |
-| **Davis noise and attribution** | Davis events open problems for everyone; an event without a real `dt.smartscape_source.id` lands on the environment entity and merges with unrelated events | Allow the Alerts stage (called the Davis stage before SaaS 1.351) only for teams that set `dt.smartscape_source.id` — **OPLOGS-03** covers the prerequisite |
+| **Davis noise and attribution** | Davis events open problems for everyone; an event without a real `dt.smartscape_source.id` lands on the environment entity and merges with unrelated events | Allow the Alerts stage (called the Davis stage before SaaS 1.351; the release rolls out to tenants in stages, so a tenant without it still shows Davis) only for teams that set `dt.smartscape_source.id` — **OPLOGS-03** covers the prerequisite |
 
 None of these is stopped by `memberStages` alone, which is all-or-nothing per stage for the whole group. The finer control is a pipeline check (§11).
 
-> <sub>**Sources:** [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*</sub>
+> <sub>**Sources:** [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start: November 11, 2026"*; *"The Davis stage is now called Alerts stage"*; *"The change affects names in the UI only."*</sub>
 
 <a id="enablement-and-automated-gating"></a>
 ## 11. Enablement and Automated Gating

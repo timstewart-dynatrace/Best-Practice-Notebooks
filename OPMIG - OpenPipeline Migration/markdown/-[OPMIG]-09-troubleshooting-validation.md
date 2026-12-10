@@ -1270,7 +1270,7 @@ You've completed the OpenPipeline migration notebook series!
 3. **Iterate** - Add pipelines for new use cases
 4. **Optimize** - Continuously improve performance
 
-🆕 **New Addition (March 2026):** Migration complete? Move to **OPLOGS-01: OpenPipeline Fundamentals** for day-to-day log operations, or **OPIPE-01: OpenPipeline as a Multi-Scope Platform** for spans and metrics.
+Migration complete? Move to **OPLOGS-01: OpenPipeline Fundamentals** for day-to-day log operations, or **OPIPE-01: OpenPipeline as a Multi-Scope Platform** for spans and metrics.
 
 ---
 

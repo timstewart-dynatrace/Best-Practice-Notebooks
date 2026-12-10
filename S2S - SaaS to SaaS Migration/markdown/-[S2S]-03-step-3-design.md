@@ -1,6 +1,6 @@
 # S2S-03: Step 3 — Design: Target Tenant Architecture
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -99,6 +99,8 @@ resource "dynatrace_iam_policy" "sre_settings" {
   EOT
 }
 ```
+
+> **Provider deprecation.** The Terraform provider marks `environment` on `dynatrace_iam_policy` as deprecated: [iam_policy (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy.md) — *"`environment` (String, Deprecated) The ID of the environment"*. Its deprecation message reads *"Configuring policies on environment level has been deprecated by Dynatrace. Please consider creating an account wide policy instead"* ([policy.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/iam/policies/settings/policy.go)). Step 5 applies the same pattern. Run `terraform plan` with your provider version and read its warnings before you build on this pattern.
 
 > **Warning:** IAM policies use `WHERE` clauses that reference schemas, buckets, and security contexts (e.g., `WHERE storage:bucket-name = "app_logs"`). Every table read also needs `storage:buckets:read`, which the [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) describes as *"Required additionally to a table permission"* — without it the table permissions read nothing. Design buckets and segments **before** writing policies — the `WHERE` clauses must reference resources that will exist in the target tenant.
 

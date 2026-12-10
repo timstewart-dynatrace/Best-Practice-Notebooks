@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-06: Security Analysis with Spans</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Protecting Distributed Traces and Ensuring Compliance</h2>
 <p>This notebook demonstrates how to use span data for security analysis, audit for sensitive data exposure, and ensure compliance with regulations.</p>
@@ -315,7 +315,7 @@ fetch spans, from:-1h
          stmt
 | limit 20
 </code></pre>
-<h3>Step 5: Check Error Messages for Data Leakage</h3>
+<h3>Step 5: Check Error and Exception Messages for Data Leakage</h3>
 <pre><code class="language-dql">// Audit error messages for potential data leakage
 fetch spans, from:-1h
 | filter span.status_code == &quot;error&quot;
@@ -323,6 +323,16 @@ fetch spans, from:-1h
 | fields dt.service.name,
          span.name,
          span.status_message
+| limit 20
+</code></pre>
+<pre><code class="language-dql">// Exception messages are span events (exception.message), not span.status_message.
+// Validation tenant, 12/10/2026, 1 h: 5,581 spans carried an exception event; 5 error spans had a status message.
+fetch spans, from:-1h
+| filter iAny(span.events[][span_event.name] == &quot;exception&quot;)
+| expand ev = span.events
+| filter ev[span_event.name] == &quot;exception&quot;
+| summarize {occurrences = count()}, by:{dt.service.name, message = ev[exception.message]}
+| sort occurrences desc
 | limit 20
 </code></pre>
 <h3>Summary: Which Fields Contain Potentially Sensitive Data?</h3>

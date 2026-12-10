@@ -1,6 +1,6 @@
 # OPIPE-99: Best Practice Summary
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 Recommended starting settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -30,7 +30,7 @@ Recommended starting settings for OpenPipeline beyond logs — spans, metrics, e
 | Never leave >20% of volume on the default route | Target 0% in the default bucket for production environments | Critical |
 | Route ordering: most specific first | Security/audit → application → infrastructure → API-ingested → default catch-all | Critical |
 | Configure each scope independently | Logs, Spans, Metrics, Events, Business Events, Security Events, and the other configuration scopes — changes in one scope have zero effect on others | Recommended |
-| Know the fixed stage order | Ingest → Routing → pipeline → Storage. Inside the pipeline the stage sequence is fixed: Processing (mask, drop, transform) → Smartscape node → Smartscape edge → Permission → Product allocation → Cost allocation → Bucket assignment → Metric extraction → Davis → Data extraction | Critical |
+| Know the fixed stage order | Ingest → Routing → pipeline → Storage. Inside the pipeline the stage sequence is fixed: Processing (mask, drop, transform) → Smartscape node → Smartscape edge → Permission → Product allocation → Cost allocation → Bucket assignment → Metric extraction → Alerts (Davis before SaaS 1.351, staged rollout) → Data extraction | Critical |
 | Know the default bucket retention | Built-in buckets; on the validation tenant `default_logs` keeps 35 days and `default_spans` 10 days — read yours with `fetch dt.system.buckets` | Recommended |
 | Audit default bucket percentage weekly | `countIf(dt.system.bucket == "default_logs")/count()` — CRITICAL if >80%, WARNING if >50% | Critical |
 | Check pipeline count per scope | `countDistinct(dt.openpipeline.pipelines)` — as a community rule of thumb, 3+ for logs and 2+ for spans | Recommended |

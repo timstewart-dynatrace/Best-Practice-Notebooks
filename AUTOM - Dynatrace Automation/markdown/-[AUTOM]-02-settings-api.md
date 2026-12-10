@@ -1,6 +1,6 @@
 # AUTOM-02: Settings API
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/05/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/10/2026
 
 The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.
 
@@ -363,7 +363,7 @@ curl -X PUT "https://{tenant}.live.dynatrace.com/api/v2/settings/objects/{object
   }'
 ```
 
-`updateToken` is optional but worth sending. The key-concepts page says the API *"generates and returns it with every retrieval request"*, but also that *"Responses don't include updateToken by default"*; if a response lacks it, request it explicitly (`fields=objectId,value,scope,updateToken`). With it, the update (or delete) only proceeds if nobody changed the object since you fetched it. Without it the change is applied unconditionally. The PUT reference notes that the read scope is required as well as the write scope.
+`updateToken` is optional but worth sending. The key-concepts page says the API *"generates and returns it with every retrieval request"*, but also that *"Responses don't include updateToken by default"*; if a response lacks it, request it explicitly (`fields=objectId,value,scope,updateToken`). With it, the update (or delete) only proceeds if nobody changed the object since you fetched it. Without it the change is applied unconditionally. The PUT reference names only the write scope (`settings.write`); the GET that supplies the `updateToken` needs the read scope (`settings.read`), so a token used for this read-then-update pattern carries both.
 
 ### Delete an Object
 
@@ -389,7 +389,7 @@ curl -X POST "https://{tenant}.live.dynatrace.com/api/v2/settings/objects" \
 
 Each object in the batch is processed independently and gets its own status `code` in the response array — check every item rather than the top-level status. **A partially failed batch is not rolled back:** the items that succeeded stay created.
 
-> <sub>**Sources:** [Settings API key concepts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/key-concepts) — *"Including it on a subsequent update or delete means the operation only proceeds if the object hasn't changed since you last fetched it"*; *"A partially failed batch does not roll back successful items."* [Settings API - PUT an object (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/put-object) — *"The settings.read scope is required as well."*</sub>
+> <sub>**Sources:** [Settings API key concepts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/key-concepts) — *"Including it on a subsequent update or delete means the operation only proceeds if the object hasn't changed since you last fetched it"*; *"A partially failed batch does not roll back successful items."* [Settings API - PUT an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-object-id-put) — *"To execute this request, you need an access token with `settings.write` scope."* [Settings API - GET an object (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-object-id-get) — *"To execute this request, you need an access token with `settings.read` scope."*</sub>
 
 ---
 

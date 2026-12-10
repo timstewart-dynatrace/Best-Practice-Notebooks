@@ -1,6 +1,6 @@
 # OPLOGS-08: Security & Data Protection
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Sensitive Data Discovery, Masking, and Compliance
 This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.
@@ -85,11 +85,11 @@ fetch logs, from: now() - 1h
 ```dql
 // Search for potential API keys or tokens
 fetch logs, from: now() - 1h
-| filter contains(content, "key=") 
-        OR contains(content, "token=")
-        OR contains(content, "api_key")
-        OR contains(content, "apikey")
-        OR contains(content, "secret")
+| filter contains(content, "key=", caseSensitive: false) 
+        OR contains(content, "token=", caseSensitive: false)
+        OR contains(content, "api_key", caseSensitive: false)
+        OR contains(content, "apikey", caseSensitive: false)
+        OR contains(content, "secret", caseSensitive: false)
 | fieldsAdd content_preview = substring(content, from: 0, to: 120)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
@@ -122,9 +122,9 @@ fetch logs, from: now() - 1h
 ```dql
 // Search for password-related entries (should never be logged!)
 fetch logs, from: now() - 1h
-| filter contains(content, "password")
-        OR contains(content, "passwd")
-        OR contains(content, "pwd=")
+| filter contains(content, "password", caseSensitive: false)
+        OR contains(content, "passwd", caseSensitive: false)
+        OR contains(content, "pwd=", caseSensitive: false)
 | fieldsAdd content_preview = substring(content, from: 0, to: 100)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
@@ -251,10 +251,10 @@ Monitor logs for security-relevant events.
 ```dql
 // Authentication-related logs
 fetch logs, from: now() - 1h
-| filter contains(content, "login")
-        OR contains(content, "auth")
-        OR contains(content, "signin")
-        OR contains(content, "logout")
+| filter contains(content, "login", caseSensitive: false)
+        OR contains(content, "auth", caseSensitive: false)
+        OR contains(content, "signin", caseSensitive: false)
+        OR contains(content, "logout", caseSensitive: false)
 // Group on a normalized signature (UUIDs, then digits collapsed); the raw prefix starts with a timestamp
 | fieldsAdd msg_sig = substring(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "[0-9]+", replacement: "#"), from: 0, to: 100)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
@@ -266,8 +266,8 @@ fetch logs, from: now() - 1h
 ```dql
 // Failed authentication attempts
 fetch logs, from: now() - 1h
-| filter (contains(content, "failed") OR contains(content, "denied") OR contains(content, "unauthorized"))
-        AND (contains(content, "login") OR contains(content, "auth") OR contains(content, "access"))
+| filter (contains(content, "failed", caseSensitive: false) OR contains(content, "denied", caseSensitive: false) OR contains(content, "unauthorized", caseSensitive: false))
+        AND (contains(content, "login", caseSensitive: false) OR contains(content, "auth", caseSensitive: false) OR contains(content, "access", caseSensitive: false))
 | fieldsAdd content_preview = substring(content, from: 0, to: 120)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
@@ -281,10 +281,10 @@ fetch logs, from: now() - 1h
 // loglevel == "ERROR" alone misses SEVERE and the rest
 fetch logs, from: now() - 24h
 | filter status == "ERROR"
-| filter contains(content, "security")
-        OR contains(content, "unauthorized")
-        OR contains(content, "forbidden")
-        OR contains(content, "denied")
+| filter contains(content, "security", caseSensitive: false)
+        OR contains(content, "unauthorized", caseSensitive: false)
+        OR contains(content, "forbidden", caseSensitive: false)
+        OR contains(content, "denied", caseSensitive: false)
 | makeTimeseries {security_errors = count()}, interval: 30m
 ```
 
@@ -345,10 +345,10 @@ fetch logs, from: now() - 24h
 ```dql
 // Permission-related events
 fetch logs, from: now() - 24h
-| filter contains(content, "permission")
-        OR contains(content, "role")
-        OR contains(content, "privilege")
-        OR contains(content, "rbac")
+| filter contains(content, "permission", caseSensitive: false)
+        OR contains(content, "role", caseSensitive: false)
+        OR contains(content, "privilege", caseSensitive: false)
+        OR contains(content, "rbac", caseSensitive: false)
 | fieldsAdd content_preview = substring(content, from: 0, to: 100)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {content_preview, k8s.namespace.name}
@@ -387,8 +387,8 @@ fetch logs, from: now() - 1h
 | summarize {
     total = count(),
     with_email_pattern = countIf(contains(content, "@")),
-    with_key_pattern = countIf(contains(content, "key=") OR contains(content, "token=")),
-    with_password_ref = countIf(contains(content, "password") OR contains(content, "passwd"))
+    with_key_pattern = countIf(contains(content, "key=", caseSensitive: false) OR contains(content, "token=", caseSensitive: false)),
+    with_password_ref = countIf(contains(content, "password", caseSensitive: false) OR contains(content, "passwd", caseSensitive: false))
   }
 | fieldsAdd email_exposure_pct = round((with_email_pattern * 100.0) / total, decimals: 2)
 | fieldsAdd key_exposure_pct = round((with_key_pattern * 100.0) / total, decimals: 2)
@@ -430,9 +430,9 @@ The patterns are DPL, not regex; `<<(…)` is a lookbehind, so the key name stay
 fetch logs, from: now() - 1h
 | summarize {
     total_logs = count(),
-    security_events = countIf(contains(content, "security") OR contains(content, "auth")),
-    failed_events = countIf(contains(content, "failed") OR contains(content, "denied")),
-    potential_pii = countIf(contains(content, "@") OR contains(content, "password"))
+    security_events = countIf(contains(content, "security", caseSensitive: false) OR contains(content, "auth", caseSensitive: false)),
+    failed_events = countIf(contains(content, "failed", caseSensitive: false) OR contains(content, "denied", caseSensitive: false)),
+    potential_pii = countIf(contains(content, "@") OR contains(content, "password", caseSensitive: false))
   }
 | fieldsAdd security_event_rate = round((security_events * 100.0) / total_logs, decimals: 2)
 | fieldsAdd failure_rate = round((failed_events * 100.0) / total_logs, decimals: 2)
@@ -458,7 +458,7 @@ In this notebook, you learned:
 ## ➡️ Next Steps
 Continue to **OPLOGS-99: Best Practice Summary** for the consolidated settings.
 
-🆕 **New Addition (March 2026):** OpenPipeline processes more than logs. To extend these concepts to spans, metrics, and events, continue to **OPIPE-01: OpenPipeline as a Multi-Scope Platform**.
+OpenPipeline processes more than logs. To extend these concepts to spans, metrics, and events, continue to **OPIPE-01: OpenPipeline as a Multi-Scope Platform**.
 
 ---
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-09: Toolchain Reference &amp; End-to-End Runbook</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The master reference for the open-source toolchain that powers every preceding notebook in this series. This deep dive covers how <code>Dynatrace-NewRelic</code>, <code>nrql-engine</code>, and <code>nrql-translator</code> fit together, how to operate the orchestrating CLI, the configuration surface, the export formats (Monaco v2 YAML, Terraform HCL), and a complete end-to-end runbook.</p>
@@ -300,10 +300,8 @@ cp .env.example .env
 <blockquote>
 <p><strong>Future home note:</strong> The <code>nrql-engine</code> underlying this orchestrator is planned to relocate to the <a href="https://github.com/dynatrace-dma"><code>dynatrace-dma</code></a> (<strong>Dynatrace Migration Assistant</strong>) organization, joining the existing <code>splunk-to-dynatrace</code> and <code>datadog-to-dynatrace</code> repos. Track that org for the official Dynatrace-supported install going forward.</p>
 </blockquote>
-<h3>Required NR API Token Scopes</h3>
-<ul>
-<li><code>read:dashboards</code>, <code>read:alerts</code>, <code>read:nrql</code>, <code>read:synthetics</code>, <code>read:slo</code>, <code>read:workloads</code>, <code>read:logs</code></li>
-</ul>
+<h3>Required New Relic API key</h3>
+<p>Use a New Relic <strong>user key</strong> (<code>NEW_RELIC_API_KEY</code> below). New Relic documents no per-key scopes for user keys; the key carries its user's access. Create it as a user who can read the dashboards, alerts, synthetics, SLOs, workloads and logs you are migrating.</p>
 <h3>Required DT API Token Scopes</h3>
 <p>From the tool's <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/token-scopes.md">token scopes reference (migration utilities GitHub)</a>:</p>
 <table>
@@ -353,6 +351,9 @@ LOG_LEVEL=INFO
 </code></pre>
 <p><code>audit-slos</code> additionally reads <code>DYNATRACE_OAUTH_TOKEN</code> from the environment and exits without it.</p>
 <p>Settings are loaded via Pydantic; missing required values fail fast with descriptive errors.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/">New Relic API keys (New Relic docs)</a> — <em>&quot;A user key is tied to a specific New Relic user and cannot be transferred.&quot;</em>, read 12/10/2026. <strong>Derived:</strong> the page describes user-key access through the user and lists no scopes for user keys.</sub></p>
+</blockquote>
 <p><a id="cli"></a></p>
 <h2>3. <code>migrate.py</code> CLI Reference</h2>
 <h3>Subcommand inventory (post-Phase-24)</h3>

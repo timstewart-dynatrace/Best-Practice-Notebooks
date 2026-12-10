@@ -1,6 +1,6 @@
 # NRLC-02: NRQL → DQL Translation
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 2 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 2 of 9 | **Created:** April 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -136,7 +136,6 @@ For environments where SVG doesn't render
 - `funnel()` — multi-stage; emitted as one `countIf()` per step, with conversion rates and a compiler warning
 
 **Not supported:**
-- `cohort()` — retention analysis is a different DT capability (Dynatrace Intelligence or custom DQL)
 - Custom event types not present in DT (manual mapping required)
 - Some metric streaming integrations — routed through OneAgent or OTLP instead
 
@@ -312,7 +311,6 @@ The compiler picks the `fetch` source from a built-in lookup. There is no CLI fl
 | `histogram(field, ...)` | `summarize ..., by:{bin(field, N)}` | bucket-based; on a duration use a duration width, e.g. `bin(duration, 100ms)` (`bin` has no `width:` parameter) |
 | `apdex(field, t:N)` | `countIf()` buckets, with a compiler warning; check the threshold | DT uses Apdex via Dynatrace Intelligence or custom DQL |
 | `funnel(...)` | one `countIf()` per step, with a compiler warning | manual review |
-| `cohort(...)` | unsupported | use Dynatrace Intelligence or custom DQL |
 
 <a id="time-mapping"></a>
 ## 8. Time Expression Mapping

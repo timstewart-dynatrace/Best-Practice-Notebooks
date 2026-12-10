@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <p>Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.</p>
 <hr />
@@ -515,7 +515,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Monitor failed auth attempts</td>
-<td><code>(contains(content, &quot;failed&quot;) OR contains(content, &quot;denied&quot;)) AND (contains(content, &quot;login&quot;) OR contains(content, &quot;auth&quot;))</code> at 30-min intervals</td>
+<td><code>(contains(content, &quot;failed&quot;, caseSensitive: false) OR contains(content, &quot;denied&quot;, caseSensitive: false)) AND (contains(content, &quot;login&quot;, caseSensitive: false) OR contains(content, &quot;auth&quot;, caseSensitive: false))</code> at 30-min intervals</td>
 <td>Critical</td>
 </tr>
 </tbody>

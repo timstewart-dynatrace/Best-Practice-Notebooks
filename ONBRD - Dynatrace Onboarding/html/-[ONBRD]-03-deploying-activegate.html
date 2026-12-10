@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-03: Deploying ActiveGate</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Your Network Gateway to Dynatrace</h2>
 <p>ActiveGate is a lightweight component that routes traffic between your infrastructure and Dynatrace. This notebook covers when you need ActiveGate, how many to deploy, where to place them, and installation steps - including comprehensive Kubernetes deployment options.</p>
@@ -1055,7 +1055,7 @@ Invoke-WebRequest -Uri &quot;https://{tenant-id}.live.dynatrace.com/api/v1/deplo
 .\Dynatrace-ActiveGate.exe
 </code></pre>
 <blockquote>
-<p><strong>Latest Dynatrace deployment API (SaaS 1.343, rollout from 07/14/2026):</strong> the ActiveGate deployment REST API is generally available — <em>&quot;now enabled by default and available via the platform domain&quot;</em> — and supports <strong>platform tokens</strong> with fine-grained OAuth scopes. The classic <code>/api/v1/deployment/installer/gateway/...</code> endpoints used above carry no deprecation notice on their reference page, and SaaS 1.343 says the gateway <code>latest</code> endpoints <em>&quot;honor the configured target version too&quot;</em>. Source: <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-343">What's new in Dynatrace SaaS 1.343 (DT docs)</a>.</p>
+<p><strong>Latest Dynatrace deployment API (SaaS 1.343, rollout from 07/14/2026):</strong> the ActiveGate deployment REST API is generally available — <em>&quot;now enabled by default and available via the platform domain&quot;</em> — and supports <strong>platform tokens</strong> with fine-grained OAuth scopes. SaaS 1.343 deprecates the classic <code>/api/v1/deployment/installer/gateway/...</code> endpoints used above: <em>&quot;We've deprecated the ActiveGate deployment API, which includes endpoints such as /api/v1/deployment/installer/gateway and /api/v1/deployment/installer/gateway/connectionInfo. Use the Latest Dynatrace deployment API instead.&quot;</em> The same note says the gateway <code>latest</code> endpoints <em>&quot;honor the configured target version too&quot;</em>. Plan new automation on the Latest Dynatrace deployment API. Source: <a href="https://docs.dynatrace.com/latest/news/saas/sprint-343">What's new in Dynatrace SaaS 1.343 (DT docs)</a>.</p>
 </blockquote>
 <h3>Container Deployment</h3>
 <p>Dynatrace documents a containerized ActiveGate only <em>&quot;using a StatefulSet on Kubernetes/OpenShift&quot;</em> — see <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/activegate-in-container">ActiveGate container image (DT docs)</a> and section 7 below. A standalone <code>docker run</code> / Podman ActiveGate is not a documented deployment; use the Linux or Windows installer on a VM instead.</p>

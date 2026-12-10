@@ -1,6 +1,6 @@
 # SPANS-06: Security Analysis with Spans
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 6 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Protecting Distributed Traces and Ensuring Compliance
 This notebook demonstrates how to use span data for security analysis, audit for sensitive data exposure, and ensure compliance with regulations.
@@ -154,7 +154,7 @@ fetch spans, from:-1h
 | limit 20
 ```
 
-### Step 5: Check Error Messages for Data Leakage
+### Step 5: Check Error and Exception Messages for Data Leakage
 
 ```dql
 // Audit error messages for potential data leakage
@@ -164,6 +164,18 @@ fetch spans, from:-1h
 | fields dt.service.name,
          span.name,
          span.status_message
+| limit 20
+```
+
+```dql
+// Exception messages are span events (exception.message), not span.status_message.
+// Validation tenant, 12/10/2026, 1 h: 5,581 spans carried an exception event; 5 error spans had a status message.
+fetch spans, from:-1h
+| filter iAny(span.events[][span_event.name] == "exception")
+| expand ev = span.events
+| filter ev[span_event.name] == "exception"
+| summarize {occurrences = count()}, by:{dt.service.name, message = ev[exception.message]}
+| sort occurrences desc
 | limit 20
 ```
 

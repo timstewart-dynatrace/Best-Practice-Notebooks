@@ -1,6 +1,6 @@
 # OPLOGS-04: Buckets & Data Governance
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/06/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Strategic Storage Management for OpenPipeline Logs
 This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.
@@ -124,11 +124,11 @@ fetch logs, from: now() - 24h
 ```dql
 // Identify audit/security logs for specialized bucket
 fetch logs, from: now() - 24h
-| filter contains(content, "auth")
-        OR contains(content, "login")
-        OR contains(content, "logout")
-        OR contains(content, "permission")
-        OR contains(content, "access")
+| filter contains(content, "auth", caseSensitive: false)
+        OR contains(content, "login", caseSensitive: false)
+        OR contains(content, "logout", caseSensitive: false)
+        OR contains(content, "permission", caseSensitive: false)
+        OR contains(content, "access", caseSensitive: false)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {k8s.namespace.name, loglevel}
 | sort count desc
@@ -293,11 +293,11 @@ ALLOW storage:logs:read WHERE storage:bucket-name="audit_logs";
 ```dql
 // Identify sensitive data patterns for access control planning
 fetch logs, from: now() - 24h
-| filter contains(content, "password")
-        OR contains(content, "secret")
-        OR contains(content, "token")
-        OR contains(content, "api_key")
-        OR contains(content, "credential")
+| filter contains(content, "password", caseSensitive: false)
+        OR contains(content, "secret", caseSensitive: false)
+        OR contains(content, "token", caseSensitive: false)
+        OR contains(content, "api_key", caseSensitive: false)
+        OR contains(content, "credential", caseSensitive: false)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count()}, by: {dt.system.bucket, k8s.namespace.name}
 | sort count desc
@@ -454,8 +454,10 @@ fetch logs, from: now() - 24h
 1. **Don't put everything in default bucket** - defeats purpose
 2. **Don't set uniform retention** - wastes storage on low-value data
 3. **Don't ignore bucket metrics** - monitor distribution
-4. **Don't create too many buckets** - complexity overhead
+4. **Don't create more buckets than you can operate** - up to 250 custom buckets are allowed by default (default buckets don't count, and more capacity can be requested), so the limit is rarely the constraint; operability is
 5. **Don't skip access controls** - security risk
+
+> <sub>**Sources:** [partition-data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"you can configure up to 250 custom buckets by default"*, *"default buckets don't count against this limit"*, *"you can request additional capacity"*</sub>
 
 ```dql
 // Weekly bucket health check query

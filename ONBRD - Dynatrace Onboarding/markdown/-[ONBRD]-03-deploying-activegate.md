@@ -1,6 +1,6 @@
 # ONBRD-03: Deploying ActiveGate
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Your Network Gateway to Dynatrace
 ActiveGate is a lightweight component that routes traffic between your infrastructure and Dynatrace. This notebook covers when you need ActiveGate, how many to deploy, where to place them, and installation steps - including comprehensive Kubernetes deployment options.
@@ -419,7 +419,7 @@ Invoke-WebRequest -Uri "https://{tenant-id}.live.dynatrace.com/api/v1/deployment
 .\Dynatrace-ActiveGate.exe
 ```
 
-> **Latest Dynatrace deployment API (SaaS 1.343, rollout from 07/14/2026):** the ActiveGate deployment REST API is generally available — *"now enabled by default and available via the platform domain"* — and supports **platform tokens** with fine-grained OAuth scopes. The classic `/api/v1/deployment/installer/gateway/...` endpoints used above carry no deprecation notice on their reference page, and SaaS 1.343 says the gateway `latest` endpoints *"honor the configured target version too"*. Source: [What's new in Dynatrace SaaS 1.343 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-343).
+> **Latest Dynatrace deployment API (SaaS 1.343, rollout from 07/14/2026):** the ActiveGate deployment REST API is generally available — *"now enabled by default and available via the platform domain"* — and supports **platform tokens** with fine-grained OAuth scopes. SaaS 1.343 deprecates the classic `/api/v1/deployment/installer/gateway/...` endpoints used above: *"We've deprecated the ActiveGate deployment API, which includes endpoints such as /api/v1/deployment/installer/gateway and /api/v1/deployment/installer/gateway/connectionInfo. Use the Latest Dynatrace deployment API instead."* The same note says the gateway `latest` endpoints *"honor the configured target version too"*. Plan new automation on the Latest Dynatrace deployment API. Source: [What's new in Dynatrace SaaS 1.343 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-343).
 
 ### Container Deployment
 

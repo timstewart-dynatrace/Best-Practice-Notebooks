@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-03: Trace Analysis &amp; Troubleshooting</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Root Cause Analysis with Distributed Traces</h2>
 <p>This notebook teaches systematic approaches to troubleshoot issues using span data. You'll learn to identify error patterns, analyze latency, and trace problems to their root cause.</p>
@@ -481,6 +481,9 @@ fetch spans, from:-1h
 | limit 20
 </code></pre>
 <pre><code class="language-dql">// Time spent per span kind (where is time going?)
+// sum(duration) is INCLUSIVE time: a span's duration includes the child calls it waits on,
+// so a caller is credited with its callees' time as well. Use it to rank where time is
+// spent, not as each service's own (self) time.
 fetch spans, from:-1h
 | summarize {
     total_time_ms = sum(duration) / 1ms,

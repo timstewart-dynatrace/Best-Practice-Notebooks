@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-01: Introduction - Why Migrate from Management Zones</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 2 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 2 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces the migration from <strong>Management Zones (MZs)</strong> in classic Dynatrace to the modern <strong>Policies, Boundaries, and Segments</strong> framework. Understanding why this migration is necessary and what benefits it brings is essential for planning a successful transition.</p>
@@ -236,7 +236,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>Rule-based assignment to entities</td>
-<td>Rules referencing other zones <em>&quot;can greatly delay management-zone assignment&quot;</em>; all rules share a limit of <em>&quot;100,000 conditions&quot;</em> per environment</td>
+<td>Rules referencing other zones <em>&quot;can greatly delay management-zone assignment&quot;</em>; rules share a limit of <em>&quot;100,000 conditions&quot;</em> per environment (the page's limits list excludes entity-selector rules from it)</td>
 </tr>
 <tr>
 <td>Not compatible with Grail</td>
@@ -249,7 +249,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules">Management-zone rules (DT docs)</a> — <em>&quot;100,000 conditions for all management-zone rules taken together.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules">Management-zone rules (DT docs)</a> — <em>&quot;100,000 conditions for all management-zone rules taken together (does not apply to entity selector rules )&quot;</em>; <em>&quot;100,000 conditions for all rules taken together per environment.&quot;</em></sub></p>
 </blockquote>
 <h3>The New Platform Architecture</h3>
 <p>The latest Dynatrace platform uses <strong>Grail</strong> as its data lakehouse. Grail:</p>

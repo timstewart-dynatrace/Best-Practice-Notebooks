@@ -1,6 +1,6 @@
 # CLOUD-06: GCP Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -256,8 +256,6 @@ Cloud Logging does not push to Dynatrace directly. Every GCP log path starts at 
 
 For the Clouds-app connection, follow the log setup in the connection's onboarding flow.
 
-> **SaaS 1.351 (rollout started 11/11/2026, staged — verify it has reached your tenant):** Dynatrace-provided OpenPipeline log parsers for three Google Cloud log types — **Cloud Audit Logs**, **GKE logs** and **Cloud Run**. The release note does not say which ingest path's records they apply to or which fields they write. Until that is documented, the field list in *Find GCP Logs in Grail* below — the fields `dynatrace-gcp-monitor` writes — stays the working reference. Inspect one parsed record before you build queries on new field names.
-
 ### Sink Design Rules
 
 | Rule | Consequence |
@@ -317,7 +315,6 @@ If these return nothing, check in order: the sink's writer identity has `roles/p
 > - <sub>[LogSink REST reference (Google Cloud)](https://docs.cloud.google.com/logging/docs/reference/v2/rest/v2/projects.sinks) — *"Until you grant this identity write-access to the destination, log entry exports from this sink will fail."*</sub>
 > - <sub>[Routing and storage overview (Google Cloud)](https://docs.cloud.google.com/logging/docs/routing/overview) — *"You can't modify or delete the _Required log sink."*</sub>
 > - <sub>[Pub/Sub pricing (Google Cloud)](https://cloud.google.com/pubsub/pricing) — *"Pub/Sub service charges are based on usage (the number of published, delivered, or stored bytes)."*</sub>
-> - <sub>[SaaS 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"Rollout start: November 11, 2026"*; *"Dynatrace now provides log parsers for the following Google Cloud logs:"* Google Cloud Audit Logs, Google Kubernetes Engine (GKE) logs, Cloud Run</sub>
 > - <sub>**Derived:** the log-field list and the audit attributes come from the monitor's log-processing configuration (`src/config_logs`) in the repository above.</sub>
 
 <a id="gke-monitoring"></a>
