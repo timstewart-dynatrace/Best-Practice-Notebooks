@@ -1,6 +1,6 @@
 # S2S-06: Step 6 — Integrate: Cloud, Dashboards, and Workflows
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -364,7 +364,7 @@ Synthetic monitors are imported via Monaco but require post-import validation fo
 
 | Location Type | Migration Notes |
 |--------------|------------------|
-| **Public locations** | Global — same location IDs across tenants. Port as-is. |
+| **Public locations** | Before porting, confirm on the target that every public location a monitor uses is listed by `GET /api/v2/synthetic/locations?type=PUBLIC` ([get-all-locations (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic-v2/synthetic-locations-v2/get-all-locations): *"Lists all synthetic locations (both public and private) available for your environment"*). Remap any location ID that is not listed. |
 | **Private locations** | Tenant-specific. Deploy new private location AG in target tenant. |
 
 ### Private Location Migration

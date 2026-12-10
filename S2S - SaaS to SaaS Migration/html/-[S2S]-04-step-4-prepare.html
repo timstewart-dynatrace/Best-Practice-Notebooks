@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-04: Step 4 — Prepare: Export and Pre-Stage</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With the target tenant architecture designed (Step 3), this step builds the foundation. Preparation is the longest step in any SaaS-to-SaaS migration — it involves exporting configuration from the source tenant, provisioning the target tenant, deploying IAM, installing ActiveGates, preparing Kubernetes operators, and freezing the source tenant to prevent drift during execution.</p>
@@ -413,7 +413,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Cloud monitoring on the target</strong></td>
 <td>Azure Cloud Platform Monitoring (Clouds app) as documented</td>
-<td><strong>Open question:</strong> the Azure Native page is labelled Dynatrace Classic and says nothing about Azure Cloud Platform Monitoring or the Clouds app on an environment it creates. SaaS 1.352 (staged rollout from 12/01/2026) says a new Azure Native environment <em>&quot;now uses the latest Dynatrace Azure Cloud Platform Monitoring&quot;</em>; it does not mention the Clouds app. Until 1.352 has reached your tenant, confirm with Dynatrace before choosing this path</td>
+<td><strong>Open question:</strong> the Azure Native page is labelled Dynatrace Classic and says nothing about Azure Cloud Platform Monitoring or the Clouds app on an environment it creates. SaaS 1.352 (staged rollout from 12/01/2026) says a new Azure Native environment <em>&quot;now uses the latest Dynatrace Azure Cloud Platform Monitoring&quot;</em> and that <em>&quot;The Clouds app shows an inventory of your Azure resources across every subscription you connect.&quot;</em> Until 1.352 has reached your tenant, confirm with Dynatrace before choosing this path</td>
 </tr>
 </tbody>
 </table>
@@ -767,7 +767,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 <tr>
 <td>2</td>
 <td>Create Kubernetes secret for target tenant</td>
-<td><code>kubectl create secret generic dynakube-target --from-literal=apiToken=&lt;token&gt; --from-literal=dataIngestToken=&lt;token&gt;</code></td>
+<td><code>kubectl -n dynatrace create secret generic dynakube-target --from-literal=apiToken=&lt;token&gt; --from-literal=dataIngestToken=&lt;token&gt;</code></td>
 </tr>
 <tr>
 <td>3</td>
@@ -829,7 +829,7 @@ helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
 <p><strong>Do not apply the DynaKube CR yet.</strong> Applying it now would cause agents to start reporting to the target tenant before configuration is imported. Wait for Step 5. The Helm chart installs the Operator only — the tenant URL and tokens live in the DynaKube CR and its secret, not in Helm values.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions-classic">tokens-permissions-classic (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions-classic">tokens-permissions-classic (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-dto-to-tenant">migrate-dto-to-tenant (DT docs)</a> — <em>&quot;kubectl -n dynatrace create secret generic dynakube&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="configuration-freeze"></a></p>
 <h2>6. Configuration Freeze</h2>

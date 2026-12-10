@@ -1,6 +1,6 @@
 # S2S-04: Step 4 — Prepare: Export and Pre-Stage
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -102,7 +102,7 @@ There are two ways to get an Azure-hosted target:
 | **Account and environment** | A new environment, set up with your account team (settle with them how it relates to your existing account) | *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."* The Azure user who creates the first resource *"becomes the owner of the Dynatrace account"* |
 | **Region** | Chosen with the account team | *"The Dynatrace environment is created in the same Azure region in which you create the Dynatrace resource."* |
 | **Identity** | SAML SSO — Microsoft Entra ID is a documented IdP | *"Enable SSO through Azure Active Directory"*; *"The integration works across a single Entra ID environment."* |
-| **Cloud monitoring on the target** | Azure Cloud Platform Monitoring (Clouds app) as documented | **Open question:** the Azure Native page is labelled Dynatrace Classic and says nothing about Azure Cloud Platform Monitoring or the Clouds app on an environment it creates. SaaS 1.352 (staged rollout from 12/01/2026) says a new Azure Native environment *"now uses the latest Dynatrace Azure Cloud Platform Monitoring"*; it does not mention the Clouds app. Until 1.352 has reached your tenant, confirm with Dynatrace before choosing this path |
+| **Cloud monitoring on the target** | Azure Cloud Platform Monitoring (Clouds app) as documented | **Open question:** the Azure Native page is labelled Dynatrace Classic and says nothing about Azure Cloud Platform Monitoring or the Clouds app on an environment it creates. SaaS 1.352 (staged rollout from 12/01/2026) says a new Azure Native environment *"now uses the latest Dynatrace Azure Cloud Platform Monitoring"* and that *"The Clouds app shows an inventory of your Azure resources across every subscription you connect."* Until 1.352 has reached your tenant, confirm with Dynatrace before choosing this path |
 
 A consideration the docs do not settle, raised here as a softened recommendation: in community practice, the choice between the two paths is mostly **commercial** — a new account (Azure Native) means a separate account structure, a separate IAM and account-management surface, and consumption billed through Azure rather than your existing DPS agreement. Bring your Dynatrace account team and your Azure commercial owner into the decision together, and settle how the source environment's commitment and the target's consumption overlap during the migration window.
 
@@ -356,7 +356,7 @@ For environments running Kubernetes, the Dynatrace Operator must be configured t
 | Step | Action | Notes |
 |------|--------|-------|
 | 1 | Generate an Operator token and a Data Ingest token in the target tenant | Use the token templates *Kubernetes: Dynatrace Operator* and *Kubernetes: Data Ingest*, which add the required scopes. The Operator token includes the **PaaS - Installer (Installer download)** scope (*"Manages OneAgent and ActiveGate lifecycle."*); `entities.read` is *"No longer required with Dynatrace Operator version v1.7.0+"* |
-| 2 | Create Kubernetes secret for target tenant | `kubectl create secret generic dynakube-target --from-literal=apiToken=<token> --from-literal=dataIngestToken=<token>` |
+| 2 | Create Kubernetes secret for target tenant | `kubectl -n dynatrace create secret generic dynakube-target --from-literal=apiToken=<token> --from-literal=dataIngestToken=<token>` |
 | 3 | Save the running source CR for rollback, then prepare the target CR | `kubectl get dynakube dynakube -n dynatrace -o yaml > dynakube-source.yaml`. Do **not** apply the target CR yet — wait for Step 5 |
 | 4 | Validate Helm chart version compatibility | Target tenant cluster version must support the operator version |
 
@@ -411,7 +411,7 @@ helm upgrade dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operato
 
 > **Do not apply the DynaKube CR yet.** Applying it now would cause agents to start reporting to the target tenant before configuration is imported. Wait for Step 5. The Helm chart installs the Operator only — the tenant URL and tokens live in the DynaKube CR and its secret, not in Helm values.
 
-> <sub>**Sources:** [tokens-permissions-classic (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions-classic).</sub>
+> <sub>**Sources:** [tokens-permissions-classic (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/tokens-permissions/tokens-permissions-classic), [migrate-dto-to-tenant (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/migrate-dto-to-tenant) — *"kubectl -n dynatrace create secret generic dynakube"*.</sub>
 
 <a id="configuration-freeze"></a>
 ## 6. Configuration Freeze

@@ -103,7 +103,11 @@ In community practice, accountability dashboards group by team or by namespace o
 
 For organizations subject to specific compliance regimes (PCI DSS, HIPAA, ISO 27001, DORA — all SPM standards; SOC 2 is not one, so map it through your own control matrix), in community practice the dashboard view that matters is *percent of controls in compliance* by framework, not total finding counts.
 
+Beyond the SPM standards, Dynatrace provides the Compliance Assistant app ([compliance-assistant (DT docs)](https://docs.dynatrace.com/latest/observe/business-observability/compliance-assistant)): *"Gain real-time visibility into compliance risks with regulations and certifications out-of-the-box."* For DORA, its setup has you *"Select all compliance-critical business processes relevant to your compliance framework, such as CIFs for DORA"*.
+
 Pick the primary framework (one) for governance reporting and use the others as secondary views — community guidance is that cross-framework rollups mislead because the same finding lands in multiple frameworks; verify against your audit regime.
+
+> <sub>**Sources:** [compliance-assistant (DT docs)](https://docs.dynatrace.com/latest/observe/business-observability/compliance-assistant).</sub>
 
 > <sub>**Sources:** [Security Posture Management (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/spm) — *"Automated assessments against supported compliance standards"* (re-read 09/28/2026).</sub>
 

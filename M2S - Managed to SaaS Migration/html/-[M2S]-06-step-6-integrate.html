@@ -791,6 +791,7 @@ fetch dt.davis.problems, from:-7d
 </tr>
 </tbody>
 </table>
+<p>This table covers classic cloud integrations. Dynatrace also documents an upgrade from classic to new cloud connections in the Clouds app (<a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections">Upgrade from classic to latest cloud connections (DT docs)</a>): <em>&quot;New connections add their own authentication and don't reuse the classic credentials&quot;</em>, and <em>&quot;Metric keys for cloud resources change&quot;</em>. The two queries below use the key format that page gives for new connections (<code>cloud.aws.&lt;service&gt;.&lt;metric&gt;.By.&lt;dimension&gt;</code> and <code>cloud.azure.&lt;namespace&gt;.&lt;metric&gt;</code>). To see which connection feeds them, add <code>by:{dt.da.source}</code>: new connections report <code>aws-metric-poller</code> or <code>azure-metric-poller</code>.</p>
 <p>After reconfiguring cloud integrations, verify metrics are flowing:</p>
 <pre><code class="language-dql">// Verify AWS cloud metrics are flowing after integration reconfiguration
 //
