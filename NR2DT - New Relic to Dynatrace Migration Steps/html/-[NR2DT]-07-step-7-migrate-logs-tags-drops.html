@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-07: Step 7 — Migrate Logs, Tags &amp; Drop Rules</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> complete Wave 5 — reconfigure log forwarders to ship to Dynatrace, apply OpenPipeline parsing/drop/enrichment rules, and confirm cost-optimization patterns are working.</p>
@@ -250,7 +250,9 @@ python3 migrate.py migrate --list-components
 <p><a id="validate"></a></p>
 <h2>3. Validate Volumes and Drops</h2>
 <h3>Volume parity</h3>
-<pre><code>fetch logs, from:-1d
+<pre><code class="language-dql">// Reads a full day of logs: ~53 GB scanned per run on the validation tenant (12/10/2026).
+// Scope with fetch logs, bucket:{&quot;&lt;bucket&gt;&quot;} to cut it.
+fetch logs, from:-1d
 | summarize records = count(), by:{dt.system.bucket}
 | sort records desc
 </code></pre>
@@ -275,13 +277,13 @@ fetch logs, from:-1h
 <p><a id="tags"></a></p>
 <h2>4. Verify Tag Enrichment</h2>
 <p>Tags become OpenPipeline enrichment attributes attached to ingested data. Verify:</p>
-<pre><code>fetch logs, from:-1h
+<pre><code class="language-dql">fetch logs, from:-1h
 | filter environment == &quot;prod&quot;
 | summarize count(), by:{environment}
 </code></pre>
 <p>Should return enriched data with the expected environment value.</p>
 <p><strong>Workload identifiers</strong> — query the attribute your NR2DT-03 §5 enrichment rule writes. The example below assumes a rule that sets <code>workload.name</code>; it is not a built-in field, so a count of 0 can mean the rule is missing, not only that the workload is quiet:</p>
-<pre><code>fetch logs, from:-1h
+<pre><code class="language-dql">fetch logs, from:-1h
 | filter workload.name == &quot;checkout&quot;
 | summarize count()
 </code></pre>

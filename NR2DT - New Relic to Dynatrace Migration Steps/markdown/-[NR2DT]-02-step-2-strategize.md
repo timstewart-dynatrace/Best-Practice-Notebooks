@@ -1,6 +1,6 @@
 # NR2DT-02: Step 2 — Strategize
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 2 of 10 | **Created:** April 2026 | **Last Updated:** 12/07/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 2 of 10 | **Created:** April 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -75,7 +75,7 @@ Wave 3 targets custom alerts, not classic metric events: *"Starting with Dynatra
 | 5 Logs / Drops / Tags | 1–2 weeks | Low |
 | 6/7 Cutover & Decommission | 1 week | Low |
 
-Total typical window: 14–16 weeks for a moderate-sized account.
+Community-practice estimate: 14–16 weeks for a moderate-sized account; size your own plan from the Step 1 estimate.
 For environments where SVG doesn't render
 -->
 
@@ -89,11 +89,13 @@ Discovery surfaces things that don't fit the standard pattern. Decide explicitly
 | LOW-confidence NRQL queries | Translate manually, reformulate, or drop the artifact |
 | APM conditions | Replace with Dynatrace Intelligence adaptive baselines (recommended) or hand-port |
 | Scripted browser monitors | Rebuild as DT clickpaths or drop |
-| Custom NR Nerdpacks | Out of scope (no DT equivalent) |
-| Historical NRDB data | Not migrated (configuration only) |
+| Custom NR Nerdpacks | Out of scope for conversion: the counterpart is a Dynatrace app, rewritten by hand |
+| Historical NRDB data | Not migrated to Grail (configuration only); the tool's `archive` command can snapshot NRDB event data to JSONL files before decommission |
 | Multi-account NR setup | Becomes single tenant + buckets + OpenPipeline enrichment + IAM scoping |
 
 Document each decision in `scope-decisions.md` with the rationale and the impacted artifacts.
+
+> <sub>**Sources:** [COVERAGE.md (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfce/docs/COVERAGE.md) — *"Nerdpacks (custom NR One apps) | DT AppEngine apps"*, [migrate.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfce/migrate.py) — *"Pre-decommission snapshot of NRDB event data (archive-only)."*, read 12/10/2026.</sub>
 
 <a id="gates"></a>
 ## 4. Define the Validation Gates

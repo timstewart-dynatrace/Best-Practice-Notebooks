@@ -1,6 +1,6 @@
 # OPMIG-01: OpenPipeline Migration Guide: Part 1
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Introduction & Why Migrate from Classic to OpenPipeline
 
@@ -47,8 +47,10 @@ By the end of this notebook, you will:
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail — OpenPipeline runs in the SaaS environment; Managed is not covered by this series |
 | **Classic Log Ingestion** | Existing logs flowing via `/api/v2/logs/ingest` |
-| **API Access** | `logs.read` and `logs.ingest` token scopes |
+| **API Access** | `storage:logs:read`, with `storage:buckets:read`, for the DQL queries; `logs.ingest` token scope for classic ingestion |
 | **Knowledge** | Basic Dynatrace familiarity; no OpenPipeline experience required |
+
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table row *"logs storage:logs:read fetch"*.</sub>
 
 ---
 
@@ -144,7 +146,7 @@ The upgrade guide lists several breaking changes that affect existing queries wh
 **Mask sensitive data at ingestion:**
 - PII (Personal Identifiable Information) never touches storage
 - Credit card numbers, SSNs, emails masked before persistence
-- Meet GDPR, HIPAA, PCI-DSS requirements
+- Supports the data-protection controls in a GDPR, HIPAA or PCI-DSS program; masking alone does not make a deployment compliant, so confirm the scope with your compliance team
 
 ### 3. 📊 Enhanced Analytics
 
@@ -282,11 +284,11 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 
 **OpenPipeline Solution:**
 1. **Drop debug logs** → Reduce volume by 70%
-2. **Mask credit cards** → PCI-DSS compliance
+2. **Mask credit cards** → card numbers never stored (supports PCI-DSS controls)
 3. **Extract payment metrics** → `order.amount`, `order.count`
 4. **Route to tiered buckets** → High-value logs = 90 days, others = 7 days
 
-**Result:** 70% cost savings, PCI compliance, new business metrics
+**Result:** 70% cost savings, card numbers masked before storage, new business metrics
 
 ### Scenario 2: Healthcare SaaS
 
@@ -301,7 +303,7 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 3. **Extract security events** → Failed auth attempts, data access
 4. **Drop health checks** → Reduce noise
 
-**Result:** HIPAA compliance, 7-year audit retention, 40% cost savings
+**Result:** PHI masked before storage, 7-year audit retention, 40% cost savings
 
 ### Scenario 3: FinTech Startup (ELK Migration)
 
@@ -331,7 +333,7 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 3. **Service-level pipelines** → Dedicated processing per critical service
 4. **Metric extraction** → Service-level SLIs
 
-**Result:** Multi-region compliance, per-service observability, 50% cost reduction
+**Result:** EU personal data masked before storage, per-service observability, 50% cost reduction
 
 ---
 

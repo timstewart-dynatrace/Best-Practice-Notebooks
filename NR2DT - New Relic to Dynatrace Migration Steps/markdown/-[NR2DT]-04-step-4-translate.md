@@ -1,6 +1,6 @@
 # NR2DT-04: Step 4 — Translate
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 4 of 10 | **Created:** April 2026 | **Last Updated:** 12/02/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 4 of 10 | **Created:** April 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -76,14 +76,15 @@ LOW translations compile, but their `warnings` column flags what to check by han
 
 | Cause | Action |
 |-------|--------|
-| `apdex(field, t:N)` | Configure DT Apdex via custom DQL or use Dynatrace Intelligence SLO |
+| `apdex(field, t:N)` | Configure DT Apdex via custom DQL or define a Service-Level Objective (Service-Level Objectives app) |
 | `funnel(...)` | Reformulate as nested `append`/`lookup` chain |
-| `cohort(...)` | No DT equivalent — reformulate the requirement |
 | Custom event type with no source mapping | Add ingest mapping via OpenPipeline first |
 
 Document each hand-translation in `manual-translations.md` with the source NRQL, the new DQL, and the rationale.
 
 If a query can't be translated and the requirement can't be reformulated, document it as **deferred** — it joins the gap analysis from Step 1.
+
+> <sub>**Sources:** [service-level-objectives (DT docs)](https://docs.dynatrace.com/latest/operate/service-level-objectives-overview).</sub>
 
 <a id="validate"></a>
 ## 5. Validate Translated DQL
@@ -115,8 +116,8 @@ For the full set, run each final DQL query (including reviewed-MEDIUM and hand-t
 
 - [ ] Every query has a final DQL (auto, reviewed-MEDIUM, or hand-translated)
 - [ ] All translations pass Tier 1 syntax validation
-- [ ] LOW-confidence count is 0 (all triaged)
-- [ ] `manual-translations.md` documents every LOW resolution
+- [ ] Every LOW and `FAILED` query is triaged: hand-translated, reformulated or deferred (the `confidence` value in the CSV stays as the translator assigned it)
+- [ ] `manual-translations.md` documents every LOW and `FAILED` resolution
 - [ ] Deferred queries documented with deferred-rationale
 
 **Next step:** **NR2DT-05 — Migrate Dashboards & Alerts**.

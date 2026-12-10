@@ -1,6 +1,6 @@
 # NR2DT-00: Tenant Prerequisites — Minimum Setup Before Migration
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/08/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -201,7 +201,7 @@ These items are not blockers for NR2DT-01, but every migration that has skipped 
 
 **Recommended Approach:** create a silent notification channel (Slack channel, email DL, webhook to /dev/null) for the dual-alert window in NR2DT-05 Wave 3. Dynatrace alerts fire to this channel for 1–2 weeks alongside live NR alerts so on-call can compare without being paged twice.
 
-**Consideration:** the dual-alert window is non-negotiable per NR2DT REFERENCE.md Lessons Learned. Skipping it has caused on-call surprises in every migration that tried.
+**Consideration:** in community practice, running Dynatrace and New Relic alerts side by side for 1–2 weeks is what catches detection differences before on-call relies on Dynatrace alone; skipping it is a common source of on-call surprises.
 
 **Where covered:** WFLOW series — Workflows and Alert Notifications
 

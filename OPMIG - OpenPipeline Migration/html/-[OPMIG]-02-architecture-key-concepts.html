@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-02: OpenPipeline Migration Guide: Part 2</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Architecture &amp; Key Concepts</h2>
 <hr />
@@ -1028,8 +1028,8 @@ Result: All DEBUG logs are dropped before storage
 <tbody>
 <tr>
 <td><strong>Log Ingest API</strong></td>
-<td>500 requests/min †</td>
-<td>Per token</td>
+<td>Not stated on the API page; a <code>429</code> means <em>&quot;ActiveGate is unable to process more requests at the moment&quot;</em></td>
+<td>Retry with exponential backoff</td>
 </tr>
 <tr>
 <td><strong>OTLP Endpoint</strong></td>
@@ -1043,6 +1043,9 @@ Result: All DEBUG logs are dropped before storage
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs">Logs ingest API (DT docs)</a> — <em>&quot;Too Many Requests. This may happen when ActiveGate is unable to process more requests at the moment.&quot;</em>; <em>&quot;Retryable with exponential backoff strategy.&quot;</em></sub></p>
+</blockquote>
 <h3>Field &amp; Matching Restrictions</h3>
 <p><strong>View-only fields</strong> — <em>&quot;editing via OpenPipeline is not supported&quot;</em>:</p>
 <pre><code class="language-text">dt.ingest.*          - Ingestion metadata

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-03: OpenPipeline Migration Guide: Part 3</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Migration Assessment &amp; Planning</h2>
 <hr />
@@ -196,7 +196,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>API Access</strong></td>
-<td><code>logs.read</code> token scope</td>
+<td><code>storage:logs:read</code>, <code>storage:spans:read</code> and <code>storage:metrics:read</code>, with <code>storage:buckets:read</code>, for the DQL queries</td>
 </tr>
 <tr>
 <td><strong>Existing Logs</strong></td>
@@ -208,6 +208,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Besides granting access to buckets, you also need to configure table permissions.&quot;</em>; table rows <em>&quot;logs storage:logs:read fetch&quot;</em>, <em>&quot;spans storage:spans:read fetch&quot;</em> and <em>&quot;metrics storage:metrics:read timeseries&quot;</em>.</sub></p>
+</blockquote>
 <hr />
 <p><a id="discovery-current-data-landscape"></a></p>
 <h2>Discovery: Current Data Landscape</h2>

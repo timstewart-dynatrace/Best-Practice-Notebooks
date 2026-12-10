@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-04: Step 4 — Translate</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> convert every NRQL query in the inventory to DQL. Auto-translate HIGH; review MEDIUM; hand-translate LOW. Resolve every gap before any artifact migrates.</p>
@@ -281,15 +281,11 @@ python3 migrate.py batch --file inventory/all-nrql.csv --output translated-queri
 <tbody>
 <tr>
 <td><code>apdex(field, t:N)</code></td>
-<td>Configure DT Apdex via custom DQL or use Dynatrace Intelligence SLO</td>
+<td>Configure DT Apdex via custom DQL or define a Service-Level Objective (Service-Level Objectives app)</td>
 </tr>
 <tr>
 <td><code>funnel(...)</code></td>
 <td>Reformulate as nested <code>append</code>/<code>lookup</code> chain</td>
-</tr>
-<tr>
-<td><code>cohort(...)</code></td>
-<td>No DT equivalent — reformulate the requirement</td>
 </tr>
 <tr>
 <td>Custom event type with no source mapping</td>
@@ -299,6 +295,9 @@ python3 migrate.py batch --file inventory/all-nrql.csv --output translated-queri
 </table>
 <p>Document each hand-translation in <code>manual-translations.md</code> with the source NRQL, the new DQL, and the rationale.</p>
 <p>If a query can't be translated and the requirement can't be reformulated, document it as <strong>deferred</strong> — it joins the gap analysis from Step 1.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/service-level-objectives-overview">service-level-objectives (DT docs)</a>.</sub></p>
+</blockquote>
 <p><a id="validate"></a></p>
 <h2>5. Validate Translated DQL</h2>
 <p>Tier 1 syntax validation — confirm every final DQL query parses against the target tenant.</p>
@@ -319,8 +318,8 @@ python3 migrate.py batch --file inventory/all-nrql.csv --output translated-queri
 <ul>
 <li>[ ] Every query has a final DQL (auto, reviewed-MEDIUM, or hand-translated)</li>
 <li>[ ] All translations pass Tier 1 syntax validation</li>
-<li>[ ] LOW-confidence count is 0 (all triaged)</li>
-<li>[ ] <code>manual-translations.md</code> documents every LOW resolution</li>
+<li>[ ] Every LOW and <code>FAILED</code> query is triaged: hand-translated, reformulated or deferred (the <code>confidence</code> value in the CSV stays as the translator assigned it)</li>
+<li>[ ] <code>manual-translations.md</code> documents every LOW and <code>FAILED</code> resolution</li>
 <li>[ ] Deferred queries documented with deferred-rationale</li>
 </ul>
 <p><strong>Next step:</strong> <strong>NR2DT-05 — Migrate Dashboards &amp; Alerts</strong>.</p>

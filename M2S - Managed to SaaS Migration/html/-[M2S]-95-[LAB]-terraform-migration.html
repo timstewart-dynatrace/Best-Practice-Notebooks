@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-95 LAB: Terraform for Managed-to-SaaS Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Reference:</strong> 95 — Terraform Migration LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Reference:</strong> 95 — Terraform Migration LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <p>An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.</p>
 <p>This is <strong>not</strong> a Terraform tutorial. Provider installation, authentication models, state backends, module design, and GitOps promotion are covered in the AUTOM series and are not repeated here. What this LAB adds is the part AUTOM does not cover: the Managed-source-specific mechanics — what a Managed cluster can and cannot hand you as HCL, how to keep entity IDs from breaking your configuration on arrival, and where each Terraform action belongs in the nine-step M2S journey.</p>
@@ -920,6 +920,9 @@ terraform apply wave1.tfplan
 </table>
 <blockquote>
 <p><strong>State is now part of your security perimeter.</strong> Injecting credential-vault values or minting tokens through Terraform places sensitive material in state in plaintext, regardless of <code>sensitive = true</code>. Encrypted remote backends and least-privilege state access become mandatory rather than advisable. AUTOM-04 and AUTOM-09 §3/§8 cover backend hardening in full.</p>
+</blockquote>
+<blockquote>
+<p><strong>Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).</strong> <code>dynatrace_api_token</code> needs the <code>apiTokens.read</code> and <code>apiTokens.write</code> scopes (<a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/api_token.md"><code>dynatrace_api_token</code> (Dynatrace GitHub)</a>), and the <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348">API 1.348 changelog (DT docs)</a> marks the <code>/apiTokens</code> endpoints deprecated — <em>&quot;The following endpoints are deprecated&quot;</em>. It names no successor. Minting tokens out-of-band, as the table says, stays the recommendation; M2S-06 §6 carries the same deprecation note.</p>
 </blockquote>
 <h3>Turning the remainder into an asset</h3>
 <p>The manual items are the ones the Assistant would also leave behind. The difference is that once you have rebuilt them in HCL, they are versioned and reproducible — so the second environment, the DR tenant, and next year's audit all cost dramatically less. Migrating with Terraform is more work at cutover and less work permanently afterwards.</p>

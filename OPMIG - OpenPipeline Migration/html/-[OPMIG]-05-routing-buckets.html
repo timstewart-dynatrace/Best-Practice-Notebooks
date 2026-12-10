@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-05: Dynamic Routing &amp; Bucket Management</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -198,7 +198,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>API Access</strong></td>
-<td><code>logs.read</code> token scope</td>
+<td><code>storage:logs:read</code> and <code>storage:spans:read</code>, with <code>storage:buckets:read</code>, for the DQL queries</td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>
@@ -206,6 +206,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Besides granting access to buckets, you also need to configure table permissions.&quot;</em>; table rows <em>&quot;logs storage:logs:read fetch&quot;</em> and <em>&quot;spans storage:spans:read fetch&quot;</em>.</sub></p>
+</blockquote>
 <hr />
 <p><a id="understanding-dynamic-routing"></a></p>
 <h2>Understanding Dynamic Routing</h2>
@@ -767,17 +770,18 @@ fetch logs, from: now() - 7d
 </code></pre>
 <pre><code class="language-dql">// Identify logs that could move to shorter retention buckets
 // Debug and trace logs are prime candidates
+// Per bucket: your logs may be routed to custom buckets, not default_logs
 fetch logs, from: now() - 7d
-| filter dt.system.bucket == &quot;default_logs&quot;
 | summarize {
     total = count(),
     debug = countIf(loglevel == &quot;DEBUG&quot;),
     trace = countIf(loglevel == &quot;TRACE&quot;),
     info = countIf(loglevel == &quot;INFO&quot;)
-  }
+  }, by: {dt.system.bucket}
 | fieldsAdd debug_pct = round((toDouble(debug) / toDouble(total)) * 100, decimals: 2)
 | fieldsAdd trace_pct = round((toDouble(trace) / toDouble(total)) * 100, decimals: 2)
 | fieldsAdd optimization_potential = round((toDouble(debug + trace) / toDouble(total)) * 100, decimals: 2)
+| sort total desc
 </code></pre>
 <pre><code class="language-dql">// Check span bucket distribution
 // Spans also use buckets

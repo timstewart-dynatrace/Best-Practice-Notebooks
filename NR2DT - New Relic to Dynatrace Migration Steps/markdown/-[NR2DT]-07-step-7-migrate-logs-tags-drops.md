@@ -1,6 +1,6 @@
 # NR2DT-07: Step 7 — Migrate Logs, Tags & Drop Rules
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/07/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -74,7 +74,9 @@ Syslog is not received by OpenPipeline directly: *"Syslog ingestion is performed
 
 ### Volume parity
 
-```
+```dql
+// Reads a full day of logs: ~53 GB scanned per run on the validation tenant (12/10/2026).
+// Scope with fetch logs, bucket:{"<bucket>"} to cut it.
 fetch logs, from:-1d
 | summarize records = count(), by:{dt.system.bucket}
 | sort records desc
@@ -113,7 +115,7 @@ Confirms how much volume is left to drop (target: 0% droppable after Wave 5).
 
 Tags become OpenPipeline enrichment attributes attached to ingested data. Verify:
 
-```
+```dql
 fetch logs, from:-1h
 | filter environment == "prod"
 | summarize count(), by:{environment}
@@ -123,7 +125,7 @@ Should return enriched data with the expected environment value.
 
 **Workload identifiers** — query the attribute your NR2DT-03 §5 enrichment rule writes. The example below assumes a rule that sets `workload.name`; it is not a built-in field, so a count of 0 can mean the rule is missing, not only that the workload is quiet:
 
-```
+```dql
 fetch logs, from:-1h
 | filter workload.name == "checkout"
 | summarize count()

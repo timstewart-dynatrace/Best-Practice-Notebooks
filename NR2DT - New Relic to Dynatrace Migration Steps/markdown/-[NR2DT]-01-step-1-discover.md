@@ -1,6 +1,6 @@
 # NR2DT-01: Step 1 — Discover
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 1 of 10 | **Created:** April 2026 | **Last Updated:** 12/01/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 1 of 10 | **Created:** April 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -10,13 +10,13 @@ This is procedural. For the *why* behind each artifact and the deeper translatio
 
 ### Sprint 1.337 (April 2026) Updates Affecting NR2DT
 
-Sprint 1.337 introduces three changes worth surfacing during the discovery step:
+Sprint 1.337 introduces two changes worth surfacing during the discovery step, and one standing recommendation is listed with them:
 
 1. **OneAgent primary fields/tags at source** — when designing the post-migration tag taxonomy (see NR2DT-03 Design), prefer OneAgent primary tags over OpenPipeline parsing where possible. From OneAgent 1.333, hosts set primary Grail tags with `--set-host-tag` / `oneagentctl --set-host-tag`; the key carries the `primary_tags.` prefix (`primary_tags.team`, `primary_tags.cost_center`, `primary_tags.env`).
 2. **OTel `service.name` for SDv1 service names** — SaaS 1.337 lets the OTel `service.name` attribute name SDv1 services; Smartscape shows the name in the form `service.name (detected name)` (NRLC-01 § Sprint 1.337 covers the deeper detail).
-3. **Settings v2 + Platform tokens** for new automation (NR2DT-04 Translate, NR2DT-09 Cutover scripts).
+3. **Settings v2 + Platform tokens** for new automation (NR2DT-04 Translate, NR2DT-09 Cutover scripts). Not a 1.337 change: the 1.337 release notes mention neither.
 
-**Engine impact:** the Dynatrace-NewRelic conversion engine and lab-setup scripts in `topics/nr2dt/lab-setup/` were validated end-to-end on a live Gen3 sprint tenant 2026-04-20 — re-verify before each new engagement that the conversion engine handles sprint-337's API removals (Entity API `attributes`, Event API `metadata`).
+**Engine impact:** before each engagement, confirm that your version of the migration tool handles the API 1.337 removals (Entity API `attributes`, Event API `metadata`).
 
 > <sub>**Sources:** [Primary Grail tags on OneAgent (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"Primary Grail field and tag enrichment requires OneAgent version 1.333+."*, [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — *"You can now use the OTel service.name attribute to customize the name of SDv1 services."*, read 11/03/2026.</sub>
 
@@ -53,8 +53,10 @@ By the end of this step you will have these artifacts checked into your migratio
 | `inventory/exports/newrelic_export.json` | JSON | Export of the components named in `--components` (default: dashboards, alerts, synthetics, SLOs, workloads) |
 | `nrql-conversion-report.csv` | CSV | Every NRQL query with HIGH/MEDIUM/LOW confidence + DQL output |
 | `effort-estimate.md` | Markdown | Hours/days/weeks per component class |
-| `gap-analysis.md` | Markdown | Entities flagged for manual work (APM conditions, scripted browsers) |
-| `risk-register.md` | Markdown | Known risks with proposed mitigations |
+| `gap-analysis.md` | Markdown, written by hand | Entities flagged for manual work (APM conditions, scripted browsers) |
+| `risk-register.md` | Markdown, written by hand | Known risks with proposed mitigations |
+
+No command in this step writes `gap-analysis.md` or `risk-register.md`; write those two by hand.
 
 These artifacts gate Step 2 (Strategize). Don't proceed without them.
 
@@ -213,7 +215,7 @@ python3 migrate.py batch --file inventory/all-nrql.csv --output nrql-conversion-
 - `compile --output <file>` writes a plain DQL file (one translated query per input).
 - `batch --output <file.csv>` writes a CSV with one row per query and exactly four columns: `nrql`, `dql`, `confidence` (HIGH/MEDIUM/LOW, or `FAILED` when the query did not compile), `warnings`. **This is the artifact to review for the Step 1 gate.**
 
-**Expected confidence distribution** for a typical NR account:
+**Expected confidence distribution:** in community practice, most queries translate at HIGH confidence and a small share at LOW. The shares below are an illustration, not a benchmark; measure your own distribution from the `batch` CSV.
 
 | Confidence | Typical share | Action in Step 4 |
 |-----------|--------------|------------------|
@@ -287,13 +289,14 @@ Estimating heuristic per component class. Each cell is a count of objects of tha
 
 **S1 — Discovery Complete**
 
-Pass criteria — all five must be true:
+Pass criteria — all six must be true:
 
 - [ ] `inventory/exports/newrelic_export.json` contains every component you exported, with no `✗ Failed to export` line in the run output (an empty array is acceptable when the NR account has none of that class); drop-, parsing- and tag-rule counts recorded by hand
 - [ ] Per-component counts captured and documented
 - [ ] `nrql-conversion-report.csv` generated; LOW count <= 15% of total
 - [ ] `effort-estimate.md` reviewed by lead
 - [ ] `gap-analysis.md` reviewed; manual-work items have estimated owners
+- [ ] `risk-register.md` written; each known risk has a proposed mitigation
 
 If any check fails, do not proceed to Step 2. Fix the gap first.
 
