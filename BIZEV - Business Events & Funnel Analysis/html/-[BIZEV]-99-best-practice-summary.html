@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the BIZEV series (notebooks 01 through 07) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment. Use this as a checklist when instrumenting business events, building conversion funnels, and creating executive reports in Dynatrace.</p>
@@ -549,7 +549,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>41</td>
 <td>Filter to business hours for impact assessment</td>
-<td>Pass your timezone, or 9–5 is UTC: <code>getDayOfWeek(timestamp, timezone: &quot;&lt;tz&gt;&quot;) &lt;= 5 AND getHour(timestamp, timezone: &quot;&lt;tz&gt;&quot;) &gt;= 9 AND getHour(timestamp, timezone: &quot;&lt;tz&gt;&quot;) &lt; 17</code> (ISO days: 1 = Monday)</td>
+<td>Pass your timezone, or 9–5 follows the query timezone (UTC via API or workflows): <code>getDayOfWeek(timestamp, timezone: &quot;&lt;tz&gt;&quot;) &lt;= 5 AND getHour(timestamp, timezone: &quot;&lt;tz&gt;&quot;) &gt;= 9 AND getHour(timestamp, timezone: &quot;&lt;tz&gt;&quot;) &lt; 17</code> (ISO days: 1 = Monday)</td>
 <td>Recommended</td>
 <td>Context</td>
 </tr>

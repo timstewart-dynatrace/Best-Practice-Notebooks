@@ -485,7 +485,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 <tr>
 <td><code>TransactionError</code></td>
 <td><code>fetch spans</code> + <code>filter isNotNull(endpoint.name) and span.status_code == &quot;error&quot;</code>, or the <code>dt.service.request.failure_count</code> metric</td>
-<td><code>error</code> is not a Dynatrace field — <code>isNotNull(error)</code> matches only spans where some instrumentation set a custom <code>error</code> attribute, and read 0 failures on a service with 235 of 749 requests failing in five minutes (10/05/2026)</td>
+<td><code>error</code> is not a Dynatrace field — <code>isNotNull(error)</code> matches only spans where some instrumentation set a custom <code>error</code> attribute, and read 0 failures on a service with 235 of 749 requests failing in five minutes (10/05/2026). The two options can differ: the metric follows Dynatrace failure detection (<code>dt.failure_detection.verdict == &quot;failure&quot;</code>), the span filter counts span-level errors. On the validation tenant, request spans with <code>span.status_code == &quot;error&quot;</code> ran 16–22% below the failure-detection verdict count each day from 12/04 to 12/08/2026, and within 0.1% of it on 12/09 and 12/10. Pick one and use it on both sides of a comparison</td>
 </tr>
 <tr>
 <td><code>Span</code></td>

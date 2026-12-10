@@ -1,6 +1,6 @@
 # MOBL-99: Best Practice Summary
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -74,7 +74,7 @@ Best practices for ensuring crash data is complete, readable, and actionable.
 | 8 | Use descriptive error names for reported errors | `"Payment Failed"` not `"Error"` -- enables meaningful DQL grouping | **Recommended** | MOBL-06 |
 | 9 | Report errors at catch boundaries, not in utility methods | Attach full context (user action, screen name) where the error is handled | **Recommended** | MOBL-06 |
 | 10 | Do not report transient/expected conditions as errors | Network retries, expected timeouts, and recoverable conditions create noise | **Recommended** | MOBL-12 |
-| 11 | Set a crash-free target from your baseline | Community starting bands: > 99.5% healthy, 98-99.5% review, < 98% act; Google Play's user-perceived crash threshold is 1.09% (per user, not per session) | **Critical** | MOBL-10, MOBL-11 |
+| 11 | Set a crash-free target from your baseline | Community starting bands: > 99.5% healthy, 98-99.5% review, < 98% act; re-baseline by app version after OneAgent for Mobile 8.351 changes the session rules; Google Play's user-perceived crash threshold is 1.09% (per user, not per session) | **Critical** | MOBL-10, MOBL-11 |
 
 <a id="user-action-instrumentation"></a>
 
@@ -176,12 +176,12 @@ Best practices for operationalizing mobile monitoring with dashboards and alerts
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
-| 1 | Include a crash-free rate single-value tile with color thresholds | Community starting bands: green > 99.5%, yellow 98-99.5%, red < 98% — tune to your baseline | **Critical** | MOBL-11 |
+| 1 | Include a crash-free rate single-value tile with color thresholds | Community starting bands: green > 99.5%, yellow 98-99.5%, red < 98% — tune to your baseline; re-baseline by app version after OneAgent for Mobile 8.351 changes the session rules | **Critical** | MOBL-11 |
 | 2 | Organize dashboard: health at top, trends in middle, drill-down at bottom | Top: single-value tiles (crash rate, sessions); Middle: timeseries (trends); Bottom: tables (top crashes, slowest actions) | **Recommended** | MOBL-11 |
 | 3 | Add a dashboard variable for `frontend.name` | Lets stakeholders filter to their specific app | **Recommended** | MOBL-11 |
 | 4 | Set the dashboard's default timeframe to 24 hours; viewers switch to 1h, 6h or 7d with the dashboard's own timeframe control | Covers most operational use cases without excessive data scanning | **Recommended** | MOBL-11 |
 | 5 | Alert on high crash rate | Davis anomaly detector on a DQL crash query (`characteristics.has_crash`), static threshold such as > 10 crashes per hour | **Critical** | MOBL-11 |
-| 6 | Alert on session volume drop | < 50% of rolling 7-day baseline, severity Warning | **Recommended** | MOBL-11 |
+| 6 | Alert on session volume drop | < 50% of rolling 7-day baseline, severity Warning; re-baseline by app version after OneAgent for Mobile 8.351 changes the session rules | **Recommended** | MOBL-11 |
 | 7 | Alert on slow app launch | Average app start > 5 seconds over a 15-minute window, severity Warning | **Recommended** | MOBL-11 |
 | 8 | Alert on high HTTP error rate | > 5% of mobile requests returning 5xx, severity Critical | **Critical** | MOBL-11 |
 | 9 | Use Dynatrace Intelligence for adaptive baselines on performance metrics | Dynatrace Intelligence automatically learns patterns; add static thresholds only for hard SLA limits | **Recommended** | MOBL-11 |

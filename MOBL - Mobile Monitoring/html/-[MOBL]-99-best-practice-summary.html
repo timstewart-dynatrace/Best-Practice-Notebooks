@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the MOBL series (notebooks 01 through 12) into a single, definitive reference. Each best practice specifies the exact setting or value to use, its priority level, and which category it belongs to. Use this as a checklist when instrumenting, configuring, and operating Dynatrace native mobile monitoring.</p>
@@ -385,7 +385,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>11</td>
 <td>Set a crash-free target from your baseline</td>
-<td>Community starting bands: &gt; 99.5% healthy, 98-99.5% review, &lt; 98% act; Google Play's user-perceived crash threshold is 1.09% (per user, not per session)</td>
+<td>Community starting bands: &gt; 99.5% healthy, 98-99.5% review, &lt; 98% act; re-baseline by app version after OneAgent for Mobile 8.351 changes the session rules; Google Play's user-perceived crash threshold is 1.09% (per user, not per session)</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-10, MOBL-11</td>
 </tr>
@@ -817,7 +817,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>1</td>
 <td>Include a crash-free rate single-value tile with color thresholds</td>
-<td>Community starting bands: green &gt; 99.5%, yellow 98-99.5%, red &lt; 98% — tune to your baseline</td>
+<td>Community starting bands: green &gt; 99.5%, yellow 98-99.5%, red &lt; 98% — tune to your baseline; re-baseline by app version after OneAgent for Mobile 8.351 changes the session rules</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-11</td>
 </tr>
@@ -852,7 +852,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>6</td>
 <td>Alert on session volume drop</td>
-<td>&lt; 50% of rolling 7-day baseline, severity Warning</td>
+<td>&lt; 50% of rolling 7-day baseline, severity Warning; re-baseline by app version after OneAgent for Mobile 8.351 changes the session rules</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-11</td>
 </tr>

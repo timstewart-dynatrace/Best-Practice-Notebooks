@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-10: DQL for Mobile Analytics</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A comprehensive DQL reference for mobile analytics — querying the app inventory, user actions, crashes, app starts, device/OS segmentation, and geolocation from Grail <code>user.events</code> and <code>user.sessions</code>. This notebook is designed as a <strong>reusable query template library</strong> that SREs and platform engineers can copy, adapt, and integrate into dashboards, notebooks, and automation workflows.</p>
@@ -350,6 +350,10 @@ fetch user.events, from:-24h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>OneAgent for Mobile 8.351 (published 10/27/2026, rollout from 11/18/2026).</strong> <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em>. The actions-per-session ratio divides by a session count, so it will shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as a change in engagement. MOBL-01 lists the new rules.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em> <strong>Derived:</strong> values computed over sessions shift when the session start and end rules change.</sub></p>
+</blockquote>
 <p><a id="crash-error-analytics"></a></p>
 <h2>4. Crash &amp; Error Analytics</h2>
 <p>Crashes are the most critical mobile quality signal. A single crash can result in a negative app store review and lost users. This section provides queries for tracking crash volume trends over time.</p>
@@ -467,6 +471,10 @@ fetch user.sessions, from:-7d
 </blockquote>
 <blockquote>
 <p><strong>Note:</strong> Because <code>user.sessions</code> has one record per session, <code>countIf(error.has_crash == true)</code> counts each crashed session once, however many crashes it had. Subtract the rate from 100% for the crash-free session rate.</p>
+</blockquote>
+<blockquote>
+<p><strong>OneAgent for Mobile 8.351 (published 10/27/2026, rollout from 11/18/2026).</strong> <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em>. This crash rate is computed over sessions, so it will shift as users move to app builds on 8.351. Compare it across app versions before re-baselining a target. MOBL-01 lists the new rules.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em> <strong>Derived:</strong> values computed over sessions shift when the session start and end rules change.</sub></p>
 </blockquote>
 <h2>Summary</h2>
 <p>This notebook provided 8 production-ready DQL queries covering the full spectrum of mobile analytics:</p>

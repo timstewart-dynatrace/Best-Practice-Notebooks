@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-06: SLO &amp; Workload Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>SLOs are the service contracts that survive migration only if their math survives. Workloads are the groupings that determine what an SLO targets. This deep dive covers SLO metric expression migration, what the <code>audit-slos</code> command does and does not check (it validates the Dynatrace side only; the NR-vs-DT math comparison is manual), and the conversion of NR workloads to Gen3 OpenPipeline enrichments + IAM-scoped buckets.</p>
@@ -316,7 +316,7 @@ timeseries {total = sum(dt.service.request.count), failures = sum(dt.service.req
 <p><strong>Conversion considerations:</strong></p>
 <ul>
 <li>NR units in NRQL are often seconds; DT durations take a duration literal (<code>500ms</code>). To turn a duration into a number, divide by a unit (<code>duration / 1ms</code>)</li>
-<li>NR's <code>error IS FALSE</code> maps to &quot;request not failed&quot;: the <code>dt.service.request.failure_count</code> metric, or <code>coalesce(span.status_code, &quot;unset&quot;) != &quot;error&quot;</code> on request spans, because <code>span.status_code</code> is null on successful requests and <code>!=</code> does not match null. <code>isNull(error)</code> is not a translation — <code>error</code> is not a Dynatrace field</li>
+<li>NR's <code>error IS FALSE</code> maps to &quot;request not failed&quot;: the <code>dt.service.request.failure_count</code> metric, or <code>coalesce(span.status_code, &quot;unset&quot;) != &quot;error&quot;</code> on request spans, because <code>span.status_code</code> is null on successful requests and <code>!=</code> does not match null. <code>isNull(error)</code> is not a translation — <code>error</code> is not a Dynatrace field. The two options can differ: the metric follows Dynatrace failure detection, the span filter follows span-level errors (<strong>NRLC-02</strong> § 6 has the measured gap), so use the same one for the SLI and for the NR comparison</li>
 <li>Time windows: NR <code>SINCE 7 days ago</code> becomes the SLO criteria timeframe <code>timeframeFrom: now-7d</code>, <code>timeframeTo: now</code></li>
 <li>Entity scope: NR's workload becomes a DT bucket + enriched-attribute filter (Gen3 pattern)</li>
 </ul>

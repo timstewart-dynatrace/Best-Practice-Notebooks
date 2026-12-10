@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-11: Dashboards &amp; Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Effective mobile monitoring requires more than raw telemetry -- you need dashboards that surface the right KPIs at a glance and alerts that notify the right people when something goes wrong. This notebook covers designing mobile KPI dashboards with tiles for crash-free rate, session volume, and performance trends; setting up crash rate monitoring with timeseries visualizations; tracking app performance metrics across user actions; and configuring alerts using Dynatrace Intelligence anomaly detection and metric events. The goal is to move from reactive troubleshooting to proactive mobile observability.</p>
@@ -315,6 +315,10 @@ fetch user.sessions, from:-7d
 </table>
 <blockquote>
 <p><strong>Tip:</strong> Break crash rate down by app version using <code>by:{app.short_version}</code> to identify whether a specific release introduced a regression (MOBL-10 §8 has the per-version query).</p>
+</blockquote>
+<blockquote>
+<p><strong>OneAgent for Mobile 8.351 (published 10/27/2026, rollout from 11/18/2026).</strong> <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em>. These crash-free rates are computed over sessions, so they shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade, then re-baseline these bands. MOBL-01 lists the new rules.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em> <strong>Derived:</strong> values computed over sessions shift when the session start and end rules change.</sub></p>
 </blockquote>
 <p><a id="app-performance-metrics"></a></p>
 <h2>3. App Performance Metrics</h2>
@@ -637,6 +641,10 @@ fetch user.events, from:-24h
 </table>
 <blockquote>
 <p><strong>Tip:</strong> Use Dynatrace dashboard sharing to send scheduled PDF snapshots to stakeholders who do not log into Dynatrace directly.</p>
+</blockquote>
+<blockquote>
+<p><strong>OneAgent for Mobile 8.351 (published 10/27/2026, rollout from 11/18/2026).</strong> <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em>. Actions per session and unique sessions are counted over sessions, so both shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade, then re-baseline these thresholds. MOBL-01 lists the new rules.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em> <strong>Derived:</strong> values computed over sessions shift when the session start and end rules change.</sub></p>
 </blockquote>
 <hr />
 <h2>Summary</h2>

@@ -1,6 +1,6 @@
 # DASH-07: Sharing and Reporting
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/05/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -63,7 +63,7 @@ Dynatrace provides granular control over who can view, edit, and manage dashboar
 
 > **Is editor sharing on by default? Two Dynatrace pages disagree.** The *Share documents* page (updated 08/12/2026) says *"By default, only the document owner can share a document."* The Document Service API reference (published 10/13/2026) says *"By default, every user with write-access to a document is allowed to re-share it via direct-shares and environment-shares."* The API page is newer and names the property, so take it as the answer: an editor may be able to re-share a dashboard unless the owner has turned that off. For a dashboard that must not travel further, have the owner switch off **Allow editors to share**, or set `isReshareable` to `false` through the API, rather than relying on the default. Only the owner can change it.
 
-> <sub>**Sources:** [Share Dynatrace documents (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/share) — *"By default, only the document owner can share a document."* and turning on editor sharing *"allows anyone with Can edit permission to share your document with others."*; [Document Service API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1) — *"The owner can disable this by setting the isReshareable property to false (via the updateDocument operation)."*; [Update a document (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-id-patch) — *"This can only be changed by the document owner."*</sub>
+> <sub>**Sources:** [Share Dynatrace documents (DT docs)](https://docs.dynatrace.com/docs/discover-dynatrace/get-started/dynatrace-ui/share) — *"By default, only the document owner can share a document."* and turning on editor sharing *"allows anyone with Can edit permission to share your document with others."*; [Document Service API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1) — *"The owner can disable this by setting the isReshareable property to false (via the updateDocument operation)."*; [Document SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-document/) — *"This can only be changed by the document owner."*</sub>
 
 <a id="sharing-with-teams"></a>
 
@@ -80,7 +80,7 @@ The Dashboards app shares a dashboard three ways with Dynatrace users in your en
 | **Share link** | Share → create a link for viewing or for editing | Anyone in the environment who has the link, at the level the link grants |
 | **Default for a team** | There is no preset setting in the new Dashboards app — use *Access for all*, or a Launchpad as the team's landing page (FAQ-07) | New team members |
 
-The upgrade carries over neither of two classic-dashboard distribution features. *"The upgrade doesn't carry over anonymous links from Dashboards Classic"*; instead, *"New Dashboards supports external links, so create a new external link for the upgraded dashboard"* (below). *"Report subscriptions need to be recreated in Workflows"* — scheduled delivery is a Workflow (§3). From **SaaS 1.348** (rollout start 10/12/2026, staged tenant rollout) a dashboard owner can also create an **external link**: *"External links let you share a dashboard with people who don't have a Dynatrace account."* Embedding is optional per link: *"Enable Embedding to allow the dashboard to be embedded in an external page or tool such as Backstage or an internal portal."* Creating one needs *"the public-access:shares:read and public-access:shares:write permissions"*. Verify it has reached your tenant; until then, the three options above remain the working path.
+The upgrade carries over neither of two classic-dashboard distribution features. *"The upgrade doesn't carry over anonymous links from Dashboards Classic"*; instead, *"New Dashboards supports external links, so create a new external link for the upgraded dashboard"* (below). *"Report subscriptions need to be recreated."* In Workflows, *"create a workflow that runs on a schedule and sends a link to the dashboard"* (§3). From **SaaS 1.348** (rollout start 10/12/2026, staged tenant rollout) a dashboard owner can also create an **external link**: *"External links let you share a dashboard with people who don't have a Dynatrace account."* Embedding is optional per link: *"Enable Embedding to allow the dashboard to be embedded in an external page or tool such as Backstage or an internal portal."* Creating one needs *"the public-access:shares:read and public-access:shares:write permissions"*. Verify it has reached your tenant; until then, the three options above remain the working path.
 
 Before creating an external link, note what it does that an internal share does not:
 

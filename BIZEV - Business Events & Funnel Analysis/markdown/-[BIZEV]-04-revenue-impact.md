@@ -1,6 +1,6 @@
 # BIZEV-04: Revenue Impact Analysis
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -128,7 +128,7 @@ fetch bizevents, from:-24h
 fetch bizevents, from:-24h
 | filter event.type == "com.myapp.order.completed"
 | filter isNotNull(amount)
-| fieldsAdd hour = getHour(timestamp)   // UTC unless you pass timezone: — see Section 4
+| fieldsAdd hour = getHour(timestamp)   // query timezone (UTC via API/workflows) unless you pass timezone: — see Section 4
 | summarize {hourly_revenue = sum(toDouble(amount)),
            order_count = count()}, by:{hour}
 | sort hour asc

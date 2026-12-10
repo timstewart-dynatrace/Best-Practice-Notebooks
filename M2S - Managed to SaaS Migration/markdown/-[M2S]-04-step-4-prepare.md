@@ -151,6 +151,10 @@ If your organization uses Azure, consider the Azure Native Dynatrace Service:
 
 > **Constraint:** *"The integration will create a new Dynatrace environment and account; it can't run on an existing Dynatrace SaaS environment."*
 
+> **Marketplace and DPS for Hybrid:** the DPS for Hybrid page lists, under *When DPS for Hybrid is not for you*: *"You have purchased one of your DPS licenses via a marketplace"*, and *"DPS for Hybrid can't share license information between accounts on different marketplaces."* Before you pair Azure Native billing with the § 1.1 DPS for Hybrid overlap, confirm with your Dynatrace account team how the two licenses fit.
+>
+> <sub>**Sources:** [DPS for Hybrid (DT docs)](https://docs.dynatrace.com/docs/license/dps-for-hybrid) — *"DPS for Hybrid can't share license information between accounts on different marketplaces."*</sub>
+
 ### 2.3 Initial Tenant Configuration
 
 After the tenant is provisioned, configure these baseline settings:
