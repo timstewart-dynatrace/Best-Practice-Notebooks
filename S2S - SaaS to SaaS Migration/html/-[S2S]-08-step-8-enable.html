@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-08: Step 8 — Enable: Parallel Operation and Stakeholder Handover</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 10/01/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With data pipelines, SLOs, and alerting configured in the target tenant (Step 7), this step focuses on the human side of migration: managing parallel operation, communicating changes to stakeholders, establishing Dynatrace Intelligence baselines, and preparing users for the cutover. Parallel operation is the most expensive phase of the migration — you are paying for two tenants — so the goal is to keep it as short as possible while ensuring confidence in the target tenant.</p>
@@ -205,6 +205,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>1. Parallel Operation Strategy</h2>
 <p>During parallel operation, both the source and target tenants are live. Each host's OneAgent reports to exactly one of them — a single OneAgent has one destination — so hosts move from source to target in waves, while synthetics and log forwarders can feed both tenants at once. Cloud connections are the exception to plan around: for Azure, the docs warn against monitoring one subscription from multiple connections (<strong>S2S-06</strong> §1), so Azure subscriptions move per subscription rather than running in both. This period exists to validate the target tenant, build Dynatrace Intelligence baselines, and give users confidence before cutover.</p>
 <h3>Parallel Operation Timeline</h3>
+<p>An illustrative timeline, not a fixed schedule: size each wave's overlap from measured history in the target (§2) rather than fixing the weeks.</p>
 <table>
 <thead>
 <tr>
@@ -338,8 +339,13 @@ fetch logs, from:-24h
 <td>Traffic anomalies (requires weekly patterns)</td>
 </tr>
 <tr>
-<td><strong>Infrastructure</strong></td>
-<td>1 week</td>
+<td><strong>Availability</strong></td>
+<td>2–3 days</td>
+<td>Host and process availability</td>
+</tr>
+<tr>
+<td><strong>Resource utilization</strong></td>
+<td>2–4 weeks</td>
 <td>CPU, memory, disk anomalies</td>
 </tr>
 <tr>
@@ -378,6 +384,7 @@ fetch logs, from:-24h
 </tbody>
 </table>
 <h3>Expected Behavior During Baseline Period</h3>
+<p>In community practice, the target tenant tends to progress roughly like this — an estimate, not a documented schedule. Check per host with the <strong>FAQ-25</strong> §5 history-depth query before moving alerts to production.</p>
 <table>
 <thead>
 <tr>
@@ -411,12 +418,15 @@ fetch logs, from:-24h
 </table>
 <h3>Monitor Detected Problem Trends</h3>
 <p>Track detected problem volume in the target tenant to see baselines stabilize over time:</p>
-<pre><code class="language-dql">fetch dt.davis.problems, from:-7d
+<pre><code class="language-dql">fetch dt.davis.problems, from:-8d
+| filter event.start &gt;= bin(now(), 24h) - 7d and event.start &lt; bin(now(), 24h)
 | summarize {problem_count = count()}, by:{day = bin(event.start, 24h)}
 | sort day asc
 
 // Bucketed by event.start (when the problem began) — timestamp on a problem record is its
-// last update. 24h rather than 1d: calendar durations are rewritten with an INFO notification.
+// last update, so the fetch window also returns problems that began earlier. The filter keeps
+// the last 7 complete UTC days; from:-8d reaches problems that began on the first of them.
+// 24h rather than 1d: calendar durations are rewritten with an INFO notification.
 </code></pre>
 <pre><code class="language-dql">// detected problems by category — identify which areas are generating noise
 fetch dt.davis.problems, from:-7d
@@ -629,7 +639,7 @@ fetch dt.davis.problems, from:-7d
 <tbody>
 <tr>
 <td>Shorten parallel period (2 weeks vs 4 weeks)</td>
-<td>50% reduction</td>
+<td>About half the dual-fed cost, which scales with the overlap's length</td>
 <td>Less baseline time for Dynatrace Intelligence</td>
 </tr>
 <tr>
@@ -639,18 +649,18 @@ fetch dt.davis.problems, from:-7d
 </tr>
 <tr>
 <td>Reduce source tenant data collection</td>
-<td>20–40% on source during parallel</td>
+<td>In community practice, 20–40% on source during parallel; verify against your consumption data</td>
 <td>Reduced source visibility</td>
 </tr>
 <tr>
-<td>Negotiate temporary parallel licensing</td>
-<td>Cost-neutral</td>
+<td>Ask your account team about licensing for the migration period</td>
+<td>Depends on your agreement</td>
 <td>Requires account team engagement</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><strong>Recommendation:</strong> Negotiate parallel licensing with your Dynatrace account team <strong>before</strong> starting the parallel phase. Most account teams can provide temporary licensing for migration periods.</p>
+<p><strong>Recommendation:</strong> Ask your Dynatrace account team about licensing for the migration period <strong>before</strong> starting the parallel phase.</p>
 </blockquote>
 <p><a id="user-training-and-documentation"></a></p>
 <h2>6. User Training and Documentation</h2>

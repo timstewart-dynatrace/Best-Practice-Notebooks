@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-07: Step 7 — Expand: OpenPipeline, SLOs, and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With agents reporting to the target tenant (Step 5) and cloud integrations reconnected (Step 6), this step expands monitoring coverage to include data processing pipelines, service-level objectives, and alerting. OpenPipeline rules control how data is enriched, routed, and masked. SLOs define reliability targets. Alerting ensures the right people are notified when those targets are at risk. All three must be migrated in a coordinated sequence — buckets first, then pipelines, then SLOs and alerts that consume the processed data.</p>
@@ -342,7 +342,8 @@ monaco deploy manifest.yaml --environment target-tenant
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands (DT docs)</a>, <a href="https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.31.0">Monaco v2.31.0 release notes (Dynatrace GitHub)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/openpipeline_v2_logs_routing.md"><code>openpipeline_v2_logs_routing</code> (Dynatrace GitHub)</a> — <em>&quot;Deploying an OpenPipeline routing configuration will overwrite the existing one of the same kind&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
-<p><strong>Warning:</strong> If routing rules reference buckets that do not exist in the target tenant, the deploy will succeed but data will be routed to the <code>default_logs</code> bucket instead. Always verify bucket existence first.</p>
+<p><strong>Warning:</strong> Create every bucket that a pipeline or routing rule names in the target before you deploy it. The OpenPipeline docs: <em>&quot;The bucket must exist before you assign records to it.&quot;</em> The same page's FAQ lists a missing bucket among the reasons records end up in the default bucket of the configuration scope (for example <code>default_logs</code>), not the bucket you intended. Always verify bucket existence first.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/bucket-assignment-stage">Bucket assignment stage in OpenPipeline (DT docs)</a> — <em>&quot;The bucket must exist before you assign records to it.&quot;</em>; <em>&quot;Records are stored in the default bucket of the configuration scope&quot;</em> … <em>&quot;The bucket exists and is of the same table type as the configuration scope.&quot;</em></sub></p>
 </blockquote>
 <h3>Audit Source OpenPipeline Configuration</h3>
 <p>Query the source tenant to understand which OpenPipeline configurations are actively managed:</p>

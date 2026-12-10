@@ -1,6 +1,6 @@
 # S2S-07: Step 7 — Expand: OpenPipeline, SLOs, and Alerting
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/09/2026
 
 ## Overview
 
@@ -114,7 +114,9 @@ monaco deploy manifest.yaml --environment target-tenant
 >
 > <sub>**Sources:** [Monaco commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas), [Monaco v2.31.0 release notes (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-configuration-as-code/releases/tag/v2.31.0), [`openpipeline_v2_logs_routing` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/openpipeline_v2_logs_routing.md) — *"Deploying an OpenPipeline routing configuration will overwrite the existing one of the same kind"*.</sub>
 
-> **Warning:** If routing rules reference buckets that do not exist in the target tenant, the deploy will succeed but data will be routed to the `default_logs` bucket instead. Always verify bucket existence first.
+> **Warning:** Create every bucket that a pipeline or routing rule names in the target before you deploy it. The OpenPipeline docs: *"The bucket must exist before you assign records to it."* The same page's FAQ lists a missing bucket among the reasons records end up in the default bucket of the configuration scope (for example `default_logs`), not the bucket you intended. Always verify bucket existence first.
+>
+> <sub>**Sources:** [Bucket assignment stage in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/bucket-assignment-stage) — *"The bucket must exist before you assign records to it."*; *"Records are stored in the default bucket of the configuration scope"* … *"The bucket exists and is of the same table type as the configuration scope."*</sub>
 
 ### Audit Source OpenPipeline Configuration
 

@@ -1,6 +1,6 @@
 # S2S-99: Best Practice Summary
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/05/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -91,7 +91,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 
 | # | Best Practice | Recommended Setting/Value | Priority |
 |---|--------------|---------------------------|----------|
-| 11 | Choose phased approach for environments with >500 hosts | Migrate dev first (weeks 1-2), staging (weeks 3-4), production (weeks 5-6); gives Dynatrace Intelligence time to build baselines | **Critical** |
+| 11 | Choose phased approach for environments with >500 hosts | Migrate dev first, then staging, then production (for example, weeks 1-2, 3-4 and 5-6; size each wave from measured history, Step 8); gives Dynatrace Intelligence time to build baselines | **Critical** |
 | 12 | Define success criteria before starting | Document measurable targets: host count parity, service count parity, log volume parity, SLO evaluation accuracy, alerting coverage | **Critical** |
 | 13 | Engage your account team for licensing early | Contact Dynatrace to discuss temporary parallel licensing; negotiate before the migration window opens | **Critical** |
 | 14 | Plan a per-wave overlap, sized by measurement | Historical data does not migrate; keep the source readable while each wave builds history in the target, and measure per-host history depth (FAQ-25 §5) rather than fixing a number of weeks | **Critical** |
@@ -156,7 +156,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 49 | Reconfigure OneAgent with `oneagentctl` — do not reinstall | Run `oneagentctl --set-server=<target-url>/communication --set-tenant=<target-id> --set-tenant-token=<target-token> --restart-service`, then restart applications monitored with deep code modules | **Critical** |
 | 50 | Route firewall-restricted hosts through ActiveGates | Use `--set-server="https://<ag-host>:9999/communication"` for on-prem or DMZ hosts; semicolon-separate multiple AGs for failover | **Critical** |
 | 51 | Restart application processes after agent reconfiguration | Application processes must restart for the agent to report to the new tenant | **Critical** |
-| 52 | Migrate non-production first | Dev agents first (weeks 1-2), staging (weeks 3-4), production last (weeks 5-6) | **Critical** |
+| 52 | Migrate non-production first | Dev agents first, staging next, production last (for example, weeks 1-2, 3-4 and 5-6; size each wave from measured history, Step 8) | **Critical** |
 | 53 | Validate after each migration wave | Verify host count, service count, and data flow in the target after each environment wave | **Critical** |
 | 54 | Automate fleet-wide `oneagentctl` with config management | Use Ansible, Chef, Puppet, AWS SSM, or Azure Automation for large fleets | **Recommended** |
 | 55 | Budget 540m CPU and 872Mi memory per node for Dynatrace overhead | OneAgent (100m/512Mi) + CSI Driver (440m/360Mi) per node; control plane adds 650m/320Mi per cluster | **Recommended** |
@@ -191,7 +191,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 
 | # | Best Practice | Recommended Setting/Value | Priority |
 |---|--------------|---------------------------|----------|
-| 71 | Deploy Grail buckets before OpenPipeline routing rules | Routing rules that target nonexistent buckets cause data loss | **Critical** |
+| 71 | Deploy Grail buckets before OpenPipeline routing rules | OpenPipeline requires it: *"The bucket must exist before you assign records to it"*; the docs list a missing bucket among the reasons records end up in the default bucket (`default_logs`), not the intended one (S2S-07 §1) | **Critical** |
 | 72 | Deploy in order: buckets → enrichment rules → OpenPipeline rules | This three-step sequence ensures data flows correctly from the first byte | **Critical** |
 | 73 | Wait for K8s enrichment propagation before deploying routing rules | Enrichment rules typically take ~45 min to propagate on EKS; routing rules that depend on enriched attributes fail silently until propagation completes — data lands in `default_logs` | **Critical** |
 | 74 | Add a CI/CD validation gate between enrichment and routing deploys | Query for the enriched field your routing matches on (e.g. `isNotNull(k8s.namespace.name)`) before applying routing rules; do not rely on `monaco deploy` alone (it does not wait for propagation) | **Recommended** |
@@ -238,7 +238,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 97 | Run final `monaco download` → `monaco deploy` sync before cutover | Captures any configuration changes made since initial export | **Critical** |
 | 98 | Get stakeholder sign-off | SRE, dev, security, management, and compliance each validate their domain: alerting, dashboards, IAM, SLO reporting, retention | **Critical** |
 | 99 | Disable alerting in source tenant after cutover | Prevents duplicate alerts during the transition tail | **Critical** |
-| 100 | Keep source tenant running 30 days minimum after cutover | Stop ingest (redirect agents and integrations, revoke ingest tokens); data stays queryable for its bucket retention. Do not deprovision until all stakeholders confirm | **Critical** |
+| 100 | Keep the source tenant readable after cutover (community practice: about 30 days) | Stop ingest (redirect agents and integrations, revoke ingest tokens); data stays queryable for its bucket retention. Do not deprovision until all stakeholders confirm | **Critical** |
 | 101 | Rotate all credentials within 30 days of cutover | API tokens, OAuth clients, cloud provider keys — revoke any temporary migration credentials | **Critical** |
 | 102 | Revoke all source tenant API tokens and deactivate OAuth clients | Prevents unauthorized access to the deprecated tenant | **Critical** |
 | 103 | Remove SAML/SSO application from IdP for source tenant | Eliminates stale IdP configuration and prevents confusion | **Recommended** |
@@ -257,7 +257,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 
 1. **Export early, validate often** — do not wait for cutover to discover missing config
 2. **Tags over entity IDs** — make all configuration portable before migration
-3. **Parallel is not optional** — historical data does not migrate; 30 days minimum
+3. **Parallel is not optional** — historical data does not migrate; size the overlap from measured history (Step 8)
 4. **IAM last** — deploy the resources first, then lock them down with policies
 5. **Communicate relentlessly** — migration is as much about people as technology
 

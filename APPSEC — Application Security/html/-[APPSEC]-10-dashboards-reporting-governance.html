@@ -271,7 +271,11 @@ fetch security.events, from:-7d
 <p><a id="compliance-coverage"></a></p>
 <h2>4. Compliance Framework Coverage</h2>
 <p>For organizations subject to specific compliance regimes (PCI DSS, HIPAA, ISO 27001, DORA — all SPM standards; SOC 2 is not one, so map it through your own control matrix), in community practice the dashboard view that matters is <em>percent of controls in compliance</em> by framework, not total finding counts.</p>
+<p>Beyond the SPM standards, Dynatrace provides the Compliance Assistant app (<a href="https://docs.dynatrace.com/latest/observe/business-observability/compliance-assistant">compliance-assistant (DT docs)</a>): <em>&quot;Gain real-time visibility into compliance risks with regulations and certifications out-of-the-box.&quot;</em> For DORA, its setup has you <em>&quot;Select all compliance-critical business processes relevant to your compliance framework, such as CIFs for DORA&quot;</em>.</p>
 <p>Pick the primary framework (one) for governance reporting and use the others as secondary views — community guidance is that cross-framework rollups mislead because the same finding lands in multiple frameworks; verify against your audit regime.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/business-observability/compliance-assistant">compliance-assistant (DT docs)</a>.</sub></p>
+</blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/secure/application-security/spm">Security Posture Management (DT docs)</a> — <em>&quot;Automated assessments against supported compliance standards&quot;</em> (re-read 09/28/2026).</sub></p>
 </blockquote>

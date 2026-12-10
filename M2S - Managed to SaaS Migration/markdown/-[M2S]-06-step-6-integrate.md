@@ -347,6 +347,8 @@ Cloud platform integrations (AWS, Azure, GCP) require reconfiguration in SaaS be
 | **Azure** | Service principal credentials for Azure Monitor |
 | **GCP** | Service account key for Google Cloud Monitoring |
 
+This table covers classic cloud integrations. Dynatrace also documents an upgrade from classic to new cloud connections in the Clouds app ([Upgrade from classic to latest cloud connections (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections)): *"New connections add their own authentication and don't reuse the classic credentials"*, and *"Metric keys for cloud resources change"*. The two queries below use the key format that page gives for new connections (`cloud.aws.<service>.<metric>.By.<dimension>` and `cloud.azure.<namespace>.<metric>`). To see which connection feeds them, add `by:{dt.da.source}`: new connections report `aws-metric-poller` or `azure-metric-poller`.
+
 After reconfiguring cloud integrations, verify metrics are flowing:
 
 ```dql

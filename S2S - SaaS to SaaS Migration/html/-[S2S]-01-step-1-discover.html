@@ -413,7 +413,7 @@ For environments where SVG doesn't render
 <tr>
 <td>Synthetic monitors</td>
 <td>Monaco, Terraform</td>
-<td>Requires classic API token (v1.88.0+)</td>
+<td>Requires classic API token</td>
 </tr>
 <tr>
 <td>Segments</td>
@@ -493,7 +493,12 @@ For environments where SVG doesn't render
 <p><strong>Important:</strong> Historic data does <strong>not</strong> migrate. Plan for an overlap in which the source stays readable while the target accumulates its own history. A host's OneAgent reports to one tenant at a time, so the overlap is <strong>per wave</strong>, not a period in which both tenants receive the same agent data. Size it from measured history depth in the target (<strong>FAQ-25</strong> §5), not from a fixed number of weeks.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> — <em>&quot;Dynatrace Monaco supports the following authentication options: Platform tokens OAuth clients&quot;</em>; <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">terraform-provider-dynatrace (Dynatrace GitHub)</a> — <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em>; <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields">Monaco YAML type fields (DT docs)</a> — <em>&quot;Since Dynatrace Monaco CLI version 2.6.0+, the automation type is supported.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> — <em>&quot;Dynatrace Monaco supports the following authentication options: Platform tokens OAuth clients&quot;</em>, <em>&quot;Configuration via the Configuration API requires an API access token.&quot;</em></sub></li>
+<li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">terraform-provider-dynatrace (Dynatrace GitHub)</a> — <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas-type-fields">Monaco YAML type fields (DT docs)</a> — <em>&quot;Since Dynatrace Monaco CLI version 2.6.0+, the automation type is supported.&quot;</em></sub></li>
+</ul>
 </blockquote>
 <p><a id="entity-inventory"></a></p>
 <h2>3. Entity Inventory</h2>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates <strong>112 actionable best practices</strong> from the S2S series into a single reference organized around the 9-step migration framework. Each practice gives a concrete setting to start from, with when and why to apply it; adjust it to your environment. Use this as a pre-flight checklist and ongoing reference throughout your SaaS-to-SaaS migration.</p>
@@ -413,7 +413,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>11</td>
 <td>Choose phased approach for environments with &gt;500 hosts</td>
-<td>Migrate dev first (weeks 1-2), staging (weeks 3-4), production (weeks 5-6); gives Dynatrace Intelligence time to build baselines</td>
+<td>Migrate dev first, then staging, then production (for example, weeks 1-2, 3-4 and 5-6; size each wave from measured history, Step 8); gives Dynatrace Intelligence time to build baselines</td>
 <td><strong>Critical</strong></td>
 </tr>
 <tr>
@@ -704,7 +704,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>52</td>
 <td>Migrate non-production first</td>
-<td>Dev agents first (weeks 1-2), staging (weeks 3-4), production last (weeks 5-6)</td>
+<td>Dev agents first, staging next, production last (for example, weeks 1-2, 3-4 and 5-6; size each wave from measured history, Step 8)</td>
 <td><strong>Critical</strong></td>
 </tr>
 <tr>
@@ -848,7 +848,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>71</td>
 <td>Deploy Grail buckets before OpenPipeline routing rules</td>
-<td>Routing rules that target nonexistent buckets cause data loss</td>
+<td>OpenPipeline requires it: <em>&quot;The bucket must exist before you assign records to it&quot;</em>; the docs list a missing bucket among the reasons records end up in the default bucket (<code>default_logs</code>), not the intended one (S2S-07 §1)</td>
 <td><strong>Critical</strong></td>
 </tr>
 <tr>
@@ -1054,7 +1054,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>100</td>
-<td>Keep source tenant running 30 days minimum after cutover</td>
+<td>Keep the source tenant readable after cutover (community practice: about 30 days)</td>
 <td>Stop ingest (redirect agents and integrations, revoke ingest tokens); data stays queryable for its bucket retention. Do not deprovision until all stakeholders confirm</td>
 <td><strong>Critical</strong></td>
 </tr>
@@ -1137,7 +1137,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ol>
 <li><strong>Export early, validate often</strong> — do not wait for cutover to discover missing config</li>
 <li><strong>Tags over entity IDs</strong> — make all configuration portable before migration</li>
-<li><strong>Parallel is not optional</strong> — historical data does not migrate; 30 days minimum</li>
+<li><strong>Parallel is not optional</strong> — historical data does not migrate; size the overlap from measured history (Step 8)</li>
 <li><strong>IAM last</strong> — deploy the resources first, then lock them down with policies</li>
 <li><strong>Communicate relentlessly</strong> — migration is as much about people as technology</li>
 </ol>

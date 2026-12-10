@@ -1,6 +1,6 @@
 # S2S-08: Step 8 — Enable: Parallel Operation and Stakeholder Handover
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 10/01/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -45,6 +45,8 @@ With data pipelines, SLOs, and alerting configured in the target tenant (Step 7)
 During parallel operation, both the source and target tenants are live. Each host's OneAgent reports to exactly one of them — a single OneAgent has one destination — so hosts move from source to target in waves, while synthetics and log forwarders can feed both tenants at once. Cloud connections are the exception to plan around: for Azure, the docs warn against monitoring one subscription from multiple connections (**S2S-06** §1), so Azure subscriptions move per subscription rather than running in both. This period exists to validate the target tenant, build Dynatrace Intelligence baselines, and give users confidence before cutover.
 
 ### Parallel Operation Timeline
+
+An illustrative timeline, not a fixed schedule: size each wave's overlap from measured history in the target (§2) rather than fixing the weeks.
 
 | Week | Activity | Key Milestones |
 |------|----------|----------------|
@@ -113,7 +115,8 @@ In community practice, baselines become trustworthy on roughly these timescales 
 | **Response time** | 1–2 weeks | Service slowdowns |
 | **Error rate** | 1–2 weeks | Error rate increases |
 | **Throughput** | 2–4 weeks | Traffic anomalies (requires weekly patterns) |
-| **Infrastructure** | 1 week | CPU, memory, disk anomalies |
+| **Availability** | 2–3 days | Host and process availability |
+| **Resource utilization** | 2–4 weeks | CPU, memory, disk anomalies |
 | **Custom events** | 2–4 weeks | Depends on event frequency |
 
 ### Accelerating Baseline Learning
@@ -129,6 +132,8 @@ You cannot directly speed up Dynatrace Intelligence learning, but you can reduce
 
 ### Expected Behavior During Baseline Period
 
+In community practice, the target tenant tends to progress roughly like this — an estimate, not a documented schedule. Check per host with the **FAQ-25** §5 history-depth query before moving alerts to production.
+
 | Week | Dynatrace Intelligence Behavior | Action Required |
 |------|---------------|------------------|
 | Week 1 | Many false positives (no baseline context) | Route to a staging alert channel — do not suppress or retune yet |
@@ -141,12 +146,15 @@ You cannot directly speed up Dynatrace Intelligence learning, but you can reduce
 Track detected problem volume in the target tenant to see baselines stabilize over time:
 
 ```dql
-fetch dt.davis.problems, from:-7d
+fetch dt.davis.problems, from:-8d
+| filter event.start >= bin(now(), 24h) - 7d and event.start < bin(now(), 24h)
 | summarize {problem_count = count()}, by:{day = bin(event.start, 24h)}
 | sort day asc
 
 // Bucketed by event.start (when the problem began) — timestamp on a problem record is its
-// last update. 24h rather than 1d: calendar durations are rewritten with an INFO notification.
+// last update, so the fetch window also returns problems that began earlier. The filter keeps
+// the last 7 complete UTC days; from:-8d reaches problems that began on the first of them.
+// 24h rather than 1d: calendar durations are rewritten with an INFO notification.
 ```
 
 ```dql
@@ -230,12 +238,12 @@ See **FINOPS-01** for the current DPS capability names and how to query consumpt
 
 | Strategy | Savings | Risk |
 |----------|---------|------|
-| Shorten parallel period (2 weeks vs 4 weeks) | 50% reduction | Less baseline time for Dynatrace Intelligence |
+| Shorten parallel period (2 weeks vs 4 weeks) | About half the dual-fed cost, which scales with the overlap's length | Less baseline time for Dynatrace Intelligence |
 | Phased migration (migrate by group) | Dual-fed integrations are enabled per wave, not all at once | Longer total timeline |
-| Reduce source tenant data collection | 20–40% on source during parallel | Reduced source visibility |
-| Negotiate temporary parallel licensing | Cost-neutral | Requires account team engagement |
+| Reduce source tenant data collection | In community practice, 20–40% on source during parallel; verify against your consumption data | Reduced source visibility |
+| Ask your account team about licensing for the migration period | Depends on your agreement | Requires account team engagement |
 
-> **Recommendation:** Negotiate parallel licensing with your Dynatrace account team **before** starting the parallel phase. Most account teams can provide temporary licensing for migration periods.
+> **Recommendation:** Ask your Dynatrace account team about licensing for the migration period **before** starting the parallel phase.
 
 <a id="user-training-and-documentation"></a>
 

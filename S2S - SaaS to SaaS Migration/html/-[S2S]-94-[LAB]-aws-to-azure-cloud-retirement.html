@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-94 LAB: Retiring AWS for Azure — Moving the Environment and the Workloads</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Reference:</strong> 94 — AWS-to-Azure Cloud Retirement LAB | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Reference:</strong> 94 — AWS-to-Azure Cloud Retirement LAB | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An appendix LAB for an organization that is <strong>completely retiring AWS in favor of Azure</strong>. Two moves happen at once, and they are easy to conflate:</p>
@@ -417,6 +417,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Azure Native target:</strong> for a new environment created through the Azure Native Dynatrace Service, SaaS 1.352 (staged rollout from 12/01/2026) says <em>&quot;The connection itself stays managed by the Azure portal.&quot;</em> and <em>&quot;To get started, create a Dynatrace resource in the Azure portal.&quot;</em> Steps 2.1 and 2.3 describe a connection created in Dynatrace; the release note does not say how subscriptions are added on that path or whether a service principal is needed. Whichever path connects a subscription, keep it on one connection. Verify 1.352 has reached your tenant; until then, follow §9.</p>
+</blockquote>
 <p><strong>AWS — a new connection from the target.</strong> <em>&quot;All AWS connection creation methods are powered by CloudFormation&quot;</em>: create the connection in the target and deploy its stack into each account. The AWS onboarding page read for this LAB carries no double-monitoring warning; keep any period in which both source and target poll the same account short, and confirm cost and API-quota implications with your account team.</p>
 <table>
 <thead>
@@ -443,7 +446,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;The connection itself stays managed by the Azure portal.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;All AWS connection creation methods are powered by CloudFormation as Infrastructure-as-Code (IaC) engine.&quot;</em></sub></li>
+<li><sub><strong>Derived:</strong> the Azure Native note contrasts SaaS 1.352 with steps 2.1 and 2.3, which follow the Azure connection page.</sub></li>
 </ul>
 </blockquote>
 <p><a id="phase-3-agent-waves"></a></p>
@@ -654,8 +659,8 @@ smartscapeNodes &quot;HOST&quot;, from:-7d
 <tbody>
 <tr>
 <td><strong>Azure Cloud Platform Monitoring / Clouds app on an Azure-Native-created environment</strong></td>
-<td>The Azure Native Dynatrace Service page (labelled Dynatrace Classic) does not mention either; read 09/28/2026. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> (staged rollout from 12/01/2026): <em>&quot;When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring.&quot;</em> It does not mention the Clouds app</td>
-<td>Verify SaaS 1.352 has reached your tenant; until then, and for the Clouds app, confirm with Dynatrace before choosing the Azure Native path</td>
+<td>The Azure Native Dynatrace Service page (labelled Dynatrace Classic) does not mention either; read 09/28/2026. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> (staged rollout from 12/01/2026): <em>&quot;When you create a new Dynatrace environment through the Azure Native Dynatrace Service in the Azure portal, it now uses the latest Dynatrace Azure Cloud Platform Monitoring.&quot;</em> It also says <em>&quot;The Clouds app shows an inventory of your Azure resources across every subscription you connect.&quot;</em> and <em>&quot;The connection itself stays managed by the Azure portal.&quot;</em></td>
+<td>Verify SaaS 1.352 has reached your tenant; until then, confirm with Dynatrace before choosing the Azure Native path</td>
 </tr>
 <tr>
 <td><strong>Egress IP addresses of the Azure-hosted cluster</strong></td>
