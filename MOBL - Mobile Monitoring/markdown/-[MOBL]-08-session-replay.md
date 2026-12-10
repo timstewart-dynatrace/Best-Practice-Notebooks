@@ -1,6 +1,6 @@
 # MOBL-08: Session Replay for Mobile
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 12/03/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -292,6 +292,10 @@ fetch user.sessions, from:-24h
 ### Daily Session Volume Trends
 
 Track session volume over the past 7 days, and how many sessions carry a replay (`characteristics.has_replay`), to identify usage patterns, weekend vs. weekday differences, and growth trends.
+
+> **OneAgent for Mobile 8.351 (published 10/27/2026, rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"*. Session counts shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as a change in usage. MOBL-01 lists the new rules.
+>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
 
 ```dql
 // Daily session volume trends, and how many carry a replay

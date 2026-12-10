@@ -1,6 +1,6 @@
 # NRLC-06: SLO & Workload Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -164,7 +164,7 @@ fetch spans
 **Conversion considerations:**
 
 - NR units in NRQL are often seconds; DT durations take a duration literal (`500ms`). To turn a duration into a number, divide by a unit (`duration / 1ms`)
-- NR's `error IS FALSE` maps to "request not failed": the `dt.service.request.failure_count` metric, or `coalesce(span.status_code, "unset") != "error"` on request spans, because `span.status_code` is null on successful requests and `!=` does not match null. `isNull(error)` is not a translation — `error` is not a Dynatrace field
+- NR's `error IS FALSE` maps to "request not failed": the `dt.service.request.failure_count` metric, or `coalesce(span.status_code, "unset") != "error"` on request spans, because `span.status_code` is null on successful requests and `!=` does not match null. `isNull(error)` is not a translation — `error` is not a Dynatrace field. The two options can differ: the metric follows Dynatrace failure detection, the span filter follows span-level errors (**NRLC-02** § 6 has the measured gap), so use the same one for the SLI and for the NR comparison
 - Time windows: NR `SINCE 7 days ago` becomes the SLO criteria timeframe `timeframeFrom: now-7d`, `timeframeTo: now`
 - Entity scope: NR's workload becomes a DT bucket + enriched-attribute filter (Gen3 pattern)
 

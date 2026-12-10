@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-06: Dashboards and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers building database monitoring dashboards and configuring alerting for database health. You will learn dashboard design patterns for database KPIs, how to create alert-ready queries for slow query detection, connection pool thresholds, error rate monitoring, and database-specific SLO definitions. These queries are designed to be directly usable in <strong>Dashboards (new)</strong> tiles and in DQL-based <strong>custom alerts (Davis anomaly detectors)</strong> routed through Workflows.</p>
@@ -292,6 +292,19 @@ fetch spans, from:-1h
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases">Databases app (DT docs)</a> — <em>&quot;Health highlights instances with critical, warning, or no active alerts&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/concepts/health-score-overview">Database health score overview (DT docs)</a> — <em>&quot;The health score is the weighted average of all checks.&quot;</em></sub></p>
 </blockquote>
 <p>Use the two together rather than choosing one: the Health Score triages <em>which</em> instance to look at, and the span-based queries in this section remain the way to build custom dashboard tiles, thresholds, and SLOs the app's UI doesn't expose.</p>
+<h3>Service Database Metrics (<code>dt.service.database.*</code>)</h3>
+<p>The span queries above read database spans, which are kept only for your span retention period. Services also record database calls as metrics: <em>&quot;Database metrics are produced automatically alongside span ingestion. They are stored in Grail and queryable with DQL over the full retention period.&quot;</em> SaaS 1.350 (staged rollout from Nov 4, 2026) added <code>dt.service.database.query.response_time</code> and <code>dt.service.database.query.error_count</code> beside the existing <code>dt.service.database.query.count</code>; verify the release has reached your tenant before you build on them, and keep the span queries as the working path until it has. <code>query.response_time</code> is recorded in microseconds. On the validation tenant (1 h, 12/10/2026), <code>query.count</code> for MSSQL (54,430) tracked the count of all MSSQL call spans (52,685), of which only 26,645 were statements, so read it as a count of every database call, connection calls included, not as a statement count.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">SaaS 1.350 release notes (DT docs)</a> — <em>&quot;Services now record dt.service.database.query.response_time and dt.service.database.query.error_count in addition to the existing query count, so you can spot slow or failing database calls without searching through traces.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/services-database-monitoring">Database monitoring in Services (DT docs)</a> — <em>&quot;Database metrics are produced automatically alongside span ingestion.&quot;</em> and <em>&quot;The dt.service.database.query.response_time metric summarizes query duration (min, max, sum, and count) in microseconds.&quot;</em> <strong>Derived:</strong> the call-count comparison is a tenant measurement, executed 12/10/2026.</sub></p>
+</blockquote>
+<pre><code class="language-dql">// Dashboard tile: database calls and average response time per database system, from service metrics
+// query.count counts every database call, connection calls included, not statements only
+// response_time is recorded in microseconds
+timeseries {
+    calls = sum(dt.service.database.query.count),
+    avg_rt_us = avg(dt.service.database.query.response_time)
+  }, by:{db.system}, from:-6h
+</code></pre>
 <p><a id="response-time-monitoring"></a></p>
 <h2>3. Response Time Monitoring</h2>
 <p>Response time monitoring is the most critical aspect of database dashboards. These queries provide both real-time and trend views.</p>

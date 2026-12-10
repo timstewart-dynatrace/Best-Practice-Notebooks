@@ -157,6 +157,18 @@ The **RED Method** (Rate, Errors, Duration) provides comprehensive service obser
 
 ### Rate: Request Throughput
 
+The Rate and Duration metrics split by `status_category`. Define it in a DQL processor in the Processing stage, after the HTTP status is parsed into `http.response.status_code`:
+
+```text
+fieldsAdd status_category = if(http.response.status_code >= 500, "5xx",
+                            else: if(http.response.status_code >= 400, "4xx",
+                            else: if(http.response.status_code >= 100, "1xx-3xx")))
+```
+
+A record without a status code gets no `status_category`.
+
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Processing stage: *"Prepare data for analysis and storage by parsing values into fields, transforming the schema, and filtering the data records."*; processors listed include DQL and Add fields.</sub>
+
 ```text
 Type: Counter
 Key: log.api.request_rate
@@ -170,16 +182,17 @@ Matching: isNotNull(path)
 ```text
 Counter: log.api.request_total
 Dimensions: service.name, endpoint
+Matching: isNotNull(path)
 ```
 
 **Error Requests:**
 ```text
 Counter: log.api.request_errors
 Dimensions: service.name, endpoint, error_type
-Matching: http.response.status_code >= 500 OR status == "ERROR"
+Matching: isNotNull(path) AND (http.response.status_code >= 500 OR status == "ERROR")
 ```
 
-> On a log record, `status` is the severity group (`ERROR`, `WARN`, `INFO`, `NONE`), not an HTTP code — parse the HTTP status into its own field, such as `http.response.status_code`, before matching on it.
+> On a log record, `status` is the severity group (`ERROR`, `WARN`, `INFO`, `NONE`), not an HTTP code — parse the HTTP status into its own field, such as `http.response.status_code`, before matching on it. Both counters match `isNotNull(path)`, the same request records as the Rate counter, so their ratio is the share of requests that failed rather than of all log lines.
 
 ### Duration: Latency Percentiles
 

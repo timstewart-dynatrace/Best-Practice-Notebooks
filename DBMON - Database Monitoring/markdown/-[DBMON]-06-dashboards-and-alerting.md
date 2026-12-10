@@ -1,6 +1,6 @@
 # DBMON-06: Dashboards and Alerting
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -102,6 +102,22 @@ The queries above build a custom health overview from spans. If the **Databases*
 > <sub>**Sources:** [Databases app (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases) — *"Health highlights instances with critical, warning, or no active alerts"*, [Database health score overview (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/concepts/health-score-overview) — *"The health score is the weighted average of all checks."*</sub>
 
 Use the two together rather than choosing one: the Health Score triages *which* instance to look at, and the span-based queries in this section remain the way to build custom dashboard tiles, thresholds, and SLOs the app's UI doesn't expose.
+
+### Service Database Metrics (`dt.service.database.*`)
+
+The span queries above read database spans, which are kept only for your span retention period. Services also record database calls as metrics: *"Database metrics are produced automatically alongside span ingestion. They are stored in Grail and queryable with DQL over the full retention period."* SaaS 1.350 (staged rollout from Nov 4, 2026) added `dt.service.database.query.response_time` and `dt.service.database.query.error_count` beside the existing `dt.service.database.query.count`; verify the release has reached your tenant before you build on them, and keep the span queries as the working path until it has. `query.response_time` is recorded in microseconds. On the validation tenant (1 h, 12/10/2026), `query.count` for MSSQL (54,430) tracked the count of all MSSQL call spans (52,685), of which only 26,645 were statements, so read it as a count of every database call, connection calls included, not as a statement count.
+
+> <sub>**Sources:** [SaaS 1.350 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Services now record dt.service.database.query.response_time and dt.service.database.query.error_count in addition to the existing query count, so you can spot slow or failing database calls without searching through traces."*, [Database monitoring in Services (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-database-monitoring) — *"Database metrics are produced automatically alongside span ingestion."* and *"The dt.service.database.query.response_time metric summarizes query duration (min, max, sum, and count) in microseconds."* **Derived:** the call-count comparison is a tenant measurement, executed 12/10/2026.</sub>
+
+```dql
+// Dashboard tile: database calls and average response time per database system, from service metrics
+// query.count counts every database call, connection calls included, not statements only
+// response_time is recorded in microseconds
+timeseries {
+    calls = sum(dt.service.database.query.count),
+    avg_rt_us = avg(dt.service.database.query.response_time)
+  }, by:{db.system}, from:-6h
+```
 
 <a id="response-time-monitoring"></a>
 

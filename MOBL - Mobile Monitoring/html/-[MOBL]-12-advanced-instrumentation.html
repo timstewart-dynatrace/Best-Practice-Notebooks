@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-12: Advanced Instrumentation &amp; Optimization</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers advanced mobile SDK techniques that go beyond automatic instrumentation. You will learn how to send custom business events, create manual and nested user actions, report errors and events programmatically, tag web requests for end-to-end tracing, instrument A/B tests and feature flags, tune SDK performance, and manage multi-app monitoring strategies. These techniques give you fine-grained control over what mobile telemetry reaches Grail and how it maps to your business logic.</p>
@@ -649,6 +649,10 @@ fetch bizevents, from:-24h
 </ul>
 <h3>Compare Session Volume Across Apps</h3>
 <p>Use this query to compare daily session volumes (distinct <code>dt.rum.session.id</code> per <code>frontend.name</code>) across all your mobile applications:</p>
+<blockquote>
+<p><strong>OneAgent for Mobile 8.351 (published 10/27/2026, rollout from 11/18/2026).</strong> <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em>. Session counts per app shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as a change in usage. MOBL-01 lists the new rules.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em> <strong>Derived:</strong> values computed over sessions shift when the session start and end rules change.</sub></p>
+</blockquote>
 <pre><code class="language-dql">// Session volume comparison across all mobile apps
 fetch user.events, from:-7d
 | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;})

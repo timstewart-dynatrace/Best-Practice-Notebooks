@@ -1,6 +1,6 @@
 # S2S-01: Step 1 — Discover: Migration Scenarios and Inventory
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 The first step in any SaaS-to-SaaS migration is understanding *why* you are migrating between tenants, inventorying what you have, and confirming what migrates automatically versus what requires manual effort. This notebook guides you through discovery, scenario identification, and tool selection.
 
@@ -238,8 +238,10 @@ smartscapeNodes "FRONTEND"
 
 ```dql
 // ActiveGate inventory
-smartscapeNodes "ACTIVEGATE"
+smartscapeNodes "ACTIVEGATE", from:-7d
 | summarize activeGateCount = count()
+// Reads 7 days like the host, cluster, service and monitor inventories in this notebook: the
+// default 2 h window drops an ActiveGate that has not reported recently.
 
 // Correction (verified 07/2026): this cell previously ran `fetch dt.entity.active_gate` and
 // carried a note claiming Smartscape had no ActiveGate node. Both were wrong. There is NO classic

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-04: Revenue Impact Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>When a Dynatrace detected problem fires, the immediate question from stakeholders is: &quot;What is the business impact?&quot; This notebook demonstrates how to correlate Dynatrace Intelligence problems with business event data to quantify revenue loss during incidents, measure SLA impact, compare incident periods against baselines, and filter analysis to business hours. The goal is to translate technical incidents into business language that executives and product owners understand.</p>
@@ -269,7 +269,7 @@ fetch bizevents, from:-24h
 fetch bizevents, from:-24h
 | filter event.type == &quot;com.myapp.order.completed&quot;
 | filter isNotNull(amount)
-| fieldsAdd hour = getHour(timestamp)   // UTC unless you pass timezone: — see Section 4
+| fieldsAdd hour = getHour(timestamp)   // query timezone (UTC via API/workflows) unless you pass timezone: — see Section 4
 | summarize {hourly_revenue = sum(toDouble(amount)),
            order_count = count()}, by:{hour}
 | sort hour asc

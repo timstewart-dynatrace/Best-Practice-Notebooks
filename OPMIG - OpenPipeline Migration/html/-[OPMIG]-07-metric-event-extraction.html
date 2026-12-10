@@ -372,6 +372,15 @@ Examples:
 </tbody>
 </table>
 <h3>Rate: Request Throughput</h3>
+<p>The Rate and Duration metrics split by <code>status_category</code>. Define it in a DQL processor in the Processing stage, after the HTTP status is parsed into <code>http.response.status_code</code>:</p>
+<pre><code class="language-text">fieldsAdd status_category = if(http.response.status_code &gt;= 500, &quot;5xx&quot;,
+                            else: if(http.response.status_code &gt;= 400, &quot;4xx&quot;,
+                            else: if(http.response.status_code &gt;= 100, &quot;1xx-3xx&quot;)))
+</code></pre>
+<p>A record without a status code gets no <code>status_category</code>.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — Processing stage: <em>&quot;Prepare data for analysis and storage by parsing values into fields, transforming the schema, and filtering the data records.&quot;</em>; processors listed include DQL and Add fields.</sub></p>
+</blockquote>
 <pre><code class="language-text">Type: Counter
 Key: log.api.request_rate
 Dimensions: method, endpoint, status_category, service.name
@@ -381,14 +390,15 @@ Matching: isNotNull(path)
 <p><strong>Total Requests:</strong></p>
 <pre><code class="language-text">Counter: log.api.request_total
 Dimensions: service.name, endpoint
+Matching: isNotNull(path)
 </code></pre>
 <p><strong>Error Requests:</strong></p>
 <pre><code class="language-text">Counter: log.api.request_errors
 Dimensions: service.name, endpoint, error_type
-Matching: http.response.status_code &gt;= 500 OR status == &quot;ERROR&quot;
+Matching: isNotNull(path) AND (http.response.status_code &gt;= 500 OR status == &quot;ERROR&quot;)
 </code></pre>
 <blockquote>
-<p>On a log record, <code>status</code> is the severity group (<code>ERROR</code>, <code>WARN</code>, <code>INFO</code>, <code>NONE</code>), not an HTTP code — parse the HTTP status into its own field, such as <code>http.response.status_code</code>, before matching on it.</p>
+<p>On a log record, <code>status</code> is the severity group (<code>ERROR</code>, <code>WARN</code>, <code>INFO</code>, <code>NONE</code>), not an HTTP code — parse the HTTP status into its own field, such as <code>http.response.status_code</code>, before matching on it. Both counters match <code>isNotNull(path)</code>, the same request records as the Rate counter, so their ratio is the share of requests that failed rather than of all log lines.</p>
 </blockquote>
 <h3>Duration: Latency Percentiles</h3>
 <pre><code class="language-text">Type: Value

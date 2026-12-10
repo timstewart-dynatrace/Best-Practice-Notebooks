@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-08: Session Replay for Mobile</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Mobile Session Replay gives a video-like reconstruction of user sessions for debugging and UX analysis. This notebook covers enabling Session Replay (a server-side setting), configuring privacy masking in code, choosing a capture percentage to control costs, leveraging crash replay, and querying session data with DQL.</p>
@@ -557,6 +557,10 @@ fetch user.sessions, from:-24h
 </code></pre>
 <h3>Daily Session Volume Trends</h3>
 <p>Track session volume over the past 7 days, and how many sessions carry a replay (<code>characteristics.has_replay</code>), to identify usage patterns, weekend vs. weekday differences, and growth trends.</p>
+<blockquote>
+<p><strong>OneAgent for Mobile 8.351 (published 10/27/2026, rollout from 11/18/2026).</strong> <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em>. Session counts shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as a change in usage. MOBL-01 lists the new rules.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em> <strong>Derived:</strong> values computed over sessions shift when the session start and end rules change.</sub></p>
+</blockquote>
 <pre><code class="language-dql">// Daily session volume trends, and how many carry a replay
 fetch user.sessions, from:-7d
 | filter dt.rum.application.type == &quot;mobile&quot;
