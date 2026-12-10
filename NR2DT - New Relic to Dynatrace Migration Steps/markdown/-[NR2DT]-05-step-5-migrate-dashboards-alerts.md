@@ -1,6 +1,6 @@
 # NR2DT-05: Step 5 — Migrate Dashboards & Alerts
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 5 of 10 | **Created:** April 2026 | **Last Updated:** 11/30/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 5 of 10 | **Created:** April 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -43,7 +43,7 @@ terraform apply -target=module.buckets -target=module.host_groups \
 
 **Validate W0:**
 
-```
+```dql
 fetch logs, from:-15m
 | summarize records = count(), by:{dt.system.bucket}
 ```
@@ -107,7 +107,7 @@ Both NR and DT raise alerts. Compare volume daily:
 ```dql
 // One record per problem: count distinct problems, not problem updates
 fetch dt.davis.problems, from:-1d
-| summarize problems = countDistinct(display_id), by:{event.name, event.category}
+| summarize problems = countDistinctExact(display_id), by:{event.name, event.category}
 | sort problems desc
 ```
 
@@ -137,7 +137,7 @@ Don't batch — sequential cutover lets you reverse one policy without affecting
 | 2 | Dual-alert for 1–2 weeks; compare volume daily |
 | 3 | Promote per policy (one at a time); disable the NR policy's conditions |
 
-Volume query: `fetch dt.davis.problems, from:-1d` — `countDistinct(display_id)` by `event.name`, `event.category`.
+Volume query: `fetch dt.davis.problems, from:-1d` — `countDistinctExact(display_id)` by `event.name`, `event.category`.
 
 Pass criteria: DT vs NR alert count within ±10% per condition.
 For environments where SVG doesn't render

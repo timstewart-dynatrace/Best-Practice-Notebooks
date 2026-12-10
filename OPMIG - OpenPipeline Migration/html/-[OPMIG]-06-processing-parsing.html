@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-06: Processing, Parsing &amp; Transformation</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -199,7 +199,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>API Access</strong></td>
-<td><code>logs.read</code> token scope</td>
+<td><code>storage:logs:read</code>, with <code>storage:buckets:read</code>, for the DQL queries</td>
 </tr>
 <tr>
 <td><strong>DPL Architect</strong></td>
@@ -211,6 +211,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Besides granting access to buckets, you also need to configure table permissions.&quot;</em>; table row <em>&quot;logs storage:logs:read fetch&quot;</em>.</sub></p>
+</blockquote>
 <hr />
 <h2>Processing Stage Overview</h2>
 <p>Masking, dropping, parsing and transformation are processors in the <strong>Processing</strong> stage — the first stage of every pipeline. The remaining stages (Smartscape node and edge, Permission, Product and Cost allocation, Bucket assignment, Metric extraction, Alerts (Davis before SaaS 1.351), Data extraction) follow in a fixed order that you cannot change; OPMIG-02 § <em>Understanding Processing Order</em> has the full ten-stage table. This notebook covers the Processing stage; OPMIG-07 covers extraction.</p>
@@ -539,6 +542,10 @@ parse content, &quot;LD? JSON:payload&quot;
 | fieldsAdd level = log_payload[level]
 | fieldsAdd msg = log_payload[msg]
 </code></pre>
+<blockquote>
+<p>The fraction width in the pattern must match the log exactly, and a mismatch fails silently. Use a separate pattern for each fraction width your logs carry (for example <code>.SSSSSS</code> for microseconds).</p>
+<p><sub><strong>Live-verified 12/10/2026</strong> with <code>data record</code> on a validation tenant: this pattern parsed <code>…45.123456Z</code> (six digits) as <code>10:30:45.000</code>, and <code>.SSSSSS</code> on <code>…45.123456789Z</code> (nine digits) returned <code>10:32:48.456</code>, two minutes off. The query returned <code>ok</code>, with no error or notification.</sub></p>
+</blockquote>
 <hr />
 <hr />
 <p><a id="common-parsing-patterns"></a></p>
@@ -994,6 +1001,10 @@ fieldsAdd loglevel = if(contains(content, &quot;[ERROR]&quot;) OR contains(conte
                      else: if(contains(content, &quot;[DEBUG]&quot;) OR contains(content, &quot;DEBUG:&quot;), &quot;DEBUG&quot;,
                      else: &quot;NONE&quot;))))
 </code></pre>
+<blockquote>
+<p><strong>SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): more severity keys.</strong> Log ingest APIs that parse structured logs <em>&quot;now recognize <code>log.level</code>, <code>log_level</code>, <code>lvl</code>, and <code>levelname</code> as severity attribute keys in addition to the previously supported keys.&quot;</em> <em>&quot;Log records carrying any of these attributes are now interpreted as log severity and mapped to the loglevel field.&quot;</em> <em>&quot;Plain text ingest is not affected&quot;</em>, so the pattern above still applies to levels inside unparsed text. Check that the release has reached your tenant; until it has, the pattern above remains the working path for those keys too.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>.</sub></p>
+</blockquote>
 <h3>Pattern 3: Parse JSON from Within Text</h3>
 <p>When JSON is embedded in a log message:</p>
 <pre><code class="language-dql">// Extract JSON from text (trailing text after the JSON is ignored)

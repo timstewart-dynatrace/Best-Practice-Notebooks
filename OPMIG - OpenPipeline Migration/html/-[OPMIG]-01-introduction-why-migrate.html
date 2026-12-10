@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-01: OpenPipeline Migration Guide: Part 1</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Introduction &amp; Why Migrate from Classic to OpenPipeline</h2>
 <blockquote>
@@ -205,7 +205,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>API Access</strong></td>
-<td><code>logs.read</code> and <code>logs.ingest</code> token scopes</td>
+<td><code>storage:logs:read</code>, with <code>storage:buckets:read</code>, for the DQL queries; <code>logs.ingest</code> token scope for classic ingestion</td>
 </tr>
 <tr>
 <td><strong>Knowledge</strong></td>
@@ -213,6 +213,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Besides granting access to buckets, you also need to configure table permissions.&quot;</em>; table row <em>&quot;logs storage:logs:read fetch&quot;</em>.</sub></p>
+</blockquote>
 <hr />
 <p><a id="what-is-openpipeline"></a></p>
 <h2>What is OpenPipeline?</h2>
@@ -368,7 +371,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li>PII (Personal Identifiable Information) never touches storage</li>
 <li>Credit card numbers, SSNs, emails masked before persistence</li>
-<li>Meet GDPR, HIPAA, PCI-DSS requirements</li>
+<li>Supports the data-protection controls in a GDPR, HIPAA or PCI-DSS program; masking alone does not make a deployment compliant, so confirm the scope with your compliance team</li>
 </ul>
 <h3>3. 📊 Enhanced Analytics</h3>
 <p><strong>Extract metrics with dimensions:</strong></p>
@@ -664,11 +667,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>OpenPipeline Solution:</strong></p>
 <ol>
 <li><strong>Drop debug logs</strong> → Reduce volume by 70%</li>
-<li><strong>Mask credit cards</strong> → PCI-DSS compliance</li>
+<li><strong>Mask credit cards</strong> → card numbers never stored (supports PCI-DSS controls)</li>
 <li><strong>Extract payment metrics</strong> → <code>order.amount</code>, <code>order.count</code></li>
 <li><strong>Route to tiered buckets</strong> → High-value logs = 90 days, others = 7 days</li>
 </ol>
-<p><strong>Result:</strong> 70% cost savings, PCI compliance, new business metrics</p>
+<p><strong>Result:</strong> 70% cost savings, card numbers masked before storage, new business metrics</p>
 <h3>Scenario 2: Healthcare SaaS</h3>
 <p><strong>Challenge:</strong></p>
 <ul>
@@ -683,7 +686,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Extract security events</strong> → Failed auth attempts, data access</li>
 <li><strong>Drop health checks</strong> → Reduce noise</li>
 </ol>
-<p><strong>Result:</strong> HIPAA compliance, 7-year audit retention, 40% cost savings</p>
+<p><strong>Result:</strong> PHI masked before storage, 7-year audit retention, 40% cost savings</p>
 <h3>Scenario 3: FinTech Startup (ELK Migration)</h3>
 <p><strong>Challenge:</strong></p>
 <ul>
@@ -713,7 +716,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Service-level pipelines</strong> → Dedicated processing per critical service</li>
 <li><strong>Metric extraction</strong> → Service-level SLIs</li>
 </ol>
-<p><strong>Result:</strong> Multi-region compliance, per-service observability, 50% cost reduction</p>
+<p><strong>Result:</strong> EU personal data masked before storage, per-service observability, 50% cost reduction</p>
 <hr />
 <hr />
 <p><a id="understanding-your-current-state"></a></p>

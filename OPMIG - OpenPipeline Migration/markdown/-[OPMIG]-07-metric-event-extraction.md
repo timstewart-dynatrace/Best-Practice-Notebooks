@@ -1,6 +1,6 @@
 # OPMIG-07: Metric & Event Extraction
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ---
 
@@ -69,6 +69,10 @@ The extraction processors generate derived signals (metrics, events, business ev
 | **SDLC event** | SDLC event record | Build/deploy/release events |
 | **Alerts** (Davis event before SaaS 1.351) | Davis event record | Custom Davis-analyzable events |
 -->
+
+> **SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): security event extraction from logs.** *"You can now extract Detection findings or custom security events from your logs at ingest time using OpenPipeline"*; to set it up, *"add a security event extraction processor with your matching condition and field mappings."* This notebook does not cover that processor. Check that the release has reached your tenant before relying on it.
+>
+> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start: October 12, 2026"*.</sub>
 
 > **Span sampling note:** When extracting metrics from spans, use the **sampling-aware** variants of counter/value/histogram processors so the extracted metric remains unbiased by trace sampling decisions. Span-specific extraction is covered in OPIPE-03 (sampling-aware metrics).
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-04: Alert &amp; Workflow Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Alerts are the highest-stakes migration artifact — they wake people up. This deep dive covers the structural mismatch between NR alert policies and Gen3 Dynatrace, where alert routing lives in <strong>Workflows</strong> (not the Gen2 Alerting Profile object). It covers how NRQL conditions become anomaly detectors, why APM conditions still merit review even though Phase 17 now auto-converts them, the notification mapping (Workflow tasks instead of standalone Notification Channels), and the dual-alert window pattern that protects on-call during cutover.</p>
@@ -581,7 +581,7 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 </ol>
 <h3>Volume Comparison Query (DQL)</h3>
 <pre><code class="language-dql">fetch dt.davis.problems, from:-7d
-| summarize problems = countDistinct(display_id), by:{event.name, event.category}
+| summarize problems = countDistinctExact(display_id), by:{event.name, event.category}
 | sort problems desc
 </code></pre>
 <p>Count distinct problems, not records. <code>fetch events | filter event.kind == &quot;DAVIS_PROBLEM&quot;</code> returns one record per problem <em>update</em>: over 24 hours on the validation tenant it returned 15,735 records for 465 distinct problems (10/05/2026), so <code>count()</code> there inflates every condition by a factor that depends on how often its problems update. Compare against NR's <code>Issues</code> count for the same period. Investigate any condition with &gt; 25% delta.</p>

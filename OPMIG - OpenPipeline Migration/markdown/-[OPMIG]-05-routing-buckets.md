@@ -1,6 +1,6 @@
 # OPMIG-05: Dynamic Routing & Bucket Management
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ---
 
@@ -41,8 +41,10 @@ By completing this notebook, you will:
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and OpenPipeline access — Managed is not covered by this series |
 | **Permissions** | `settings:objects:read`, `settings:objects:write` (OpenPipeline configuration), `storage:buckets:read` |
-| **API Access** | `logs.read` token scope |
+| **API Access** | `storage:logs:read` and `storage:spans:read`, with `storage:buckets:read`, for the DQL queries |
 | **Knowledge** | OPMIG-01 through OPMIG-04; understanding of pipeline configuration |
+
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"* and *"spans storage:spans:read fetch"*.</sub>
 
 ---
 
@@ -455,17 +457,18 @@ fetch logs, from: now() - 7d
 ```dql
 // Identify logs that could move to shorter retention buckets
 // Debug and trace logs are prime candidates
+// Per bucket: your logs may be routed to custom buckets, not default_logs
 fetch logs, from: now() - 7d
-| filter dt.system.bucket == "default_logs"
 | summarize {
     total = count(),
     debug = countIf(loglevel == "DEBUG"),
     trace = countIf(loglevel == "TRACE"),
     info = countIf(loglevel == "INFO")
-  }
+  }, by: {dt.system.bucket}
 | fieldsAdd debug_pct = round((toDouble(debug) / toDouble(total)) * 100, decimals: 2)
 | fieldsAdd trace_pct = round((toDouble(trace) / toDouble(total)) * 100, decimals: 2)
 | fieldsAdd optimization_potential = round((toDouble(debug + trace) / toDouble(total)) * 100, decimals: 2)
+| sort total desc
 ```
 
 ```dql

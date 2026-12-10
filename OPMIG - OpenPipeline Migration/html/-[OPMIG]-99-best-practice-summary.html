@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <p>Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -620,7 +620,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>GDPR</td>
-<td>Bucket <code>eu_customer_logs</code>, 90 days max, mask emails/IPs, support erasure requests</td>
+<td>Bucket <code>eu_customer_logs</code>, the shortest retention its purpose allows (90 days is an example; set it per purpose), mask emails/IPs, support erasure requests</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -711,7 +711,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Rate limits</td>
-<td>Log Ingest API: 500 req/min/token. OTLP: 1,000 req/min. Config API: 100 req/min (not on the limits page — verify)</td>
+<td>Log Ingest API: no rate on its API page; retry a <code>429</code> with exponential backoff. OTLP: 1,000 req/min. Config API: 100 req/min (OTLP and Config API figures not on the limits page — verify)</td>
 <td>Recommended</td>
 </tr>
 </tbody>

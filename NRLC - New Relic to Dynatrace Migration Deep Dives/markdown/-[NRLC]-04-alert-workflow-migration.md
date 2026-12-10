@@ -1,6 +1,6 @@
 # NRLC-04: Alert & Workflow Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/09/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -289,7 +289,7 @@ In Gen3, notifications are not standalone objects — they are **tasks inside a 
 
 ```dql
 fetch dt.davis.problems, from:-7d
-| summarize problems = countDistinct(display_id), by:{event.name, event.category}
+| summarize problems = countDistinctExact(display_id), by:{event.name, event.category}
 | sort problems desc
 ```
 

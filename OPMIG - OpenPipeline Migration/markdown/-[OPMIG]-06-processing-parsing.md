@@ -1,6 +1,6 @@
 # OPMIG-06: Processing, Parsing & Transformation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ---
 
@@ -42,9 +42,11 @@ By completing this notebook, you will:
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and OpenPipeline access — Managed is not covered by this series |
 | **Permissions** | `settings:objects:read` and `settings:objects:write` (OpenPipeline configuration) |
-| **API Access** | `logs.read` token scope |
+| **API Access** | `storage:logs:read`, with `storage:buckets:read`, for the DQL queries |
 | **DPL Architect** | Access to `https://{env}.apps.dynatrace.com/ui/apps/dynatrace.dpl.architect` |
 | **Knowledge** | OPMIG-01 through OPMIG-05; basic regex or pattern matching familiarity |
+
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table row *"logs storage:logs:read fetch"*.</sub>
 
 ---
 
@@ -302,6 +304,10 @@ parse content, """
 | fieldsAdd level = log_payload[level]
 | fieldsAdd msg = log_payload[msg]
 ```
+
+> The fraction width in the pattern must match the log exactly, and a mismatch fails silently. Use a separate pattern for each fraction width your logs carry (for example `.SSSSSS` for microseconds).
+>
+> <sub>**Live-verified 12/10/2026** with `data record` on a validation tenant: this pattern parsed `…45.123456Z` (six digits) as `10:30:45.000`, and `.SSSSSS` on `…45.123456789Z` (nine digits) returned `10:32:48.456`, two minutes off. The query returned `ok`, with no error or notification.</sub>
 
 ---
 
@@ -705,6 +711,10 @@ fieldsAdd loglevel = if(contains(content, "[ERROR]") OR contains(content, "ERROR
                      else: if(contains(content, "[DEBUG]") OR contains(content, "DEBUG:"), "DEBUG",
                      else: "NONE"))))
 ```
+
+> **SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): more severity keys.** Log ingest APIs that parse structured logs *"now recognize `log.level`, `log_level`, `lvl`, and `levelname` as severity attribute keys in addition to the previously supported keys."* *"Log records carrying any of these attributes are now interpreted as log severity and mapped to the loglevel field."* *"Plain text ingest is not affected"*, so the pattern above still applies to levels inside unparsed text. Check that the release has reached your tenant; until it has, the pattern above remains the working path for those keys too.
+>
+> <sub>**Sources:** [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start: October 12, 2026"*.</sub>
 
 ### Pattern 3: Parse JSON from Within Text
 

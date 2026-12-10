@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-07: Metric &amp; Event Extraction</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -228,6 +228,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 | **SDLC event** | SDLC event record | Build/deploy/release events |
 | **Alerts** (Davis event before SaaS 1.351) | Davis event record | Custom Davis-analyzable events |
 -->
+<blockquote>
+<p><strong>SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): security event extraction from logs.</strong> <em>&quot;You can now extract Detection findings or custom security events from your logs at ingest time using OpenPipeline&quot;</em>; to set it up, <em>&quot;add a security event extraction processor with your matching condition and field mappings.&quot;</em> This notebook does not cover that processor. Check that the release has reached your tenant before relying on it.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>.</sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Span sampling note:</strong> When extracting metrics from spans, use the <strong>sampling-aware</strong> variants of counter/value/histogram processors so the extracted metric remains unbiased by trace sampling decisions. Span-specific extraction is covered in OPIPE-03 (sampling-aware metrics).</p>
 </blockquote>

@@ -1,6 +1,6 @@
 # NR2DT-99: Best Practice Summary
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 10 of 10 | **Created:** April 2026 | **Last Updated:** 10/05/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 10 of 10 | **Created:** April 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -35,8 +35,8 @@
 | 3 | NR2DT-03 Design | Bucket + host group + IAM + OpenPipeline design |
 | 4 | NR2DT-04 Translate | All NRQL converted to DQL; LOW triaged |
 | 5 | NR2DT-05 Migrate Dashboards & Alerts | Wave 0/1/3 imported; dual-alert window completed |
-| 6 | NR2DT-06 Migrate Synthetics, SLOs & Workloads | Wave 2/4 imported; SLO 7-day delta validated |
-| 7 | NR2DT-07 Migrate Logs, Tags & Drops | Wave 5 imported; log forwarders reconfigured |
+| 6 | NR2DT-06 Migrate Synthetics, SLOs & Workloads | Wave 2/4 in place (synthetic monitors and workload scoping created from the transformed file or by hand at tool v3.0.0); SLO 7-day delta validated |
+| 7 | NR2DT-07 Migrate Logs, Tags & Drops | Wave 5 OpenPipeline rules applied (built from the NR2DT-03 design at tool v3.0.0); log forwarders reconfigured |
 | 8 | NR2DT-08 Validate | Three-tier validation passed |
 | 9 | NR2DT-09 Cutover, Rollback & Decommission | Cutover complete; NR archived |
 | 99 | NR2DT-99 Summary | This reference card |
@@ -76,6 +76,7 @@
 | Skipping SLO 7-day delta check | Compliance reporting drifts post-cutover | Compute the 7-day NR-vs-DT SLI delta by hand before declaring Wave 4 done; `audit-slos` checks metric validity only |
 | Treating `migrate --diff` as a preview | Artifacts imported during what was meant to be a dry look | Preview with `migrate --dry-run --diff`; `--diff` alone imports first |
 | Partial rollback with `--rollback … --components` | Every entity in the manifest deleted | `--components` is ignored by rollback; roll back from a filtered copy of the manifest, `--dry-run` first |
+| Re-running a `--dry-run` preview into an import's `--output` directory | `--rollback` finds an empty manifest and deletes nothing | A preview rewrites `rollback-manifest.json` with no entries; use a separate `--output` directory per run and copy each import's manifest out (NR2DT-05, NR2DT-09) |
 
 <a id="nrlc-map"></a>
 ## 4. Where the Deep Dives Live

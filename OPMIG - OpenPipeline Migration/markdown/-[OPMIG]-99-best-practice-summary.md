@@ -1,6 +1,6 @@
 # OPMIG-99: Best Practice Summary
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -145,7 +145,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | PCI-DSS | Bucket `pci_payment_logs`, 365+ days (Requirement 10.5.1: at least 12 months), mask PANs/CVV, read access by IAM policy for payment team + security + auditors | Critical |
 | SOC 2 | Bucket `soc2_audit_logs`, 365 days (no fixed SOC 2 period — match your audit window), security + auditors only. Buckets have no immutability setting | Critical |
 | HIPAA | Bucket `hipaa_phi_logs`, 2,190–2,555 days (45 CFR §164.316(b)(2) requires 6 years for required documentation; 7 is a common rounding), mask patient IDs/SSNs/DOB/MRNs | Critical |
-| GDPR | Bucket `eu_customer_logs`, 90 days max, mask emails/IPs, support erasure requests | Critical |
+| GDPR | Bucket `eu_customer_logs`, the shortest retention its purpose allows (90 days is an example; set it per purpose), mask emails/IPs, support erasure requests | Critical |
 | Compliance routes at highest priority | Regulatory data must never accidentally route to under-retained buckets | Critical |
 | Annual compliance audit | Verify retention, masking, erasure procedures, encryption, access controls | Recommended |
 
@@ -170,7 +170,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Max record size | Request payload max 10 MB per configuration scope; record max 16 MB after processing — exceeding = rejected/dropped | Critical |
 | Timestamp window | Logs: 72h past for environments created in SaaS 1.348+, 24h for older ones (72h on request). Metrics, Davis events and security events: 1h past. Future timestamps >10 min are **adjusted** to ingest time + 10 min, not dropped (spans excepted) | Critical |
 | Max fields per record | Logs: 5 levels of nested objects, 500 attributes per record, 32 KB per log attribute. 32 values per attribute | Recommended |
-| Rate limits | Log Ingest API: 500 req/min/token. OTLP: 1,000 req/min. Config API: 100 req/min (not on the limits page — verify) | Recommended |
+| Rate limits | Log Ingest API: no rate on its API page; retry a `429` with exponential backoff. OTLP: 1,000 req/min. Config API: 100 req/min (OTLP and Config API figures not on the limits page — verify) | Recommended |
 
 > <sub>**Sources:** [Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *Nested objects*: 5 levels; *Number of log attributes*: 500; *"Values per attribute 32 values The maximum number of individual values an attribute can contain"*; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour"*; *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"The request payload size maximum limit is 10 MB per configuration scope."*; [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
 

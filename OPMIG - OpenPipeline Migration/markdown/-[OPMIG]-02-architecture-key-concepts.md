@@ -1,6 +1,6 @@
 # OPMIG-02: OpenPipeline Migration Guide: Part 2
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Architecture & Key Concepts
 ---
@@ -394,9 +394,11 @@ This reference collects the OpenPipeline limits that matter most for planning yo
 
 | Endpoint | Limit | Per |
 |----------|-------|-----|
-| **Log Ingest API** | 500 requests/min † | Per token |
+| **Log Ingest API** | Not stated on the API page; a `429` means *"ActiveGate is unable to process more requests at the moment"* | Retry with exponential backoff |
 | **OTLP Endpoint** | 1000 requests/min † | Per token |
 | **Config API** | 100 requests/min † | Per token |
+
+> <sub>**Sources:** [Logs ingest API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs) — *"Too Many Requests. This may happen when ActiveGate is unable to process more requests at the moment."*; *"Retryable with exponential backoff strategy."*</sub>
 
 ### Field & Matching Restrictions
 

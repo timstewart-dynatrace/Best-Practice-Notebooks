@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <p>An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice names a concrete setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.</p>
 <h2>The 9-Step Migration Framework</h2>
@@ -317,7 +317,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Plan tenant sizing against the host guideline</td>
-<td>Dynatrace recommends roughly <strong>25,000 hosts per environment</strong> (about 50,000 per cluster) as a sizing guideline — verify current thresholds with Dynatrace. The enforced ceiling is your licensed <strong>host-unit quota</strong>, a separate metric. Split into multiple environments when consolidating Managed clusters would exceed the recommendation.</td>
+<td>In community practice, a single environment is planned at roughly <strong>25,000 hosts</strong> of typical load (no Dynatrace page states this figure) — verify current thresholds with your Dynatrace account team. The enforced ceiling is your licensed <strong>host-unit quota</strong>, a separate metric. Split into multiple environments when consolidating Managed clusters would exceed that planning figure.</td>
 <td>Recommended</td>
 </tr>
 <tr>

@@ -1,6 +1,6 @@
 # OPMIG-09: Troubleshooting & Validation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 > **Level:** Intermediate  
 > **Prerequisites:** OPMIG-01 through OPMIG-08  
 > **Estimated Time:** 45 minutes  
@@ -1174,7 +1174,7 @@ Final validation before declaring migration complete.
 ### Data Quality ✅
 
 - [ ] All log sources flowing
-- [ ] Parsing rates > 95%
+- [ ] Parsing rates > 90% (the `parsing_health` threshold in the final validation query below)
 - [ ] Log levels correctly extracted
 - [ ] Custom fields available
 - [ ] Timestamps accurate

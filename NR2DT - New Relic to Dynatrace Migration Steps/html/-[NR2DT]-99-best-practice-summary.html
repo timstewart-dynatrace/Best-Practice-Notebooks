@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 10/05/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Reference card for everything the NR2DT series prescribes.</strong> Use this as the post-mortem checklist and as the ongoing reference for similar migrations.</p>
@@ -220,12 +220,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>6</td>
 <td>NR2DT-06 Migrate Synthetics, SLOs &amp; Workloads</td>
-<td>Wave 2/4 imported; SLO 7-day delta validated</td>
+<td>Wave 2/4 in place (synthetic monitors and workload scoping created from the transformed file or by hand at tool v3.0.0); SLO 7-day delta validated</td>
 </tr>
 <tr>
 <td>7</td>
 <td>NR2DT-07 Migrate Logs, Tags &amp; Drops</td>
-<td>Wave 5 imported; log forwarders reconfigured</td>
+<td>Wave 5 OpenPipeline rules applied (built from the NR2DT-03 design at tool v3.0.0); log forwarders reconfigured</td>
 </tr>
 <tr>
 <td>8</td>
@@ -387,6 +387,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Partial rollback with <code>--rollback … --components</code></td>
 <td>Every entity in the manifest deleted</td>
 <td><code>--components</code> is ignored by rollback; roll back from a filtered copy of the manifest, <code>--dry-run</code> first</td>
+</tr>
+<tr>
+<td>Re-running a <code>--dry-run</code> preview into an import's <code>--output</code> directory</td>
+<td><code>--rollback</code> finds an empty manifest and deletes nothing</td>
+<td>A preview rewrites <code>rollback-manifest.json</code> with no entries; use a separate <code>--output</code> directory per run and copy each import's manifest out (NR2DT-05, NR2DT-09)</td>
 </tr>
 </tbody>
 </table>

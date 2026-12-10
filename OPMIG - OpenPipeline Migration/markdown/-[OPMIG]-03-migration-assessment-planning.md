@@ -1,6 +1,6 @@
 # OPMIG-03: OpenPipeline Migration Guide: Part 3
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Migration Assessment & Planning
 ---
@@ -42,9 +42,11 @@ By the end of this notebook, you will:
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and existing log ingestion — OpenPipeline runs in the SaaS environment; Managed is not covered by this series |
-| **API Access** | `logs.read` token scope |
+| **API Access** | `storage:logs:read`, `storage:spans:read` and `storage:metrics:read`, with `storage:buckets:read`, for the DQL queries |
 | **Existing Logs** | At least 7 days of classic log data for assessment queries |
 | **Knowledge** | OPMIG-01 and OPMIG-02 concepts |
+
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"*, *"spans storage:spans:read fetch"* and *"metrics storage:metrics:read timeseries"*.</sub>
 
 ---
 

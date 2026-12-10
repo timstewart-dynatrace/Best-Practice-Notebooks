@@ -1,6 +1,6 @@
 # M2S-95 LAB: Terraform for Managed-to-SaaS Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/07/2026
+> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/10/2026
 
 An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.
 
@@ -412,6 +412,8 @@ Handle each class deliberately:
 | **Saved views and Data Explorer queries** | Rebuild as Notebooks or Dashboards on the target — DASH covers the Gen3 model |
 
 > **State is now part of your security perimeter.** Injecting credential-vault values or minting tokens through Terraform places sensitive material in state in plaintext, regardless of `sensitive = true`. Encrypted remote backends and least-privilege state access become mandatory rather than advisable. AUTOM-04 and AUTOM-09 §3/§8 cover backend hardening in full.
+
+> **Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).** `dynatrace_api_token` needs the `apiTokens.read` and `apiTokens.write` scopes ([`dynatrace_api_token` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/api_token.md)), and the [API 1.348 changelog (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348) marks the `/apiTokens` endpoints deprecated — *"The following endpoints are deprecated"*. It names no successor. Minting tokens out-of-band, as the table says, stays the recommendation; M2S-06 §6 carries the same deprecation note.
 
 ### Turning the remainder into an asset
 
