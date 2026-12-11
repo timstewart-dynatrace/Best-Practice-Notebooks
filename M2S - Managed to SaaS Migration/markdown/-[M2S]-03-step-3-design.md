@@ -1,6 +1,6 @@
 # M2S-03: Step 3 — Design: Create Target Architecture
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 With discovery and strategy complete, it's time to design the target architecture for your Dynatrace SaaS environment. This step produces the technical blueprints that guide every subsequent migration activity—network connectivity, ActiveGate topology, security controls, and high availability.
 
@@ -230,7 +230,7 @@ Define alternative zones for each primary zone:
 
 ### 2.4 Creating Network Zones
 
-> **API 1.339 deprecation (May 2026):** the `/api/v2/networkZones` endpoints are deprecated — the reference page now reads *"This API is deprecated. Use the Settings API instead."* New automation should target the Settings 2.0 schema `builtin:networkzones.zones` via `POST /api/v2/settings/objects`. The legacy endpoint still works during the deprecation period; treat the Settings 2.0 form as canonical for new work.
+> **API 1.339 deprecation (May 2026):** the `/api/v2/networkZones` endpoints are deprecated — the Dynatrace API 1.339 release notes say *"The `/networkZones` endpoints are deprecated. Use the Settings API endpoint `/api/v2/settings/objects` with schema `builtin:networkzones.zones` to list network zones."* New automation should target the Settings 2.0 schema `builtin:networkzones.zones` via `POST /api/v2/settings/objects`. The legacy endpoint still works during the deprecation period; treat the Settings 2.0 form as canonical for new work.
 
 **Settings 2.0 (recommended for new automation):**
 
@@ -291,7 +291,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl --set-network-zone=datacent
 
 > **Important:** Every zone your agents use must exist in the SaaS tenant, with SaaS ActiveGates assigned, before you migrate OneAgents. The SaaS Upgrade Assistant lists network zones among the types it migrates; confirm they arrived and create any missing ones as part of Step 4 (Prepare).
 
-> <sub>**Sources:** [Network zones - Settings API (DT docs)](https://docs.dynatrace.com/docs/manage/network-zones-classic/manage-via-settings-api) — `id`: *"Unique identifier of the network zone"*; [PUT a network zone (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/network-zones/put-network-zone) — *"This API is deprecated. Use the Settings API instead."*; [Configure ActiveGate (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/configuration/configure-activegate) — `[connectivity]` `networkZone`: *"Defines the network zone to which the ActiveGate belongs."*</sub>
+> <sub>**Sources:** [Network zones - Settings API (DT docs)](https://docs.dynatrace.com/docs/manage/network-zones-classic/manage-via-settings-api) — `id`: *"Unique identifier of the network zone"*; [PUT a network zone (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/network-zones/put-network-zone); [Dynatrace API 1.339 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-339) — *"The `/networkZones` endpoints are deprecated."*; [Configure ActiveGate (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/configuration/configure-activegate) — `[connectivity]` `networkZone`: *"Defines the network zone to which the ActiveGate belongs."*</sub>
 
 ---
 

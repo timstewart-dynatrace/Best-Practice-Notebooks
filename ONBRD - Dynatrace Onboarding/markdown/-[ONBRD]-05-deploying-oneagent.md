@@ -1,6 +1,6 @@
 # ONBRD-05: Deploying OneAgent
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
 
 ## Getting Data Into Dynatrace
 OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.
@@ -163,7 +163,7 @@ Invoke-WebRequest -Uri "https://{tenant-id}.live.dynatrace.com/api/v1/deployment
 
 ### Setting Primary Tags (OneAgent 1.333+)
 
-Set `dt.security_context`, environment, team, cost-center, and other primary tags with `--set-host-tag` — on the installer command line at install time, or with `oneagentctl` on a host that is already running. Primary tags use the `primary_tags.` prefix: *"Existing tags aren't mapped to all signals unless they use the primary_tags.* prefix"* ([Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent)), so write it out in every key. Primary tags emit at the source on every signal (metrics, spans, logs, events) and feed directly into OpenPipeline routing, bucket assignment, and IAM scoping — more efficient than view-time auto-tagging.
+Set `dt.security_context`, environment, team, cost-center, and other primary tags with `--set-host-tag` — on the installer command line at install time, or with `oneagentctl` on a host that is already running. Primary tags use the `primary_tags.` prefix: *"Existing tags aren't mapped to all signals unless they use the primary_tags.* prefix"* ([Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent)), so write it out in every key. Primary tags emit at the source on every signal (metrics, spans, logs, events) and feed directly into OpenPipeline routing, bucket assignment, and IAM scoping.
 
 ```bash
 # At install time (preferred): pass primary tags and the host group to the installer

@@ -1,6 +1,6 @@
 # MOBL-04: Cross-Platform Frameworks
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/09/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -368,7 +368,7 @@ Use the following decision matrix to determine the best instrumentation path for
 - **Starting a new cross-platform project?** Choose Flutter or React Native. Both have first-class Dynatrace support with the broadest feature coverage.
 - **Migrating from Cordova?** Move to React Native for a smoother transition since both use JavaScript. The Dynatrace plugin API is similar.
 - **Migrating from Xamarin?** Move to .NET MAUI and the `Dynatrace.OneAgent.MAUI` package; the Xamarin package is past end of support.
-- **Need the deepest auto-instrumentation?** Flutter and React Native offer the most comprehensive out-of-the-box instrumentation, including navigation tracking, HTTP call monitoring, and crash reporting. On Flutter some of it still takes code: navigation needs `DynatraceNavigationObserver` (Flutter Step 3), HTTP calls go through the plugin's wrapper client (*"Our Flutter plugin provides a wrapper over Dart's http client."*), and taps and gestures in the Flutter layer need the manual instrumentation API (*"this implementation will be required to capture actions based on Flutter layer, i.e. widgets like buttons or gestures/user input"*, [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin)).
+- **Need the deepest auto-instrumentation?** Flutter and React Native offer the most comprehensive out-of-the-box instrumentation, including navigation tracking, HTTP call monitoring, and crash reporting. On Flutter some of it still takes code: navigation needs `DynatraceNavigationObserver` (Flutter Step 3), HTTP calls go through the plugin's wrapper client (*"Our Flutter plugin provides a wrapper over Dart's http client."*), and the plugin page gives two statements on taps. Its *Important notes* say the manual instrumentation API *"will be required to capture actions based on Flutter layer, i.e. widgets like buttons or gestures/user input"*, while its *User interaction tracking* section, outside the *RUM Classic* section, says *"The Dynatrace Flutter plugin automatically captures user touch interactions, reporting which widget was tapped, where it sits in the widget hierarchy, and any associated text label."* That section also says *"User interaction tracking is controlled server-side. Turn on User Interactions for your mobile frontend under Experience Vitals > Settings > Enablement and cost control."* ([dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin)). Check which one applies to your plugin version and RUM experience, and whether User Interactions is turned on for your frontend, before you add manual actions for taps.
 
 ## Summary
 

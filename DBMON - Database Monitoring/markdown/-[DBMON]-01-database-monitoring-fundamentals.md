@@ -1,6 +1,6 @@
 # DBMON-01: Database Monitoring Fundamentals
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -112,7 +112,9 @@ The query above returns the key attributes of each database span:
 
 Dynatrace records each database call as a **client span on the calling service**, described by `db.*` attributes — the service, not a separate database entity, is where the impact shows. Let's discover which services call which databases.
 
-> <sub>**Sources:** [Database query monitoring in Services (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-database-monitoring) — *"When a service makes a database call, Dynatrace captures it as a database client span."*</sub>
+Services also record database calls as metrics: *"Database metrics are produced automatically alongside span ingestion. They are stored in Grail and queryable with DQL over the full retention period."* SaaS 1.350 (staged rollout from Nov 4, 2026) added `dt.service.database.query.response_time` and `dt.service.database.query.error_count` beside the existing `dt.service.database.query.count`; verify the release has reached your tenant before you build on them. This notebook discovers databases from spans; **DBMON-06** § 2 charts the metrics.
+
+> <sub>**Sources:** [Database query monitoring in Services (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-database-monitoring) — *"When a service makes a database call, Dynatrace captures it as a database client span."* and *"Database metrics are produced automatically alongside span ingestion."*, [SaaS 1.350 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Services now record dt.service.database.query.response_time and dt.service.database.query.error_count in addition to the existing query count, so you can spot slow or failing database calls without searching through traces."*</sub>
 
 ```dql
 // Discover which services call databases, and what they call.
