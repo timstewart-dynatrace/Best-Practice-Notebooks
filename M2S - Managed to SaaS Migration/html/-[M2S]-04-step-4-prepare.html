@@ -901,7 +901,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tr>
 <tr>
 <td><strong>Token scopes</strong></td>
-<td><code>Read network zones</code>, <code>Write network zones</code>, <code>Capture request data</code> — added when the app gained network-zone and request-attribute support</td>
+<td>Let the app create the token (§ 5.3, step 5). A token you create yourself needs every scope the app lists; the Hub release notes added <code>Read network zones</code>, <code>Write network zones</code>, <code>Capture request data</code> (network-zone and request-attribute support), then in 1.6.3 <em>&quot;Application Protection API and Security Problems API scopes&quot;</em></td>
 </tr>
 </tbody>
 </table>
@@ -964,12 +964,16 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tr>
 <tr>
 <td>5</td>
+<td>Open <strong>Settings</strong> (cog icon), select <strong>Create token</strong> or provide your own token, then <strong>Save</strong></td>
+</tr>
+<tr>
+<td>6</td>
 <td>Review the configurations it lists, grouped by type</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/up-plan">up-plan (DT Managed docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT Managed docs)</a> — export from the CMC <em>Environments</em> page, then import, review, edit and deploy in the app; <a href="https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/">SaaS Upgrade Assistant (Dynatrace Hub)</a> — <em>&quot;the required token's scope was extended to Read network zones, Write network zones and Capture request data&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/up-plan">up-plan (DT Managed docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT Managed docs)</a> — export from the CMC <em>Environments</em> page, then import, review, edit and deploy in the app; <a href="https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/">SaaS Upgrade Assistant (Dynatrace Hub)</a> — <em>&quot;the required token's scope was extended to Read network zones, Write network zones and Capture request data&quot;</em>; <em>&quot;Select the Create token to auto-generate an authorization token or provide the one you created.&quot;</em>; 1.6.3: <em>&quot;Add Application Protection API and Security Problems API scopes to the token.&quot;</em></sub></p>
 </blockquote>
 <h3>5.4 Verify the Import</h3>
 <p>After the upload, confirm the app lists configurations for the environment you exported, and that the archive came from a Managed version aligned with the SaaS tenant (§ 5.1).</p>

@@ -400,7 +400,7 @@ The [SaaS Upgrade Assistant](https://docs.dynatrace.com/managed/upgrade/saas-upg
 | **Managed cluster version** | No fixed minimum in the SaaS Upgrade Assistant docs; align to the same *major* version as the target SaaS tenant, and verify the current requirement in docs |
 | **Version alignment** | Export from the same **major** version as the target SaaS environment to avoid false-positive migration failures (docs example: Managed 1.284.x → SaaS 1.284.x) |
 | **IAM policy** | `upgrade-assistant:environments:write` (operate the app) + `app-engine:apps:install` (install the Hub app) assigned to migration users |
-| **Token scopes** | `Read network zones`, `Write network zones`, `Capture request data` — added when the app gained network-zone and request-attribute support |
+| **Token scopes** | Let the app create the token (§ 5.3, step 5). A token you create yourself needs every scope the app lists; the Hub release notes added `Read network zones`, `Write network zones`, `Capture request data` (network-zone and request-attribute support), then in 1.6.3 *"Application Protection API and Security Problems API scopes"* |
 
 ### 5.2 Installation Steps
 
@@ -422,9 +422,10 @@ The Upgrade Assistant does not connect to the Managed cluster. It works from a *
 | 2 | Go to **Environments** and select the environment to migrate |
 | 3 | Select **Export configuration**, confirm, and store the archive locally |
 | 4 | In the SaaS tenant, open the SaaS Upgrade Assistant and import the archive |
-| 5 | Review the configurations it lists, grouped by type |
+| 5 | Open **Settings** (cog icon), select **Create token** or provide your own token, then **Save** |
+| 6 | Review the configurations it lists, grouped by type |
 
-> <sub>**Sources:** [up-plan (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/up-plan), [SaaS Upgrade Assistant (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — export from the CMC *Environments* page, then import, review, edit and deploy in the app; [SaaS Upgrade Assistant (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/) — *"the required token's scope was extended to Read network zones, Write network zones and Capture request data"*.</sub>
+> <sub>**Sources:** [up-plan (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/up-plan), [SaaS Upgrade Assistant (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — export from the CMC *Environments* page, then import, review, edit and deploy in the app; [SaaS Upgrade Assistant (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/) — *"the required token's scope was extended to Read network zones, Write network zones and Capture request data"*; *"Select the Create token to auto-generate an authorization token or provide the one you created."*; 1.6.3: *"Add Application Protection API and Security Problems API scopes to the token."*</sub>
 
 ### 5.4 Verify the Import
 

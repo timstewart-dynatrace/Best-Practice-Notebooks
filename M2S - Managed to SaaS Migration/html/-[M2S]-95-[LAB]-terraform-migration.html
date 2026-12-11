@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-95 LAB: Terraform for Managed-to-SaaS Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Reference:</strong> 95 — Terraform Migration LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Reference:</strong> 95 — Terraform Migration LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <p>An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.</p>
 <p>This is <strong>not</strong> a Terraform tutorial. Provider installation, authentication models, state backends, module design, and GitOps promotion are covered in the AUTOM series and are not repeated here. What this LAB adds is the part AUTOM does not cover: the Managed-source-specific mechanics — what a Managed cluster can and cannot hand you as HCL, how to keep entity IDs from breaking your configuration on arrival, and where each Terraform action belongs in the nine-step M2S journey.</p>
@@ -222,7 +222,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>Run the export utility against a <strong>Managed</strong> cluster with the correct URL form, token type, and scopes</li>
 <li>Explain why redirecting OneAgents without <code>oneagentctl</code> can silently destroy the configuration you just migrated</li>
 <li>Sequence Terraform apply waves so that entity-ID-validating endpoints succeed</li>
-<li>Identify the configuration classes that no tool migrates, and handle them deliberately rather than discovering them at cutover</li>
+<li>Identify the configuration classes that the SaaS Upgrade Assistant does not migrate, and handle them deliberately rather than discovering them at cutover</li>
 </ul>
 <p><a id="when-terraform"></a></p>
 <h2>1. When Terraform Is the Right M2S Path</h2>
@@ -308,7 +308,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>The one-writer rule</h3>
-<p>M2S-99 carries a Critical-priority best practice: <em>pick one primary tool, never mix approaches.</em> That rule is easy to misread as &quot;Terraform is not allowed.&quot; It is not. The hazard it guards against is <strong>two writers owning the same configuration object at the same time</strong>.</p>
+<p>M2S-99 carries a Critical-priority best practice: <em>pick one primary tool, and don't let two tools write the same configuration in one window.</em> That rule is easy to misread as &quot;Terraform is not allowed.&quot; It is not. The hazard it guards against is <strong>two writers owning the same configuration object at the same time</strong>.</p>
 <p>Terraform maintains state — a record asserting that it owns specific objects. If the Assistant creates a second copy of an object Terraform already tracks, the next <code>terraform plan</code> sees drift it did not cause, and the apply that follows may recreate, orphan, or overwrite. The failure is not immediate; it surfaces one or two applies later, which is what makes it expensive.</p>
 <blockquote>
 <p><strong>The rule, stated precisely:</strong> one writer per configuration schema, per migration window. Sequencing two tools is safe when ownership transfers cleanly and the handoff is explicit. Running them concurrently against the same schema is not.</p>
@@ -462,8 +462,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <p>The export utility flags what it could not handle rather than failing silently — see section 4.3.</p>
-<h3>3.3 Requires manual migration — no tool moves these</h3>
-<p>Dynatrace documents an explicit list of settings that cannot be migrated automatically by <strong>any</strong> approach, Terraform included. Budget for it in Step 2 rather than discovering it in Step 5:</p>
+<h3>3.3 Requires manual migration — the SaaS Upgrade Assistant does not move these</h3>
+<p>Dynatrace documents an explicit list of settings that the SaaS Upgrade Assistant does not migrate: <em>&quot;The SaaS Upgrade Assistant is based on the Dynatrace Configuration as Code implementation, which does not support all of the settings that you may use.&quot;</em> The page scopes the list to the Assistant, not to every tool; check any other tool against each item before relying on it. Budget for it in Step 2 rather than discovering it in Step 5:</p>
 <table>
 <thead>
 <tr>
@@ -504,6 +504,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>3.4 No Managed source exists</h3>
 <p>Grail buckets, segments, OpenPipeline pipelines, Workflows, and Gen3 documents (dashboards and notebooks as documents) have no counterpart on Managed. These are <strong>net-new authorship</strong> on the SaaS side, not migration. They belong to M2S-08 (Expand) and are the reason the M2S journey does not end at cutover.</p>
 <p>Bucket design in particular must be settled <strong>before first ingest</strong> (M2S-04 §2) — retention and routing decisions are difficult to unwind once data has landed. ORGNZ covers the design.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a>.</sub></p>
+</blockquote>
 <p><a id="exporting"></a></p>
 <h2>4. Exporting from the Managed Cluster</h2>
 <h3>4.1 Authentication — Managed differs from SaaS</h3>
@@ -874,7 +877,7 @@ terraform apply wave1.tfplan
 </blockquote>
 <p><a id="manual-remainder"></a></p>
 <h2>8. The Manual Remainder</h2>
-<p>M2S-02 discusses the &quot;90/10&quot; shorthand, which it calls folklore rather than a documented ratio: roughly 90% of configuration migrates automatically, and the remaining 10% consumes 90% of the manual effort. Whatever the split in your environment, Terraform does not shrink the manual remainder — it changes <em>where it shows up</em>, moving it from the Assistant's deploy-results screen into your repository.</p>
+<p>M2S-02 discusses the &quot;90/10&quot; shorthand, which it calls folklore rather than a documented ratio: roughly 90% of configuration migrates automatically, and the remaining 10% consumes 90% of the manual effort. Whatever the split in your environment, do not assume Terraform shrinks the manual remainder: check each section 3.3 item against the provider's resources before relying on it. What Terraform does change is <em>where the remainder shows up</em>, moving it from the Assistant's deploy-results screen into your repository.</p>
 <p>Handle each class deliberately:</p>
 <table>
 <thead>
@@ -925,7 +928,7 @@ terraform apply wave1.tfplan
 <p><strong>Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).</strong> <code>dynatrace_api_token</code> needs the <code>apiTokens.read</code> and <code>apiTokens.write</code> scopes (<a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/api_token.md"><code>dynatrace_api_token</code> (Dynatrace GitHub)</a>), and the <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-348">API 1.348 changelog (DT docs)</a> marks the <code>/apiTokens</code> endpoints deprecated — <em>&quot;The following endpoints are deprecated&quot;</em>. It names no successor. Minting tokens out-of-band, as the table says, stays the recommendation; M2S-06 §6 carries the same deprecation note.</p>
 </blockquote>
 <h3>Turning the remainder into an asset</h3>
-<p>The manual items are the ones the Assistant would also leave behind. The difference is that once you have rebuilt them in HCL, they are versioned and reproducible — so the second environment, the DR tenant, and next year's audit all cost dramatically less. Migrating with Terraform is more work at cutover and less work permanently afterwards.</p>
+<p>The section 3.2 items never export, whatever the tool; the section 3.3 items are the ones the Assistant leaves behind. The difference is that once you have rebuilt them in HCL, they are versioned and reproducible — so the second environment, the DR tenant, and next year's audit all cost dramatically less. Migrating with Terraform is more work at cutover and less work permanently afterwards.</p>
 <p><a id="post-cutover"></a></p>
 <h2>9. Post-Cutover: Steady-State Ownership</h2>
 <p>This section applies to <strong>every</strong> M2S migration, including those that used the Assistant end to end. A migrated tenant that nobody manages as code drifts immediately.</p>
@@ -1073,7 +1076,7 @@ fetch dt.entity.host, from:-24h
 <td>Dynatrace's Managed upgrade docs name Assistant, Monaco, and Terraform. The Assistant is recommended; Terraform is legitimate</td>
 </tr>
 <tr>
-<td><strong>&quot;Never mix&quot; means one writer per schema</strong></td>
+<td><strong>&quot;One primary tool&quot; means one writer per schema</strong></td>
 <td>Sequencing tools with an explicit ownership handoff is safe; concurrent writes are not</td>
 </tr>
 <tr>
@@ -1097,8 +1100,8 @@ fetch dt.entity.host, from:-24h
 <td>They are the export utility's inventory of what the migration will not do for you</td>
 </tr>
 <tr>
-<td><strong>The manual remainder is unchanged</strong></td>
-<td>Terraform relocates the manual remainder, it does not shrink it — but it makes the rebuild permanent</td>
+<td><strong>The manual remainder does not disappear</strong></td>
+<td>Terraform relocates it into your repository — check section 3.3 items against the provider rather than assuming they shrink — and makes the rebuild permanent</td>
 </tr>
 <tr>
 <td><strong>Every migration needs section 9</strong></td>
