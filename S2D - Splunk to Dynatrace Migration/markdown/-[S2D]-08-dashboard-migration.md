@@ -1,6 +1,6 @@
 # S2D-08: Dashboard Migration Best Practices
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -156,9 +156,9 @@ Dynatrace dashboards support variables for interactive filtering:
 ```dql
 // Using dashboard variables in DQL
 //
-// Corrected 08/12/2026: `$variable` references resolve only inside a Dashboard tile — executed as a
-// notebook cell they fail at parse time with "`$` isn't allowed here". The literals below make the
-// cell runnable; the commented line above each filter is the form to paste into a dashboard tile.
+// `$variable` references resolve only inside a dashboard tile; in a notebook they fail with
+// "`$` isn't allowed here". The isNotNull filters below stand in for the variables so the cell
+// runs; paste the commented line above each filter into the dashboard tile instead.
 // For a multi-select variable, use the form: | filter in(k8s.cluster.name, array($cluster))
 fetch logs, from:-1h
 // dashboard tile: | filter k8s.cluster.name == $cluster
@@ -213,9 +213,9 @@ Variables: `host_name`, `log_source`
 ```dql
 // VM Log Searcher - Log count by host
 //
-// Corrected 08/12/2026: `$variable` references resolve only inside a Dashboard tile — executed as a
-// notebook cell they fail at parse time with "`$` isn't allowed here". The literals below make the
-// cell runnable; the commented line above each filter is the form to paste into a dashboard tile.
+// `$variable` references resolve only inside a dashboard tile; in a notebook they fail with
+// "`$` isn't allowed here". The isNotNull filters below stand in for the variables so the cell
+// runs; paste the commented line above each filter into the dashboard tile instead.
 fetch logs, from:-1h
 // dashboard tile: | filter host.name == $host_name
 | filter isNotNull(host.name)
@@ -229,9 +229,9 @@ fetch logs, from:-1h
 ```dql
 // VM Log Searcher - Log count by source
 //
-// Corrected 08/12/2026: `$variable` references resolve only inside a Dashboard tile — executed as a
-// notebook cell they fail at parse time with "`$` isn't allowed here". The literals below make the
-// cell runnable; the commented line above each filter is the form to paste into a dashboard tile.
+// `$variable` references resolve only inside a dashboard tile; in a notebook they fail with
+// "`$` isn't allowed here". The isNotNull filters below stand in for the variables so the cell
+// runs; paste the commented line above each filter into the dashboard tile instead.
 fetch logs, from:-1h
 // dashboard tile: | filter host.name == $host_name
 | filter isNotNull(host.name)
@@ -249,9 +249,9 @@ Variables: `k8s_cluster`, `k8s_namespace`, `k8s_deployment`
 ```dql
 // K8s Log Searcher - Log count by cluster
 //
-// Corrected 08/12/2026: `$variable` references resolve only inside a Dashboard tile — executed as a
-// notebook cell they fail at parse time with "`$` isn't allowed here". The literals below make the
-// cell runnable; the commented line above each filter is the form to paste into a dashboard tile.
+// `$variable` references resolve only inside a dashboard tile; in a notebook they fail with
+// "`$` isn't allowed here". The isNotNull filters below stand in for the variables so the cell
+// runs; paste the commented line above each filter into the dashboard tile instead.
 fetch logs, from:-1h
 // dashboard tile: | filter k8s.cluster.name == $k8s_cluster
 | filter isNotNull(k8s.cluster.name)
@@ -262,9 +262,9 @@ fetch logs, from:-1h
 ```dql
 // K8s Log Searcher - Log count by deployment
 //
-// Corrected 08/12/2026: `$variable` references resolve only inside a Dashboard tile — executed as a
-// notebook cell they fail at parse time with "`$` isn't allowed here". The literals below make the
-// cell runnable; the commented line above each filter is the form to paste into a dashboard tile.
+// `$variable` references resolve only inside a dashboard tile; in a notebook they fail with
+// "`$` isn't allowed here". The isNotNull filters below stand in for the variables so the cell
+// runs; paste the commented line above each filter into the dashboard tile instead.
 fetch logs, from:-1h
 // dashboard tile: | filter k8s.deployment.name == $k8s_deployment
 | filter isNotNull(k8s.deployment.name)

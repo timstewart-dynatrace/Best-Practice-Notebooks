@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-04: OpenPipeline Migration Guide: Part 4</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Pipeline Configuration Fundamentals</h2>
 <hr />
@@ -212,7 +212,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>SaaS 1.337: Certain Configuration API endpoints are deprecated</h3>
 <p>SaaS 1.337 deprecated certain Configuration API endpoints: <em>&quot;Many Configuration API endpoints are now covered by the Settings endpoints in the Environment API v2.&quot;</em> The affected endpoints <em>&quot;remain fully active&quot;</em> and have no sunset date, but <em>&quot;these endpoints may be removed in a future release&quot;</em> — so point new automation at the Settings endpoints rather than the deprecated paths.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">What's new in SaaS 1.337 (DT docs)</a> — <em>&quot;Affected endpoints remain fully active. While we haven't set a sunset date, these endpoints may be removed in a future release.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/news/saas/sprint-337">What's new in SaaS 1.337 (DT docs)</a> — <em>&quot;Affected endpoints remain fully active. While we haven't set a sunset date, these endpoints may be removed in a future release.&quot;</em></sub></p>
 </blockquote>
 <p><strong>Migration impact for OpenPipeline / log-monitoring config:</strong></p>
 <table>
@@ -689,7 +689,7 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 <p><strong>Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).</strong> The <strong>Inline lookup</strong> processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving <code>dt.security_context</code>. Separately, any field named with the <strong><code>dt.temp</code></strong> prefix is available throughout processing but is <strong>not persisted to Grail</strong>, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Inline lookup is listed for logs, generic and SDLC events, security events, business events, spans, metrics, user events and user sessions, not for Davis events or Davis problems. Temporary fields are available to later processors in the same pipeline. Verify each has reached your tenant before designing against it.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — Inline lookup: <em>&quot;Maps a source field value to a new or updated value using an inline key-value table and writes the result to a target field. Logs, Events—Generic, Events—SDLC events, Security events (new) 1 , Business events, Spans 1 , Metrics, User events, User sessions&quot;</em>; <em>&quot;Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — Inline lookup: <em>&quot;Maps a source field value to a new or updated value using an inline key-value table and writes the result to a target field. Logs, Events—Generic, Events—SDLC events, Security events (new) 1 , Business events, Spans 1 , Metrics, User events, User sessions&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/temporary-fields">Temporary fields in OpenPipeline (DT docs)</a> — <em>&quot;Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them.&quot;</em></sub></p>
 </blockquote>
 <h3>Processor Configuration Panel</h3>
 <p>When adding a processor, you configure:</p>

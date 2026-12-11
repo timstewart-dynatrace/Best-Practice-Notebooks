@@ -1,6 +1,6 @@
 # SL2DT-04: SumoQL → DQL Translation
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -84,13 +84,13 @@ Sumo gives you `_count` automatically. DQL requires explicit aliasing before sor
 
 ### Rule 4 — Parse Uses DPL Matchers, Not Sumo Wildcards
 
-Sumo's `parse "user=* status=*"` uses `*` wildcards. DPL uses named matchers: `LD? 'user=' DATA:user ' status=' DATA:status`. Start with `LD?`, not `LD` — `LD` needs at least one character, so it misses lines that begin with `user=`.
+Sumo's `parse "user=* status=*"` uses `*` wildcards. DPL uses named matchers: `LD? 'user=' DATA:user ' status=' DATA:status_code` (capture into `status_code`, not `status`: `status` is the log's severity field, derived from its log level, and parsing into it replaces it). Start with `LD?`, not `LD` — `LD` needs at least one character, so it misses lines that begin with `user=`.
 
 ### Rule 5 — Keyword Search Is Case-Insensitive in Sumo, Not in DQL
 
 A bare Sumo keyword (`_sourceCategory=prod/api ERROR`) matches `error`, `Error` and `ERROR`: *"Keyword expressions are case-insensitive."* `contains(content, "ERROR")` matches only the uppercase form — on a test tenant on 10/05/2026 it found 12,383 of the 76,251 lines that `contains(content, "error", caseSensitive:false)` found in the same hour. Translate a bare keyword as `contains(content, "<keyword>", caseSensitive:false)`. The Sumo `matches` operator is different: *"The string expression is case-sensitive"*, so a `matches(_raw, "*ERROR*")` translates to a case-sensitive `contains`. Where the intent is "error logs" rather than the word, use `status == "ERROR"`, which also covers `SEVERE`, `CRITICAL` and the other error levels.
 
-> <sub>**Sources:** [Keyword search expressions (Sumo Logic docs)](https://www.sumologic.com:443/help/docs/search/get-started-with-search/build-search/keyword-search-expressions/), [matches operator (Sumo Logic docs)](https://www.sumologic.com:443/help/docs/search/search-query-language/search-operators/matches/).</sub>
+> <sub>**Sources:** [Keyword search expressions (Sumo Logic docs)](https://www.sumologic.com:443/help/docs/search/get-started-with-search/build-search/keyword-search-expressions/), [matches operator (Sumo Logic docs)](https://www.sumologic.com:443/help/docs/search/search-query-language/search-operators/matches/). **Dictionary:** `status` on logs (`experimental`), read 12/11/2026.</sub>
 
 ### Example — Rules 1–4 Applied
 
@@ -101,10 +101,10 @@ A bare Sumo keyword (`_sourceCategory=prod/api ERROR`) matches `error`, `Error` 
 //   | where status >= 500 | sort by _count desc
 fetch logs, from:-1h                                               // Rule 1: explicit from
 | filter sumo.source_category == "prod/api"
-| parse content, "LD? 'status=' INT:status"                        // Rule 4: DPL matcher
-| makeTimeseries c = count(), interval:1m, by:{status}             // Rule 2: aliased to c
+| parse content, "LD? 'status=' INT:status_code"                   // Rule 4: DPL matcher (status_code, not status: status is the log severity field)
+| makeTimeseries c = count(), interval:1m, by:{status_code}        // Rule 2: aliased to c
 | fieldsAdd c_max = arrayMax(c)                                    // Rule 3: reduce array
-| filter status >= 500
+| filter status_code >= 500
 | sort c_max desc
 
 ```
@@ -234,11 +234,12 @@ No direct DQL. Use:
 // Alternative: pivot via summarize + per-status aliases
 fetch logs, from:-1h
 | filter sumo.source_category == "prod/api"
-| parse content, "LD? 'status=' INT:status"
+// Capture into status_code, not status: status is the log severity field and parsing into it replaces it
+| parse content, "LD? 'status=' INT:status_code"
 | summarize {
-    count_200 = countIf(status == 200),
-    count_400 = countIf(status == 400),
-    count_500 = countIf(status >= 500)
+    count_200 = countIf(status_code == 200),
+    count_400 = countIf(status_code == 400),
+    count_500 = countIf(status_code >= 500)
   }, by:{host.name}
 | sort count_500 desc
 

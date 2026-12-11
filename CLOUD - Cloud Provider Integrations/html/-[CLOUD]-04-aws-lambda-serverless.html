@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-04: AWS Lambda &amp; Serverless Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers serverless monitoring with Dynatrace, focusing on AWS Lambda. You will learn how to monitor Lambda function performance (cold starts, duration, errors, throttles), integrate API Gateway tracing, analyze Step Functions workflows, assess DynamoDB performance, and build end-to-end serverless application tracing.</p>
@@ -504,7 +504,7 @@ fetch spans, from:-6h
 <p>This applies to the metric-based error analysis below and to trace-based failure analysis alike, and it is a cross-cloud change — Azure Functions and GCP Cloud Functions are named alongside Lambda, so the same re-baselining applies in CLOUD-05 and CLOUD-06.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">SaaS 1.346 (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">SaaS 1.346 (DT docs)</a>, <a href="https://docs.dynatrace.com/classic/news/saas/sprint-346">SaaS 1.346 on Classic docs (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Error Rate by Function</h3>
 <pre><code class="language-dql">// Lambda error count by function over the last 24 hours

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-07: Analytics &amp; Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Aggregation, Time Series, and Visualization Queries</h2>
 <p>This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.</p>
@@ -377,7 +377,8 @@ fetch logs, from: now() - 24h
 | sort hour_bucket asc
 </code></pre>
 <pre><code class="language-dql">// Daily distribution analysis
-fetch logs, from: now() - 7d
+// Whole UTC days only: a rolling now() - 7d window gives a partial first day and a partial today
+fetch logs, from: bin(now(), 24h) - 7d, to: bin(now(), 24h)
 | fieldsAdd day_bucket = bin(timestamp, 24h)
 | summarize {
     log_count = count(),

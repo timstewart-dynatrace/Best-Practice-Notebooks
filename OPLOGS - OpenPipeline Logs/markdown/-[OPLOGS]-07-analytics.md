@@ -1,6 +1,6 @@
 # OPLOGS-07: Analytics & Dashboards
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/06/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/11/2026
 
 ## Aggregation, Time Series, and Visualization Queries
 This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.
@@ -214,7 +214,8 @@ fetch logs, from: now() - 24h
 
 ```dql
 // Daily distribution analysis
-fetch logs, from: now() - 7d
+// Whole UTC days only: a rolling now() - 7d window gives a partial first day and a partial today
+fetch logs, from: bin(now(), 24h) - 7d, to: bin(now(), 24h)
 | fieldsAdd day_bucket = bin(timestamp, 24h)
 | summarize {
     log_count = count(),

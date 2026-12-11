@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-05: Security Posture Management</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Security Posture Management (SPM)</strong> evaluates the configuration state of Kubernetes clusters, cloud accounts (AWS, Azure, GCP), and VMware environments against hardening guidelines and compliance standards (CIS, PCI DSS, NIST, DORA, and others) and records the results as findings in the same <code>security.events</code> table as RVA and RAP.</p>
@@ -243,7 +243,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>3. DQL: SPM Findings</h2>
 <p>SPM results are <code>COMPLIANCE_FINDING</code> records with <code>product.name == &quot;Security Posture Management&quot;</code> (other <code>product.name</code> values are ingested third-party compliance findings, such as AWS Security Hub) — and most of them are <strong>not</strong> failures. Each scan writes one result per rule × object, with <code>compliance.result.status.level</code> set to <code>FAILED</code>, <code>PASSED</code>, <code>MANUAL</code>, or <code>NOT_RELEVANT</code>, and every scan writes a fresh set. Counting records therefore counts scan results, not misconfigurations. The query below keeps the latest result per object and rule, then counts only the ones still failing.</p>
 <blockquote>
-<p><strong>SaaS 1.351 (rollout start 11/11/2026, staged tenant rollout): a Findings page for KSPM.</strong> <em>&quot;Security Posture Management now includes a dedicated Findings page that consolidates compliance findings from Kubernetes (KSPM).&quot;</em> <em>&quot;The Findings page also integrates with Kubernetes so you can go straight from a Kubernetes resource to its related compliance findings.&quot;</em> Check that the release has reached your tenant. Until it arrives, the query below remains the working path.</p>
+<p><strong>SaaS 1.351 (rollout start 11/11/2026, staged tenant rollout): a Findings page for KSPM.</strong> <em>&quot;Security Posture Management now includes a dedicated Findings page that consolidates compliance findings from Kubernetes (KSPM).&quot;</em> <em>&quot;The Findings page also integrates with the Kubernetes, enabling direct navigation from Kubernetes resources to related compliance findings.&quot;</em> Check that the release has reached your tenant. Until it arrives, the query below remains the working path.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">SaaS 1.351 release notes (DT docs)</a> — <em>&quot;Rollout start: November 11, 2026&quot;</em>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Currently failing compliance rules by standard and severity (latest result per object + rule)

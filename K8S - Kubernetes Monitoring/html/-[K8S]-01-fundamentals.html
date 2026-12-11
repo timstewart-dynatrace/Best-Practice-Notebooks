@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-01: Kubernetes Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Introduction to Kubernetes Observability with Dynatrace</h2>
 <p>Kubernetes introduces unique observability challenges: ephemeral workloads, dynamic scaling, complex networking, and multi-layer abstractions. Dynatrace provides comprehensive Kubernetes monitoring through the DynaKube operator, which deploys and manages monitoring components automatically.</p>
@@ -340,7 +340,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>Don't mix hostMonitoring and applicationMonitoring in one cluster:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability">Application observability on Kubernetes (DT docs)</a>: <em>&quot;Note that combining hostMonitoring and applicationMonitoring in the same Kubernetes cluster and environment is not supported.&quot;</em> Application-only monitoring is licensed through <a href="https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/container-application-monitoring">Container Application Monitoring (DT docs)</a>, <em>&quot;a DPS capability that provides complete application performance monitoring for containerized workloads, including distributed tracing.&quot;</em></p>
+<p><strong>Don't mix hostMonitoring and applicationMonitoring in one cluster:</strong> <a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/application-observability">Application observability on Kubernetes (DT docs)</a>: <em>&quot;Don't combine <code>hostMonitoring</code> and <code>applicationMonitoring</code> in the same cluster.&quot;</em> Application-only monitoring is licensed through <a href="https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/container-application-monitoring">Container Application Monitoring (DT docs)</a>, <em>&quot;a DPS capability that provides complete application performance monitoring for containerized workloads, including distributed tracing.&quot;</em></p>
 </blockquote>
 <blockquote>
 <p><strong>classicFullStack and platform tokens:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>: <em>&quot;Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments.&quot;</em></p>

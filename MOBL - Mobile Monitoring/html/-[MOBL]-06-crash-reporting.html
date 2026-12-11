@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-06: Crash Reporting &amp; ANR Detection</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Mobile app crashes are the single most damaging event for user retention and app store ratings. Dynatrace automatically captures, symbolizes, and groups crashes across iOS and Android -- including Application Not Responding (ANR) events on Android and iOS. This notebook explains how crash reporting works end-to-end, how to configure symbolication for readable stack traces, and how to query crash data with DQL to identify trends and prioritize fixes.</p>
@@ -286,7 +286,7 @@ For environments where SVG doesn't render
 </table>
 <blockquote>
 <p><strong>Latest Dynatrace RUM (updated 11/11/2026).</strong> The REST route above is the classic Mobile Symbolication API. For frontends on the new RUM experience, Dynatrace points to the platform <strong>Deobfuscation API</strong> (<code>PUT /platform/rum/deobfuscation/v1/symbol-files/mobile/{platform}/{dtRumAppId}/{packageName}/{versionCode}/{versionName}</code>, platform token or OAuth token with <code>deobfuscation:symbol-files:write</code>). MOBL-03 §6 shows the Android call.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/mobile-symbolication-api">Mobile Symbolication API (DT docs)</a> — <em>&quot;To manage symbol and mapping files for the new RUM experience, see the Deobfuscation API.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-rum-deobfuscation-v1/symbol-files-mobile-platform-dt-rum-app-id-package-name-version-5acf4e-put">Upload a mobile symbol file — Deobfuscation API (DT docs)</a> — <em>&quot;you need a platform token or OAuth access token with deobfuscation:symbol-files:write scope&quot;</em>, <em>&quot;For iOS/tvOS, this is a zip archive containing the dSYM bundle.&quot;</em>; re-read 11/11/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/mobile-symbolication-api">Mobile Symbolication API (DT docs)</a> — <em>&quot;To manage symbol and mapping files for the new RUM experience, see the Deobfuscation API.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-rum-deobfuscation-v1/symbol-files-mobile-platform-dt-rum-app-id-package-name-version-5acf4e-put">Upload a mobile symbol file — Deobfuscation API (DT docs)</a> — <em>&quot;you need a platform token or OAuth access token with deobfuscation:symbol-files:write scope&quot;</em>, <em>&quot;For iOS and tvOS, only the zip variants are allowed.&quot;</em>; re-read 11/11/2026.</sub></p>
 </blockquote>
 <h3>DSSClient Example</h3>
 <ol>

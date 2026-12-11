@@ -1,6 +1,6 @@
 # SL2DT-07: User Governance & Access
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -95,6 +95,8 @@ resource "dynatrace_iam_policy_bindings_v2" "b_prod_readers" {
   }
 }
 ```
+
+> **Provider deprecation.** The Terraform provider marks `environment` on `dynatrace_iam_policy` as deprecated: [iam_policy (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy.md) — *"`environment` (String, Deprecated) The ID of the environment"*. Its deprecation message reads *"Configuring policies on environment level has been deprecated by Dynatrace. Please consider creating an account wide policy instead"* ([policy.go (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/iam/policies/settings/policy.go)). Run `terraform plan` with your provider version and read its warnings before you build on this pattern.
 
 > **Critical — `dynatrace_iam_policy_bindings_v2` re-assigns all policies bound to a group on every apply.** Per the [`dynatrace_iam_policy_bindings_v2` resource docs (Dynatrace provider docs)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_policy_bindings_v2) — also mirrored, JavaScript-free, at [the provider repo (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings_v2.md): *"This resource re-assigns all policies bound to a group, so every policy that should remain bound must be specified in the configuration; otherwise, it will be unbound."* The single-policy example above is illustrative — if `g_prod_readers` already has other policies bound (in Dynatrace itself or in a separate Terraform resource), applying this block with only `p_prod_readers` listed will **unbind those other policies**. Add one `policy { id = … }` block for every policy that should remain bound to the group.
 
@@ -223,7 +225,7 @@ On a federated user's sign-in, Dynatrace matches the incoming group claims again
 |-------|----------------|---------------------|
 | New hire | Manual add in Sumo admin | SCIM push → auto-assigned to groups |
 | Team change | Role manually reassigned | SCIM push reassigns group memberships |
-| Termination | Manual disable | SCIM push removes all memberships |
+| Termination | Manual disable | SCIM push disables the user in Dynatrace |
 
 ### Provisioning Tracker
 
@@ -277,7 +279,7 @@ Dynatrace dashboards and notebooks have a flat namespace with labels and shares,
 
 Sumo's audit log captures user actions in one place. Dynatrace splits them across two records:
 
-- **Environment activity** — *"In Latest Dynatrace, audit events are stored in Grail as dt.system.events, queryable with Dynatrace Query Language (DQL)"*, filtered with `event.kind == "AUDIT_EVENT"`. *"Audit events are retained for one year in Grail, compared to 30 days in the classic API."*
+- **Environment activity** — *"audit events are stored in Grail as dt.system.events, queryable with Dynatrace Query Language (DQL)"*, filtered with `event.kind == "AUDIT_EVENT"`. *"Audit events are retained for one year in Grail, compared to 30 days in the classic API."*
 - **Access changes** — groups, policies, SSO: *"The Account Management audit log (IAM changes, SSO configuration, budget changes) stays a separate system in both models."* It is read in Account Management, not with DQL, and *"Audit log data is stored for up to 10 years (3650 days)."*
 
 ### Sumo audit categories → Dynatrace equivalents

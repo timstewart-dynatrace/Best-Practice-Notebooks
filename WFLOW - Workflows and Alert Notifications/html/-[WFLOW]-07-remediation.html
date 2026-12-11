@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-07: Problem-Triggered Remediation</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Auto-Remediation with Workflows</h2>
 <p>Move beyond notifications to automated problem resolution. This notebook covers remediation patterns, safety guardrails, runbook automation, and common remediation scenarios.</p>
@@ -835,7 +835,8 @@ fetch dt.system.events, from:-7d
 // Field names corrected 08/12/2026: on `events`, a Davis problem carries `event.status` and
 // `event.category` — there are no bare `status` / `severity` fields, so those filters matched
 // nothing. `event.status` values are ACTIVE / CLOSED — &quot;OPEN&quot; is not one of them.
-fetch events, from:-30d
+// Whole UTC days only: a rolling -30d window gives a partial first day and a partial today
+fetch events, from:bin(now(), 24h) - 30d, to:bin(now(), 24h)
 | filter event.kind == &quot;DAVIS_PROBLEM&quot; and event.status == &quot;CLOSED&quot;
 | summarize total_closed = countDistinctExact(display_id), by:{time_bucket = bin(timestamp, 24h)}
 | sort time_bucket asc

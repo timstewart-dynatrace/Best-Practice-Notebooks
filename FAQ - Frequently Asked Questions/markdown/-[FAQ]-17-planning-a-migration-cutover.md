@@ -1,6 +1,6 @@
 # FAQ-17: How Do I Plan a Migration Cutover?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 17 — Planning a Migration Cutover | **Created:** July 2026 | **Last Updated:** 12/09/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 17 — Planning a Migration Cutover | **Created:** July 2026 | **Last Updated:** 12/11/2026
 
 > **Applies to: Dynatrace SaaS, with Dynatrace Managed as a migration source.** The DQL checks run on SaaS. For a Managed source, take the "before" inventory from the Managed API, as the *Managed → SaaS* step explains.
 
@@ -206,7 +206,7 @@ smartscapeNodes "HOST", from:-7d
 
 > <sub>**Sources:** all three queries executed against a Dynatrace tenant, 07/23/2026 — the inventory returned 15+ node types led by BROWSER_MONITOR_STEP (1,342), CONTAINER (437), PROCESS (353); the staleness check returned 11 hosts, none stale. Re-executed 09/28/2026: without `from:`, 7 hosts none stale; with `from:-7d`, 7 current + 4 stale (last seen 09/25/2026). Re-executed 10/02/2026: with `from:-7d`, 7 current + 6 stale; `fetch dt.entity.host, from:-2h` returned 15 hosts against 7 from `smartscapeNodes "HOST"`, no notifications.</sub>
 
-> <sub>**Sources:** [Monitored entities API - GET entities list (DT Managed docs)](https://docs.dynatrace.com/managed/dynatrace-api/environment-api/entity-v2/get-entities-list) — the Managed endpoint `https://{your-domain}/e/{your-environment-id}/api/v2/entities`, which *"Lists entities observed within the specified timeframe along with their properties"*, [Smartscape on Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/smartscape-on-grail).</sub>
+> <sub>**Sources:** [Monitored entities API - GET entities list (DT Managed docs)](https://docs.dynatrace.com/managed/dynatrace-api/environment-api/entity-v2/get-entities-list) — the Managed endpoint `https://{your-domain}/e/{your-environment-id}/api/v2/entities`, which returns *"A list of monitored entities along with their properties."*, [Smartscape on Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/smartscape-on-grail).</sub>
 
 <a id="decommission-and-the-stabilization-window"></a>
 ## 7. Decommission and the Stabilization Window

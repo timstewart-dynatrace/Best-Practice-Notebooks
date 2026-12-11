@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-07: User Governance &amp; Access</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 7 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 7 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> translate Sumo's RBAC model (roles + search filters + capabilities) into Dynatrace Platform IAM (groups + policies + bucket scoping). Do not defer this work — IAM decisions are made in Wave 1 of the migration, not at the end.</p>
@@ -299,6 +299,9 @@ resource &quot;dynatrace_iam_policy_bindings_v2&quot; &quot;b_prod_readers&quot;
 }
 </code></pre>
 <blockquote>
+<p><strong>Provider deprecation.</strong> The Terraform provider marks <code>environment</code> on <code>dynatrace_iam_policy</code> as deprecated: <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy.md">iam_policy (Dynatrace GitHub)</a> — <em>&quot;<code>environment</code> (String, Deprecated) The ID of the environment&quot;</em>. Its deprecation message reads <em>&quot;Configuring policies on environment level has been deprecated by Dynatrace. Please consider creating an account wide policy instead&quot;</em> (<a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/iam/policies/settings/policy.go">policy.go (Dynatrace GitHub)</a>). Run <code>terraform plan</code> with your provider version and read its warnings before you build on this pattern.</p>
+</blockquote>
+<blockquote>
 <p><strong>Critical — <code>dynatrace_iam_policy_bindings_v2</code> re-assigns all policies bound to a group on every apply.</strong> Per the <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_policy_bindings_v2"><code>dynatrace_iam_policy_bindings_v2</code> resource docs (Dynatrace provider docs)</a> — also mirrored, JavaScript-free, at <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_policy_bindings_v2.md">the provider repo (Dynatrace GitHub)</a>: <em>&quot;This resource re-assigns all policies bound to a group, so every policy that should remain bound must be specified in the configuration; otherwise, it will be unbound.&quot;</em> The single-policy example above is illustrative — if <code>g_prod_readers</code> already has other policies bound (in Dynatrace itself or in a separate Terraform resource), applying this block with only <code>p_prod_readers</code> listed will <strong>unbind those other policies</strong>. Add one <code>policy { id = … }</code> block for every policy that should remain bound to the group.</p>
 </blockquote>
 <h3>Policy Language</h3>
@@ -417,7 +420,7 @@ fetch dt.system.events, from:-7d
 <tr>
 <td>Termination</td>
 <td>Manual disable</td>
-<td>SCIM push removes all memberships</td>
+<td>SCIM push disables the user in Dynatrace</td>
 </tr>
 </tbody>
 </table>
@@ -499,7 +502,7 @@ fetch dt.system.events, from:-7d
 <h2>6. Audit Trail Parity</h2>
 <p>Sumo's audit log captures user actions in one place. Dynatrace splits them across two records:</p>
 <ul>
-<li><strong>Environment activity</strong> — <em>&quot;In Latest Dynatrace, audit events are stored in Grail as dt.system.events, queryable with Dynatrace Query Language (DQL)&quot;</em>, filtered with <code>event.kind == &quot;AUDIT_EVENT&quot;</code>. <em>&quot;Audit events are retained for one year in Grail, compared to 30 days in the classic API.&quot;</em></li>
+<li><strong>Environment activity</strong> — <em>&quot;audit events are stored in Grail as dt.system.events, queryable with Dynatrace Query Language (DQL)&quot;</em>, filtered with <code>event.kind == &quot;AUDIT_EVENT&quot;</code>. <em>&quot;Audit events are retained for one year in Grail, compared to 30 days in the classic API.&quot;</em></li>
 <li><strong>Access changes</strong> — groups, policies, SSO: <em>&quot;The Account Management audit log (IAM changes, SSO configuration, budget changes) stays a separate system in both models.&quot;</em> It is read in Account Management, not with DQL, and <em>&quot;Audit log data is stored for up to 10 years (3650 days).&quot;</em></li>
 </ul>
 <h3>Sumo audit categories → Dynatrace equivalents</h3>

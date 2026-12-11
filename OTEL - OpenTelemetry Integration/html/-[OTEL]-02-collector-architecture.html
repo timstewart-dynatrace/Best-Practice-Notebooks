@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-02: OpenTelemetry Collector Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Understanding the OTel Collector Pipeline</h2>
 <p>The OpenTelemetry Collector is the backbone of OTel deployments—a vendor-agnostic service for receiving, processing, and exporting telemetry data. This notebook covers its architecture, components, and configuration.</p>
@@ -468,8 +468,8 @@ For environments where SVG doesn't render
       - 'span.attributes[&quot;url.path&quot;] == &quot;/health&quot;'   # url.path, not the full URL
 </code></pre>
 <blockquote>
-<p><strong>Collector-contrib v0.146.0+:</strong> <code>trace_conditions</code>, <code>metric_conditions</code> and <code>log_conditions</code> replace the older <code>traces.span</code> / <code>logs.log_record</code> blocks, which upstream marks <em>&quot;deprecated and will be removed in a future release&quot;</em>. On an older Collector, use <code>traces:</code> → <code>span:</code> with the condition <code>attributes[&quot;url.path&quot;] == &quot;/health&quot;</code>.</p>
-<p><sub><strong>Sources:</strong> <a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/processor/filterprocessor/README.md">filterprocessor README (OpenTelemetry GitHub)</a> — <em>&quot;The following configuration options are deprecated and will be removed in a future release. Please migrate to the new <code>*_conditions</code> format.&quot;</em>; <a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/CHANGELOG.md">collector-contrib CHANGELOG (OpenTelemetry GitHub)</a> — v0.146.0: <em>&quot;Introduces three new top-level config fields [metric_conditions, log_conditions, trace_conditions].&quot;</em></sub></p>
+<p><strong>Collector-contrib v0.146.0+:</strong> <code>trace_conditions</code>, <code>metric_conditions</code> and <code>log_conditions</code> replace the older <code>traces.span</code> / <code>logs.log_record</code> blocks, which upstream marks deprecated: <em>&quot;They are still supported, but the processor logs a warning at startup when any of them is used.&quot;</em> On an older Collector, use <code>traces:</code> → <code>span:</code> with the condition <code>attributes[&quot;url.path&quot;] == &quot;/health&quot;</code>.</p>
+<p><sub><strong>Sources:</strong> <a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/processor/filterprocessor/README.md">filterprocessor README (OpenTelemetry GitHub)</a> — <em>&quot;The following per-signal configuration options are deprecated. They are still supported, but the processor logs a warning at startup when any of them is used. Please migrate to the <code>*_conditions</code> options shown below.&quot;</em>; <a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/CHANGELOG.md">collector-contrib CHANGELOG (OpenTelemetry GitHub)</a> — v0.146.0: <em>&quot;Introduces three new top-level config fields [metric_conditions, log_conditions, trace_conditions].&quot;</em></sub></p>
 </blockquote>
 <h3>Masking Sensitive Data (redaction / transform)</h3>
 <p>Telemetry can carry PII — tokens in headers, emails in attributes, user IDs in log bodies. Strip it <strong>in the collector, before egress</strong>, so it never reaches the backend. Two processors do this:</p>

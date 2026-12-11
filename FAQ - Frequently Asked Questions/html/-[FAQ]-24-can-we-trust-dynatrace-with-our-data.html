@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-24: Can We Trust Dynatrace With Our Data?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 24 — Trusting the Platform With Your Data | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 24 — Trusting the Platform With Your Data | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
@@ -546,7 +546,7 @@ data record(sc = array(&quot;team-a&quot;, &quot;team-b&quot;)), record(sc = &qu
 <p><strong>Activity inside the environment is a separate record.</strong> <em>&quot;In Latest Dynatrace, audit events are stored in Grail as dt.system.events, queryable with Dynatrace Query Language (DQL)&quot;</em>. Every audit query filters to <code>event.kind == &quot;AUDIT_EVENT&quot;</code>, because the same object also holds non-audit system events — and an audit query against <code>logs</code> finds nothing. <em>&quot;Audit events are retained for one year in Grail, compared to 30 days in the classic API.&quot;</em> The two records do not overlap: <em>&quot;The Account Management audit log (IAM changes, SSO configuration, budget changes) stays a separate system in both models. Neither v2/auditlogs nor dt.system.events captures it.&quot;</em> Reading environment audit events needs <code>storage:system:read</code> scoped to <code>AUDIT_EVENT</code> plus <code>storage:buckets:read</code> on <code>dt_system_events</code>; reading the account audit log needs the <code>account-company-info</code> role. <strong>IAM-07</strong> has the queries, and the SOC 2, SOX and HIPAA report patterns built on them; <strong>IAM-09</strong> covers turning a failed-access record into a diagnosis.</p>
 <p><strong>Governance is who owns each control.</strong> An audit trail shows what happened; it does not say whose job it was to prevent it. <strong>IAM-01</strong> sets out the governance model — centralized or federated ownership, and who administers which layer — and <strong>IAM-06</strong> covers the user lifecycle, where most access drift starts.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account Management audit logs (DT docs)</a> — <em>&quot;To view the Audit logs page, you need the account-company-info role.&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-audit-logs-classic">Upgrade from classic audit logs (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account Management audit logs (DT docs)</a> — <em>&quot;To view the Audit logs page, you need the account-company-info role.&quot;</em>, <a href="https://docs.dynatrace.com/classic/best-practices/set-up-your-environment/upgrade-from-audit-logs-classic">Upgrade from classic audit logs (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="three-ways-this-goes-wrong"></a></p>
 <h2>8. Three Ways This Goes Wrong</h2>

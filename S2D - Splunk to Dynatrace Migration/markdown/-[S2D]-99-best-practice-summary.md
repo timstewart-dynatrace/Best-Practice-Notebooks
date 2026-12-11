@@ -1,6 +1,6 @@
 # S2D-99: Best Practice Summary
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -176,7 +176,7 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 |---|---------------|----------------|----------|----------|
 | 81 | Always specify a time range on `fetch`, except in a custom-alert query | `fetch logs, from:-1h`; for a custom alert, [DQL writing guide (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice): *"Don't use from: and to: when creating a DQL query for the custom alert."* | Critical | Performance |
 | 82 | Filter immediately after `fetch` | Place `filter` commands before any `fieldsAdd`, `parse`, or `summarize` | Critical | Performance |
-| 83 | Use `==` for exact matches, `matchesPhrase` for token search | `==` is faster than `~` or `matchesPhrase` when the full value is known | Recommended | Performance |
+| 83 | Use `==` for exact matches, `matchesPhrase` for token search | `==` when the full value is known; [DQL best practices (DT docs)](https://docs.dynatrace.com/latest/best-practices/reference/dql-best-practices): *"Use == or != whenever the value of a field is known."* | Recommended | Performance |
 | 84 | Target specific Grail buckets | `fetch logs, bucket:{"app_logs_*"}` to avoid scanning all buckets | Recommended | Performance |
 | 85 | Use named parameters for DQL functions | `round(value, decimals: 2)` not `round(value, 2)` | Critical | Syntax |
 | 86 | Use `countIf()` instead of nested filter + count | `summarize errors = countIf(status == "ERROR")` in a single pass | Recommended | Performance |

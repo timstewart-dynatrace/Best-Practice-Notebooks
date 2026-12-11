@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-04: SumoQL → DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 4 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 4 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> translate the SumoQL query surface (dashboard panels, scheduled searches, saved searches, monitor conditions) into DQL. Use the <code>sumoql-to-dql</code> skill as the canonical mapping reference. Track confidence per query; flag LOW-confidence queries for manual review before they ship.</p>
@@ -257,11 +257,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Rule 3 — Reduce Arrays Before Filter/Sort on <code>timeseries</code> Output</h3>
 <p><code>timeseries</code> returns arrays. You cannot <code>filter</code> or <code>sort</code> on the array directly — reduce with <code>arrayAvg</code>, <code>arraySum</code>, <code>arrayMax</code>, etc.</p>
 <h3>Rule 4 — Parse Uses DPL Matchers, Not Sumo Wildcards</h3>
-<p>Sumo's <code>parse &quot;user=* status=*&quot;</code> uses <code>*</code> wildcards. DPL uses named matchers: <code>LD? 'user=' DATA:user ' status=' DATA:status</code>. Start with <code>LD?</code>, not <code>LD</code> — <code>LD</code> needs at least one character, so it misses lines that begin with <code>user=</code>.</p>
+<p>Sumo's <code>parse &quot;user=* status=*&quot;</code> uses <code>*</code> wildcards. DPL uses named matchers: <code>LD? 'user=' DATA:user ' status=' DATA:status_code</code> (capture into <code>status_code</code>, not <code>status</code>: <code>status</code> is the log's severity field, derived from its log level, and parsing into it replaces it). Start with <code>LD?</code>, not <code>LD</code> — <code>LD</code> needs at least one character, so it misses lines that begin with <code>user=</code>.</p>
 <h3>Rule 5 — Keyword Search Is Case-Insensitive in Sumo, Not in DQL</h3>
 <p>A bare Sumo keyword (<code>_sourceCategory=prod/api ERROR</code>) matches <code>error</code>, <code>Error</code> and <code>ERROR</code>: <em>&quot;Keyword expressions are case-insensitive.&quot;</em> <code>contains(content, &quot;ERROR&quot;)</code> matches only the uppercase form — on a test tenant on 10/05/2026 it found 12,383 of the 76,251 lines that <code>contains(content, &quot;error&quot;, caseSensitive:false)</code> found in the same hour. Translate a bare keyword as <code>contains(content, &quot;&lt;keyword&gt;&quot;, caseSensitive:false)</code>. The Sumo <code>matches</code> operator is different: <em>&quot;The string expression is case-sensitive&quot;</em>, so a <code>matches(_raw, &quot;*ERROR*&quot;)</code> translates to a case-sensitive <code>contains</code>. Where the intent is &quot;error logs&quot; rather than the word, use <code>status == &quot;ERROR&quot;</code>, which also covers <code>SEVERE</code>, <code>CRITICAL</code> and the other error levels.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://www.sumologic.com:443/help/docs/search/get-started-with-search/build-search/keyword-search-expressions/">Keyword search expressions (Sumo Logic docs)</a>, <a href="https://www.sumologic.com:443/help/docs/search/search-query-language/search-operators/matches/">matches operator (Sumo Logic docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://www.sumologic.com:443/help/docs/search/get-started-with-search/build-search/keyword-search-expressions/">Keyword search expressions (Sumo Logic docs)</a>, <a href="https://www.sumologic.com:443/help/docs/search/search-query-language/search-operators/matches/">matches operator (Sumo Logic docs)</a>. <strong>Dictionary:</strong> <code>status</code> on logs (<code>experimental</code>), read 12/11/2026.</sub></p>
 </blockquote>
 <h3>Example — Rules 1–4 Applied</h3>
 <pre><code class="language-dql">// Translation of Sumo:
@@ -270,10 +270,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 //   | where status &gt;= 500 | sort by _count desc
 fetch logs, from:-1h                                               // Rule 1: explicit from
 | filter sumo.source_category == &quot;prod/api&quot;
-| parse content, &quot;LD? 'status=' INT:status&quot;                        // Rule 4: DPL matcher
-| makeTimeseries c = count(), interval:1m, by:{status}             // Rule 2: aliased to c
+| parse content, &quot;LD? 'status=' INT:status_code&quot;                   // Rule 4: DPL matcher (status_code, not status: status is the log severity field)
+| makeTimeseries c = count(), interval:1m, by:{status_code}        // Rule 2: aliased to c
 | fieldsAdd c_max = arrayMax(c)                                    // Rule 3: reduce array
-| filter status &gt;= 500
+| filter status_code &gt;= 500
 | sort c_max desc
 
 </code></pre>
@@ -457,11 +457,12 @@ jq -s 'add' queries-*.json &gt; translations/input.json
 <pre><code class="language-dql">// Alternative: pivot via summarize + per-status aliases
 fetch logs, from:-1h
 | filter sumo.source_category == &quot;prod/api&quot;
-| parse content, &quot;LD? 'status=' INT:status&quot;
+// Capture into status_code, not status: status is the log severity field and parsing into it replaces it
+| parse content, &quot;LD? 'status=' INT:status_code&quot;
 | summarize {
-    count_200 = countIf(status == 200),
-    count_400 = countIf(status == 400),
-    count_500 = countIf(status &gt;= 500)
+    count_200 = countIf(status_code == 200),
+    count_400 = countIf(status_code == 400),
+    count_500 = countIf(status_code &gt;= 500)
   }, by:{host.name}
 | sort count_500 desc
 

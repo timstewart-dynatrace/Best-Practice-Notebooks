@@ -1,6 +1,6 @@
 # CLOUD-04: AWS Lambda & Serverless Monitoring
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -264,7 +264,7 @@ Other invocation errors, such as permission or invalid-payload errors, appear in
 >
 > This applies to the metric-based error analysis below and to trace-based failure analysis alike, and it is a cross-cloud change — Azure Functions and GCP Cloud Functions are named alongside Lambda, so the same re-baselining applies in CLOUD-05 and CLOUD-06.
 
-> <sub>**Sources:** [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346).</sub>
+> <sub>**Sources:** [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346), [SaaS 1.346 on Classic docs (DT docs)](https://docs.dynatrace.com/classic/news/saas/sprint-346).</sub>
 
 ### Error Rate by Function
 

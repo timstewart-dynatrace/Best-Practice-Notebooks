@@ -1,6 +1,6 @@
 # MZ2POL-10: Tagging at Source — The Foundation Under Every MZ Replacement
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/09/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -46,7 +46,7 @@ It is the migration-specific layer over two general references, which it routes 
 
 A management zone did its work in three steps, and none of them touched the telemetry itself.
 
-1. **Rules ran later.** Auto-tagging and management-zone rules evaluated entity properties in the background. The settings schema says so directly: *"Management zone rules are executed periodically in the background, for a limited timeframe."*
+1. **Rules ran later.** Auto-tagging and management-zone rules evaluated entity properties in the background. The classic tagging documentation says so directly: *"Auto-tagging, management-zone, and service naming rules are evaluated asynchronously against recently observed entities."*
 2. **The entity carried the result.** A host, process group or service gained the zone. Propagation flags copied it to related entities.
 3. **Data followed the entity.** Logs and metrics were in scope because their entity was. The classic rules page: *"Note that users automatically get access to logs and metrics associated with entities that are included within their assigned management zones."*
 
@@ -72,7 +72,7 @@ The order of work changes. In the classic model you could create a zone first an
 That is why Dynatrace's metadata best practice says to *"Resolve enrichment gaps before starting IAM or segment configuration"*, and why this series now treats tag readiness as a gate (§10) between assessment and build.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Management zones settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones) — *"Management zone rules are executed periodically in the background, for a limited timeframe."*</sub>
+> - <sub>[Implicit propagation of tagging and management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/tags-and-metadata-classic/basic-concepts/implicit-propagation-of-tagging-and-management-zone-rules) — *"Auto-tagging, management-zone, and service naming rules are evaluated asynchronously against recently observed entities."*</sub>
 > - <sub>[Management-zone rules (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules) — *"Note that users automatically get access to logs and metrics associated with entities that are included within their assigned management zones."*</sub>
 > - <sub>[Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-02-post-ingest-enrichment/metadata-enrichment) — *"In Dynatrace Classic, observability signals were tightly coupled to entities through management zones."* and *"each data point is treated independently and must carry its own metadata."*</sub>
 > - <sub>[Differences between classic auto-tagging and primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic) — *"You query, route, and filter the data directly, without detours through the topology."*</sub>

@@ -1,6 +1,6 @@
 # ONBRD-09: Setting Up Alerts
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/11/2026
 
 ## Getting Notified When Things Go Wrong
 Dynatrace's DAVIS AI automatically detects problems, but you need to configure where those alerts go. This notebook covers the Workflows app for modern alerting and notification routing.
@@ -321,8 +321,9 @@ fetch dt.davis.problems, from: now() - 7d
 ```dql
 // Problems opened per day
 // timestamp is the record's last update; bucket on event.start to count by opening day
-fetch dt.davis.problems, from: now() - 7d
-| filter event.start >= now() - 7d
+// Whole UTC days only: a rolling now() - 7d window gives a partial first day and a partial today
+fetch dt.davis.problems, from: bin(now(), 24h) - 7d
+| filter event.start >= bin(now(), 24h) - 7d and event.start < bin(now(), 24h)
 | fieldsAdd day = bin(event.start, 24h)
 | summarize problem_count = count(), by: {day}
 | sort day desc

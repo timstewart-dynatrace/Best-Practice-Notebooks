@@ -1,6 +1,6 @@
 # DTM-04: ActiveGate Deployment on Managed
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 04 — ActiveGate Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/08/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 04 — ActiveGate Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/11/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -154,7 +154,7 @@ Update windows are shared with OneAgent: *"The same update windows govern both O
 
 **Best practice:** put Environment ActiveGates on *Automatic (during update window)*, using the same windows as the OneAgents they serve (DTM-05 §5). Within one pool, Dynatrace already staggers updates: *"Dynatrace throttles concurrent ActiveGate updates within each pool. A pool is defined by the combination of network zone, ActiveGate group, and ActiveGate purpose (for example, default routing or synthetic). By default: When a pool contains two or more ActiveGates, at most one of them updates at a time."* In community practice, two ActiveGates in a pair are kept in different windows, so one is always up — verify against your window layout.
 
-> <sub>**Sources:** [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate) — *"The availability check is performed at 30-minute intervals."*, [Managed 1.344 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-344) — *"Environment ActiveGate auto-updates now offer the same controls as OneAgent."*</sub>
+> <sub>**Sources:** [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate), [Update Cluster ActiveGate (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate) — *"The availability check is performed at 30-minute intervals."*, [Managed 1.344 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-344) — *"Environment ActiveGate auto-updates now offer the same controls as OneAgent."*</sub>
 
 <a id="scale-out"></a>
 ## 8. Scaling Out: Adding ActiveGates to a Pool

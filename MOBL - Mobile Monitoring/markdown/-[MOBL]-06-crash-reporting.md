@@ -1,6 +1,6 @@
 # MOBL-06: Crash Reporting & ANR Detection
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 6 of 12 | **Created:** February 2026 | **Last Updated:** 12/08/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 6 of 12 | **Created:** February 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -92,7 +92,7 @@ iOS dSYM files are **preprocessed with the DSSClient** (shipped with OneAgent fo
 
 > **Latest Dynatrace RUM (updated 11/11/2026).** The REST route above is the classic Mobile Symbolication API. For frontends on the new RUM experience, Dynatrace points to the platform **Deobfuscation API** (`PUT /platform/rum/deobfuscation/v1/symbol-files/mobile/{platform}/{dtRumAppId}/{packageName}/{versionCode}/{versionName}`, platform token or OAuth token with `deobfuscation:symbol-files:write`). MOBL-03 §6 shows the Android call.
 >
-> <sub>**Sources:** [Mobile Symbolication API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/mobile-symbolication-api) — *"To manage symbol and mapping files for the new RUM experience, see the Deobfuscation API."*; [Upload a mobile symbol file — Deobfuscation API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-rum-deobfuscation-v1/symbol-files-mobile-platform-dt-rum-app-id-package-name-version-5acf4e-put) — *"you need a platform token or OAuth access token with deobfuscation:symbol-files:write scope"*, *"For iOS/tvOS, this is a zip archive containing the dSYM bundle."*; re-read 11/11/2026.</sub>
+> <sub>**Sources:** [Mobile Symbolication API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/mobile-symbolication-api) — *"To manage symbol and mapping files for the new RUM experience, see the Deobfuscation API."*; [Upload a mobile symbol file — Deobfuscation API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-rum-deobfuscation-v1/symbol-files-mobile-platform-dt-rum-app-id-package-name-version-5acf4e-put) — *"you need a platform token or OAuth access token with deobfuscation:symbol-files:write scope"*, *"For iOS and tvOS, only the zip variants are allowed."*; re-read 11/11/2026.</sub>
 
 ### DSSClient Example
 

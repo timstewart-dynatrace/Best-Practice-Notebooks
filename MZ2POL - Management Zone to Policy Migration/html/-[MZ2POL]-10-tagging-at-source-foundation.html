@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-10: Tagging at Source — The Foundation Under Every MZ Replacement</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 11 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 11 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every replacement for a management zone reads a field on the data. A segment filters on it, an IAM boundary matches it, a workflow routes on it, and an OpenPipeline rule picks a bucket with it. None of them can see an auto-tag or a management zone. So the migration has one prerequisite that sits under all three of its jobs: <strong>the organizational context has to be on the records when they arrive.</strong></p>
@@ -208,7 +208,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>1. Why Tagging Comes First</h2>
 <p>A management zone did its work in three steps, and none of them touched the telemetry itself.</p>
 <ol>
-<li><strong>Rules ran later.</strong> Auto-tagging and management-zone rules evaluated entity properties in the background. The settings schema says so directly: <em>&quot;Management zone rules are executed periodically in the background, for a limited timeframe.&quot;</em></li>
+<li><strong>Rules ran later.</strong> Auto-tagging and management-zone rules evaluated entity properties in the background. The classic tagging documentation says so directly: <em>&quot;Auto-tagging, management-zone, and service naming rules are evaluated asynchronously against recently observed entities.&quot;</em></li>
 <li><strong>The entity carried the result.</strong> A host, process group or service gained the zone. Propagation flags copied it to related entities.</li>
 <li><strong>Data followed the entity.</strong> Logs and metrics were in scope because their entity was. The classic rules page: <em>&quot;Note that users automatically get access to logs and metrics associated with entities that are included within their assigned management zones.&quot;</em></li>
 </ol>
@@ -230,7 +230,7 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones">Management zones settings schema (DT docs)</a> — <em>&quot;Management zone rules are executed periodically in the background, for a limited timeframe.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/classic/administer/tags-and-metadata-classic/basic-concepts/implicit-propagation-of-tagging-and-management-zone-rules">Implicit propagation of tagging and management-zone rules (DT docs)</a> — <em>&quot;Auto-tagging, management-zone, and service naming rules are evaluated asynchronously against recently observed entities.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/manage/identity-access-management-classic/permission-management/management-zones/management-zone-rules">Management-zone rules (DT docs)</a> — <em>&quot;Note that users automatically get access to logs and metrics associated with entities that are included within their assigned management zones.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-02-post-ingest-enrichment/metadata-enrichment">Best practices for metadata enrichment (DT docs)</a> — <em>&quot;In Dynatrace Classic, observability signals were tightly coupled to entities through management zones.&quot;</em> and <em>&quot;each data point is treated independently and must carry its own metadata.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/foundations/tags-difference-classic">Differences between classic auto-tagging and primary Grail tags (DT docs)</a> — <em>&quot;You query, route, and filter the data directly, without detours through the topology.&quot;</em></sub></li>
