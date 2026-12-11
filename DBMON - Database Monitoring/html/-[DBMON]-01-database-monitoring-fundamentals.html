@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-01: Database Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces how Dynatrace monitors databases across your environment. You will learn how OneAgent automatically detects database calls through distributed tracing, how database spans capture query-level detail, and how the Dynatrace entity model represents database services. We also cover ActiveGate extensions for remote database monitoring and the full range of supported database technologies.</p>
@@ -312,8 +312,9 @@ fetch spans, from:-1h
 <p><a id="discovering-database-services"></a></p>
 <h2>3. Discovering Database Services</h2>
 <p>Dynatrace records each database call as a <strong>client span on the calling service</strong>, described by <code>db.*</code> attributes — the service, not a separate database entity, is where the impact shows. Let's discover which services call which databases.</p>
+<p>Services also record database calls as metrics: <em>&quot;Database metrics are produced automatically alongside span ingestion. They are stored in Grail and queryable with DQL over the full retention period.&quot;</em> SaaS 1.350 (staged rollout from Nov 4, 2026) added <code>dt.service.database.query.response_time</code> and <code>dt.service.database.query.error_count</code> beside the existing <code>dt.service.database.query.count</code>; verify the release has reached your tenant before you build on them. This notebook discovers databases from spans; <strong>DBMON-06</strong> § 2 charts the metrics.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/services-database-monitoring">Database query monitoring in Services (DT docs)</a> — <em>&quot;When a service makes a database call, Dynatrace captures it as a database client span.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/services-database-monitoring">Database query monitoring in Services (DT docs)</a> — <em>&quot;When a service makes a database call, Dynatrace captures it as a database client span.&quot;</em> and <em>&quot;Database metrics are produced automatically alongside span ingestion.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">SaaS 1.350 release notes (DT docs)</a> — <em>&quot;Services now record dt.service.database.query.response_time and dt.service.database.query.error_count in addition to the existing query count, so you can spot slow or failing database calls without searching through traces.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Discover which services call databases, and what they call.
 // dt.service.name: dt.entity.service is deprecated in the semantic dictionary (dt.service.name is stable).

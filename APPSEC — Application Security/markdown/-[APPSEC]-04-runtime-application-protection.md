@@ -1,6 +1,6 @@
 # APPSEC-04: Runtime Application Protection
 
-> **Series:** APPSEC — Application Security | **Notebook:** 4 of 10 | **Created:** June 2026 | **Last Updated:** 12/08/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 4 of 10 | **Created:** June 2026 | **Last Updated:** 12/10/2026
 
 ## Overview
 
@@ -63,7 +63,7 @@ The documented attack catalog covers four classes:
 
 - **SQL Injection** — untrusted input reaching a SQL query
 - **Command Injection** — OS command spawned with untrusted input
-- **SSRF (Server-Side Request Forgery)** — outbound requests with untrusted target URLs (Java only; with OneAgent 1.309+, also enable *Java SSRF code-level vulnerability and attack evaluation* in OneAgent features)
+- **SSRF (Server-Side Request Forgery)** — outbound requests with untrusted target URLs (Java only; also enable *Java SSRF code-level vulnerability and attack evaluation* in OneAgent features)
 - **JNDI Injection** — Log4Shell-class lookups (Java only)
 
 Other runtime attack classes — path traversal, for example — are **not** in the documented catalog; do not assume RAP protects against them.
@@ -82,7 +82,7 @@ A .NET or Go service therefore has no JNDI or SSRF protection from RAP. The cata
 
 Setup has a OneAgent step that is easy to miss: enable *code-level attack evaluation* for each technology under **Settings > Collect and capture > General monitoring settings > OneAgent features**, then restart the processes. Detection findings are triaged in the **Threats & Exploits** app.
 
-> <sub>**Sources:** [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) — *"Detection of SQL injection, JNDI injection, command injection, and SSRF attacks"*, plus the page's *Supported technologies* table, which marks JNDI injection and SSRF for Java 8 or higher only (footnote: *"Only supported on Windows x86 and Linux x86 systems."*) and its .NET and Go footnote (*"For .NET and Go technologies, for which automatic deep monitoring is disabled, you need to manually enable deep monitoring on each host."*); *"Filter by code-level attack evaluation and enable the feature for the technologies you want to monitor. Select Save changes . Restart your processes."*; and *"Evaluate, triage, and investigate findings with Threats & Exploits"* (re-read 10/02/2026); [What's new in Dynatrace SaaS 1.310 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-310) — *"Detection of SSRF vulnerabilities and attacks on Java OneAgent version 1.309+"*.</sub>
+> <sub>**Sources:** [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/docs/secure/application-security/application-protection) — *"Detection of SQL injection, JNDI injection, command injection, and SSRF attacks"*, plus the page's *Supported technologies* table, which marks JNDI injection and SSRF for Java 8 or higher only (footnote: *"Only supported on Windows x86 and Linux x86 systems."*) and its .NET and Go footnote (*"For .NET and Go technologies, for which automatic deep monitoring is disabled, you need to manually enable deep monitoring on each host."*); *"Filter by code-level attack evaluation and enable the feature for the technologies you want to monitor. Select Save changes . Restart your processes."*; and *"Evaluate, triage, and investigate findings with Threats & Exploits"* (re-read 10/02/2026); the Runtime Application Protection page: *"To detect SSRF attacks, you also need to enable SSRF attack evaluation."* (re-read 12/10/2026).</sub>
 
 <a id="detect-vs-block"></a>
 ## 3. Detection vs Blocking Modes

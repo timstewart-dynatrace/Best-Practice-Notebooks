@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-05: Deploying OneAgent</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
 </blockquote>
 <h2>Getting Data Into Dynatrace</h2>
 <p>OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.</p>
@@ -380,7 +380,7 @@ Invoke-WebRequest -Uri &quot;https://{tenant-id}.live.dynatrace.com/api/v1/deplo
 <p><strong>Scripted Windows installs (<code>PCAP_DRIVER</code>):</strong> <em>&quot;The winpcap and auto values are no longer supported. If either value is passed as a parameter or found in the configuration from a previous installation, the installer exits with an error.&quot;</em> And: <em>&quot;If you installed WinPcap or Npcap manually, however, you'll need to uninstall it yourself.&quot;</em> Source: <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/installation-and-operation/windows/installation/customize-oneagent-installation-on-windows">Customize OneAgent installation on Windows (DT docs)</a>.</p>
 </blockquote>
 <h3>Setting Primary Tags (OneAgent 1.333+)</h3>
-<p>Set <code>dt.security_context</code>, environment, team, cost-center, and other primary tags with <code>--set-host-tag</code> — on the installer command line at install time, or with <code>oneagentctl</code> on a host that is already running. Primary tags use the <code>primary_tags.</code> prefix: <em>&quot;Existing tags aren't mapped to all signals unless they use the primary_tags.</em> prefix&quot;* (<a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent">Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)</a>), so write it out in every key. Primary tags emit at the source on every signal (metrics, spans, logs, events) and feed directly into OpenPipeline routing, bucket assignment, and IAM scoping — more efficient than view-time auto-tagging.</p>
+<p>Set <code>dt.security_context</code>, environment, team, cost-center, and other primary tags with <code>--set-host-tag</code> — on the installer command line at install time, or with <code>oneagentctl</code> on a host that is already running. Primary tags use the <code>primary_tags.</code> prefix: <em>&quot;Existing tags aren't mapped to all signals unless they use the primary_tags.</em> prefix&quot;* (<a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent">Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)</a>), so write it out in every key. Primary tags emit at the source on every signal (metrics, spans, logs, events) and feed directly into OpenPipeline routing, bucket assignment, and IAM scoping.</p>
 <pre><code class="language-bash"># At install time (preferred): pass primary tags and the host group to the installer
 # The primary_tags. prefix must be written explicitly - without it you set a classic host tag
 sudo /bin/sh Dynatrace-OneAgent.sh \
