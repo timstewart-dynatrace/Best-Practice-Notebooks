@@ -370,7 +370,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Choose one migration tool</td>
-<td>Pick <strong>one</strong> primary tool: SaaS Upgrade Assistant (recommended), Monaco, Terraform, or Settings API. Never mix approaches—Monaco YAML conflicts with the SaaS Upgrade Assistant. The rule is one writer per configuration schema per migration window; sequencing tools with an explicit ownership handoff is safe. For the Terraform path and the handoff pattern, see M2S-95.</td>
+<td>Pick <strong>one</strong> primary tool: SaaS Upgrade Assistant (recommended), Monaco, Terraform, or Settings API. Don't let two tools write the same configuration in one window. The rule is one writer per configuration schema per migration window; sequencing tools with an explicit ownership handoff is safe. For the Terraform path and the handoff pattern, see M2S-95.</td>
 <td>Critical</td>
 </tr>
 </tbody>

@@ -1,6 +1,6 @@
 # M2S-95 LAB: Terraform for Managed-to-SaaS Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/10/2026
+> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/11/2026
 
 An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.
 
@@ -57,7 +57,7 @@ By the end of this LAB you will be able to:
 - Run the export utility against a **Managed** cluster with the correct URL form, token type, and scopes
 - Explain why redirecting OneAgents without `oneagentctl` can silently destroy the configuration you just migrated
 - Sequence Terraform apply waves so that entity-ID-validating endpoints succeed
-- Identify the configuration classes that no tool migrates, and handle them deliberately rather than discovering them at cutover
+- Identify the configuration classes that the SaaS Upgrade Assistant does not migrate, and handle them deliberately rather than discovering them at cutover
 
 <a id="when-terraform"></a>
 ## 1. When Terraform Is the Right M2S Path
@@ -90,7 +90,7 @@ Dynatrace's own Managed upgrade documentation sanctions **three** approaches to 
 
 ### The one-writer rule
 
-M2S-99 carries a Critical-priority best practice: *pick one primary tool, never mix approaches.* That rule is easy to misread as "Terraform is not allowed." It is not. The hazard it guards against is **two writers owning the same configuration object at the same time**.
+M2S-99 carries a Critical-priority best practice: *pick one primary tool, and don't let two tools write the same configuration in one window.* That rule is easy to misread as "Terraform is not allowed." It is not. The hazard it guards against is **two writers owning the same configuration object at the same time**.
 
 Terraform maintains state — a record asserting that it owns specific objects. If the Assistant creates a second copy of an object Terraform already tracks, the next `terraform plan` sees drift it did not cause, and the apply that follows may recreate, orphan, or overwrite. The failure is not immediate; it surfaces one or two applies later, which is what makes it expensive.
 
@@ -173,9 +173,9 @@ Two distinct categories of gap exist, and conflating them causes bad planning. S
 
 The export utility flags what it could not handle rather than failing silently — see section 4.3.
 
-### 3.3 Requires manual migration — no tool moves these
+### 3.3 Requires manual migration — the SaaS Upgrade Assistant does not move these
 
-Dynatrace documents an explicit list of settings that cannot be migrated automatically by **any** approach, Terraform included. Budget for it in Step 2 rather than discovering it in Step 5:
+Dynatrace documents an explicit list of settings that the SaaS Upgrade Assistant does not migrate: *"The SaaS Upgrade Assistant is based on the Dynatrace Configuration as Code implementation, which does not support all of the settings that you may use."* The page scopes the list to the Assistant, not to every tool; check any other tool against each item before relying on it. Budget for it in Step 2 rather than discovering it in Step 5:
 
 | Category | Items |
 |----------|-------|
@@ -193,6 +193,8 @@ Dynatrace documents an explicit list of settings that cannot be migrated automat
 Grail buckets, segments, OpenPipeline pipelines, Workflows, and Gen3 documents (dashboards and notebooks as documents) have no counterpart on Managed. These are **net-new authorship** on the SaaS side, not migration. They belong to M2S-08 (Expand) and are the reason the M2S journey does not end at cutover.
 
 Bucket design in particular must be settled **before first ingest** (M2S-04 §2) — retention and routing decisions are difficult to unwind once data has landed. ORGNZ covers the design.
+
+> <sub>**Sources:** [Settings that require manual migration (DT docs)](https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration).</sub>
 
 <a id="exporting"></a>
 ## 4. Exporting from the Managed Cluster
@@ -396,7 +398,7 @@ This LAB is an appendix, not a tenth step. Every action above belongs to an exis
 <a id="manual-remainder"></a>
 ## 8. The Manual Remainder
 
-M2S-02 discusses the "90/10" shorthand, which it calls folklore rather than a documented ratio: roughly 90% of configuration migrates automatically, and the remaining 10% consumes 90% of the manual effort. Whatever the split in your environment, Terraform does not shrink the manual remainder — it changes *where it shows up*, moving it from the Assistant's deploy-results screen into your repository.
+M2S-02 discusses the "90/10" shorthand, which it calls folklore rather than a documented ratio: roughly 90% of configuration migrates automatically, and the remaining 10% consumes 90% of the manual effort. Whatever the split in your environment, do not assume Terraform shrinks the manual remainder: check each section 3.3 item against the provider's resources before relying on it. What Terraform does change is *where the remainder shows up*, moving it from the Assistant's deploy-results screen into your repository.
 
 Handle each class deliberately:
 
@@ -417,7 +419,7 @@ Handle each class deliberately:
 
 ### Turning the remainder into an asset
 
-The manual items are the ones the Assistant would also leave behind. The difference is that once you have rebuilt them in HCL, they are versioned and reproducible — so the second environment, the DR tenant, and next year's audit all cost dramatically less. Migrating with Terraform is more work at cutover and less work permanently afterwards.
+The section 3.2 items never export, whatever the tool; the section 3.3 items are the ones the Assistant leaves behind. The difference is that once you have rebuilt them in HCL, they are versioned and reproducible — so the second environment, the DR tenant, and next year's audit all cost dramatically less. Migrating with Terraform is more work at cutover and less work permanently afterwards.
 
 <a id="post-cutover"></a>
 ## 9. Post-Cutover: Steady-State Ownership
@@ -563,13 +565,13 @@ Rolling back Terraform means reverting the repository to the previous commit and
 | Takeaway | Detail |
 |----------|--------|
 | **Terraform is a sanctioned M2S path** | Dynatrace's Managed upgrade docs name Assistant, Monaco, and Terraform. The Assistant is recommended; Terraform is legitimate |
-| **"Never mix" means one writer per schema** | Sequencing tools with an explicit ownership handoff is safe; concurrent writes are not |
+| **"One primary tool" means one writer per schema** | Sequencing tools with an explicit ownership handoff is safe; concurrent writes are not |
 | **A prior Assistant run forces iterative mode** | Bulk export requires a genuinely empty target; plan duplicate handling deliberately |
 | **`-migrate` hardcodes entity IDs** | Which makes `oneagentctl` reconfiguration a correctness requirement, not a preference |
 | **Redirect method determines config survival** | Uninstall/reinstall generates new entity IDs and silently orphans entity-scoped configuration |
 | **Entity-dependent config applies twice** | Once before discovery, again after — endpoints validate entity existence |
 | **Read `.flawed` and `.requires_attention`** | They are the export utility's inventory of what the migration will not do for you |
-| **The manual remainder is unchanged** | Terraform relocates the manual remainder, it does not shrink it — but it makes the rebuild permanent |
+| **The manual remainder does not disappear** | Terraform relocates it into your repository — check section 3.3 items against the provider rather than assuming they shrink — and makes the rebuild permanent |
 | **Every migration needs section 9** | Even an Assistant-only migration should end with `-import-state` adoption and drift detection |
 
 ### Next Steps

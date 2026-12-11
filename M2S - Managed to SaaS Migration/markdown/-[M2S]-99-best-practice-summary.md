@@ -77,7 +77,7 @@ Within the upgrade phase, follow this precise execution order:
 | Define measurable success criteria | Set targets: 100% host coverage, 100% service discovery, <15 min data gaps, 100% alert delivery, 100% dashboard availability, 100% integration success. | Critical |
 | Budget time for the manual remainder | Most configuration moves through the Upgrade Assistant; the small remainder (credentials, webhooks, custom scripts) takes most of the manual effort. "90/10" is community shorthand, not a documented ratio — the app's review screen gives your real split. | Recommended |
 | Engage Dynatrace Professional Services early | Involve account team and PS during the Strategize phase, not during execution. Early engagement prevents avoidable rework. | Recommended |
-| Choose one migration tool | Pick **one** primary tool: SaaS Upgrade Assistant (recommended), Monaco, Terraform, or Settings API. Never mix approaches—Monaco YAML conflicts with the SaaS Upgrade Assistant. The rule is one writer per configuration schema per migration window; sequencing tools with an explicit ownership handoff is safe. For the Terraform path and the handoff pattern, see M2S-95. | Critical |
+| Choose one migration tool | Pick **one** primary tool: SaaS Upgrade Assistant (recommended), Monaco, Terraform, or Settings API. Don't let two tools write the same configuration in one window. The rule is one writer per configuration schema per migration window; sequencing tools with an explicit ownership handoff is safe. For the Terraform path and the handoff pattern, see M2S-95. | Critical |
 
 <a id="step-3-design"></a>
 ## 3. Step 3: Design — Create Target Architecture
