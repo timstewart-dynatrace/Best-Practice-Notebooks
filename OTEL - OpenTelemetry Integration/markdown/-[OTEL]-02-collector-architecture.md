@@ -1,6 +1,6 @@
 # OTEL-02: OpenTelemetry Collector Architecture
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 2 of 8 | **Created:** January 2026 | **Last Updated:** 12/07/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 2 of 8 | **Created:** January 2026 | **Last Updated:** 12/11/2026
 
 ## Understanding the OTel Collector Pipeline
 The OpenTelemetry Collector is the backbone of OTel deployments—a vendor-agnostic service for receiving, processing, and exporting telemetry data. This notebook covers its architecture, components, and configuration.
@@ -189,9 +189,9 @@ processors:
       - 'span.attributes["url.path"] == "/health"'   # url.path, not the full URL
 ```
 
-> **Collector-contrib v0.146.0+:** `trace_conditions`, `metric_conditions` and `log_conditions` replace the older `traces.span` / `logs.log_record` blocks, which upstream marks *"deprecated and will be removed in a future release"*. On an older Collector, use `traces:` → `span:` with the condition `attributes["url.path"] == "/health"`.
+> **Collector-contrib v0.146.0+:** `trace_conditions`, `metric_conditions` and `log_conditions` replace the older `traces.span` / `logs.log_record` blocks, which upstream marks deprecated: *"They are still supported, but the processor logs a warning at startup when any of them is used."* On an older Collector, use `traces:` → `span:` with the condition `attributes["url.path"] == "/health"`.
 >
-> <sub>**Sources:** [filterprocessor README (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/processor/filterprocessor/README.md) — *"The following configuration options are deprecated and will be removed in a future release. Please migrate to the new `*_conditions` format."*; [collector-contrib CHANGELOG (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/CHANGELOG.md) — v0.146.0: *"Introduces three new top-level config fields [metric_conditions, log_conditions, trace_conditions]."*</sub>
+> <sub>**Sources:** [filterprocessor README (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/processor/filterprocessor/README.md) — *"The following per-signal configuration options are deprecated. They are still supported, but the processor logs a warning at startup when any of them is used. Please migrate to the `*_conditions` options shown below."*; [collector-contrib CHANGELOG (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/CHANGELOG.md) — v0.146.0: *"Introduces three new top-level config fields [metric_conditions, log_conditions, trace_conditions]."*</sub>
 
 ### Masking Sensitive Data (redaction / transform)
 

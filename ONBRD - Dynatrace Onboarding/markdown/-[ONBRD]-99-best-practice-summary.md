@@ -1,6 +1,6 @@
 # ONBRD-99: Best Practice Summary
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 99 — Best Practice Summary | **Created:** March 2026 | **Last Updated:** 12/01/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 99 — Best Practice Summary | **Created:** March 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -156,7 +156,7 @@ fetch dt.system.events, from:-7d
 | Configuration API for new automation | Many Configuration API endpoints are deprecated in favour of Settings (SaaS 1.337); plan new pipelines on Settings v2 / Terraform / Monaco v2 |
 | Naming host groups by hardware traits (`4cpu-hosts`, `region-only`) | Encodes properties that change; rename burden as workloads scale |
 
-> <sub>**Sources:** [Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337) — `POST /calculatedMetrics/service`: *"Changed property managementZone Deprecated changed to true"*; [Settings API: automatically applied tags schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-tags-auto-tagging) — *"Tagging rules are executed periodically in the background, for a limited timeframe."*; [Classic Full-Stack monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/how-it-works/other-deployment-modes/classic-fullstack); [SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337).</sub>
+> <sub>**Sources:** [Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337) — `POST /calculatedMetrics/service`: *"Changed property managementZone Deprecated changed to true"*; [Implicit propagation of tagging and management-zone rules (DT docs)](https://docs.dynatrace.com/classic/administer/tags-and-metadata-classic/basic-concepts/implicit-propagation-of-tagging-and-management-zone-rules) — *"Auto-tagging, management-zone, and service naming rules are evaluated asynchronously against recently observed entities."*; [Classic Full-Stack monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/how-it-works/other-deployment-modes/classic-fullstack); [SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337).</sub>
 
 <a id="where-to-go-deeper"></a>
 ## 5. Where to Go Deeper — Topic Series Map

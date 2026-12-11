@@ -1,6 +1,6 @@
 # S2D-05: Alert Migration - Workflow-Based Alerts
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -335,7 +335,7 @@ This preserves the benefits of Dynatrace Intelligence while limiting alert times
    - The alert then flows through Davis problem correlation and your problem-triggered notification workflows (see WFLOW and ALERT-03)
    - A workflow *can* send email or Slack directly (*"Automate sending out-of-the-box emails based on the events and schedules defined for your workflows."* — [Email (DT docs)](https://docs.dynatrace.com/latest/operate/email)), but that bypasses correlation
 
-2. **Event lifecycle is manual**
+2. **Event lifetime is set by the timeout**: the event closes when its timeout expires unless the workflow resends the same payload
    - *"Problem-opening events can be refreshed and therefore kept open by sending the same payload again."*
    - Timeout: *"If not set, 15 is used."* It is *"capped to a maximum of 360 minutes (6 hours)"* ([Ingest an event (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event))
 

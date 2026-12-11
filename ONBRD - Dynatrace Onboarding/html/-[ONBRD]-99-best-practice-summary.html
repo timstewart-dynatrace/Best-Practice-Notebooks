@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 99 — Best Practice Summary | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 99 — Best Practice Summary | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Reference card for an architect or tenant lead onboarding a new 2026 Dynatrace tenant: recommended defaults, the key decision matrix, validation queries, anti-patterns, and the cross-series next-steps map.</p>
@@ -434,7 +434,7 @@ fetch dt.system.events, from:-7d
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337">Dynatrace API 1.337 (DT docs)</a> — <code>POST /calculatedMetrics/service</code>: <em>&quot;Changed property managementZone Deprecated changed to true&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-tags-auto-tagging">Settings API: automatically applied tags schema (DT docs)</a> — <em>&quot;Tagging rules are executed periodically in the background, for a limited timeframe.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/how-it-works/other-deployment-modes/classic-fullstack">Classic Full-Stack monitoring (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">SaaS 1.337 (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-337">Dynatrace API 1.337 (DT docs)</a> — <code>POST /calculatedMetrics/service</code>: <em>&quot;Changed property managementZone Deprecated changed to true&quot;</em>; <a href="https://docs.dynatrace.com/classic/administer/tags-and-metadata-classic/basic-concepts/implicit-propagation-of-tagging-and-management-zone-rules">Implicit propagation of tagging and management-zone rules (DT docs)</a> — <em>&quot;Auto-tagging, management-zone, and service naming rules are evaluated asynchronously against recently observed entities.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/how-it-works/other-deployment-modes/classic-fullstack">Classic Full-Stack monitoring (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">SaaS 1.337 (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="where-to-go-deeper"></a></p>
 <h2>5. Where to Go Deeper — Topic Series Map</h2>

@@ -1,6 +1,6 @@
 # FAQ-24: Can We Trust Dynatrace With Our Data?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 24 — Trusting the Platform With Your Data | **Created:** September 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 24 — Trusting the Platform With Your Data | **Created:** September 2026 | **Last Updated:** 12/11/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -257,7 +257,7 @@ Controls that held are only half of trust. The other half is being able to show 
 
 **Governance is who owns each control.** An audit trail shows what happened; it does not say whose job it was to prevent it. **IAM-01** sets out the governance model — centralized or federated ownership, and who administers which layer — and **IAM-06** covers the user lifecycle, where most access drift starts.
 
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"To view the Audit logs page, you need the account-company-info role."*, [Upgrade from classic audit logs (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-audit-logs-classic).</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"To view the Audit logs page, you need the account-company-info role."*, [Upgrade from classic audit logs (DT docs)](https://docs.dynatrace.com/classic/best-practices/set-up-your-environment/upgrade-from-audit-logs-classic).</sub>
 
 <a id="three-ways-this-goes-wrong"></a>
 ## 8. Three Ways This Goes Wrong

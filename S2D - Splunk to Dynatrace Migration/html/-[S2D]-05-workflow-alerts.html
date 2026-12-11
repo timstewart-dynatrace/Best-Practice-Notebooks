@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-05: Alert Migration - Workflow-Based Alerts</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>While Davis Anomaly Detectors are preferred for continuous monitoring, some Splunk alerts are better suited for workflow-based alerting. This notebook explains when and how to use Dynatrace Workflows for alert migration.</p>
@@ -538,7 +538,7 @@ fetch logs, from:-24h
 </ul>
 </li>
 <li>
-<p><strong>Event lifecycle is manual</strong></p>
+<p><strong>Event lifetime is set by the timeout</strong>: the event closes when its timeout expires unless the workflow resends the same payload</p>
 <ul>
 <li><em>&quot;Problem-opening events can be refreshed and therefore kept open by sending the same payload again.&quot;</em></li>
 <li>Timeout: <em>&quot;If not set, 15 is used.&quot;</em> It is <em>&quot;capped to a maximum of 360 minutes (6 hours)&quot;</em> (<a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event">Ingest an event (DT docs)</a>)</li>

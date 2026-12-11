@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-07: Dynatrace OTLP Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Complete Setup for OpenTelemetry with Dynatrace</h2>
 <p>This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.</p>
@@ -724,7 +724,7 @@ sdk.start();
 </table>
 <p>For more details, see <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics">Configure OTLP Metrics Ingestion</a>.</p>
 <blockquote>
-<p><strong>SaaS 1.348 and ActiveGate 1.349 — breaking change:</strong> the <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a> list it as a platform breaking change, <em>&quot;OTLP metric dimensions now retain their original String types&quot;</em> (SaaS 1.348 rollout start 10/12/2026, staged tenant rollout), and the <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349">ActiveGate 1.349 release notes (DT docs)</a> (rollout from 11/09/2026) carry the same text: <em>&quot;We have updated OTLP metric ingestion so that dimension values represented as String for Long and Boolean retain their original type. Exact comparisons that rely on the previous behavior might break and need adjustment.&quot;</em> Both give the same remediation: <em>&quot;Use DQL's toString on Boolean or Integer comparison values used in OTLP metric queries, or set up OpenPipeline rules to convert selected dimensions back to Long or Boolean on ingest.&quot;</em> Check your tenant version as well as the version of the ActiveGates that receive your OTLP metrics before changing comparisons; until the change reaches them, current behavior applies.</p>
+<p><strong>SaaS 1.348 and ActiveGate 1.349 — breaking change:</strong> the <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a> list it as a platform breaking change, <em>&quot;OTLP metric dimensions now retain their original types&quot;</em> (SaaS 1.348 rollout start 10/12/2026, staged tenant rollout), and the <a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-349">ActiveGate 1.349 release notes (DT docs)</a> (rollout from 11/09/2026) carry the same text: <em>&quot;We have updated OTLP metric ingestion so that dimension values represented as String for Long and Boolean retain their original type. Exact comparisons that rely on the previous behavior might break and need adjustment.&quot;</em> Both give the same remediation: <em>&quot;Use DQL's toString on Boolean or Integer comparison values used in OTLP metric queries, or set up OpenPipeline rules to convert selected dimensions back to Long or Boolean on ingest.&quot;</em> Check your tenant version as well as the version of the ActiveGates that receive your OTLP metrics before changing comparisons; until the change reaches them, current behavior applies.</p>
 </blockquote>
 <pre><code class="language-dql">// Verify OTel traces are arriving over OTLP
 // dt.openpipeline.source identifies the ingest path; otel.scope.name also appears on OneAgent spans.

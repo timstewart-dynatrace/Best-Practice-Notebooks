@@ -1,6 +1,6 @@
 # OPIPE-05: Business & Security Event Pipelines
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/11/2026
 
 ## Processing Business Transactions and Security Events at Ingestion
 
@@ -51,8 +51,10 @@ Business events represent **user transactions and business actions** — purchas
 | `event.type` | The business event type | `com.myapp.purchase.completed` |
 | `event.provider` | The source system | `www.myshop.com` |
 | `event.category` | Event classification | `purchase`, `signup`, `pageview` |
-| `event.group` | Logical grouping | `checkout-flow`, `onboarding` |
+| `event.group` | Logical grouping: a custom attribute, not a semantic-dictionary field | `checkout-flow`, `onboarding` |
 | Custom attributes | Business-specific data | `order.total`, `product.category`, `user.tier` |
+
+> <sub>**Dictionary:** `event.category` (`stable`; on business events, a classification level beyond `event.kind` and `event.type`); no `event.group` field (control: `event.category`, `event.type` and `event.provider` returned), read 12/11/2026.</sub>
 
 ### Discovering Your Business Event Landscape
 

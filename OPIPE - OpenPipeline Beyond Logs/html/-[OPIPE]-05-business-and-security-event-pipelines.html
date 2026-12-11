@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-05: Business &amp; Security Event Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Processing Business Transactions and Security Events at Ingestion</h2>
 <p>Business events and security events are two OpenPipeline scopes with distinct governance requirements. Business events drive revenue analytics, conversion tracking, and SLO calculations. Security events drive compliance reporting, threat detection, and audit trails. Both benefit from ingestion-time processing — enrichment, routing, and metric extraction — but the rules are different.</p>
@@ -231,7 +231,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><code>event.group</code></td>
-<td>Logical grouping</td>
+<td>Logical grouping: a custom attribute, not a semantic-dictionary field</td>
 <td><code>checkout-flow</code>, <code>onboarding</code></td>
 </tr>
 <tr>
@@ -241,6 +241,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Dictionary:</strong> <code>event.category</code> (<code>stable</code>; on business events, a classification level beyond <code>event.kind</code> and <code>event.type</code>); no <code>event.group</code> field (control: <code>event.category</code>, <code>event.type</code> and <code>event.provider</code> returned), read 12/11/2026.</sub></p>
+</blockquote>
 <h3>Discovering Your Business Event Landscape</h3>
 <pre><code class="language-dql">// Business event volume by type and provider
 fetch bizevents, from:-24h

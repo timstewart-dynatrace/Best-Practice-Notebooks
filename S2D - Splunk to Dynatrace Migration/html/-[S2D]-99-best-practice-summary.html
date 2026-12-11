@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the S2D (Splunk to Dynatrace) migration series into a single reference. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -929,7 +929,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>83</td>
 <td>Use <code>==</code> for exact matches, <code>matchesPhrase</code> for token search</td>
-<td><code>==</code> is faster than <code>~</code> or <code>matchesPhrase</code> when the full value is known</td>
+<td><code>==</code> when the full value is known; <a href="https://docs.dynatrace.com/latest/best-practices/reference/dql-best-practices">DQL best practices (DT docs)</a>: <em>&quot;Use == or != whenever the value of a field is known.&quot;</em></td>
 <td>Recommended</td>
 <td>Performance</td>
 </tr>

@@ -1,6 +1,6 @@
 # WFLOW-07: Problem-Triggered Remediation
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/06/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/11/2026
 
 ## Auto-Remediation with Workflows
 Move beyond notifications to automated problem resolution. This notebook covers remediation patterns, safety guardrails, runbook automation, and common remediation scenarios.
@@ -689,7 +689,8 @@ fetch dt.system.events, from:-7d
 // Field names corrected 08/12/2026: on `events`, a Davis problem carries `event.status` and
 // `event.category` — there are no bare `status` / `severity` fields, so those filters matched
 // nothing. `event.status` values are ACTIVE / CLOSED — "OPEN" is not one of them.
-fetch events, from:-30d
+// Whole UTC days only: a rolling -30d window gives a partial first day and a partial today
+fetch events, from:bin(now(), 24h) - 30d, to:bin(now(), 24h)
 | filter event.kind == "DAVIS_PROBLEM" and event.status == "CLOSED"
 | summarize total_closed = countDistinctExact(display_id), by:{time_bucket = bin(timestamp, 24h)}
 | sort time_bucket asc

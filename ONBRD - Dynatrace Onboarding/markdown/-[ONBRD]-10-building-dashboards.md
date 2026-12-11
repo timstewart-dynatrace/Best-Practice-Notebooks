@@ -1,6 +1,6 @@
 # ONBRD-10: Building Dashboards
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 10 of 10 | **Created:** December 2025 | **Last Updated:** 12/11/2026
 
 ## Visualizing Your Data
 Dashboards provide at-a-glance visibility into your environment's health and performance. This notebook covers dashboard creation, common visualization patterns, and sharing with your team.
@@ -93,7 +93,8 @@ This notebook uses **Dashboards**, the Latest Dynatrace app. Dashboards Classic 
 | **Markdown** | Documentation, links |
 | **Image** | Logos, diagrams |
 | **Service-Level Objective** | SLO status |
-| **Variables** | Filters that drive the other tiles |
+
+Variables are not a tile type: the Dashboards documentation lists them separately from the tiles, and they are covered under **Dashboard Settings** in §2. Their filters drive the tiles.
 
 ### Visualizations for Query and Explore Tiles
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-04: ActiveGate Deployment on Managed</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 04 — ActiveGate Deployment on Managed | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 04 — ActiveGate Deployment on Managed | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -350,7 +350,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Containerized ActiveGates don't auto-update.</strong> <em>&quot;Auto-update and the manual Update now action only support host-based deployments installed via the installer.&quot;</em> Their versions come from the deployment tooling.</p>
 <p><strong>Best practice:</strong> put Environment ActiveGates on <em>Automatic (during update window)</em>, using the same windows as the OneAgents they serve (DTM-05 §5). Within one pool, Dynatrace already staggers updates: <em>&quot;Dynatrace throttles concurrent ActiveGate updates within each pool. A pool is defined by the combination of network zone, ActiveGate group, and ActiveGate purpose (for example, default routing or synthetic). By default: When a pool contains two or more ActiveGates, at most one of them updates at a time.&quot;</em> In community practice, two ActiveGates in a pair are kept in different windows, so one is always up — verify against your window layout.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate">Update ActiveGate (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate">Update Cluster ActiveGate (DT docs)</a> — <em>&quot;The availability check is performed at 30-minute intervals.&quot;</em>, <a href="https://docs.dynatrace.com/managed/whats-new/managed/sprint-344">Managed 1.344 release notes (DT docs)</a> — <em>&quot;Environment ActiveGate auto-updates now offer the same controls as OneAgent.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate">Update ActiveGate (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/update-dynatrace-managed-activegate">Update Cluster ActiveGate (DT docs)</a> — <em>&quot;The availability check is performed at 30-minute intervals.&quot;</em>, <a href="https://docs.dynatrace.com/managed/news/managed/sprint-344">Managed 1.344 release notes (DT docs)</a> — <em>&quot;Environment ActiveGate auto-updates now offer the same controls as OneAgent.&quot;</em></sub></p>
 </blockquote>
 <p><a id="scale-out"></a></p>
 <h2>8. Scaling Out: Adding ActiveGates to a Pool</h2>
