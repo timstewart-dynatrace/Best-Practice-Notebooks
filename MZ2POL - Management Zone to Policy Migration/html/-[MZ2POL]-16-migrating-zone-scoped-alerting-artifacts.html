@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-16: Migrating the Rest of Zone-Scoped Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 17 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 17 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Purpose:</strong> MZ2POL-09 moves zone-scoped alerting profiles and problem notifications onto problem-triggered workflows. A zone also scopes metric events, maintenance windows and classic SLOs, and notification payloads may have printed it. Each of these has its own successor, its own upgrade guide and its own trap. This notebook migrates them, then proves the result per problem before anything classic is switched off.</p>
@@ -347,7 +347,7 @@ fetch dt.davis.events, from:-7d
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection app (DT docs)</a> — <em>&quot;custom alerts have moved to&quot;</em>; <em>&quot;Every execution of custom alert is performed in the context of a user.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">SaaS 1.344 release notes (DT docs)</a> — <em>&quot;Rollout start: July 29, 2026&quot;</em></sub></li>
 <li><sub><strong>Dictionary:</strong> <code>dt.source_entity</code> (<code>deprecated</code>), <code>dt.smartscape_source.id</code> (<code>stable</code>), read 12/06/2026. The query keeps <code>dt.source_entity</code>: on the validation tenant (12/06/2026, 7 days) <code>dt.smartscape_source.id</code> counted 0 sources for 9 of the 11 configurations that raised alerts, so it is not a drop-in replacement here yet.</sub></li>
-<li><sub><strong>Dictionary:</strong> <code>dt.settings.schema_id</code> (<code>experimental</code>), <code>dt.settings.object_id</code> (<code>experimental</code>), read 10/14/2026 (<a href="https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-351">Semantic Dictionary 1.351 (DT docs)</a>, published 10/05/2026, promotes the <code>dt.settings.*</code> fields to <code>stable</code>; the validation tenant still returned <code>experimental</code> on 10/23/2026). <strong>Derived:</strong> the widening follows from the two <em>Configure a simple custom alert</em> quotes together.</sub></li>
+<li><sub><strong>Dictionary:</strong> <code>dt.settings.schema_id</code> (<code>stable</code>), <code>dt.settings.object_id</code> (<code>stable</code>), read 12/11/2026 (<a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/fields/dt-settings">Dynatrace settings fields (DT docs)</a>). <strong>Derived:</strong> the widening follows from the two <em>Configure a simple custom alert</em> quotes together.</sub></li>
 </ul>
 </blockquote>
 <hr />

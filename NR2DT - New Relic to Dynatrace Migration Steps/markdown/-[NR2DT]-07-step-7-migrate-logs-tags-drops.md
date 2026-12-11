@@ -1,6 +1,6 @@
 # NR2DT-07: Step 7 — Migrate Logs, Tags & Drop Rules
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/10/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -108,7 +108,7 @@ fetch logs, from:-1h
 | fieldsAdd dropPercent = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 2)
 ```
 
-Confirms how much volume is left to drop (target: 0% droppable after Wave 5).
+Confirms how much volume is left to drop. Target after Wave 5: 0% for the classes your drop rules cover. The query counts every DEBUG and health-check record, so DEBUG you keep outside production, or a class you chose not to drop, still counts here.
 
 <a id="tags"></a>
 ## 4. Verify Tag Enrichment

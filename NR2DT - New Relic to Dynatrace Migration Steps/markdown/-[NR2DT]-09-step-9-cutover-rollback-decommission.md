@@ -1,6 +1,6 @@
 # NR2DT-09: Step 9 — Cutover, Rollback & Decommission
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 9 of 10 | **Created:** April 2026 | **Last Updated:** 12/02/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 9 of 10 | **Created:** April 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -68,7 +68,7 @@ For environments where SVG doesn't render
 <a id="rollback"></a>
 ## 2. Rollback Plan
 
-Every `migrate` run except `--import-only` writes `rollback-manifest.json` into its `--output` directory: a full run lists the entities it created, and a `--dry-run` preview writes it with no entries, replacing any manifest already there. `--import-only` runs write no manifest. Retain each manifest for **at least 30 days** post-cutover.
+Every full `migrate` run (not `--export-only` or `--import-only`) writes `rollback-manifest.json` into its `--output` directory: a full run lists the entities it created, and a `--dry-run` preview writes it with no entries, replacing any manifest already there. `--export-only` and `--import-only` runs write no manifest. Retain each manifest for **at least 30 days** post-cutover.
 
 ### Rollback command
 
