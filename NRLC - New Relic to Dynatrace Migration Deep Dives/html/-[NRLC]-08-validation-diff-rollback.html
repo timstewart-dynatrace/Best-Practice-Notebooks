@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-08: Validation, Diff &amp; Rollback</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Validation is what separates a real migration from &quot;we hope this works.&quot; This deep dive covers DQL syntax validation, live tenant validation against the DT Environment Registry, diff against existing DT configuration, the rollback manifest pattern, and conversion-quality reports. These are the safety nets the migration runs through before each cutover gate.</p>
@@ -409,7 +409,7 @@ python3 migrate.py migrate --dry-run --diff --components dashboards,alerts --out
 <p>Always run <code>migrate --diff</code> with <code>--dry-run</code> before any full import. <code>--diff</code> is ignored with <code>--import-only</code>.</p>
 <p><a id="rollback"></a></p>
 <h2>6. Rollback Manifests</h2>
-<p>Every migration run generates a <strong>rollback manifest</strong> — a JSON record of every entity created, with enough metadata to reverse the operation.</p>
+<p>Every full migration run generates a <strong>rollback manifest</strong> — a JSON record of every entity created, with enough metadata to reverse the operation.</p>
 <p>A full <code>migrate</code> run (not <code>--import-only</code>) writes it to <code>&lt;output&gt;/rollback-manifest.json</code>. Any later full or <code>--dry-run</code> <code>migrate</code> run with the same <code>--output</code> (for example the §5 <code>--dry-run --diff</code>) overwrites it, and a dry run writes an empty manifest without saying so; <code>--rollback</code> on that file then has nothing to delete. Copy each wave's manifest elsewhere straight after the import, or give each run its own <code>--output</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py">migrate.py @ 78cbfce (migration utilities GitHub)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/state.py">migration/state.py @ 78cbfce (migration utilities GitHub)</a>).</p>
 <p>Its shape, from the tool's <code>migration/state.py</code> (read 10/05/2026):</p>
 <pre><code class="language-json">{

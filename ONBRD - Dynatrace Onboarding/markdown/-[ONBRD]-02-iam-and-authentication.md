@@ -1,6 +1,6 @@
 # ONBRD-02: IAM and Authentication
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/11/2026
 
 ## Setting Up Secure Access
 Before inviting your team, configure authentication and permissions properly. This notebook covers SAML/SSO setup, API tokens, and the modern permission model.
@@ -196,7 +196,7 @@ The **`dt.security_context`** field is the standardized boundary for Gen3 IAM sc
 - **IAM-11 (WORKSHOP)** — Hands-on policy and persona design
 - **IAM-99** — IAM best-practice summary and DQL reference
 - **FAQ-02** — Tagging sources, standards, and strategy (`dt.security_context` design)
-- **ORGNZ-06 / ORGNZ-07** — Security context for data and configuration scoping
+- **ORGNZ-06 / ORGNZ-07** — Security context and advanced permission patterns
 
 > **Note:** For data filtering, use **Segments + `dt.security_context`** (covered in ONBRD-06) rather than the legacy Management Zones. Segments narrow what a user sees; access itself is enforced by IAM policies.
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-09: Step 9 — Cutover, Rollback &amp; Decommission</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> complete the cutover from NR to DT. Halt NR ingest, archive NR artifacts, and confirm DT is the sole source of truth. Rollback plan stays valid for 30+ days.</p>
@@ -250,7 +250,7 @@ For environments where SVG doesn't render
 -->
 <p><a id="rollback"></a></p>
 <h2>2. Rollback Plan</h2>
-<p>Every <code>migrate</code> run except <code>--import-only</code> writes <code>rollback-manifest.json</code> into its <code>--output</code> directory: a full run lists the entities it created, and a <code>--dry-run</code> preview writes it with no entries, replacing any manifest already there. <code>--import-only</code> runs write no manifest. Retain each manifest for <strong>at least 30 days</strong> post-cutover.</p>
+<p>Every full <code>migrate</code> run (not <code>--export-only</code> or <code>--import-only</code>) writes <code>rollback-manifest.json</code> into its <code>--output</code> directory: a full run lists the entities it created, and a <code>--dry-run</code> preview writes it with no entries, replacing any manifest already there. <code>--export-only</code> and <code>--import-only</code> runs write no manifest. Retain each manifest for <strong>at least 30 days</strong> post-cutover.</p>
 <h3>Rollback command</h3>
 <pre><code class="language-bash"># Always preview first: lists the targets, deletes nothing
 python3 migrate.py migrate --rollback ./run-dashboards/rollback-manifest.json --dry-run

@@ -1,6 +1,6 @@
 # FINOPS-03: DPS Consumption Optimization — When to Cut, Tune, or Filter
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | **Created:** May 2026 | **Last Updated:** 12/09/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | **Created:** May 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -249,7 +249,7 @@ Custom metrics emitted with a high-cardinality dimension (user.id, request.id, s
 
 ### Where the filter runs — OpenPipeline or the Collector
 
-An OpenPipeline drop saves Retain, not Ingest & Process. Log ingest is metered on *"raw data in bytes sent to Dynatrace before enrichment and transformation"*, and Dynatrace states that filtering incoming logs *"generates usage for Ingest & Process"*. A record dropped in OpenPipeline has already been sent.
+For logs, traces and events, an OpenPipeline drop saves Retain, not Ingest & Process. Log ingest is metered on *"raw data in bytes sent to Dynatrace before enrichment and transformation"*, and Dynatrace states that filtering incoming logs *"generates usage for Ingest & Process"*. A record dropped in OpenPipeline has already been sent. Metrics are the exception: data points are counted after processing, so a metric drop in OpenPipeline also reduces Metrics - Ingest & Process, and removing a high-cardinality dimension there can lower it.
 
 For data that reaches Dynatrace through an OpenTelemetry Collector, the same filter can run in the Collector instead. The `filter` and `transform` processors are both in the Dynatrace OTel Collector, so they are within Dynatrace support. A record the Collector drops is never sent, so it never reaches the ingest meter.
 
@@ -260,6 +260,7 @@ For data that reaches Dynatrace through an OpenTelemetry Collector, the same fil
 |--------------|------------------------|--------------|---------------------------|---------------|--------|
 | OTel Collector | Yes | Yes | No — drop is final | Every Collector | Collector-routed data only |
 | OpenPipeline | No | Yes | Yes — short-retention bucket | One place | All sources |
+Metrics are counted after processing: an OpenPipeline metric drop also avoids Metrics - Ingest & Process.
 OneAgent logs do not pass through a Collector: filter them with OneAgent log ingest rules or in OpenPipeline.
 Where the raw records may be needed later, keep OpenPipeline as the default filter point.
 -->
@@ -292,6 +293,7 @@ Filters without owners become invisible cost optimization that no one can safely
 > - <sub>[Log Management & Analytics - Ingest & Process (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-ingest) — *"Ingested data is the amount of raw data in bytes sent to Dynatrace before enrichment and transformation."*</sub>
 > - <sub>[DPS Log Management (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-log-management) — *"filtering generates usage for Ingest & Process, but not for Retain"*</sub>
 > - <sub>[Dynatrace OTel Collector manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/main/manifest.yaml) — lists `filterprocessor` and `transformprocessor`, read 10/29/2026; [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
+> - <sub>[Telemetry (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry) — *"For traces and events, Ingest & Process is billed on the volume of data sent to Dynatrace, measured before enrichment and processing, so data you drop during processing still counts."*; *"For metrics, it is billed when custom metric data points are saved in Grail, so dropped metrics do not count."* [Metrics (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/telemetry/metrics) — *"Because data points are counted after processing, any metric data points you drop during processing do not contribute to consumption."*</sub>
 > - <sub>**Derived:** a record dropped in the Collector is never sent, so the ingest definition above does not count it.</sub>
 
 <a id="decision-tree"></a>

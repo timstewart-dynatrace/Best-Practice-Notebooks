@@ -1,6 +1,6 @@
 # NR2DT-00: Tenant Prerequisites — Minimum Setup Before Migration
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/10/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -73,8 +73,8 @@ These five items shape the target Dynatrace tenant. They do not all have to be *
 
 **Where covered:**
 - FAQ-02 — Tagging Sources, Standards, and Strategy
-- ORGNZ-06 — Security Context for Data Access
-- ORGNZ-07 — Security Context for Configuration Scoping
+- ORGNZ-06 — Security Context
+- ORGNZ-07 — Advanced Permission Patterns
 
 ### 1.4 IAM Parameterized Policies
 
@@ -85,10 +85,10 @@ These five items shape the target Dynatrace tenant. They do not all have to be *
 **Trade-offs of Deferring:** importing dashboards/notebooks before IAM is ready means artifacts land with no access model — visible to admins only, invisible to the teams that need them.
 
 **Where covered:**
-- IAM-04 — Designing Effective Policies
-- IAM-05 — Boundary Conditions and Scoping
-- IAM-11 — WORKSHOP: Policy & Persona Design
-- IAM-99 — Best Practice Summary & DQL Reference
+- IAM-04 — Policy Authoring and Management
+- IAM-05 — Boundary Design Patterns
+- IAM-11 — Policy Persona Workshop
+- IAM-99 — Best Practice Summary
 
 ### 1.5 OpenPipeline Routing & Enrichment
 
@@ -118,7 +118,7 @@ export DYNATRACE_ENVIRONMENT_URL="https://<env-id>.live.dynatrace.com"
 ```
 
 **Where covered:**
-- NR2DT-01 § Prerequisites & Access (full scope list)
+- NR2DT-01 § Prerequisites & Access (token variables and prefixes)
 - IAM series — Token management lessons
 
 ---

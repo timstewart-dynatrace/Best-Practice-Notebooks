@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-00: Tenant Prerequisites — Minimum Setup Before Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Reference:</strong> 00 — Tenant Prerequisites | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Reference:</strong> 00 — Tenant Prerequisites | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> confirm the target Dynatrace tenant is in a fit state to receive a New Relic migration. This is the readiness gate before NR2DT-01 (Discover) begins.</p>
@@ -223,8 +223,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Where covered:</strong></p>
 <ul>
 <li>FAQ-02 — Tagging Sources, Standards, and Strategy</li>
-<li>ORGNZ-06 — Security Context for Data Access</li>
-<li>ORGNZ-07 — Security Context for Configuration Scoping</li>
+<li>ORGNZ-06 — Security Context</li>
+<li>ORGNZ-07 — Advanced Permission Patterns</li>
 </ul>
 <h3>1.4 IAM Parameterized Policies</h3>
 <p><strong>Recommended Approach:</strong> prefer one parameterized policy with binding parameters over many copies of the same policy with hardcoded scope values. Bind the policy to multiple groups, varying only the parameter (e.g., <code>team_name</code>, <code>environment</code>).</p>
@@ -232,10 +232,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Trade-offs of Deferring:</strong> importing dashboards/notebooks before IAM is ready means artifacts land with no access model — visible to admins only, invisible to the teams that need them.</p>
 <p><strong>Where covered:</strong></p>
 <ul>
-<li>IAM-04 — Designing Effective Policies</li>
-<li>IAM-05 — Boundary Conditions and Scoping</li>
-<li>IAM-11 — WORKSHOP: Policy &amp; Persona Design</li>
-<li>IAM-99 — Best Practice Summary &amp; DQL Reference</li>
+<li>IAM-04 — Policy Authoring and Management</li>
+<li>IAM-05 — Boundary Design Patterns</li>
+<li>IAM-11 — Policy Persona Workshop</li>
+<li>IAM-99 — Best Practice Summary</li>
 </ul>
 <h3>1.5 OpenPipeline Routing &amp; Enrichment</h3>
 <p><strong>Recommended Approach:</strong> define routing rules (first-match-wins), enrichment fields (<code>dt.security_context</code>, <code>environment</code>, <code>team</code>), and drop rules before the first NR-replacement log forwarder points at the tenant.</p>
@@ -257,7 +257,7 @@ export DYNATRACE_ENVIRONMENT_URL=&quot;https://&lt;env-id&gt;.live.dynatrace.com
 </code></pre>
 <p><strong>Where covered:</strong></p>
 <ul>
-<li>NR2DT-01 § Prerequisites &amp; Access (full scope list)</li>
+<li>NR2DT-01 § Prerequisites &amp; Access (token variables and prefixes)</li>
 <li>IAM series — Token management lessons</li>
 </ul>
 <hr />

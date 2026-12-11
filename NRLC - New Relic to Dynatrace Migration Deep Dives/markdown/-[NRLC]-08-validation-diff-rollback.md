@@ -1,6 +1,6 @@
 # NRLC-08: Validation, Diff & Rollback
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 12/07/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 12/11/2026
 
 ## Overview
 
@@ -173,7 +173,7 @@ Always run `migrate --diff` with `--dry-run` before any full import. `--diff` is
 <a id="rollback"></a>
 ## 6. Rollback Manifests
 
-Every migration run generates a **rollback manifest** — a JSON record of every entity created, with enough metadata to reverse the operation.
+Every full migration run generates a **rollback manifest** — a JSON record of every entity created, with enough metadata to reverse the operation.
 
 A full `migrate` run (not `--import-only`) writes it to `<output>/rollback-manifest.json`. Any later full or `--dry-run` `migrate` run with the same `--output` (for example the §5 `--dry-run --diff`) overwrites it, and a dry run writes an empty manifest without saying so; `--rollback` on that file then has nothing to delete. Copy each wave's manifest elsewhere straight after the import, or give each run its own `--output` ([migrate.py @ 78cbfce (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py), [migration/state.py @ 78cbfce (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/state.py)).
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-02: IAM and Authentication</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/11/2026</p>
 </blockquote>
 <h2>Setting Up Secure Access</h2>
 <p>Before inviting your team, configure authentication and permissions properly. This notebook covers SAML/SSO setup, API tokens, and the modern permission model.</p>
@@ -399,7 +399,7 @@ ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;${bindParam:te
 <li><strong>IAM-11 (WORKSHOP)</strong> — Hands-on policy and persona design</li>
 <li><strong>IAM-99</strong> — IAM best-practice summary and DQL reference</li>
 <li><strong>FAQ-02</strong> — Tagging sources, standards, and strategy (<code>dt.security_context</code> design)</li>
-<li><strong>ORGNZ-06 / ORGNZ-07</strong> — Security context for data and configuration scoping</li>
+<li><strong>ORGNZ-06 / ORGNZ-07</strong> — Security context and advanced permission patterns</li>
 </ul>
 <blockquote>
 <p><strong>Note:</strong> For data filtering, use <strong>Segments + <code>dt.security_context</code></strong> (covered in ONBRD-06) rather than the legacy Management Zones. Segments narrow what a user sees; access itself is enforced by IAM policies.</p>
