@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-01: Workflow Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/12/2026</p>
 </blockquote>
 <h2>Introduction to Dynatrace Workflows</h2>
 <p>Dynatrace Workflows is the automation engine that enables event-driven automation, scheduled tasks, and integration orchestration. This notebook introduces core concepts, components, and your first workflow.</p>
@@ -179,7 +179,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>app-engine:apps:run</code>, <code>automation:workflows:read</code>, <code>automation:workflows:write</code>, <code>automation:workflows:run</code>, <code>app-engine:functions:run</code>; for the §7 queries, <code>storage:system:read</code> and <code>storage:buckets:read</code> on <code>dt.system.events</code> (§4)</td>
+<td><code>app-engine:apps:run</code>, <code>automation:workflows:read</code>, <code>automation:workflows:write</code>, <code>automation:workflows:run</code>, <code>app-engine:functions:run</code>; for the §7 queries, <code>storage:system:read</code> and <code>storage:buckets:read</code> on <code>dt.system.events</code> (§4); for a workflow with a Problem trigger, the workflow actor needs <code>storage:events:read</code> (§4)</td>
 </tr>
 <tr>
 <td><strong>Prior Knowledge</strong></td>
@@ -460,7 +460,7 @@ For environments where SVG doesn't render
 </tr>
 </tbody>
 </table>
-<p>These grant access to workflows only: <em>&quot;To successfully run workflow tasks, the actor might need additional permissions.&quot;</em> Each connector's setup page lists what its actions need (for example <code>email:emails:send</code> for Send email).</p>
+<p>These grant access to workflows only: <em>&quot;To successfully run workflow tasks, the actor might need additional permissions.&quot;</em> An event trigger is one such case: <em>&quot;The workflow actor requires read access to the event type the trigger reacts on.&quot;</em> For a Problem trigger that is <code>storage:events:read</code> (<a href="https://docs.dynatrace.com/latest/operate/trigger/event-trigger">Event triggers (DT docs)</a>). Each connector's setup page lists what its actions need (for example <code>email:emails:send</code> for Send email).</p>
 <h3>Workflow Listing</h3>
 <p>The Workflows app has an <strong>All workflows</strong> tab and an <strong>Executions</strong> tab. A new workflow is private: <em>&quot;By default, a workflow is only visible to the creator (workflow owner).&quot;</em> The owner can make it public, or transfer ownership to another user or a group.</p>
 <p><a id="execution-model"></a></p>

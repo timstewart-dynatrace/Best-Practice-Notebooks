@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-96 LAB: GitHub Actions CI/CD for Dynatrace Terraform</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 96 — GitHub Actions CI/CD LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 96 — GitHub Actions CI/CD LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/12/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab that takes the GitHub Actions material from <strong>AUTOM-07: CI/CD Integration</strong> §3 and the credential-handling pattern from <strong>AUTOM-04: Terraform Provider</strong> §3 and walks through them end-to-end. By the end of this lab you have a working pipeline that:</p>
@@ -378,7 +378,7 @@ resource &quot;dynatrace_generic_setting&quot; &quot;lab_team&quot; {
 <p><strong><code>schema</code>, not <code>schema_id</code>.</strong> <code>dynatrace_generic_setting</code> takes <code>schema</code>, <code>scope</code> and a JSON <code>value</code>; <code>schema_id</code> fails <code>terraform validate</code>. The value above passes the Settings API's own validation for <code>builtin:ownership.teams</code> (checked with a validate-only request, 09/18/2026). Earlier versions of this LAB used <code>builtin:kubernetes.generic.metadata.enrichment</code>, which is a deprecated <strong>singleton</strong> (<code>maxObjects: 1</code>) — creating it would have overwritten a tenant's existing object — and whose rule fields were misnamed.</p>
 </blockquote>
 <blockquote>
-<p><strong>No <code>dt_platform_token</code> argument in the provider block.</strong> The Dynatrace provider reads <code>DYNATRACE_ENV_URL</code> and <code>DYNATRACE_PLATFORM_TOKEN</code> from the environment when the corresponding HCL arguments are absent. This is what lets the OIDC -&gt; Vault -&gt; env-vars chain work without HCL-level coupling.</p>
+<p><strong>No <code>platform_token</code> argument in the provider block.</strong> The Dynatrace provider reads <code>DYNATRACE_ENV_URL</code> and <code>DYNATRACE_PLATFORM_TOKEN</code> from the environment when the corresponding HCL arguments are absent. This is what lets the OIDC -&gt; Vault -&gt; env-vars chain work without HCL-level coupling.</p>
 </blockquote>
 <p><a id="step-2-mint-token"></a></p>
 <h2>4. Step 2 — Mint the Platform Token (out-of-band)</h2>

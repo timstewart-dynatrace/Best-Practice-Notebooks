@@ -1,6 +1,6 @@
 # AUTOM-03: Monaco Configuration-as-Code
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/12/2026
 
 Monaco (Monitoring as Code) is Dynatrace's official CLI tool for configuration management. It uses YAML files to define configurations and supports version control, CI/CD integration, and multi-environment deployments.
 
@@ -396,7 +396,7 @@ configs:
 
 Both templates use the Settings 2.0 rule shape these schemas accept — rule `type` `ME` with an `attributeRule` holding the entity type, the propagation flags and one to 30 `conditions`. The classic Configuration API shape — rule `type` `SERVICE`, `key: {type, attribute}` plus `comparisonInfo` — is not accepted. AUTOM-02 §4 explains the field rules and how to check a payload with `validateOnly=true` before you deploy it.
 
-> <sub>**Sources:** [Management zones schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones) — rule `type` *"The element has these enums ME DIMENSION SELECTOR"*; [Auto-tagging schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-tags-auto-tagging) — rule `type` *"The element has these enums ME SELECTOR"*; schema definitions vendored in the Terraform provider v1.109.0 (Dynatrace GitHub): [`builtin:management-zones`](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/managementzones/schema.json), [`builtin:tags.auto-tagging`](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/tags/autotagging/schema.json) — `conditions` `minObjects` 1, `tag` required for `*_TAGS` keys, read 12/05/2026.</sub>
+> <sub>**Sources:** [Management zones schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones) — rule `type` enum *"`ME` Monitored entity, `DIMENSION` Dimensional data, `SELECTOR` Entity selector"*; [Auto-tagging schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-tags-auto-tagging) — rule `type` enum *"`ME` Monitored entity, `SELECTOR` Entity selector"*; schema definitions vendored in the Terraform provider v1.109.0 (Dynatrace GitHub): [`builtin:management-zones`](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/managementzones/schema.json), [`builtin:tags.auto-tagging`](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/api/builtin/tags/autotagging/schema.json) — `conditions` `minObjects` 1, `tag` required for `*_TAGS` keys, read 12/05/2026.</sub>
 
 ### Using Variables
 

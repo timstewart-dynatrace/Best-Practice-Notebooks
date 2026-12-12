@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-04: Terraform Provider</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/12/2026</p>
 </blockquote>
 <p>The Dynatrace Terraform provider enables infrastructure-as-code management of Dynatrace configurations. It integrates with Terraform's ecosystem for state management, planning, and CI/CD integration.</p>
 <hr />
@@ -1009,7 +1009,7 @@ export DYNATRACE_API_TOKEN=&quot;dt0c01.xxxx.yyyy&quot;
 </table>
 <p>This narrows the set of surfaces that <em>force</em> a classic token. Two caveats: (1) it applies to <strong>direct REST API consumption</strong>, not the Terraform provider — the provider's resource-level token requirements are unchanged until a provider release says otherwise; (2) the release note adds the capability but does not publish the exact Platform Token <strong>scope</strong> required for each API — verify the scope against the API Explorer / Swagger before relying on it. The auth-scheme rule still holds: a Platform Token uses <code>Authorization: Bearer</code>, a classic token uses <code>Authorization: Api-Token</code> — sending the wrong scheme returns 401 even when the token is otherwise valid.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/news/saas/sprint-340">Dynatrace SaaS 1.340 release notes (DT docs)</a> — <em>&quot;Added support for platform tokens for classic ActiveGate REST APIs.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-342">Dynatrace SaaS 1.342 release notes (DT docs)</a> — <em>&quot;Platform tokens can now be used to authenticate classic REST APIs for OneAgent management and network zones, in addition to the existing access token support.&quot;</em> (both re-read 10/02/2026). <strong>Softened:</strong> the exact Platform Token scope per classic API is not stated in the release note — verify at the API Explorer before relying on it.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/news/saas/sprint-340">Dynatrace SaaS 1.340 release notes (DT docs)</a> — <em>&quot;Added support for platform tokens for classic ActiveGate REST APIs.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-342">Dynatrace SaaS 1.342 release notes (DT docs)</a> — <em>&quot;Added support for platform tokens for classic network zone REST APIs.&quot;</em>; <em>&quot;Added support for platform tokens for classic OneAgent REST APIs.&quot;</em> (1.340 re-read 10/02/2026; 1.342 re-read 12/12/2026). <strong>Softened:</strong> the exact Platform Token scope per classic API is not stated in the release note — verify at the API Explorer before relying on it.</sub></p>
 </blockquote>
 <h4>Sprint update (SaaS 1.342–1.343) — platform tokens reach effectively all classic APIs</h4>
 <p><em>(SaaS 1.343's staged tenant rollout started on 07/14/2026; verify the 1.343 items below have reached your tenant before switching automation. The classic-token guidance in the decision table above remains the working model until then.)</em></p>

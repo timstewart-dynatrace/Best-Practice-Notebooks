@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-06: Dynatrace SDKs</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/12/2026</p>
 </blockquote>
 <p>Dynatrace publishes official TypeScript SDK clients (<code>@dynatrace-sdk/*</code>) for programmatic access to the platform, auto-generated from OpenAPI specifications. There is no official Python SDK package — Python automation calls the REST APIs directly.</p>
 <hr />
@@ -292,7 +292,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong><code>logsClient</code></strong> (<code>client-classic-environment-v2</code>)</td>
-<td>Query and store logs</td>
+<td>Ingest logs (<code>storeLog</code>). To query logs, run DQL (<code>fetch logs</code>) through <code>queryExecutionClient</code>: the Logs v2 <code>search</code>, <code>export</code> and <code>aggregate</code> endpoints <em>&quot;are deprecated and will be removed by the end of 2027&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/logs">Logs API v2 (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
