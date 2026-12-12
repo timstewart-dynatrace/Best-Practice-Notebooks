@@ -1,6 +1,6 @@
 # WFLOW-01: Workflow Fundamentals
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 1 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 1 of 10 | **Created:** January 2026 | **Last Updated:** 12/12/2026
 
 ## Introduction to Dynatrace Workflows
 Dynatrace Workflows is the automation engine that enables event-driven automation, scheduled tasks, and integration orchestration. This notebook introduces core concepts, components, and your first workflow.
@@ -24,7 +24,7 @@ Dynatrace Workflows is the automation engine that enables event-driven automatio
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Platform subscription |
-| **Permissions** | `app-engine:apps:run`, `automation:workflows:read`, `automation:workflows:write`, `automation:workflows:run`, `app-engine:functions:run`; for the §7 queries, `storage:system:read` and `storage:buckets:read` on `dt.system.events` (§4) |
+| **Permissions** | `app-engine:apps:run`, `automation:workflows:read`, `automation:workflows:write`, `automation:workflows:run`, `app-engine:functions:run`; for the §7 queries, `storage:system:read` and `storage:buckets:read` on `dt.system.events` (§4); for a workflow with a Problem trigger, the workflow actor needs `storage:events:read` (§4) |
 | **Prior Knowledge** | Basic Dynatrace navigation |
 
 <a id="what-are-workflows"></a>
@@ -174,7 +174,7 @@ Or use the direct URL: `https://<your-environment>/ui/apps/dynatrace.automations
 | `app-engine:functions:run` | Use the function executor (needed to write and execute workflows) |
 | `automation:workflows:admin` | Workflow admin mode: all workflows and executions |
 
-These grant access to workflows only: *"To successfully run workflow tasks, the actor might need additional permissions."* Each connector's setup page lists what its actions need (for example `email:emails:send` for Send email).
+These grant access to workflows only: *"To successfully run workflow tasks, the actor might need additional permissions."* An event trigger is one such case: *"The workflow actor requires read access to the event type the trigger reacts on."* For a Problem trigger that is `storage:events:read` ([Event triggers (DT docs)](https://docs.dynatrace.com/latest/operate/trigger/event-trigger)). Each connector's setup page lists what its actions need (for example `email:emails:send` for Send email).
 
 ### Workflow Listing
 

@@ -1,6 +1,6 @@
 # AUTOM-06: Dynatrace SDKs
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/05/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/12/2026
 
 Dynatrace publishes official TypeScript SDK clients (`@dynatrace-sdk/*`) for programmatic access to the platform, auto-generated from OpenAPI specifications. There is no official Python SDK package — Python automation calls the REST APIs directly.
 
@@ -69,7 +69,7 @@ By the end of this notebook, you will:
 | **`monitoredEntitiesClient`** (`client-classic-environment-v2`) | Query entity topology |
 | **`metricsClient`** (`client-classic-environment-v2`) | Query and ingest metrics |
 | **`eventsClient`** (`client-classic-environment-v2`) | Create (ingest) events. To query events, run DQL (`fetch events`) through `queryExecutionClient`: `getEvents` calls `GET /events`, deprecated in Dynatrace API 1.349 |
-| **`logsClient`** (`client-classic-environment-v2`) | Query and store logs |
+| **`logsClient`** (`client-classic-environment-v2`) | Ingest logs (`storeLog`). To query logs, run DQL (`fetch logs`) through `queryExecutionClient`: the Logs v2 `search`, `export` and `aggregate` endpoints *"are deprecated and will be removed by the end of 2027"* ([Logs API v2 (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/logs)) |
 
 Names are the exports of `@dynatrace-sdk/client-query` 1.29.0 and `@dynatrace-sdk/client-classic-environment-v2` 11.0.0, checked 12/05/2026 ([client-query reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-query/), [client-classic-environment-v2 reference (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/)); a list call returns `nextPageKey` for the caller to follow. The API 1.349 changelog lists *"GET /events Deprecated"* ([Dynatrace API changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-349), rollout from 10/27/2026), and `client-classic-environment-v2` 11.0.0 marks `getEvents` *"This endpoint is deprecated. Use the Grail Query API instead."*
 
