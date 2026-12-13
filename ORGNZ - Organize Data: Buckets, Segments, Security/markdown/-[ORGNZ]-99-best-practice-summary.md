@@ -1,6 +1,6 @@
 # ORGNZ-99: Best Practice Summary & DQL Reference
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/04/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -72,7 +72,7 @@ fetch dt.system.buckets
 | 11 | Set debug/development log retention to 3-7 days | Bucket retention: 7 days maximum for DEBUG-level logs | Critical | Cost |
 | 12 | Set standard operational log retention to 35 days | Bucket retention: 35 days for application and infrastructure logs | Recommended | Operations |
 | 13 | Set performance analysis retention to 60-90 days | Bucket retention: 90 days for logs/events used in quarterly trend analysis (metrics default to ~15 months in `default_metrics`; from SaaS 1.349 a custom metric bucket can set its own) | Recommended | Operations |
-| 14 | Set audit/compliance log retention to 365-3657 days | Bucket retention: match regulatory requirement (SOX: 7 years = 2,555 days; HIPAA: 6 years = 2,190 days) | Critical | Compliance |
+| 14 | Set audit/compliance log retention to 365-3657 days | Bucket retention: match the period your compliance team requires (commonly cited: SOX audit records 7 years = 2,555 days; HIPAA documentation 6 years = 2,190 days) | Critical | Compliance |
 | 15 | Set span retention to 10-35 days | Bucket retention: 10 days for default APM; 35 days if long-running incident correlation needed | Recommended | Operations |
 | 16 | Set security event retention to 90-365 days | Bucket retention: 365 days for security investigation timelines | Recommended | Security |
 | 17 | Never lower retention without understanding data loss | Reducing retention permanently deletes data older than the new setting; the deletion can take up to a few days | Critical | Operations |

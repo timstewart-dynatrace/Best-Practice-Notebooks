@@ -1,6 +1,6 @@
 # S2D-05: Alert Migration - Workflow-Based Alerts
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/11/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -369,7 +369,7 @@ This preserves the benefits of Dynatrace Intelligence while limiting alert times
 - [Workflow Consumption](https://docs.dynatrace.com/docs/shortlink/dps-automation-consumption)
 - [Run JavaScript action (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/run-javascript-workflow-action)
 - [Workflow actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions)
-- [Event Ingest API](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/#eventingest)
+- [Event Ingest API](https://developer.dynatrace.com/develop/sdks/client-classic-environment-v2/#createevent)
 
 ---
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-04: Permissions in Grail Overview</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/29/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dynatrace provides a comprehensive permission model for Grail that applies to all telemetry data including metrics, logs, spans, and events. Permissions can be assigned at the <strong>bucket</strong>, <strong>table</strong>, <strong>record</strong>, and <strong>field</strong> level. Without permissions, users cannot query data from Grail.</p>
@@ -464,11 +464,11 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td>Users</td>
-<td>Assign policies to individual users</td>
+<td>Receive policies through the groups they belong to; policies are bound to groups</td>
 </tr>
 <tr>
-<td>Service accounts</td>
-<td>Assign policies for API access</td>
+<td>Service users</td>
+<td>Get permissions through the groups selected for them, like human users</td>
 </tr>
 </tbody>
 </table>
@@ -552,6 +552,8 @@ For environments where SVG doesn't render
 <li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies">Working with policies</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-mgt">Manage IAM policies (DT docs)</a> — <em>&quot;To apply a policy to a group, you need to bind the policy to the group.&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/identity-management/service-users">Service users (DT docs)</a> — <em>&quot;Service users get permissions via the selected groups.&quot;</em></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from Dynatrace documentation and enterprise best practices. It is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

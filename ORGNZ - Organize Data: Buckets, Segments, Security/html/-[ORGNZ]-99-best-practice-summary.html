@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-99: Best Practice Summary &amp; DQL Reference</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the ORGNZ series (notebooks 01-10) into a single reference of recommended starting settings. Each section gives a concrete setting, value, or action to start from (adjust it to your environment) — and a <strong>Validation Queries</strong> subsection with executable DQL to verify your configuration against a live Grail environment.</p>
@@ -315,7 +315,7 @@ fetch dt.system.buckets
 <tr>
 <td>14</td>
 <td>Set audit/compliance log retention to 365-3657 days</td>
-<td>Bucket retention: match regulatory requirement (SOX: 7 years = 2,555 days; HIPAA: 6 years = 2,190 days)</td>
+<td>Bucket retention: match the period your compliance team requires (commonly cited: SOX audit records 7 years = 2,555 days; HIPAA documentation 6 years = 2,190 days)</td>
 <td>Critical</td>
 <td>Compliance</td>
 </tr>
