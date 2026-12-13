@@ -1,6 +1,6 @@
 # S2D-99: Best Practice Summary
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/11/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -132,7 +132,7 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|----------------|----------|----------|
 | 56 | Create log-based metrics for frequently executed dashboard and alert queries | Reduces query cost, improves speed, increases retention | Recommended | Performance |
-| 57 | Metric filter must use only supported functions | `matchesPhrase`, `matchesValue`, `isNull`, `isNotNull`, basic operators only. No `parse` or `fieldsAdd` | Critical | Configuration |
+| 57 | Metric filter must use only supported functions | `matchesPhrase`, `matchesValue`, `isNull`, `isNotNull`, `duration`, logical and comparison operators only. No `parse` or `fieldsAdd` | Critical | Configuration |
 | 58 | Avoid high-cardinality dimensions | Never use transaction IDs, session IDs, request IDs, or timestamps as metric dimensions | Critical | Configuration |
 | 59 | Consolidate similar metrics using dimensions instead of separate metrics | One `service_errors` metric with `k8s.deployment.name` dimension, not per-service metrics | Recommended | Design |
 | 60 | Name metrics as `log.[app_name].[metric_description]` | Example: `log.easytravel.error_count` | Recommended | Naming |

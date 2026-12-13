@@ -1,6 +1,6 @@
 # WEBRUM-99: Best Practice Summary
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/06/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -54,7 +54,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 |---|---|---|---|---|
 | 8 | Enable SPA route change capture | Application settings → **Capturing > Async web requests and SPAs > SPA route changes**: **Enabled** | Critical | WEBRUM-02 |
 | 9 | Enable Async Web Requests capture | **Settings > Web and mobile monitoring > Async web requests and SPAs > Async web requests**: **Enabled** | Critical | WEBRUM-02 |
-| 10 | Configure user action naming rules for dynamic URLs | Replace dynamic segments: `/users/{id}` becomes `/users/{*}` via **Settings > Web and mobile monitoring > User action naming** | Critical | WEBRUM-02 |
+| 10 | Configure user action naming rules for dynamic URLs | Replace dynamic segments: `/users/{id}` becomes `/users/{*}` in the application's settings (**Capturing > User actions > User action naming rules**) | Critical | WEBRUM-02 |
 | 11 | Use `data-dtname` attribute on interactive elements | Add `data-dtname="Checkout"` to buttons/links for meaningful action names | Recommended | WEBRUM-02 |
 | 12 | Load RUM agent before the SPA router initializes | Place the RUM `<script>` tag in `<head>` before framework bootstrap scripts | Critical | WEBRUM-02 |
 | 13 | Use `dtrum.enterAction()` / `dtrum.leaveAction()` (RUM Classic) or `dynatrace.userActions.create()` / `.complete()` (New RUM, experimental) for custom actions | Wrap business-critical interactions in manual RUM actions when auto-detection is insufficient | Recommended | WEBRUM-02 |

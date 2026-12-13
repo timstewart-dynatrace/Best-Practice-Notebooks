@@ -1,6 +1,6 @@
 # ORGNZ-04: Permissions in Grail Overview
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 11/29/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -187,8 +187,8 @@ To configure permissions:
 | Target | Description |
 |--------|-------------|
 | Groups | Assign policies to user groups (recommended) |
-| Users | Assign policies to individual users |
-| Service accounts | Assign policies for API access |
+| Users | Receive policies through the groups they belong to; policies are bound to groups |
+| Service users | Get permissions through the groups selected for them, like human users |
 
 <a id="permission-scalability"></a>
 ## Permission Scalability
@@ -236,6 +236,8 @@ Continue with the ORGNZ series:
 - [Permissions in Grail](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)
 - [IAM policy reference](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)
 - [Working with policies](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
+- [Manage IAM policies (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-mgt) — *"To apply a policy to a group, you need to bind the policy to the group."*
+- [Service users (DT docs)](https://docs.dynatrace.com/latest/administer/identity-management/service-users) — *"Service users get permissions via the selected groups."*
 
 ---
 

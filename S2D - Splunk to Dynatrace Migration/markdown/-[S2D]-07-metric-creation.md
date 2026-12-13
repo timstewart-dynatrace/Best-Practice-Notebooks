@@ -1,6 +1,6 @@
 # S2D-07: Metric Creation from Logs
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/02/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -128,7 +128,8 @@ The filter portion of your query.
   - `matchesValue`
   - `isNull`
   - `isNotNull`
-  - Basic operators and equality
+  - `duration` (with duration literals such as `1s`)
+  - Logical, equality and numerical comparison operators
 
 ### 3. Dimensions (Split By)
 
