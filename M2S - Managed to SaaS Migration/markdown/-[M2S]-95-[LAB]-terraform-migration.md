@@ -1,6 +1,6 @@
 # M2S-95 LAB: Terraform for Managed-to-SaaS Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/11/2026
+> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/14/2026
 
 An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.
 
@@ -171,7 +171,7 @@ Two distinct categories of gap exist, and conflating them causes bad planning. S
 | Extensions 1.0 and their endpoint credentials | Binary artifacts plus embedded secrets |
 | Cloud integration credentials (AWS, Azure, GCP, Cloud Foundry, Kubernetes/OpenShift, Heroku, VMware) | Credential material |
 
-The export utility flags what it could not handle rather than failing silently — see section 4.3.
+The export utility flags what it could not handle rather than failing silently — see section 4.4.
 
 ### 3.3 Requires manual migration — the SaaS Upgrade Assistant does not move these
 
@@ -272,7 +272,7 @@ The utility does not fail silently on configuration it cannot cleanly translate.
 
 | Directory | Meaning | Action |
 |-----------|---------|--------|
-| `.flawed` | The configuration is invalid or could not be converted; each file carries an explanatory comment | Triage individually — often reveals config that was already broken on Managed |
+| `.flawed` | Exported configuration that may be deprecated or need changes before it can be applied; each file carries an explanatory comment | Triage individually — often reveals config that was already broken on Managed |
 | `.requires_attention` | Converted, but needs a human decision before apply; each file opens with an explanatory comment | Review every file; do not bulk-apply |
 
 > **Do not skip this.** These two directories are the export utility's inventory of everything the migration will not do for you. Reviewing them is a Step 1 (Discover) deliverable, not a Step 5 surprise. Their contents feed directly into the manual work catalogued in section 3.3.

@@ -639,7 +639,7 @@ With the base deployment complete, these additional configurations maximize the 
 - [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters)
 - [Dynatrace Operator Helm chart (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/main/config/helm/chart/default/values.yaml)
 - [Dynatrace Operator releases (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases)
-- [Kubernetes monitoring overview (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic/kubernetes-monitoring)
+- [Kubernetes app (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app)
 - [Metadata enrichment (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/metadata-automation/k8s-metadata-telemetry-enrichment)
 - [Operator + DynaKube troubleshooting (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/troubleshooting)
 - [Segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments)

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-22: What Happened to My PurePath Timings in Grail?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 22 — PurePath Timings in the Grail Span Model | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 22 — PurePath Timings in the Grail Span Model | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
@@ -406,7 +406,7 @@ fetch dt.semantic_dictionary.fields
 <p>The last table row is the one with real consequences. The <code>dt.service.request.*</code> family — <code>count</code>, <code>failure_count</code>, <code>response_time</code> — is dimensioned by <code>dt.entity.service</code> and <code>endpoint.name</code>. With no endpoint on a client span made while serving a request, there is no series describing that outbound call to a third-party API. Golden-signal dashboards for external dependencies are built from spans, not from that metric family.</p>
 <p><strong>Two consequences worth internalizing:</strong></p>
 <ol>
-<li><strong>Characterize dependencies from the client spans.</strong> Group on <code>server.address</code> (<code>stable</code>). <code>peer.service</code> is not in the semantic dictionary; it appears only when OTel instrumentation sets it — treat it as optional, never as the key. <strong>SPANS-04</strong> §3–4 is the full treatment — service dependency mapping, inbound/outbound ratios, slowest-dependency queries.</li>
+<li><strong>Characterize dependencies from the client spans.</strong> Group on <code>server.address</code> (<code>stable</code>). <code>peer.service</code> is not in the semantic dictionary; it appears only when OTel instrumentation sets it — treat it as optional, never as the key. <strong>SPANS-04</strong> §3–4 and §7 is the full treatment — service dependency mapping, inbound/outbound ratios, slowest-dependency queries.</li>
 <li><strong><code>request.is_failed</code> is not your failure signal here — and is deprecated anyway.</strong> The dictionary marks it <code>deprecated</code>, describing it as <em>&quot;considered failed according to the failure detection rules. Only present on the request root span.&quot;</em> The related failure-detection namespace <code>dt.failure_detection.verdict</code> / <code>.results</code> is <code>experimental</code>. For client spans the <code>stable</code> answer is <code>span.status_code</code> plus the protocol status field (<code>http.response.status_code</code>; for gRPC <code>rpc.grpc.status_code</code>, which is <code>experimental</code>) — which is exactly what <strong>SPANS-03</strong> already teaches. Do not build alerting on the failure-detection namespace while it is experimental.</li>
 </ol>
 <blockquote>

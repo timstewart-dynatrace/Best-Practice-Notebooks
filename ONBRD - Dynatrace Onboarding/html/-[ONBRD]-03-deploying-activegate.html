@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-03: Deploying ActiveGate</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Your Network Gateway to Dynatrace</h2>
 <p>ActiveGate is a lightweight component that routes traffic between your infrastructure and Dynatrace. This notebook covers when you need ActiveGate, how many to deploy, where to place them, and installation steps - including comprehensive Kubernetes deployment options.</p>
@@ -243,7 +243,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>Synthetic ActiveGates do nothing else.</strong> <em>&quot;A clean ActiveGate installation for the purpose of synthetic monitoring disables all other ActiveGate features, including communication with OneAgents.&quot;</em> Plan private synthetic locations on their own ActiveGates, installed from the <strong>Install ActiveGate</strong> wizard in <strong>Discovery &amp; Coverage</strong> with <strong>Purpose → Synthetic</strong>, and never count them toward routing capacity. (<a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/active-gate-for-private-locations-install">Install a Synthetic-enabled ActiveGate (DT docs)</a>)</p>
+<p><strong>Synthetic ActiveGates do nothing else.</strong> <em>&quot;A clean ActiveGate installation for the purpose of synthetic monitoring disables all other ActiveGate features, including communication with OneAgents.&quot;</em> Plan private synthetic locations on their own ActiveGates, installed from the <strong>Install ActiveGate</strong> wizard in <strong>Fleet Management</strong> with <strong>Purpose → Synthetic engine</strong> (<em>&quot;You can install a Synthetic-enabled ActiveGate from the Install ActiveGate wizard in Fleet Management&quot;</em>; <em>&quot;choose Synthetic engine as the Purpose&quot;</em>), and never count them toward routing capacity. (<a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/active-gate-for-private-locations-install">Install a Synthetic-enabled ActiveGate (DT docs)</a>)</p>
 </blockquote>
 <blockquote>
 <p><strong>OneAgent Attribute Enrichment (OneAgent 1.333+):</strong> OneAgent can enrich all telemetry (metrics, spans, logs, events) with primary fields (<code>dt.security_context</code>, <code>dt.cost.costcenter</code>) and primary tags (<code>primary_tags.environment</code>, <code>primary_tags.team</code>) at the source. Enriching at the source needs no additional configuration in Dynatrace, and primary tags and fields are the foundation for OpenPipeline routing, bucket assignment, and Grail permissions. Configure via the installer's <code>--set-host-tag</code> at install time, or <code>oneagentctl --set-host-tag … --restart-service</code> afterwards (set parameters apply only after a OneAgent restart). See <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment">docs</a>.</p>
@@ -1022,7 +1022,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p>No further scopes are needed to install an ActiveGate. Scopes for the APIs you call later (extensions, synthetic locations) belong on the tokens that call them. The <strong>Install ActiveGate</strong> wizard in <strong>Discovery &amp; Coverage</strong> can also generate an installer token for you.</p>
+<p>No further scopes are needed to install an ActiveGate. Scopes for the APIs you call later (extensions, synthetic locations) belong on the tokens that call them. The <strong>Install ActiveGate</strong> wizard in <strong>Fleet Management</strong> can also generate an installer token for you: <em>&quot;select Generate token to create an installer download token. Generated platform tokens are valid for 24 hours&quot;</em>.</p>
 <h3>Token Naming Convention</h3>
 <p>Use descriptive names:</p>
 <ul>
@@ -1031,7 +1031,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><code>k8s-activegate-cluster1</code></li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/deployment/activegate/download-activegate-latest">Deployment API - Download latest ActiveGate (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: fleet-management:activegates:download&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from access tokens classic (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-343">SaaS 1.343 (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/deployment/activegate/download-activegate-latest">Deployment API - Download latest ActiveGate (DT docs)</a> — <em>&quot;you need an access token with InstallerDownload scope&quot;</em>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from access tokens classic (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-343">SaaS 1.343 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/introduction-fleet-management">Introduction to Fleet Management (DT docs)</a> — <em>&quot;fleet-management:activegates:download Required to download ActiveGate installer&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="installation-methods"></a></p>
 <h2>6. Installation Methods</h2>
@@ -1081,7 +1081,7 @@ Invoke-WebRequest -Uri &quot;https://{tenant-id}.live.dynatrace.com/api/v1/deplo
 </tr>
 </tbody>
 </table>
-<p>Synthetic is not an installer flag on a routing ActiveGate: install a separate Synthetic-enabled ActiveGate from the <strong>Install ActiveGate</strong> wizard (<strong>Purpose → Synthetic</strong>) — see the note in section 1.</p>
+<p>Synthetic is not an installer flag on a routing ActiveGate: install a separate Synthetic-enabled ActiveGate from the <strong>Install ActiveGate</strong> wizard (<strong>Purpose → Synthetic engine</strong>) — see the note in section 1.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/deployment/activegate/download-activegate-latest">Deployment API - Download latest ActiveGate (DT docs)</a> — <em>&quot;GET SaaS https://{your-environment-id}.live.dynatrace.com/api/v1/deployment/installer/gateway/{osType}/latest&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/linux/linux-customize-installation-for-activegate">Customize ActiveGate installation on Linux (DT docs)</a>.</sub></p>
 </blockquote>

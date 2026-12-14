@@ -1,6 +1,6 @@
 # K8S-07: Kubernetes Events and Log Ingestion
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 12/14/2026
 
 ## Capturing and Analyzing Kubernetes Events and Logs
 Kubernetes events and container logs provide crucial insights for debugging and operational awareness. This notebook covers event monitoring, log ingestion configuration, and analysis patterns in Dynatrace.
@@ -300,7 +300,8 @@ fetch events, from:-7d
 
 ```dql
 // Restart back-off events (BackOff, BackoffLimitExceeded)
-// CrashLoopBackOff is not a reason of its own: it appears in the message text of BackOff events.
+// A crash loop is reason "BackOff" with the message "Back-off restarting failed container …";
+// reason "BackOff" is also used for image-pull back-offs ("Back-off pulling image …").
 // For restart counts, use the dt.kubernetes.container.restarts metric (K8S-05 §2).
 // Data object corrected 08/12/2026. Kubernetes events are NOT logs. This cell scraped
 // `fetch logs` for `log.source` containing "kubernetes" or for content substrings like "BackOff" —

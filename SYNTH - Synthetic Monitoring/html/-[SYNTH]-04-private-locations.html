@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-04: Private Synthetic Locations</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 4 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 4 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Monitoring Internal Applications from Your Infrastructure</h2>
 <p>This notebook covers deploying and managing private synthetic locations (ActiveGates) for monitoring internal applications, APIs, and services not accessible from the public internet.</p>
@@ -412,7 +412,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="deployment-options"></a></p>
 <h2>4. Deployment Options</h2>
 <h3>Option 1: Linux/Windows Installer</h3>
-<p>Install from the <strong>Install ActiveGate</strong> wizard in <strong>Discovery &amp; Coverage</strong> — in <strong>Purpose</strong>, choose <strong>Synthetic</strong> — run the installer with the command the wizard displays, then check the service:</p>
+<p>Install from the <strong>Install ActiveGate</strong> wizard in <strong>Fleet Management</strong> — in <strong>Purpose</strong>, choose <strong>Synthetic engine</strong> (<em>&quot;You can install a Synthetic-enabled ActiveGate from the Install ActiveGate wizard in Fleet Management&quot;</em>; <em>&quot;choose Synthetic engine as the Purpose&quot;</em>) — run the installer with the command the wizard displays, then check the service:</p>
 <pre><code class="language-bash">sudo /bin/sh Dynatrace-ActiveGate-Linux-x86-*.sh \
   --enable-synthetic
 
@@ -425,7 +425,7 @@ sudo systemctl status dynatracegateway
 <p><strong>⚠️ Latest Dynatrace — metric adapter (Sprint 1.339):</strong> the variable belongs on the <strong>Synthetic metric adapter</strong> deployment, not on the location pod: <em>&quot;Modify the adapter deployment. Set the environment variable METRIC_3RD_GEN_ENABLED to &quot;true&quot;.&quot;</em> The same migration requires you to <em>&quot;Set the environment variable BASE_URL to match the Latest Dynatrace URL.&quot;</em> and to <em>&quot;Modify synthetic location deployments—change the target metric in the Horizontal Pod Autoscaler definition.&quot;</em> Re-download the templates from <strong>Synthetic → Private locations</strong>, or patch existing manifests per those steps, and schedule the change through change management.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/containerized-locations-synth-app">Containerized private Synthetic locations on Kubernetes (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/active-gate-for-private-locations-install">Install a Synthetic-enabled ActiveGate (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/containerized-locations-synth-app">Containerized private Synthetic locations on Kubernetes (DT docs)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// List all synthetic locations, public and private
 // PREFERRED -- Smartscape. The SYNTHETIC_LOCATION node exposes location_type DIRECTLY,

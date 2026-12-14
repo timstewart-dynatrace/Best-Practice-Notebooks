@@ -1,6 +1,6 @@
 # SPANS-03: Trace Analysis & Troubleshooting
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Root Cause Analysis with Distributed Traces
 This notebook teaches systematic approaches to troubleshoot issues using span data. You'll learn to identify error patterns, analyze latency, and trace problems to their root cause.
@@ -390,26 +390,28 @@ Analyze failures in downstream services (CLIENT spans):
 
 ```dql
 // Find which downstream services are causing errors
+// On a CLIENT span dt.service.name is the CALLER; server.address is the downstream target.
 fetch spans, from:-1h
 | filter span.kind == "client" and span.status_code == "error"
 | summarize {
     failure_count = count(),
     sample_error = takeFirst(span.status_message),
     affected_traces = countDistinctExact(trace.id)
-  }, by: {dt.service.name, span.name}
+  }, by: {caller = dt.service.name, server.address, span.name}
 | sort failure_count desc
 | limit 20
 ```
 
 ```dql
 // Dependency health - error rates for outbound calls
+// On a CLIENT span dt.service.name is the CALLER; server.address is the downstream target.
 fetch spans, from:-1h
 | filter span.kind == "client"
 | summarize {
     calls = count(),
     errors = countIf(span.status_code == "error"),
     p95_latency_ms = percentile(duration, 95) / 1ms
-  }, by: {dt.service.name, span.name}
+  }, by: {caller = dt.service.name, server.address, span.name}
 | fieldsAdd error_rate_pct = (errors * 100.0) / calls
 | filter error_rate_pct > 5 or p95_latency_ms > 500
 | sort error_rate_pct desc

@@ -1,6 +1,6 @@
 # M2S-04: Step 4 — Prepare: Readiness and Pre-Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.
 
@@ -425,7 +425,7 @@ The Upgrade Assistant does not connect to the Managed cluster. It works from a *
 | 5 | Open **Settings** (cog icon), select **Create token** or provide your own token, then **Save** |
 | 6 | Review the configurations it lists, grouped by type |
 
-> <sub>**Sources:** [up-plan (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/up-plan), [SaaS Upgrade Assistant (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — export from the CMC *Environments* page, then import, review, edit and deploy in the app; [SaaS Upgrade Assistant (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/) — *"the required token's scope was extended to Read network zones, Write network zones and Capture request data"*; *"Select the Create token to auto-generate an authorization token or provide the one you created."*; 1.6.3: *"Add Application Protection API and Security Problems API scopes to the token."*</sub>
+> <sub>**Sources:** [up-plan (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/up-plan), [SaaS Upgrade Assistant (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — export from the CMC *Environments* page, then import, review, edit and deploy in the app; [SaaS Upgrade Assistant (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/) — *"the required token's scope was extended to "Read network zones", "Write network zones", and "Capture request data""*; *"Select the Create token to auto-generate an authorization token or provide the one you created."*; 1.6.3: *"Add Application Protection API and Security Problems API scopes to the token."*</sub>
 
 ### 5.4 Verify the Import
 
@@ -693,12 +693,14 @@ Record these values for use during migration:
 |-----------|-------|
 | **Managed server URL** | `{managed-server-url}` (copy the exact value from `oneagentctl --get-server`) |
 | **Managed environment ID** | `{managed-env-id}` |
-| **Managed tenant token** | (retrieve from Managed UI > Deployment > OneAgent) |
+| **Managed tenant token** | (`tenantToken` from the Managed environment's Deployment API, `GET /api/v1/deployment/installer/agent/connectioninfo`) |
 | **SaaS server URL** | `https://{tenant-id}.live.dynatrace.com/communication` |
 | **SaaS environment ID** | `{tenant-id}` |
-| **SaaS tenant token** | (retrieve from SaaS UI > Deployment > OneAgent) |
+| **SaaS tenant token** | (`tenantToken` from the SaaS tenant's Deployment API, `GET /api/v1/deployment/installer/agent/connectioninfo`) |
 | **Rollback tested on** | {hostname}, {date} |
 | **Rollback time** | ~5 minutes for agent to reconnect |
+
+> <sub>**Sources:** [Tenant token (DT Managed docs)](https://docs.dynatrace.com/managed/administer/access-tokens/rotate-tenant-token) — *"To obtain a tenant token for your environment, execute the GET connectivity information for OneAgent request of the Deployment API."*; *"You'll need your PaaS token to authenticate the request."*</sub>
 
 ---
 

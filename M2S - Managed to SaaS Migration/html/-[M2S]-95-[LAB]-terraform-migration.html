@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-95 LAB: Terraform for Managed-to-SaaS Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Reference:</strong> 95 — Terraform Migration LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Reference:</strong> 95 — Terraform Migration LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <p>An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.</p>
 <p>This is <strong>not</strong> a Terraform tutorial. Provider installation, authentication models, state backends, module design, and GitOps promotion are covered in the AUTOM series and are not repeated here. What this LAB adds is the part AUTOM does not cover: the Managed-source-specific mechanics — what a Managed cluster can and cannot hand you as HCL, how to keep entity IDs from breaking your configuration on arrival, and where each Terraform action belongs in the nine-step M2S journey.</p>
@@ -461,7 +461,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p>The export utility flags what it could not handle rather than failing silently — see section 4.3.</p>
+<p>The export utility flags what it could not handle rather than failing silently — see section 4.4.</p>
 <h3>3.3 Requires manual migration — the SaaS Upgrade Assistant does not move these</h3>
 <p>Dynatrace documents an explicit list of settings that the SaaS Upgrade Assistant does not migrate: <em>&quot;The SaaS Upgrade Assistant is based on the Dynatrace Configuration as Code implementation, which does not support all of the settings that you may use.&quot;</em> The page scopes the list to the Assistant, not to every tool; check any other tool against each item before relying on it. Budget for it in Step 2 rather than discovering it in Step 5:</p>
 <table>
@@ -665,7 +665,7 @@ export DYNATRACE_DUPLICATE_HIJACK=ALL
 <tbody>
 <tr>
 <td><code>.flawed</code></td>
-<td>The configuration is invalid or could not be converted; each file carries an explanatory comment</td>
+<td>Exported configuration that may be deprecated or need changes before it can be applied; each file carries an explanatory comment</td>
 <td>Triage individually — often reveals config that was already broken on Managed</td>
 </tr>
 <tr>

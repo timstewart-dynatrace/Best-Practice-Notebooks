@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-01: Spans &amp; Distributed Tracing Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Understanding the Building Blocks of Observability</h2>
 <p>This notebook introduces distributed tracing concepts and demonstrates how to query span data in Dynatrace using DQL. You'll learn what spans are, how they form traces, and how to explore your distributed systems.</p>
@@ -252,10 +252,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 | span.parent_id | ID of the calling span (null for root) |
 | span.name | Operation name (e.g., "POST /checkout") |
 | span.kind | Role: server, client, internal, etc. |
+| dt.service.name | Service that created the span |
 | start_time | When the operation started |
 | end_time | When the operation completed |
 | duration | How long it took (duration type, nanosecond precision) |
 | span.status_code | ok or error; absent when the status is unset |
+| span.status_message | Error details |
 | attributes{} | Additional context (HTTP, DB, custom) |
 -->
 <h3>Core Span Attributes</h3>

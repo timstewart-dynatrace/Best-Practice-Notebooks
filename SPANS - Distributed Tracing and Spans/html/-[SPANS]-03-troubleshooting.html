@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-03: Trace Analysis &amp; Troubleshooting</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Root Cause Analysis with Distributed Traces</h2>
 <p>This notebook teaches systematic approaches to troubleshoot issues using span data. You'll learn to identify error patterns, analyze latency, and trace problems to their root cause.</p>
@@ -497,24 +497,26 @@ fetch spans, from:-1h
 <h2>8. Downstream Dependency Analysis</h2>
 <p>Analyze failures in downstream services (CLIENT spans):</p>
 <pre><code class="language-dql">// Find which downstream services are causing errors
+// On a CLIENT span dt.service.name is the CALLER; server.address is the downstream target.
 fetch spans, from:-1h
 | filter span.kind == &quot;client&quot; and span.status_code == &quot;error&quot;
 | summarize {
     failure_count = count(),
     sample_error = takeFirst(span.status_message),
     affected_traces = countDistinctExact(trace.id)
-  }, by: {dt.service.name, span.name}
+  }, by: {caller = dt.service.name, server.address, span.name}
 | sort failure_count desc
 | limit 20
 </code></pre>
 <pre><code class="language-dql">// Dependency health - error rates for outbound calls
+// On a CLIENT span dt.service.name is the CALLER; server.address is the downstream target.
 fetch spans, from:-1h
 | filter span.kind == &quot;client&quot;
 | summarize {
     calls = count(),
     errors = countIf(span.status_code == &quot;error&quot;),
     p95_latency_ms = percentile(duration, 95) / 1ms
-  }, by: {dt.service.name, span.name}
+  }, by: {caller = dt.service.name, server.address, span.name}
 | fieldsAdd error_rate_pct = (errors * 100.0) / calls
 | filter error_rate_pct &gt; 5 or p95_latency_ms &gt; 500
 | sort error_rate_pct desc

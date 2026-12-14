@@ -237,6 +237,10 @@ spec:
     - name: dynatrace-operator
 ```
 
+> **`dependsOn` names a Flux `Kustomization`, not the `HelmRelease` above.** *".spec.dependsOn is an optional list used to refer to other Kustomization objects that the Kustomization depends on."* No Kustomization named `dynatrace-operator` is defined in this notebook: create a Flux `Kustomization` with that name that applies the operator `HelmRelease`, or change the entry to the name of the one you use. A `dependsOn` entry that names no existing Kustomization leaves `dynakube` unapplied: *"If specified, then the Kustomization is only applied after the referred Kustomizations are ready."* The same applies to `external-secrets` in §6.
+>
+> <sub>**Sources:** [Kustomization (fluxcd.io)](https://fluxcd.io/flux/components/kustomize/kustomizations/). Read 12/14/2026.</sub>
+
 ### Flux GitRepository Source
 
 ```yaml

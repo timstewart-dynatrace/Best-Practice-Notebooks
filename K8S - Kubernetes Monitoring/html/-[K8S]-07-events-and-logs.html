@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-07: Kubernetes Events and Log Ingestion</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 7 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 7 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Capturing and Analyzing Kubernetes Events and Logs</h2>
 <p>Kubernetes events and container logs provide crucial insights for debugging and operational awareness. This notebook covers event monitoring, log ingestion configuration, and analysis patterns in Dynatrace.</p>
@@ -607,7 +607,8 @@ fetch events, from:-7d
 | limit 25
 </code></pre>
 <pre><code class="language-dql">// Restart back-off events (BackOff, BackoffLimitExceeded)
-// CrashLoopBackOff is not a reason of its own: it appears in the message text of BackOff events.
+// A crash loop is reason &quot;BackOff&quot; with the message &quot;Back-off restarting failed container …&quot;;
+// reason &quot;BackOff&quot; is also used for image-pull back-offs (&quot;Back-off pulling image …&quot;).
 // For restart counts, use the dt.kubernetes.container.restarts metric (K8S-05 §2).
 // Data object corrected 08/12/2026. Kubernetes events are NOT logs. This cell scraped
 // `fetch logs` for `log.source` containing &quot;kubernetes&quot; or for content substrings like &quot;BackOff&quot; —

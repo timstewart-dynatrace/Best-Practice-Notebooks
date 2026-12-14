@@ -1,6 +1,6 @@
 # M2S-05: Step 5 — Execute: Migrate Configuration and Agents
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.
 
@@ -280,9 +280,9 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
   --restart-service
 ```
 
-**Do not omit `--set-tenant`.** A Managed environment and the SaaS tenant have different environment IDs, so pointing the server URL and token at SaaS while the agent keeps its Managed environment ID leaves it unable to connect. Dynatrace's guidance for `--set-tenant` is *"Always use in combination with --set-tenant-token"*. The tenant token comes from the SaaS tenant's OneAgent deployment page. Leave out `--set-network-zone` if you do not use zones.
+**Do not omit `--set-tenant`.** A Managed environment and the SaaS tenant have different environment IDs, so pointing the server URL and token at SaaS while the agent keeps its Managed environment ID leaves it unable to connect. Dynatrace's guidance for `--set-tenant` is *"Always use in combination with --set-tenant-token"*. Get the tenant token from the SaaS tenant's Deployment API: `GET /api/v1/deployment/installer/agent/connectioninfo`, authenticated with an access token that has the *PaaS integration - Installer download* scope, returns it in the `tenantToken` field (and the server address in `formattedCommunicationEndpoints`). Leave out `--set-network-zone` if you do not use zones.
 
-> <sub>**Sources:** [OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface) — *"Always use in combination with --set-tenant-token"*; example `oneagentctl --set-server=… --set-tenant=… --set-tenant-token=…`.</sub>
+> <sub>**Sources:** [OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface) — *"Always use in combination with --set-tenant-token"*; example `oneagentctl --set-server=… --set-tenant=… --set-tenant-token=…`; [Tenant token (DT docs)](https://docs.dynatrace.com/classic/administer/access-tokens/rotate-tenant-token) — *"To obtain a tenant token for your environment, execute the GET connectivity information for OneAgent request of the Deployment API. You will find the tenant token in the tenantToken field of the response body."*; [Migrate OneAgent (DT Managed docs)](https://docs.dynatrace.com/managed/best-practices/up-execute-upgrade/up-migrate-oa) — *"Create an access token – scope PaaS integration - Installer download."*; *"You can use formattedCommunicationEndpoints value from the API's response."*</sub>
 
 ### If Using ActiveGate Routing
 

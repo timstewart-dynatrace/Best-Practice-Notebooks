@@ -1,6 +1,6 @@
 # OPMIG-08: Security, Masking & Compliance
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ---
 
@@ -344,7 +344,7 @@ fieldsAdd content = replacePattern(content, "<<(('password' | 'PASSWORD' | 'Pass
 | fieldsAdd content = replacePattern(content, "'Bearer ' NSPACE", replacement: "Bearer [REDACTED]")
 ```
 
-> **There is no case-insensitive literal in DPL.** The SOC 2 key list used to cover `api_key=`, `apiKey=` and `API_KEY=` only, so `apikey=`, `token=`, `PASSWORD=` and JSON-quoted keys such as `{"password":"hunter2"}` were stored in clear. The statements above mask all of them and keep each key name; `monkey=banana` is left alone (verified 10/12/2026 with `data record(...)`). List every casing your applications emit, and keep a separate statement for JSON-quoted keys. A sequence inside an alternation needs its own parentheses: `<<(('token' | 'TOKEN') '=')`, not `<<('token' '=' | …)`.
+> **DPL literals are case-sensitive.** The SOC 2 key list used to cover `api_key=`, `apiKey=` and `API_KEY=` only, so `apikey=`, `token=`, `PASSWORD=` and JSON-quoted keys such as `{"password":"hunter2"}` were stored in clear. The statements above mask all of them and keep each key name; `monkey=banana` is left alone (verified 10/12/2026 with `data record(...)`). List every casing your applications emit, or match a key in any casing with an `ENUM` matcher and `cis=true` ([ENUM (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-enum) — *"Matches string values case-insensitively, so `error`, `Error`, and `ERROR` all match the same enum key."*): `<<(ENUM{'password'=1, 'passwd'=2, 'pwd'=3}(cis=true) '=') NSPACE` masked `PassWord=` and `Pwd=`, which the password statement above left in clear (verified 12/14/2026 with `replacePattern` in a query; test it in your processor before relying on it). Keep a separate statement for JSON-quoted keys. A sequence inside an alternation needs its own parentheses: `<<(('token' | 'TOKEN') '=')`, not `<<('token' '=' | …)`.
 
 ---
 

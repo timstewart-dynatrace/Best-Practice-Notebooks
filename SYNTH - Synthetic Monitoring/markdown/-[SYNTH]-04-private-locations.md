@@ -1,6 +1,6 @@
 # SYNTH-04: Private Synthetic Locations
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 4 of 6 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 4 of 6 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Monitoring Internal Applications from Your Infrastructure
 This notebook covers deploying and managing private synthetic locations (ActiveGates) for monitoring internal applications, APIs, and services not accessible from the public internet.
@@ -147,7 +147,7 @@ Second, the **1.331 floor stated below is a minimum, not a target.** It is the v
 ## 4. Deployment Options
 ### Option 1: Linux/Windows Installer
 
-Install from the **Install ActiveGate** wizard in **Discovery & Coverage** — in **Purpose**, choose **Synthetic** — run the installer with the command the wizard displays, then check the service:
+Install from the **Install ActiveGate** wizard in **Fleet Management** — in **Purpose**, choose **Synthetic engine** (*"You can install a Synthetic-enabled ActiveGate from the Install ActiveGate wizard in Fleet Management"*; *"choose Synthetic engine as the Purpose"*) — run the installer with the command the wizard displays, then check the service:
 
 ```bash
 sudo /bin/sh Dynatrace-ActiveGate-Linux-x86-*.sh \
@@ -164,7 +164,7 @@ Containerized private locations are deployed from **templates the Synthetic app 
 
 > **⚠️ Latest Dynatrace — metric adapter (Sprint 1.339):** the variable belongs on the **Synthetic metric adapter** deployment, not on the location pod: *"Modify the adapter deployment. Set the environment variable METRIC_3RD_GEN_ENABLED to "true"."* The same migration requires you to *"Set the environment variable BASE_URL to match the Latest Dynatrace URL."* and to *"Modify synthetic location deployments—change the target metric in the Horizontal Pod Autoscaler definition."* Re-download the templates from **Synthetic → Private locations**, or patch existing manifests per those steps, and schedule the change through change management.
 
-> <sub>**Sources:** [Containerized private Synthetic locations on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/containerized-locations-synth-app).</sub>
+> <sub>**Sources:** [Install a Synthetic-enabled ActiveGate (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/active-gate-for-private-locations-install), [Containerized private Synthetic locations on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-app/private-locations/containerized-locations-synth-app).</sub>
 
 ```dql
 // List all synthetic locations, public and private
