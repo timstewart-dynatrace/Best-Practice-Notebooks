@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice for Dynatrace database monitoring extracted from the DBMON series (notebooks 01 through 06). It covers SQL databases, NoSQL databases, caches, message brokers, query analysis, dashboards, and alerting. Each best practice gives a concrete configuration, threshold and priority to start from; adjust them to your environment.</p>
@@ -666,7 +666,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>38</td>
 <td>Track Kafka throughput by topic</td>
-<td>Group by <code>messaging.destination.name</code> and <code>messaging.operation.type</code> (Dynatrace's dictionary: <code>publish</code>, <code>receive</code>, <code>process</code>, <code>peek</code>; newer OpenTelemetry producers send <code>send</code>) at 5m intervals</td>
+<td>Group by <code>messaging.destination.name</code> and <code>messaging.operation.type</code> (Dynatrace's dictionary: <code>publish</code>, <code>receive</code>, <code>process</code>, <code>peek</code>; newer OpenTelemetry producers send <code>send</code>, which Dynatrace normalizes to <code>publish</code> at OTLP ingest) at 5m intervals</td>
 <td><strong>Critical</strong></td>
 <td>Kafka</td>
 </tr>
@@ -700,6 +700,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/otel-semantic-mapping">OTel semantic mapping (DT docs)</a> — <em>&quot;For <code>messaging.operation.type</code>, the value <code>send</code> is normalized to <code>publish</code>.&quot;</em></sub></p>
+</blockquote>
 <p><a id="search-engine-monitoring"></a></p>
 <h2>8. Search Engine Monitoring (Elasticsearch)</h2>
 <table>

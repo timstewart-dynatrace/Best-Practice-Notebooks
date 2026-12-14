@@ -1,6 +1,6 @@
 # FAQ-29: How Do I Add Nodes to a Dynatrace Managed Cluster Safely?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 29 — Adding Nodes to a Managed Cluster | **Created:** December 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 29 — Adding Nodes to a Managed Cluster | **Created:** December 2026 | **Last Updated:** 12/14/2026
 
 > **Applies to: Dynatrace Managed only.** None of this entry applies to Dynatrace SaaS.
 
@@ -43,7 +43,7 @@ This entry is the expansion runbook. It collects the documented constraints in t
 <a id="short-answer"></a>
 ## 1. Short Answer
 
-- **Check eligibility first.** Every node in a multi-node cluster must *"Have the same hardware configuration"*, synchronize with NTP, sit within 10 ms of the others, and use matching system user and group IDs.
+- **Check eligibility first.** Every node in a multi-node cluster must *"Have the same hardware configuration"*, synchronize with NTP, share one time zone, communicate over a private network on the required ports, sit within 10 ms of the others, and use matching system user and group IDs.
 - **Give each new node at least the calculated minimum disk.** *"Anything below the calculated minimum is a misconfiguration."*
 - **Add one node, wait, then add the next.** *"You can't add more Cluster nodes until synchronization completes."* A joining node shows `UJ` and turns `UN` when it's done, which *"can take a couple of hours"*.
 - **Run Cassandra `cleanup` once, after the last node.** *"Run the cleanup command on each Cluster node after you add all the nodes you plan to add."* It *"can run for several hours"*.
@@ -67,7 +67,7 @@ The hardware guide names three ways to grow:
 
 With Log Monitoring, the docs prefer scaling out: *"Add more Cluster nodes rather than increasing hardware per node for a more resilient configuration."* **DTM-15** §3 to §5 covers the signals that tell you which resource is constrained.
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements). **Derived:** the "constrained resource" column maps each documented lever to the capacity signals in **DTM-15** §5.</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Cluster event notifications reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference). **Derived:** the "constrained resource" column maps each documented lever to the capacity signals in **DTM-15** §5.</sub>
 
 <a id="eligibility"></a>
 ## 3. Eligibility: What Every New Node Must Match
@@ -76,6 +76,8 @@ From the hardware guide's multi-node requirements, every node must:
 
 - *"Have the same hardware configuration"*
 - *"Synchronize with NTP"*
+- *"Be in the same time zone"*
+- *"Communicate over a private network on the required ports"*
 - *"Have a network latency between nodes of 10 ms or less"*
 - *"Have matching Dynatrace Managed system user and group identifiers on all nodes"*
 
@@ -188,9 +190,9 @@ What this means for a three-to-six expansion:
 - **Six nodes isn't enough for useful rack awareness.** Three racks of two falls below the three-per-rack recommendation.
 - **If the six nodes are meant to become PHA**, decide that before you add them. Placement, network zones and the one-way migration all have to be planned first.
 - **Growing one data center of a PHA cluster means growing both.** The hardware guide says to *"Size both data centers symmetrically, with the same number of nodes and the same hardware, including disk storage, in each."*
-- **Already rack-aware?** The add-node page doesn't describe how a new node is placed in a rack. Confirm the placement with Dynatrace support before you add one.
+- **Already rack-aware?** The add-node page itself doesn't describe how a new node is placed in a rack. The rack-aware conversion page does, for a cluster being converted: *"Use the Add a Managed Cluster node procedure and append the --rack-name and --rack-dc parameters to the installation command."* It doesn't say the same command applies unchanged to a cluster that is already rack-aware, so confirm the placement with Dynatrace support before you add one.
 
-> <sub>**Sources:** [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers). **Derived:** the "nine nodes or more" figure multiplies three racks by three nodes per rack. [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements) for symmetric sizing.</sub>
+> <sub>**Sources:** [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness), [Multi-data center high availability (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/multi-data-centers), [Convert to rack-aware using replication (DT docs)](https://docs.dynatrace.com/managed/cluster/rack-awareness/rack-aware-replication). **Derived:** the "nine nodes or more" figure multiplies three racks by three nodes per rack. [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements) for symmetric sizing.</sub>
 
 <a id="activegates"></a>
 ## 10. Scaling the Environment ActiveGates Alongside

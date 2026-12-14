@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-07: CloudWatch Log Ingestion</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers strategies for forwarding cloud provider logs into Dynatrace. While the focus is on AWS CloudWatch log forwarding (the most common pattern), the principles apply to Azure (Event Hub) and GCP (Pub/Sub) as well. You will learn about Amazon Data Firehose (the recommended approach), alternative methods, filtering strategies, OpenPipeline processing, and cost optimization.</p>
@@ -279,6 +279,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 | 1 | CloudWatch Log Group | Source: /aws/lambda/*, /ecs/*, /aws/rds/* |
 | 2 | Subscription Filter | Pattern-based log selection |
 | 3 | Amazon Data Firehose | Primary path: buffered delivery to Dynatrace (recommended) |
+| 3b | Lambda forwarder (deprecated) | Legacy path from the Subscription Filter: seconds of latency, against 1-5 min buffered for Firehose; migrate to Firehose |
 | 4 | Dynatrace Log Ingest API (Firehose endpoint) | /api/v2/logs/ingest/aws_firehose |
 | 5 | OpenPipeline | Parse, route, mask, enrich |
 | 6 | Grail Storage | Buckets: lambda_logs, application_logs, database_logs |

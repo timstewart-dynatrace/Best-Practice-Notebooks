@@ -1,6 +1,6 @@
 # CLOUD-01: Cloud Integration Fundamentals
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -133,7 +133,7 @@ The guide's sequence, per account, subscription or project:
 
 1. **Create the new connection** next to the classic one — start with a non-production account.
 2. **Verify topology and telemetry** — inventory takes up to 15 minutes to reach Smartscape.
-3. **Upgrade dependent assets** — dashboards, alerts and anomaly detectors, SLOs, workflows, notebooks, API integrations, and classic auto-tagging / management zones. The AWS and Azure metric-and-entity mapping pages are the lookup for each rewrite; CLOUD-04 § 1 shows the Lambda keys side by side.
+3. **Upgrade dependent assets** — dashboards, alerts and anomaly detectors, SLOs, workflows, notebooks, API integrations, and classic auto-tagging / management zones. The AWS and Azure metric-and-entity mapping files (JSON, linked from the upgrade guide) are the lookup for each rewrite; CLOUD-04 § 1 shows the Lambda keys side by side.
 4. **Switch over** — disable the classic connection and *"Keep it disabled (not deleted) for one to two weeks as a rollback buffer."*
 5. **Decommission** — delete the classic connection once nothing depends on it. Historical classic data stays queryable until it ages out under your retention settings.
 
@@ -152,7 +152,7 @@ metrics from:now()-9d
 > <sub>**Sources:**</sub>
 > - <sub>[Upgrade from classic to new cloud connections (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections) — *"Existing connections are not automatically upgraded or removed."*, *"Classic entity IDs and classic entity types do not carry over to new Smartscape nodes."*, *"Metric keys are unified to cloud.azure.<namespace>.<Metric> with a metric dimension dt.da.source == "azure-metric-poller" when using the new Azure connection."*, *"Keep it disabled (not deleted) for one to two weeks as a rollback buffer."*, *"Not yet supported by new AWS connections."*</sub>
 > - <sub>[GCP Cloud Monitoring metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/ingest-telemetry/gcp-cloud-monitoring-metrics) — *"cloud.gcp.<resource_type>.<metric_domain_dots_as_underscores>.<metric_path_slashes_as_dots>"*</sub>
-> - <sub>[AWS metric and entity mapping (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections/metric-and-entity-mapping-aws), [Azure metric and entity mapping (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections/metric-and-entity-mapping-azure)</sub>
+> - <sub>[AWS metric and entity mapping file (DT docs)](https://docs.dynatrace.com/latest/public/metric-and-entity-mapping/aws.json), [Azure metric and entity mapping file (DT docs)](https://docs.dynatrace.com/latest/public/metric-and-entity-mapping/azure.json)</sub>
 > - <sub>Key-scheme query executed on the validation tenant 11/11/2026: 93 `cloud.aws.*` keys with `aws-metric-poller`, 62 `cloud.azure.*` keys with `azure-metric-poller`, and, with no `dt.da.source`, 6 `dt.cloud.*` keys plus 2 lowercase classic cloud-service keys (`cloud.azure.microsoft_storage.storageaccounts.transactions`, `…usedcapacity`) over 9 days.</sub>
 
 <a id="cloud-entity-model"></a>

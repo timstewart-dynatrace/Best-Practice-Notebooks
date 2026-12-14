@@ -1,6 +1,6 @@
 # CLOUD-03: AWS EKS Monitoring
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 3 of 8 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 3 of 8 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -65,7 +65,7 @@ The Dynatrace Operator (DynaKube) is the recommended way to monitor EKS workload
 |---|---|---|
 | **CloudNativeFullStack** | Full agent injection + infrastructure monitoring | Production clusters |
 | **ApplicationMonitoring** | Code-level injection only (no infrastructure) | Shared/multi-tenant clusters |
-| **ClassicFullStack** | DaemonSet-based (legacy) | Existing classic deployments only; not supported in Latest Dynatrace environments or with a platform token |
+| **ClassicFullStack** | DaemonSet-based (deprecated) | Existing classic deployments only; not supported in Latest Dynatrace environments or with a platform token. Migrate to CloudNativeFullStack before the Dynatrace built-in registry reaches end of life on July 1, 2028: after that date, classic full-stack deployments can no longer pull the OneAgent image |
 
 ### DynaKube Configuration for EKS
 
@@ -98,7 +98,7 @@ spec:
 - Use **nodeSelector** to exclude Windows nodes if running mixed clusters
 - Consider **resource limits** to prevent OneAgent from consuming excessive node resources
 
-> <sub>**Sources:** [Kubernetes setup (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s) — the Operator/DynaKube deployment model, [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters) — the deployment modes (`classicFullStack`: *"Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments."*) and the API versions (the worked YAML here targets `v1beta6`; K8S-02 § 4 has the served-version table), [Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0) — *"The v1beta4 version has been removed from the DynaKube CRD."*, [AWS integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services) — the EKS side of the connection.</sub>
+> <sub>**Sources:** [Kubernetes setup (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s) — the Operator/DynaKube deployment model, [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters) — the deployment modes (`classicFullStack`: *"Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments."*) and the API versions (the worked YAML here targets `v1beta6`; K8S-02 § 4 has the served-version table), [Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0) — *"The v1beta4 version has been removed from the DynaKube CRD."*, [AWS integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services) — the EKS side of the connection, [End-of-life announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-life-announcements) — *"Classic full-stack monitoring is deprecated"*, *"End of Life (EoL): July 1, 2028. On this date, the Dynatrace built-in registry shuts down."*, *"Classic full-stack deployments can no longer pull the OneAgent image."* and *"If you use classic full-stack monitoring, migrate to cloud-native full-stack monitoring"*.</sub>
 
 ### Tagging this producer — primary Grail tags on EKS
 
@@ -201,7 +201,7 @@ AWS Fargate runs pods without managing nodes. This changes the monitoring approa
 | Capability | EC2 Nodes | Fargate |
 |---|---|---|
 | **OneAgent DaemonSet** | Supported | Not supported (no node access) |
-| **Code injection** | Via DaemonSet | Via init container (ApplicationMonitoring mode) |
+| **Code injection** | Webhook injection (cloudNativeFullStack) | Via init container (ApplicationMonitoring mode) |
 | **Host metrics** | Full (CPU, memory, disk, network) | Container metrics only |
 | **Process monitoring** | Full | Limited |
 | **Network monitoring** | Full | Limited |
@@ -216,19 +216,19 @@ spec:
     applicationMonitoring: {}
 ```
 
-> **Note:** `useCSIDriver` is **not** a DynaKube `v1beta5` / `v1beta6` field — for those versions the `.spec.oneAgent.applicationMonitoring` parameters are `additionalResourceAttributes`, `codeModulesImage`, `codeModulesImagePullPolicy`, `imagePullPolicy`, `initResources`, `namespaceSelector` and `version` (`useCSIDriver` appears only under the retired `v1beta1` / `v1beta2` APIs). Whether the CSI driver runs is decided when you **install the Operator**, not in the DynaKube. The driver is optional and runs as a node DaemonSet, which Fargate cannot host — so install the Operator with the **Without CSI driver** variant of the application-observability setup guide. For the manifest install that is `kubernetes.yaml` rather than `kubernetes-csi.yaml`:
+> **Note:** `useCSIDriver` is **not** a DynaKube `v1beta5` / `v1beta6` field — for `v1beta6` the `.spec.oneAgent.applicationMonitoring` parameters are `additionalResourceAttributes`, `codeModulesImage`, `codeModulesImagePullPolicy`, `imagePullPolicy`, `initResources`, `namespaceSelector` and `version` (deprecated); `v1beta5` has `codeModulesImage`, `initResources`, `namespaceSelector` and `version` (`useCSIDriver` appears only under the retired `v1beta1` / `v1beta2` APIs). Whether the CSI driver runs is decided when you **install the Operator**, not in the DynaKube. The driver is optional and runs as a node DaemonSet, which Fargate cannot host — so install the Operator with the **Without CSI driver** variant of the application-observability setup guide. For the manifest install that is `kubernetes.yaml` rather than `kubernetes-csi.yaml`:
 >
 > ```bash
 > kubectl apply -f https://github.com/Dynatrace/dynatrace-operator/releases/download/v1.11.0/kubernetes.yaml
 > ```
 >
-> For a Helm install, the same guide sets `--set "csidriver.enabled=false"` on `helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator`.
+> For a Helm install, the guide's Helm commands now come in two variants, **Image volumes** and **CSI driver**; the **Image volumes** variant is the one that sets `--set "csidriver.enabled=false"` on `helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator`, and the guide states *"**Image volumes**: Requires Kubernetes 1.35+ and Dynatrace Operator version 1.11+."* For Fargate itself, the Amazon EKS page's *Install on EKS Fargate* steps use only the manifest above (`kubernetes.yaml`).
 >
 > The guide now pins `v1.11.0`; 1.11.1 followed on 10/22/2026 — substitute the Operator version you run.
 
 **Create a Fargate profile for the Operator first.** Dynatrace's EKS page: *"Add a Fargate profile to define the Dynatrace Operator deployment. Be sure it matches the dynatrace namespace where Dynatrace Operator is deployed."*
 
-> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters) — the per-version `applicationMonitoring` parameter tables, [Application observability setup (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability) — *"CSI driver is optional (see Step 2). If enabled, it gets deployed as DaemonSet and results in a CSI driver Pod on each node."*; Helm tab: *`--set "csidriver.enabled=false"`*, [Amazon EKS (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/marketplaces/eks-dto) — *"On AWS Fargate, only the applicationMonitoring deployment without the CSI driver is supported."*, *"Add a Fargate profile to define the Dynatrace Operator deployment."*, [Fargate considerations (AWS docs)](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html) — *"Daemonsets aren't supported on Fargate."*</sub>
+> <sub>**Sources:** [Cloud-native full-stack (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/how-it-works/cloud-native-fullstack) — *"Uses mutating webhooks to inject code modules into application Pods."*, [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters) — the per-version `applicationMonitoring` parameter tables, [Application observability setup (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability) — *"The CSI driver is optional. If enabled, it gets deployed as a DaemonSet and results in a CSI driver pod on each node."*, [Amazon EKS (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/marketplaces/eks-dto) — *"On AWS Fargate, only the applicationMonitoring deployment without the CSI driver is supported."*, *"Add a Fargate profile to define the Dynatrace Operator deployment."*; *Install on EKS Fargate* step 3: `kubernetes.yaml`, [Fargate considerations (AWS docs)](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html) — *"Daemonsets aren't supported on Fargate."*</sub>
 
 <a id="eks-metrics"></a>
 

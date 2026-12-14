@@ -1,6 +1,6 @@
 # FAQ-03: OneAgent and OpenTelemetry — Choosing Per Workload
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 03 — OneAgent and OpenTelemetry — Choosing Per Workload | **Created:** May 2026 | **Last Updated:** 12/09/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 03 — OneAgent and OpenTelemetry — Choosing Per Workload | **Created:** May 2026 | **Last Updated:** 12/14/2026
 
 > **Applies to: Dynatrace SaaS.** Release-gated capabilities are named with their SaaS version.
 
@@ -735,7 +735,7 @@ This is **where OneAgent adds the most on Windows**, and the reason to run OneAg
 > - <sub>[OneAgent platform and capability support matrix (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support/oneagent-platform-and-capability-support-matrix)</sub>
 > - <sub>[Technology support — Windows (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/servers/windows) — current supported Windows Server versions; LTSC footnote: *"Support includes Server Core installation (requires OneAgent installed in headless-mode) or monitored in app-only scenario."*; [Technology support — Microsoft Azure (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/cloud-platforms/azure) — AKS footnote: *"Windows Pods and Nodes unsupported."*; [Technology support — .NET (DT docs)](https://docs.dynatrace.com/docs/ingest-from/technology-support/application-software/dotnet) — .NET Remoting, WCF and MSMQ Client listed as *"All versions supported"*; [Technology support — containers (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/containers) — container auto-injection rows: *"glibc or musl-libc required"*</sub>
 > - <sub>[OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — released 07/28/2026; .NET single-file self-contained app monitoring, gRPC status codes for .NET, and *"The OneAgent NGINX module now supports Kong Gateway Enterprise versions 3.10–3.14."*</sub>
-> - <sub>[OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Rollout start: Dec 01, 2026"*; *".NET 11 is now supported."*</sub>
+> - <sub>[OneAgent 1.351 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Rollout start: December 1, 2026"*; *".NET 11 is now supported."*</sub>
 > - <sub>[Install the Collector on Windows (opentelemetry.io)](https://opentelemetry.io/docs/collector/install/binary/windows/) — MSI installs the Collector as a Windows service ("OpenTelemetry Collector") with an Event Log source</sub>
 > - <sub>[Windows event logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-via-oa/lma-windows-event-logs) — OneAgent auto-detects System / Application / Security channels; enabled via the *[Built-in] Windows system, application, and security logs* rule or *[Built-in] Ingest all logs*</sub>
 > - <sub>[Windows Event Log Receiver (OpenTelemetry collector-contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/receiver/windowseventlogreceiver/README.md) — *"tails and parses logs from windows event log API"*; required `channel` field</sub>

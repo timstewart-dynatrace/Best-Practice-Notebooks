@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-05: Deploying OneAgent</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Getting Data Into Dynatrace</h2>
 <p>OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.</p>
@@ -460,6 +460,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 </blockquote>
 <blockquote>
 <p><strong>Note:</strong> Classic Full-Stack is <strong>not supported</strong> in Latest Dynatrace environments or with a platform token: <em>&quot;Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments.&quot;</em> Use Cloud Native Full-Stack. (<a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>)</p>
+<p><strong>Deprecated, with an end-of-life date:</strong> <em>&quot;Classic full-stack monitoring is deprecated because Dynatrace provides its OneAgent image only through the Dynatrace built-in registry, not through public registries.&quot;</em> <em>&quot;End of Life (EoL): July 1, 2028. On this date, the Dynatrace built-in registry shuts down.&quot;</em> After that date, <em>&quot;Classic full-stack deployments can no longer pull the OneAgent image.&quot;</em> (<a href="https://docs.dynatrace.com/latest/news/end-of-life-announcements">End-of-life announcements (DT docs)</a>)</p>
 </blockquote>
 <h3>Deployment Method: Helm vs Manifests</h3>
 <table>

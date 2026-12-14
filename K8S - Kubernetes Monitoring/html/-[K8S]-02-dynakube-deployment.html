@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-02: DynaKube Operator Deployment</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Installing and Configuring the Dynatrace Operator</h2>
 <p>The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and deployment modes for different use cases.</p>
@@ -670,7 +670,8 @@ kubectl -n dynatrace get dynakube -w
 <p><strong>&quot;Avoid for new deployments&quot; understates this.</strong> The ready-made <em>Check your upgrade readiness</em> dashboard treats a DynaKube using <code>classicFullStack</code> as <strong>not ready</strong> for the latest Dynatrace — the check is on the cluster's current state, not on when it was created. A cluster that has been running <code>classicFullStack</code> happily for two years is flagged exactly like a new one.</p>
 <p>So this is migration work with a deadline attached, not a style preference. Move existing clusters to <code>cloudNativeFullStack</code> (or <code>applicationMonitoring</code> / <code>hostMonitoring</code> where those fit) as part of upgrade preparation rather than waiting for a rebuild. The readiness check also covers Operator ≥ 1.10, the connecting ActiveGate ≥ 1.343, and the image source — see §3 and the Classic → Gen3 doorway in the <code>-START-HERE-</code> playbook.</p>
 <p><strong>Platform tokens can't be used with <code>classicFullStack</code>.</strong> The DynaKube parameters reference states: <em>&quot;Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments.&quot;</em></p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>.</sub></p>
+<p><strong>Deprecated, with an end-of-life date.</strong> <em>&quot;Classic full-stack monitoring is deprecated because Dynatrace provides its OneAgent image only through the Dynatrace built-in registry, not through public registries.&quot;</em> <em>&quot;End of Life (EoL): July 1, 2028. On this date, the Dynatrace built-in registry shuts down.&quot;</em> After that date, <em>&quot;Classic full-stack deployments can no longer pull the OneAgent image.&quot;</em></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/end-of-life-announcements">End-of-life announcements (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>applicationMonitoring</h3>
 <pre><code class="language-yaml">oneAgent:

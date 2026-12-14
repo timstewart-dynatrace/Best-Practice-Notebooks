@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-01: Cloud Integration Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces how Dynatrace integrates with major cloud providers (AWS, Azure, GCP) to deliver full-stack observability across cloud environments. You will learn the difference between ActiveGate-based polling and API-based ingestion, how the Dynatrace entity model maps cloud resources, and how to plan a multi-cloud monitoring strategy.</p>
@@ -381,7 +381,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ol>
 <li><strong>Create the new connection</strong> next to the classic one — start with a non-production account.</li>
 <li><strong>Verify topology and telemetry</strong> — inventory takes up to 15 minutes to reach Smartscape.</li>
-<li><strong>Upgrade dependent assets</strong> — dashboards, alerts and anomaly detectors, SLOs, workflows, notebooks, API integrations, and classic auto-tagging / management zones. The AWS and Azure metric-and-entity mapping pages are the lookup for each rewrite; CLOUD-04 § 1 shows the Lambda keys side by side.</li>
+<li><strong>Upgrade dependent assets</strong> — dashboards, alerts and anomaly detectors, SLOs, workflows, notebooks, API integrations, and classic auto-tagging / management zones. The AWS and Azure metric-and-entity mapping files (JSON, linked from the upgrade guide) are the lookup for each rewrite; CLOUD-04 § 1 shows the Lambda keys side by side.</li>
 <li><strong>Switch over</strong> — disable the classic connection and <em>&quot;Keep it disabled (not deleted) for one to two weeks as a rollback buffer.&quot;</em></li>
 <li><strong>Decommission</strong> — delete the classic connection once nothing depends on it. Historical classic data stays queryable until it ages out under your retention settings.</li>
 </ol>
@@ -398,7 +398,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections">Upgrade from classic to new cloud connections (DT docs)</a> — <em>&quot;Existing connections are not automatically upgraded or removed.&quot;</em>, <em>&quot;Classic entity IDs and classic entity types do not carry over to new Smartscape nodes.&quot;</em>, <em>&quot;Metric keys are unified to cloud.azure.<namespace>.<Metric> with a metric dimension dt.da.source == &quot;azure-metric-poller&quot; when using the new Azure connection.&quot;</em>, <em>&quot;Keep it disabled (not deleted) for one to two weeks as a rollback buffer.&quot;</em>, <em>&quot;Not yet supported by new AWS connections.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/ingest-telemetry/gcp-cloud-monitoring-metrics">GCP Cloud Monitoring metrics (DT docs)</a> — <em>&quot;cloud.gcp.&lt;resource_type&gt;.&lt;metric_domain_dots_as_underscores&gt;.&lt;metric_path_slashes_as_dots&gt;&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections/metric-and-entity-mapping-aws">AWS metric and entity mapping (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections/metric-and-entity-mapping-azure">Azure metric and entity mapping (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/public/metric-and-entity-mapping/aws.json">AWS metric and entity mapping file (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/public/metric-and-entity-mapping/azure.json">Azure metric and entity mapping file (DT docs)</a></sub></li>
 <li><sub>Key-scheme query executed on the validation tenant 11/11/2026: 93 <code>cloud.aws.*</code> keys with <code>aws-metric-poller</code>, 62 <code>cloud.azure.*</code> keys with <code>azure-metric-poller</code>, and, with no <code>dt.da.source</code>, 6 <code>dt.cloud.*</code> keys plus 2 lowercase classic cloud-service keys (<code>cloud.azure.microsoft_storage.storageaccounts.transactions</code>, <code>…usedcapacity</code>) over 9 days.</sub></li>
 </ul>
 </blockquote>
