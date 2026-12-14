@@ -1,6 +1,6 @@
 # OPIPE-01: OpenPipeline as a Multi-Scope Platform
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 ## Beyond Logs: Processing Spans, Metrics, and Events at Ingestion
 
@@ -87,7 +87,7 @@ OpenPipeline processes data through independent **configuration scopes** — log
 | **Business Events** | `bizevents` | Business transactions and user actions | `event.type`, `event.provider` |
 | **Security Events** | `security.events` | Vulnerability, detection, and compliance findings | `event.kind`, `event.type` |
 
-> <sub>**Sources:** [OpenPipeline data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — configuration scope list.</sub>
+> <sub>**Sources:** [OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline) — configuration scope table.</sub>
 
 ### What This Means in Practice
 
@@ -365,6 +365,8 @@ Pipeline routing rules are evaluated **in order — first match wins**: *"If no 
 3. Kubernetes infrastructure
 4. API-ingested external logs
 5. Default route (catch-all for anything unmatched)
+
+> <sub>**Sources:** [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing) — *"The route order is relevant—the position in the list establishes the order of execution. If no route matches the record, the record is routed via the Default route."*</sub>
 
 ### Applying This to Spans
 

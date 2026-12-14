@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-15: How Does DPL Work?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 15 — How Does DPL Work? | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 15 — How Does DPL Work? | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
@@ -497,11 +497,11 @@ Consequence: masking the same PII uses two pattern languages in three places —
 </tr>
 <tr>
 <td><code>matchesValue</code></td>
-<td><code>*</code> wildcard; <strong>no mid-value wildcards</strong></td>
+<td><code>*</code> wildcard, anywhere in the pattern</td>
 </tr>
 <tr>
 <td><code>matchesPhrase</code></td>
-<td><code>*</code> wildcard scoped to a token; <strong>no mid-string wildcards</strong></td>
+<td><code>*</code> wildcard, anywhere within a token</td>
 </tr>
 <tr>
 <td><code>contains</code>, <code>startsWith</code>, <code>endsWith</code></td>
@@ -750,6 +750,7 @@ Consequence: masking the same PII uses two pattern languages in three places —
 <li><strong><code>EOL</code>/<code>LF</code>, <code>CR</code>, <code>EOLWIN</code>/<code>WINEOL</code></strong> — line terminators.</li>
 <li><strong><code>CREDITCARD</code></strong> — validates the Luhn checksum across formats and encodings; a failed checksum yields <code>null</code>. This is the matcher behind PCI masking rules.</li>
 <li><strong><code>SMARTSCAPEID</code></strong> — Smartscape entity ID form.</li>
+<li><strong><code>UUIDSTRING</code></strong> — <em>&quot;Matches valid Universally Unique Identifiers (UUIDs) in the standard 8-4-4-4-12 hexadecimal format&quot;</em>. <em>(live-verified 12/14/2026)</em></li>
 </ul>
 <blockquote>
 <p>⚠️ <strong>There is no <code>EMAIL</code> matcher.</strong> It is a natural guess and it is not real — <code>parse t, &quot;EMAIL:mail&quot;</code> fails with <code>Named pattern element 'EMAIL' is not valid</code>. <em>(live-verified)</em> Email extraction and masking must be hand-rolled from character classes and literals. Other plausible-sounding names that <strong>do not exist</strong>: <code>URI</code>, <code>URL</code>, <code>HEXNUM</code> (use <code>HEXINT</code>/<code>HEXLONG</code>), <code>IPPREFIX</code>, <code>HTTPMETHOD</code>, <code>DATETIME</code> (use <code>TIMESTAMP</code>/<code>TIME</code>), <code>LINE</code>, <code>CHAR</code>, <code>BYTE</code>, <code>BOM</code>.</p>
@@ -765,6 +766,7 @@ Consequence: masking the same PII uses two pattern languages in three places —
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-key-value-pairs">Key-value pairs (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-positional-matchers">Positional matchers (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/dpl-xml">XML matchers (DT docs)</a> — absent from the grammar table; reachable only by direct link</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-uuid-numbers">UUID numbers (DT docs)</a></sub></li>
 <li><sub><strong>Tenant observation (07/20/2026; spot-checked 09/28/2026):</strong> each name on the &quot;does not exist&quot; list was rejected with <code>Named pattern element '&lt;name&gt;' is not valid</code> when parsed against a live tenant (09/28 re-check: <code>URI</code>, <code>HEXNUM</code>, <code>DATETIME</code> rejected; <code>LD</code> as control parsed); no documentation page states the list</sub></li>
 </ul>
 </blockquote>
@@ -1257,7 +1259,7 @@ parse content, &quot;IPADDR:ip ':' INT?:port&quot;
 <p><strong>Writing <code>INT{3}</code> for a fixed-width number.</strong> Numeric matchers take only <code>*</code> and <code>+</code>. Use <code>[0-9]{3}</code>. This one at least errors rather than failing silently. <em>(live-verified)</em></p>
 <p><strong>Porting a regex literally.</strong> <code>.*</code> → <code>LD</code> looks like a safe substitution and isn't: regex <code>.*</code> is greedy, <code>LD</code> is minimal. The ported pattern parses, returns values, and under-matches. See § 3.3.</p>
 <p><strong>Writing <code>.</code> and expecting a wildcard.</strong> In DPL <code>'.'</code> is a literal period. <code>\d</code>, <code>\w</code>, and <code>\s</code> don't exist at all — they're syntax errors, not silent no-ops. <em>(live-verified)</em></p>
-<p><strong>Assuming <code>matchesPattern</code> takes a regex.</strong> Everything named <code>*Pattern</code> takes DPL. <code>like</code> takes SQL wildcards, <code>matchesValue</code> and <code>matchesPhrase</code> take a <code>*</code> glob with no mid-string support, and <code>contains</code> takes no wildcards at all. See § 3.6.</p>
+<p><strong>Assuming <code>matchesPattern</code> takes a regex.</strong> Everything named <code>*Pattern</code> takes DPL. <code>like</code> takes SQL wildcards, <code>matchesValue</code> and <code>matchesPhrase</code> take a <code>*</code> glob that can appear anywhere in the pattern (within a token for <code>matchesPhrase</code>), and <code>contains</code> takes no wildcards at all. See § 3.6.</p>
 <p><strong>Assuming your masking language is portable.</strong> OneAgent-side masking is regex; OpenPipeline-side masking is DPL. A rule written for one will not fire in the other. See § 3.5.</p>
 <hr />
 <hr />

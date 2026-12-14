@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook distills every actionable best practice from the CLOUD series (CLOUD-01 through CLOUD-08) into priority-ranked tables of recommended starting configurations. Each entry gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -370,7 +370,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>22</td>
 <td>Forward Azure logs through Diagnostic Settings → Event Hubs</td>
-<td>Diagnostic settings stream activity, Entra ID and resource logs to regional Event Hubs that Dynatrace pulls from (no function code to host); the Azure Native service can create the settings for you. Microsoft 365 workload audit comes from the Office 365 Management Activity API instead (FAQ-27)</td>
+<td>Diagnostic settings stream activity, Entra ID and resource logs to regional Event Hubs that Dynatrace pulls from (no function code to host); the Azure Native service can create the resource settings for you (Entra ID logs: add the setting in Entra and send it to the Native resource). Microsoft 365 workload audit comes from the Office 365 Management Activity API instead (FAQ-27)</td>
 <td>Recommended</td>
 <td>CLOUD-05</td>
 </tr>

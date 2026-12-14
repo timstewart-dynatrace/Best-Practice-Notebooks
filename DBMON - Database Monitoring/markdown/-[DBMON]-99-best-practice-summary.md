@@ -1,6 +1,6 @@
 # DBMON-99: Best Practice Summary
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -154,11 +154,13 @@ This notebook consolidates every actionable best practice for Dynatrace database
 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|--------------|----------------|----------|----------|
-| 38 | Track Kafka throughput by topic | Group by `messaging.destination.name` and `messaging.operation.type` (Dynatrace's dictionary: `publish`, `receive`, `process`, `peek`; newer OpenTelemetry producers send `send`) at 5m intervals | **Critical** | Kafka |
+| 38 | Track Kafka throughput by topic | Group by `messaging.destination.name` and `messaging.operation.type` (Dynatrace's dictionary: `publish`, `receive`, `process`, `peek`; newer OpenTelemetry producers send `send`, which Dynatrace normalizes to `publish` at OTLP ingest) at 5m intervals | **Critical** | Kafka |
 | 39 | Monitor Kafka consumer group processing latency | Group by `coalesce(messaging.consumer.group.name, messaging.kafka.consumer.group)` and `messaging.destination.name`; track `avg_ms` and `p95_ms` per group | **Critical** | Kafka |
 | 40 | Detect Kafka consumer errors | Filter `span.status_code == "error"` on `messaging.operation.type == "process"` spans; any sustained errors indicate poisoned messages or deserialization failures | **Critical** | Kafka |
 | 41 | Track RabbitMQ publish/consume rate per queue | Group by `messaging.destination.name` and `messaging.operation.type`; a publish rate exceeding consume rate signals backpressure | **Critical** | RabbitMQ |
 | 42 | Monitor RabbitMQ message throughput trend | Use `makeTimeseries` at 5m intervals grouped by `messaging.operation.type` to detect throughput drops | **Recommended** | RabbitMQ |
+
+> <sub>**Sources:** [OTel semantic mapping (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/otel-semantic-mapping) — *"For `messaging.operation.type`, the value `send` is normalized to `publish`."*</sub>
 
 <a id="search-engine-monitoring"></a>
 

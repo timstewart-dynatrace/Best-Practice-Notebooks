@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-23: How Do I Monitor Box With Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 23 — Monitoring Box With Dynatrace | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 23 — Monitoring Box With Dynatrace | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail and OpenPipeline.</p>
@@ -1223,9 +1223,9 @@ if __name__ == &quot;__main__&quot;:
 <li><sub><a href="https://pypi.org/project/boxsdk/">boxsdk on PyPI</a> — <em>&quot;Starting with v10, the SDK is built entirely on the generated <code>box_sdk_gen</code> package, which fully and exclusively replaces the old <code>boxsdk</code> package.&quot;</em></sub></li>
 <li><sub><a href="https://developer.box.com/guides/tooling/sdks/python-gen">Deprecated Box Next Gen Python SDK (Box Dev Docs)</a></sub></li>
 <li><sub><a href="https://developer.box.com/guides/authentication/client-credentials">Client Credentials Grant (Box Dev Docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs">POST ingest logs (DT docs)</a> — <em>&quot;Platform Token / OAuth: One of the following scopes is required: openpipeline:logs:ingest storage:logs:write (legacy)&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/log-monitoring-v2/post-ingest-logs">POST ingest logs (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens (DT docs)</a> — (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/shortlink/lma-limits">Log ingestion limits (DT docs)</a> — <em>&quot;200 - in case some of the events in the payload have timestamps earlier than the log age limit.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/shortlink/lma-limits">Log ingestion limits (DT docs)</a> — <em>&quot;200 - in case some of the events in the payload have timestamps earlier than the log age limit.&quot;</em>; <em>&quot;Create a platform token with the openpipeline:logs:ingest scope.&quot;</em></sub></li>
 <li><sub><a href="https://developer.box.com/reference/get-events">List user and enterprise events (Box Dev Docs)</a> — <em>&quot;<code>now</code> will return an empty list events and the latest stream position for initialization&quot;</em>; <em>&quot;Sometimes, the events less than the limit requested can be returned even when there may be more events remaining.&quot;</em></sub></li>
 <li><sub><strong>Derived:</strong> § 8.1's current-vs-deprecated verdict comes from PyPI release dates (re-checked 10/02/2026) against Box's deprecation notice</sub></li>
 </ul>

@@ -1,6 +1,6 @@
 # OPMIG-01: OpenPipeline Migration Guide: Part 1
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Introduction & Why Migrate from Classic to OpenPipeline
 
@@ -192,7 +192,7 @@ OpenPipeline supports multiple **configuration scopes** - each handling a differ
 | **User Events** | Real user monitoring | User events |
 | **User Sessions** | Real user monitoring | User sessions |
 
-> <sub>**Sources:** [Data flow in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — Availability table lists *System events* as *Limited support*, and lists *User events* and *User sessions*; *"System events supported by OpenPipeline are limited to: App Lifecycle Notifications"*, followed by Workflow Execution events and ECC self-monitoring events. See also: [OpenPipeline overview (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline).</sub>
+> <sub>**Sources:** [OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline) — Availability table lists *System events* as *Limited support*, and lists *User events* and *User sessions*; *"System events supported by OpenPipeline are limited to: App Lifecycle Notifications"*, followed by Workflow Execution events and ECC self-monitoring events.</sub>
 
 ### Ingest Sources per Scope
 

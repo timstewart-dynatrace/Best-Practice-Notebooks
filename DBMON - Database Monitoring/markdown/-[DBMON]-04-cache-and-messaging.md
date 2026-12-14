@@ -1,6 +1,6 @@
 # DBMON-04: Cache and Messaging Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -163,12 +163,12 @@ Apache Kafka monitoring through spans captures both producer (publish) and consu
 | Attribute | Description | Example |
 |-----------|-------------|---------|
 | `messaging.system` | Always `kafka` (canonical OTel field) | `kafka` |
-| `messaging.operation.type` | Dynatrace's dictionary lists `publish`, `receive`, `process` and `peek`; newer OpenTelemetry instrumentations send `send` for producers | `process` |
+| `messaging.operation.type` | Dynatrace's dictionary lists `publish`, `receive`, `process` and `peek`; newer OpenTelemetry instrumentations send `send` for producers, which Dynatrace normalizes to `publish` at OTLP ingest, so filter on `publish` | `process` |
 | `messaging.destination.name` | Topic name | `orders.created` |
 | `messaging.consumer.group.name` | Consumer group ID. Older OpenTelemetry instrumentations send the deprecated `messaging.kafka.consumer.group` instead | `order-processor-group` |
 | `messaging.destination.partition.id` | Partition number | `3` |
 
-> <sub>**Dictionary:** `messaging.system`, `messaging.operation.type`, `messaging.destination.name`, `messaging.consumer.group.name`, `messaging.destination.partition.id` (all `stable`), `db.system` (`experimental`), read 10/02/2026. On the validation tenant, OpenTelemetry Java Kafka spans (1,287 publish / 1,285 process, 11/10–11/12/2026) carried `messaging.kafka.consumer.group` on every process span and `messaging.consumer.group.name` on none (checked 11/20/2026). **Sources:** [messaging attributes (opentelemetry.io)](https://opentelemetry.io/docs/specs/semconv/registry/attributes/messaging/) — *"Replaced by `messaging.consumer.group.name`."*</sub>
+> <sub>**Dictionary:** `messaging.system`, `messaging.operation.type`, `messaging.destination.name`, `messaging.consumer.group.name`, `messaging.destination.partition.id` (all `stable`), `db.system` (`experimental`), read 10/02/2026. On the validation tenant, OpenTelemetry Java Kafka spans (1,287 publish / 1,285 process, 11/10–11/12/2026) carried `messaging.kafka.consumer.group` on every process span and `messaging.consumer.group.name` on none (checked 11/20/2026). **Sources:** [messaging attributes (opentelemetry.io)](https://opentelemetry.io/docs/specs/semconv/registry/attributes/messaging/) — *"Replaced by `messaging.consumer.group.name`."*; [OTel semantic mapping (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/otlp-api/otel-semantic-mapping) — *"For `messaging.operation.type`, the value `send` is normalized to `publish`."*</sub>
 
 ```dql
 // Kafka message throughput by topic — producer and consumer activity

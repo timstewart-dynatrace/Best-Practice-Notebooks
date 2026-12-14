@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-01: Why you need a good Host Group naming strategy</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 01 — Host Group Naming Strategy | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 01 — Host Group Naming Strategy | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> Written for the latest Dynatrace, where host-group dimensions belong in primary Grail tags.</p>
@@ -553,7 +553,7 @@ For environments where SVG doesn't render
 </ul>
 <p>The multi-part patterns (<code>&lt;env&gt;-&lt;bu&gt;-&lt;app&gt;</code>, the compliance suffix) are sound only when each part is <strong>also</strong> set as a primary tag — see the next subsection.</p>
 <h3>Host Groups and Primary Tags</h3>
-<p>Dynatrace now describes packing several attributes into the host-group name as the Classic pattern: <em>&quot;A common pattern in Dynatrace Classic was to encode organizational context directly in the host group name, for example, onprem_billing_prod&quot;</em>, where <em>&quot;the individual attributes embedded in the name, such as environment, application, and team, were not possible to query as separate fields.&quot;</em> On Latest Dynatrace those dimensions belong in primary Grail tags, and SaaS 1.347 replaced the Infrastructure app's Datacenter grouping with them: <em>&quot;the prior Datacenter concept has been removed from the app in favor of using Primary Tags, which gives you more flexibility in host grouping.&quot;</em></p>
+<p>Dynatrace now describes packing several attributes into the host-group name as the Classic pattern: <em>&quot;A common pattern in Dynatrace Classic was to encode organizational context directly in the host group name, for example, onprem_billing_prod&quot;</em>, where <em>&quot;the individual attributes embedded in the name, such as environment, application, and team, were not possible to query as separate fields.&quot;</em> On Latest Dynatrace those dimensions belong in primary Grail tags, and SaaS 1.347 replaced the Infrastructure app's Datacenter grouping with them: <em>&quot;the prior Datacenter concept has been removed from the app in favor of using Primary Grail fields and tags, which gives you more flexibility in host grouping.&quot;</em></p>
 <p>The practical split:</p>
 <ul>
 <li><strong>Host group:</strong> one stable boundary — typically environment plus the owning platform or app. It still drives process-group and service separation, per-group settings and the <code>dt.host_group.id</code> permission field.</li>

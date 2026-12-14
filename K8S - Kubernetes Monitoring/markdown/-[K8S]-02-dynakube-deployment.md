@@ -1,6 +1,6 @@
 # K8S-02: DynaKube Operator Deployment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/14/2026
 
 ## Installing and Configuring the Dynatrace Operator
 The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and deployment modes for different use cases.
@@ -355,7 +355,9 @@ oneAgent:
 >
 > **Platform tokens can't be used with `classicFullStack`.** The DynaKube parameters reference states: *"Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments."*
 >
-> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters).</sub>
+> **Deprecated, with an end-of-life date.** *"Classic full-stack monitoring is deprecated because Dynatrace provides its OneAgent image only through the Dynatrace built-in registry, not through public registries."* *"End of Life (EoL): July 1, 2028. On this date, the Dynatrace built-in registry shuts down."* After that date, *"Classic full-stack deployments can no longer pull the OneAgent image."*
+>
+> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters), [End-of-life announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-life-announcements).</sub>
 
 ### applicationMonitoring
 

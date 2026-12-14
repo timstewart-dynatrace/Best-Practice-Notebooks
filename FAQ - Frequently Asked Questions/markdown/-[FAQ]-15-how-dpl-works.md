@@ -1,6 +1,6 @@
 # FAQ-15: How Does DPL Work?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 15 — How Does DPL Work? | **Created:** July 2026 | **Last Updated:** 12/11/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 15 — How Does DPL Work? | **Created:** July 2026 | **Last Updated:** 12/14/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -274,8 +274,8 @@ The naming actively misleads here. Everything with "Pattern" in it takes **DPL**
 |----------|----------------|
 | `matchesPattern`, `replacePattern`, `splitByPattern` | **DPL** — despite the name |
 | `like` | SQL wildcards — `%` (any sequence), `_` (one character) |
-| `matchesValue` | `*` wildcard; **no mid-value wildcards** |
-| `matchesPhrase` | `*` wildcard scoped to a token; **no mid-string wildcards** |
+| `matchesValue` | `*` wildcard, anywhere in the pattern |
+| `matchesPhrase` | `*` wildcard, anywhere within a token |
 | `contains`, `startsWith`, `endsWith` | No wildcards at all — plain substring |
 
 ```dql
@@ -438,6 +438,7 @@ data record(x = "x")
 - **`EOL`/`LF`, `CR`, `EOLWIN`/`WINEOL`** — line terminators.
 - **`CREDITCARD`** — validates the Luhn checksum across formats and encodings; a failed checksum yields `null`. This is the matcher behind PCI masking rules.
 - **`SMARTSCAPEID`** — Smartscape entity ID form.
+- **`UUIDSTRING`** — *"Matches valid Universally Unique Identifiers (UUIDs) in the standard 8-4-4-4-12 hexadecimal format"*. *(live-verified 12/14/2026)*
 
 > ⚠️ **There is no `EMAIL` matcher.** It is a natural guess and it is not real — `parse t, "EMAIL:mail"` fails with `Named pattern element 'EMAIL' is not valid`. *(live-verified)* Email extraction and masking must be hand-rolled from character classes and literals. Other plausible-sounding names that **do not exist**: `URI`, `URL`, `HEXNUM` (use `HEXINT`/`HEXLONG`), `IPPREFIX`, `HTTPMETHOD`, `DATETIME` (use `TIMESTAMP`/`TIME`), `LINE`, `CHAR`, `BYTE`, `BOM`.
 
@@ -450,6 +451,7 @@ data record(x = "x")
 > - <sub>[Key-value pairs (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-key-value-pairs)</sub>
 > - <sub>[Positional matchers (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-positional-matchers)</sub>
 > - <sub>[XML matchers (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/dpl-xml) — absent from the grammar table; reachable only by direct link</sub>
+> - <sub>[UUID numbers (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-uuid-numbers)</sub>
 > - <sub>**Tenant observation (07/20/2026; spot-checked 09/28/2026):** each name on the "does not exist" list was rejected with `Named pattern element '<name>' is not valid` when parsed against a live tenant (09/28 re-check: `URI`, `HEXNUM`, `DATETIME` rejected; `LD` as control parsed); no documentation page states the list</sub>
 
 ---
@@ -902,7 +904,7 @@ Two features worth knowing: patterns can be developed across **multiple tabs** f
 
 **Writing `.` and expecting a wildcard.** In DPL `'.'` is a literal period. `\d`, `\w`, and `\s` don't exist at all — they're syntax errors, not silent no-ops. *(live-verified)*
 
-**Assuming `matchesPattern` takes a regex.** Everything named `*Pattern` takes DPL. `like` takes SQL wildcards, `matchesValue` and `matchesPhrase` take a `*` glob with no mid-string support, and `contains` takes no wildcards at all. See § 3.6.
+**Assuming `matchesPattern` takes a regex.** Everything named `*Pattern` takes DPL. `like` takes SQL wildcards, `matchesValue` and `matchesPhrase` take a `*` glob that can appear anywhere in the pattern (within a token for `matchesPhrase`), and `contains` takes no wildcards at all. See § 3.6.
 
 **Assuming your masking language is portable.** OneAgent-side masking is regex; OpenPipeline-side masking is DPL. A rule written for one will not fire in the other. See § 3.5.
 

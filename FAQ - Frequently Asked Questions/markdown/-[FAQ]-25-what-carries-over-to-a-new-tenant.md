@@ -1,6 +1,6 @@
 # FAQ-25: What Actually Carries Over When We Migrate to a New Tenant?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 25 — What Carries Over to a New Tenant | **Created:** September 2026 | **Last Updated:** 12/11/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 25 — What Carries Over to a New Tenant | **Created:** September 2026 | **Last Updated:** 12/14/2026
 
 > **Applies to: Dynatrace SaaS as the target, from a SaaS or Managed source.**
 
@@ -122,7 +122,7 @@ The narrow `/api/config/v1` survivors are worth knowing precisely because they s
 | `/service/requestAttributes` | Yes |
 | `/service/customServices` | Yes |
 | `/service/conditionalNaming/*` | **No** |
-| `/calculatedMetrics/service` | **Verify** — listed as not surviving, but its API page is tagged *Latest Dynatrace* and documents enabling service metrics on Grail |
+| `/calculatedMetrics/service` | **Verify** — listed as not surviving, but its API reference documents enabling and disabling service metrics on Grail |
 | `/calculatedMetrics/mobile` | Yes |
 
 If you are rewriting a script anyway, point it at its Gen3 equivalent in the same pass. **M2S-06** carries the full repointing table, and **AUTOM-02** catalogs the replacements.
@@ -151,7 +151,7 @@ Two things to check before running it at scale. Rules whose conditions reference
 
 For anything beyond a one-off, prefer config-as-code over a bespoke script: the Terraform provider's [`dynatrace_request_naming`](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/request_naming) resource maps to this same endpoint, with [`dynatrace_request_namings`](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/request_namings) for ordering. Same effort, and the result is versioned rather than a migration-day artifact nobody can reproduce.
 
-> <sub>**Sources:** [Request naming API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/service-api/request-naming-api), [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — *"imports your Dynatrace Managed environment configuration"*, [dynatrace_request_naming (Terraform Registry)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/request_naming), [hub_extension_v2_config (Terraform provider, dynatrace-oss GitHub)](https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/docs/resources/hub_extension_v2_config.md) — *"manages monitoring configurations for Dynatrace Extensions 2.0"*; *"This type of cross-resource reference is **not automatically resolved or tracked** by this provider"*, [hub_extension_active_version (Terraform provider, dynatrace-oss GitHub)](https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/docs/resources/hub_extension_active_version.md) — *"covers activating a specific version of an Extension"*. [Service metrics API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/calculated-metrics/service-metrics) — *"Edit a metric on Grail Enable or disable a calculated service metric on Grail."* **Derived:** the rule-ordering caveat follows from naming rules being sequentially evaluated.</sub>
+> <sub>**Sources:** [Request naming API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/configuration-api/service-api/request-naming-api), [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant) — *"imports your Dynatrace Managed environment configuration"*, [dynatrace_request_naming (Terraform Registry)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/request_naming), [hub_extension_v2_config (Terraform provider, dynatrace-oss GitHub)](https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/docs/resources/hub_extension_v2_config.md) — *"manages monitoring configurations for Dynatrace Extensions 2.0"*; *"This type of cross-resource reference is **not automatically resolved or tracked** by this provider"*, [hub_extension_active_version (Terraform provider, dynatrace-oss GitHub)](https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/docs/resources/hub_extension_active_version.md) — *"covers activating a specific version of an Extension"*. [Service metric on Grail PUT (DT docs)](https://docs.dynatrace.com/latest/reference/api-config-v1/calculated-metrics/calculated-metrics-service-metrics-on-grail-metric-key-put) — *"Enables/Disables the specified calculated service metric on Grail"* **Derived:** the rule-ordering caveat follows from naming rules being sequentially evaluated.</sub>
 
 <a id="identity"></a>
 ## 4. Class 2 — Identity: Everything Gets a New ID

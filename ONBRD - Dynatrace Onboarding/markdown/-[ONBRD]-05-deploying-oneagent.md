@@ -1,6 +1,6 @@
 # ONBRD-05: Deploying OneAgent
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Getting Data Into Dynatrace
 OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.
@@ -223,6 +223,8 @@ Both code-level modes inject the same way: the Operator's webhook mutates each n
 > <sub>**Sources:** [Dynatrace Operator components (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/how-it-works/components/dynatrace-operator) — the webhook *"Attaches Init container to download (in case no CSI driver is used) and configure the code modules on Pod startup."*</sub>
 
 > **Note:** Classic Full-Stack is **not supported** in Latest Dynatrace environments or with a platform token: *"Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments."* Use Cloud Native Full-Stack. ([DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters))
+>
+> **Deprecated, with an end-of-life date:** *"Classic full-stack monitoring is deprecated because Dynatrace provides its OneAgent image only through the Dynatrace built-in registry, not through public registries."* *"End of Life (EoL): July 1, 2028. On this date, the Dynatrace built-in registry shuts down."* After that date, *"Classic full-stack deployments can no longer pull the OneAgent image."* ([End-of-life announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-life-announcements))
 
 ### Deployment Method: Helm vs Manifests
 

@@ -1,6 +1,6 @@
 # CLOUD-04: AWS Lambda & Serverless Monitoring
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/11/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -120,7 +120,7 @@ picking the wrong scheme, and worth separating before you debug either.
 
 ### List Monitored Lambda Functions
 
-> <sub>**Sources:** [Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail) — the `builtin:` → `dt.` transformation behind the classic key scheme, [Upgrade from classic to new cloud connections (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections) — *"Metric keys are unified to cloud.aws.<Service>.<Metric>.By.<Dimension> with a metric dimension dt.da.source == "aws-metric-poller" when using the new AWS connection."*, [AWS metric and entity mapping (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections/metric-and-entity-mapping-aws) — classic `builtin:cloud.aws.lambda.invocations` → new `cloud.aws.lambda.Invocations.By.FunctionName`, [CloudWatch Metric Streams (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams) — the classic streaming path's `cloud.aws.<service>` prefix. Key presence measured on the validation tenant 09/24/2026: 5 distinct new-connection keys, 0 classic keys; `dt.da.source` re-checked 11/11/2026.</sub>
+> <sub>**Sources:** [Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail) — the `builtin:` → `dt.` transformation behind the classic key scheme, [Upgrade from classic to new cloud connections (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections) — *"Metric keys are unified to cloud.aws.<Service>.<Metric>.By.<Dimension> with a metric dimension dt.da.source == "aws-metric-poller" when using the new AWS connection."*, [AWS metric and entity mapping file (DT docs)](https://docs.dynatrace.com/latest/public/metric-and-entity-mapping/aws.json) — classic `builtin:cloud.aws.lambda.invocations` → new `cloud.aws.lambda.Invocations.By.FunctionName`, [CloudWatch Metric Streams (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams) — the classic streaming path's `cloud.aws.<service>` prefix. Key presence measured on the validation tenant 09/24/2026: 5 distinct new-connection keys, 0 classic keys; `dt.da.source` re-checked 11/11/2026.</sub>
 
 ```dql
 // List all monitored Lambda functions with runtime and code size
@@ -193,6 +193,10 @@ Cold starts occur when Lambda creates a new execution environment. They add late
 Init duration is not a CloudWatch metric: AWS's Lambda metric list has none. Lambda writes `Init Duration` into the function's log output instead — the `REPORT` line, and the `INIT_REPORT` line that Lambda emits when the init phase fails (and always with SnapStart or provisioned concurrency). With Dynatrace Lambda Layer, you can detect cold starts from spans.
 
 > <sub>**Sources:** [Types of metrics for Lambda functions (AWS docs)](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html), [Lambda execution environment lifecycle (AWS docs)](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html) — *"If the Init phase is successful, Lambda doesn't emit the INIT_REPORT log unless SnapStart or provisioned concurrency is enabled."*, [Configure VPC access (AWS docs)](https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html) — *"The Lambda service creates and manages these ENIs automatically when you attach your function to a VPC."* and *"For new functions, while Lambda is creating a Hyperplane ENI, your function remains in the Pending state and you can't invoke it."*, [Lambda SnapStart (AWS docs)](https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html) — *"Use SnapStart to reduce this latency from several seconds to as low as sub-second, in optimal scenarios."* **Derived:** the VPC row's "at attach time, not per invocation" follows from the two VPC quotes.</sub>
+
+> **Services app view for functions (SaaS 1.352).** *"**Services** now adapts to serverless functions, such as AWS Lambda functions, instead of showing them in an HTTP-only view."* For functions, *"Cold start rate, duration, and failures appear alongside them."* SaaS 1.352 rolls out in stages from December 1, 2026. Verify it has reached your tenant; until then, the DQL in this notebook remains the working path.
+>
+> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"Rollout start: December 1, 2026"*, *"now adapts to serverless functions, such as AWS Lambda functions, instead of showing them in an HTTP-only view"* and *"Cold start rate, duration, and failures appear alongside them."*</sub>
 
 ```dql
 // Detect Lambda cold starts from spans (init phase)
@@ -395,7 +399,7 @@ With the Dynatrace Lambda Layer, traces propagate through API Gateway into Lambd
 | API Gateway | Forwards `x-dynatrace`, `traceparent`, `tracestate` to Lambda (Lambda proxy integration) |
 | Lambda function | The Dynatrace Lambda Layer creates the function span and links the parent |
 | DynamoDB / SQS / … | Outgoing calls traced where the runtime's sensor supports them |
-| Non-proxy integration | Prevents tracing calls from other monitored applications and RUM detection unless a custom mapping template forwards `x-dynatrace`, `traceparent`, `tracestate`, `x-dtc` and `x-forwarded-for` |
+| Non-proxy integration | Prevents tracing calls from other monitored applications and RUM detection unless a custom mapping template forwards `x-dynatrace`, `traceparent`, `tracestate`, `x-dtc`, `referer`, `host`, `x-forwarded-proto`, `x-forwarded-for` and `x-forwarded-port` |
 For environments where SVG doesn't render
 -->
 

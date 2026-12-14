@@ -1,6 +1,6 @@
 # FAQ-01: Why you need a good Host Group naming strategy
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 01 — Host Group Naming Strategy | **Created:** May 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 01 — Host Group Naming Strategy | **Created:** May 2026 | **Last Updated:** 12/14/2026
 
 > **Applies to: Dynatrace SaaS.** Written for the latest Dynatrace, where host-group dimensions belong in primary Grail tags.
 
@@ -350,7 +350,7 @@ The multi-part patterns (`<env>-<bu>-<app>`, the compliance suffix) are sound on
 
 ### Host Groups and Primary Tags
 
-Dynatrace now describes packing several attributes into the host-group name as the Classic pattern: *"A common pattern in Dynatrace Classic was to encode organizational context directly in the host group name, for example, onprem_billing_prod"*, where *"the individual attributes embedded in the name, such as environment, application, and team, were not possible to query as separate fields."* On Latest Dynatrace those dimensions belong in primary Grail tags, and SaaS 1.347 replaced the Infrastructure app's Datacenter grouping with them: *"the prior Datacenter concept has been removed from the app in favor of using Primary Tags, which gives you more flexibility in host grouping."*
+Dynatrace now describes packing several attributes into the host-group name as the Classic pattern: *"A common pattern in Dynatrace Classic was to encode organizational context directly in the host group name, for example, onprem_billing_prod"*, where *"the individual attributes embedded in the name, such as environment, application, and team, were not possible to query as separate fields."* On Latest Dynatrace those dimensions belong in primary Grail tags, and SaaS 1.347 replaced the Infrastructure app's Datacenter grouping with them: *"the prior Datacenter concept has been removed from the app in favor of using Primary Grail fields and tags, which gives you more flexibility in host grouping."*
 
 The practical split:
 
