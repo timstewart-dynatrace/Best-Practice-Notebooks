@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-02: OpenPipeline Migration Guide: Part 2</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Architecture &amp; Key Concepts</h2>
 <hr />
@@ -532,8 +532,8 @@ Result: All DEBUG logs are dropped before storage
 </tr>
 <tr>
 <td><code>DATA</code></td>
-<td>Any data (greedy)</td>
-<td>Consumes remaining text</td>
+<td>Multi-line data (shortest match)</td>
+<td>Any characters, line breaks included, up to the next matcher</td>
 </tr>
 <tr>
 <td><code>SPACE</code></td>
@@ -605,7 +605,7 @@ Result: All DEBUG logs are dropped before storage
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-time-date">DPL time and date (DT docs)</a> — <code>ISO8601</code>. Timestamp and quantifier results run with <code>data record(...)</code> on 10/30/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-time-date">DPL time and date (DT docs)</a> — <code>ISO8601</code>. <a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings">Lines and strings (DT docs)</a> — <code>DATA</code>: <em>&quot;Matches any characters until the next non-optional matcher of pattern expression.&quot;</em> <code>data record(content=&quot;a,b,c&quot;) | parse content, &quot;DATA:d ','&quot;</code> returns <code>d = &quot;a&quot;</code> (run 12/14/2026). Timestamp and quantifier results run with <code>data record(...)</code> on 10/30/2026.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Quantifier caveat:</strong> <code>{n,m}</code> is not universal. <code>INT</code> accepts only <code>*</code> and <code>+</code> —
@@ -800,7 +800,7 @@ Result: All DEBUG logs are dropped before storage
 <tbody>
 <tr>
 <td><strong>Logs</strong></td>
-<td>Ingest time minus the log age limit: 72 hours for environments created after <strong>SaaS 1.348</strong>; 24 hours for older environments unless Dynatrace Support raises it to 72 on request</td>
+<td>Ingest time minus the log age limit: 72 hours for environments created on or after the <strong>SaaS 1.348</strong> release (2026-10-15); 24 hours for older environments unless Dynatrace Support raises it to 72 on request</td>
 <td><strong>Adjusted</strong> to ingest time + 10 min</td>
 </tr>
 <tr>

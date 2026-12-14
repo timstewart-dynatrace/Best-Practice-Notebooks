@@ -1,6 +1,6 @@
 # OPMIG-09: Troubleshooting & Validation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 > **Level:** Intermediate  
 > **Prerequisites:** OPMIG-01 through OPMIG-08  
 > **Estimated Time:** 45 minutes  
@@ -46,7 +46,7 @@ By the end of this notebook, you will be able to:
 |-------------|---------|
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and active OpenPipeline pipelines — Managed is not covered by this series |
 | **Permissions** | `settings:objects:read` (OpenPipeline configuration), `storage:logs:read`, `storage:system:read` (Log Module events), `storage:buckets:read`, plus `storage:metrics:read` for the `timeseries` query |
-| **API Access** | `logs.read` token scope |
+| **API Access** | `settings.read` and `settings.write` token scopes (Settings API calls in Emergency Rollback Procedures) |
 | **Knowledge** | OPMIG-01 through OPMIG-08; at least one active pipeline configured |
 
 ---

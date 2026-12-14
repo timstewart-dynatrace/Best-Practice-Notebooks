@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-08: Step 8 — Expand: Adopt New SaaS Capabilities</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <p>With the migration complete and integrations reconnected, the real value of moving to SaaS begins. Dynatrace SaaS includes an entire generation of capabilities that were never available in Managed — Grail, Notebooks, OpenPipeline, Dynatrace Assist, AppEngine, and AutomationEngine. This notebook provides a structured approach to adopting each capability, with a recommended timeline that avoids overwhelming teams while ensuring steady progress.</p>
 <blockquote>
@@ -349,9 +349,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <pre><code class="language-dql">// Cross-data-type analysis: top services by error log volume
 // Logs carry the service entity when OneAgent enriches them — no join needed
 // status == &quot;ERROR&quot; also counts SEVERE/FATAL levels that loglevel == &quot;ERROR&quot; misses
+// dt.smartscape.service is the stable service field; dt.entity.service is deprecated
 fetch logs, from:-1h
-| filter status == &quot;ERROR&quot; and isNotNull(dt.entity.service)
-| summarize errorCount = count(), by:{dt.entity.service}
+| filter status == &quot;ERROR&quot; and isNotNull(dt.smartscape.service)
+| summarize errorCount = count(), by:{dt.smartscape.service}
 | sort errorCount desc
 | limit 10
 </code></pre>

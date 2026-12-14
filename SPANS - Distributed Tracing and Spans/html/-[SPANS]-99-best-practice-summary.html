@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <p>Recommended starting settings for distributed tracing and span analysis. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -390,7 +390,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Use <code>makeTimeseries</code> for dashboard charts</td>
-<td><code>makeTimeseries {requests = count(), errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)}, interval:5m</code></td>
+<td><code>makeTimeseries {requests = count(default: 0), errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500, default: 0)}, interval:5m</code></td>
 <td>Recommended</td>
 </tr>
 <tr>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-04: Cross-Platform Frameworks</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Cross-platform frameworks like Flutter and React Native let teams ship to iOS and Android from a single codebase. Dynatrace provides dedicated plugins for these frameworks that bridge into the native mobile SDKs, giving you auto-instrumentation, crash reporting, and custom action tracking without writing platform-specific monitoring code. (Session Replay for Flutter and React Native is available as a preview on Latest Dynatrace with DPS licensing; it is not available for Cordova, Xamarin or .NET MAUI -- see MOBL-08.)</p>
@@ -283,7 +283,7 @@ For environments where SVG doesn't render
 <h3>Step 1: Add the Dependency</h3>
 <p>In <code>pubspec.yaml</code>:</p>
 <pre><code class="language-yaml">dependencies:
-  dynatrace_flutter_plugin: ^3.349.1   # current release on pub.dev, 10/29/2026
+  dynatrace_flutter_plugin: ^3.351.1   # current release on pub.dev, 12/14/2026
 </code></pre>
 <p>Run <code>flutter pub get</code> to install the plugin.</p>
 <h3>Step 2: Get and Apply the Configuration File</h3>
@@ -492,10 +492,10 @@ smartscapeNodes &quot;FRONTEND&quot;
 <p><strong>Correction (10/02/2026).</strong> Earlier revisions showed a <code>sourceMap: { android: true, ios: true }</code> option in <code>dynatrace.config.js</code> and a <code>POST /api/v2/rum/sourcemap</code> upload endpoint. Neither exists — the plugin README has no such option and points to the symbol-file upload instead.</p>
 </blockquote>
 <blockquote>
-<p><strong>Note:</strong> Flutter crashes are symbolicated with the native artifacts — dSYM symbol extract files (iOS) and R8/ProGuard mapping files (Android), see MOBL-03 §6.</p>
+<p><strong>Note (Flutter):</strong> iOS symbol extract files and Android R8/ProGuard mapping files (MOBL-03 §6) do not cover obfuscated Dart code: <em>&quot;Flutter release builds obfuscate Dart code by default, which previously left crash stack traces unreadable and forced you to run the Dart symbolizer locally against the exact build that produced the crash.&quot;</em> SaaS 1.353 (rollout planned from 12/14/2026, staged by tenant; verify it has reached yours before relying on it) adds server-side symbolication in Error Inspector: <em>&quot;To enable symbolication, upload the Dart symbol files generated during your obfuscated release build and associate them with your app version.&quot;</em> Until then, running the Dart symbolizer locally against the build that crashed remains the working path.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/analyze-and-use/upload-and-manage-symbol-files">Upload and manage symbol files (DT docs)</a> — <em>&quot;The Dynatrace platform lets you manage Android mapping files, iOS or tvOS symbol extract files and React Native source maps&quot;</em>, <em>&quot;For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB.&quot;</em>; <a href="https://www.npmjs.com/package/@dynatrace/react-native-plugin">@dynatrace/react-native-plugin README (npm)</a> — <em>&quot;Once generated, upload your sourcemaps to Dynatrace.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/analyze-and-use/upload-and-manage-symbol-files">Upload and manage symbol files (DT docs)</a> — <em>&quot;The Dynatrace platform lets you manage Android mapping files, iOS or tvOS symbol extract files and React Native source maps&quot;</em>, <em>&quot;For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB.&quot;</em>; <a href="https://www.npmjs.com/package/@dynatrace/react-native-plugin">@dynatrace/react-native-plugin README (npm)</a> — <em>&quot;Once generated, upload your sourcemaps to Dynatrace.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">What's new in Dynatrace SaaS 1.353 (DT docs)</a> (Flutter note) — <em>&quot;Rollout start: December 14, 2026 (planned)&quot;</em>, plus the two quotes above.</sub></p>
 </blockquote>
 <h3>Event Volume by Application</h3>
 <p>Check the volume of mobile events flowing into Dynatrace, grouped by application (<code>frontend.name</code>) in the Grail <code>user.events</code> store, with one count per event type taken from the <code>characteristics.has_*</code> flags. This helps confirm that your cross-platform instrumentation is actively reporting data. The flags can overlap (a failed request is both a request and an error), so the columns need not add up to the total.</p>

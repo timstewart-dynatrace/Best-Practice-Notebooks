@@ -1,6 +1,6 @@
 # SPANS-08: Cost-Efficient DQL Queries
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Optimizing Span Queries for Performance and Cost Efficiency
 This notebook covers best practices for writing cost-efficient DQL queries, minimizing query consumption while maintaining effective observability.
@@ -229,7 +229,7 @@ fetch spans, from:-15m
 // Narrow time range for troubleshooting specific incident
 fetch spans, from:-30m
 | filter span.kind == "server"
-| filter span.status_code == "error"
+| filter span.status_code == "error" or http.response.status_code >= 500
 | fields start_time, dt.service.name, span.name, span.status_message
 | sort start_time desc
 | limit 100
@@ -369,7 +369,7 @@ fetch spans, from:-1h, bucket: {"default_spans"}   // use your own bucket names
 // Fast targeted query for debugging
 fetch spans, from:-30m, bucket: {"default_spans"}   // use your own bucket names
 | filter span.kind == "server"
-| filter span.status_code == "error"
+| filter span.status_code == "error" or http.response.status_code >= 500
 | fields start_time,
          dt.service.name,
          span.name,

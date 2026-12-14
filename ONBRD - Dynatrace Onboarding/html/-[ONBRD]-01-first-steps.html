@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-01: Getting Started: Your First Steps in Dynatrace</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Finding Your Way Around</h2>
 <p>Welcome to Dynatrace. This notebook helps you get oriented in your new environment—where to find things, how to navigate, and what to do first.</p>
@@ -341,7 +341,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="checking-whats-already-there"></a></p>
 <h2>5. Checking What's Already There</h2>
 <p>Before deploying OneAgent, check if any data is already flowing. Run these queries to see what exists in your environment.</p>
-<pre><code class="language-dql">// Count entities by type - see what's been discovered
+<pre><code class="language-dql">// Count discovered hosts - see what's been discovered
 fetch dt.entity.host, from:-7d
 | summarize host_count = count()
 

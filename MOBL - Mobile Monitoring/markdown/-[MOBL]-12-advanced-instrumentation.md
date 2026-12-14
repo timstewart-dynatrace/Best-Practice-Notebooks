@@ -1,6 +1,6 @@
 # MOBL-12: Advanced Instrumentation & Optimization
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 12/10/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -460,7 +460,7 @@ Congratulations on completing all 12 notebooks in the **MOBL (Mobile Monitoring)
 | Notebook | Title | Focus |
 |----------|-------|-------|
 | **MOBL-01** | Mobile Monitoring Fundamentals | Architecture, platforms, entity types, beacon data flow |
-| **MOBL-02** | iOS SDK Setup (Swift & SwiftUI) | SPM/CocoaPods integration, Info.plist, DTSwiftInstrumentor |
+| **MOBL-02** | iOS SDK Setup (Swift & SwiftUI) | SPM integration, Info.plist, DTSwiftInstrumentor |
 | **MOBL-03** | Android SDK Setup (Kotlin & Jetpack Compose) | Top-level Gradle plugin, variant configurations, Compose |
 | **MOBL-04** | Cross-Platform Frameworks | Flutter, React Native, Cordova, .NET MAUI (Xamarin end of support) |
 | **MOBL-05** | User Action Tracking | Auto and custom actions, rage taps, action queries |

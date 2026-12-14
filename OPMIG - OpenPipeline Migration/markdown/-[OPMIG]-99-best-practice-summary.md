@@ -1,6 +1,6 @@
 # OPMIG-99: Best Practice Summary
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -168,7 +168,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | Max record size | Request payload max 10 MB per configuration scope; record max 16 MB after processing — exceeding = rejected/dropped | Critical |
-| Timestamp window | Logs: 72h past for environments created in SaaS 1.348+, 24h for older ones (72h on request). Metrics, Davis events and security events: 1h past. Future timestamps >10 min are **adjusted** to ingest time + 10 min, not dropped (spans excepted) | Critical |
+| Timestamp window | Logs: 72h past for environments created in SaaS 1.348+, 24h for older ones (72h on request). Metrics, Davis events and security events: 1h past. Future timestamps >10 min are **adjusted** to ingest time + 10 min, not dropped (spans and user events excepted) | Critical |
 | Max fields per record | Logs: 5 levels of nested objects, 500 attributes per record, 32 KB per log attribute. 32 values per attribute | Recommended |
 | Rate limits | Log Ingest API: no rate on its API page; retry a `429` with exponential backoff. OTLP: 1,000 req/min. Config API: 100 req/min (OTLP and Config API figures not on the limits page — verify) | Recommended |
 

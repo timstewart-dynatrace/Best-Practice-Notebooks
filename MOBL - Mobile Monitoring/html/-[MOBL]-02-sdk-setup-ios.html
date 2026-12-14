@@ -148,10 +148,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-02: iOS SDK Setup (Swift &amp; SwiftUI)</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>This notebook walks through setting up the <strong>Dynatrace Mobile RUM SDK</strong> for iOS applications using <strong>Swift Package Manager (SPM)</strong> or <strong>CocoaPods</strong>. You will learn how to create a mobile app configuration in Dynatrace, install and configure the SDK, instrument both UIKit and SwiftUI views, and verify that session and action data is flowing into your Dynatrace environment.</p>
+<p>This notebook walks through setting up the <strong>Dynatrace Mobile RUM SDK</strong> for iOS applications using <strong>Swift Package Manager (SPM)</strong>. You will learn how to create a mobile app configuration in Dynatrace, install and configure the SDK, instrument both UIKit and SwiftUI views, and verify that session and action data is flowing into your Dynatrace environment.</p>
 <p>The Dynatrace iOS SDK provides:</p>
 <ul>
 <li><strong>Automatic user-action detection</strong> for UIKit view controllers, navigation, and network requests</li>
@@ -236,8 +236,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p><a id="installing-sdk"></a></p>
 <h2>2. Installing the SDK</h2>
-<p>The Dynatrace iOS SDK can be installed via <strong>Swift Package Manager (SPM)</strong> or <strong>CocoaPods</strong>. Choose the method that fits your project's dependency management.</p>
-<h3>Option A: Swift Package Manager (Recommended)</h3>
+<p>Install the Dynatrace iOS SDK with <strong>Swift Package Manager (SPM)</strong>. A manual setup is also documented; CocoaPods is deprecated (see below).</p>
+<h3>Swift Package Manager (Recommended)</h3>
 <p>SPM is Apple's native dependency manager and requires no additional tooling.</p>
 <p><strong>In Xcode:</strong></p>
 <ol>
@@ -252,21 +252,10 @@ dependencies: [
 ]
 </code></pre>
 <p>The repository is <code>github.com/Dynatrace/swift-mobile-sdk</code> (tags follow the agent version, for example <code>8.347.1</code>).</p>
-<h3>Option B: CocoaPods</h3>
-<p>If your project uses CocoaPods, add the Dynatrace pod to your <code>Podfile</code>:</p>
-<pre><code class="language-ruby"># Podfile
-platform :ios, '15.0'
-use_frameworks!
-
-target 'MyApp' do
-  pod 'Dynatrace', '~&gt; 8.0'
-end
-</code></pre>
-<p>Then run:</p>
-<pre><code class="language-bash">pod install
-</code></pre>
+<h3>CocoaPods (deprecated)</h3>
+<p><em>&quot;CocoaPods is deprecated. The CocoaPods Specs repository is read-only as of December 2026, so Dynatrace no longer publishes new versions of OneAgent for iOS to CocoaPods, including hotfixes and critical updates.&quot;</em> If your app still uses the Dynatrace pod, migrate it to Swift Package Manager.</p>
 <blockquote>
-<p><strong>Note:</strong> After installing via CocoaPods, always open the <code>.xcworkspace</code> file (not <code>.xcodeproj</code>) for subsequent builds.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/dynatrace-auto-instrumentation-for-ios">dynatrace-auto-instrumentation-for-ios (DT docs)</a> — <em>&quot;CocoaPods is deprecated. The CocoaPods Specs repository is read-only as of December 2026, so Dynatrace no longer publishes new versions of OneAgent for iOS to CocoaPods, including hotfixes and critical updates.&quot;</em>, <em>&quot;If your app still uses CocoaPods, migrate to Swift Package Manager&quot;</em>, <em>&quot;Swift Package Manager is the recommended option&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="configuring-plist"></a></p>
 <h2>3. Configuring Info.plist</h2>
@@ -586,7 +575,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <p>In this notebook you learned how to:</p>
 <ul>
 <li><strong>Create a mobile app configuration</strong> in Dynatrace and obtain the Application ID and Beacon URL</li>
-<li><strong>Install the Dynatrace iOS SDK</strong> via Swift Package Manager or CocoaPods</li>
+<li><strong>Install the Dynatrace iOS SDK</strong> via Swift Package Manager</li>
 <li><strong>Configure <code>Info.plist</code></strong> for auto-start, crash reporting, and beacon communication</li>
 <li><strong>Leverage auto-instrumentation</strong> for UIKit view controllers, navigation, and network requests</li>
 <li><strong>Instrument SwiftUI controls</strong> at build time with the Dynatrace SwiftUI instrumentor (<code>DTSwiftInstrumentor</code>)</li>

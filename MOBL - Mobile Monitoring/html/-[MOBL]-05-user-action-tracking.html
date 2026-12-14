@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-05: User Action Tracking</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>User actions are the foundation of mobile Real User Monitoring (RUM) in Dynatrace. Every tap, swipe, app launch, and custom interaction is captured as a <strong>user action</strong> — a discrete, measurable event that reveals how users interact with your mobile application. This notebook explores how Dynatrace captures these interactions, from auto-detected taps and navigation events to custom actions you instrument yourself. You will also learn about rage tap detection (a key frustration signal) and how to query action data with DQL for performance analysis and optimization.</p>
@@ -278,7 +278,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Note:</strong> The exact set of auto-detected action types varies by platform and UI framework. See the next section for a detailed compatibility matrix.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <strong>Dictionary:</strong> <code>interaction.type</code> (<code>experimental</code>), read 11/30/2026 — <em>&quot;Mobile is limited to <code>touch</code>, <code>gesture</code>, and <code>rotation</code>; all other values are web only.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <strong>Dictionary:</strong> <code>interaction.type</code> (<code>experimental</code>), read 11/30/2026; <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-user-actions">user-events-user-actions (DT docs)</a> — <em>&quot;Mobile is limited to <code>touch</code>, <code>gesture</code>, and <code>rotation</code>; all other values are web only.&quot;</em></sub></p>
 </blockquote>
 <p><a id="auto-detected-actions"></a></p>
 <h2>2. Auto-Detected Actions</h2>
@@ -480,7 +480,7 @@ action.leaveAction();
 <h2>6. Querying Actions with DQL</h2>
 <p>Mobile user-action data is stored in the Grail <strong><code>user.events</code></strong> store, one record per event, with <code>characteristics.has_user_action</code> marking user actions and <code>in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;})</code> separating mobile from web events (MOBL-10 §1). Session-level data (one record per session) is in <strong><code>user.sessions</code></strong>. The useful action fields are <code>frontend.name</code> (the app), <code>ui_element.detected_name</code> (the control), <code>interaction.type</code>, and <code>duration</code> (a duration value, so compare it with <code>duration &gt; 2s</code>, not a number).</p>
 <blockquote>
-<p><strong>Correction (09/28/2026).</strong> Earlier revisions queried mobile actions from <code>bizevents</code> with <code>event.provider == &quot;www.dynatrace.com/mobile&quot;</code> and <code>useraction.*</code> fields. That data model does not exist: every such query ran without error and returned zero rows. All queries in this notebook now read <code>user.events</code>. <code>sendBizEvent()</code> payloads (MOBL-12 §2) are the one mobile data type that does land in <code>bizevents</code>.</p>
+<p><strong>Correction (09/28/2026).</strong> Earlier revisions queried mobile actions from <code>bizevents</code> with <code>event.provider == &quot;www.dynatrace.com/mobile&quot;</code> and <code>useraction.*</code> fields. That data model does not exist: every such query ran without error and returned zero rows. All queries in this notebook now read <code>user.events</code>. <code>sendBizEvent()</code> payloads (MOBL-12 §1) are the one mobile data type that does land in <code>bizevents</code>.</p>
 </blockquote>
 <h3>6.1 Recent User Actions</h3>
 <p>Retrieve the most recent user actions across all monitored mobile applications to see what users are doing right now.</p>

@@ -1,6 +1,6 @@
 # SPANS-02: Querying Spans with DQL
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Mastering Span Queries in Dynatrace
 This notebook covers essential techniques for querying and filtering span data to find exactly what you need. You'll learn to filter by service, operation, and attributes to quickly locate relevant traces.
@@ -190,9 +190,11 @@ fetch spans, from:-1h
 
 > **Following on (SaaS 1.347 — staged rollout from 09/16/2026): those derived routes now participate in matching.** Calculated `http.route` values are included in URL path pattern-matching conditions, so a request-naming or service-detection rule written against a URL path can now match on a route that OneAgent never sent. Combined with the 1.346 derivation above, a rule that matched nothing while endpoints collapsed to `/*` can start matching without anyone editing it — review URL path pattern conditions for intended behaviour rather than assuming they are inert.
 
+> **Also in SaaS 1.347 (staged rollout from 09/16/2026): derived routes keep volatile segments as typed placeholders.** For customers using URL truncation (Service Detection v2, or Service Detection v1 with enhanced endpoint naming enabled), verbatim: *"volatile segments are no longer dropped. Instead, they’re replaced with typed placeholders, and path processing continues for the full path"* — `{id}` for a numeric or ID segment, `{token}` for a hex or token segment. A route that used to be truncated at its first volatile segment now runs its full length, so a filter or dashboard written against the truncated form stops matching. The Enhanced endpoints for SDv1 page still describes the earlier truncation, including the `/*` fallback when the first segment is volatile. Verify which form your tenant produces by grouping derived routes (`supportability.is_http_route_derived == true`) by `http.route`; until 1.347 reaches your tenant, the truncating behaviour above is what you will observe.
+
 **Services not affected:** external services, background activity, queue listeners, key-value stores — Enhanced Endpoints does not create endpoints for these.
 
-> <sub>**Dictionary:** `endpoint.name` (`stable`), read 10/02/2026; `supportability.is_http_route_derived` (`experimental`), read 11/23/2026. **Sources:** [Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — the derived `http.route` change quoted above; [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"URL path pattern matching conditions now also consider calculated HTTP.route values, correcting a previous inconsistency where these values were ignored."*</sub>
+> <sub>**Dictionary:** `endpoint.name` (`stable`), read 10/02/2026; `supportability.is_http_route_derived` (`experimental`), read 11/23/2026. **Sources:** [Enhanced endpoints for SDv1 (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1), [What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — the derived `http.route` change quoted above; [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"URL path pattern matching conditions now also consider calculated HTTP.route values, correcting a previous inconsistency where these values were ignored."*, and the endpoint-naming change for volatile segments quoted above.</sub>
 
 ---
 
@@ -207,6 +209,10 @@ DQL provides several string matching functions:
 | `endsWith(field, "text")` | Suffix match | `endsWith(url.path, ".json")` |
 | `matchesPhrase(field, "pattern")` | Wildcard pattern | `matchesPhrase(span.name, "GET /api/*")` |
 | `in(field, {"a", "b"})` | Multiple values | `in(span.kind, {"server", "client"})` |
+
+`contains`, `startsWith` and `endsWith` are case-sensitive by default: `contains(span.name, "checkout")` does not match `CheckoutService`. Add `caseSensitive: false` when you do not know the casing. `matchesPhrase` and `matchesValue` are case-insensitive by default.
+
+> <sub>**Sources:** [String functions (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/string-functions) — *"All string matching functions are case sensitive per default."*; `contains`: *"Whether the search should be done in a case sensitive way. The default value is true."*; `matchesPhrase` / `matchesValue`: *"Whether the match should be done case sensitive (default: false)."*</sub>
 
 ```dql
 // Contains - partial match anywhere in the string
@@ -398,20 +404,21 @@ fetch spans, from:-1h
 
 **OneAgent 1.343+.** OneAgent 1.343 (released 07/28/2026) adds **gRPC status-code support for .NET**. Rollout is **per fleet, not per tenant** — the tenant version is not the agent version, and agent fleets routinely lag a sprint or more. **Confirm the OneAgent version on the hosts concerned** before you build alerting on `rpc.grpc.status_code` for .NET services.
 
-Until 1.343 reaches those hosts, .NET gRPC spans are **still captured** — you filter on `span.status_code` and the `rpc.*` attributes above, exactly as this section shows. What is missing is only the gRPC-specific status code. So on a mixed fleet, treat a null `rpc.grpc.status_code` as "not yet instrumented on this host", not as a healthy call: `0` means `OK`, and null means you do not know.
+Until 1.343 reaches those hosts, .NET gRPC spans are **still captured** — you filter on `span.status_code` and the `rpc.*` attributes above, exactly as this section shows. What is missing is only the gRPC-specific status code. So treat a null `rpc.grpc.status_code` as "not captured", not as a healthy call: `0` means `OK`, and null means you do not know. On .NET, a null can mean OneAgent 1.343 has not reached the host. The release note names .NET only, so on other runtimes a current OneAgent may not set the field at all: on the validation tenant, Go OneAgent 1.347 set it on none of 2,487,881 gRPC spans in 24 hours (12/14/2026), while OTLP-ingested gRPC spans on the same tenant carried it during the preceding 7 days.
 
 The query below separates those two populations so you can see which is which.
 
 > <sub>**Sources:** [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — *"Rollout start: July 28, 2026"*; *"Support for .NET applications now includes the gRPC status code in traces."*</sub>
 
 ```dql
-// gRPC status-code coverage: populated vs. not-yet-instrumented.
+// gRPC status-code coverage: populated vs. not captured.
 // A null rpc.grpc.status_code is NOT a healthy call — it means the gRPC-specific code
-// was not populated. Check the OneAgent version on the reporting host.
+// was not populated. On .NET, check the OneAgent version on the reporting host
+// (1.343+); other runtimes may not set it at all.
 //
 // Case-insensitive rpc.system match for the reason given in the previous cell.
 // Live-verified 07/30/2026: of 118,380 gRPC spans in one hour, only 11 carried
-// rpc.grpc.status_code — so on a real fleet the "not yet instrumented" population is
+// rpc.grpc.status_code — so on a real fleet the "not captured" population is
 // the overwhelming majority, and reading null as OK would be badly wrong.
 fetch spans, from:-1h
 | filter matchesValue(rpc.system, "grpc")
@@ -564,7 +571,7 @@ fetch spans, from:-1h
 ```dql
 // Find error spans for specific services and operations
 fetch spans, from:-1h
-| filter span.status_code == "error"
+| filter (span.status_code == "error" or http.response.status_code >= 500)
       and in(dt.service.name, {"payment", "checkout"})
       and span.kind == "server"
 | fieldsAdd duration_ms = duration / 1ms

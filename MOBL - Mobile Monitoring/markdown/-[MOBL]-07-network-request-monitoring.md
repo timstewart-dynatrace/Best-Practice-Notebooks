@@ -1,6 +1,6 @@
 # MOBL-07: Network Request Monitoring
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 12/08/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -67,7 +67,7 @@ For each intercepted network request, the SDK captures:
 | **URL** | Full request URL (query parameters may be redacted based on privacy settings) |
 | **HTTP Method** | GET, POST, PUT, DELETE, PATCH, etc. |
 | **Status Code** | HTTP response status code (200, 404, 500, etc.) |
-| **Request / Response Size** | Body sizes in bytes (`http.request.body.size`, `http.response.body.size`) where the agent reports them |
+| **Request / Response Size** | Estimated bytes sent and received, headers included (`request.bytes_sent`, `request.bytes_received`) |
 | **Duration** | Total time from request initiation to response completion |
 | **Connection Type** | Network connection type at the time of the request (WiFi, LTE, 5G, etc.) |
 
@@ -119,7 +119,7 @@ Connection type is stored alongside each network request event, enabling you to:
 
 A single network request goes through multiple phases, each of which can contribute to perceived latency. This section is a **diagnostic framework**, not a list of captured fields: a mobile request event reports the overall `duration`, status and sizes. The phase-level timings in the `rum_request` model come from the browser's W3C Resource Timing API (`characteristics.has_w3c_resource_timings`) and apply to web frontends. For a slow mobile request, compare `duration` across connection types (Section 2) and follow the backend trace (Section 4) to separate network time from server time.
 
-> <sub>**Dictionary:** model `rum_request` (`user.events`) lists `characteristics.has_w3c_resource_timings`, `characteristics.has_w3c_navigation_timings`, `http.request.method`, `http.response.status_code` — no DNS/TCP/TLS phase fields; `network.connection.type` (`experimental`); `http.response.body.size` (`stable`), read 10/02/2026.</sub>
+> <sub>**Dictionary:** model `rum_request` (`user.events`) lists `characteristics.has_w3c_resource_timings`, `characteristics.has_w3c_navigation_timings`, `http.request.method`, `http.response.status_code` — no DNS/TCP/TLS phase fields; `network.connection.type` (`experimental`), read 10/02/2026. **Sources:** [user-events-requests (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-requests) — the "Request for mobile frontends" model lists `request.bytes_received` (`stable`): *"The estimated number of encoded/compressed bytes received for the request. This includes the response header fields plus the response payload body."*, and `request.bytes_sent`, with no `http.*.body.size` field.</sub>
 
 ### Timing Phases
 

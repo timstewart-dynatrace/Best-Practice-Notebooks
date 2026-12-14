@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-07: Network Request Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every mobile app depends on the network. Whether it is fetching user profiles, loading product catalogs, or submitting orders, HTTP(S) requests are the lifeline between a mobile frontend and its backend services. Dynatrace automatically captures these network requests from instrumented mobile apps, providing deep visibility into:</p>
@@ -280,7 +280,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Request / Response Size</strong></td>
-<td>Body sizes in bytes (<code>http.request.body.size</code>, <code>http.response.body.size</code>) where the agent reports them</td>
+<td>Estimated bytes sent and received, headers included (<code>request.bytes_sent</code>, <code>request.bytes_received</code>)</td>
 </tr>
 <tr>
 <td><strong>Duration</strong></td>
@@ -352,7 +352,7 @@ For environments where SVG doesn't render
 <h2>3. Request Timing Breakdown</h2>
 <p>A single network request goes through multiple phases, each of which can contribute to perceived latency. This section is a <strong>diagnostic framework</strong>, not a list of captured fields: a mobile request event reports the overall <code>duration</code>, status and sizes. The phase-level timings in the <code>rum_request</code> model come from the browser's W3C Resource Timing API (<code>characteristics.has_w3c_resource_timings</code>) and apply to web frontends. For a slow mobile request, compare <code>duration</code> across connection types (Section 2) and follow the backend trace (Section 4) to separate network time from server time.</p>
 <blockquote>
-<p><sub><strong>Dictionary:</strong> model <code>rum_request</code> (<code>user.events</code>) lists <code>characteristics.has_w3c_resource_timings</code>, <code>characteristics.has_w3c_navigation_timings</code>, <code>http.request.method</code>, <code>http.response.status_code</code> — no DNS/TCP/TLS phase fields; <code>network.connection.type</code> (<code>experimental</code>); <code>http.response.body.size</code> (<code>stable</code>), read 10/02/2026.</sub></p>
+<p><sub><strong>Dictionary:</strong> model <code>rum_request</code> (<code>user.events</code>) lists <code>characteristics.has_w3c_resource_timings</code>, <code>characteristics.has_w3c_navigation_timings</code>, <code>http.request.method</code>, <code>http.response.status_code</code> — no DNS/TCP/TLS phase fields; <code>network.connection.type</code> (<code>experimental</code>), read 10/02/2026. <strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-requests">user-events-requests (DT docs)</a> — the &quot;Request for mobile frontends&quot; model lists <code>request.bytes_received</code> (<code>stable</code>): <em>&quot;The estimated number of encoded/compressed bytes received for the request. This includes the response header fields plus the response payload body.&quot;</em>, and <code>request.bytes_sent</code>, with no <code>http.*.body.size</code> field.</sub></p>
 </blockquote>
 <h3>Timing Phases</h3>
 <table>

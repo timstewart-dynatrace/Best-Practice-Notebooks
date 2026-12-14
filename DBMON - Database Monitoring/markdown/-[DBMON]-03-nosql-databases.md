@@ -1,6 +1,6 @@
 # DBMON-03: NoSQL Database Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/06/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -190,8 +190,8 @@ fetch spans, from:-1h
 fetch spans, from:-6h
 | filter db.system == "cassandra"
 | makeTimeseries {
-    total = count(),
-    slow = countIf(duration > 200ms)
+    total = count(default: 0),
+    slow = countIf(duration > 200ms, default: 0)
   }, interval:10m
 ```
 

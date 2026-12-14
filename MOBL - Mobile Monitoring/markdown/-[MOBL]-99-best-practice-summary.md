@@ -1,6 +1,6 @@
 # MOBL-99: Best Practice Summary
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -44,7 +44,7 @@ Best practices for installing and configuring the Dynatrace mobile SDK across iO
 | 0 | Turn on the New Real User Monitoring Experience | Environment: Settings > Collect and capture > Real User Monitoring > Enablement and cost control > Mobile > turn on **RUM**; frontend: the frontend's **Settings** tab > Enablement and cost control > turn on **RUM**. Needs OneAgent for Mobile 8.329+ (user actions 8.343+). Without it the `user.events` / `user.sessions` queries return nothing | **Critical** | MOBL-02, MOBL-03 |
 | 1 | Enable auto-start for production apps | iOS: `DTXAutoStart = true` in Info.plist; Android: `autoStart { applicationId(...); beaconUrl(...) }` inside a named configuration in the top-level Gradle build file | **Critical** | MOBL-02, MOBL-03 |
 | 2 | Keep crash reporting on | iOS: `DTXCrashReportingEnabled = true`; Android: on by default -- do not set `crashReporting(false)` | **Critical** | MOBL-02, MOBL-03 |
-| 3 | Use Swift Package Manager over CocoaPods for iOS | Add via Xcode: File > Add Package Dependencies | **Recommended** | MOBL-02 |
+| 3 | Use Swift Package Manager for iOS; CocoaPods is deprecated | Add via Xcode: File > Add Package Dependencies; migrate an app that still uses the Dynatrace pod | **Recommended** | MOBL-02 |
 | 4 | Control the Gradle plugin version deliberately | Docs recommend `version "8.+"` in the top-level `plugins {}` block (minor updates automatic, majors by hand); pin an exact `8.x.y` if you need reproducible builds | **Critical** | MOBL-03 |
 | 5 | Fill in both platform sections of a cross-platform config | Use the Android and iOS values the instrumentation wizard gives you for each section | **Critical** | MOBL-04 |
 | 6 | Use separate Application IDs for prod vs staging | Android: variant-specific configurations matched with `variantFilter`; iOS: different Info.plist per scheme | **Recommended** | MOBL-03 |
@@ -54,7 +54,7 @@ Best practices for installing and configuring the Dynatrace mobile SDK across iO
 | 10 | For React Native: re-run `npx instrumentDynatrace` after config changes | Changing `dynatrace.config.js` does not auto-apply; the instrument command must re-run | **Critical** | MOBL-04 |
 | 11 | Verify both platforms report for cross-platform apps | Group `user.sessions` by `os.name` and confirm both Android and iOS sessions appear; list frontends with `smartscapeNodes "FRONTEND" \| filter frontend.type == "mobile"`. Classic equivalent: `fetch dt.entity.mobile_application, from:-30d` -- **not** `dt.entity.device_application`, which does not exist and returns zero rows | **Critical** | MOBL-04 |
 
-> <sub>**Sources:** [enable-rum-for-android-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends) and [enable-rum-for-ios-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends) (row 0) — *"Under Enablement and cost control , turn on RUM ."*, *"user actions require OneAgent for iOS version 8.343+"*; [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin) (row 9) — *"By default, the user opt-in mode is activated in the configuration."*</sub>
+> <sub>**Sources:** [enable-rum-for-android-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends) and [enable-rum-for-ios-frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends) (row 0) — *"Under Enablement and cost control , turn on RUM ."*, *"user actions require OneAgent for iOS version 8.343+"*; [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin) (row 9) — *"By default, the user opt-in mode is activated in the configuration."*; [dynatrace-auto-instrumentation-for-ios (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/dynatrace-auto-instrumentation-for-ios) (row 3) — *"CocoaPods is deprecated. The CocoaPods Specs repository is read-only as of December 2026, so Dynatrace no longer publishes new versions of OneAgent for iOS to CocoaPods, including hotfixes and critical updates."*, *"If your app still uses CocoaPods, migrate to Swift Package Manager"*</sub>
 
 <a id="crash-reporting-symbolication"></a>
 

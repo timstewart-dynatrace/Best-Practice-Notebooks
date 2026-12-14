@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-02: SQL Database Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook focuses on monitoring relational SQL databases with Dynatrace. You will learn how to analyze query performance for PostgreSQL, MySQL, Microsoft SQL Server, and Oracle databases. We cover slow query detection, operation-level breakdowns, connection monitoring, and response time analysis using distributed trace spans.</p>
@@ -327,8 +327,8 @@ fetch spans, from:-6h
 | filter in(db.system, {&quot;postgresql&quot;, &quot;mysql&quot;, &quot;mariadb&quot;, &quot;mssql&quot;, &quot;oracle&quot;, &quot;db2&quot;})
 | filter not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;}))  // statements only (DBMON-01 § 4)
 | makeTimeseries {
-    total = count(),
-    slow = countIf(duration &gt; 500ms)
+    total = count(default: 0),
+    slow = countIf(duration &gt; 500ms, default: 0)
   }, interval:10m
 </code></pre>
 <pre><code class="language-dql">// Identify query patterns with the highest P95 — potential optimization candidates

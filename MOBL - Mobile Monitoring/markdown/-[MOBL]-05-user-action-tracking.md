@@ -1,6 +1,6 @@
 # MOBL-05: User Action Tracking
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 5 of 12 | **Created:** February 2026 | **Last Updated:** 12/07/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 5 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -61,7 +61,7 @@ In Grail, mobile interactions are `user.events` records typed by `characteristic
 
 > **Note:** The exact set of auto-detected action types varies by platform and UI framework. See the next section for a detailed compatibility matrix.
 
-> <sub>**Sources:** **Dictionary:** `interaction.type` (`experimental`), read 11/30/2026 — *"Mobile is limited to `touch`, `gesture`, and `rotation`; all other values are web only."*</sub>
+> <sub>**Sources:** **Dictionary:** `interaction.type` (`experimental`), read 11/30/2026; [user-events-user-actions (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-user-actions) — *"Mobile is limited to `touch`, `gesture`, and `rotation`; all other values are web only."*</sub>
 
 <a id="auto-detected-actions"></a>
 ## 2. Auto-Detected Actions
@@ -218,7 +218,7 @@ action.leaveAction();
 
 Mobile user-action data is stored in the Grail **`user.events`** store, one record per event, with `characteristics.has_user_action` marking user actions and `in(dt.rum.agent.type, {"android", "ios"})` separating mobile from web events (MOBL-10 §1). Session-level data (one record per session) is in **`user.sessions`**. The useful action fields are `frontend.name` (the app), `ui_element.detected_name` (the control), `interaction.type`, and `duration` (a duration value, so compare it with `duration > 2s`, not a number).
 
-> **Correction (09/28/2026).** Earlier revisions queried mobile actions from `bizevents` with `event.provider == "www.dynatrace.com/mobile"` and `useraction.*` fields. That data model does not exist: every such query ran without error and returned zero rows. All queries in this notebook now read `user.events`. `sendBizEvent()` payloads (MOBL-12 §2) are the one mobile data type that does land in `bizevents`.
+> **Correction (09/28/2026).** Earlier revisions queried mobile actions from `bizevents` with `event.provider == "www.dynatrace.com/mobile"` and `useraction.*` fields. That data model does not exist: every such query ran without error and returned zero rows. All queries in this notebook now read `user.events`. `sendBizEvent()` payloads (MOBL-12 §1) are the one mobile data type that does land in `bizevents`.
 
 ### 6.1 Recent User Actions
 

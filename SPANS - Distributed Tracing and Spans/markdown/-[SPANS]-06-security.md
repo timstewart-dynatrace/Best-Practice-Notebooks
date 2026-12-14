@@ -574,9 +574,9 @@ fetch spans, from:-1h
 fetch spans, from:-24h
 | filter in(http.response.status_code, {401, 403, 429})
 | makeTimeseries {
-    auth_failures = countIf(http.response.status_code == 401),
-    forbidden = countIf(http.response.status_code == 403),
-    rate_limited = countIf(http.response.status_code == 429)
+    auth_failures = countIf(http.response.status_code == 401, default: 0),
+    forbidden = countIf(http.response.status_code == 403, default: 0),
+    rate_limited = countIf(http.response.status_code == 429, default: 0)
   }, interval: 10m
 ```
 

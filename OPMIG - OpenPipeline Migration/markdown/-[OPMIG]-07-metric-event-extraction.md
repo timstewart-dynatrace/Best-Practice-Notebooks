@@ -1,6 +1,6 @@
 # OPMIG-07: Metric & Event Extraction
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ---
 
@@ -247,8 +247,8 @@ Davis events are extracted in the **Alerts** stage with the **Alerts** processor
 
 | Type | Use Case |
 |------|----------|
-| `CUSTOM_ALERT` | Alert-worthy condition (the type the OpenPipeline docs use in their example) |
-| `ERROR_EVENT` | Error conditions |
+| `CUSTOM_ALERT` | Alert-worthy condition |
+| `ERROR_EVENT` | Error conditions (the type the OpenPipeline Davis stage docs use in their example) |
 | `AVAILABILITY_EVENT` | Service up/down events |
 | `RESOURCE_CONTENTION_EVENT` | Resource contention events |
 | `CUSTOM_INFO` | Informational events |

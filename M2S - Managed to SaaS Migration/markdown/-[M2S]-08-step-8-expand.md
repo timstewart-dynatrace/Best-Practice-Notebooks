@@ -1,6 +1,6 @@
 # M2S-08: Step 8 — Expand: Adopt New SaaS Capabilities
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 With the migration complete and integrations reconnected, the real value of moving to SaaS begins. Dynatrace SaaS includes an entire generation of capabilities that were never available in Managed — Grail, Notebooks, OpenPipeline, Dynatrace Assist, AppEngine, and AutomationEngine. This notebook provides a structured approach to adopting each capability, with a recommended timeline that avoids overwhelming teams while ensuring steady progress.
 
@@ -96,9 +96,10 @@ Start with queries that replace what you were doing in Managed. These demonstrat
 // Cross-data-type analysis: top services by error log volume
 // Logs carry the service entity when OneAgent enriches them — no join needed
 // status == "ERROR" also counts SEVERE/FATAL levels that loglevel == "ERROR" misses
+// dt.smartscape.service is the stable service field; dt.entity.service is deprecated
 fetch logs, from:-1h
-| filter status == "ERROR" and isNotNull(dt.entity.service)
-| summarize errorCount = count(), by:{dt.entity.service}
+| filter status == "ERROR" and isNotNull(dt.smartscape.service)
+| summarize errorCount = count(), by:{dt.smartscape.service}
 | sort errorCount desc
 | limit 10
 ```

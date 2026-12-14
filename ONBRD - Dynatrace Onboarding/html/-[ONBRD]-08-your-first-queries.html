@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-08: Your First Queries</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Learning DQL Fundamentals</h2>
 <p>Dynatrace Query Language (DQL) is how you access data in Grail. This notebook introduces the core concepts and patterns you'll use daily.</p>
@@ -427,6 +427,10 @@ fetch dt.entity.host
          os = osType
 | limit 20
 
+// Timeframe: with no from:, this reads the default 2 h window, so it lists only hosts
+// seen in that window - not a host inventory. For one, add a timeframe such as
+// from:-7d (as in the host inventory query in § 9).
+//
 // Smartscape note (dt.entity.* is deprecated but still functional): this query uses the
 // classic-only field state, which has NO Smartscape node equivalent
 // (Smartscape expresses liveness via node lifetime, not a state field). Keep the classic

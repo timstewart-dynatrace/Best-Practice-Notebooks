@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-11: Dashboards &amp; Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Effective mobile monitoring requires more than raw telemetry -- you need dashboards that surface the right KPIs at a glance and alerts that notify the right people when something goes wrong. This notebook covers designing mobile KPI dashboards with tiles for crash-free rate, session volume, and performance trends; setting up crash rate monitoring with timeseries visualizations; tracking app performance metrics across user actions; and configuring alerts using Dynatrace Intelligence anomaly detection and metric events. The goal is to move from reactive troubleshooting to proactive mobile observability.</p>
@@ -562,7 +562,7 @@ fetch dt.davis.problems, from:-7d
 </tr>
 </tbody>
 </table>
-<p>Then add a Slack <strong>Send message</strong> task. The message template below uses only fields of the problem record. The action ID is the one Dynatrace's workflow samples use; in an exported workflow, <code>connection</code> holds the Slack connection's ID rather than a name (see WFLOW-03 §1).</p>
+<p>Then add a Slack <strong>Send message</strong> task. The message template below uses only fields of the problem record. The action ID is the one Dynatrace's workflow samples use; in an exported workflow, <code>connection</code> holds the Slack connection's ID rather than a name (see WFLOW-03 §1 and §3).</p>
 <pre><code class="language-yaml">tasks:
   - name: notify_mobile_team
     action: dynatrace.slack:slack-send-message

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-05: Advanced Span Analytics</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Time-Series Analysis and Complex Aggregations</h2>
 <p>This notebook covers advanced analytical techniques for span data, including time-series analysis, trend detection, and complex aggregations for building dashboards and reports.</p>
@@ -182,6 +182,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 | sum() | Total sum | ✅ Yes |
 | min()/max() | Extremes | ✅ Yes |
 | percentile() | Distribution | ✅ Yes |
+| Chart (diagram) | Requests per minute over time, with a detected peak (450/min) | — |
+| Query (diagram) | `fetch spans, from:-1h \| filter span.kind == "server" \| makeTimeseries requests = count(), interval: 5m` | — |
 -->
 <blockquote>
 <p>⚠️ <strong>Important:</strong> in <code>makeTimeseries</code>, each entry must <strong>be</strong> an aggregation — arithmetic on its result is rejected with the error <code>The parameter has to be an expression-based timeseries aggregation.</code> Put the conversion <strong>inside</strong> the aggregation instead:</p>
@@ -189,14 +191,17 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>✅ <code>p95_ms = percentile(duration / 1ms, 95)</code> — works</li>
 <li>❌ <code>p95_ms = percentile(duration, 95) / 1ms</code> — rejected</li>
 </ul>
-<p><code>percentile()</code> itself is supported (verified 10/02/2026). Ratios such as an error rate need the counts first: produce both series, then compute the ratio element-wise with a later <code>fieldsAdd</code>, or use a time-bucketed <code>summarize</code>.</p>
+<p><code>percentile()</code> itself is supported (verified 10/02/2026). Ratios such as an error rate need the counts first: produce both series, then compute the ratio element-wise with a later <code>fieldsAdd</code>, or use a time-bucketed <code>summarize</code>. A bin with no matching records is <code>null</code>, not <code>0</code>, unless the aggregation sets <code>default:</code> — so give counts <code>default: 0</code>: <code>errors = countIf(span.status_code == &quot;error&quot;, default: 0)</code>. Without it, an error series is null in every error-free bin, and an error rate computed from it is null exactly where it should be 0.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/aggregation-commands">Aggregation commands (DT docs)</a> — <code>makeTimeseries</code>: <em>&quot;If data is missing for a particular time slot, it is filled with <code>null</code>. Specifying a <code>default</code> parameter fills empty time slots with the <code>default</code> parameter value instead of <code>null</code>.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Request volume over time by service
 fetch spans, from:-24h
 | filter span.kind == &quot;server&quot;
 | makeTimeseries {
-    request_count = count(),
-    error_count = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)
+    request_count = count(default: 0),
+    error_count = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500, default: 0)
   }, by:{dt.service.name}, interval: 5m
 </code></pre>
 <pre><code class="language-dql">// Average duration over time (without grouping)
@@ -211,9 +216,9 @@ fetch spans, from:-24h
 fetch spans, from:-1h
 | filter span.kind == &quot;server&quot;
 | makeTimeseries {
-    request_count = count(),
+    request_count = count(default: 0),
     p95_duration_ms = percentile(duration / 1ms, 95),
-    error_count = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)
+    error_count = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500, default: 0)
   }, by:{dt.service.name}, interval: 10m
 </code></pre>
 <hr />
@@ -354,8 +359,8 @@ fetch spans, from:-1h
 fetch spans, from:-24h
 | filter span.kind == &quot;server&quot;
 | makeTimeseries {
-    requests = count(),
-    errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)
+    requests = count(default: 0),
+    errors = countIf(span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500, default: 0)
   }, interval: 5m
 </code></pre>
 <pre><code class="language-dql">// Dashboard: Service health summary (single value tiles)

@@ -1,6 +1,6 @@
 # SPANS-05: Advanced Span Analytics
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/02/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Time-Series Analysis and Complex Aggregations
 This notebook covers advanced analytical techniques for span data, including time-series analysis, trend detection, and complex aggregations for building dashboards and reports.
@@ -41,6 +41,8 @@ Use `makeTimeseries` to create time-series data for visualization and trend anal
 | sum() | Total sum | ✅ Yes |
 | min()/max() | Extremes | ✅ Yes |
 | percentile() | Distribution | ✅ Yes |
+| Chart (diagram) | Requests per minute over time, with a detected peak (450/min) | — |
+| Query (diagram) | `fetch spans, from:-1h \| filter span.kind == "server" \| makeTimeseries requests = count(), interval: 5m` | — |
 -->
 
 > ⚠️ **Important:** in `makeTimeseries`, each entry must **be** an aggregation — arithmetic on its result is rejected with the error `The parameter has to be an expression-based timeseries aggregation.` Put the conversion **inside** the aggregation instead:
@@ -48,15 +50,17 @@ Use `makeTimeseries` to create time-series data for visualization and trend anal
 > - ✅ `p95_ms = percentile(duration / 1ms, 95)` — works
 > - ❌ `p95_ms = percentile(duration, 95) / 1ms` — rejected
 >
-> `percentile()` itself is supported (verified 10/02/2026). Ratios such as an error rate need the counts first: produce both series, then compute the ratio element-wise with a later `fieldsAdd`, or use a time-bucketed `summarize`.
+> `percentile()` itself is supported (verified 10/02/2026). Ratios such as an error rate need the counts first: produce both series, then compute the ratio element-wise with a later `fieldsAdd`, or use a time-bucketed `summarize`. A bin with no matching records is `null`, not `0`, unless the aggregation sets `default:` — so give counts `default: 0`: `errors = countIf(span.status_code == "error", default: 0)`. Without it, an error series is null in every error-free bin, and an error rate computed from it is null exactly where it should be 0.
+
+> <sub>**Sources:** [Aggregation commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/aggregation-commands) — `makeTimeseries`: *"If data is missing for a particular time slot, it is filled with `null`. Specifying a `default` parameter fills empty time slots with the `default` parameter value instead of `null`."*</sub>
 
 ```dql
 // Request volume over time by service
 fetch spans, from:-24h
 | filter span.kind == "server"
 | makeTimeseries {
-    request_count = count(),
-    error_count = countIf(span.status_code == "error" or http.response.status_code >= 500)
+    request_count = count(default: 0),
+    error_count = countIf(span.status_code == "error" or http.response.status_code >= 500, default: 0)
   }, by:{dt.service.name}, interval: 5m
 ```
 
@@ -75,9 +79,9 @@ fetch spans, from:-24h
 fetch spans, from:-1h
 | filter span.kind == "server"
 | makeTimeseries {
-    request_count = count(),
+    request_count = count(default: 0),
     p95_duration_ms = percentile(duration / 1ms, 95),
-    error_count = countIf(span.status_code == "error" or http.response.status_code >= 500)
+    error_count = countIf(span.status_code == "error" or http.response.status_code >= 500, default: 0)
   }, by:{dt.service.name}, interval: 10m
 ```
 
@@ -245,8 +249,8 @@ Queries optimized for use in Dynatrace dashboards and reports.
 fetch spans, from:-24h
 | filter span.kind == "server"
 | makeTimeseries {
-    requests = count(),
-    errors = countIf(span.status_code == "error" or http.response.status_code >= 500)
+    requests = count(default: 0),
+    errors = countIf(span.status_code == "error" or http.response.status_code >= 500, default: 0)
   }, interval: 5m
 ```
 
