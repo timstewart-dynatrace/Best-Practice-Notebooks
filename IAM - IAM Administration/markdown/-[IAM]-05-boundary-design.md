@@ -1,6 +1,6 @@
 # IAM-05: Boundary Design Patterns
 
-> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/13/2026
 
 ## Controlling Data Visibility with Boundaries
 Boundaries determine **what data** users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.
@@ -153,7 +153,7 @@ The `environment:management-zone` line (and the `environment:roles:viewer` state
 >
 > <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — the array semantics quoted above.</sub>
 
-**`MATCH` is not available everywhere.** `environment:management-zone` does accept it (the policy reference lists `IN`, `startsWith`, `NOT startsWith`, `=`, `!=` and `MATCH` on `environment:roles:viewer`), but `storage:entities:read` (classic entities) supports only `=`, `IN` and `startsWith` for `storage:dt.security_context`, and `settings:dt.security_context` supports only `IN`, `=` and `startsWith`.
+**`MATCH` is not available everywhere.** `environment:management-zone` does accept it (the policy reference lists `IN`, `startsWith`, `NOT startsWith`, `=`, `!=` and `MATCH` on `environment:roles:viewer`), but `storage:entities:read` (classic entities) supports only `=`, `IN` and `startsWith` for `storage:dt.security_context`. `settings:dt.security_context` lists `IN`, `=`, `startsWith` and `MATCH`.
 
 ### Operators
 
@@ -165,11 +165,11 @@ The `environment:management-zone` line (and the `environment:roles:viewer` state
 | `startsWith` | Prefix match | `startsWith "team-"` |
 | `MATCH` | Wildcard pattern match | `storage:dt.security_context MATCH('*/app:easytrade')` |
 
-> **`MATCH()` is available on the Grail record tables (`storage:logs:read` etc.), `storage:smartscape:read` and `environment:management-zone`.** It supports `*` as a wildcard at any position — anchor with a trailing `*` to mimic prefix matching. It is **not** available for `settings:dt.security_context` (`IN`, `=`, `startsWith`) or on `storage:entities:read` (below).
+> **`MATCH()` is available on the Grail record tables (`storage:logs:read` etc.), `storage:smartscape:read`, `environment:management-zone` and `settings:dt.security_context`.** It supports `*` as a wildcard at any position — anchor with a trailing `*` to mimic prefix matching. It is **not** available on `storage:entities:read` (below).
 >
 > **`storage:entities:read` (classic entities) supports `=`, `IN` and `startsWith` only** — Dynatrace documents `startsWith` as evaluating for any matching value of the multi-value entity context. `storage:smartscape:read` and the record tables also accept `MATCH`.
 >
-> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"the security context of this entity. Can be a multi-value field and startsWith will evaluate for any matching value."* [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — operator lists per condition, read 10/13/2026.</sub>
+> <sub>**Sources:** [Grant access to entities with security context (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context) — *"the security context of this entity. Can be a multi-value field and startsWith will evaluate for any matching value."* [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — operator lists per condition, read 12/13/2026; `settings:dt.security_context`: *"Operators: `IN`, `=`, `startsWith`, `MATCH`"*.</sub>
 
 > **Place wildcards next to a word separator.** Dynatrace's guidance is to put the `*` immediately before or after a separator character — `-`, `_`, `.`, or `/`. `MATCH("db-tech-*")` evaluates more efficiently than `MATCH("db-tech*")`. This is why the structured `dt.security_context` format below uses `/` between dimensions and `:` within them: every boundary a transversal team needs then lands on a separator rather than mid-token.
 
@@ -214,7 +214,7 @@ ALLOW settings:objects:read, settings:objects:write;
 ALLOW environment:roles:manage-settings, environment:roles:viewer;
 ```
 
-> **Don't write a wildcard `MATCH('*')` to mean "everything".** A policy bound without a boundary already applies to all data its permissions cover, and `storage:entities:read` and `settings:dt.security_context` have no `MATCH` at all.
+> **Don't write a wildcard `MATCH('*')` to mean "everything".** A policy bound without a boundary already applies to all data its permissions cover, a `MATCH` pattern *"can't consist only of a wildcard (`*`)"*, and `storage:entities:read` has no `MATCH` at all.
 
 ### Boundary Limitations
 
@@ -222,9 +222,9 @@ ALLOW environment:roles:manage-settings, environment:roles:viewer;
 |------------|-------------|------------|
 | **Max 10 conditions** | Only 10 lines per boundary | Fold values into `IN` lists first. Dynatrace allows assigning multiple boundaries to a policy, but each is evaluated separately — so every extra boundary must itself carry a line for every domain the policy grants |
 | **No AND inside a boundary** | One condition per line; repeated condition names multiply the statement | Need AND? Put it in the policy's WHERE clause (IAM-04). Multiple boundaries on one policy are evaluated separately — they widen, not narrow |
-| **No `MATCH` on some conditions** | `storage:entities:read` and `settings:dt.security_context` accept only `=`, `IN`, `startsWith` | Use `IN`, or `startsWith` for a prefix |
+| **No `MATCH` on classic entities** | `storage:entities:read` accepts only `=`, `IN`, `startsWith` | Use `IN`, or `startsWith` for a prefix |
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Boundaries don't support the AND operator, every line of a boundary can only consist of one condition."*; *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"*.</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Boundaries don't support the AND operator, every line of a boundary can only consist of one condition."*; *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"*. [IAM policy statement syntax (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax) — *"A pattern can't consist only of a wildcard"*.</sub>
 
 <a id="security-context-and-data-partitioning-strategy"></a>
 ## 4. Security Context and Data Partitioning Strategy

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-08: Security &amp; Data Protection</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Sensitive Data Discovery, Masking, and Compliance</h2>
 <p>This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.</p>
@@ -447,7 +447,8 @@ fetch logs, from: now() - 24h
 | makeTimeseries {security_errors = count()}, interval: 30m
 </code></pre>
 <pre><code class="language-dql">// Access pattern anomalies - hourly access distribution
-fetch logs, from: now() - 24h
+// Whole hours only: a rolling now() - 24h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 24h, to: bin(now(), 1h)
 | filter contains(content, &quot;access&quot;) OR contains(content, &quot;request&quot;)
 | fieldsAdd hour_bucket = bin(timestamp, 1h)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)

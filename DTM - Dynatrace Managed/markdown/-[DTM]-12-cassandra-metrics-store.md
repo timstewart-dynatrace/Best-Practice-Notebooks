@@ -1,6 +1,6 @@
 # DTM-12: Cassandra Metrics Store Health
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 12 — Cassandra Metrics Store Health | **Created:** September 2026 | **Last Updated:** 12/07/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 12 — Cassandra Metrics Store Health | **Created:** September 2026 | **Last Updated:** 12/14/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -111,7 +111,7 @@ By the time an email arrives, the store is already past the supported limit. Wat
 
 **Compression (Managed 1.314+).** Managed 1.314 changed how Cassandra compresses metrics: *"the used compression format of timeseries data in Cassandra will be switched from LZ4 to ZSTD"*. The saving builds up slowly: *"reduction in disk usage will not be instant, but rather will happen gradually over the course of one month"*. Any cluster on 1.314 or later already has it, so it is not a lever left to pull.
 
-> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Managed 1.314 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-314), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-344), [Managed 1.350 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-350), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed) (read 11/10/2026). **Derived:** "add nodes before the ceiling" combines the growth warning with the add-node remedy.</sub>
+> <sub>**Sources:** [Hardware requirements (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/managed-hardware-requirements), [Event notification reference (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/cluster-event-notifications-reference), [Configure Cluster event notifications (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/configuration/configure-cluster-event-notifications), [Add a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/installation/add-cluster-node), [Managed 1.314 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-314), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-344), [Managed 1.350 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-350), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed) (read 11/10/2026). **Derived:** "add nodes before the ceiling" combines the growth warning with the add-node remedy.</sub>
 
 <a id="retention"></a>
 ## 4. Retention and Resolution
@@ -318,7 +318,7 @@ Cassandra is upgraded as part of normal Managed updates, so your Cassandra versi
 
 In both cases *"No manual user intervention or downtime is required"*: the upgrade happens through rolling updates. Keeping Managed within its supported releases (DTM-16) is how you keep Cassandra patched.
 
-> <sub>**Sources:** [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness), [Rack awareness — replication (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-aware-replication), [Managed 1.338 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-338), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-344) release notes.</sub>
+> <sub>**Sources:** [Rack awareness (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-awareness), [Rack awareness — replication (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/high-availability/rack-aware-replication), [Managed 1.338 (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-338), [Managed 1.344 (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-344) release notes.</sub>
 
 <a id="doc-gaps"></a>
 ## 11. What the Documentation Does Not Say

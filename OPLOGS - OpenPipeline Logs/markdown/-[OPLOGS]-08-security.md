@@ -1,6 +1,6 @@
 # OPLOGS-08: Security & Data Protection
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/13/2026
 
 ## Sensitive Data Discovery, Masking, and Compliance
 This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.
@@ -290,7 +290,8 @@ fetch logs, from: now() - 24h
 
 ```dql
 // Access pattern anomalies - hourly access distribution
-fetch logs, from: now() - 24h
+// Whole hours only: a rolling now() - 24h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 24h, to: bin(now(), 1h)
 | filter contains(content, "access") OR contains(content, "request")
 | fieldsAdd hour_bucket = bin(timestamp, 1h)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")

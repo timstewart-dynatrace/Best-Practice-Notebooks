@@ -1,6 +1,6 @@
 # MZ2POL-04: Policies and Boundaries
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/07/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -227,7 +227,7 @@ Policies and boundaries share the same condition syntax.
 | `startsWith` | Prefix match | `field startsWith "prefix"` |
 | `in` | Value in list | `field in ("a", "b", "c")` |
 | `IN` | Value in list (alternative) | `field IN ("a", "b")` |
-| `MATCH` | Wildcard pattern match, any value of a list (only where the attribute lists it — not on `storage:entities:read` or `settings:dt.security_context`) | `field MATCH ("team-*")` |
+| `MATCH` | Wildcard pattern match, any value of a list (only where the attribute lists it — not on `storage:entities:read`) | `field MATCH ("team-*")` |
 
 Not every operator applies to every attribute — the syntax page says so directly: *"Not every operator applies to every service attribute."* The IAM policy reference lists, per attribute:
 
@@ -235,7 +235,7 @@ Not every operator applies to every attribute — the syntax page says so direct
 |---|---|
 | Grail record fields — `storage:dt.security_context`, `storage:dt.host_group.id`, `storage:k8s.namespace.name`, `storage:log.source` … | `=`, `IN`, `startsWith`, `MATCH` — **no negation** |
 | `storage:dt.security_context` on `storage:entities:read` | `=`, `IN`, `startsWith` — **no `MATCH`**. The entity page says the field *"Can be a multi-value field and startsWith will evaluate for any matching value"*; whether `=` and `IN` also match any value of a multi-value entity context is not stated — prefer `startsWith`, and test entity access with a pilot user |
-| `settings:dt.security_context` | `IN`, `=`, `startsWith` — **no `MATCH`** |
+| `settings:dt.security_context` | `IN`, `=`, `startsWith`, `MATCH` |
 | `storage:bucket-name` | `=`, `!=`, `IN`, `NOT IN`, `startsWith`, `NOT startsWith`, `MATCH` |
 | `environment:management-zone` (on `environment:roles:*`) | `IN`, `startsWith`, `NOT startsWith`, `=`, `!=`, `MATCH` |
 | `settings:schemaId` | `IN`, `=`, `!=`, `startsWith`, `NOT startsWith` |

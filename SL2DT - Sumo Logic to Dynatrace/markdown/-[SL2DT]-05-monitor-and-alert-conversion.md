@@ -1,6 +1,6 @@
 # SL2DT-05: Monitor & Alert Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -70,9 +70,6 @@ For each Sumo monitor, pick one of three targets:
 | Outlier/anomaly monitor | Custom alert (auto-adaptive or seasonal model) | Learned baseline |
 | Metric static threshold | Custom alert (static model); classic: Metric Event | DQL query + threshold |
 | Log count static threshold | Workflow + DQL | Scheduled query |
-| Missing data | Workflow | isNull/count check |
-| Multi-condition | Workflow | Branching logic |
-| SLO-backed | SLO burn-rate | Native product |
 For environments where SVG doesn't render
 -->
 
@@ -81,7 +78,7 @@ For environments where SVG doesn't render
 
 A **custom alert** evaluates a DQL `timeseries` query with one of three models — static threshold, auto-adaptive, or seasonal baseline — and raises an event when the signal violates it. The auto-adaptive and seasonal models learn the baseline. Best for:
 
-- Any Sumo outlier monitor (`outlier _count window=N threshold=K`)
+- Any Sumo outlier monitor (`outlier _count window=N,threshold=K`)
 - Static thresholds where the "normal" value drifts seasonally (weekly cycle, business hours)
 - Static thresholds that fire too often in Sumo (false positives from workload swings)
 
@@ -135,7 +132,7 @@ The query must return a timeseries (`timeseries` or `makeTimeseries`), set `inte
 
 **Sumo:**
 ```sumoql
-_sourceCategory=prod/api | timeslice 1m | count | outlier _count window=10 threshold=3
+_sourceCategory=prod/api | timeslice 1m | count by _timeslice | outlier _count window=10,threshold=3
 ```
 
 **Dynatrace:**

@@ -1,6 +1,6 @@
 # SL2DT-09: Cutover, Validation & Decommission
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -275,7 +275,7 @@ Only after T+30 days of stable DT operation.
 
 ### Decommission Sequence
 
-1. **Export inventory** (final backup) — dashboards, monitors, FERs, settings, using the archival script below
+1. **Export inventory** (final backup) — dashboards with the archival script below; monitors, FERs and the other settings by re-running the SL2DT-02 §3 commands
 2. **Archive critical data** — if required: export to S3/GCS with compliance retention; verify the archive opens
 3. **Cancel Sumo ingest sources** — disable Collectors; stop dual-writing
 4. **Disable SSO integration** — Sumo stops accepting new logins
@@ -288,9 +288,15 @@ Only after T+30 days of stable DT operation.
 ```bash
 # Export all dashboards (final snapshot) — run before the API keys are revoked
 # SUMO_API as set in SL2DT-02 §2 (us1 has no region label in its host)
-mkdir -p archive/dashboards
+set -euo pipefail
+mkdir -p final-inventory archive/dashboards
+# Fresh dashboard list. This is the first page only: loop on the `next` token as in SL2DT-02 §3
+curl -f -u "$SUMO_ACCESS_ID:$SUMO_ACCESS_KEY" \
+  "$SUMO_API/api/v2/dashboards?limit=100" > final-inventory/dashboards.json
+n=$(jq '.dashboards | length' final-inventory/dashboards.json)
+[ "$n" -gt 0 ] || { echo "No dashboards listed; check SUMO_API and the keys" >&2; exit 1; }
 for id in $(jq -r '.dashboards[].id' final-inventory/dashboards.json); do
-  curl -u "$SUMO_ACCESS_ID:$SUMO_ACCESS_KEY" \
+  curl -f -u "$SUMO_ACCESS_ID:$SUMO_ACCESS_KEY" \
     "$SUMO_API/api/v2/dashboards/$id" > archive/dashboards/$id.json
 done
 tar czf sumo-final-archive.tar.gz archive/

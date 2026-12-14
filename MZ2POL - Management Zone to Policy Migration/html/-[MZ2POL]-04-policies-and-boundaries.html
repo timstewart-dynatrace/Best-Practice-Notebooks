@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-04: Policies and Boundaries</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 5 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 5 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a comprehensive guide to <strong>IAM Policies</strong> and <strong>Policy Boundaries</strong> - the two components that together replace Management Zone access control. Policies define <strong>WHAT</strong> users can do, while boundaries define <strong>WHERE</strong> those permissions apply.</p>
@@ -495,7 +495,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><code>MATCH</code></td>
-<td>Wildcard pattern match, any value of a list (only where the attribute lists it — not on <code>storage:entities:read</code> or <code>settings:dt.security_context</code>)</td>
+<td>Wildcard pattern match, any value of a list (only where the attribute lists it — not on <code>storage:entities:read</code>)</td>
 <td><code>field MATCH (&quot;team-*&quot;)</code></td>
 </tr>
 </tbody>
@@ -519,7 +519,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><code>settings:dt.security_context</code></td>
-<td><code>IN</code>, <code>=</code>, <code>startsWith</code> — <strong>no <code>MATCH</code></strong></td>
+<td><code>IN</code>, <code>=</code>, <code>startsWith</code>, <code>MATCH</code></td>
 </tr>
 <tr>
 <td><code>storage:bucket-name</code></td>

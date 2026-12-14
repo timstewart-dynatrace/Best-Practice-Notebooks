@@ -1,6 +1,6 @@
 # DTM-03: Environment Best Practices
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 03 — Environment Best Practices | **Created:** October 2026 | **Last Updated:** 12/07/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 03 — Environment Best Practices | **Created:** October 2026 | **Last Updated:** 12/14/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -81,12 +81,14 @@ Each environment's configuration page in the CMC (**Environments** → the envir
 
 They are hard limits: *"Once any one of these limits is consumed, the respective monitoring will no longer be available and you'll need to purchase more monitoring."* So set them from the cluster's capacity and the environment's purpose, not by leaving the defaults. A non-production environment rarely needs production retention.
 
+**Managed 1.352 narrows custom log and user-session retention (rollout started 12/07/2026; verify your cluster's version before relying on it).** *"Starting with Dynatrace version 1.352, you can configure custom retention for logs and user sessions only for environments whose ID consists of lowercase letters and digits"*, *"or is a lowercase UUID"*. *"Dynatrace does not change environments that already use custom retention."* *"These environments keep the default retention."* DTM-13 §4 covers the rule in full.
+
 **Two related decisions:**
 
 - **Synthetic monitors** can be switched off when the environment is created: *"To disable synthetic monitors, turn off Enable synthetic monitors ."*
 - **Overload prevention and the ingest limit** are on the same page and are covered in DTM-15 §6. Revisit them after every hardware change.
 
-> <sub>**Sources:** [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments) — *"On the configuration page, you can set the total as well as the monthly and annual quotas for your environment."*</sub>
+> <sub>**Sources:** [Manage your monitoring environments (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments) — *"On the configuration page, you can set the total as well as the monthly and annual quotas for your environment."*, [Managed 1.352 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-352).</sub>
 
 <a id="identity-source"></a>
 ## 4. Choose an Identity Source

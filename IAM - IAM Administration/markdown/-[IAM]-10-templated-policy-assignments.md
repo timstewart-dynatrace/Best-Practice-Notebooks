@@ -1,6 +1,6 @@
 # IAM-10: Templated Policy-Group Assignments
 
-> **Series:** IAM — IAM Administration | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/06/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -122,7 +122,7 @@ The templating page does not publish a per-field support list. It says a paramet
 |-------|--------|--------------------|
 | `storage:dt.security_context` | Storage (logs, spans, metrics, events) | Use `MATCH` where the field can hold an array — `=`, `STARTSWITH` and `IN` on an array always return false |
 | `storage:bucket-name` | Storage (bucket-level) | Supports negation (`!=`, `NOT IN`, `NOT startsWith`), as does `storage:table-name`; record-level conditions such as `storage:dt.security_context` do not |
-| `settings:dt.security_context` | Settings objects | `=`, `IN`, `startsWith` |
+| `settings:dt.security_context` | Settings objects | `=`, `IN`, `startsWith`, `MATCH` |
 | `settings:schemaId` | Settings schema | |
 | `environment:management-zone` | Classic entity access | |
 
@@ -434,6 +434,8 @@ fetch dt.system.events, from:-30d
 | filter event.kind == "AUDIT_EVENT"
 | filter in(event.type, {"POST", "PUT", "PATCH", "DELETE", "CREATE", "UPDATE"}) and contains(resource, "iam")
 | filter not startsWith(resource, "/lookups/")
+// SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
+| filter event.provider != "SETTINGS"
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource, event.outcome

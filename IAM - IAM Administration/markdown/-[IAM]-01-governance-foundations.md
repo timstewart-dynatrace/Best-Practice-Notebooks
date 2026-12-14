@@ -1,6 +1,6 @@
 # IAM-01: IAM Governance Foundations
 
-> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/13/2026
 
 ## Building a Strong Foundation for Identity Management
 Effective IAM governance is the cornerstone of enterprise security. This notebook establishes the framework for managing identities, groups, policies, and access controls in Dynatrace's Gen3 IAM system.
@@ -209,7 +209,7 @@ Environment Level → Scoped to team/function need
 
 > **Standard User is not a read-only policy.** It grants no reads of logs, spans, metrics, events or entities (its only table read, since 11/19/2026, is AutomationEngine records in `dt.system.events`), so on its own it shows no logs, spans or metrics; and it does grant `document:documents:write` and `document:documents:delete`. Pair it with a data-access policy (or a custom `storage:*:read` policy) for read access.
 
-> <sub>**Sources:** [dynatrace_iam_group (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_group.md) — *"Possible values: `account-company-info`, `account-user-management`, `account-viewer`"*; [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — Standard User: *"Grants access to Dynatrace environment and run Dynatrace Apps."*; changelog, 19 Nov 2026, Standard User: *"Added to AutomationEngine section: storage:buckets:read WHERE storage:table-name = "dt.system.events""*; All Grail data read access: *"Grants unconditional access to ALL Grail tables and to ALL Grail buckets."*</sub>
+> <sub>**Sources:** [dynatrace_iam_group (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/iam_group.md) — *"Possible values: `account-company-info`, `account-user-management`, `account-viewer`"*; [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — Standard User: *"Grants access to Dynatrace environment and run Dynatrace Apps."*; All Grail data read access: *"Grants unconditional access to ALL Grail tables and to ALL Grail buckets."*; [Default policies changelog (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/default-policies/default-policies-changelog) — 2026-11-19, Standard User: *"Added to AutomationEngine section: storage:buckets:read WHERE storage:table-name = "dt.system.events", storage:system:read WHERE storage:event.provider = "AUTOMATION_ENGINE"."*</sub>
 
 <a id="centralized-vs-federated-models"></a>
 ## 5. Centralized vs Federated Models

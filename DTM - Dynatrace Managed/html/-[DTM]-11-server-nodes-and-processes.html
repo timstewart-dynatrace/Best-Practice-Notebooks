@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-11: Server Nodes and Processes</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 11 — Server Nodes and Processes | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 11 — Server Nodes and Processes | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -257,9 +257,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><code>state</code>, with per-step states for <code>DOMAIN_UPDATE</code>, <code>OPERATION_STATE</code>, <code>AGENT_TRAFFIC</code>, <code>WEB_UI</code></td>
 </tr>
 <tr>
-<td><code>GET /api/v1.0/cluster/maintenance</code></td>
+<td><code>GET /api/v1.0/onpremise/cluster/maintenance</code></td>
 <td><em>&quot;details about the current cluster maintenance state&quot;</em></td>
-<td><code>reason</code> — the only documented value is <code>IP_MIGRATION</code></td>
+<td><code>reason</code> — documented values <code>CONVERT_TO_ONLINE</code> and <code>IP_MIGRATION</code></td>
 </tr>
 </tbody>
 </table>
@@ -334,7 +334,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console">Cluster Management Console (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/remove-a-cluster-node">Remove a cluster node (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-info-known-servers">Get cluster information about known cluster nodes (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-nodes-configuration">Get cluster nodes configuration (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-nodes-configuration-current-status">Get cluster nodes configuration current status (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-maintenance">Get cluster maintenance (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-nodes-configuration-current-status">Get cluster nodes configuration current status (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-maintenance-get">Get cluster maintenance (DT docs)</a></sub></li>
 </ul>
 </blockquote>
 <p><a id="process-checks"></a></p>

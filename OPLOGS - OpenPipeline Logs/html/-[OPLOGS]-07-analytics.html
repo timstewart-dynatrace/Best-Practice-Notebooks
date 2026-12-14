@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-07: Analytics &amp; Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Aggregation, Time Series, and Visualization Queries</h2>
 <p>This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.</p>
@@ -371,7 +371,8 @@ fetch logs, from: now() - 1h
 | limit 15
 </code></pre>
 <pre><code class="language-dql">// Hourly distribution analysis
-fetch logs, from: now() - 24h
+// Whole hours only: a rolling now() - 24h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 24h, to: bin(now(), 1h)
 | fieldsAdd hour_bucket = bin(timestamp, 1h)
 | summarize {log_count = count()}, by: {hour_bucket}
 | sort hour_bucket asc
@@ -482,7 +483,7 @@ fetch logs, from: now() - 1h
 <p>✅ <strong>Aggregation functions</strong> - count, countIf, countDistinct, sum, avg<br />
 ✅ <strong>Time series</strong> - makeTimeseries with intervals<br />
 ✅ <strong>Statistical analysis</strong> - hourly/daily patterns, percentiles<br />
-✅ <strong>Dashboard queries</strong> - Single values, charts, tables<br />
+✅ <strong>Dashboard queries</strong> - cost-aware design (metrics for recurring tiles); the reference queries are in <strong>OPLOGS-99</strong> § 9<br />
 ✅ <strong>Trend analysis</strong> - Period comparison, anomaly detection<br />
 ✅ <strong>Pattern analysis</strong> - Log clustering and diversity</p>
 <hr />

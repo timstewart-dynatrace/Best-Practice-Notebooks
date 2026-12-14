@@ -1,6 +1,6 @@
 # MZ2POL-08: Templated Policies for MZ Migration
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 9 of 17 | **Created:** February 2026 | **Last Updated:** 12/06/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 9 of 17 | **Created:** February 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -426,6 +426,8 @@ fetch dt.entity.service, from:-7d
 fetch dt.system.events, from:-30d
 | filter event.kind == "AUDIT_EVENT"
 | filter contains(resource, "iam") and not startsWith(resource, "/lookups/")
+// SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
+| filter event.provider != "SETTINGS"
 | summarize {requests = count(), last_seen = takeMax(timestamp)}, by:{event.type, user.id}
 | sort requests desc
 | limit 100

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-12: API Provisioning &amp; Validation Scripts</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook collects the shell scripts and DQL queries needed to <strong>provision</strong>, <strong>validate</strong>, and <strong>troubleshoot</strong> a persona-based IAM model via the Dynatrace Account Management API.</p>
@@ -1205,6 +1205,8 @@ fetch dt.system.events, from:-7d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter in(event.type, {&quot;POST&quot;, &quot;PUT&quot;, &quot;PATCH&quot;, &quot;DELETE&quot;, &quot;CREATE&quot;, &quot;UPDATE&quot;}) and contains(resource, &quot;iam&quot;)
 | filter not startsWith(resource, &quot;/lookups/&quot;)
+// SETTINGS audit events carry a base64 object ID in resource, which can contain &quot;iam&quot; by chance
+| filter event.provider != &quot;SETTINGS&quot;
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == &quot;POST&quot; and contains(resource, &quot;/organizational-levels/&quot;))
 | fields timestamp, user.id, event.type, resource, event.outcome
@@ -1235,6 +1237,8 @@ fetch dt.system.events, from:-24h
 | filter contains(resource, &quot;iam&quot;)
 // Corrected 10/12/2026: the daily /lookups/iam_* upload job matched &quot;iam&quot; (8 of 10 events in 24 h)
 | filter not startsWith(resource, &quot;/lookups/&quot;)
+// SETTINGS audit events carry a base64 object ID in resource, which can contain &quot;iam&quot; by chance
+| filter event.provider != &quot;SETTINGS&quot;
 | summarize calls = count(), by:{event.type, event.outcome}
 | sort calls desc
 </code></pre>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-10: Migrating Telegraf-Collected Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 10 of 11 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 10 of 11 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> bring a Telegraf-collected metric estate across to Dynatrace — inventory it, choose a target ingest path per source, reshape the metric keys, and prove parity during the parallel run.</p>
@@ -399,7 +399,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Batching is 1,000 lines per request</strong></td>
-<td>This is a <strong>client-side</strong> batching constant in the metric library the plugin uses. It matches the local OneAgent endpoint's limit: <em>&quot;The payload is limited to 1,000 lines.&quot;</em> The remote environment endpoint (<code>/api/v2/metrics/ingest</code>) limits the <strong>payload to 1 MB</strong>, so for the remote mode do not size your pipeline against 1,000.</td>
+<td>This is a <strong>client-side</strong> batching constant in the metric library the plugin uses. It matches the local OneAgent endpoint's limit: <em>&quot;The payload is limited to 1,000 lines.&quot;</em> The remote environment endpoint (<code>/api/v2/metrics/ingest</code>) limits the <strong>payload to 1 MB</strong> (<em>&quot;The payload size is limited to 1 MB.&quot;</em>), so for the remote mode do not size your pipeline against 1,000.</td>
 </tr>
 <tr>
 <td><strong><code>prefix</code> supplies its own separator</strong></td>
@@ -596,7 +596,8 @@ timeseries reporting = count(telegraf.apache.BusyWorkers), from:-24h, interval:1
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/telegraf">Send Telegraf metrics to Dynatrace (DT docs)</a> — <em>&quot;enable Telegraf metric ingestion at the environment or host level in your Dynatrace configuration&quot;</em> (Telegraf 1.16+; Extension Execution Controller settings); default ingestion port 14499</li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/oneagent-metric-api">OneAgent metric API (DT docs)</a> — host ID and host name added automatically on the local endpoint</li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/reference/metric-ingestion-protocol">Metric ingestion protocol (DT docs)</a> — metric key character, section, and length rules; <em>&quot;Grail metrics do not apply the <code>.count</code> and <code>.gauge</code> suffixes&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/post-ingest-metrics">POST ingest metrics (DT docs)</a> — <code>metrics.ingest</code> scope; 1 MB payload limit</li>
+<li><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/post-ingest-metrics">POST ingest metrics (DT docs)</a> — <code>metrics.ingest</code> scope</li>
+<li><a href="https://docs.dynatrace.com/latest/reference/api-basics/access-limit">Access limit (DT docs)</a> — <em>&quot;The payload size is limited to 1 MB.&quot;</em></li>
 <li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits">Metrics limits (DT docs)</a> — reserved <code>dt.</code> prefix; data ingested with it is dropped</li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — delta temporality requirement; automatic key suffixing</li>
 </ul>

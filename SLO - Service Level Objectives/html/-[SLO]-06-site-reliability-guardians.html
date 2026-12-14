@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-06: Site Reliability Guardians</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An SLO answers <em>&quot;is this service reliable over time?&quot;</em> — evaluated continuously against a rolling or calendar window (SLO-01). A <strong>Site Reliability Guardian (SRG)</strong> answers a narrower, sharper question: <em>&quot;is this specific change safe to release?&quot;</em> — a set of DQL-based objectives validated once, at a point in time, against a deployment or business event. This notebook covers what a guardian validates, how objectives and thresholds work, creating and triggering guardians, provisioning them as code, where guardians plug into a CI/CD pipeline, and how guardians and SLOs complement rather than compete with each other.</p>
@@ -179,7 +179,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>app-settings:objects:read</code> / <code>app-settings:objects:write</code> (read and write guardian configurations); <code>storage:buckets:read</code>; <code>storage:events:write</code> (write events during validations); the read scopes your objectives touch (<code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:bizevents:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code>, <code>storage:entities:read</code>). For automation: <code>automation:workflows:read</code>, <code>automation:workflows:admin</code>, and <code>automation:workflows:run</code> (the last only if the pipeline triggers the workflow via API)</td>
+<td><code>app-settings:objects:read</code> / <code>app-settings:objects:write</code> (read and write guardian configurations); <code>storage:buckets:read</code>; <code>storage:events:write</code> (write events during validations); the read scopes your objectives touch (<code>storage:logs:read</code>, <code>storage:metrics:read</code>, <code>storage:bizevents:read</code>, <code>storage:events:read</code>, <code>storage:spans:read</code>, <code>storage:entities:read</code>); <code>openpipeline:events.sdlc:ingest</code> (ingest validations as software lifecycle events); <code>davis:analyzers:execute</code> (auto-adaptive thresholds); <code>app-engine:functions:run</code> (run serverless validations). The page introduces its table as <em>&quot;the required permissions&quot;</em>; it also lists <code>app-engine:apps:run</code>, <code>state:*</code> app-state permissions and further <code>storage:*:read</code> scopes. For automation: <code>automation:workflows:read</code>, <code>automation:workflows:admin</code>, and <code>automation:workflows:run</code> (the last only if the pipeline triggers the workflow via API)</td>
 </tr>
 <tr>
 <td><strong>Tooling (as code)</strong></td>
@@ -192,7 +192,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/site-reliability-guardian">Site Reliability Guardian (DT docs)</a>, permissions table read 10/12/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/site-reliability-guardian">Site Reliability Guardian (DT docs)</a>, permissions table re-read 12/13/2026.</sub></p>
 </blockquote>
 <p><a id="what"></a></p>
 <h2>1. What a Guardian Validates</h2>
@@ -232,7 +232,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 For environments where SVG doesn't render
 -->
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/site-reliability-guardian">Site Reliability Guardian (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/site-reliability-guardian">Site Reliability Guardian (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/srg-concepts">Site Reliability Guardian concepts (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="objectives"></a></p>
 <h2>2. Objectives, Thresholds, and the Result Model</h2>

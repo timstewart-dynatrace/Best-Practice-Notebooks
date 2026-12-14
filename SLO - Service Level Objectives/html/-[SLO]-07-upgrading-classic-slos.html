@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-07: Upgrading Classic SLOs</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> November 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> November 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>SLO-01 to SLO-06 build SLOs in the Service-Level Objectives app from scratch. This notebook is for the other starting point: a tenant that already has <strong>SLO Classic</strong> definitions, and the alerts, guardians, dashboards and Terraform that depend on them.</p>
@@ -285,7 +285,7 @@ For environments where SVG doesn't render
 <p>The guide starts from one SLO you have already chosen. Start one step earlier: list them all, and decide for each one what the upgrade involves. A Classic SLO that is disabled, or that nobody reads, is cheaper to retire than to upgrade.</p>
 <p>The Classic SLO API lists every SLO with the fields this notebook needs: <code>metricExpression</code> (<em>&quot;The percentage-based metric expression for the calculation of the SLO.&quot;</em>), <code>filter</code> (<em>&quot;The entity filter for the SLO evaluation.&quot;</em>), <code>timeframe</code>, <code>target</code>, <code>warning</code>, <code>enabled</code> and <code>metricKey</code>, the <code>func:slo.*</code> key of the SLO's status metric.</p>
 <pre><code class="language-shellscript"># List every Classic SLO, enabled or not, one row each, into classic-slos.tsv.
-# Token: classic API token with slo.read (a platform token or OAuth client needs settings:objects:read).
+# Token: classic API token with slo.read (a personal access token needs environment:roles:viewer or settings:objects:read).
 # pageSize 10000 is the documented maximum. If totalCount is larger, call again with nextPageKey
 # and no other parameters.
 curl -sS -G &quot;https://${DT_ENV_ID}.live.dynatrace.com/api/v2/slo&quot; \

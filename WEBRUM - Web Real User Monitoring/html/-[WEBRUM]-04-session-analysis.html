@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-04: Session Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>User session analysis is the foundation of understanding how real users interact with your web applications. A session represents a complete visit — from the first page load to the last interaction before timeout. By analyzing sessions, you can identify user journey patterns, measure engagement, track conversions, calculate bounce rates, and understand how geographic location and device type impact the user experience.</p>
@@ -313,6 +313,10 @@ fetch user.sessions, from:-1h
 <p><a id="session-segmentation"></a></p>
 <h2>2. Session Segmentation</h2>
 <p>Segmenting sessions helps identify patterns across different user groups. Common segmentation dimensions include engagement level, error impact, and return frequency.</p>
+<p>For return frequency, SaaS 1.352 (staged rollout from 12/01/2026) classifies each user session as coming from a new or a returning user, queryable as <code>user.recurrence</code>. Verify it has reached your tenant before relying on it.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;You can now see whether each user session comes from a new or a returning user.&quot;</em> and <em>&quot;Query user.recurrence with Dynatrace Query Language (DQL) to segment your analytics and build dashboards.&quot;</em></sub></p>
+</blockquote>
 <pre><code class="language-dql">// Engagement segmentation — bucket sessions by number of actions. Sessions with zero user actions
 // get their own bucket; they used to fall into &quot;Low (2-3 actions)&quot; (corrected 10/05/2026).
 fetch user.sessions, from:-24h
@@ -321,7 +325,7 @@ fetch user.sessions, from:-24h
     else: if(user_action_count == 1, &quot;Bounce&quot;,
     else: if(user_action_count &lt;= 3, &quot;Low (2-3 actions)&quot;,
     else: if(user_action_count &lt;= 10, &quot;Medium (4-10 actions)&quot;,
-    else: &quot;High (10+ actions)&quot;))))
+    else: &quot;High (11+ actions)&quot;))))
 | summarize {session_count = count(),
     avg_duration = avg(duration),
     avg_errors = avg(error.count)},

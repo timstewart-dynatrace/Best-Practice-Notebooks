@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <p>Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.</p>
 <hr />
@@ -500,12 +500,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Default bucket: all-authenticated read</td>
-<td>Grant <code>storage:logs:read</code> on <code>default_logs</code> to all authenticated users</td>
+<td>Grant <code>storage:buckets:read</code> and <code>storage:logs:read</code> <code>WHERE storage:bucket-name=&quot;default_logs&quot;</code> to all authenticated users</td>
 <td>Recommended</td>
 </tr>
 <tr>
 <td>Audit bucket: restricted access</td>
-<td><code>storage:logs:read</code> on <code>audit_logs</code> exclusively to audit team group</td>
+<td><code>storage:buckets:read</code> and <code>storage:logs:read</code> <code>WHERE storage:bucket-name=&quot;audit_logs&quot;</code> only to the audit team group</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -610,7 +610,8 @@ fetch logs, from: now() - 1h
 | limit 20
 </code></pre>
 <pre><code class="language-dql">// Heat Map: Errors by Hour and Namespace
-fetch logs, from: now() - 24h
+// Whole hours only: a rolling now() - 24h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 24h, to: bin(now(), 1h)
 | filter status == &quot;ERROR&quot;
 | filter isNotNull(k8s.namespace.name)
 | fieldsAdd hour_bucket = bin(timestamp, 1h)

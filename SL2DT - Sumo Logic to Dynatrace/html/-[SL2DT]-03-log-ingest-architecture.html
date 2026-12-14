@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-03: Log Ingest Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> stand up Dynatrace ingest that produces parity with (or improvement over) the Sumo collector footprint. Design Grail buckets, deploy OneAgent + OTel + OpenPipeline pipelines, convert every Field Extraction Rule into an OpenPipeline processor.</p>
@@ -246,7 +246,7 @@ storage:logs:read, storage:logs:write
 storage:entities:read   (entityName() host lookup in §5)
 settings:objects:read, settings:objects:write   (includes OpenPipeline pipelines, ingest sources, routing)
 </code></pre>
-<p>Bucket-scoped IAM policies are <strong>not</strong> in this list: a platform token does not manage IAM. Policies, groups and bindings run on an OAuth client — see SL2DT-07 for the client and SL2DT-08 §4 for the Terraform side.</p>
+<p>Bucket-scoped IAM policies are <strong>not</strong> in this list: a platform token does not manage IAM. Policies, groups and bindings run on an OAuth client — see SL2DT-07 for the client and SL2DT-08 §3 for the Terraform side.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace Terraform provider — argument reference (Dynatrace GitHub)</a> — <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em></sub></p>
 </blockquote>
@@ -254,8 +254,8 @@ settings:objects:read, settings:objects:write   (includes OpenPipeline pipelines
 <pre><code class="language-text">ALLOW settings:objects:write WHERE settings:schemaId IN (&quot;builtin:openpipeline.logs.pipelines&quot;, &quot;builtin:openpipeline.logs.ingest-sources&quot;, &quot;builtin:openpipeline.logs.routing&quot;);
 </code></pre>
 <blockquote>
-<p>Older guides list <code>openpipeline:configurations:read</code> / <code>openpipeline:configurations:write</code>. Those scopes belonged to the OpenPipeline Configurations API (<code>GET</code> / <code>POST /platform/openpipeline/v1/configurations/{id}</code>, deprecated in SaaS 1.327), which reached end of life on June 29, 2026. Don't request them for pipeline or routing changes. The read scope is still the one every endpoint on the current OpenPipeline API reference requires — Preview, Matcher, DQL processor, Technology and <strong>List configurations</strong> (<code>GET /platform/openpipeline/v1/configurations</code>, which lists configuration identifiers).</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control">Owner-based access control in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-342">SaaS 1.342 release notes (DT docs)</a> — <em>&quot;On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-openpipeline-v1/configurations-get">List configurations (DT docs)</a> — <em>&quot;you need a platform token or OAuth access token with openpipeline:configurations:read scope&quot;</em></sub></p>
+<p>Older guides list <code>openpipeline:configurations:read</code> / <code>openpipeline:configurations:write</code>. Those scopes belonged to the OpenPipeline Configurations API (<code>GET</code> / <code>POST /platform/openpipeline/v1/configurations/{id}</code>, deprecated in SaaS 1.327), which reached end of life on June 29, 2026. Don't request them for pipeline or routing changes. The read scope is still required by the Preview, Matcher, DQL processor, Technology and <strong>List configurations</strong> endpoints (<code>GET /platform/openpipeline/v1/configurations</code>, which lists configuration identifiers); <strong>Translate a classic pipeline</strong> (<code>GET /platform/openpipeline/v1/classic-pipelines/translate</code>) needs <code>settings:objects:read</code> instead.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control">Owner-based access control in OpenPipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-342">SaaS 1.342 release notes (DT docs)</a> — <em>&quot;On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-openpipeline-v1/configurations-get">List configurations (DT docs)</a> — <em>&quot;you need a platform token or OAuth access token with openpipeline:configurations:read scope&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/platform-openpipeline-v1/classic-pipeline-translate-get">Translate a classic pipeline (DT docs)</a> — <em>&quot;To execute this request, you need a platform token or OAuth access token with <code>settings:objects:read</code> scope.&quot;</em></sub></p>
 </blockquote>
 <p><strong>Critical:</strong> Platform Token uses <code>Authorization: Bearer &lt;token&gt;</code>, not <code>Api-Token</code>.</p>
 <pre><code class="language-bash">export DT_TENANT=&quot;https://&lt;env-id&gt;.apps.dynatrace.com&quot;
@@ -409,10 +409,13 @@ spec:
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface">oneagentctl (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Capture host groupings</h3>
-<p>Tag hosts per team/environment. These tags feed the bucket routing in OpenPipeline.</p>
-<pre><code class="language-bash">oneagentctl --set-host-tag=&quot;team=payments&quot;
-oneagentctl --set-host-tag=&quot;env=prod&quot;
+<p>Tag hosts per team/environment with primary Grail tags (<code>primary_tags.*</code>). <code>--set-host-tag</code> can set primary Grail tags <em>&quot;which are propagated to all telemetry collected by OneAgent on the host&quot;</em>, so OpenPipeline routing and bucket-assignment matchers can use them (for example <code>primary_tags.team == &quot;payments&quot;</code>). A plain <code>key=value</code> host tag stays on the host entity and does not reach log records.</p>
+<pre><code class="language-bash">oneagentctl --set-host-tag=&quot;primary_tags.team=payments&quot;
+oneagentctl --set-host-tag=&quot;primary_tags.environment=prod&quot;
 </code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface">oneagentctl (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent">Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;Assign target retention bucket based on <code>primary_tags.*</code>&quot;</em>. <strong>Derived:</strong> a plain <code>key=value</code> host tag is not a primary Grail tag, so it is not propagated to records; on a live tenant (12/13/2026) a host's plain tags were absent from its log records while its <code>primary_tags.*</code> were present.</sub></p>
+</blockquote>
 <h3>Verify ingest</h3>
 <pre><code class="language-dql">// Confirm OneAgent-instrumented hosts are sending logs
 fetch logs, from:-15m

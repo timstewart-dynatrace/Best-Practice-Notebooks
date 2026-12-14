@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-07: Session Replay</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Session Replay allows you to visually replay a user's interaction with your web application — seeing exactly what the user saw, where they clicked, how they scrolled, and when errors occurred. Unlike traditional analytics that show numbers, session replay provides qualitative context for quantitative data.</p>
@@ -242,10 +242,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Important:</strong> Session Replay data is stored separately from RUM metrics. In the classic model, the default retention for captured resources is 35 days. Replay storage counts against your session replay quota.</p>
 </blockquote>
 <blockquote>
-<p><strong>SaaS 1.343 (rollout from 07/14/2026) — Session Replay reaches general availability on Grail.</strong> Replay data is stored natively in the Grail data lakehouse (<code>fetch user.replays</code>), with the video player, timeline, and multi-platform support built on that storage. On Grail-based tenants, replay retention follows the Grail bucket configuration rather than the classic quota model above. The classic model remains current for tenants that have not yet received 1.343 or still store replay in the classic surface — verify which model your tenant uses before planning retention.</p>
+<p><strong>SaaS 1.343 (rollout from 07/14/2026) — Session Replay reaches general availability on Grail.</strong> Replay data is stored natively in the Grail data lakehouse (<code>fetch user.replays</code>), with the video player, timeline, and multi-platform support built on that storage. On Grail-based tenants, the default retention time for a user replay recording is 35 days. The classic model remains current for tenants that have not yet received 1.343 or still store replay in the classic surface — verify which model your tenant uses before planning retention.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web">Configure Session Replay Classic for web applications (DT docs)</a> — <em>&quot;Images and fonts aren't captured.&quot;</em>; <em>&quot;The default retention time for captured resources is 35 days.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web">Configure Session Replay Classic for web applications (DT docs)</a> — <em>&quot;Images and fonts aren't captured.&quot;</em>; <em>&quot;The default retention time for captured resources is 35 days.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-343">SaaS 1.343 (DT docs)</a> — <em>&quot;Session Replay is now generally available for all Dynatrace SaaS customers using Digital Experience Monitoring (DEM) on Grail. Session recordings are natively stored in the Grail data lakehouse&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods">Data retention periods (DT docs)</a> — <em>&quot;The default retention time for a user replay recording is 35 days.&quot;</em></sub></p>
 </blockquote>
 <p><a id="data-privacy"></a></p>
 <h2>2. Data Privacy and Masking</h2>
