@@ -517,7 +517,7 @@ Before migrating, understand these key limits:
 
 | Data Type | Earliest accepted timestamp | Timestamp more than 10 min in the future |
 |-----------|----------------|----------------------|
-| **Logs** | Ingest time minus the log age limit — **older records are dropped** before processing. The limit is 72 hours for environments created after **SaaS 1.348**, and 24 hours for older environments unless Dynatrace Support raises it to 72 on request | **Adjusted** to ingest time + 10 min |
+| **Logs** | Ingest time minus the log age limit — **older records are dropped** before processing. The limit is 72 hours for environments created on or after the **SaaS 1.348** release (2026-10-15), and 24 hours for older environments unless Dynatrace Support raises it to 72 on request | **Adjusted** to ingest time + 10 min |
 | **Spans** | 60 minutes past (end time) † | Not adjusted (the adjustment doesn't apply to spans) |
 | **Events, business events, system events** | Ingest time minus 24 hours — older records are dropped | **Adjusted** to ingest time + 10 min |
 | **Davis events, security events** | Ingest time minus 1 hour — older records are dropped | **Adjusted** to ingest time + 10 min |

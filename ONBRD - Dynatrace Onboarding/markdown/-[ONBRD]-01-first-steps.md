@@ -1,6 +1,6 @@
 # ONBRD-01: Getting Started: Your First Steps in Dynatrace
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Finding Your Way Around
 Welcome to Dynatrace. This notebook helps you get oriented in your new environment—where to find things, how to navigate, and what to do first.
@@ -169,7 +169,7 @@ For OneAgent and ActiveGate deployment, installer downloads work with a **platfo
 Before deploying OneAgent, check if any data is already flowing. Run these queries to see what exists in your environment.
 
 ```dql
-// Count entities by type - see what's been discovered
+// Count discovered hosts - see what's been discovered
 fetch dt.entity.host, from:-7d
 | summarize host_count = count()
 

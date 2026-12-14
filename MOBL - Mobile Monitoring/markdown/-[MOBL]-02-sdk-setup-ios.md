@@ -1,10 +1,10 @@
 # MOBL-02: iOS SDK Setup (Swift & SwiftUI)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/07/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
-This notebook walks through setting up the **Dynatrace Mobile RUM SDK** for iOS applications using **Swift Package Manager (SPM)** or **CocoaPods**. You will learn how to create a mobile app configuration in Dynatrace, install and configure the SDK, instrument both UIKit and SwiftUI views, and verify that session and action data is flowing into your Dynatrace environment.
+This notebook walks through setting up the **Dynatrace Mobile RUM SDK** for iOS applications using **Swift Package Manager (SPM)**. You will learn how to create a mobile app configuration in Dynatrace, install and configure the SDK, instrument both UIKit and SwiftUI views, and verify that session and action data is flowing into your Dynatrace environment.
 
 The Dynatrace iOS SDK provides:
 - **Automatic user-action detection** for UIKit view controllers, navigation, and network requests
@@ -64,9 +64,9 @@ Before integrating the SDK into your iOS project, you need to create a **mobile 
 
 ## 2. Installing the SDK
 
-The Dynatrace iOS SDK can be installed via **Swift Package Manager (SPM)** or **CocoaPods**. Choose the method that fits your project's dependency management.
+Install the Dynatrace iOS SDK with **Swift Package Manager (SPM)**. A manual setup is also documented; CocoaPods is deprecated (see below).
 
-### Option A: Swift Package Manager (Recommended)
+### Swift Package Manager (Recommended)
 
 SPM is Apple's native dependency manager and requires no additional tooling.
 
@@ -85,27 +85,11 @@ dependencies: [
 
 The repository is `github.com/Dynatrace/swift-mobile-sdk` (tags follow the agent version, for example `8.347.1`).
 
-### Option B: CocoaPods
+### CocoaPods (deprecated)
 
-If your project uses CocoaPods, add the Dynatrace pod to your `Podfile`:
+*"CocoaPods is deprecated. The CocoaPods Specs repository is read-only as of December 2026, so Dynatrace no longer publishes new versions of OneAgent for iOS to CocoaPods, including hotfixes and critical updates."* If your app still uses the Dynatrace pod, migrate it to Swift Package Manager.
 
-```ruby
-# Podfile
-platform :ios, '15.0'
-use_frameworks!
-
-target 'MyApp' do
-  pod 'Dynatrace', '~> 8.0'
-end
-```
-
-Then run:
-
-```bash
-pod install
-```
-
-> **Note:** After installing via CocoaPods, always open the `.xcworkspace` file (not `.xcodeproj`) for subsequent builds.
+> <sub>**Sources:** [dynatrace-auto-instrumentation-for-ios (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/dynatrace-auto-instrumentation-for-ios) — *"CocoaPods is deprecated. The CocoaPods Specs repository is read-only as of December 2026, so Dynatrace no longer publishes new versions of OneAgent for iOS to CocoaPods, including hotfixes and critical updates."*, *"If your app still uses CocoaPods, migrate to Swift Package Manager"*, *"Swift Package Manager is the recommended option"*.</sub>
 
 <a id="configuring-plist"></a>
 
@@ -375,7 +359,7 @@ smartscapeNodes "FRONTEND"
 In this notebook you learned how to:
 
 - **Create a mobile app configuration** in Dynatrace and obtain the Application ID and Beacon URL
-- **Install the Dynatrace iOS SDK** via Swift Package Manager or CocoaPods
+- **Install the Dynatrace iOS SDK** via Swift Package Manager
 - **Configure `Info.plist`** for auto-start, crash reporting, and beacon communication
 - **Leverage auto-instrumentation** for UIKit view controllers, navigation, and network requests
 - **Instrument SwiftUI controls** at build time with the Dynatrace SwiftUI instrumentor (`DTSwiftInstrumentor`)

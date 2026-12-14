@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-08: Cost-Efficient DQL Queries</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Optimizing Span Queries for Performance and Cost Efficiency</h2>
 <p>This notebook covers best practices for writing cost-efficient DQL queries, minimizing query consumption while maintaining effective observability.</p>
@@ -390,7 +390,7 @@ fetch spans, from:-15m
 <pre><code class="language-dql">// Narrow time range for troubleshooting specific incident
 fetch spans, from:-30m
 | filter span.kind == &quot;server&quot;
-| filter span.status_code == &quot;error&quot;
+| filter span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500
 | fields start_time, dt.service.name, span.name, span.status_message
 | sort start_time desc
 | limit 100
@@ -504,7 +504,7 @@ fetch spans, from:-1h, bucket: {&quot;default_spans&quot;}   // use your own buc
 // Fast targeted query for debugging
 fetch spans, from:-30m, bucket: {&quot;default_spans&quot;}   // use your own bucket names
 | filter span.kind == &quot;server&quot;
-| filter span.status_code == &quot;error&quot;
+| filter span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500
 | fields start_time,
          dt.service.name,
          span.name,

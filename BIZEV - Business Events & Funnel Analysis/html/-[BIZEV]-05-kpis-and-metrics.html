@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-05: KPIs and Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Business events contain the raw signals needed to compute meaningful Key Performance Indicators (KPIs) — transaction volume, average order value, error rates by business process, and more. This notebook shows how to define and compute business KPIs from event data using DQL, extract metrics from business events via OpenPipeline for long-term retention, build composite business health scores, and perform trend analysis to detect shifts in business performance.</p>
@@ -328,8 +328,8 @@ fetch bizevents, from:-24h
 <pre><code class="language-dql">// Error rate trend over time — detect spikes
 fetch bizevents, from:-24h
 | filter in(event.type, {&quot;com.myapp.payment.processed&quot;, &quot;com.myapp.payment.failed&quot;})
-| makeTimeseries {total = count(),
-                 failures = countIf(event.type == &quot;com.myapp.payment.failed&quot;)},
+| makeTimeseries {total = count(default: 0),
+                 failures = countIf(event.type == &quot;com.myapp.payment.failed&quot;, default: 0)},
                 interval:1h
 </code></pre>
 <pre><code class="language-dql">// Error rate by provider — which channels have the most failures?

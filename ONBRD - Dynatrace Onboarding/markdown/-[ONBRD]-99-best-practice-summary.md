@@ -1,6 +1,6 @@
 # ONBRD-99: Best Practice Summary
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 99 — Best Practice Summary | **Created:** March 2026 | **Last Updated:** 12/11/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 99 — Best Practice Summary | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -190,7 +190,7 @@ ONBRD covers the foundation. These topic series cover each domain in depth:
 | **Application security** | APPSEC | 10 |
 | **Cost management & FinOps** | FINOPS | 3 |
 | **Platform maturity & adoption roadmap** | ADOPT | 7 |
-| **Running Dynatrace Managed** | DTM | 15 |
+| **Running Dynatrace Managed** | DTM | 16 |
 | **Managed → SaaS migration** | M2S | 11 |
 | **SaaS → SaaS migration** | S2S | 12 |
 | **New Relic → Dynatrace (procedural runbook)** | NR2DT | 11 |

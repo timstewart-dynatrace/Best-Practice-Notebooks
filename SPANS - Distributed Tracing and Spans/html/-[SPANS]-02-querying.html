@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-02: Querying Spans with DQL</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Mastering Span Queries in Dynatrace</h2>
 <p>This notebook covers essential techniques for querying and filtering span data to find exactly what you need. You'll learn to filter by service, operation, and attributes to quickly locate relevant traces.</p>
@@ -408,9 +408,12 @@ fetch spans, from:-1h
 <blockquote>
 <p><strong>Following on (SaaS 1.347 — staged rollout from 09/16/2026): those derived routes now participate in matching.</strong> Calculated <code>http.route</code> values are included in URL path pattern-matching conditions, so a request-naming or service-detection rule written against a URL path can now match on a route that OneAgent never sent. Combined with the 1.346 derivation above, a rule that matched nothing while endpoints collapsed to <code>/*</code> can start matching without anyone editing it — review URL path pattern conditions for intended behaviour rather than assuming they are inert.</p>
 </blockquote>
+<blockquote>
+<p><strong>Also in SaaS 1.347 (staged rollout from 09/16/2026): derived routes keep volatile segments as typed placeholders.</strong> For customers using URL truncation (Service Detection v2, or Service Detection v1 with enhanced endpoint naming enabled), verbatim: <em>&quot;volatile segments are no longer dropped. Instead, they’re replaced with typed placeholders, and path processing continues for the full path&quot;</em> — <code>{id}</code> for a numeric or ID segment, <code>{token}</code> for a hex or token segment. A route that used to be truncated at its first volatile segment now runs its full length, so a filter or dashboard written against the truncated form stops matching. The Enhanced endpoints for SDv1 page still describes the earlier truncation, including the <code>/*</code> fallback when the first segment is volatile. Verify which form your tenant produces by grouping derived routes (<code>supportability.is_http_route_derived == true</code>) by <code>http.route</code>; until 1.347 reaches your tenant, the truncating behaviour above is what you will observe.</p>
+</blockquote>
 <p><strong>Services not affected:</strong> external services, background activity, queue listeners, key-value stores — Enhanced Endpoints does not create endpoints for these.</p>
 <blockquote>
-<p><sub><strong>Dictionary:</strong> <code>endpoint.name</code> (<code>stable</code>), read 10/02/2026; <code>supportability.is_http_route_derived</code> (<code>experimental</code>), read 11/23/2026. <strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1">Enhanced endpoints for SDv1 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a> — the derived <code>http.route</code> change quoted above; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-347">What's new in Dynatrace SaaS 1.347 (DT docs)</a> — <em>&quot;URL path pattern matching conditions now also consider calculated HTTP.route values, correcting a previous inconsistency where these values were ignored.&quot;</em></sub></p>
+<p><sub><strong>Dictionary:</strong> <code>endpoint.name</code> (<code>stable</code>), read 10/02/2026; <code>supportability.is_http_route_derived</code> (<code>experimental</code>), read 11/23/2026. <strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v1/enhanced-endpoints-sdv1">Enhanced endpoints for SDv1 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a> — the derived <code>http.route</code> change quoted above; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-347">What's new in Dynatrace SaaS 1.347 (DT docs)</a> — <em>&quot;URL path pattern matching conditions now also consider calculated HTTP.route values, correcting a previous inconsistency where these values were ignored.&quot;</em>, and the endpoint-naming change for volatile segments quoted above.</sub></p>
 </blockquote>
 <hr />
 <p><a id="string-matching-functions"></a></p>
@@ -452,6 +455,10 @@ fetch spans, from:-1h
 </tr>
 </tbody>
 </table>
+<p><code>contains</code>, <code>startsWith</code> and <code>endsWith</code> are case-sensitive by default: <code>contains(span.name, &quot;checkout&quot;)</code> does not match <code>CheckoutService</code>. Add <code>caseSensitive: false</code> when you do not know the casing. <code>matchesPhrase</code> and <code>matchesValue</code> are case-insensitive by default.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/functions/string-functions">String functions (DT docs)</a> — <em>&quot;All string matching functions are case sensitive per default.&quot;</em>; <code>contains</code>: <em>&quot;Whether the search should be done in a case sensitive way. The default value is true.&quot;</em>; <code>matchesPhrase</code> / <code>matchesValue</code>: <em>&quot;Whether the match should be done case sensitive (default: false).&quot;</em></sub></p>
+</blockquote>
 <pre><code class="language-dql">// Contains - partial match anywhere in the string
 fetch spans, from:-1h
 | filter contains(span.name, &quot;Get&quot;)
@@ -652,18 +659,19 @@ fetch spans, from:-1h
 </code></pre>
 <h3>gRPC status codes and the OneAgent version</h3>
 <p><strong>OneAgent 1.343+.</strong> OneAgent 1.343 (released 07/28/2026) adds <strong>gRPC status-code support for .NET</strong>. Rollout is <strong>per fleet, not per tenant</strong> — the tenant version is not the agent version, and agent fleets routinely lag a sprint or more. <strong>Confirm the OneAgent version on the hosts concerned</strong> before you build alerting on <code>rpc.grpc.status_code</code> for .NET services.</p>
-<p>Until 1.343 reaches those hosts, .NET gRPC spans are <strong>still captured</strong> — you filter on <code>span.status_code</code> and the <code>rpc.*</code> attributes above, exactly as this section shows. What is missing is only the gRPC-specific status code. So on a mixed fleet, treat a null <code>rpc.grpc.status_code</code> as &quot;not yet instrumented on this host&quot;, not as a healthy call: <code>0</code> means <code>OK</code>, and null means you do not know.</p>
+<p>Until 1.343 reaches those hosts, .NET gRPC spans are <strong>still captured</strong> — you filter on <code>span.status_code</code> and the <code>rpc.*</code> attributes above, exactly as this section shows. What is missing is only the gRPC-specific status code. So treat a null <code>rpc.grpc.status_code</code> as &quot;not captured&quot;, not as a healthy call: <code>0</code> means <code>OK</code>, and null means you do not know. On .NET, a null can mean OneAgent 1.343 has not reached the host. The release note names .NET only, so on other runtimes a current OneAgent may not set the field at all: on the validation tenant, Go OneAgent 1.347 set it on none of 2,487,881 gRPC spans in 24 hours (12/14/2026), while OTLP-ingested gRPC spans on the same tenant carried it during the preceding 7 days.</p>
 <p>The query below separates those two populations so you can see which is which.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343">OneAgent 1.343 release notes (DT docs)</a> — <em>&quot;Rollout start: July 28, 2026&quot;</em>; <em>&quot;Support for .NET applications now includes the gRPC status code in traces.&quot;</em></sub></p>
 </blockquote>
-<pre><code class="language-dql">// gRPC status-code coverage: populated vs. not-yet-instrumented.
+<pre><code class="language-dql">// gRPC status-code coverage: populated vs. not captured.
 // A null rpc.grpc.status_code is NOT a healthy call — it means the gRPC-specific code
-// was not populated. Check the OneAgent version on the reporting host.
+// was not populated. On .NET, check the OneAgent version on the reporting host
+// (1.343+); other runtimes may not set it at all.
 //
 // Case-insensitive rpc.system match for the reason given in the previous cell.
 // Live-verified 07/30/2026: of 118,380 gRPC spans in one hour, only 11 carried
-// rpc.grpc.status_code — so on a real fleet the &quot;not yet instrumented&quot; population is
+// rpc.grpc.status_code — so on a real fleet the &quot;not captured&quot; population is
 // the overwhelming majority, and reading null as OK would be badly wrong.
 fetch spans, from:-1h
 | filter matchesValue(rpc.system, &quot;grpc&quot;)
@@ -811,7 +819,7 @@ fetch spans, from:-1h
 </code></pre>
 <pre><code class="language-dql">// Find error spans for specific services and operations
 fetch spans, from:-1h
-| filter span.status_code == &quot;error&quot;
+| filter (span.status_code == &quot;error&quot; or http.response.status_code &gt;= 500)
       and in(dt.service.name, {&quot;payment&quot;, &quot;checkout&quot;})
       and span.kind == &quot;server&quot;
 | fieldsAdd duration_ms = duration / 1ms

@@ -1,6 +1,6 @@
 # MOBL-04: Cross-Platform Frameworks
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/10/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -78,7 +78,7 @@ In `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  dynatrace_flutter_plugin: ^3.349.1   # current release on pub.dev, 10/29/2026
+  dynatrace_flutter_plugin: ^3.351.1   # current release on pub.dev, 12/14/2026
 ```
 
 Run `flutter pub get` to install the plugin.
@@ -273,9 +273,9 @@ Upload one source map per platform for every release you ship — a release with
 
 > **Correction (10/02/2026).** Earlier revisions showed a `sourceMap: { android: true, ios: true }` option in `dynatrace.config.js` and a `POST /api/v2/rum/sourcemap` upload endpoint. Neither exists — the plugin README has no such option and points to the symbol-file upload instead.
 
-> **Note:** Flutter crashes are symbolicated with the native artifacts — dSYM symbol extract files (iOS) and R8/ProGuard mapping files (Android), see MOBL-03 §6.
+> **Note (Flutter):** iOS symbol extract files and Android R8/ProGuard mapping files (MOBL-03 §6) do not cover obfuscated Dart code: *"Flutter release builds obfuscate Dart code by default, which previously left crash stack traces unreadable and forced you to run the Dart symbolizer locally against the exact build that produced the crash."* SaaS 1.353 (rollout planned from 12/14/2026, staged by tenant; verify it has reached yours before relying on it) adds server-side symbolication in Error Inspector: *"To enable symbolication, upload the Dart symbol files generated during your obfuscated release build and associate them with your app version."* Until then, running the Dart symbolizer locally against the build that crashed remains the working path.
 
-> <sub>**Sources:** [Upload and manage symbol files (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/analyze-and-use/upload-and-manage-symbol-files) — *"The Dynatrace platform lets you manage Android mapping files, iOS or tvOS symbol extract files and React Native source maps"*, *"For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB."*; [@dynatrace/react-native-plugin README (npm)](https://www.npmjs.com/package/@dynatrace/react-native-plugin) — *"Once generated, upload your sourcemaps to Dynatrace."*</sub>
+> <sub>**Sources:** [Upload and manage symbol files (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/analyze-and-use/upload-and-manage-symbol-files) — *"The Dynatrace platform lets you manage Android mapping files, iOS or tvOS symbol extract files and React Native source maps"*, *"For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB."*; [@dynatrace/react-native-plugin README (npm)](https://www.npmjs.com/package/@dynatrace/react-native-plugin) — *"Once generated, upload your sourcemaps to Dynatrace."*; [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) (Flutter note) — *"Rollout start: December 14, 2026 (planned)"*, plus the two quotes above.</sub>
 
 ### Event Volume by Application
 

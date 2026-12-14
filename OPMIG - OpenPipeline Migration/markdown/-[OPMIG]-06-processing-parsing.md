@@ -1,6 +1,6 @@
 # OPMIG-06: Processing, Parsing & Transformation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ---
 
@@ -156,12 +156,14 @@ DPL is a powerful pattern matching language for extracting structured data from 
 | `IPV4ADDR` | IPv4 only | `10.0.0.1` |
 | `IPV6ADDR` | IPv6 only | `2001:db8::1` |
 | `LD` | Line data (to delimiter) | Any text until next match |
-| `DATA` | Greedy match | Everything remaining |
+| `DATA` | Multi-line data (shortest match) | Any characters, line breaks included, up to the next matcher |
 | `SPACE` | Whitespace | Spaces, tabs |
 | `NSPACE` | Non-whitespace | Word-like content |
 | `WORD` | Word chars | `hello`, `user123` |
 | `JSON` | JSON object | `{"key": "value"}` |
 | `EOL` | End of line | Line terminator |
+
+> <sub>**Sources:** [Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — `DATA`: *"Matches any characters until the next non-optional matcher of pattern expression."* `data record(content="a,b,c") | parse content, "DATA:d ','"` returns `d = "a"` (run 12/14/2026).</sub>
 
 ### Pattern Syntax Elements
 
@@ -897,7 +899,7 @@ Now that you can transform data, continue with:
 ## References
 
 - [OpenPipeline Processing](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)
-- [Processing Examples](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases)
+- [Processing Examples](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples)
 - [Dynatrace Pattern Language](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language)
 - [DPL Architect Tool](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/dpl-architect)
 - [DQL Functions in OpenPipeline](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/openpipeline-dql-functions)

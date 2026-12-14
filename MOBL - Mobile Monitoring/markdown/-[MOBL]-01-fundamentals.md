@@ -1,6 +1,6 @@
 # MOBL-01: Mobile Monitoring Fundamentals
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 12/09/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -293,7 +293,7 @@ Follow these steps to set up mobile monitoring for your application:
 
 1. **Create a mobile frontend** -- create the frontend in **Experience Vitals** with the Frontend creation wizard. A frontend already monitored with RUM Classic needs **RUM** turned on in its **Settings > Enablement and cost control**, and RUM needs OneAgent for Android or iOS 8.329+ (user actions 8.343+). The Grail `user.events` / `user.sessions` queries throughout this series read the data RUM sends; MOBL-02 / MOBL-03 have the step-by-step.
 
-2. **Integrate the SDK** -- Add the Dynatrace mobile SDK to your app's build system (CocoaPods/SPM for iOS, Gradle for Android, npm for React Native, pub (`pubspec.yaml`) for Flutter). Follow the platform-specific setup guide.
+2. **Integrate the SDK** -- Add the Dynatrace mobile SDK to your app's build system (Swift Package Manager for iOS, Gradle for Android, npm for React Native, pub (`pubspec.yaml`) for Flutter). Follow the platform-specific setup guide.
 
 3. **Configure the app ID and beacon URL** -- Set the application ID and beacon endpoint URL provided by Dynatrace in your SDK configuration file.
 
@@ -352,7 +352,7 @@ In this notebook, you learned:
 ## Next Steps
 
 Continue to **MOBL-02: iOS SDK Setup (Swift & SwiftUI)** to learn:
-- Creating a mobile app configuration and installing the iOS SDK (SPM or CocoaPods)
+- Creating a mobile app configuration and installing the iOS SDK (Swift Package Manager)
 - Configuring `Info.plist` for auto-start and crash reporting
 - UIKit auto-instrumentation and SwiftUI instrumentation with `DTSwiftInstrumentor`
 - Verifying data flow with DQL

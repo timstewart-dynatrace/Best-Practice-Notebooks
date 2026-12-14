@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-07: Analytics &amp; Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Aggregation, Time Series, and Visualization Queries</h2>
 <p>This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.</p>
@@ -321,9 +321,9 @@ fetch logs, from: now() - 6h
 <pre><code class="language-dql">// Error trend over time
 fetch logs, from: now() - 6h
 | makeTimeseries {
-    total = count(),
-    errors = countIf(status == &quot;ERROR&quot;),
-    warnings = countIf(status == &quot;WARN&quot;)
+    total = count(default: 0),
+    errors = countIf(status == &quot;ERROR&quot;, default: 0),
+    warnings = countIf(status == &quot;WARN&quot;, default: 0)
   }, interval: 5m
 </code></pre>
 <pre><code class="language-dql">// Time series by dimension (namespace)
@@ -337,8 +337,8 @@ fetch logs, from: now() - 6h
 fetch logs, from: now() - 6h
 | filter isNotNull(dt.entity.host)
 | makeTimeseries {
-    total = count(),
-    errors = countIf(status == &quot;ERROR&quot;)
+    total = count(default: 0),
+    errors = countIf(status == &quot;ERROR&quot;, default: 0)
   }, by: {dt.entity.host}, interval: 15m
 </code></pre>
 <p><a id="statistical-analysis"></a></p>

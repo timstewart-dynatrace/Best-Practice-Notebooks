@@ -1,6 +1,6 @@
 # OPLOGS-07: Analytics & Dashboards
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/13/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Aggregation, Time Series, and Visualization Queries
 This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.
@@ -145,9 +145,9 @@ fetch logs, from: now() - 6h
 // Error trend over time
 fetch logs, from: now() - 6h
 | makeTimeseries {
-    total = count(),
-    errors = countIf(status == "ERROR"),
-    warnings = countIf(status == "WARN")
+    total = count(default: 0),
+    errors = countIf(status == "ERROR", default: 0),
+    warnings = countIf(status == "WARN", default: 0)
   }, interval: 5m
 ```
 
@@ -165,8 +165,8 @@ fetch logs, from: now() - 6h
 fetch logs, from: now() - 6h
 | filter isNotNull(dt.entity.host)
 | makeTimeseries {
-    total = count(),
-    errors = countIf(status == "ERROR")
+    total = count(default: 0),
+    errors = countIf(status == "ERROR", default: 0)
   }, by: {dt.entity.host}, interval: 15m
 ```
 

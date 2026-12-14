@@ -1,6 +1,6 @@
 # OPMIG-04: OpenPipeline Migration Guide: Part 4
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/11/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Pipeline Configuration Fundamentals
 ---
@@ -65,7 +65,7 @@ These are four of the log-monitoring schemas. The removed-schemas list also cove
 
 > **Settings v2 is the right destination for the API move, but not the end of the journey for two of these four schemas.** The sprint-1.337 guidance above is about *which API surface* to call — and on that axis it stands. On the separate upgrade axis, Dynatrace's list of Settings schemas removed in Latest Dynatrace marks log processing (`log-dpp-rules`) *Replaced by OpenPipeline* and log custom attributes *Removed*, and *"None of the schemas on this page are visible in Latest Dynatrace."* The other two schemas are not on that list.
 >
-> So: if you are moving automation off the Configuration API *today*, Settings v2 is the correct target and this table is the mapping. If you are planning the Gen3 migration, do not stop here — retarget log processing onto OpenPipeline rather than rebuilding it as Settings v2 objects you will migrate again; the list names no replacement for log custom attributes. See OPMIG §5–§7 for the pipeline equivalents.
+> So: if you are moving automation off the Configuration API *today*, Settings v2 is the correct target and this table is the mapping. If you are planning the Gen3 migration, do not stop here — retarget log processing onto OpenPipeline rather than rebuilding it as Settings v2 objects you will migrate again; the list names no replacement for log custom attributes. See **OPMIG-05** to **OPMIG-07** for the pipeline equivalents.
 >
 > <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; Log Monitoring table rows *"builtin:logmonitoring.log-events Log events Removed"*, *"builtin:logmonitoring.schemaless-log-metric Log metrics Replaced by OpenPipeline"*, *"builtin:logmonitoring.log-security-context-rules Log Security Context Replaced by OpenPipeline"* and *"builtin:logmonitoring.log-buckets-rules Log buckets Replaced by Grail bucket assignment"* (re-read 12/08/2026).</sub>
 
@@ -498,9 +498,9 @@ The stage order is fixed; only the processor order *within* a stage is yours (se
 
 > <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage and processor table. [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
 
-> **Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).** The **Inline lookup** processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving `dt.security_context`. Separately, any field named with the **`dt.temp`** prefix is available throughout processing but is **not persisted to Grail**, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Inline lookup is listed for logs, generic and SDLC events, security events, business events, spans, metrics, user events and user sessions, not for Davis events or Davis problems. Temporary fields are available to later processors in the same pipeline. Verify each has reached your tenant before designing against it.
+> **Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).** The **Inline lookup** processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving `dt.security_context`. Separately, any field named with the **`dt.temp.`** prefix (for example `dt.temp.total`) is available throughout processing but is **not persisted to Grail**, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Inline lookup is listed for logs, generic and SDLC events, security events, business events, spans, metrics, user events and user sessions, not for Davis events or Davis problems. Temporary fields are available to later processors in the same pipeline. Verify each has reached your tenant before designing against it.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Inline lookup: *"Maps a source field value to a new or updated value using an inline key-value table and writes the result to a target field. Logs, Events—Generic, Events—SDLC events, Security events (new) 1 , Business events, Spans 1 , Metrics, User events, User sessions"*; [Temporary fields in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/temporary-fields) — *"Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them."*</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — Inline lookup: *"Maps a source field value to a new or updated value using an inline key-value table and writes the result to a target field. Logs, Events—Generic, Events—SDLC events, Security events (new) 1 , Business events, Spans 1 , Metrics, User events, User sessions"*; [Temporary fields in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/temporary-fields) — *"Prefix a field name with `dt.temp.` to create a temporary field."*; *"Temporary fields are available to the subsequent processors within the same pipeline, starting from the processor that defines them."*</sub>
 
 ### Processor Configuration Panel
 
@@ -835,7 +835,7 @@ k8s.namespace.name == "payments" OR log.source == "payment-service"
 
 **Processors (in order):**
 
-1. **Mask Credit Cards** (Masking)
+1. **Mask Credit Cards** (DQL)
    - Matching: `true` — run the mask on every record. A `matchesPhrase(content, "card")` matcher skips `cardNumber=…` and `creditcard: …` lines, because *"If the query ends with a word character, the succeeding character must be a non-word character."* ([DQL matcher in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/dql/dql-matcher-in-openpipeline))
    - Definition: `fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "****-****-****-****")` — `replacePattern` takes a DPL pattern, not a regular expression. The `!<<` / `!>>` bounds stop `CREDITCARD` matching digit runs inside UUIDs, which it otherwise rewrites (OPMIG-08)
 

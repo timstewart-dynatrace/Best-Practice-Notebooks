@@ -144,8 +144,8 @@ fetch spans, from:-1h
 fetch spans, from:-24h
 | filter span.kind == "server"
 | makeTimeseries {
-    errors = countIf(span.status_code == "error" or http.response.status_code >= 500),
-    total = count()
+    errors = countIf(span.status_code == "error" or http.response.status_code >= 500, default: 0),
+    total = count(default: 0)
   }, interval: 5m, by: {dt.service.name}
 ```
 

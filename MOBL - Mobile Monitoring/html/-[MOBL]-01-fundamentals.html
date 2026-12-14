@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-01: Mobile Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces Dynatrace mobile Real User Monitoring (RUM) -- the architecture, supported platforms, mobile entity types, and how beacon data flows from device to Grail. Whether you're a mobile developer instrumenting an app or an SRE analyzing mobile performance, this is your starting point.</p>
@@ -668,7 +668,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <p><strong>Create a mobile frontend</strong> -- create the frontend in <strong>Experience Vitals</strong> with the Frontend creation wizard. A frontend already monitored with RUM Classic needs <strong>RUM</strong> turned on in its <strong>Settings &gt; Enablement and cost control</strong>, and RUM needs OneAgent for Android or iOS 8.329+ (user actions 8.343+). The Grail <code>user.events</code> / <code>user.sessions</code> queries throughout this series read the data RUM sends; MOBL-02 / MOBL-03 have the step-by-step.</p>
 </li>
 <li>
-<p><strong>Integrate the SDK</strong> -- Add the Dynatrace mobile SDK to your app's build system (CocoaPods/SPM for iOS, Gradle for Android, npm for React Native, pub (<code>pubspec.yaml</code>) for Flutter). Follow the platform-specific setup guide.</p>
+<p><strong>Integrate the SDK</strong> -- Add the Dynatrace mobile SDK to your app's build system (Swift Package Manager for iOS, Gradle for Android, npm for React Native, pub (<code>pubspec.yaml</code>) for Flutter). Follow the platform-specific setup guide.</p>
 </li>
 <li>
 <p><strong>Configure the app ID and beacon URL</strong> -- Set the application ID and beacon endpoint URL provided by Dynatrace in your SDK configuration file.</p>
@@ -731,7 +731,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <h2>Next Steps</h2>
 <p>Continue to <strong>MOBL-02: iOS SDK Setup (Swift &amp; SwiftUI)</strong> to learn:</p>
 <ul>
-<li>Creating a mobile app configuration and installing the iOS SDK (SPM or CocoaPods)</li>
+<li>Creating a mobile app configuration and installing the iOS SDK (Swift Package Manager)</li>
 <li>Configuring <code>Info.plist</code> for auto-start and crash reporting</li>
 <li>UIKit auto-instrumentation and SwiftUI instrumentation with <code>DTSwiftInstrumentor</code></li>
 <li>Verifying data flow with DQL</li>

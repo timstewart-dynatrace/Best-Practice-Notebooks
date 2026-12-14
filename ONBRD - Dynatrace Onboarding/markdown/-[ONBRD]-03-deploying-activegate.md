@@ -250,7 +250,7 @@ Don't skip the extension buffer. For the persistence directory the page warns th
 
 The routing/monitoring ActiveGate matrix changes every few sprints, so **the official requirements pages are the authority** — re-check them before you provision, not just when something breaks: [Linux ActiveGate hardware and system requirements](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/linux/linux-activegate-hardware-and-system-requirements) and [Windows ActiveGate hardware and system requirements](https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/installation/windows/windows-activegate-hardware-and-system-requirements).
 
-Currently listed for routing/monitoring ActiveGates (verified 12/09/2026 against the Linux page, updated 12/02/2026, and 10/21/2026 against the Windows page, updated 07/15/2026). Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 have left the matrix: the ActiveGate end-of-support page lists them under *"The following operating systems are no longer supported since 01 November 2026"*. Architectures vary by distribution: ARM64 and x86-64 throughout, s390 on RHEL, SUSE and Ubuntu 20.04+. Only x86-64 supports every function (see above).
+Currently listed for routing/monitoring ActiveGates (verified 12/09/2026 against the Linux page, updated 12/02/2026, and 12/14/2026 against the Windows page, updated 11/17/2026). Red Hat Enterprise Linux 9.4 and Ubuntu 16.04 have left the matrix: the ActiveGate end-of-support page lists them under *"The following operating systems are no longer supported since 01 November 2026"*. Architectures vary by distribution: ARM64 and x86-64 throughout, s390 on RHEL, SUSE and Ubuntu 20.04+. Only x86-64 supports every function (see above).
 
 | OS | Supported Versions |
 |----|-------------------|
@@ -374,7 +374,7 @@ Deploy ActiveGates based on network segmentation:
 
 <a id="generating-tokens"></a>
 ## 5. Generating Tokens
-Downloading the ActiveGate installer needs one of two token types, depending on your environment. on a latest environment, *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*; environments migrating to Latest Dynatrace have both, and SaaS 1.343 says *"We recommend platform tokens over classic API tokens for new integrations."*
+Downloading the ActiveGate installer needs one of two token types, depending on your environment. On a latest environment, *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*; environments migrating to Latest Dynatrace have both, and SaaS 1.343 says *"We recommend platform tokens over classic API tokens for new integrations."*
 
 | Environment | Token | Required scope | Request header |
 |-------------|-------|----------------|----------------|

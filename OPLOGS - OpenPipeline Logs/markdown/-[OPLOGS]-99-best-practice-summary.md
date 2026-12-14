@@ -176,9 +176,9 @@ fetch logs, from: now() - 1h
 // Line Chart: Log Trend (6 Hours)
 fetch logs, from: now() - 6h
 | makeTimeseries {
-    errors = countIf(status == "ERROR"),
-    warnings = countIf(status == "WARN"),
-    info = countIf(status == "INFO" AND NOT in(loglevel, {"DEBUG", "TRACE"}))
+    errors = countIf(status == "ERROR", default: 0),
+    warnings = countIf(status == "WARN", default: 0),
+    info = countIf(status == "INFO" AND NOT in(loglevel, {"DEBUG", "TRACE"}), default: 0)
   }, interval: 5m
 ```
 

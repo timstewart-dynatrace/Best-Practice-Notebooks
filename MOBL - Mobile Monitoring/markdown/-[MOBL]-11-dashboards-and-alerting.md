@@ -1,6 +1,6 @@
 # MOBL-11: Dashboards & Alerting
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/10/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -278,7 +278,7 @@ Connect detected problems to your notification channels so the mobile team is al
 | *or* Additional custom filter query | `matchesValue(affected_entity_ids, "MOBILE_APPLICATION-*")` (deprecated field — see the note below) |
 | Advanced options | Enable **Wait for root cause analysis** to avoid triggering on incomplete problem data |
 
-Then add a Slack **Send message** task. The message template below uses only fields of the problem record. The action ID is the one Dynatrace's workflow samples use; in an exported workflow, `connection` holds the Slack connection's ID rather than a name (see WFLOW-03 §1).
+Then add a Slack **Send message** task. The message template below uses only fields of the problem record. The action ID is the one Dynatrace's workflow samples use; in an exported workflow, `connection` holds the Slack connection's ID rather than a name (see WFLOW-03 §1 and §3).
 
 ```yaml
 tasks:

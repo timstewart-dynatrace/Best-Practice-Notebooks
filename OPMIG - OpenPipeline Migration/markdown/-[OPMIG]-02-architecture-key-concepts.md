@@ -1,6 +1,6 @@
 # OPMIG-02: OpenPipeline Migration Guide: Part 2
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Architecture & Key Concepts
 ---
@@ -235,7 +235,7 @@ DPL is a powerful pattern matching language used in the `parse` command.
 | `TIMESTAMP('<format>')` | Timestamp in the format you give (bare `TIMESTAMP` returned null on this example) | `TIMESTAMP('yyyy-MM-ddTHH:mm:ssZ'):t` on `2024-01-15T10:30:00Z` |
 | `ISO8601` | ISO 8601 timestamp | `2024-01-15T10:30:00Z` |
 | `LD` | Line data (to delimiter) | Any text until delimiter |
-| `DATA` | Any data (greedy) | Consumes remaining text |
+| `DATA` | Multi-line data (shortest match) | Any characters, line breaks included, up to the next matcher |
 | `SPACE` | Whitespace | Spaces, tabs |
 | `NSPACE` | Non-whitespace | Any non-space chars |
 | `WORD` | Word characters | `hello`, `user123` |
@@ -253,7 +253,7 @@ DPL is a powerful pattern matching language used in the `parse` command.
 | Alternatives | `('opt1'\|'opt2')` | Match either option |
 | Quantifier | `MATCHER{2,5}` | Bounds the characters the matcher consumes: `WORD{1,3}` on `hello` returns `hel` |
 
-> <sub>**Sources:** [DPL time and date (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-time-date) — `ISO8601`. Timestamp and quantifier results run with `data record(...)` on 10/30/2026.</sub>
+> <sub>**Sources:** [DPL time and date (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-pattern-language/log-processing-time-date) — `ISO8601`. [Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — `DATA`: *"Matches any characters until the next non-optional matcher of pattern expression."* `data record(content="a,b,c") | parse content, "DATA:d ','"` returns `d = "a"` (run 12/14/2026). Timestamp and quantifier results run with `data record(...)` on 10/30/2026.</sub>
 
 > **Quantifier caveat:** `{n,m}` is not universal. `INT` accepts only `*` and `+` —
 > `INT{3}` is rejected. For fixed-width digit runs use a character class: `[0-9]{3}`.
@@ -330,7 +330,7 @@ This reference collects the OpenPipeline limits that matter most for planning yo
 
 | Data Type | Earliest accepted timestamp (older → **dropped** before processing) | Timestamp more than 10 min in the future |
 |-----------|---------------|----------------------|
-| **Logs** | Ingest time minus the log age limit: 72 hours for environments created after **SaaS 1.348**; 24 hours for older environments unless Dynatrace Support raises it to 72 on request | **Adjusted** to ingest time + 10 min |
+| **Logs** | Ingest time minus the log age limit: 72 hours for environments created on or after the **SaaS 1.348** release (2026-10-15); 24 hours for older environments unless Dynatrace Support raises it to 72 on request | **Adjusted** to ingest time + 10 min |
 | **Spans** | 60 minutes past (end time) † | Not adjusted (the adjustment doesn't apply to spans) |
 | **Events, system events** | Ingest time minus 24 hours | **Adjusted** to ingest time + 10 min |
 | **Davis events, security events** | Ingest time minus 1 hour | **Adjusted** to ingest time + 10 min |

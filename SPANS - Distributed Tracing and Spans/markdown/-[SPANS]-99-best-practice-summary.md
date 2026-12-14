@@ -1,6 +1,6 @@
 # SPANS-99: Best Practice Summary
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 Recommended starting settings for distributed tracing and span analysis. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -79,7 +79,7 @@ Recommended starting settings for distributed tracing and span analysis. Each en
 | Use `countIf()` for conditional counts | `summarize errors = countIf(span.status_code == "error" or http.response.status_code >= 500), total = count()` in single pass | Recommended |
 | Error rate calculation | `(error_count * 100.0) / total_requests` — use `100.0` (float) to avoid integer division | Recommended |
 | Percentile trends | `makeTimeseries p95_ms = percentile(duration / 1ms, 95), interval:10m` — conversion **inside** the aggregation; `percentile(duration, 95) / 1ms` is rejected | Critical |
-| Use `makeTimeseries` for dashboard charts | `makeTimeseries {requests = count(), errors = countIf(span.status_code == "error" or http.response.status_code >= 500)}, interval:5m` | Recommended |
+| Use `makeTimeseries` for dashboard charts | `makeTimeseries {requests = count(default: 0), errors = countIf(span.status_code == "error" or http.response.status_code >= 500, default: 0)}, interval:5m` | Recommended |
 | Server error rate | Count `span.status_code == "error" or http.response.status_code >= 500` — 25 of 101 HTTP 5xx server spans in an hour carried no status on the validation tenant (11/23/2026) | Recommended |
 | Minimum sample size before ranking | `filter request_count > 10` before percentile/error rate rankings | Recommended |
 
