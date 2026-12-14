@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-04: Trace Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Instrumenting Applications for Distributed Tracing</h2>
 <p>Traces provide visibility into request flows across services. This notebook covers automatic and manual instrumentation techniques for popular languages with OpenTelemetry.</p>
@@ -414,7 +414,7 @@ func ProcessOrder(ctx context.Context, orderID string) error {
 </tbody>
 </table>
 <p><strong><code>tracestate</code> is also how the browser session reaches the backend.</strong> Dynatrace's RUM JavaScript injects <code>traceparent</code> and <code>tracestate</code> on outbound requests, and Dynatrace <em>&quot;always propagates <code>dt.rum.session.id</code> from the RUM JavaScript <code>tracestate</code> header to every backend span&quot;</em>. Same propagation mechanism described above, used for a different join: it is what lets a backend span be attributed to the browser session that caused it, rather than only to its parent span.</p>
-<p>On the span side that linkage surfaces as the <code>frontend.link</code> record (see <strong>SPANS-04 § Sprint 1.344</strong>). RUM-side configuration of it belongs to the <strong>WEBRUM</strong> series; the GenAI application — reconstructing a multi-turn LLM conversation from spans — is covered in <strong>AIOPS-06 § 1</strong>.</p>
+<p>On the span side that linkage surfaces as the <code>frontend.link</code> record (see <strong>SPANS-04 § SaaS 1.344</strong>). RUM-side configuration of it belongs to the <strong>WEBRUM</strong> series; the GenAI application — reconstructing a multi-turn LLM conversation from spans — is covered in <strong>AIOPS-06 § 1</strong>.</p>
 <h3>HTTP Propagation</h3>
 <p><strong>Python (requests):</strong></p>
 <pre><code class="language-python">from opentelemetry.propagate import inject

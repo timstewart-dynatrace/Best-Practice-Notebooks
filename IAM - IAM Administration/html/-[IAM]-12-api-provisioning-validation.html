@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-12: API Provisioning &amp; Validation Scripts</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook collects the shell scripts and DQL queries needed to <strong>provision</strong>, <strong>validate</strong>, and <strong>troubleshoot</strong> a persona-based IAM model via the Dynatrace Account Management API.</p>
@@ -187,7 +187,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>OAuth Scopes</strong></td>
-<td><code>account-idm-read</code>, <code>account-idm-write</code>, <code>iam-policies-management</code></td>
+<td><code>account-idm-read</code>, <code>account-idm-write</code>, <code>iam-policies-management</code>, <code>iam:policies:read</code>, <code>iam:policies:write</code>, <code>iam:bindings:read</code>, <code>iam:bindings:write</code></td>
 </tr>
 <tr>
 <td><strong>Tools</strong></td>
@@ -210,11 +210,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li><code>account-idm-read</code> — Read groups and users</li>
 <li><code>account-idm-write</code> — Create/delete groups</li>
-<li><code>iam-policies-management</code> — Create/delete policies and bindings</li>
+<li><code>iam-policies-management</code> — Create/delete policies and bindings, together with:</li>
+<li><code>iam:policies:read</code> / <code>iam:policies:write</code> — List / create and delete policies</li>
+<li><code>iam:bindings:read</code> / <code>iam:bindings:write</code> — List / create and delete bindings</li>
 </ul>
 </li>
 <li>Save the <strong>Client ID</strong> and <strong>Client Secret</strong></li>
 </ol>
+<p>The policy-management API pages name both kinds of scope on every call these scripts make, for example <em>&quot;To execute this request, you need an access token with iam-policies-management and iam:bindings:write scopes&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-policy-uuid-post">Append level policy bindings (DT docs)</a>); creating or deleting a policy needs <em>&quot;iam-policies-management and iam:policies:write&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-policies-post">Create policy (DT docs)</a>), and the list calls need the <code>:read</code> scopes.</p>
 <h3>Token Exchange Script</h3>
 <pre><code class="language-bash">#!/usr/bin/env bash
 # Exchange OAuth client credentials for a bearer token
@@ -224,7 +227,7 @@ SSO_TOKEN_URL=&quot;https://sso.dynatrace.com/sso/oauth2/token&quot;
 OAUTH_CLIENT_ID=&quot;dt0s02.XXXXXXXX&quot;          # Your client ID
 OAUTH_CLIENT_SECRET=&quot;dt0s02.XXXXXXXX.YYY&quot;  # Your client secret
 ACCOUNT_UUID=&quot;your-account-uuid&quot;
-OAUTH_SCOPE=&quot;account-idm-read account-idm-write iam-policies-management&quot;
+OAUTH_SCOPE=&quot;account-idm-read account-idm-write iam-policies-management iam:policies:read iam:policies:write iam:bindings:read iam:bindings:write&quot;
 
 TOKEN_RESPONSE=$(curl -s \
   --request POST &quot;${SSO_TOKEN_URL}&quot; \
@@ -346,7 +349,8 @@ fi
 #   - curl and jq installed
 #   - OAuth bearer token (exchange client credentials at
 #     https://sso.dynatrace.com/sso/oauth2/token)
-#   - Required scopes: account-idm-read, account-idm-write, iam-policies-management
+#   - Required scopes: account-idm-read, account-idm-write, iam-policies-management,
+#     iam:policies:read, iam:policies:write, iam:bindings:read, iam:bindings:write
 #
 # Usage:
 #   1. Edit the CONFIGURATION section below (all values are there)
@@ -1041,7 +1045,7 @@ OAUTH_CLIENT_SECRET=&quot;dt0s02.xxxxxxx.xxxxxxxxxx&quot;      # Your client sec
 ACCOUNT_UUID=&quot;xxx-xxx-xxx-xxx-xxx&quot;                   # Dynatrace account UUID
 ENVIRONMENT_ID=&quot;YOUR_ENVIRONMENT_ID&quot;                 # Environment ID
 API_BASE=&quot;https://api.dynatrace.com&quot;                 # Account Management API base
-OAUTH_SCOPE=&quot;account-idm-read account-idm-write iam-policies-management&quot;
+OAUTH_SCOPE=&quot;account-idm-read account-idm-write iam-policies-management iam:policies:read iam:policies:write iam:bindings:read iam:bindings:write&quot;
 
 # --- COLORS ------------------------------------------------------------------
 RED='\033[0;31m'

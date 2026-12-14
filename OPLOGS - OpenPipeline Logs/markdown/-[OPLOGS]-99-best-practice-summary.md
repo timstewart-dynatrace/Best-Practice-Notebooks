@@ -1,6 +1,6 @@
 # OPLOGS-99: Best Practice Summary
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/13/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.
 
@@ -63,7 +63,7 @@ Recommended starting settings for OpenPipeline log processing. Each entry gives 
 | Mask passwords | Pattern: `password=`, `passwd=`, `pwd=` in content | Critical |
 | Hash instead of mask when correlation is needed | DQL processor: `fieldsAdd user_hash = hashSha256(user.email) \| fieldsRemove user.email` | Recommended |
 | Run sensitive data discovery weekly | Search for `@`, `key=`, `token=`, `password`, `eyJ`, `card` patterns | Recommended |
-| Run a leak check after every masking change | `countIf(replacePattern(content, "<masking pattern>", "") != content)` must be 0 — it finds a value the masking pattern would still catch, anywhere in the line | Critical |
+| Run a leak check after every masking change | `countIf(replacePattern(content, "<masking pattern>", "<its replacement>") != content)` must be 0 — it finds a value the masking pattern would still catch, anywhere in the line. Use the processor's own replacement string, not `""`: when the pattern's value class also matches the replacement (`[^&]+` matches `[REDACTED]`), `""` counts already-masked lines as leaks | Critical |
 | Run monthly PII exposure audit | Track `email_exposure_pct`, `key_exposure_pct`, `password_exposure_pct` — all must trend toward 0% | Critical |
 
 Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax such as `\b`, `\d` or `$1` is rejected when the processor is saved.

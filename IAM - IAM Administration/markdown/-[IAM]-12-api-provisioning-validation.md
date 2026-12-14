@@ -1,6 +1,6 @@
 # IAM-12: API Provisioning & Validation Scripts
 
-> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/13/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -30,7 +30,7 @@ It is the companion to **IAM-11: Policy Persona Workshop**, which designs the pe
 |-------------|---------|
 | **Dynatrace Account** | Account Management access (account admin or delegated) |
 | **OAuth Client** | Created in Account Management → IAM → OAuth clients |
-| **OAuth Scopes** | `account-idm-read`, `account-idm-write`, `iam-policies-management` |
+| **OAuth Scopes** | `account-idm-read`, `account-idm-write`, `iam-policies-management`, `iam:policies:read`, `iam:policies:write`, `iam:bindings:read`, `iam:bindings:write` |
 | **Tools** | `curl`, `jq` (install with `brew install jq` on macOS) |
 | **Prior Reading** | **IAM-10** (Templated Policies), **IAM-11** (Persona Workshop) |
 
@@ -47,8 +47,12 @@ The IAM Account Management API requires an **OAuth2 bearer token** — raw API t
 3. Grant these scopes:
    - `account-idm-read` — Read groups and users
    - `account-idm-write` — Create/delete groups
-   - `iam-policies-management` — Create/delete policies and bindings
+   - `iam-policies-management` — Create/delete policies and bindings, together with:
+   - `iam:policies:read` / `iam:policies:write` — List / create and delete policies
+   - `iam:bindings:read` / `iam:bindings:write` — List / create and delete bindings
 4. Save the **Client ID** and **Client Secret**
+
+The policy-management API pages name both kinds of scope on every call these scripts make, for example *"To execute this request, you need an access token with iam-policies-management and iam:bindings:write scopes"* ([Append level policy bindings (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-policy-uuid-post)); creating or deleting a policy needs *"iam-policies-management and iam:policies:write"* ([Create policy (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-policies-post)), and the list calls need the `:read` scopes.
 
 ### Token Exchange Script
 
@@ -61,7 +65,7 @@ SSO_TOKEN_URL="https://sso.dynatrace.com/sso/oauth2/token"
 OAUTH_CLIENT_ID="dt0s02.XXXXXXXX"          # Your client ID
 OAUTH_CLIENT_SECRET="dt0s02.XXXXXXXX.YYY"  # Your client secret
 ACCOUNT_UUID="your-account-uuid"
-OAUTH_SCOPE="account-idm-read account-idm-write iam-policies-management"
+OAUTH_SCOPE="account-idm-read account-idm-write iam-policies-management iam:policies:read iam:policies:write iam:bindings:read iam:bindings:write"
 
 TOKEN_RESPONSE=$(curl -s \
   --request POST "${SSO_TOKEN_URL}" \
@@ -127,7 +131,8 @@ The following shell script demonstrates the complete provisioning workflow — f
 #   - curl and jq installed
 #   - OAuth bearer token (exchange client credentials at
 #     https://sso.dynatrace.com/sso/oauth2/token)
-#   - Required scopes: account-idm-read, account-idm-write, iam-policies-management
+#   - Required scopes: account-idm-read, account-idm-write, iam-policies-management,
+#     iam:policies:read, iam:policies:write, iam:bindings:read, iam:bindings:write
 #
 # Usage:
 #   1. Edit the CONFIGURATION section below (all values are there)
@@ -762,7 +767,7 @@ OAUTH_CLIENT_SECRET="dt0s02.xxxxxxx.xxxxxxxxxx"      # Your client secret
 ACCOUNT_UUID="xxx-xxx-xxx-xxx-xxx"                   # Dynatrace account UUID
 ENVIRONMENT_ID="YOUR_ENVIRONMENT_ID"                 # Environment ID
 API_BASE="https://api.dynatrace.com"                 # Account Management API base
-OAUTH_SCOPE="account-idm-read account-idm-write iam-policies-management"
+OAUTH_SCOPE="account-idm-read account-idm-write iam-policies-management iam:policies:read iam:policies:write iam:bindings:read iam:bindings:write"
 
 # --- COLORS ------------------------------------------------------------------
 RED='\033[0;31m'

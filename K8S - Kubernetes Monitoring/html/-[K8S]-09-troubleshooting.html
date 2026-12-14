@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-09: Troubleshooting Kubernetes Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 9 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 9 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Debugging Dynatrace Monitoring in Kubernetes</h2>
 <p>When monitoring doesn't work as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic procedures, and resolution steps for Dynatrace Kubernetes monitoring.</p>
@@ -354,7 +354,7 @@ kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].status.conditions}' | 
 <tr>
 <td>Not stated in the release notes</td>
 <td><strong>1.11.1</strong>, <strong>1.10.4</strong> and <strong>1.9.2</strong> (released October 22, 2026), <strong>1.8.2</strong> (October 28, 2026) and <strong>1.7.4</strong> (November 3, 2026)</td>
-<td><strong>Security vulnerability CVE-2026-111943.</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1">Operator 1.11.1 release notes (DT docs)</a> say: <em>&quot;Fixed a security vulnerability (CVE-2026-111943) by updating the Go version used to build Dynatrace Operator to 1.27.3.&quot;</em> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4">1.10.4 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-2">1.9.2 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-8-2">1.8.2 (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-7-4">1.7.4 (DT docs)</a> release notes carry the same fix, and each says <em>&quot;We recommend that you upgrade to this version.&quot;</em> 1.10.4 and 1.9.2 are not published to OperatorHub or cloud marketplaces; if you installed from one of those, the 1.10.4 notes say to <em>&quot;upgrade to version 1.11.1 to get this fix.&quot;</em></td>
+<td><strong>Security vulnerability CVE-2026-111943.</strong> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1">Operator 1.11.1 release notes (DT docs)</a> say: <em>&quot;Fixed a security vulnerability (CVE-2026-111943) by updating the Go version used to build Dynatrace Operator to 1.27.3.&quot;</em> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4">1.10.4 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-2">1.9.2 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-8-2">1.8.2 (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-7-4">1.7.4 (DT docs)</a> release notes carry the same fix, and each says <em>&quot;We recommend that you upgrade to this version.&quot;</em> 1.10.4, 1.9.2, 1.8.2 and 1.7.4 are not published to OperatorHub or cloud marketplaces; if you installed from one of those, the 1.10.4 notes say to <em>&quot;upgrade to version 1.11.1 to get this fix.&quot;</em></td>
 </tr>
 <tr>
 <td>Not stated in the release notes</td>
@@ -586,6 +586,9 @@ kubectl -n dynatrace logs &lt;activegate-pod&gt; --tail=100
 kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].spec.activeGate.capabilities}'
 
 # Should include: kubernetes-monitoring
+
+# Operator 1.11.0+: Kubernetes monitoring may be configured in its own section instead
+kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].spec.kubernetesMonitoring}'
 </code></pre>
 <p><strong>Resolution:</strong> Ensure <code>kubernetes-monitoring</code> capability is enabled:</p>
 <pre><code class="language-yaml">spec:
@@ -594,6 +597,10 @@ kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].spec.activeGate.capabi
       - kubernetes-monitoring
       - routing
 </code></pre>
+<blockquote>
+<p><strong>Operator 1.11.0+: configure it in one place only.</strong> <em>&quot;Starting with Dynatrace Operator version 1.11.0, <code>spec.kubernetesMonitoring</code> lets you configure Kubernetes monitoring alongside routing and OneAgent in a single DynaKube.&quot;</em> If the second check returns a section, Kubernetes monitoring is configured there: do not also add the <code>kubernetes-monitoring</code> capability. The migration guide adds the section to <em>&quot;the DynaKube that does not have the <code>kubernetes-monitoring</code> capability&quot;</em>, and the DynaKube parameters reference says not to configure both in the same DynaKube.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/double-dynakube-to-single">Consolidate Kubernetes monitoring into a single DynaKube (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a>. Read 12/14/2026.</sub></p>
+</blockquote>
 <p><a id="injection-issues"></a></p>
 <h2>5. Injection Issues</h2>
 <h3>Pods Not Getting Injected</h3>
@@ -958,7 +965,7 @@ tar -czf dynatrace-debug.tar.gz dynatrace-debug/
 <tr>
 <td><strong>OneAgent CrashLoop</strong></td>
 <td>Incomplete monitoring</td>
-<td><code>dt.kubernetes.event.reason == &quot;BackOff&quot;</code> (<code>CrashLoopBackOff</code> appears in <code>.message</code>)</td>
+<td><code>dt.kubernetes.event.reason == &quot;BackOff&quot;</code> and <code>.message</code> starts <code>Back-off restarting failed container</code> (the same reason covers image-pull back-offs)</td>
 </tr>
 <tr>
 <td><strong>OOM kill</strong></td>

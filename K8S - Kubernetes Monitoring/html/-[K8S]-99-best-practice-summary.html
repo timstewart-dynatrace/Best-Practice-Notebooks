@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice for Dynatrace Kubernetes monitoring and DynaKube configuration extracted from the K8S series (notebooks 01-14). Each practice gives a concrete setting or value to start from, with its priority and category; adjust it to your environment. Use this as a checklist for new deployments and audits of existing environments.</p>
@@ -468,7 +468,7 @@ spec:
 <tr>
 <td>18</td>
 <td>Enable <code>kubernetes-monitoring</code> capability</td>
-<td><code>spec.activeGate.capabilities: [kubernetes-monitoring, routing]</code></td>
+<td><code>spec.activeGate.capabilities: [kubernetes-monitoring, routing]</code>, or <code>spec.kubernetesMonitoring</code> (Operator 1.11.0+), never both in one DynaKube</td>
 <td><strong>Critical</strong></td>
 <td>ActiveGate</td>
 </tr>
@@ -1166,7 +1166,7 @@ spec:
 <tr>
 <td>84</td>
 <td>Alert on restart loops</td>
-<td><code>BackOff</code> events or <code>dt.kubernetes.container.restarts</code> = Warning (CrashLoopBackOff is message text, not a reason)</td>
+<td><code>BackOff</code> events or <code>dt.kubernetes.container.restarts</code> = Warning (a crash loop is reason <code>BackOff</code> with message <code>Back-off restarting failed container …</code>; the same reason covers image-pull back-offs)</td>
 <td>Recommended</td>
 <td>Alerting</td>
 </tr>

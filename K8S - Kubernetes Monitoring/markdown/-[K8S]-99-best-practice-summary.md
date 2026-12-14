@@ -1,6 +1,6 @@
 # K8S-99: Best Practice Summary
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -149,7 +149,7 @@ spec:
 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|-----------------|----------|----------|
-| 18 | Enable `kubernetes-monitoring` capability | `spec.activeGate.capabilities: [kubernetes-monitoring, routing]` | **Critical** | ActiveGate |
+| 18 | Enable `kubernetes-monitoring` capability | `spec.activeGate.capabilities: [kubernetes-monitoring, routing]`, or `spec.kubernetesMonitoring` (Operator 1.11.0+), never both in one DynaKube | **Critical** | ActiveGate |
 | 19 | Add `dynatrace-api` capability | Add `dynatrace-api` to capabilities list | Recommended | ActiveGate |
 | 20 | Set ActiveGate replicas >= 2 for production | `spec.activeGate.replicas: 2` | **Critical** | ActiveGate |
 | 21 | Set ActiveGate resource limits | e.g. `limits: {cpu: 1000m, memory: 2Gi}` for medium clusters (community starting point; FAQ-10 for sizing) | **Critical** | ActiveGate |
@@ -300,7 +300,7 @@ Starting points from community practice, not Dynatrace-published figures — mea
 | 81 | Alert on high node memory | Memory > 90% for 10 min = Critical | **Critical** | Alerting |
 | 82 | Alert on disk pressure | DiskPressure condition true, or disk > 85% = Warning | Recommended | Alerting |
 | 83 | Alert on OOM kills | `dt.kubernetes.container.oom_kills` > 0 = Warning (a metric, not an event) | **Critical** | Alerting |
-| 84 | Alert on restart loops | `BackOff` events or `dt.kubernetes.container.restarts` = Warning (CrashLoopBackOff is message text, not a reason) | Recommended | Alerting |
+| 84 | Alert on restart loops | `BackOff` events or `dt.kubernetes.container.restarts` = Warning (a crash loop is reason `BackOff` with message `Back-off restarting failed container …`; the same reason covers image-pull back-offs) | Recommended | Alerting |
 | 85 | Alert on FailedScheduling | Events > 5 in 10 min = Warning | Recommended | Alerting |
 | 86 | Alert on volume mount failures | Any FailedMount or FailedAttachVolume = Critical | **Critical** | Alerting |
 | 87 | Monitor Dynatrace component health (OA, AG, CSI) | Track restarts, OOMKills, and data gaps for `dynatrace-oneagent` and `activegate` containers | **Critical** | Alerting |

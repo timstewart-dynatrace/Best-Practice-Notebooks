@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <p>Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.</p>
 <hr />
@@ -334,7 +334,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Run a leak check after every masking change</td>
-<td><code>countIf(replacePattern(content, &quot;&lt;masking pattern&gt;&quot;, &quot;&quot;) != content)</code> must be 0 — it finds a value the masking pattern would still catch, anywhere in the line</td>
+<td><code>countIf(replacePattern(content, &quot;&lt;masking pattern&gt;&quot;, &quot;&lt;its replacement&gt;&quot;) != content)</code> must be 0 — it finds a value the masking pattern would still catch, anywhere in the line. Use the processor's own replacement string, not <code>&quot;&quot;</code>: when the pattern's value class also matches the replacement (<code>[^&amp;]+</code> matches <code>[REDACTED]</code>), <code>&quot;&quot;</code> counts already-masked lines as leaks</td>
 <td>Critical</td>
 </tr>
 <tr>

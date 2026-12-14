@@ -1,6 +1,6 @@
 # M2S-06: Step 6 — Integrate: Reconnect Integrations
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/14/2026
 
 With OneAgents reporting to SaaS and configurations migrated, the next challenge is ensuring every external system that depends on Dynatrace is reconnected. Dashboards need updated links, alerting channels need validation, CI/CD pipelines need new API endpoints, and ITSM integrations need reconfiguration. This notebook provides a systematic approach to reconnecting every integration point.
 
@@ -456,12 +456,15 @@ If you monitor Dynatrace itself (meta-monitoring), the health checks change:
 Use a simple API call to confirm SaaS API access is working:
 
 ```bash
-# Test SaaS API connectivity
+# Test SaaS API connectivity (token scope: entities.read;
+# entitySelector is required on the first page of results)
 curl -s -o /dev/null -w "%{http_code}" \
-  "https://{tenant}.live.dynatrace.com/api/v2/entities?pageSize=1" \
+  "https://{tenant}.live.dynatrace.com/api/v2/entities?entitySelector=type(%22HOST%22)&pageSize=1" \
   -H "Authorization: Api-Token {SAAS_TOKEN}"
 # Expected: 200
 ```
+
+> <sub>**Sources:** [GET entities (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities/entities-get) — `entitySelector`: *"The field is required when you're querying the first page of results."*</sub>
 
 ```bash
 # Verify token scopes

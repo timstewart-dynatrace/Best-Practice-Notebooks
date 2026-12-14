@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-01: Kubernetes Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Introduction to Kubernetes Observability with Dynatrace</h2>
 <p>Kubernetes introduces unique observability challenges: ephemeral workloads, dynamic scaling, complex networking, and multi-layer abstractions. Dynatrace provides comprehensive Kubernetes monitoring through the DynaKube operator, which deploys and manages monitoring components automatically.</p>
@@ -642,7 +642,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><strong>These are <code>builtin:</code> keys — the classic Metrics namespace, not Grail.</strong> They are correct for the classic Metrics API, Data Explorer and classic dashboards, but <strong>DQL reads Grail only</strong>: <code>metrics | filter startsWith(metric.key, &quot;builtin:&quot;)</code> returns <strong>zero rows over 7 days</strong> on a live tenant (08/11/2026), while <code>startsWith(metric.key, &quot;dt.kubernetes&quot;)</code> returns 27 keys in the same command. A <code>timeseries avg(builtin:kubernetes.workload.requests_cpu)</code> therefore charts nothing and reports no error.</p>
+<p><strong>These are <code>builtin:</code> keys — the classic Metrics namespace, not Grail.</strong> They are correct for the classic Metrics API, Data Explorer and classic dashboards, but <strong>DQL reads Grail only</strong>: <code>metrics | filter startsWith(metric.key, &quot;builtin:&quot;)</code> returns <strong>zero rows over 7 days</strong> on a live tenant (08/11/2026), while <code>startsWith(metric.key, &quot;dt.kubernetes&quot;)</code> returns 27 keys in the same command. A <code>timeseries avg(builtin:kubernetes.workload.requests_cpu)</code> therefore charts nothing: unquoted, it fails to parse (<code>UNKNOWN_PARAMETER_DEFINED</code>); backtick-quoted, it returns no series and no error (live tenant, 12/14/2026).</p>
 <p>For DQL, use the Grail equivalents — and note the <strong>grain differs, not just the prefix</strong>: Grail emits requests and limits at <strong>container</strong> grain (<code>dt.kubernetes.container.requests_cpu</code>, <code>.requests_memory</code>, <code>.limits_cpu</code>, <code>.limits_memory</code>), summed by you across <code>k8s.workload.name</code> to reach a workload figure. There is no <code>dt.kubernetes.workload.requests_*</code>. Full Grail key list and the derivation pattern: <strong>K8S-08 §2</strong>.</p>
 </blockquote>
 <blockquote>

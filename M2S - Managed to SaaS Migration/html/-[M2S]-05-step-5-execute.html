@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-05: Step 5 — Execute: Migrate Configuration and Agents</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <p>With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.</p>
 <blockquote>
@@ -711,9 +711,9 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
   --set-network-zone=&lt;zone-name&gt; ^
   --restart-service
 </code></pre>
-<p><strong>Do not omit <code>--set-tenant</code>.</strong> A Managed environment and the SaaS tenant have different environment IDs, so pointing the server URL and token at SaaS while the agent keeps its Managed environment ID leaves it unable to connect. Dynatrace's guidance for <code>--set-tenant</code> is <em>&quot;Always use in combination with --set-tenant-token&quot;</em>. The tenant token comes from the SaaS tenant's OneAgent deployment page. Leave out <code>--set-network-zone</code> if you do not use zones.</p>
+<p><strong>Do not omit <code>--set-tenant</code>.</strong> A Managed environment and the SaaS tenant have different environment IDs, so pointing the server URL and token at SaaS while the agent keeps its Managed environment ID leaves it unable to connect. Dynatrace's guidance for <code>--set-tenant</code> is <em>&quot;Always use in combination with --set-tenant-token&quot;</em>. Get the tenant token from the SaaS tenant's Deployment API: <code>GET /api/v1/deployment/installer/agent/connectioninfo</code>, authenticated with an access token that has the <em>PaaS integration - Installer download</em> scope, returns it in the <code>tenantToken</code> field (and the server address in <code>formattedCommunicationEndpoints</code>). Leave out <code>--set-network-zone</code> if you do not use zones.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface">OneAgent configuration via command-line interface (DT docs)</a> — <em>&quot;Always use in combination with --set-tenant-token&quot;</em>; example <code>oneagentctl --set-server=… --set-tenant=… --set-tenant-token=…</code>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface">OneAgent configuration via command-line interface (DT docs)</a> — <em>&quot;Always use in combination with --set-tenant-token&quot;</em>; example <code>oneagentctl --set-server=… --set-tenant=… --set-tenant-token=…</code>; <a href="https://docs.dynatrace.com/classic/administer/access-tokens/rotate-tenant-token">Tenant token (DT docs)</a> — <em>&quot;To obtain a tenant token for your environment, execute the GET connectivity information for OneAgent request of the Deployment API. You will find the tenant token in the tenantToken field of the response body.&quot;</em>; <a href="https://docs.dynatrace.com/managed/best-practices/up-execute-upgrade/up-migrate-oa">Migrate OneAgent (DT Managed docs)</a> — <em>&quot;Create an access token – scope PaaS integration - Installer download.&quot;</em>; <em>&quot;You can use formattedCommunicationEndpoints value from the API's response.&quot;</em></sub></p>
 </blockquote>
 <h3>If Using ActiveGate Routing</h3>
 <p>When OneAgents connect through ActiveGates rather than directly to SaaS:</p>

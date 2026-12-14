@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-07: Step 7 — Enable: User Enablement and Communication</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Enable | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <p>A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.</p>
 <blockquote>
@@ -437,8 +437,8 @@ fetch user.sessions, from:-24h
 </tr>
 <tr>
 <td><strong>Login</strong></td>
-<td>Local users or LDAP</td>
-<td>SSO via identity provider</td>
+<td>Local users, LDAP, or SSO (SAML/OIDC)</td>
+<td>SSO (SAML/SCIM); LDAP via SCIM</td>
 </tr>
 <tr>
 <td><strong>Navigation</strong></td>
@@ -478,7 +478,7 @@ fetch user.sessions, from:-24h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a> — Managed: <em>&quot;Automatic upgrades every 4 weeks; OS Patches by Customer&quot;</em>; SaaS: <em>&quot;Automatic upgrades every 2 weeks; OS Security patches by Dynatrace ACE team.&quot;</em>; <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster">Update a cluster (DT docs)</a> — <em>&quot;If your Managed Cluster consists of fewer than three nodes, Dynatrace Managed will not be accessible during the update process.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/up-information">Pre-upgrade information (DT docs)</a> — Managed: <em>&quot;Automatic upgrades every 4 weeks; OS Patches by Customer&quot;</em>; SaaS: <em>&quot;Automatic upgrades every 2 weeks; OS Security patches by Dynatrace ACE team.&quot;</em>; SSO and LDAP: Managed <em>&quot;SSO with SAML/OIDC; LDAP&quot;</em>, SaaS <em>&quot;SSO with SAML/SCIM; LDAP via SCIM&quot;</em>; <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster">Update a cluster (DT docs)</a> — <em>&quot;If your Managed Cluster consists of fewer than three nodes, Dynatrace Managed will not be accessible during the update process.&quot;</em></sub></p>
 </blockquote>
 <h3>DQL Transition Guide</h3>
 <p>The biggest workflow change for power users is the transition from USQL to DQL. Include these common translations in training:</p>

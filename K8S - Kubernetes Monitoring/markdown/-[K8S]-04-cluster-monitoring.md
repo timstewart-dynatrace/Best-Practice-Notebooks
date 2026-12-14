@@ -1,6 +1,6 @@
 # K8S-04: Cluster Health Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/14/2026
 
 ## Deep-Dive into Kubernetes Cluster Metrics
 Cluster health monitoring provides visibility into the infrastructure layer of Kubernetes: nodes, control plane, and cluster-wide resources. This notebook covers key metrics, thresholds, and DQL queries for proactive cluster management.
@@ -524,7 +524,7 @@ The thresholds are common starting points from community practice; tune them to 
 
 ### Built-in Kubernetes alerts
 
-Dynatrace ships Kubernetes anomaly detection as settings at five scopes — `builtin:anomaly-detection.kubernetes.cluster`, `.node`, `.namespace`, `.workload` and `.pvc`. The node scope, for example, has *"Detect node readiness issues"* (*"Evaluates node condition 'Ready'"*), *"Detect problematic node conditions"* (MemoryPressure, DiskPressure and the others), and CPU-requests, memory-requests and pod saturation. Turn these on before writing your own.
+Dynatrace ships Kubernetes anomaly detection as settings at five scopes — `builtin:anomaly-detection.kubernetes.cluster`, `.node`, `.namespace`, `.workload` and `.pvc`. The node scope, for example, has *"Detect node readiness issues"* (alerts when the *"node is not ready for at least `samplePeriodInMinutes`"*), *"Detect problematic node conditions"* (MemoryPressure, DiskPressure and the others), and CPU-requests, memory-requests and pod saturation. Turn these on before writing your own.
 
 **Recommended defaults are opt-in for existing environments.** SaaS 1.348 (rollout from 10/12/2026) ships updated default values for these ready-made alerts. Environments created on 1.348 or later get them automatically; an existing environment keeps its current configuration until someone selects **Apply recommended values** under **Settings > Analyze and alert > Alerts > Kubernetes**. Review before applying: four alerts that are off today — stuck deployments, workloads without ready pods, pod backoff events and pod eviction events — switch on with Critical severity, and *"they'll start opening problems."* Separately, and with no action needed, several Kubernetes alerts that used to raise a problem are now **warning signals**, which flag an issue without opening a problem. If a workflow routes on Kubernetes problems, check which alerts still open one.
 
@@ -533,7 +533,7 @@ Dynatrace ships Kubernetes anomaly detection as settings at five scopes — `bui
 For conditions the built-in settings do not cover, create a custom alert on a DQL query such as the § 2 node-conditions query. From SaaS 1.344 custom alerts live in **Settings**; before that, in the Anomaly Detection app (see K8S-07 § 7).
 
 > <sub>**Sources:**</sub>
-> - <sub>[Kubernetes node anomaly detection schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-anomaly-detection-kubernetes-node) — *"Evaluates node condition 'Ready'"*.</sub>
+> - <sub>[Kubernetes node anomaly detection schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-anomaly-detection-kubernetes-node) — *"node is not ready for at least `samplePeriodInMinutes`"*.</sub>
 > - <sub>[SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start: October 12, 2026"*; *"New environments created in Dynatrace version 1.348+ get these defaults automatically. Existing environments adopt them in Anomaly detection settings for Kubernetes by selecting Apply recommended values."*</sub>
 > - <sub>[Kubernetes alerting (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app/reference/kubernetes-alerting) — *"Dynatrace provides ready-made alerts for common Kubernetes issues across clusters, nodes, namespaces, workloads, and persistent volume claims."*; *"they are not applied automatically — your current configuration isn't affected until you explicitly apply them"*; *"The following alerts are currently disabled and become enabled with Critical severity when you apply the recommended defaults. Review them before applying, since they'll start opening problems."*; *"Kubernetes alerts that previously raised a problem have been reclassified as warning signals."*</sub>
 

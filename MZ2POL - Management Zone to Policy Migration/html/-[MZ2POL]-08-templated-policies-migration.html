@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-08: Templated Policies for MZ Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 9 of 17 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 9 of 17 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>When migrating from Management Zones at scale, organizations with dozens of MZ-based teams face the challenge of creating and maintaining an equivalent number of IAM policies. Policy templating with <code>${bindParam:...}</code> parameters eliminates this duplication.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>API Access</strong></td>
-<td>An <strong>OAuth client</strong> — the Account Management API authenticates with OAuth tokens — with <code>account-idm-read</code> to list groups (<a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/group-management-api/get-all-groups">GET groups (DT docs)</a>) and <code>iam-policies-management</code> to create policies and bindings (<a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/policy-management-api/bindings/post-policy-binding">POST bindings of a policy (DT docs)</a> — <em>&quot;Allow IAM policy configuration for environments&quot;</em>)</td>
+<td>An <strong>OAuth client</strong> — the Account Management API authenticates with OAuth tokens — with <code>account-idm-read</code> to list groups (<a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/group-management-api/get-all-groups">GET groups (DT docs)</a>) and <code>iam-policies-management</code> plus <code>iam:policies:write</code> to create policies (<a href="https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-policies-post">POST a policy (DT docs)</a>), <code>iam:bindings:write</code> to create bindings and <code>iam:bindings:read</code> for the § 4 verification GET (<a href="https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-policy-uuid-group-uuid-post">POST a group binding (DT docs)</a> — <em>&quot;To execute this request, you need an access token with <code>iam-policies-management</code> and <code>iam:bindings:write</code> scopes.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-bindings-policy-uuid-get">GET bindings of a policy (DT docs)</a>)</td>
 </tr>
 <tr>
 <td><strong>Prior Knowledge</strong></td>

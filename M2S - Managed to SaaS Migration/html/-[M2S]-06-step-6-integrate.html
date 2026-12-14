@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-06: Step 6 — Integrate: Reconnect Integrations</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <p>With OneAgents reporting to SaaS and configurations migrated, the next challenge is ensuring every external system that depends on Dynatrace is reconnected. Dashboards need updated links, alerting channels need validation, CI/CD pipelines need new API endpoints, and ITSM integrations need reconfiguration. This notebook provides a systematic approach to reconnecting every integration point.</p>
 <blockquote>
@@ -959,12 +959,16 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </table>
 <h3>Verify API Connectivity</h3>
 <p>Use a simple API call to confirm SaaS API access is working:</p>
-<pre><code class="language-bash"># Test SaaS API connectivity
+<pre><code class="language-bash"># Test SaaS API connectivity (token scope: entities.read;
+# entitySelector is required on the first page of results)
 curl -s -o /dev/null -w &quot;%{http_code}&quot; \
-  &quot;https://{tenant}.live.dynatrace.com/api/v2/entities?pageSize=1&quot; \
+  &quot;https://{tenant}.live.dynatrace.com/api/v2/entities?entitySelector=type(%22HOST%22)&amp;pageSize=1&quot; \
   -H &quot;Authorization: Api-Token {SAAS_TOKEN}&quot;
 # Expected: 200
 </code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities/entities-get">GET entities (DT docs)</a> — <code>entitySelector</code>: <em>&quot;The field is required when you're querying the first page of results.&quot;</em></sub></p>
+</blockquote>
 <pre><code class="language-bash"># Verify token scopes
 curl -s &quot;https://{tenant}.live.dynatrace.com/api/v2/apiTokens/lookup&quot; \
   -H &quot;Authorization: Api-Token {SAAS_TOKEN}&quot; \

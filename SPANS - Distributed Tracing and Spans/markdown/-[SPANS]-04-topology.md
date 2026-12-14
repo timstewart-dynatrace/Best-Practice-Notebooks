@@ -1,6 +1,6 @@
 # SPANS-04: Service Dependencies & Flow Analysis
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Mapping Your Distributed System
 This notebook teaches you how to use span data to understand service relationships, analyze request flows, and identify critical dependencies in your system.
@@ -66,12 +66,12 @@ The linkage the graph draws on is modelled in the semantic dictionary as **`fron
 
 | Field | Carries |
 |-------|---------|
-| `span.id` | The backend span the frontend action links to |
+| `span.id` | The `span.id` on the frontend user event; with the span's `trace.id` it finds that user event |
 | `dt.rum.session.id` | The RUM session that originated the request |
 | `dt.rum.instance.id` | A persistent pseudonymous ID of the device (browser or mobile app installation) across sessions, formerly "Visitor ID". It is not a page or view load |
-| `dt.rum.is_linking_candidate` | Whether the span is eligible for frontend linking |
+| `dt.rum.is_linking_candidate` | A user event likely exists that can be correlated to this trace |
 
-> <sub>**Sources:** [trace model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/trace/ctg) — *"A persistent pseudonymous identifier representing the same device (browser user agent or mobile app installation) across multiple user sessions."* **Dictionary:** `dt.rum.instance.id` (`stable`), read 11/30/2026.</sub>
+> <sub>**Sources:** [trace model (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/trace/ctg) — *"A persistent pseudonymous identifier representing the same device (browser user agent or mobile app installation) across multiple user sessions."*, *"The `span.id` on the user event. This `span.id` can be used together with the `trace.id` from the span to find the user event."*, *"Indicates that a user event likely exists that can be correlated to this trace."* **Dictionary:** `dt.rum.instance.id` (`stable`), read 11/30/2026.</sub>
 
 Session-side configuration of this linkage belongs to the **WEBRUM** series. For how the session identifier travels between browser and backend, see **OTEL-04 § 4 — Context Propagation**.
 
@@ -162,13 +162,14 @@ Use CLIENT spans to understand which services call which other services:
 
 ```dql
 // Map service-to-service calls using CLIENT spans
+// On a CLIENT span dt.service.name is the CALLER; server.address is the downstream target.
 fetch spans, from:-1h
 | filter span.kind == "client"
 | summarize {
     call_count = count(),
     avg_latency_ms = avg(duration) / 1ms,
     error_count = countIf(span.status_code == "error")
-  }, by: {dt.service.name, span.name}
+  }, by: {caller = dt.service.name, server.address, span.name}
 | fieldsAdd error_rate_pct = (error_count * 100.0) / call_count
 | sort call_count desc
 | limit 50
@@ -448,6 +449,7 @@ fetch spans, from:-1h
 
 ```dql
 // Find slowest dependencies (CLIENT spans)
+// On a CLIENT span dt.service.name is the CALLER; server.address is the downstream target.
 fetch spans, from:-1h
 | filter span.kind == "client"
 | filter duration > 500ms
@@ -455,7 +457,7 @@ fetch spans, from:-1h
     slow_call_count = count(),
     avg_duration_ms = avg(duration) / 1ms,
     max_duration_ms = max(duration) / 1ms
-  }, by: {dt.service.name, span.name}
+  }, by: {caller = dt.service.name, server.address, span.name}
 | sort avg_duration_ms desc
 | limit 20
 ```

@@ -1,6 +1,6 @@
 # K8S-09: Troubleshooting Kubernetes Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 9 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 9 of 14 | **Created:** January 2026 | **Last Updated:** 12/14/2026
 
 ## Debugging Dynatrace Monitoring in Kubernetes
 When monitoring doesn't work as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic procedures, and resolution steps for Dynatrace Kubernetes monitoring.
@@ -134,7 +134,7 @@ Some failures are not configuration mistakes — they are known defects in speci
 
 | First affected | Fixed / Mitigated | Issue |
 |----------------|-------------------|-------|
-| Not stated in the release notes | **1.11.1**, **1.10.4** and **1.9.2** (released October 22, 2026), **1.8.2** (October 28, 2026) and **1.7.4** (November 3, 2026) | **Security vulnerability CVE-2026-111943.** The [Operator 1.11.1 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1) say: *"Fixed a security vulnerability (CVE-2026-111943) by updating the Go version used to build Dynatrace Operator to 1.27.3."* The [1.10.4 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4), [1.9.2 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-2), [1.8.2 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-8-2) and [1.7.4 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-7-4) release notes carry the same fix, and each says *"We recommend that you upgrade to this version."* 1.10.4 and 1.9.2 are not published to OperatorHub or cloud marketplaces; if you installed from one of those, the 1.10.4 notes say to *"upgrade to version 1.11.1 to get this fix."* |
+| Not stated in the release notes | **1.11.1**, **1.10.4** and **1.9.2** (released October 22, 2026), **1.8.2** (October 28, 2026) and **1.7.4** (November 3, 2026) | **Security vulnerability CVE-2026-111943.** The [Operator 1.11.1 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1) say: *"Fixed a security vulnerability (CVE-2026-111943) by updating the Go version used to build Dynatrace Operator to 1.27.3."* The [1.10.4 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-4), [1.9.2 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-2), [1.8.2 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-8-2) and [1.7.4 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-7-4) release notes carry the same fix, and each says *"We recommend that you upgrade to this version."* 1.10.4, 1.9.2, 1.8.2 and 1.7.4 are not published to OperatorHub or cloud marketplaces; if you installed from one of those, the 1.10.4 notes say to *"upgrade to version 1.11.1 to get this fix."* |
 | Not stated in the release notes | **1.9.1** and **1.10.3** (both released October 15, 2026 — adopt on your own schedule), and **1.11.0** | **CSI driver cleanup removes code modules still in use.** The [Operator 1.10.3 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-3) say: *"Fixed an issue where the CSI driver cleanup could delete OneAgent code module binaries still in use by running pods. Without this fix, a container restart (for example, after an out-of-memory termination) could leave the application without its OneAgent files, so the application would no longer be monitored."* The [1.9.1 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-1) and [1.11.0 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0) release notes carry the same fix. Until you can upgrade, the [Operator 1.10.2 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-10-2) give an interim mitigation: *"Until you upgrade, pin codeModulesImage to a specific version to avoid triggering the cleanup."* |
 | 1.9.0 | **Still open at 1.11.0** — listed under *Known issues* in the 1.11.0 release notes; the fix is cluster-side | **OpenShift only** — the injected init container carries `seccompProfile: RuntimeDefault` by default from 1.9.0 (the `feature.dynatrace.com/init-container-seccomp-profile` flag flipped to `true`). Pods that previously ran under the **`anyuid`** SCC are rejected at admission with `Forbidden: seccomp may not be set` — before scheduling, with no Dynatrace component logging an error. This is not a defect being fixed in a later Operator: the default is unchanged through 1.10.2 (verified from the operator source at each tag, 08/27/2026), the 1.11.0 release notes still list it (*"Since Dynatrace Operator 1.9.0, a RuntimeDefault seccomp profile is applied to the Dynatrace init container by default."*), and the flag that disables it was **marked deprecated for removal** at 1.10.2. The same release notes describe a quieter outcome as well — an SCC that forbids the field can stop matching, *"causing the system to fall back to a different SCC (for example restricted-v2)"* — and give the immediate workaround: *"Disable seccomp profile for Dynatrace init containers if you are affected"* (set `feature.dynatrace.com/init-container-seccomp-profile: "false"` on the DynaKube). That rolls back the hardening and relies on the deprecated flag, so treat it as interim. The durable fix is a custom SCC that permits `runtime/default` seccomp for the affected workloads. **FAQ-13** covers admission mechanics, the SCC matrix, the custom-SCC manifest and the RBAC gotcha. |
 | 1.11.0 | **Still open at 1.11.1** — listed under *Known issues* in the [1.11.1 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-1); workaround: *"Configure Kubernetes monitoring with the kubernetes-monitoring capability in spec.activeGate instead of spec.kubernetesMonitoring."* | **`spec.kubernetesMonitoring` with `spec.trustedCAs`.** *"If your DynaKube configures both spec.kubernetesMonitoring and spec.trustedCAs, Kubernetes monitoring doesn't use the custom CA certificates from spec.trustedCAs. As a result, the ActiveGate may not be able to connect to your Dynatrace environment, and Kubernetes monitoring data may not be reported."* |
@@ -272,6 +272,9 @@ kubectl -n dynatrace logs <activegate-pod> --tail=100
 kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].spec.activeGate.capabilities}'
 
 # Should include: kubernetes-monitoring
+
+# Operator 1.11.0+: Kubernetes monitoring may be configured in its own section instead
+kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].spec.kubernetesMonitoring}'
 ```
 
 **Resolution:** Ensure `kubernetes-monitoring` capability is enabled:
@@ -283,6 +286,10 @@ spec:
       - kubernetes-monitoring
       - routing
 ```
+
+> **Operator 1.11.0+: configure it in one place only.** *"Starting with Dynatrace Operator version 1.11.0, `spec.kubernetesMonitoring` lets you configure Kubernetes monitoring alongside routing and OneAgent in a single DynaKube."* If the second check returns a section, Kubernetes monitoring is configured there: do not also add the `kubernetes-monitoring` capability. The migration guide adds the section to *"the DynaKube that does not have the `kubernetes-monitoring` capability"*, and the DynaKube parameters reference says not to configure both in the same DynaKube.
+>
+> <sub>**Sources:** [Consolidate Kubernetes monitoring into a single DynaKube (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/migration/double-dynakube-to-single), [DynaKube parameters (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters). Read 12/14/2026.</sub>
 
 <a id="injection-issues"></a>
 ## 5. Injection Issues
@@ -577,7 +584,7 @@ Complement kubectl diagnostics with DQL queries that detect Dynatrace component 
 | **CSI Volume Timeout** | Pods stuck in ContainerCreating | `dt.kubernetes.event.reason == "FailedMount"` on the application pods, in their own namespaces; the message names `oneagent-bin` or `csi.oneagent.dynatrace.com` (second query below) |
 | **Injection Failure** | Missing init container | `dt.kubernetes.event.reason` in `Failed` / `InspectFailed`, on the application pods |
 | **ActiveGate scheduling failure** | AG never starts, data gaps | `dt.kubernetes.event.reason == "FailedScheduling"` |
-| **OneAgent CrashLoop** | Incomplete monitoring | `dt.kubernetes.event.reason == "BackOff"` (`CrashLoopBackOff` appears in `.message`) |
+| **OneAgent CrashLoop** | Incomplete monitoring | `dt.kubernetes.event.reason == "BackOff"` and `.message` starts `Back-off restarting failed container` (the same reason covers image-pull back-offs) |
 | **OOM kill** | AG/OA restarts, data gaps | `dt.kubernetes.container.oom_kills` metric — no reliable event reason |
 | **ActiveGate gone quiet** | Stale data, no updates | `smartscapeNodes "ACTIVEGATE"` whose last-seen time is older than two hours (query below) |
 

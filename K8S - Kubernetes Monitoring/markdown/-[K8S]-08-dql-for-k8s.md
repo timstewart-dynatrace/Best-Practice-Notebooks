@@ -1,6 +1,6 @@
 # K8S-08: DQL Queries for Kubernetes
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 8 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 8 of 14 | **Created:** January 2026 | **Last Updated:** 12/14/2026
 
 ## Advanced Query Patterns for Kubernetes Data
 This notebook provides a comprehensive reference of DQL queries for Kubernetes monitoring. From basic entity queries to complex performance analysis, these patterns help you extract insights from your Kubernetes data.
@@ -471,11 +471,13 @@ timeseries {
 
 ```dql
 // CrashLoop detection (last hour) — alerting condition
-// The event reason is "BackOff"; "CrashLoopBackOff" appears in the message text,
-// so filter on the reason and read the message for detail.
+// A crash loop is reason "BackOff" with the message "Back-off restarting failed container …";
+// reason "BackOff" is also used for image-pull back-offs ("Back-off pulling image …"),
+// so filter on the message as well to count crash loops only.
 fetch events, from:-1h
 | filter event.provider == "KUBERNETES_EVENT"
 | filter dt.kubernetes.event.reason == "BackOff"
+| filter startsWith(dt.kubernetes.event.message, "Back-off restarting")
 | summarize {crashLoopEvents = countDistinctExact(event.id),
     affectedPods = countDistinctExact(dt.kubernetes.event.involved_object.name)}
 ```

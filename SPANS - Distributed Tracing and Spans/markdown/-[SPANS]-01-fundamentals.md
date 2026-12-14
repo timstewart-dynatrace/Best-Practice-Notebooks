@@ -1,6 +1,6 @@
 # SPANS-01: Spans & Distributed Tracing Fundamentals
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
 
 ## Understanding the Building Blocks of Observability
 
@@ -90,10 +90,12 @@ Every span contains these essential fields:
 | span.parent_id | ID of the calling span (null for root) |
 | span.name | Operation name (e.g., "POST /checkout") |
 | span.kind | Role: server, client, internal, etc. |
+| dt.service.name | Service that created the span |
 | start_time | When the operation started |
 | end_time | When the operation completed |
 | duration | How long it took (duration type, nanosecond precision) |
 | span.status_code | ok or error; absent when the status is unset |
+| span.status_message | Error details |
 | attributes{} | Additional context (HTTP, DB, custom) |
 -->
 

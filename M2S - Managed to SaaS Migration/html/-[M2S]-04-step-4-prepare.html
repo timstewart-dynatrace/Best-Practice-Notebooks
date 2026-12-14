@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-04: Step 4 — Prepare: Readiness and Pre-Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <p>With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.</p>
 <blockquote>
@@ -973,7 +973,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/up-plan">up-plan (DT Managed docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT Managed docs)</a> — export from the CMC <em>Environments</em> page, then import, review, edit and deploy in the app; <a href="https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/">SaaS Upgrade Assistant (Dynatrace Hub)</a> — <em>&quot;the required token's scope was extended to Read network zones, Write network zones and Capture request data&quot;</em>; <em>&quot;Select the Create token to auto-generate an authorization token or provide the one you created.&quot;</em>; 1.6.3: <em>&quot;Add Application Protection API and Security Problems API scopes to the token.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/up-plan">up-plan (DT Managed docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT Managed docs)</a> — export from the CMC <em>Environments</em> page, then import, review, edit and deploy in the app; <a href="https://www.dynatrace.com/hub/detail/saas-upgrade-assistant/">SaaS Upgrade Assistant (Dynatrace Hub)</a> — <em>&quot;the required token's scope was extended to &quot;Read network zones&quot;, &quot;Write network zones&quot;, and &quot;Capture request data&quot;&quot;</em>; <em>&quot;Select the Create token to auto-generate an authorization token or provide the one you created.&quot;</em>; 1.6.3: <em>&quot;Add Application Protection API and Security Problems API scopes to the token.&quot;</em></sub></p>
 </blockquote>
 <h3>5.4 Verify the Import</h3>
 <p>After the upload, confirm the app lists configurations for the environment you exported, and that the archive came from a Managed version aligned with the SaaS tenant (§ 5.1).</p>
@@ -1385,7 +1385,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 </tr>
 <tr>
 <td><strong>Managed tenant token</strong></td>
-<td>(retrieve from Managed UI &gt; Deployment &gt; OneAgent)</td>
+<td>(<code>tenantToken</code> from the Managed environment's Deployment API, <code>GET /api/v1/deployment/installer/agent/connectioninfo</code>)</td>
 </tr>
 <tr>
 <td><strong>SaaS server URL</strong></td>
@@ -1397,7 +1397,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 </tr>
 <tr>
 <td><strong>SaaS tenant token</strong></td>
-<td>(retrieve from SaaS UI &gt; Deployment &gt; OneAgent)</td>
+<td>(<code>tenantToken</code> from the SaaS tenant's Deployment API, <code>GET /api/v1/deployment/installer/agent/connectioninfo</code>)</td>
 </tr>
 <tr>
 <td><strong>Rollback tested on</strong></td>
@@ -1409,6 +1409,9 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/administer/access-tokens/rotate-tenant-token">Tenant token (DT Managed docs)</a> — <em>&quot;To obtain a tenant token for your environment, execute the GET connectivity information for OneAgent request of the Deployment API.&quot;</em>; <em>&quot;You'll need your PaaS token to authenticate the request.&quot;</em></sub></p>
+</blockquote>
 <hr />
 <p><a id="readiness-checklist"></a></p>
 <h2>9. Readiness Checklist</h2>
