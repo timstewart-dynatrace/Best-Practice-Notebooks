@@ -1,6 +1,6 @@
 # OPLOGS-07: Analytics & Dashboards
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/11/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/13/2026
 
 ## Aggregation, Time Series, and Visualization Queries
 This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.
@@ -206,7 +206,8 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Hourly distribution analysis
-fetch logs, from: now() - 24h
+// Whole hours only: a rolling now() - 24h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 24h, to: bin(now(), 1h)
 | fieldsAdd hour_bucket = bin(timestamp, 1h)
 | summarize {log_count = count()}, by: {hour_bucket}
 | sort hour_bucket asc
@@ -334,7 +335,7 @@ In this notebook, you learned:
 ✅ **Aggregation functions** - count, countIf, countDistinct, sum, avg  
 ✅ **Time series** - makeTimeseries with intervals  
 ✅ **Statistical analysis** - hourly/daily patterns, percentiles  
-✅ **Dashboard queries** - Single values, charts, tables  
+✅ **Dashboard queries** - cost-aware design (metrics for recurring tiles); the reference queries are in **OPLOGS-99** § 9  
 ✅ **Trend analysis** - Period comparison, anomaly detection  
 ✅ **Pattern analysis** - Log clustering and diversity  
 

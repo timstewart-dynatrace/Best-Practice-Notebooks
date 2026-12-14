@@ -1,6 +1,6 @@
 # IAM-99: Best Practice Summary
 
-> **Series:** IAM — IAM Administration | **Notebook:** Bonus Summary | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** IAM — IAM Administration | **Notebook:** Bonus Summary | **Created:** March 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -170,7 +170,7 @@ This notebook distills every actionable best practice from the IAM series (IAM-0
 | 55 | Build a compliance dashboard with five sections | Sections: Authentication trend (line), Failed access by day (bar), User changes (table), Admin activity (table), Token operations (table) | **Recommended** | Audit |
 | 56 | Conduct access reviews at defined frequency by role | Admin groups: quarterly. Editor groups: semi-annually. Viewer groups: annually. Account Admins: monthly | **Critical** | Audit |
 | 57 | Remove users inactive for 90+ days | Query users with last login >90 days ago. Disable accounts. Transfer asset ownership. Revoke tokens | **Recommended** | Audit |
-| 58 | Alert on bulk data access patterns | Alert: >1000 queries/hour from a single user or token = Warning (potential exfiltration) | **Optional** | Audit |
+| 58 | Alert on bulk data access patterns | Alert: a caller's busiest hour of Grail queries ≥ 5× its typical (median) hour and above 100 queries = Warning (potential exfiltration); tune both numbers (IAM-07 HIPAA bulk-query cell) | **Optional** | Audit |
 
 > <sub>**Sources:** [Audit logs on Grail (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail), [Account audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs).</sub>
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-05: Boundary Design Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Controlling Data Visibility with Boundaries</h2>
 <p>Boundaries determine <strong>what data</strong> users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.</p>
@@ -325,7 +325,7 @@ environment:management-zone  IN (&quot;checkout&quot;);
 <p>Find out which case you are in before choosing an operator: <code>fetch logs, from:-1h | filter isNotNull(dt.security_context) | fieldsAdd sc_type = type(dt.security_context) | summarize records = count(), by:{sc_type}</code>. Any <code>array</code> row means an <code>=</code> or <code>IN</code> condition misses those records. <strong>ORGNZ-04</strong> covers the operator semantics in full.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — the array semantics quoted above.</sub></p>
 </blockquote>
-<p><strong><code>MATCH</code> is not available everywhere.</strong> <code>environment:management-zone</code> does accept it (the policy reference lists <code>IN</code>, <code>startsWith</code>, <code>NOT startsWith</code>, <code>=</code>, <code>!=</code> and <code>MATCH</code> on <code>environment:roles:viewer</code>), but <code>storage:entities:read</code> (classic entities) supports only <code>=</code>, <code>IN</code> and <code>startsWith</code> for <code>storage:dt.security_context</code>, and <code>settings:dt.security_context</code> supports only <code>IN</code>, <code>=</code> and <code>startsWith</code>.</p>
+<p><strong><code>MATCH</code> is not available everywhere.</strong> <code>environment:management-zone</code> does accept it (the policy reference lists <code>IN</code>, <code>startsWith</code>, <code>NOT startsWith</code>, <code>=</code>, <code>!=</code> and <code>MATCH</code> on <code>environment:roles:viewer</code>), but <code>storage:entities:read</code> (classic entities) supports only <code>=</code>, <code>IN</code> and <code>startsWith</code> for <code>storage:dt.security_context</code>. <code>settings:dt.security_context</code> lists <code>IN</code>, <code>=</code>, <code>startsWith</code> and <code>MATCH</code>.</p>
 <h3>Operators</h3>
 <table>
 <thead>
@@ -364,9 +364,9 @@ environment:management-zone  IN (&quot;checkout&quot;);
 </tbody>
 </table>
 <blockquote>
-<p><strong><code>MATCH()</code> is available on the Grail record tables (<code>storage:logs:read</code> etc.), <code>storage:smartscape:read</code> and <code>environment:management-zone</code>.</strong> It supports <code>*</code> as a wildcard at any position — anchor with a trailing <code>*</code> to mimic prefix matching. It is <strong>not</strong> available for <code>settings:dt.security_context</code> (<code>IN</code>, <code>=</code>, <code>startsWith</code>) or on <code>storage:entities:read</code> (below).</p>
+<p><strong><code>MATCH()</code> is available on the Grail record tables (<code>storage:logs:read</code> etc.), <code>storage:smartscape:read</code>, <code>environment:management-zone</code> and <code>settings:dt.security_context</code>.</strong> It supports <code>*</code> as a wildcard at any position — anchor with a trailing <code>*</code> to mimic prefix matching. It is <strong>not</strong> available on <code>storage:entities:read</code> (below).</p>
 <p><strong><code>storage:entities:read</code> (classic entities) supports <code>=</code>, <code>IN</code> and <code>startsWith</code> only</strong> — Dynatrace documents <code>startsWith</code> as evaluating for any matching value of the multi-value entity context. <code>storage:smartscape:read</code> and the record tables also accept <code>MATCH</code>.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;the security context of this entity. Can be a multi-value field and startsWith will evaluate for any matching value.&quot;</em> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a> — operator lists per condition, read 10/13/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/use-cases/access-security-context">Grant access to entities with security context (DT docs)</a> — <em>&quot;the security context of this entity. Can be a multi-value field and startsWith will evaluate for any matching value.&quot;</em> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a> — operator lists per condition, read 12/13/2026; <code>settings:dt.security_context</code>: <em>&quot;Operators: <code>IN</code>, <code>=</code>, <code>startsWith</code>, <code>MATCH</code>&quot;</em>.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Place wildcards next to a word separator.</strong> Dynatrace's guidance is to put the <code>*</code> immediately before or after a separator character — <code>-</code>, <code>_</code>, <code>.</code>, or <code>/</code>. <code>MATCH(&quot;db-tech-*&quot;)</code> evaluates more efficiently than <code>MATCH(&quot;db-tech*&quot;)</code>. This is why the structured <code>dt.security_context</code> format below uses <code>/</code> between dimensions and <code>:</code> within them: every boundary a transversal team needs then lands on a separator rather than mid-token.</p>
@@ -430,7 +430,7 @@ ALLOW settings:objects:read, settings:objects:write;
 ALLOW environment:roles:manage-settings, environment:roles:viewer;
 </code></pre>
 <blockquote>
-<p><strong>Don't write a wildcard <code>MATCH('*')</code> to mean &quot;everything&quot;.</strong> A policy bound without a boundary already applies to all data its permissions cover, and <code>storage:entities:read</code> and <code>settings:dt.security_context</code> have no <code>MATCH</code> at all.</p>
+<p><strong>Don't write a wildcard <code>MATCH('*')</code> to mean &quot;everything&quot;.</strong> A policy bound without a boundary already applies to all data its permissions cover, a <code>MATCH</code> pattern <em>&quot;can't consist only of a wildcard (<code>*</code>)&quot;</em>, and <code>storage:entities:read</code> has no <code>MATCH</code> at all.</p>
 </blockquote>
 <h3>Boundary Limitations</h3>
 <table>
@@ -453,14 +453,14 @@ ALLOW environment:roles:manage-settings, environment:roles:viewer;
 <td>Need AND? Put it in the policy's WHERE clause (IAM-04). Multiple boundaries on one policy are evaluated separately — they widen, not narrow</td>
 </tr>
 <tr>
-<td><strong>No <code>MATCH</code> on some conditions</strong></td>
-<td><code>storage:entities:read</code> and <code>settings:dt.security_context</code> accept only <code>=</code>, <code>IN</code>, <code>startsWith</code></td>
+<td><strong>No <code>MATCH</code> on classic entities</strong></td>
+<td><code>storage:entities:read</code> accepts only <code>=</code>, <code>IN</code>, <code>startsWith</code></td>
 <td>Use <code>IN</code>, or <code>startsWith</code> for a prefix</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — <em>&quot;Boundaries don't support the AND operator, every line of a boundary can only consist of one condition.&quot;</em>; <em>&quot;When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — <em>&quot;Boundaries don't support the AND operator, every line of a boundary can only consist of one condition.&quot;</em>; <em>&quot;When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately&quot;</em>. <a href="https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policystatement-syntax">IAM policy statement syntax (DT docs)</a> — <em>&quot;A pattern can't consist only of a wildcard&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="security-context-and-data-partitioning-strategy"></a></p>
 <h2>4. Security Context and Data Partitioning Strategy</h2>

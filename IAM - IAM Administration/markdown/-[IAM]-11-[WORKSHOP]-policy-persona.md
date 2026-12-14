@@ -1,6 +1,6 @@
 # IAM-11: Policy Persona Workshop
 
-> **Series:** IAM — IAM Administration | **Notebook:** Bonus Workshop | **Created:** February 2026 | **Last Updated:** 12/10/2026
+> **Series:** IAM — IAM Administration | **Notebook:** Bonus Workshop | **Created:** February 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -638,6 +638,8 @@ fetch dt.system.events, from:-7d
 | filter event.kind == "AUDIT_EVENT"
 | filter in(event.type, {"POST", "PUT", "PATCH", "DELETE", "CREATE", "UPDATE"}) and contains(resource, "iam")
 | filter not startsWith(resource, "/lookups/")
+// SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
+| filter event.provider != "SETTINGS"
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource

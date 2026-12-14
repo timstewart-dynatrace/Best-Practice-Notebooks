@@ -140,7 +140,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 |---|---|---|---|---|
 | 59 | Define custom session properties for business context | Allow-list each key in the frontend's **Settings > Capture properties** (Experience Vitals; unlisted properties are dropped at ingest), then report: `session_properties.user_id`, `session_properties.plan_type`, `session_properties.cart_value`, `session_properties.ab_variant` | Critical | WEBRUM-04 |
 | 60 | Target bounce rate below 40% | **% of sessions with user_action_count == 1 < 40%** | Recommended | WEBRUM-04, WEBRUM-08 |
-| 61 | Segment sessions by engagement level | Bucket sessions: No actions (0), Bounce (1 action), Low (2-3), Medium (4-10), High (10+) | Recommended | WEBRUM-04 |
+| 61 | Segment sessions by engagement level | Bucket sessions: No actions (0), Bounce (1 action), Low (2-3), Medium (4-10), High (11+) | Recommended | WEBRUM-04 |
 | 62 | Track entry and exit pages | Use `takeFirst(page.detected_name)` and `takeLast(page.detected_name)` on page summaries grouped by `dt.rum.session.id`, after `sort start_time asc` to map user journeys | Recommended | WEBRUM-04 |
 | 63 | Use session properties for conversion tracking, not URL pattern matching | Mark conversions via session properties instead of fragile `contains(page.detected_name, "confirmation")` patterns | Critical | WEBRUM-04 |
 | 64 | Analyze sessions by hour of day for capacity planning | Group sessions by `getHour(start_time)` over 7 days to identify peak traffic windows | Optional | WEBRUM-04 |

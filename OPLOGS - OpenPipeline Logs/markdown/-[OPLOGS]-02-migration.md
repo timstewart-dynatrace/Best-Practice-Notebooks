@@ -1,6 +1,6 @@
 # OPLOGS-02: Migration to OpenPipeline
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 11/30/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/13/2026
 
 ## Planning and Executing Your Log Migration
 This notebook guides you through assessing your current log environment and planning migration to OpenPipeline.
@@ -118,6 +118,8 @@ So the migration is: build pipelines, add routes for each data set, compare the 
 
 > <sub>**Sources:** [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers (DQL queries, dashboards, alerts, automations)."*</sub>
 
+The upgrade guide also describes a single catch-all path: *"You'll then create a catch-all pipeline, containing all the classic processing rules translated via the OpenPipeline API - GET translate classic pipeline endpoint, and a catch-all route for all records."* After that, *"Once the migration is stable, you can split the OpenPipeline processors into dedicated pipelines per team or data type."* **OPMIG-04** covers the translate endpoint. Paths A–C below are the per-source alternative.
+
 ### Path A: OneAgent
 
 1. Add dynamic routes for the OneAgent data sets (for example by `k8s.namespace.name` or `log.source`) to your pipelines
@@ -136,9 +138,9 @@ So the migration is: build pipelines, add routes for each data set, compare the 
 2. Route by `dt.openpipeline.source == "/api/v2/otlp/v1/logs"` (or resource attributes) to your pipelines
 3. Configure OTLP-specific processing there
 
-OPMIG-09 covers the full classic-pipeline cut-over, including the business-events scope.
+**OPMIG-04** covers translating the classic rules, and OPMIG-09 covers checking the classic-pipeline cut-over, including the business-events scope.
 
-> <sub>**Sources:** [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — the quote above, and the `in(dt.openpipeline.pipelines, "logs:default")` filter for records the classic pipeline processed.</sub>
+> <sub>**Sources:** [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — the quote above, and the `in(dt.openpipeline.pipelines, "logs:default")` filter for records the classic pipeline processed. [migration-classic-pipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — the catch-all pipeline quotes.</sub>
 
 ```dql
 // How much log volume is still processed by the classic pipeline, by ingest source.

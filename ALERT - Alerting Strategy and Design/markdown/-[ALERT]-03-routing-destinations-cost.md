@@ -1,6 +1,6 @@
 # ALERT-03: Routing, Destinations, and Cost
 
-> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 03 of 05 | **Created:** June 2026 | **Last Updated:** 12/11/2026
+> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 03 of 05 | **Created:** June 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -124,7 +124,7 @@ If you have a classic problem-notification integration working, it keeps working
 - **Filter early in the trigger.** A trigger that matches every problem and decides relevance later still evaluates on every problem.
 - **Centralise only when it pays.** A single multi-step routing workflow is easier to govern but is billed; weigh that against many simple ones.
 
-> <sub>**Sources:** [Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows), [Workflow actions — Jira / MS Teams (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions). [Automation consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation) — *"Standard workflows consume workflow hours."*, [Create a simple workflow (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow) — *"limited to only one task"*.</sub>
+> <sub>**Sources:** [Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows), [Workflows Connectors and actions (DT docs)](https://docs.dynatrace.com/latest/operate/connectors-overview). [Automation consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/automation/automation) — *"Standard workflows consume workflow hours."*, [Create a simple workflow (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow) — *"limited to only one task"*.</sub>
 
 ---
 

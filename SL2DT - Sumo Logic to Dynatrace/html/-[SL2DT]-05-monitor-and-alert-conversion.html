@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-05: Monitor &amp; Alert Conversion</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 5 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 5 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> rebuild Sumo Monitors in Dynatrace, choosing the right target for each (a custom alert, a Workflow with a DQL threshold, or — on the classic surface — a metric event). This is the notebook where the biggest fidelity-vs-better-approach decisions happen.</p>
@@ -278,16 +278,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 | Outlier/anomaly monitor | Custom alert (auto-adaptive or seasonal model) | Learned baseline |
 | Metric static threshold | Custom alert (static model); classic: Metric Event | DQL query + threshold |
 | Log count static threshold | Workflow + DQL | Scheduled query |
-| Missing data | Workflow | isNull/count check |
-| Multi-condition | Workflow | Branching logic |
-| SLO-backed | SLO burn-rate | Native product |
 For environments where SVG doesn't render
 -->
 <p><a id="davis"></a></p>
 <h2>3. Anomaly Detection — When &amp; How</h2>
 <p>A <strong>custom alert</strong> evaluates a DQL <code>timeseries</code> query with one of three models — static threshold, auto-adaptive, or seasonal baseline — and raises an event when the signal violates it. The auto-adaptive and seasonal models learn the baseline. Best for:</p>
 <ul>
-<li>Any Sumo outlier monitor (<code>outlier _count window=N threshold=K</code>)</li>
+<li>Any Sumo outlier monitor (<code>outlier _count window=N,threshold=K</code>)</li>
 <li>Static thresholds where the &quot;normal&quot; value drifts seasonally (weekly cycle, business hours)</li>
 <li>Static thresholds that fire too often in Sumo (false positives from workload swings)</li>
 </ul>
@@ -336,7 +333,7 @@ For environments where SVG doesn't render
 </blockquote>
 <h3>Sumo outlier → custom alert example</h3>
 <p><strong>Sumo:</strong></p>
-<pre><code class="language-sumoql">_sourceCategory=prod/api | timeslice 1m | count | outlier _count window=10 threshold=3
+<pre><code class="language-sumoql">_sourceCategory=prod/api | timeslice 1m | count by _timeslice | outlier _count window=10,threshold=3
 </code></pre>
 <p><strong>Dynatrace:</strong></p>
 <ol>

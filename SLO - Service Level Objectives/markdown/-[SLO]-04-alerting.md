@@ -1,6 +1,6 @@
 # SLO-04: SLO Alerting
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 4 of 7 | **Created:** June 2026 | **Last Updated:** 12/06/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 4 of 7 | **Created:** June 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -85,7 +85,7 @@ timeseries {
 <a id="configuring"></a>
 ## 3. Configuring SLO Alerts in Dynatrace
 
-> **Announced, then withdrawn (SaaS 1.347).** An early version of the SaaS 1.347 release notes announced native multi-window burn-rate alerts for SLOs — the AND-across-two-windows condition §2 teaches you to build. Dynatrace took the item out of the notes on 09/08/2026, before the rollout start on 09/16/2026: the changelog embedded in the release-notes page lists "Burn rate alerting for SLOs" among its removals, and as of 09/18/2026 the notes no longer mention burn-rate alerting at all.
+> **Announced, then withdrawn (SaaS 1.347).** An early version of the SaaS 1.347 release notes announced native multi-window burn-rate alerts for SLOs — the AND-across-two-windows condition §2 teaches you to build. Dynatrace took the item out of the notes on 09/08/2026, before the rollout start on 09/16/2026: the changelog then embedded in the release-notes page (read 09/18/2026) listed "Burn rate alerting for SLOs" among its removals, and as of 09/18/2026 the notes no longer mention burn-rate alerting at all. The page was republished under News on 12/03/2026 with a new changelog that no longer carries that entry.
 >
 > **Build the manual path.** The SLO documentation still describes only the manual route — a `burnRate` field added to the SLI plus a custom alert with a -1h look-back — which is what §2 and the rest of §3 build. If native multi-window alerting ships in a later release, it will appear in that release's notes, and this section will change then. Until it does, do not plan around it.
 
@@ -114,7 +114,7 @@ If you want one aggregated burn-rate value across every contributing entity rath
 
 > The **slow-burn tier** in §2 (longer look-back, lower threshold, ticket-not-page routing) comes from the Google SRE Workbook, not from Dynatrace. As of 09/28/2026 the Dynatrace SLO documentation — the Service-Level Objectives page and its subpages — gives a numeric recommendation only for fast burn (the -1h look-back, 10–14); no slow-burn window or threshold appears there. Treat the Workbook values as a starting point to tune against your own traffic and SLO criticality rather than a vendor-specified default, and confirm your detector can evaluate the longer slow-burn windows before relying on them.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — checked 09/18/2026: no burn-rate alerting item remains; see the page's changelog entry for 09/08/2026. [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives) — read 11/29/2026, documenting only the manual `burnRate` + custom-alert route: *"Go to Settings > Analyze and alert > Alerts > All alerts > Custom alerts, create a custom alert, and enter your SLI as a DQL query."*; read 11/30/2026: *"To narrow the alert to a subset of your data, such as a region or a team, you can apply segments."* [Use segments with Anomaly Detection custom alerts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection) — *"Segment filters are automatically applied to your query during execution."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — checked 09/18/2026: no burn-rate alerting item remains; the 09/08/2026 changelog entry, read 09/18/2026, is not on the republished page (checked 12/13/2026). [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives) — read 11/29/2026, documenting only the manual `burnRate` + custom-alert route: *"Go to Settings > Analyze and alert > Alerts > All alerts > Custom alerts, create a custom alert, and enter your SLI as a DQL query."*; read 11/30/2026: *"To narrow the alert to a subset of your data, such as a region or a team, you can apply segments."* [Use segments with Anomaly Detection custom alerts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/use-segments-anomaly-detection) — *"Segment filters are automatically applied to your query during execution."*</sub>
 
 <a id="routing"></a>
 ## 4. Routing SLO Breaches

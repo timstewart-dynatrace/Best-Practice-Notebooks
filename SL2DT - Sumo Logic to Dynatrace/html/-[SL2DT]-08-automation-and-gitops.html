@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-08: Automation &amp; GitOps</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 8 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 8 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> automate the promotion path for dashboards, monitors, workflows, IAM, OpenPipeline, and bucket configs. Migration is only sustainable if post-cutover changes go through the same CI/CD discipline — not via UI clickops that drift out of source control.</p>
@@ -685,7 +685,7 @@ def preflight():
 </table>
 <p><code>dt0s01.</code> is not an OAuth token: it is the account SCIM token — <em>&quot;This is an API token. It's used as an authorization method: a valid token allows the user to make changes within the Dynatrace account through SCIM.&quot;</em> The OAuth prefix is <code>dt0s02</code>: <em>&quot;OAuth2 Clients created by users through Account Management to be used with Dynatrace Apps and Account Management API.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/reference/api-basics/api-authentication">Dynatrace API authentication (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards">Dashboard document structure (DT docs)</a> — <em>&quot;Schema version. Use 21 for new dashboards.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post">Create a document (DT docs)</a> — <em>&quot;The binary content of this document. Its exact type is taken from the Content-Type header, which is thus mandatory.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/reference/api-basics/api-authentication">Dynatrace API authentication (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards">Dashboard document structure (DT docs)</a> — <em>&quot;Schema version. Use 21 for new dashboards.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post">Create a document (DT docs)</a> — <em>&quot;The document's <code>name</code> and <code>type</code> must be provided.&quot;</em></sub></p>
 </blockquote>
 <p>Wrong scheme → <code>401 Unsupported authorization scheme</code>, even with every scope.</p>
 <h3>What the Local Gate Does and Does Not Cover</h3>

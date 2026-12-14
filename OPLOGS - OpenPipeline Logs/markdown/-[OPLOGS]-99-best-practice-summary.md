@@ -1,6 +1,6 @@
 # OPLOGS-99: Best Practice Summary
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/13/2026
 
 Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.
 
@@ -113,8 +113,8 @@ Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax such as `\b`, 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | Bucket-level IAM policies | `ALLOW storage:buckets:read WHERE storage:bucket-name="audit_logs"; ALLOW storage:logs:read WHERE storage:bucket-name="audit_logs";` | Critical |
-| Default bucket: all-authenticated read | Grant `storage:logs:read` on `default_logs` to all authenticated users | Recommended |
-| Audit bucket: restricted access | `storage:logs:read` on `audit_logs` exclusively to audit team group | Critical |
+| Default bucket: all-authenticated read | Grant `storage:buckets:read` and `storage:logs:read` `WHERE storage:bucket-name="default_logs"` to all authenticated users | Recommended |
+| Audit bucket: restricted access | `storage:buckets:read` and `storage:logs:read` `WHERE storage:bucket-name="audit_logs"` only to the audit team group | Critical |
 | Classify IPs as internal vs external | Extract IPv4 with `parseAll(content, "!<<[A-Za-z0-9.] IPV4ADDR:ip !>>[A-Za-z0-9.]")` — bare `IPADDR` also matches IPv6 fragments (`::0000`); the bounds skip those and IPv4 shapes glued to letters, digits or dots, but version tokens after `/` or `:` (`Chrome/133.0.0.0`, `rv:1.9.2.20`) still match and read as external — classify with `ipIn(ip, {"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"})`, and list the top EXTERNAL values before trusting that count (OPLOGS-08 §3) | Recommended |
 | Monitor failed auth attempts | `(contains(content, "failed", caseSensitive: false) OR contains(content, "denied", caseSensitive: false)) AND (contains(content, "login", caseSensitive: false) OR contains(content, "auth", caseSensitive: false))` at 30-min intervals | Critical |
 
@@ -199,7 +199,8 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Heat Map: Errors by Hour and Namespace
-fetch logs, from: now() - 24h
+// Whole hours only: a rolling now() - 24h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 24h, to: bin(now(), 1h)
 | filter status == "ERROR"
 | filter isNotNull(k8s.namespace.name)
 | fieldsAdd hour_bucket = bin(timestamp, 1h)

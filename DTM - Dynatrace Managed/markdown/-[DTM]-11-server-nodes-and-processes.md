@@ -1,6 +1,6 @@
 # DTM-11: Server Nodes and Processes
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 11 — Server Nodes and Processes | **Created:** September 2026 | **Last Updated:** 12/07/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 11 — Server Nodes and Processes | **Created:** September 2026 | **Last Updated:** 12/14/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -76,7 +76,7 @@ All four calls below are v1 and need the `ServiceProviderAPI` permission. DTM-10
 | `GET /api/v1.0/onpremise/cluster` | *"cluster information about known nodes"* | `id`, `operationState`, `buildVersion`, `jvmInfo`, `osInfo` |
 | `GET /api/v1.0/onpremise/cluster/configuration` | *"the cluster nodes configuration"* | `id`, `ipAddress`, `webUI`, `agent`, `datacenter` |
 | `GET /api/v1.0/onpremise/cluster/configuration/status` | *"the current configuration status for cluster nodes"* | `state`, with per-step states for `DOMAIN_UPDATE`, `OPERATION_STATE`, `AGENT_TRAFFIC`, `WEB_UI` |
-| `GET /api/v1.0/cluster/maintenance` | *"details about the current cluster maintenance state"* | `reason` — the only documented value is `IP_MIGRATION` |
+| `GET /api/v1.0/onpremise/cluster/maintenance` | *"details about the current cluster maintenance state"* | `reason` — documented values `CONVERT_TO_ONLINE` and `IP_MIGRATION` |
 
 **The full list of states.** The docs show only `RUNNING`. In 2020 a Dynatrace product manager posted the whole list on the Dynatrace community ([state of nodes (Dynatrace community)](https://community.dynatrace.com/t/state-of-nodes/19542/1)). It is a community source, not documentation, so treat it as community practice and confirm against your own cluster:
 
@@ -106,7 +106,7 @@ Three uses for these calls — this series' checks built on documented fields, n
 > <sub>**Sources:**</sub>
 > - <sub>[Cluster Management Console (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/cluster-management-console), [Remove a cluster node (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/remove-a-cluster-node)</sub>
 > - <sub>[Get cluster information about known cluster nodes (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-info-known-servers), [Get cluster nodes configuration (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-nodes-configuration)</sub>
-> - <sub>[Get cluster nodes configuration current status (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-nodes-configuration-current-status), [Get cluster maintenance (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-maintenance)</sub>
+> - <sub>[Get cluster nodes configuration current status (DT docs)](https://docs.dynatrace.com/managed/dynatrace-api/cluster-api/cluster-api-v1/cluster-v1/get-cluster-nodes-configuration-current-status), [Get cluster maintenance (DT docs)](https://docs.dynatrace.com/managed/reference/api-cluster-v1/cluster-maintenance-get)</sub>
 
 <a id="process-checks"></a>
 ## 3. Process Checks on a Node

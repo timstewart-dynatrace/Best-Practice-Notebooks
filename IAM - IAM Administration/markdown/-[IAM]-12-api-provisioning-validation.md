@@ -1,6 +1,6 @@
 # IAM-12: API Provisioning & Validation Scripts
 
-> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/06/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -930,6 +930,8 @@ fetch dt.system.events, from:-7d
 | filter event.kind == "AUDIT_EVENT"
 | filter in(event.type, {"POST", "PUT", "PATCH", "DELETE", "CREATE", "UPDATE"}) and contains(resource, "iam")
 | filter not startsWith(resource, "/lookups/")
+// SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
+| filter event.provider != "SETTINGS"
 // POSTs to /organizational-levels/ list users and groups (read-only, iam:users:read / iam:groups:read)
 | filter not(event.type == "POST" and contains(resource, "/organizational-levels/"))
 | fields timestamp, user.id, event.type, resource, event.outcome
@@ -963,6 +965,8 @@ fetch dt.system.events, from:-24h
 | filter contains(resource, "iam")
 // Corrected 10/12/2026: the daily /lookups/iam_* upload job matched "iam" (8 of 10 events in 24 h)
 | filter not startsWith(resource, "/lookups/")
+// SETTINGS audit events carry a base64 object ID in resource, which can contain "iam" by chance
+| filter event.provider != "SETTINGS"
 | summarize calls = count(), by:{event.type, event.outcome}
 | sort calls desc
 ```

@@ -1,6 +1,6 @@
 # OPLOGS-05: Querying & Parsing Logs
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/06/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/13/2026
 
 ## DQL Fundamentals and DPL Pattern Matching
 This notebook covers DQL query syntax, filtering, string matching, and DPL (Dynatrace Pattern Language) for extracting structured data from logs.
@@ -104,7 +104,7 @@ fetch logs, from: now() - 24h, to: now() - 12h
 | `OR` | Either condition | `loglevel == "ERROR" OR loglevel == "WARN"` |
 | `NOT` | Negate | `NOT contains(content, "health")` |
 
-> Compare durations with duration literals — `5s`, `100ms` — never a bare number: `duration < 1000` compares an integer with a duration: it matches nothing, and Grail returns only a type-mismatch warning.
+> Compare durations with duration literals — `5s`, `100ms` — never a bare number: `duration < 1000` compares an integer with a duration: it matches nothing, and on stored records (for example `duration` on spans) Grail returns no warning. A type-mismatch warning appears only when the field's type is set in the query itself, such as a `data record` or `fieldsAdd` value.
 
 ```dql
 // Filter error logs: status == "ERROR" groups SEVERE, ERROR, CRITICAL, ALERT, FATAL, EMERGENCY

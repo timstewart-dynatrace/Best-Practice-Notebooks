@@ -1,6 +1,6 @@
 # SLO-07: Upgrading Classic SLOs
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 12/04/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -91,7 +91,7 @@ The Classic SLO API lists every SLO with the fields this notebook needs: `metric
 
 ```shellscript
 # List every Classic SLO, enabled or not, one row each, into classic-slos.tsv.
-# Token: classic API token with slo.read (a platform token or OAuth client needs settings:objects:read).
+# Token: classic API token with slo.read (a personal access token needs environment:roles:viewer or settings:objects:read).
 # pageSize 10000 is the documented maximum. If totalCount is larger, call again with nextPageKey
 # and no other parameters.
 curl -sS -G "https://${DT_ENV_ID}.live.dynatrace.com/api/v2/slo" \

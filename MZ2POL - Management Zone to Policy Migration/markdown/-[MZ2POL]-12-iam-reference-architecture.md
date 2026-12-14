@@ -1,6 +1,6 @@
 # MZ2POL-12: IAM Reference Architecture for a Former Management-Zone Estate
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 13 of 17 | **Created:** October 2026 | **Last Updated:** 12/08/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 13 of 17 | **Created:** October 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -262,7 +262,7 @@ For environments where SVG doesn't render
 2. **Default policies for the "what", boundaries for the "where".** Custom policies only for `DENY` carve-outs or permissions no default covers — settings write is one: *Settings Writer*, *Settings Reader*, *Storage Default Monitoring Read*, *Storage All System Data Read* and the *Environment role - …* policies are legacy defaults that *"are not accessible for new policy assignments"*. A team lead's settings-write policy is a few lines (MZ2POL-04 §10).
 3. **One boundary per team, covering every domain the bound policies grant.** `storage:` for Grail, `settings:` for settings, `environment:management-zone` only while classic pages are in use. Test the settings lines with a dry run first (§4.2 caveat).
 4. **Shared data is a security-context value, not a second boundary.** Give shared infrastructure its own value (`shared`) and add it to the team's `MATCH` list. A list on one condition multiplies the statement (OR) inside one boundary; a second boundary is evaluated separately and can leak (§4.1). Dynatrace's boundary page does suggest more boundaries for a team that needs more than ten lines — *"Only 10 restrictions per boundary, to keep them manageable."* If you split, every boundary on the binding needs a condition for every permission the policy grants, or the permission comes out unconditional under the boundary that omits it.
-5. **`MATCH` for `storage:dt.security_context` wherever the permission accepts it.** Dynatrace warns that record fields *"might contain an array"*, and on the validation tenant every event record did (§10); `MATCH` is the only operator with *"for any value"* semantics on records. Two exceptions have no `MATCH`: `settings:dt.security_context` (`IN`, `=`, `startsWith`) and `storage:entities:read` (`=`, `IN`, `startsWith`). For entities, Dynatrace says the context *"Can be a multi-value field and startsWith will evaluate for any matching value"* — it does not say the same for `=` or `IN`, nor what a boundary's `MATCH` line does when it lands on `storage:entities:read` (as it does under *Read Entities* or *All Grail data read access*). That combination is unverified: test entity access with a pilot user before relying on it.
+5. **`MATCH` for `storage:dt.security_context` wherever the permission accepts it.** Dynatrace warns that record fields *"might contain an array"*, and on the validation tenant every event record did (§10); `MATCH` is the only operator with *"for any value"* semantics on records. One exception has no `MATCH`: `storage:entities:read` (`=`, `IN`, `startsWith`). For entities, Dynatrace says the context *"Can be a multi-value field and startsWith will evaluate for any matching value"* — it does not say the same for `=` or `IN`, nor what a boundary's `MATCH` line does when it lands on `storage:entities:read` (as it does under *Read Entities* or *All Grail data read access*). That combination is unverified: test entity access with a pilot user before relying on it.
 6. **No broad unscoped data policy for team groups.** One unscoped *Read Logs* in any of the user's groups defeats every boundary (§3).
 7. **Templates when teams exceed a handful.** The same boundary shape becomes one parameterized policy bound per team (MZ2POL-08) — managed via REST API.
 
@@ -443,7 +443,7 @@ On the validation tenant (10/13/2026): containers 53%, Kubernetes pods 42%, proc
 
 **Boundaries**
 - [ ] Each boundary holds a condition for **every domain** its policies grant — `storage:`, `settings:`, and `environment:management-zone` while classic pages are used
-- [ ] `storage:dt.security_context` conditions use `MATCH` where the permission accepts it (the field may be an array; events were on the validation tenant); `storage:entities:read` and `settings:dt.security_context` have no `MATCH` — entity access tested with a pilot user
+- [ ] `storage:dt.security_context` conditions use `MATCH` where the permission accepts it (the field may be an array; events were on the validation tenant); `storage:entities:read` has no `MATCH` — entity access tested with a pilot user
 - [ ] A boundary that mixes `environment:management-zone` and `settings:dt.security_context` checked with an effective-permissions dry run for a pilot user (§4.2)
 - [ ] No legacy default policy (*Settings Reader/Writer*, *Storage … Read*, *Environment role - …*) in the design
 - [ ] Shared data reached by an extra value on the same condition, not a second boundary

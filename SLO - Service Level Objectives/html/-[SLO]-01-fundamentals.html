@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-01: SLO and SLI Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Service Level Objectives turn &quot;is the service healthy?&quot; from a matter of opinion into a measured, agreed number. This notebook defines the three building blocks — <strong>SLI</strong>, <strong>SLO</strong>, <strong>error budget</strong> — explains how Dynatrace models them in the modern SLO app, and helps you choose your first handful of SLOs.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Data-source permissions</strong></td>
-<td><code>storage:buckets:read</code>, <code>storage:files:read</code>, plus whichever of <code>storage:metrics:read</code> / <code>storage:logs:read</code> / <code>storage:bizevents:read</code> / <code>storage:events:read</code> / <code>storage:security.events:read</code> your SLI queries touch (the SLO app's documented list). <code>storage:spans:read</code> is not in that list; add it only if an SLI queries spans</td>
+<td><code>storage:buckets:read</code>, <code>storage:files:read</code>, plus the <code>storage:*:read</code> permission for each data type your SLI queries touch. The SLO app's documented list includes <code>storage:metrics:read</code>, <code>storage:spans:read</code>, <code>storage:logs:read</code>, <code>storage:bizevents:read</code>, <code>storage:events:read</code>, <code>storage:security.events:read</code>, <code>storage:entities:read</code>, <code>storage:smartscape:read</code> and <code>storage:filter-segments:read</code></td>
 </tr>
 <tr>
 <td><strong>Concepts</strong></td>
@@ -192,7 +192,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">Service-Level Objectives (DT docs)</a>, permissions table read 10/12/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives">Service-Level Objectives (DT docs)</a>, permissions table re-read 12/13/2026.</sub></p>
 </blockquote>
 <p><a id="blocks"></a></p>
 <h2>1. The Three Building Blocks</h2>

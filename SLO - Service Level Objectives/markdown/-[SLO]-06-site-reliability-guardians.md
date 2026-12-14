@@ -1,6 +1,6 @@
 # SLO-06: Site Reliability Guardians
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 6 of 7 | **Created:** August 2026 | **Last Updated:** 12/09/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 6 of 7 | **Created:** August 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -25,11 +25,11 @@ An SLO answers *"is this service reliable over time?"* — evaluated continuousl
 | Requirement | Details |
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with the Site Reliability Guardian app |
-| **Permissions** | `app-settings:objects:read` / `app-settings:objects:write` (read and write guardian configurations); `storage:buckets:read`; `storage:events:write` (write events during validations); the read scopes your objectives touch (`storage:logs:read`, `storage:metrics:read`, `storage:bizevents:read`, `storage:events:read`, `storage:spans:read`, `storage:entities:read`). For automation: `automation:workflows:read`, `automation:workflows:admin`, and `automation:workflows:run` (the last only if the pipeline triggers the workflow via API) |
+| **Permissions** | `app-settings:objects:read` / `app-settings:objects:write` (read and write guardian configurations); `storage:buckets:read`; `storage:events:write` (write events during validations); the read scopes your objectives touch (`storage:logs:read`, `storage:metrics:read`, `storage:bizevents:read`, `storage:events:read`, `storage:spans:read`, `storage:entities:read`); `openpipeline:events.sdlc:ingest` (ingest validations as software lifecycle events); `davis:analyzers:execute` (auto-adaptive thresholds); `app-engine:functions:run` (run serverless validations). The page introduces its table as *"the required permissions"*; it also lists `app-engine:apps:run`, `state:*` app-state permissions and further `storage:*:read` scopes. For automation: `automation:workflows:read`, `automation:workflows:admin`, and `automation:workflows:run` (the last only if the pipeline triggers the workflow via API) |
 | **Tooling (as code)** | Terraform with the `dynatrace-oss/dynatrace` provider, or Monaco |
 | **Prior reading** | SLO-01 (SLI/SLO fundamentals), SLO-02 (writing DQL SLI queries — the same DQL skill authors guardian objectives) |
 
-> <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian), permissions table read 10/12/2026.</sub>
+> <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian), permissions table re-read 12/13/2026.</sub>
 
 <a id="what"></a>
 ## 1. What a Guardian Validates
@@ -57,7 +57,7 @@ Both guardian types share the same mechanics: a named group of **objectives**, e
 For environments where SVG doesn't render
 -->
 
-> <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian).</sub>
+> <sub>**Sources:** [Site Reliability Guardian (DT docs)](https://docs.dynatrace.com/docs/deliver/site-reliability-guardian), [Site Reliability Guardian concepts (DT docs)](https://docs.dynatrace.com/latest/operate/srg-concepts).</sub>
 
 <a id="objectives"></a>
 ## 2. Objectives, Thresholds, and the Result Model

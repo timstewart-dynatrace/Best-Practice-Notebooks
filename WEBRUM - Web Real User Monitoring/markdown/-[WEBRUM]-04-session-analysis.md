@@ -1,6 +1,6 @@
 # WEBRUM-04: Session Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -101,6 +101,10 @@ fetch user.sessions, from:-1h
 
 Segmenting sessions helps identify patterns across different user groups. Common segmentation dimensions include engagement level, error impact, and return frequency.
 
+For return frequency, SaaS 1.352 (staged rollout from 12/01/2026) classifies each user session as coming from a new or a returning user, queryable as `user.recurrence`. Verify it has reached your tenant before relying on it.
+
+> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"You can now see whether each user session comes from a new or a returning user."* and *"Query user.recurrence with Dynatrace Query Language (DQL) to segment your analytics and build dashboards."*</sub>
+
 ```dql
 // Engagement segmentation — bucket sessions by number of actions. Sessions with zero user actions
 // get their own bucket; they used to fall into "Low (2-3 actions)" (corrected 10/05/2026).
@@ -110,7 +114,7 @@ fetch user.sessions, from:-24h
     else: if(user_action_count == 1, "Bounce",
     else: if(user_action_count <= 3, "Low (2-3 actions)",
     else: if(user_action_count <= 10, "Medium (4-10 actions)",
-    else: "High (10+ actions)"))))
+    else: "High (11+ actions)"))))
 | summarize {session_count = count(),
     avg_duration = avg(duration),
     avg_errors = avg(error.count)},

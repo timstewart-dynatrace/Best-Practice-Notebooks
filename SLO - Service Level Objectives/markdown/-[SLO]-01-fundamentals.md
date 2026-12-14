@@ -1,6 +1,6 @@
 # SLO-01: SLO and SLI Fundamentals
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 1 of 7 | **Created:** June 2026 | **Last Updated:** 12/03/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 1 of 7 | **Created:** June 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -27,10 +27,10 @@ This is the conceptual foundation for the series. SLO-02 builds the SLI queries,
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with Grail and the SLO app |
 | **IAM permissions (SLO app itself)** | `slo:slos:read`, `slo:slos:write`, `slo:objective-templates:read` — the gating permissions for the app; a minimal read/write grant is `ALLOW slo:slos:read, slo:objective-templates:read; ALLOW slo:slos:write;` |
-| **Data-source permissions** | `storage:buckets:read`, `storage:files:read`, plus whichever of `storage:metrics:read` / `storage:logs:read` / `storage:bizevents:read` / `storage:events:read` / `storage:security.events:read` your SLI queries touch (the SLO app's documented list). `storage:spans:read` is not in that list; add it only if an SLI queries spans |
+| **Data-source permissions** | `storage:buckets:read`, `storage:files:read`, plus the `storage:*:read` permission for each data type your SLI queries touch. The SLO app's documented list includes `storage:metrics:read`, `storage:spans:read`, `storage:logs:read`, `storage:bizevents:read`, `storage:events:read`, `storage:security.events:read`, `storage:entities:read`, `storage:smartscape:read` and `storage:filter-segments:read` |
 | **Concepts** | Basic DQL (see the SPANS and DBMON series); familiarity with your service topology |
 
-> <sub>**Sources:** [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives), permissions table read 10/12/2026.</sub>
+> <sub>**Sources:** [Service-Level Objectives (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/service-level-objectives), permissions table re-read 12/13/2026.</sub>
 
 <a id="blocks"></a>
 ## 1. The Three Building Blocks

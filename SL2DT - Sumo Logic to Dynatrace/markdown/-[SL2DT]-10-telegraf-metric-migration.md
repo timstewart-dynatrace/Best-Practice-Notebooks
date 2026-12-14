@@ -1,6 +1,6 @@
 # SL2DT-10: Migrating Telegraf-Collected Metrics
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 10 of 11 | **Created:** July 2026 | **Last Updated:** 12/09/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 10 of 11 | **Created:** July 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -145,7 +145,7 @@ The local route needs Telegraf 1.16+ **and** Telegraf metric ingestion turned on
 | Behaviour | Detail |
 |-----------|--------|
 | **Everything is a gauge by default** | "All metrics are reported as gauges, unless they are specified to be delta counters using the `additional_counters` or `additional_counters_patterns` config option." A Telegraf counter you do not list lands as a gauge. |
-| **Batching is 1,000 lines per request** | This is a **client-side** batching constant in the metric library the plugin uses. It matches the local OneAgent endpoint's limit: *"The payload is limited to 1,000 lines."* The remote environment endpoint (`/api/v2/metrics/ingest`) limits the **payload to 1 MB**, so for the remote mode do not size your pipeline against 1,000. |
+| **Batching is 1,000 lines per request** | This is a **client-side** batching constant in the metric library the plugin uses. It matches the local OneAgent endpoint's limit: *"The payload is limited to 1,000 lines."* The remote environment endpoint (`/api/v2/metrics/ingest`) limits the **payload to 1 MB** (*"The payload size is limited to 1 MB."*), so for the remote mode do not size your pipeline against 1,000. |
 | **`prefix` supplies its own separator** | The plugin documents `prefix` as "prepended to all metric names (will be separated with a `.`)" — you do not add the dot. |
 
 > **`prefix` trailing-dot trap.** The Dynatrace documentation page shows `prefix = "telegraf."` *with* a trailing dot, while the plugin's own sample configuration uses `prefix = "telegraf"` *without* one and states the separator is added automatically. Use the no-dot form, then **verify the resulting keys in your tenant** before building dashboards on them — a doubled dot is easy to ship and awkward to unpick after ingest.
@@ -268,7 +268,8 @@ Do not include metrics in the SL2DT-09 cutover until every box is checked:
 - [Send Telegraf metrics to Dynatrace (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/telegraf) — *"enable Telegraf metric ingestion at the environment or host level in your Dynatrace configuration"* (Telegraf 1.16+; Extension Execution Controller settings); default ingestion port 14499
 - [OneAgent metric API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/ingestion-methods/oneagent-metric-api) — host ID and host name added automatically on the local endpoint
 - [Metric ingestion protocol (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extend-dynatrace/extend-metrics/reference/metric-ingestion-protocol) — metric key character, section, and length rules; *"Grail metrics do not apply the `.count` and `.gauge` suffixes"*
-- [POST ingest metrics (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/post-ingest-metrics) — `metrics.ingest` scope; 1 MB payload limit
+- [POST ingest metrics (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/metric-v2/post-ingest-metrics) — `metrics.ingest` scope
+- [Access limit (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/access-limit) — *"The payload size is limited to 1 MB."*
 - [Metrics limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits) — reserved `dt.` prefix; data ingested with it is dropped
 - [About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — delta temporality requirement; automatic key suffixing
 

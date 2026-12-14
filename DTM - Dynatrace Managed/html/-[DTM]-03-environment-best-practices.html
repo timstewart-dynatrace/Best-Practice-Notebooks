@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-03: Environment Best Practices</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 03 — Environment Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 03 — Environment Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -275,13 +275,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <p>They are hard limits: <em>&quot;Once any one of these limits is consumed, the respective monitoring will no longer be available and you'll need to purchase more monitoring.&quot;</em> So set them from the cluster's capacity and the environment's purpose, not by leaving the defaults. A non-production environment rarely needs production retention.</p>
+<p><strong>Managed 1.352 narrows custom log and user-session retention (rollout started 12/07/2026; verify your cluster's version before relying on it).</strong> <em>&quot;Starting with Dynatrace version 1.352, you can configure custom retention for logs and user sessions only for environments whose ID consists of lowercase letters and digits&quot;</em>, <em>&quot;or is a lowercase UUID&quot;</em>. <em>&quot;Dynatrace does not change environments that already use custom retention.&quot;</em> <em>&quot;These environments keep the default retention.&quot;</em> DTM-13 §4 covers the rule in full.</p>
 <p><strong>Two related decisions:</strong></p>
 <ul>
 <li><strong>Synthetic monitors</strong> can be switched off when the environment is created: <em>&quot;To disable synthetic monitors, turn off Enable synthetic monitors .&quot;</em></li>
 <li><strong>Overload prevention and the ingest limit</strong> are on the same page and are covered in DTM-15 §6. Revisit them after every hardware change.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a> — <em>&quot;On the configuration page, you can set the total as well as the monthly and annual quotas for your environment.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/managed-cluster/operation/manage-your-monitoring-environments">Manage your monitoring environments (DT docs)</a> — <em>&quot;On the configuration page, you can set the total as well as the monthly and annual quotas for your environment.&quot;</em>, <a href="https://docs.dynatrace.com/managed/news/managed/sprint-352">Managed 1.352 release notes (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="identity-source"></a></p>
 <h2>4. Choose an Identity Source</h2>

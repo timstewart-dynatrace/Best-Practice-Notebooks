@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> Bonus Summary | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> Bonus Summary | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook distills every actionable best practice from the IAM series (IAM-01 through IAM-12) into a single reference. Each practice gives a concrete configuration to start from, with its priority and category; adjust it to your environment. Use this as a pre-deployment checklist and ongoing governance audit sheet.</p>
@@ -760,7 +760,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>58</td>
 <td>Alert on bulk data access patterns</td>
-<td>Alert: &gt;1000 queries/hour from a single user or token = Warning (potential exfiltration)</td>
+<td>Alert: a caller's busiest hour of Grail queries ≥ 5× its typical (median) hour and above 100 queries = Warning (potential exfiltration); tune both numbers (IAM-07 HIPAA bulk-query cell)</td>
 <td><strong>Optional</strong></td>
 <td>Audit</td>
 </tr>

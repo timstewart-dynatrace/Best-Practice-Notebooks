@@ -1,6 +1,6 @@
 # SL2DT-03: Log Ingest Architecture
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 12/13/2026
 
 ## Overview
 
@@ -67,7 +67,7 @@ storage:entities:read   (entityName() host lookup in §5)
 settings:objects:read, settings:objects:write   (includes OpenPipeline pipelines, ingest sources, routing)
 ```
 
-Bucket-scoped IAM policies are **not** in this list: a platform token does not manage IAM. Policies, groups and bindings run on an OAuth client — see SL2DT-07 for the client and SL2DT-08 §4 for the Terraform side.
+Bucket-scoped IAM policies are **not** in this list: a platform token does not manage IAM. Policies, groups and bindings run on an OAuth client — see SL2DT-07 for the client and SL2DT-08 §3 for the Terraform side.
 
 > <sub>**Sources:** [Dynatrace Terraform provider — argument reference (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Platform tokens can't be used for IAM (Account Management) or classic resources."*</sub>
 
@@ -77,9 +77,9 @@ Bucket-scoped IAM policies are **not** in this list: a platform token does not m
 ALLOW settings:objects:write WHERE settings:schemaId IN ("builtin:openpipeline.logs.pipelines", "builtin:openpipeline.logs.ingest-sources", "builtin:openpipeline.logs.routing");
 ```
 
-> Older guides list `openpipeline:configurations:read` / `openpipeline:configurations:write`. Those scopes belonged to the OpenPipeline Configurations API (`GET` / `POST /platform/openpipeline/v1/configurations/{id}`, deprecated in SaaS 1.327), which reached end of life on June 29, 2026. Don't request them for pipeline or routing changes. The read scope is still the one every endpoint on the current OpenPipeline API reference requires — Preview, Matcher, DQL processor, Technology and **List configurations** (`GET /platform/openpipeline/v1/configurations`, which lists configuration identifiers).
+> Older guides list `openpipeline:configurations:read` / `openpipeline:configurations:write`. Those scopes belonged to the OpenPipeline Configurations API (`GET` / `POST /platform/openpipeline/v1/configurations/{id}`, deprecated in SaaS 1.327), which reached end of life on June 29, 2026. Don't request them for pipeline or routing changes. The read scope is still required by the Preview, Matcher, DQL processor, Technology and **List configurations** endpoints (`GET /platform/openpipeline/v1/configurations`, which lists configuration identifiers); **Translate a classic pipeline** (`GET /platform/openpipeline/v1/classic-pipelines/translate`) needs `settings:objects:read` instead.
 >
-> <sub>**Sources:** [Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control), [SaaS 1.342 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-342) — *"On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API."*, [List configurations (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-openpipeline-v1/configurations-get) — *"you need a platform token or OAuth access token with openpipeline:configurations:read scope"*</sub>
+> <sub>**Sources:** [Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control), [SaaS 1.342 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-342) — *"On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API."*, [List configurations (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-openpipeline-v1/configurations-get) — *"you need a platform token or OAuth access token with openpipeline:configurations:read scope"*, [Translate a classic pipeline (DT docs)](https://docs.dynatrace.com/latest/reference/platform-openpipeline-v1/classic-pipeline-translate-get) — *"To execute this request, you need a platform token or OAuth access token with `settings:objects:read` scope."*</sub>
 
 **Critical:** Platform Token uses `Authorization: Bearer <token>`, not `Api-Token`.
 
@@ -284,12 +284,14 @@ spec:
 
 ### Capture host groupings
 
-Tag hosts per team/environment. These tags feed the bucket routing in OpenPipeline.
+Tag hosts per team/environment with primary Grail tags (`primary_tags.*`). `--set-host-tag` can set primary Grail tags *"which are propagated to all telemetry collected by OneAgent on the host"*, so OpenPipeline routing and bucket-assignment matchers can use them (for example `primary_tags.team == "payments"`). A plain `key=value` host tag stays on the host entity and does not reach log records.
 
 ```bash
-oneagentctl --set-host-tag="team=payments"
-oneagentctl --set-host-tag="env=prod"
+oneagentctl --set-host-tag="primary_tags.team=payments"
+oneagentctl --set-host-tag="primary_tags.environment=prod"
 ```
+
+> <sub>**Sources:** [oneagentctl (DT docs)](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-configuration-via-command-line-interface), [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent) — *"Assign target retention bucket based on `primary_tags.*`"*. **Derived:** a plain `key=value` host tag is not a primary Grail tag, so it is not propagated to records; on a live tenant (12/13/2026) a host's plain tags were absent from its log records while its `primary_tags.*` were present.</sub>
 
 ### Verify ingest
 

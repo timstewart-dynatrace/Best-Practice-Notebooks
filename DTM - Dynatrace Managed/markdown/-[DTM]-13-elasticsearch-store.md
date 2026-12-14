@@ -1,6 +1,6 @@
 # DTM-13: Elasticsearch Store Health
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 13 — Elasticsearch Store Health | **Created:** September 2026 | **Last Updated:** 12/07/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 13 — Elasticsearch Store Health | **Created:** September 2026 | **Last Updated:** 12/14/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -130,7 +130,7 @@ DTM-12 showed that Cassandra's five-year metric retention has no documented sett
 
 Custom log retention is rationed by capacity: *"Depending on the number and size of Managed Cluster nodes and the selected log retention times, only a certain number of environments can use custom log retention. The system reports when no more custom log retention settings are possible based on the predicted current usage."* User sessions are rationed the same way: *"only a certain number of environments can use custom User Session and Session Replay retention."*
 
-**Managed 1.352 adds a second gate (planned rollout from 12/07/2026; verify your cluster's version before relying on it).** *"Starting with Dynatrace version 1.352, you can configure custom retention for logs and user sessions only for environments whose ID consists of lowercase letters and digits"*, *"or is a lowercase UUID"*. *"Custom retention is not supported for environments with uppercase or special characters in their ID."* *"Dynatrace does not change environments that already use custom retention."* Others *"keep the default retention."* Until your cluster runs 1.352, capacity is the only limit.
+**Managed 1.352 adds a second gate (rollout started 12/07/2026; verify your cluster's version before relying on it).** *"Starting with Dynatrace version 1.352, you can configure custom retention for logs and user sessions only for environments whose ID consists of lowercase letters and digits"*, *"or is a lowercase UUID"*. *"Custom retention is not supported for environments with uppercase or special characters in their ID."* *"Dynatrace does not change environments that already use custom retention."* Others *"keep the default retention."* Until your cluster runs 1.352, capacity is the only limit.
 
 **Managed 1.348 and Session Replay.** The 1.348 release note puts both settings in one place: *"You can now configure retention periods of up to 90 days for RUM user sessions and Session Replay directly in Cluster Management Console > Environments."* *"You can also manage these settings via the Cluster API v2 environments endpoints (api/cluster/v2/environments)."* Two rules come with it: *"Default retention periods remain unchanged."* and *"Retention changes apply to new records going forward and do not affect existing data."* The note doesn't say what a cluster before 1.348 allows, so on an older cluster check the CMC rather than assuming 90 days. Session Replay recordings are not in this store — *"The Session Replay data storage directory is a dedicated file store at DATASTORE_PATH/server/replayData"* — but they still pull on it: *"Cluster Management Console (CMC) enforces that user sessions are retained at least as long as Session Replay recordings."* Raising replay retention can therefore force user-session retention, and Elasticsearch disk on every node, up with it.
 

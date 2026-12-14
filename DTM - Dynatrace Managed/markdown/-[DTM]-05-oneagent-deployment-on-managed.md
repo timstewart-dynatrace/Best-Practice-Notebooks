@@ -1,6 +1,6 @@
 # DTM-05: OneAgent Deployment on Managed
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 05 — OneAgent Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/07/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 05 — OneAgent Deployment on Managed | **Created:** October 2026 | **Last Updated:** 12/14/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -130,7 +130,7 @@ The docs name the first generations that qualify: *"Intel Nehalem was the first 
 | How a OneAgent's version relates to the cluster's version (whether a OneAgent can be newer than the cluster) | Update OneAgents from what the cluster offers in **OneAgent updates**; the ActiveGate update page describes its target versions as versions *"available on the cluster"* |
 | A recommended gap between update rings | Set it from your own change process (§5) |
 
-**An old host-group page.** The host-group page was last updated 08/21/2023; its install example uses OneAgent 1.177. The mechanics it describes are what this notebook relies on; check the installer options on your cluster's own installation page.
+**An old install example.** The host-group page was updated 12/09/2026, but its install example still uses OneAgent 1.177. The mechanics it describes are what this notebook relies on; check the installer options on your cluster's own installation page.
 
 > <sub>**Sources:** [Update ActiveGate (DT docs)](https://docs.dynatrace.com/managed/ingest-from/dynatrace-activegate/operation/update-activegate) — *"The newest stable ActiveGate version available on the cluster."*, [Organize your environment using host groups (DT docs)](https://docs.dynatrace.com/managed/observe/infrastructure-observability/hosts/configuration/organize-your-environment-using-host-groups).</sub>
 
