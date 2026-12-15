@@ -1,6 +1,6 @@
 # OPMIG-04: OpenPipeline Migration Guide: Part 4
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Pipeline Configuration Fundamentals
 ---
@@ -807,7 +807,7 @@ fetch logs, from: now() - 1h
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | filter isNotNull(dt.openpipeline.pipelines)
-| makeTimeseries {record_count = count()}, by: {dt.openpipeline.pipelines}, interval: 1h
+| makeTimeseries {record_count = count(default: 0)}, by: {dt.openpipeline.pipelines}, interval: 1h
 ```
 
 ```dql

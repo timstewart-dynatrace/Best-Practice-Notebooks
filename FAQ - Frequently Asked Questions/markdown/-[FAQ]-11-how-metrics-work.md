@@ -1,6 +1,6 @@
 # FAQ-11: How Do Metrics Work in Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 12/13/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 12/15/2026
 
 > **Applies to: Dynatrace SaaS.** The Grail sections need Grail; the Metrics Classic sections cover the classic surfaces.
 
@@ -179,7 +179,7 @@ The Grail catalog is also consolidated, not 1:1. The built-in-metrics page state
 | Data Explorer, Dashboards Classic | Classic | Metric selector |
 | Metrics API v2 (`/api/v2/metrics/query`) | Classic | Metric selector |
 
-The migration state, per the docs: *"most but not all metrics are already supported on Grail"* — service, infrastructure, cloud, container/Kubernetes, and runtime families are available, with others not yet supported — the metrics FAQ marks the remaining gaps, such as custom buckets for Grail metrics and deletion of Grail metric data, as *"planned for a future release."* SaaS 1.349 (staged tenant rollout from 10/27/2026) announces the first of them: *"Metrics now supports custom buckets."* Verify it has reached your tenant; until then the current guidance remains the working path. Data Explorer and Dashboards Classic ship a built-in **metric-selector-to-DQL converter** to help move assets. It does not cover everything: for what it cannot handle, the upgrade guide says to *"manually convert them by mapping Classic aggregations, transformations, and filters to their DQL equivalents."* Classic's "Auto" pseudo-aggregation is the common snag — *"As DQL doesn't have an equivalent pseudo-aggregation, you need to specify the aggregation explicitly."*
+The migration state, per the docs: *"most but not all metrics are already supported on Grail"* — service, infrastructure, cloud, container/Kubernetes, and runtime families are available, with others not yet supported — the metrics FAQ marks the remaining gaps, such as custom buckets for Grail metrics and deletion of Grail metric data, as *"planned for a future release."* SaaS 1.349 (staged tenant rollout from 10/27/2026) announces the first of them: *"Metrics now supports custom buckets."* A how-to page published 11/23/2026 gives the setup: *"You can create custom metrics buckets with different retention periods and route specific metrics to them using OpenPipeline."* Verify the feature has reached your tenant; until then the current guidance remains the working path. Data Explorer and Dashboards Classic ship a built-in **metric-selector-to-DQL converter** to help move assets. It does not cover everything: for what it cannot handle, the upgrade guide says to *"manually convert them by mapping Classic aggregations, transformations, and filters to their DQL equivalents."* Classic's "Auto" pseudo-aggregation is the common snag — *"As DQL doesn't have an equivalent pseudo-aggregation, you need to specify the aggregation explicitly."*
 
 **Practical rule:** author every *new* chart, alert, and automation in DQL against `dt.*` keys; treat metric selectors as the maintenance language for existing Classic assets until you migrate them (§8.4).
 
@@ -191,6 +191,7 @@ The migration state, per the docs: *"most but not all metrics are already suppor
 > - <sub>[Metric selector conversion (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/preserve-metrics-and-service-visibility/metrics/metric-selector-conversion)</sub>
 > - <sub>[Data Explorer (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/explorer-classic)</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Metrics now supports custom buckets."* (rollout from 10/27/2026, read 10/27/2026)</sub>
+> - <sub>[Assign metrics to a custom bucket (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/metrics-bucket-assignment) — *"You can create custom metrics buckets with different retention periods and route specific metrics to them using OpenPipeline."* (published 11/23/2026, read 12/15/2026)</sub>
 
 <a id="ingest-paths"></a>
 ## 4. How a Data Point Is Born: The Ingest Paths
@@ -321,7 +322,7 @@ Retention is *"5 years, not configurable."* The practical consequence: a Classic
 
 ### 6.3 Metrics powered by Grail: full resolution, configurable retention
 
-Grail metrics keep **"1 minute over entire history."** Included retention is *"15 months (462 days) of one-minute-granularity retention"*, and *"This retention can be increased to up to 10 years."* Retention beyond the included 15 months bills the Retain capability (§9). Retained data stays queryable until the end of the retention period. Note the scoping: retention is set on the **default metrics bucket**. SaaS 1.349 (staged tenant rollout from 10/27/2026) adds custom metric buckets — *"You can optionally route subsets of metrics into custom buckets using configuration rules"* and *"Configure custom retention per bucket"* — so verify it has reached your tenant; until it does, the metrics FAQ still lists custom buckets as *"planned for a future release"* and retention is set on the default bucket only.
+Grail metrics keep **"1 minute over entire history."** Included retention is *"15 months (462 days) of one-minute-granularity retention"*, and *"This retention can be increased to up to 10 years."* Retention beyond the included 15 months bills the Retain capability (§9). Retained data stays queryable until the end of the retention period. Note the scoping: retention is set on the **default metrics bucket**. SaaS 1.349 (staged tenant rollout from 10/27/2026) adds custom metric buckets — *"You can optionally route subsets of metrics into custom buckets using configuration rules"* and *"Configure custom retention per bucket"* — and the how-to page published 11/23/2026 gives the procedure: *"You can create custom metrics buckets with different retention periods and route specific metrics to them using OpenPipeline."* Verify the feature has reached your tenant; until it does, retention is set on the default bucket only. The older metrics FAQ still lists custom buckets as *"planned for a future release"*; the newer, more specific how-to page supersedes it.
 
 The Grail design also removed a classic artifact: Classic kept separate pre-aggregated and full-cardinality "detail" variants of some built-ins for performance; Grail *"is already optimized for such high cardinality queries"*, so only the detailed form exists.
 
@@ -330,7 +331,8 @@ The Grail design also removed a classic artifact: Classic kept separate pre-aggr
 > - <sub>[Data retention periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods) — classic downsampling tiers, Grail 15-month default</sub>
 > - <sub>[Metric limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/limits)</sub>
 > - <sub>[Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics#retain) — 462 days included</sub>
-> - <sub>[Metrics FAQ (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/faq) — 10-year ceiling, custom metric buckets planned</sub>
+> - <sub>[Metrics FAQ (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/faq) — 10-year ceiling; still lists custom metric buckets as planned (re-read 12/15/2026)</sub>
+> - <sub>[Assign metrics to a custom bucket (DT docs)](https://docs.dynatrace.com/latest/observe/metrics/metrics-bucket-assignment) — *"You can create custom metrics buckets with different retention periods and route specific metrics to them using OpenPipeline."* (published 11/23/2026, read 12/15/2026)</sub>
 > - <sub>[What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349)</sub>
 > - <sub>[Built-in metrics on Grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail) — *"Since the pre-aggregated metric builtin:host.net.bytesRx is no longer necessary, only builtin:host.net.nic.bytesRx is supported by metrics on Grail"*</sub>
 

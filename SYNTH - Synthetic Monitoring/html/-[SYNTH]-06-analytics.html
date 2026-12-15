@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-06: Synthetic Analytics &amp; Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 6 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 6 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Dashboards, SLOs, and Alerting Strategies</h2>
 <p>This notebook covers advanced analytics for synthetic monitoring, including building dashboards, configuring SLOs, and implementing effective alerting strategies using the latest Dynatrace platform.</p>
@@ -261,7 +261,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>Note on the entity rows.</strong> SaaS 1.344 (released 07/27/2026, <strong>staged tenant rollout from 07/29/2026</strong>) makes <code>dt.smartscape.*</code> the primary entity surface for the Synthetic app. The classic tables above still return rows, but DQL queries against classic synthetic entities are documented as deprecated — <em>&quot;They remain supported for as long as Dynatrace Classic is supported, so you can adopt the new model at your own pace.&quot;</em> Keep them as a fallback, not a target. Two mapping notes: the network-monitor node is <code>NETWORK_AVAILABILITY_MONITOR</code> (<strong>not</strong> <code>MULTIPROTOCOL_MONITOR</code>), and the classic step types (<code>synthetic_test_step</code>, <code>http_check_step</code>) map to their own <code>*_STEP</code> nodes. See SYNTH-01 § 4 for the full mapping table and FAQ-16 for migration mechanics.</p>
+<p><strong>Note on the entity rows.</strong> SaaS 1.344 (<strong>staged tenant rollout from 07/29/2026</strong>) makes <code>dt.smartscape.*</code> the primary entity surface for the Synthetic app. The classic tables above still return rows, but DQL queries against classic synthetic entities are documented as deprecated — <em>&quot;They remain supported for as long as Dynatrace Classic is supported, so you can adopt the new model at your own pace.&quot;</em> Keep them as a fallback, not a target. Two mapping notes: the network-monitor node is <code>NETWORK_AVAILABILITY_MONITOR</code> (<strong>not</strong> <code>MULTIPROTOCOL_MONITOR</code>), and the classic step types (<code>synthetic_test_step</code>, <code>http_check_step</code>) map to their own <code>*_STEP</code> nodes. See SYNTH-01 § 4 for the full mapping table and FAQ-16 for migration mechanics.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/synthetic-smartscape">Synthetic monitors in Smartscape (DT docs)</a>.</sub></p>

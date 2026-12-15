@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <p>Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -653,7 +653,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Monitor pipeline volume hourly</td>
-<td><code>makeTimeseries count(), by:{dt.openpipeline.pipelines}, interval:1h</code> — drops = routing failures</td>
+<td><code>makeTimeseries count(default: 0), by:{dt.openpipeline.pipelines}, interval:1h</code> — drops = routing failures</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -778,7 +778,7 @@ fetch logs, from: now() - 7d
 </code></pre>
 <pre><code class="language-dql">// Volume trend - verify stable after migration
 fetch logs, from: now() - 7d
-| makeTimeseries {log_count = count()}, interval: 1h
+| makeTimeseries {log_count = count(default: 0)}, interval: 1h
 </code></pre>
 <pre><code class="language-dql">// Check if debug/trace logs are being dropped (cost savings)
 fetch logs, from: now() - 24h

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-10: Advanced Segment Definitions</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook is a deep-dive into the mechanics of creating effective segment definitions in Dynatrace Grail. While <strong>ORGNZ-08</strong> introduced segments, their structure, and design patterns, this notebook focuses on the practical details: filter condition syntax, data type include rules, metadata enrichment for segments, advanced variable patterns, and troubleshooting techniques.</p>
@@ -952,7 +952,7 @@ Entities:          type = &quot;SERVICE&quot; AND id in ($dt.smartscape.service)
 <p><a id="cross-app-integration"></a></p>
 <h2>7. Cross-App Integration</h2>
 <h3>Selections across apps</h3>
-<p>The segment docs say segments filter data <em>&quot;across apps&quot;</em>. Dynatrace documents carry-over from Infrastructure &amp; Operations to Logs, Clouds, Kubernetes and Services (SaaS 1.346). For other paths it is not documented, and <strong>pinned</strong> selections are per app: <em>&quot;Pinned segment selections are unique per app&quot;</em>. In community practice, teams check how each app they use handles the active selection before building an investigation flow that depends on it.</p>
+<p>The segment docs say segments filter data <em>&quot;across apps&quot;</em>. Dynatrace documents carry-over from Infrastructure &amp; Operations to Logs, Clouds, Kubernetes and Services (SaaS 1.349). For other paths it is not documented, and <strong>pinned</strong> selections are per app: <em>&quot;Pinned segment selections are unique per app&quot;</em>. In community practice, teams check how each app they use handles the active selection before building an investigation flow that depends on it.</p>
 <h3>App Support Matrix</h3>
 <table>
 <thead>
@@ -1011,12 +1011,12 @@ Entities:          type = &quot;SERVICE&quot; AND id in ($dt.smartscape.service)
 <tr>
 <td><strong>Logs, SLOs, Site Reliability Guardian</strong></td>
 <td>Not on the documented list</td>
-<td>The getting-started pages say <em>&quot;Support for segments in further apps will follow.&quot;</em> Check the app's segment selector in your tenant</td>
+<td>Check the app's segment selector in your tenant</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-analyze-monitoring-data">Analyze monitoring data with segments (DT docs)</a> — app list (Dashboards, Notebooks, Problems, Workflows, Distributed Tracing, Discovery &amp; Coverage) and pins as quoted, <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services">Use segments to scope Services and Smartscape apps (DT docs)</a> — Services and Smartscape, <a href="https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters">Segment data by Kubernetes clusters (DT docs)</a> — Kubernetes Explorer, Problems and Services, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">SaaS 1.346 (DT docs)</a> — <em>&quot;Your active filters, timeframe, and segments carry over automatically, so you land in the target app with your context already applied.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-analyze-monitoring-data">Analyze monitoring data with segments (DT docs)</a> — pins as quoted, <a href="https://docs.dynatrace.com/docs/manage/segments">Segments overview (DT docs)</a> — app list (Dashboards, Notebooks, Problems, Workflows, Distributed Tracing, Discovery &amp; Coverage), <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services">Use segments to scope Services and Smartscape apps (DT docs)</a> — Services and Smartscape, <a href="https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters">Segment data by Kubernetes clusters (DT docs)</a> — Kubernetes Explorer, Problems and Services, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 (DT docs)</a> — <em>&quot;Your active filters, timeframe, and segments carry over automatically, so you land in the target app with your context already applied.&quot;</em></sub></p>
 </blockquote>
 <h3>Dashboard Segment Behavior</h3>
 <ul>

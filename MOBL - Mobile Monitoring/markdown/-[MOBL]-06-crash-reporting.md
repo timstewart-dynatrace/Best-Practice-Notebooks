@@ -1,6 +1,6 @@
 # MOBL-06: Crash Reporting & ANR Detection
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 6 of 12 | **Created:** February 2026 | **Last Updated:** 12/11/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 6 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -256,7 +256,7 @@ Visualize how overall crash volume is trending day-over-day. Spikes may indicate
 // Daily crash trend
 fetch user.events, from:-7d
 | filter characteristics.has_crash
-| makeTimeseries crash_count = count(), interval:24h
+| makeTimeseries crash_count = count(default: 0), interval:24h
 ```
 
 <a id="crash-rate-trends"></a>
@@ -273,7 +273,7 @@ Compare daily crash volumes between iOS and Android to spot platform-specific re
 // Crash timeseries by platform
 fetch user.events, from:-7d
 | filter characteristics.has_crash
-| makeTimeseries crash_count = count(), by:{os.name}, interval:24h
+| makeTimeseries crash_count = count(default: 0), by:{os.name}, interval:24h
 ```
 
 ### Reported Errors (Handled Exceptions)

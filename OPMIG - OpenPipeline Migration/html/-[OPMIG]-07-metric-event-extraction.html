@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-07: Metric &amp; Event Extraction</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -576,7 +576,7 @@ fetch bizevents, from: now() - 24h
 fetch bizevents, from: now() - 24h
 | filter event.type == &quot;com.example.order.placed&quot;
 | makeTimeseries {
-    order_count = count(),
+    order_count = count(default: 0),
     total_revenue = sum(total_amount)
   }, interval: 1h
 </code></pre>

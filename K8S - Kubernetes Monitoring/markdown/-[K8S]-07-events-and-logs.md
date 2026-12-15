@@ -131,6 +131,7 @@ Which events are ingested is a **Kubernetes monitoring setting** on the cluster'
 // dt.kubernetes.event.count — count events with countDistinctExact(event.id), never count().
 fetch events, from:-1h
 | filter event.provider == "KUBERNETES_EVENT"
+| dedup event.id, sort:{timestamp desc}
 | fields timestamp, k8s.cluster.name, k8s.namespace.name, dt.kubernetes.event.reason, dt.kubernetes.event.message
 | sort timestamp desc
 | limit 50

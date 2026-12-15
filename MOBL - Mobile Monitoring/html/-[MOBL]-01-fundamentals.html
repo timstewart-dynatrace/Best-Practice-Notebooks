@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-01: Mobile Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces Dynatrace mobile Real User Monitoring (RUM) -- the architecture, supported platforms, mobile entity types, and how beacon data flows from device to Grail. Whether you're a mobile developer instrumenting an app or an SRE analyzing mobile performance, this is your starting point.</p>
@@ -189,9 +189,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Reduces crashes on gesture-heavy apps</td>
 </tr>
 <tr>
-<td><strong>I/O blocking ANR fix (Android)</strong></td>
-<td>Resolved blocking I/O during startup that triggered ANR</td>
-<td>Faster perceived startup; fewer ANR reports</td>
+<td><strong>App startup values fix (iOS)</strong></td>
+<td><em>&quot;Fixed an issue that could cause incorrect app startup values to be reported in certain scenarios.&quot;</em></td>
+<td>Startup values reported by iOS apps on 8.337 can differ from earlier builds</td>
 </tr>
 <tr>
 <td><strong>SwiftUI button + Tab/TabSection (iOS)</strong></td>
@@ -231,12 +231,15 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>iOS fixes (build 8.345.1)</strong></td>
-<td>User-action navigation and web-request detection improved; Session Replay stack overflow prevented; Initial Loading Action tracking corrected; iOS 27 tab-switch Session Replay fixed; a configuration-handling race condition eliminated</td>
-<td>Several affect <em>measured values</em>, not just stability — Initial Loading Action in particular, so expect a step in that metric after adoption</td>
+<td>User-action navigation and web-request detection improved; Session Replay stack overflow prevented; iOS 27 tab-switch Session Replay fixed; a configuration-handling race condition eliminated</td>
+<td>The user-action fix affects <em>measured values</em> (navigation and web-request linking), not just stability</td>
 </tr>
 </tbody>
 </table>
 <p>Rollout started 08/11/2026. No Flutter, React Native, or Cordova changes in this sprint. As always with mobile, the agent version that matters is the one <strong>compiled into shipped app builds</strong> — these land as users update, not when the tenant updates.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-337">What's new in OneAgent for Mobile 8.337 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-345">What's new in OneAgent for Mobile 8.345 (DT docs)</a> — <em>&quot;Fixed an issue where user actions would not properly detect navigations and web requests for linking.&quot;</em></sub></p>
+</blockquote>
 <h3>OneAgent for Mobile 8.347 – 8.351 (August – November 2026)</h3>
 <table>
 <thead>
@@ -525,7 +528,7 @@ For environments where SVG doesn't render
 <p><strong>Correction (07/30/2026).</strong> Earlier revisions of this notebook named the mobile application entity <code>dt.entity.device_application</code> in prose. <strong>That entity type does not exist.</strong> Query verification (for example <code>dtctl verify query</code>) reports <code>The entity type dt.entity.device_application wasn't found</code> — and then still reports the statement valid, so the query runs and returns zero rows, which is indistinguishable from &quot;this environment has no mobile applications&quot;. The only <code>device_application</code> types that exist are <code>dt.entity.device_application_method</code> and <code>dt.entity.device_application_method_group</code> (RUM action-level types, not the app). The correct classic type is <strong><code>dt.entity.mobile_application</code></strong>, which every code cell in this notebook already used — the error was confined to the narrative. Treat a <code>wasn't found</code> warning from query verification as a blocking failure, not advice.</p>
 </blockquote>
 <h3>Querying Mobile App Entities</h3>
-<p>Two surfaces answer this question, and <strong>Smartscape is now the preferred one</strong>. SaaS 1.344 (released 07/27/2026, with a <strong>staged tenant rollout from 07/29/2026</strong>) migrated the Digital Experience apps — Experience Vitals, Users &amp; Sessions, Error Inspector, Synthetic — so that their queries and filters &quot;primarily use <code>dt.smartscape.*</code> entities, instead of <code>dt.entity.*</code> and <code>dt.rum.application.*</code>&quot;. Verify 1.344 has reached your tenant before relying on the UI change; the <code>FRONTEND</code> node type itself is queryable via DQL independently of it.</p>
+<p>Two surfaces answer this question, and <strong>Smartscape is now the preferred one</strong>. SaaS 1.344 (<strong>staged tenant rollout from 07/29/2026</strong>) migrated the Digital Experience apps — Experience Vitals, Users &amp; Sessions, Error Inspector, Synthetic — so that their queries and filters &quot;primarily use <code>dt.smartscape.*</code> entities, instead of <code>dt.entity.*</code> and <code>dt.rum.application.*</code>&quot;. Verify 1.344 has reached your tenant before relying on the UI change; the <code>FRONTEND</code> node type itself is queryable via DQL independently of it.</p>
 <p>The classic <code>fetch dt.entity.mobile_application</code> table <strong>still exists and still returns rows</strong> — unlike some deprecated entity types, this one has not gone hollow. It remains a genuine fallback for tenants awaiting 1.344 and for saved queries still in circulation.</p>
 <p>The following query lists all configured mobile applications in your environment:</p>
 <pre><code class="language-dql">// List all configured mobile applications
@@ -646,7 +649,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 </table>
 <h3>The Entity Model Converged (SaaS 1.344)</h3>
 <p>On the classic surface mobile and web applications were two different entity types. On Smartscape they are <strong>one node type</strong>: <code>FRONTEND</code>. The distinguishing field is <code>frontend.type</code> (<code>&quot;mobile&quot;</code> / <code>&quot;web&quot;</code>) — not the node type. There is <strong>no <code>dt.smartscape.mobile_application</code></strong> and no <code>dt.smartscape.application</code>; both classic types map onto the single model <code>dt.smartscape.frontend</code>, titled <em>Frontend</em>.</p>
-<p>SaaS 1.344 (released 07/27/2026 — <strong>staged tenant rollout from 07/29/2026</strong>) is what promotes this to the primary surface: the Digital Experience apps moved their queries and filters onto <code>dt.smartscape.*</code> entities. Verify 1.344 has reached your tenant before depending on that; the node type is already queryable regardless, and the classic entity tables keep working either way.</p>
+<p>SaaS 1.344 (<strong>staged tenant rollout from 07/29/2026</strong>) is what promotes this to the primary surface: the Digital Experience apps moved their queries and filters onto <code>dt.smartscape.*</code> entities. Verify 1.344 has reached your tenant before depending on that; the node type is already queryable regardless, and the classic entity tables keep working either way.</p>
 <p>What this changes in practice:</p>
 <ul>
 <li><strong>One inventory query covers both platforms.</strong> <code>smartscapeNodes &quot;FRONTEND&quot; | summarize apps = count(), by:{frontend.type}</code> returns the mobile/web split in a single pass — no union of two entity tables.</li>

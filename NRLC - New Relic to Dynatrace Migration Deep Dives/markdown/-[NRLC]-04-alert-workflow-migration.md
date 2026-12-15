@@ -1,6 +1,6 @@
 # NRLC-04: Alert & Workflow Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/10/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -84,7 +84,7 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 ```dql
 fetch spans
 | filter isNotNull(endpoint.name)
-| makeTimeseries {errors = countIf(span.status_code == "error"), total = count()}, interval:1m
+| makeTimeseries {errors = countIf(span.status_code == "error", default: 0), total = count(default: 0)}, interval:1m
 | fieldsAdd error_pct = 100.0 * errors[] / total[]
 | fieldsRemove errors, total
 // threshold: error_pct > 5

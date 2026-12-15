@@ -1,6 +1,6 @@
 # MOBL-12: Advanced Instrumentation & Optimization
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -344,12 +344,16 @@ Dynatrace.sendBizEvent(withType: "com.myapp.feature_flag", attributes: flagAttri
 
 App version adoption is closely related to feature flag rollouts. Use this query to see how session volume (`user.sessions`, one record per session) distributes across app versions (`app.short_version`):
 
+> **Several mobile apps on one tenant.** The documented `user.sessions` model lists no `frontend.*` field, and this query groups by no app field, so on a tenant with more than one mobile app the same version string from different apps falls into one row.
+>
+> <sub>**Dictionary:** model `rum.user_session` (`user.sessions`) lists `app.short_version` and `os.name` and no `frontend.*` field, read 12/15/2026.</sub>
+
 ```dql
 // Track app version adoption over time
 fetch user.sessions, from:-7d
 | filter dt.rum.application.type == "mobile"
 | filter isNotNull(app.short_version)
-| makeTimeseries session_count = count(), by:{app.short_version}, time:start_time, interval:24h
+| makeTimeseries session_count = count(default: 0), by:{app.short_version}, time:start_time, interval:24h
 ```
 
 <a id="sdk-performance-optimization"></a>
@@ -446,7 +450,7 @@ Use this query to compare daily session volumes (distinct `dt.rum.session.id` pe
 // Session volume comparison across all mobile apps
 fetch user.events, from:-7d
 | filter in(dt.rum.agent.type, {"android", "ios"})
-| makeTimeseries session_count = countDistinct(dt.rum.session.id), by:{frontend.name}, interval:24h
+| makeTimeseries session_count = countDistinct(dt.rum.session.id, default: 0), by:{frontend.name}, interval:24h
 ```
 
 ---

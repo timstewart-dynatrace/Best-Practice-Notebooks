@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-09: Troubleshooting &amp; Validation</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026
 <strong>Level:</strong> Intermediate<br />
 <strong>Prerequisites:</strong> OPMIG-01 through OPMIG-08<br />
 <strong>Estimated Time:</strong> 45 minutes</p>
@@ -368,7 +368,7 @@ fetch logs, from: now() - 24h
 // A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
-| makeTimeseries {log_count = count()}, by: {dt.openpipeline.pipelines}, interval: 1h
+| makeTimeseries {log_count = count(default: 0)}, by: {dt.openpipeline.pipelines}, interval: 1h
 </code></pre>
 <pre><code class="language-dql">// Check for logs still on the classic pipeline (potential routing issues).
 // isNull() never fires: classic records carry dt.openpipeline.pipelines too
@@ -853,7 +853,7 @@ fetch logs, from: now() - 1h
 <pre><code class="language-dql">// 2. Check for volume spikes (record counts)
 fetch logs, from: now() - 6h
 | makeTimeseries
-    log_count = count(),
+    log_count = count(default: 0),
     by: {log.source},
     interval: 5m
 </code></pre>
@@ -1223,7 +1223,7 @@ fetch logs, from: now() - 1h
 </thead>
 <tbody>
 <tr>
-<td><code>LD? 'prefix=' NSPACE:val</code> — finds the key anywhere, stops at the next space</td>
+<td><code>LD? 'prefix=' NSPACE:val</code> — finds the key anywhere, stops at the next space. This row is about correctness, not speed: the docs list optional markers (<code>?</code>) among the constructs that cost performance</td>
 <td><code>'prefix=' LD:val</code> — matches only lines that <em>start</em> with <code>prefix=</code>, then runs to end of line</td>
 </tr>
 <tr>
@@ -1236,6 +1236,9 @@ fetch logs, from: now() - 1h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">Processing stage (DT docs)</a> — <em>&quot;Avoid lookahead, lookbehind, optional markers (?), and large alternative groups&quot;</em>.</sub></p>
+</blockquote>
 <pre><code class="language-dql">// Identify pipelines with high volume (candidates for optimization)
 // A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).

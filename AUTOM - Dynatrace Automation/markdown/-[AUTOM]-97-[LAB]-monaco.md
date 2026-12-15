@@ -1,6 +1,6 @@
 # AUTOM-97 LAB: Monaco Configuration as Code
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 97 — Monaco Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/05/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 97 — Monaco Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -932,17 +932,6 @@ Use GitHub [Environments](https://docs.github.com/en/actions/how-tos/deploy/conf
 ---
 
 *Return to **AUTOM-03: Monaco Configuration-as-Code** for the lecture content, or continue to **AUTOM-04: Terraform Provider**.*
-
-### Community Resources
-
-| Repository | Description |
-|------------|-------------|
-| [dynatrace-configuration-as-code](https://github.com/Dynatrace/dynatrace-configuration-as-code) | Official Monaco CLI (v2.30.0 at time of writing, released 09/23/2026) |
-| [community-examples / configuration-as-code](https://github.com/Dynatrace/community-examples/tree/main/configuration-as-code) | 9 starter templates in `basic-templates-monaco`, plus pipeline observability samples (moved here from the archived `dynatrace-configuration-as-code-samples` repo) |
-| [easytrade](https://github.com/Dynatrace/easytrade) | Real-world Monaco project structure with manifest.yaml |
-| [Dynatrace-Config-Manager](https://github.com/Dynatrace/Dynatrace-Config-Manager) | **Archived** — historical reference only |
-| [monaco-self-paced-exercises](https://github.com/dynatrace-ace/monaco-self-paced-exercises) | 6 structured exercises (install, auto-tag, download, variables, delete/restore, linking) |
-| [monaco-demo](https://github.com/dt-demos/monaco-demo) | A **Monaco v1** project (`environments.yml` with `{{ .Env.… }}`, `monaco-runner:release-v1.6.0`); Monaco v1 is no longer supported, and Monaco v2 needs the project converted first. Useful for its "crawl-walk-run" adoption approach; for a working v2 pipeline see §11 of this lab or **AUTOM-07** §3 |
 
 <a id="community-resources"></a>
 ## Community Resources & Examples

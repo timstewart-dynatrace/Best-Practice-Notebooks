@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-07: Network Request Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every mobile app depends on the network. Whether it is fetching user profiles, loading product catalogs, or submitting orders, HTTP(S) requests are the lifeline between a mobile frontend and its backend services. Dynatrace automatically captures these network requests from instrumented mobile apps, providing deep visibility into:</p>
@@ -537,7 +537,7 @@ fetch user.events, from:-2h
 <pre><code class="language-dql">// Network request volume timeseries by application
 fetch user.events, from:-24h
 | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;}) and characteristics.has_request
-| makeTimeseries request_count = count(), by:{frontend.name}, interval:1h
+| makeTimeseries request_count = count(default: 0), by:{frontend.name}, interval:1h
 </code></pre>
 <h3>Request Volume by Status Code Group</h3>
 <p>Categorize network requests by HTTP status code group (2xx, 3xx, 4xx, 5xx) to visualize error trends over time. A rising 4xx or 5xx trend may indicate API issues or backend failures.</p>
@@ -546,7 +546,7 @@ fetch user.events, from:-24h
 | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;}) and characteristics.has_request
 | filter isNotNull(http.response.status_code)
 | fieldsAdd status_group = if(http.response.status_code &lt; 300, then:&quot;2xx Success&quot;, else:if(http.response.status_code &lt; 400, then:&quot;3xx Redirect&quot;, else:if(http.response.status_code &lt; 500, then:&quot;4xx Client Error&quot;, else:&quot;5xx Server Error&quot;)))
-| makeTimeseries request_count = count(), by:{status_group}, interval:1h
+| makeTimeseries request_count = count(default: 0), by:{status_group}, interval:1h
 </code></pre>
 <h3>Interpreting the Results</h3>
 <table>
@@ -729,7 +729,7 @@ fetch user.events, from:-24h
 </table>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications">Dynatrace Mobile App Monitoring</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends">Dynatrace Mobile App Monitoring</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-hybrid-app">instrument-hybrid-app (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing">Distributed tracing (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language">Dynatrace Query Language (DT docs)</a></li>

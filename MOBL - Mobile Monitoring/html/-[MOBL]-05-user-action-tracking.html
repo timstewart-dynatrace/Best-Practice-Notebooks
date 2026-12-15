@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-05: User Action Tracking</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>User actions are the foundation of mobile Real User Monitoring (RUM) in Dynatrace. Every tap, swipe, app launch, and custom interaction is captured as a <strong>user action</strong> — a discrete, measurable event that reveals how users interact with your mobile application. This notebook explores how Dynatrace captures these interactions, from auto-detected taps and navigation events to custom actions you instrument yourself. You will also learn about rage tap detection (a key frustration signal) and how to query action data with DQL for performance analysis and optimization.</p>
@@ -501,11 +501,16 @@ fetch user.events, from:-1h
 </code></pre>
 <h3>6.3 Repeated Taps on One Element</h3>
 <p>Find sessions in which a user tapped the same element five or more times in 24 hours. This is a query-side frustration heuristic built on <code>characteristics.has_user_interaction</code>, not the agent's own rage-tap detection. Tune the threshold to your app.</p>
+<blockquote>
+<p><sub><strong>Dictionary:</strong> <code>interaction.type</code> (<code>experimental</code>), read 12/15/2026: <em>&quot;Mobile is limited to <code>touch</code>, <code>gesture</code>, and <code>rotation</code>&quot;</em>; <code>ui_element.detected_name</code> (<code>experimental</code>). The query keeps <code>touch</code> events on a named element.</sub></p>
+</blockquote>
 <pre><code class="language-dql">// Repeated taps on the same element within one session (frustration heuristic)
 // This is a query-side heuristic, NOT Dynatrace's rage-tap detection: the semantic
 // dictionary (read 09/28/2026) has no rage-tap field on user.events.
 fetch user.events, from:-24h
 | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;}) and characteristics.has_user_interaction
+// Taps only (mobile interaction.type is touch, gesture or rotation), on a named element
+| filter interaction.type == &quot;touch&quot; and isNotNull(ui_element.detected_name)
 | summarize taps = count(), by:{dt.rum.session.id, frontend.name, ui_element.detected_name}
 | filter taps &gt;= 5
 | sort taps desc
@@ -516,7 +521,7 @@ fetch user.events, from:-24h
 <pre><code class="language-dql">// User action trends over time (hourly)
 fetch user.events, from:-24h
 | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;}) and characteristics.has_user_action
-| makeTimeseries action_count = count(), by:{interaction.type}, interval:1h
+| makeTimeseries action_count = count(default: 0), by:{interaction.type}, interval:1h
 </code></pre>
 <h3>6.5 Top Apps by Action Volume</h3>
 <p>Rank your mobile applications by the total number of user actions to identify the most actively used apps.</p>

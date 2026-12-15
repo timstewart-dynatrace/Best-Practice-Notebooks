@@ -1,6 +1,6 @@
 # OPMIG-07: Metric & Event Extraction
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ---
 
@@ -353,7 +353,7 @@ fetch bizevents, from: now() - 24h
 fetch bizevents, from: now() - 24h
 | filter event.type == "com.example.order.placed"
 | makeTimeseries {
-    order_count = count(),
+    order_count = count(default: 0),
     total_revenue = sum(total_amount)
   }, interval: 1h
 ```

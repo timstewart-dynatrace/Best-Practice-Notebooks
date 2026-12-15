@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-11: Dashboards &amp; Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Effective mobile monitoring requires more than raw telemetry -- you need dashboards that surface the right KPIs at a glance and alerts that notify the right people when something goes wrong. This notebook covers designing mobile KPI dashboards with tiles for crash-free rate, session volume, and performance trends; setting up crash rate monitoring with timeseries visualizations; tracking app performance metrics across user actions; and configuring alerts using Dynatrace Intelligence anomaly detection and metric events. The goal is to move from reactive troubleshooting to proactive mobile observability.</p>
@@ -278,7 +278,7 @@ For environments where SVG doesn't render
 <pre><code class="language-dql">// Crash rate timeseries (session grain): sessions vs. sessions with a crash
 fetch user.sessions, from:-7d
 | filter dt.rum.application.type == &quot;mobile&quot;
-| makeTimeseries {total_sessions = count(), crash_sessions = countIf(error.has_crash == true)}, time:start_time, interval:24h
+| makeTimeseries {total_sessions = count(default: 0), crash_sessions = countIf(error.has_crash == true, default: 0)}, time:start_time, interval:24h
 </code></pre>
 <h3>Interpreting the Results</h3>
 <p>This query produces two timeseries arrays: <code>total_sessions</code> (all mobile sessions) and <code>crash_sessions</code> (sessions with <code>error.has_crash</code>). To calculate the crash rate percentage on a dashboard tile, divide crash sessions by total sessions and multiply by 100; the crash-free rate is 100 minus that. The bands below are a community rule of thumb — set your own targets from your app's baseline:</p>
@@ -395,7 +395,7 @@ fetch user.events, from:-24h
 <pre><code class="language-dql">// Session volume timeseries (hourly)
 fetch user.sessions, from:-7d
 | filter dt.rum.application.type == &quot;mobile&quot;
-| makeTimeseries session_count = count(), time:start_time, interval:1h
+| makeTimeseries session_count = count(default: 0), time:start_time, interval:1h
 </code></pre>
 <p>This query counts mobile sessions per hour (one <code>user.sessions</code> record per session) over the past 7 days. Use it as a dashboard tile to spot usage patterns (peak hours, weekday vs weekend) and detect sudden drops that may indicate an outage or broken update.</p>
 <blockquote>
@@ -457,7 +457,7 @@ fetch user.sessions, from:-7d
 <pre><code class="language-dql">// Notebook preview only: remove from:-2h when you paste this into the custom alert
 fetch user.events, from:-2h
 | filter characteristics.has_crash
-| makeTimeseries crashes = count(), by:{frontend.name}, interval:1m
+| makeTimeseries crashes = count(default: 0), by:{frontend.name}, interval:1m
 </code></pre>
 <p>Set the static threshold (for example, above 10 crashes per hour, expressed per 1-minute interval, the interval the custom-alert guide recommends) and the event template in the detector. Confirm in the detector preview that the query is accepted as a source before relying on it. AIOPS-02 §4 walks through the analyzer, tuning and event-template settings, and ALERT-02 covers choosing between mechanisms.</p>
 <blockquote>
@@ -672,7 +672,7 @@ fetch user.events, from:-24h
 <ul>
 <li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks">Dashboards and notebooks (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events">Anomaly detection metric events (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications">Mobile App Monitoring</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends">Mobile App Monitoring</a></li>
 <li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app">Davis Problems app (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows">Workflows (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Event triggers for workflows (DT docs)</a></li>

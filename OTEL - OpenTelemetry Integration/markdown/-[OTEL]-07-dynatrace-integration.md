@@ -1,6 +1,6 @@
 # OTEL-07: Dynatrace OTLP Integration
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/14/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Complete Setup for OpenTelemetry with Dynatrace
 This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.
@@ -498,7 +498,7 @@ fetch spans, from:-1h
 
 | Check | How |
 |-------|-----|
-| Token scopes | Settings > Access tokens |
+| Token scopes | Classic access token: Settings > Access tokens. Platform token: Account Management > My platform tokens |
 | Collector logs | `otelcol-contrib --config config.yaml` |
 | Network connectivity | `curl -v https://{env}.live.dynatrace.com/api/v2/otlp` |
 | service.name set | Check resource attributes |
@@ -513,7 +513,7 @@ fetch spans, from:-1h
 | Request rejected over payload format | JSON payload — *"Binary format must be used"* | Send binary protobuf (`OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`) |
 | Partial data | Network timeout | Check batch size, retry config |
 
-> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) — *"Binary format must be used."*</sub>
+> <sub>**Sources:** [OTLP API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api) — *"Binary format must be used."*; [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"The platform token management operations listed below are all performed using the Account Management pages."*</sub>
 
 <a id="hybrid-with-oneagent"></a>
 ## 9. Coexistence with OneAgent and DynaKube

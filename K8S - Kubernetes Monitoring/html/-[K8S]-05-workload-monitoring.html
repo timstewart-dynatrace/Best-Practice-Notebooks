@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-05: Workload Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 5 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 5 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Application-Level Observability in Kubernetes</h2>
 <p>Workload monitoring focuses on the application layer: deployments, pods, containers, and the services they provide. This notebook covers monitoring Kubernetes workloads from deployment health to service performance.</p>
@@ -824,7 +824,6 @@ timeseries mem = sum(dt.kubernetes.container.memory_working_set, rollup: avg), f
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability">Full observability deployment (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/other/application-observability">Application observability deployment (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app">Kubernetes app — workloads view (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/container-platform-monitoring-classic">Container platform monitoring — Classic (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/application-observability/services">Service monitoring (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/k8s-log-monitoring">Kubernetes log monitoring (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/smartscape-commands">smartscapeNodes command (DT docs)</a></li>

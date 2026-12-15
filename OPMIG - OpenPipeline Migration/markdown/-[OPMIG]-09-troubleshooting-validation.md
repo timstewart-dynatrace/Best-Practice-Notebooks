@@ -1,6 +1,6 @@
 # OPMIG-09: Troubleshooting & Validation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 > **Level:** Intermediate  
 > **Prerequisites:** OPMIG-01 through OPMIG-08  
 > **Estimated Time:** 45 minutes  
@@ -245,7 +245,7 @@ fetch logs, from: now() - 24h
 // A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
-| makeTimeseries {log_count = count()}, by: {dt.openpipeline.pipelines}, interval: 1h
+| makeTimeseries {log_count = count(default: 0)}, by: {dt.openpipeline.pipelines}, interval: 1h
 ```
 
 ```dql
@@ -740,7 +740,7 @@ fetch logs, from: now() - 1h
 // 2. Check for volume spikes (record counts)
 fetch logs, from: now() - 6h
 | makeTimeseries
-    log_count = count(),
+    log_count = count(default: 0),
     by: {log.source},
     interval: 5m
 ```
@@ -1070,9 +1070,11 @@ Bucket assignment and metric/event extraction are not part of this list — they
 
 | Efficient | Less Efficient |
 |-----------|----------------|
-| `LD? 'prefix=' NSPACE:val` — finds the key anywhere, stops at the next space | `'prefix=' LD:val` — matches only lines that *start* with `prefix=`, then runs to end of line |
+| `LD? 'prefix=' NSPACE:val` — finds the key anywhere, stops at the next space. This row is about correctness, not speed: the docs list optional markers (`?`) among the constructs that cost performance | `'prefix=' LD:val` — matches only lines that *start* with `prefix=`, then runs to end of line |
 | Specific literals | Greedy matchers |
 | Short patterns | Long complex patterns |
+
+> <sub>**Sources:** [Processing stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"Avoid lookahead, lookbehind, optional markers (?), and large alternative groups"*.</sub>
 
 ```dql
 // Identify pipelines with high volume (candidates for optimization)
