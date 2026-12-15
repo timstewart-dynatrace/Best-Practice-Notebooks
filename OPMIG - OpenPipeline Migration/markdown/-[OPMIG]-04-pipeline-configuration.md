@@ -69,7 +69,7 @@ These are four of the log-monitoring schemas. The removed-schemas list also cove
 >
 > <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; Log Monitoring table rows *"builtin:logmonitoring.log-events Log events Removed"*, *"builtin:logmonitoring.schemaless-log-metric Log metrics Replaced by OpenPipeline"*, *"builtin:logmonitoring.log-security-context-rules Log Security Context Replaced by OpenPipeline"* and *"builtin:logmonitoring.log-buckets-rules Log buckets Replaced by Grail bucket assignment"* (re-read 12/08/2026).</sub>
 
-If your migration tooling reaches into the Configuration API for any of these, switch to the Settings v2 endpoints in Environment API v2 (see **AUTOM-02 § Sprint 1.337** for general patterns and **AUTOM-04 (Terraform)** for `dynatrace_settings` resource usage).
+If your migration tooling reaches into the Configuration API for any of these, switch to the Settings v2 endpoints in Environment API v2 (see **AUTOM-02 § Sprint 1.337** for general patterns and **AUTOM-04 (Terraform)** for managing settings with the provider's per-schema resources, such as `dynatrace_openpipeline_v2_logs_pipelines`).
 
 ### Starting from Your Classic Rules: Translate a Classic Pipeline (Early Access)
 
@@ -186,7 +186,7 @@ Let's walk through creating a complete pipeline for nginx access logs.
 
 **Actions:**
 1. Click on your `nginx-access-logs` pipeline
-2. Go to **Processing** tab
+2. Go to the **Processing** stage
 3. Click **[+ Processor]** button
 4. Select **DQL** from processor types
 
@@ -244,7 +244,7 @@ The last branch tests `status_code` again, so a line the parse did not match get
 ### Step 3: Configure Metric Extraction
 
 **Actions:**
-1. Go to **Metric extraction** tab
+1. Go to the **Metric extraction** stage
 2. Click **[+ Metric]**
 
 **Configuration for Request Count:**
@@ -479,7 +479,7 @@ fieldsAdd app = k8s.deployment.name
 
 <a id="understanding-the-interface"></a>
 ## Understanding the Interface
-### Pipeline Configuration Tabs
+### Pipeline Stages
 
 Each pipeline has these configuration sections:
 
@@ -496,7 +496,7 @@ Each pipeline has these configuration sections:
 
 The stage order is fixed; only the processor order *within* a stage is yours (see OPMIG-02 § Understanding Processing Order).
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage and processor table. [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — stage and processor table. [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*. [What's new in SaaS 1.345 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-345) — *"Accordion-based vertical pipeline UX with clear stage configuration status."*</sub>
 
 > **Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).** The **Inline lookup** processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving `dt.security_context`. Separately, any field named with the **`dt.temp.`** prefix (for example `dt.temp.total`) is available throughout processing but is **not persisted to Grail**, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Inline lookup is listed for logs, generic and SDLC events, security events, business events, spans, metrics, user events and user sessions, not for Davis events or Davis problems. Temporary fields are available to later processors in the same pipeline. Verify each has reached your tenant before designing against it.
 
@@ -540,7 +540,7 @@ In **Settings**, go to **Process and contextualize > OpenPipeline** and select t
 3. Click **Create**
 
 #### Step 3: Add Processing (Parsing)
-1. Go to **Processing** tab
+1. Go to the **Processing** stage
 2. Click **+ Processor** → **DQL**
 3. Configure:
    - **Name**: `Parse nginx access log`

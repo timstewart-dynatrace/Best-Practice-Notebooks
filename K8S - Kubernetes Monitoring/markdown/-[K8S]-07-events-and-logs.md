@@ -1,6 +1,6 @@
 # K8S-07: Kubernetes Events and Log Ingestion
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 12/14/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 7 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Capturing and Analyzing Kubernetes Events and Logs
 Kubernetes events and container logs provide crucial insights for debugging and operational awareness. This notebook covers event monitoring, log ingestion configuration, and analysis patterns in Dynatrace.
@@ -60,7 +60,7 @@ Kubernetes events are first-class objects that record what happened in the clust
 | Stored in etcd | Event persisted temporarily |
 | TTL expires (1h) | Event deleted from etcd |
 | Dynatrace Ingests | Captured before deletion |
-| Persisted in Grail | Bucket `default_davis_k8s_ops_events`, 35 days by default |
+| Persisted in Grail | Bucket `default_davis_k8s_ops_events` (important events) or `default_davis_custom_events` (other events); 35 days on the validation tenant |
 | Log Ingest | Container stdout / stderr |
 | OpenPipeline Routing | Match rules on severity, k8s.namespace, source |
 | Processing | Parse and extract fields; drop debug, mask PII |
@@ -71,7 +71,7 @@ Kubernetes events are first-class objects that record what happened in the clust
 For environments where SVG doesn't render
 -->
 
-**Important:** Kubernetes events are short-lived. Dynatrace captures them for long-term storage and analysis. On the validation tenant (10/02/2026) they were stored in the `default_davis_k8s_ops_events` bucket, retention 35 days — check `fetch dt.system.buckets` for your own.
+**Important:** Kubernetes events are short-lived. Dynatrace captures them for long-term storage and analysis. On the validation tenant (12/15/2026) important events (Warning type or an important reason) were stored in the `default_davis_k8s_ops_events` bucket and other Kubernetes events in `default_davis_custom_events`, both with 35-day retention — check `fetch dt.system.buckets` and the `dt.system.bucket` field on your own events.
 
 <a id="event-ingestion-configuration"></a>
 ## 2. Event Ingestion Configuration
@@ -93,10 +93,10 @@ Which events are ingested is a **Kubernetes monitoring setting** on the cluster'
 
 | Setting | What it does |
 |---------|--------------|
-| **Monitor events** | *"All events are monitored unless event filters are specified. All ingested events are subject to licensing by default."* |
-| **Filter events** | *"Include only events specified by Events Field Selectors"* |
+| **Monitor events** | *"When you enable Monitor events, all events are ingested and all important events are considered in the Davis root-cause detection."* |
+| **Filter events** | *"Filtering is turned off by default, which means that all events are ingested."* Turn it on to ingest only the events that match the field selectors below. |
 | **Events field selectors** | Kubernetes field-selector expressions, for example `type=Warning` or `involvedObject.namespace=checkout` |
-| **Include important events** | *"Automatically include all events that are relevant for Davis"* |
+| **Include important events** | With **Filter events** on, also ingests the events Davis uses for root-cause analysis. An event is important when *"The event reason is in the predefined list of important reasons."* or *"The event type is `Warning`."* |
 
 ### Recommended Configuration
 
@@ -106,7 +106,7 @@ Which events are ingested is a **Kubernetes monitoring setting** on the cluster'
 | **Warning focus** | Filter events on, field selector `type=Warning`, Include important events on |
 | **Cost control** | As above, plus field selectors limited to the namespaces you need |
 
-> <sub>**Sources:** [Kubernetes monitoring settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-cloud-kubernetes-monitoring) — *"Automatically include all events that are relevant for Davis"*.</sub>
+> <sub>**Sources:** [Monitor Kubernetes/OpenShift events (DT docs)](https://docs.dynatrace.com/classic/observe/kubernetes-monitoring/monitor-events-kubernetes) — the setting descriptions quoted above; [Kubernetes monitoring settings schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-cloud-kubernetes-monitoring).</sub>
 
 ```dql
 // Recent Kubernetes events

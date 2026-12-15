@@ -1,6 +1,6 @@
 # K8S-13: Kafka Monitoring with Kpow
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 12/09/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -27,7 +27,7 @@ This notebook covers deploying Kpow on Kubernetes, scraping its Prometheus metri
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Kubernetes monitoring enabled |
-| **Kubernetes Cluster** | Dynatrace Operator v1.0+ with ActiveGate |
+| **Kubernetes Cluster** | A supported Dynatrace Operator release with ActiveGate — each version is supported for 1 year after release ([Dynatrace Operator end of support (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator) — *"Each Dynatrace Operator version is supported for 1 year after its release."*) |
 | **Apache Kafka** | Running Kafka cluster accessible from K8s |
 | **Kpow License** | Community or Enterprise license from Factor House. Community and Enterprise use different Helm charts (§2), and Factor House badges its Prometheus integration pages *Enterprise*: confirm your edition includes Prometheus egress before relying on §3 |
 | **Helm** | v3+ for Kpow deployment |

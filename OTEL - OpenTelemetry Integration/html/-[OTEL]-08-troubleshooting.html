@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-08: Troubleshooting OTel Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Debugging OpenTelemetry Data Flows</h2>
 <p>When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.</p>
@@ -260,12 +260,15 @@ otelcol-contrib validate --config=config.yaml
 <td>Check indentation</td>
 </tr>
 <tr>
-<td><code>no pipelines defined</code></td>
-<td>Missing service section</td>
+<td><code>service must have at least one pipeline</code></td>
+<td>No <code>service.pipelines</code> defined</td>
 <td>Add service.pipelines</td>
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector/main/service/pipelines/config.go">service/pipelines/config.go (opentelemetry-collector GitHub)</a> — <em>&quot;service must have at least one pipeline&quot;</em>.</sub></p>
+</blockquote>
 <h3>Enable Debug Logging</h3>
 <pre><code class="language-yaml">service:
   telemetry:

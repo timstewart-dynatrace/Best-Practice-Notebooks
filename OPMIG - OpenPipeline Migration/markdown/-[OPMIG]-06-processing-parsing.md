@@ -718,6 +718,10 @@ fieldsAdd loglevel = if(contains(content, "[ERROR]") OR contains(content, "ERROR
 >
 > <sub>**Sources:** [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start: October 12, 2026"*.</sub>
 
+> **SaaS 1.352 (rollout start 12/01/2026, staged tenant rollout): two more severity keys.** *"All log ingest APIs that parse structured logs (generic JSON, OTLP logs, AWS Firehose) now recognize `@l` (Serilog CLEF) and `SeverityText` (OpenTelemetry log data model) as severity keys."* Check that the release has reached your tenant; until it has, the pattern above remains the working path for those keys.
+>
+> <sub>**Sources:** [SaaS 1.352 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Rollout start: December 1, 2026"*.</sub>
+
 ### Pattern 3: Parse JSON from Within Text
 
 When JSON is embedded in a log message:

@@ -1008,6 +1008,10 @@ fieldsAdd loglevel = if(contains(content, &quot;[ERROR]&quot;) OR contains(conte
 <p><strong>SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): more severity keys.</strong> Log ingest APIs that parse structured logs <em>&quot;now recognize <code>log.level</code>, <code>log_level</code>, <code>lvl</code>, and <code>levelname</code> as severity attribute keys in addition to the previously supported keys.&quot;</em> <em>&quot;Log records carrying any of these attributes are now interpreted as log severity and mapped to the loglevel field.&quot;</em> <em>&quot;Plain text ingest is not affected&quot;</em>, so the pattern above still applies to levels inside unparsed text. Check that the release has reached your tenant; until it has, the pattern above remains the working path for those keys too.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 release notes (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>.</sub></p>
 </blockquote>
+<blockquote>
+<p><strong>SaaS 1.352 (rollout start 12/01/2026, staged tenant rollout): two more severity keys.</strong> <em>&quot;All log ingest APIs that parse structured logs (generic JSON, OTLP logs, AWS Firehose) now recognize <code>@l</code> (Serilog CLEF) and <code>SeverityText</code> (OpenTelemetry log data model) as severity keys.&quot;</em> Check that the release has reached your tenant; until it has, the pattern above remains the working path for those keys.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 release notes (DT docs)</a> — <em>&quot;Rollout start: December 1, 2026&quot;</em>.</sub></p>
+</blockquote>
 <h3>Pattern 3: Parse JSON from Within Text</h3>
 <p>When JSON is embedded in a log message:</p>
 <pre><code class="language-dql">// Extract JSON from text (trailing text after the JSON is ignored)

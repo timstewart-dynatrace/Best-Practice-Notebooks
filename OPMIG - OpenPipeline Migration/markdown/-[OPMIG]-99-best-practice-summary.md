@@ -87,7 +87,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Staging/dev short retention | Staging: 14 days. Dev: 7 days. Storage for that data falls with retention (7 of 35 days ≈ 80% less) | Recommended |
 | Review bucket strategy quarterly | Usage trends, retention validation, unused buckets, compliance audit | Recommended |
 
-> <sub>**Sources:** [Data storage management (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens. The bucket name can't be edited or changed at a later time."*</sub>
+> <sub>**Sources:** [Organize data in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — *"It has to be between 3-100 characters long and has to start with a letter. The bucket name can only contain lowercase alphanumeric characters, underscores and hyphens. The bucket name can't be edited or changed at a later time."*</sub>
 
 <a id="processing-parsing"></a>
 ## 5. Processing & Parsing

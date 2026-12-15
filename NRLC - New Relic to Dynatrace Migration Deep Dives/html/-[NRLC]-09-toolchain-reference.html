@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-09: Toolchain Reference &amp; End-to-End Runbook</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The master reference for the open-source toolchain that powers every preceding notebook in this series. This deep dive covers how <code>Dynatrace-NewRelic</code>, <code>nrql-engine</code>, and <code>nrql-translator</code> fit together, how to operate the orchestrating CLI, the configuration surface, the export formats (Monaco v2 YAML, Terraform HCL), and a complete end-to-end runbook.</p>
@@ -782,7 +782,7 @@ python3 migrate.py migrate --dry-run --report --output ./inventory
 <pre><code class="language-bash">python3 migrate.py archive --account &lt;nr-account-id&gt; --since '30 days ago' \
   --event-types Transaction,Log,SyntheticCheck --output ./nrdb-archive
 </code></pre>
-<p>Historical NRDB data is <strong>not migratable to Grail</strong> — archive as JSONL before decommissioning NR. Resumable per-event-type cursors let you interrupt and restart safely.</p>
+<p>Historical NRDB data is <strong>not migrated to Grail by the toolchain</strong> — archive as JSONL before decommissioning NR. For logs, SaaS 1.352 adds a Preview that imports NDJSON archives from cloud object storage into a Grail bucket with their original timestamps; check that your tenant is in the preview and that your archive's record shape fits before relying on it. Until then, the JSONL archive is the working path. Resumable per-event-type cursors let you interrupt and restart safely.</p>
 <h3>Phase 2 — Translate &amp; Stage</h3>
 <pre><code class="language-bash"># Translate NRQL inventory
 # Extract NRQL from the export (produces inventory/all-nrql.txt + .csv)
@@ -842,6 +842,9 @@ python3 migrate.py audit-slos
 <p>Behavioral validation — the same query run in New Relic and in Dynatrace over the same window, results compared — has no CLI command; do it by hand per NRLC-08 §4. Sign-off per wave.</p>
 <h3>Phase 5 — Decommission NR</h3>
 <p>Disable NR alert routes; archive dashboards; halt NR ingest. Retain rollback manifests for 30+ days. <code>DynatraceClient.delete_entity</code> (Phase 20) now dispatches unified Gen3 deletes — rollback actually executes.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 release notes (DT docs)</a> — <em>&quot;Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps.&quot;</em> and <em>&quot;Log archive import is available as a preview.&quot;</em></sub></p>
+</blockquote>
 <p><a id="cicd"></a></p>
 <h2>7. CI/CD Integration Patterns</h2>
 <p>Once the migration is run, ongoing config can live in CI:</p>

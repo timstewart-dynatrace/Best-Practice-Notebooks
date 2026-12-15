@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-02: NRQL → DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Query translation is the technical core of any New Relic → Dynatrace migration. NRQL is SQL-like and declarative; DQL is pipeline-based. A direct string substitution doesn't work — the structure, source resolution, and time semantics all differ. This deep dive covers the <strong>architecture and behavior of the open-source <a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a> compiler</strong> (292 tested patterns, AST-based), the translation surface it covers, the confidence scoring it produces, the gaps it flags for manual review, and the patterns to recognize when reading its output.</p>
@@ -544,8 +544,11 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 </tr>
 </tbody>
 </table>
-<p><strong>The compiler does not add the request-root filter.</strong> A compiled <code>FROM Transaction</code> query reads every span: add <code>filter isNotNull(endpoint.name)</code> to it, whatever its confidence. Over one hour on the validation tenant, <code>fetch spans</code> returned 249,521 spans against 77,038 request roots, about 3.2× (11/23/2026). A compiled <code>FROM TransactionError</code> query filters on <code>request.is_failed == true</code>; on the validation tenant every such span was a request root (3,642 of 3,642, 11/23/2026).</p>
+<p><strong>The compiler does not add the request-root filter.</strong> A compiled <code>FROM Transaction</code> query reads every span: add <code>filter isNotNull(endpoint.name)</code> to it, whatever its confidence. Over one hour on the validation tenant, <code>fetch spans</code> returned 249,521 spans against 77,038 request roots, about 3.2× (11/23/2026). A compiled <code>FROM TransactionError</code> query filters on <code>request.is_failed == true</code>; on the validation tenant every such span was a request root (3,642 of 3,642, 11/23/2026). <code>request.is_failed</code> is <code>deprecated</code> in the semantic dictionary (read 12/14/2026); replace it with one of the two filters in the table above.</p>
 <p>The compiler picks the <code>fetch</code> source from a built-in lookup. There is no CLI flag to override it — if your NR custom event lands in a different DT data object, edit the translated DQL.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <strong>Dictionary:</strong> <code>request.is_failed</code> (<code>deprecated</code>), <code>span.status_code</code> (<code>stable</code>), read 12/14/2026.</sub></p>
+</blockquote>
 <p><a id="function-mapping"></a></p>
 <h2>7. Function Mapping (Aggregations)</h2>
 <table>

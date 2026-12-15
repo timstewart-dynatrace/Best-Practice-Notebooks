@@ -1,6 +1,6 @@
 # K8S-12: Specialized Monitoring Scenarios
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 12 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## NGINX Ingress, Code-Module Delivery, Resource Tuning, and StatsD Ingestion
 This notebook covers specialized monitoring scenarios including NGINX Ingress Controller instrumentation, how code modules reach pods (image volumes, CSI driver, ephemeral volumes), resource sizing, and StatsD metric ingestion on Kubernetes.
@@ -24,7 +24,7 @@ This notebook covers specialized monitoring scenarios including NGINX Ingress Co
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Kubernetes monitoring |
-| **Kubernetes Cluster** | Dynatrace Operator v1.0+ installed |
+| **Kubernetes Cluster** | A supported Dynatrace Operator release installed — each version is supported for 1 year after release ([Dynatrace Operator end of support (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator) — *"Each Dynatrace Operator version is supported for 1 year after its release."*) |
 | **NGINX Ingress** | ingress-nginx controller (for Section 1) |
 | **Knowledge** | Completed K8S-01 through K8S-02 |
 

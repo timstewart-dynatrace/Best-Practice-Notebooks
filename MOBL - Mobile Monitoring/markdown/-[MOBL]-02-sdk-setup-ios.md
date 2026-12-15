@@ -117,12 +117,12 @@ Add the following keys to your `Info.plist`:
 | `DTXApplicationID` | String | The Application ID from your Dynatrace mobile app configuration |
 | `DTXBeaconURL` | String | The Beacon URL endpoint for telemetry data |
 | `DTXAutoStart` | Boolean | When `true`, the SDK starts automatically at app launch |
-| `DTXCrashReportingEnabled` | Boolean | When `true`, enables crash reporting with symbolicated stack traces |
+| `DTXCrashReportingEnabled` | Boolean | Enables or disables automatic crash reporting (default `true`) |
 | `DTXHybridApplication` | Boolean | Set to `true` if the app uses WKWebView hybrid content |
 | `DTXUserOptIn` | Boolean | When `true`, OneAgent captures no data until the user opts in via `Dynatrace.applyUserPrivacyOptions(...)` |
 | `DTXStartupWithGrailEnabled` | Boolean | When `true`, sends data to Grail from the **first** app start (default `false`) |
 
-> <sub>**Sources:** [Configuration (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-03-configuration) — *"DTXAutoStart Boolean true When true, OneAgent starts automatically when your app launches."*; [Initial setup for iOS frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup) — *"DTXStartupWithGrailEnabled false Sends data to Grail from the first app start"*.</sub>
+> <sub>**Sources:** [Configuration (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-03-configuration) — *"DTXAutoStart Boolean true When true, OneAgent starts automatically when your app launches."*, *"DTXCrashReportingEnabled Boolean true Enables or disables automatic crash reporting."*; [Initial setup for iOS frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup) — *"DTXStartupWithGrailEnabled false Sends data to Grail from the first app start"*.</sub>
 
 > **Important:** Replace `YOUR_APP_ID` and `YOUR_BEACON_URL` with the actual values from your Dynatrace mobile app configuration (see Section 1).
 

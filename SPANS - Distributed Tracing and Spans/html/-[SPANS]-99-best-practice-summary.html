@@ -246,7 +246,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>Filter immediately after fetch</td>
-<td>All <code>filter</code> commands before any <code>fieldsAdd</code>, <code>summarize</code>, <code>sort</code></td>
+<td>Record-level <code>filter</code> commands before any <code>fieldsAdd</code>, <code>summarize</code>, <code>sort</code>; a filter on an aggregated or computed value (<code>filter n &gt; 10</code>, <code>filter error_rate_pct &gt; 5</code>) must follow the <code>summarize</code> or <code>fieldsAdd</code> that creates it</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -281,7 +281,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Compute derived fields after filtering</td>
-<td><code>fieldsAdd duration_ms = ...</code> must appear after all <code>filter</code> steps</td>
+<td><code>fieldsAdd duration_ms = ...</code> after the record-level <code>filter</code> steps</td>
 <td>Recommended</td>
 </tr>
 <tr>

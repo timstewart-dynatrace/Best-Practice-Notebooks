@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-02: Understanding the New Access Control Model</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 3 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 3 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a deep dive into the <strong>ABAC (Attribute-Based Access Control)</strong> framework that replaces Management Zones for access control. You'll learn how Policies, Boundaries, and Segments work together to provide flexible, scalable access management.</p>
@@ -594,12 +594,12 @@ environment:management-zone IN (&quot;Frontend-Team&quot;);
 <p><a id="segments-deep-dive"></a></p>
 <h2>5. Segments Deep Dive</h2>
 <h3>What Are Segments?</h3>
-<p>Segments are <strong>DQL-based filter conditions</strong> that control what data users see - they're the replacement for MZ data filtering.</p>
+<p>Segments are <strong>preconfigured filter conditions</strong>, injected into DQL queries, that control what data users see - they're the replacement for MZ data filtering.</p>
 <h3>Key Characteristics</h3>
 <ul>
 <li><strong>Query-time evaluation</strong> — conditions are injected into the query</li>
 <li><strong>Layerable</strong> - several segments can be applied together</li>
-<li><strong>DQL-powered</strong> - full query language flexibility</li>
+<li><strong>Filter conditions per data type</strong> (includes); only variable values come from a DQL query</li>
 <li>Support <strong>variables</strong> for dynamic filtering</li>
 <li><strong>Independent of permissions</strong> - filtering only</li>
 </ul>
@@ -611,7 +611,7 @@ environment:management-zone IN (&quot;Frontend-Team&quot;);
 <li>Within one segment, several conditions for the same data object are OR-combined; conditions from several applied segments are AND-combined (an intersection)</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries">Segments in queries (DT docs)</a> — <em>&quot;Multiple conditions for the same data object in a single segment will result in OR-combined filter conditions.&quot;</em>, <em>&quot;Conditions from multiple different segments will result in AND-combined filter conditions to form an intersection of parallelly selected segments.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments">Segments (DT docs)</a> — <em>&quot;A segment is a set of preconfigured filter conditions. When you select a segment in an app, such as Dashboards or Notebooks, the segment injects its conditions into the DQL queries&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes">Segment includes (DT docs)</a> — <em>&quot;Includes reference a certain data type and are defined by a filter condition for data of that type.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables">Segment variables (DT docs)</a> — <em>&quot;DQL query used to populate variable values.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries">Segments in queries (DT docs)</a> — <em>&quot;Multiple conditions for the same data object in a single segment will result in OR-combined filter conditions.&quot;</em>, <em>&quot;Conditions from multiple different segments will result in AND-combined filter conditions to form an intersection of parallelly selected segments.&quot;</em></sub></p>
 </blockquote>
 <h3>Segment vs. Management Zone Filtering</h3>
 <table>
@@ -636,7 +636,7 @@ environment:management-zone IN (&quot;Frontend-Team&quot;);
 <tr>
 <td>Flexibility</td>
 <td>Rule conditions</td>
-<td>DQL filter conditions</td>
+<td>Filter conditions per data type</td>
 </tr>
 <tr>
 <td>Variables</td>
@@ -848,7 +848,7 @@ For environments where SVG doesn't render
 <li><strong>ABAC Framework</strong>: How Users → Groups → Policies → Permissions flow</li>
 <li><strong>Policies</strong>: Define WHAT users can do (permissions)</li>
 <li><strong>Boundaries</strong>: Restrict WHERE policies apply (scope)</li>
-<li><strong>Segments</strong>: Filter WHAT data users see (DQL-based)</li>
+<li><strong>Segments</strong>: Filter WHAT data users see (conditions injected into queries)</li>
 <li><strong>Mapping</strong>: How MZ patterns translate to the new model</li>
 </ol>
 <h2>Next Steps</h2>

@@ -1,6 +1,6 @@
 # K8S-04: Cluster Health Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/14/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Deep-Dive into Kubernetes Cluster Metrics
 Cluster health monitoring provides visibility into the infrastructure layer of Kubernetes: nodes, control plane, and cluster-wide resources. This notebook covers key metrics, thresholds, and DQL queries for proactive cluster management.
@@ -42,15 +42,15 @@ Cluster health monitoring provides visibility into the infrastructure layer of K
 | **Disk Pressure** | Disk space, inode usage | >15% available |
 | **Network** | CNI health, DNS latency | <100ms DNS resolution |
 
-### Dynatrace Kubernetes Dashboard
+### Dynatrace Kubernetes App
 
-The built-in Kubernetes dashboard provides:
+The **Kubernetes** app provides:
 - Cluster overview with node status
 - Namespace resource usage
 - Workload health summary
 - Recent events and problems
 
-Navigate to: **Infrastructure > Kubernetes**
+Open the **Kubernetes** app.
 
 ### Enhanced Kubernetes Visibility in the Kubernetes App
 
@@ -230,7 +230,9 @@ For environments where SVG doesn't render
 
 > <sub>**Sources:** [Reserve Compute Resources for System Daemons (kubernetes.io)](https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/) — *"Pods can consume all the available capacity on a node by default."*, *"kubeReserved is meant to capture resource reservation for kubernetes system daemons like the kubelet"*, *"systemReserved is meant to capture resource reservation for OS system daemons"*. **Derived:** the diagram's System Reserved band has no upstream default size.</sub>
 
-> **Capacity planning across ActiveGate 1.343 / 1.345 upgrades:** the request and limit metrics — `dt.kubernetes.container.requests_cpu` / `requests_memory` and `limits_cpu` / `limits_memory` — **carry an effective pod value**: init containers are accounted for from ActiveGate 1.343, and pod-level `spec.resources` (Kubernetes 1.34+) and pod `overhead` from 1.345. The *Requested* line can therefore step at either upgrade — up for init containers, up or down for pod-level limits — while *Used* (`dt.kubernetes.container.cpu_usage`, `memory_working_set`) does not move. Read a trend spanning either boundary as **two series, not one** — otherwise the discontinuity reads as a genuine reservation increase and skews right-sizing conclusions. Full explanation: K8S-08 §2.
+> **Capacity planning across ActiveGate 1.343 / 1.345 upgrades:** the request and limit metrics — `dt.kubernetes.container.requests_cpu` / `requests_memory` and `limits_cpu` / `limits_memory` — **carry an effective pod value**: init containers are accounted for from ActiveGate 1.343, and pod-level `spec.resources` (Kubernetes 1.34+) and pod `overhead` from 1.345. The *Requested* line can therefore step **up** at either upgrade (init containers from 1.343, pod-level requests from 1.345), and the *Limits* line up at either upgrade or down at 1.345 — a pod-level limit can cap the total below the container sum, but Kubernetes does not allow pod-level requests below it — while *Used* (`dt.kubernetes.container.cpu_usage`, `memory_working_set`) does not move. Read a trend spanning either boundary as **two series, not one** — otherwise the discontinuity reads as a genuine reservation increase and skews right-sizing conclusions. Full explanation: K8S-08 §2.
+
+> <sub>**Sources:** [Effective pod resources (DT docs)](https://docs.dynatrace.com/latest/observe/kubernetes-app/reference/effective-pod-resources) — *"This applies to limits only; Kubernetes does not allow pod-level requests to be lower than the container sum."*</sub>
 
 ```dql
 // CPU requests by namespace — requests are a container-grain metric, summed to namespace

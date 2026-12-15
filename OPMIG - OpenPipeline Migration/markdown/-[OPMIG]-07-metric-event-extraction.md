@@ -301,7 +301,7 @@ fetch logs, from:-2h
 
 Executed on a validation tenant over 2 hours, 07/31/2026: **1,369,261 records at 97.8% host, 97.8% process-group, and 97.7% workload coverage** — the shape you expect where OneAgent collects nearly everything. The residual couple of percent is precisely where an extracted event would land unattributed.
 
-If your own figure is materially lower, in community practice the streams behind the gap are usually API-pushed or forwarder-sourced — verify with the per-source filter below. Fix enrichment there first — OPLOGS-03 §4 covers attribute creation, and its OneAgent attribute-enrichment note covers setting primary fields at source — rather than extracting events that cannot correlate. Filter this query by `dt.openpipeline.source` or `k8s.namespace.name` to isolate the specific stream your extraction rule matches.
+If your own figure is materially lower, in community practice the streams behind the gap are usually API-pushed or forwarder-sourced — verify by adding `, by:{dt.openpipeline.source}` to the query's `summarize` and sorting by `host_pct`. Fix enrichment there first — OPLOGS-03 §4 covers attribute creation, and its §1 OneAgent attribute-enrichment note covers setting primary fields at source — rather than extracting events that cannot correlate. Filter this query by `dt.openpipeline.source` or `k8s.namespace.name` to isolate the specific stream your extraction rule matches.
 
 Once extraction is live, confirm the events actually carry a key: AIOPS-02 §8 ranks detectors and extracted event sources by firing count and shows which are unattributed, and AIOPS-03 §1 covers the correlation rules themselves.
 
@@ -764,7 +764,7 @@ Now that you can extract metrics and events, continue with:
 
 ## References
 
-- [OpenPipeline Data Extraction](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)
+- [Stages and processors in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)
 - [Extract metrics from spans and distributed traces (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/tutorial-extract-metrics-from-spans)
 - [OpenPipeline use cases (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases)
 - [Dynatrace Intelligence Events](https://docs.dynatrace.com/docs/dynatrace-intelligence/root-cause-analysis/event-analysis-and-correlation)

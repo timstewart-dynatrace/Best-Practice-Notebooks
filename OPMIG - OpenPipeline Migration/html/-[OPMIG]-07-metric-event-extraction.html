@@ -517,7 +517,7 @@ fetch logs, from:-2h
             workload_pct = round(with_workload * 100.0 / total, decimals: 1)
 </code></pre>
 <p>Executed on a validation tenant over 2 hours, 07/31/2026: <strong>1,369,261 records at 97.8% host, 97.8% process-group, and 97.7% workload coverage</strong> — the shape you expect where OneAgent collects nearly everything. The residual couple of percent is precisely where an extracted event would land unattributed.</p>
-<p>If your own figure is materially lower, in community practice the streams behind the gap are usually API-pushed or forwarder-sourced — verify with the per-source filter below. Fix enrichment there first — OPLOGS-03 §4 covers attribute creation, and its OneAgent attribute-enrichment note covers setting primary fields at source — rather than extracting events that cannot correlate. Filter this query by <code>dt.openpipeline.source</code> or <code>k8s.namespace.name</code> to isolate the specific stream your extraction rule matches.</p>
+<p>If your own figure is materially lower, in community practice the streams behind the gap are usually API-pushed or forwarder-sourced — verify by adding <code>, by:{dt.openpipeline.source}</code> to the query's <code>summarize</code> and sorting by <code>host_pct</code>. Fix enrichment there first — OPLOGS-03 §4 covers attribute creation, and its §1 OneAgent attribute-enrichment note covers setting primary fields at source — rather than extracting events that cannot correlate. Filter this query by <code>dt.openpipeline.source</code> or <code>k8s.namespace.name</code> to isolate the specific stream your extraction rule matches.</p>
 <p>Once extraction is live, confirm the events actually carry a key: AIOPS-02 §8 ranks detectors and extracted event sources by firing count and shows which are unattributed, and AIOPS-03 §1 covers the correlation rules themselves.</p>
 <p><strong>Business events are a different case entirely</strong> — the next section. They never open problems, so none of this applies to them.</p>
 <blockquote>
@@ -1021,7 +1021,7 @@ Matching: order_status == &quot;completed&quot; OR order_status == &quot;success
 <hr />
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">OpenPipeline Data Extraction</a></li>
+<li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Stages and processors in OpenPipeline (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/tutorial-extract-metrics-from-spans">Extract metrics from spans and distributed traces (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases">OpenPipeline use cases (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/root-cause-analysis/event-analysis-and-correlation">Dynatrace Intelligence Events</a></li>

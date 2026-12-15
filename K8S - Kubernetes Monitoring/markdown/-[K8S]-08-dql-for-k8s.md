@@ -132,10 +132,10 @@ metrics
 | `dt.kubernetes.container.requests_memory` | Memory requests | Bytes | container |
 | `dt.kubernetes.container.limits_cpu` | CPU limits | Millicores | container |
 | `dt.kubernetes.container.limits_memory` | Memory limits | Bytes | container |
-| `dt.kubernetes.container.cpu_throttled` | CPU throttling | — | container |
+| `dt.kubernetes.container.cpu_throttled` | CPU throttling | Millicores | container |
 | `dt.kubernetes.container.restarts` | Restart count (delta) | Count | container |
 | `dt.kubernetes.container.oom_kills` | OOMKilled count | Count | container |
-| `dt.containers.cpu.throttled_time` | CPU throttle time | Nanoseconds | container |
+| `dt.containers.cpu.throttled_time` | CPU throttle time | ns/min | container |
 | `dt.kubernetes.node.cpu_allocatable` | Node allocatable CPU | Millicores | node |
 | `dt.kubernetes.node.memory_allocatable` | Node allocatable memory | Bytes | node |
 | `dt.kubernetes.node.pods_allocatable` | Node allocatable pod slots | Count | node |
@@ -145,9 +145,9 @@ metrics
 | `dt.kubernetes.workload.pods_desired` | Desired pods per workload | Count | workload |
 | `dt.kubernetes.workload.conditions` | Workload condition status | — | workload |
 | `dt.kubernetes.nodes` / `.pods` / `.containers` / `.workloads` / `.events` | Object counts | Count | cluster |
-| `dt.kubernetes.cluster.readyz` | Current status of the Kubernetes API server reported by the readyz endpoint | 0 or 1 | cluster |
+| `dt.kubernetes.cluster.readyz` | Current status of the Kubernetes API server reported by the /readyz endpoint | 0 or 1 | cluster |
 
-<sub>Sources: `dt.kubernetes.cluster.readyz` row: [built-in classic metrics for containers and Kubernetes (DT docs)](https://docs.dynatrace.com/classic/observe/metrics-classic/built-in-metrics/containers) — *"Current status of the Kubernetes API server reported by the readyz endpoint"*; it maps to the Grail key per [built-in-metrics-on-grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail). Key present on the validation tenant 12/09/2026. Read 12/09/2026.</sub>
+<sub>Sources: `dt.kubernetes.cluster.readyz`, `cpu_throttled` and `throttled_time` rows: [built-in classic metrics for containers and Kubernetes (DT docs)](https://docs.dynatrace.com/classic/observe/metrics-classic/built-in-metrics/containers) — *"Current status of the Kubernetes API server reported by the /readyz endpoint"*, *"This metric measures the total CPU throttling by container."* (unit Millicores), *"Total amount of time a container has been throttled, in nanoseconds per minute."*; each maps to its Grail key per [built-in-metrics-on-grail (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/built-in-metrics-on-grail). Keys present on the validation tenant 12/14/2026. Read 12/14/2026.</sub>
 
 > **There is no node- or workload-grain *usage* or *requests* metric.** `dt.kubernetes.node.cpu_usage`, `dt.kubernetes.node.memory_usage`, `dt.kubernetes.workload.requests_cpu` and `dt.kubernetes.workload.requests_memory` **do not exist** — each returns zero rows from `metrics | filter metric.key == "…"` (checked 08/11/2026). Node and workload views are **derived**: sum the `dt.kubernetes.container.*` series across `k8s.node.name` or `k8s.workload.name`. Only the `*_allocatable` family is genuinely node-grain.
 >

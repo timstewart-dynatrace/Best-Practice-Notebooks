@@ -1,6 +1,6 @@
 # NRLC-01: New Relic vs. Dynatrace — Platform Comparison
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/09/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -213,7 +213,7 @@ Plus: services, web and mobile applications, custom devices, and Kubernetes enti
 |-------------|-----------|-----------|
 | Log ingest | $/GB | DPS per GB ingested |
 | Log retention | Bundled in retention period | Separate DPS rate; tunable per bucket |
-| Log queries | Free within retention | DPS per GiB scanned (usage-based buckets) or included (RWIQ) |
+| Log queries | Free within retention on Data + User; billed in Core CCUs on Data + Core Compute (Preview) | DPS per GiB scanned (usage-based buckets) or included (RWIQ) |
 | Hosts | Per user (full-stack indirectly) | DPS per GiB-hour of host memory (FSM) |
 | Synthetics | Per check | DPS per synthetic action (browser) or synthetic request (HTTP) |
 
@@ -224,7 +224,7 @@ Plus: services, web and mobile applications, custom devices, and Kubernetes enti
 > - <sub>[Log query (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-query) — *"It is calculated per gibibyte scanned"*</sub>
 > - <sub>[Browser monitor (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/real-user-synthetic-monitoring/browser-monitor-clickpath) — *"usage based on the number of synthetic actions executed"*</sub>
 > - <sub>[HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/real-user-synthetic-monitoring/http-monitor) — *"HTTP Monitor consumption is measured in synthetic requests"*</sub>
-> - <sub>[Pricing and billing (New Relic docs)](https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-pricing-billing/new-relic-one-pricing-billing/)</sub>
+> - <sub>[Pricing and billing (New Relic docs)](https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-pricing-billing/new-relic-one-pricing-billing/) — *"Your bill is based on Core Compute Capacity Units (Core CCUs) consumed to successfully run actions such as queries, alerts, API calls, and page loads."*</sub>
 
 <a id="mapping"></a>
 ## 7. Concept Mapping Reference

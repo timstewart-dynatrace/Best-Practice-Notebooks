@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the S2D (Splunk to Dynatrace) migration series into a single reference. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -922,7 +922,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>82</td>
 <td>Filter immediately after <code>fetch</code></td>
-<td>Place <code>filter</code> commands before any <code>fieldsAdd</code>, <code>parse</code>, or <code>summarize</code></td>
+<td>Place record-level <code>filter</code> commands before any <code>fieldsAdd</code>, <code>parse</code>, or <code>summarize</code>; a filter on an aggregated, computed or parsed value (<code>filter error_count &gt; 100</code>, <code>filter isNotNull(response_time)</code>) must follow the <code>summarize</code>, <code>fieldsAdd</code> or <code>parse</code> that creates it</td>
 <td>Critical</td>
 <td>Performance</td>
 </tr>
