@@ -1,6 +1,6 @@
 # SYNTH-99: Best Practice Summary
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -52,7 +52,7 @@ Choose the right monitor type for each use case.
 
 ### Selecting Monitors in Bulk (SaaS 1.344)
 
-Monitor *selection* is a separate concern from monitor *type*, so it sits outside the table above rather than as a row in it. **SaaS 1.344** (released 07/27/2026, **staged tenant rollout from 07/29/2026**) lets a single monitor selection combine **AND and OR** operators, instead of requiring one selection per tag:
+Monitor *selection* is a separate concern from monitor *type*, so it sits outside the table above rather than as a row in it. **SaaS 1.344** (**staged tenant rollout from 07/29/2026**) lets a single monitor selection combine **AND and OR** operators, instead of requiring one selection per tag:
 
 | Selector form | Meaning |
 |---------------|---------|

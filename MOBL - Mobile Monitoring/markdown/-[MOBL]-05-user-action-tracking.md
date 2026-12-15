@@ -1,6 +1,6 @@
 # MOBL-05: User Action Tracking
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 5 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 5 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -249,12 +249,16 @@ fetch user.events, from:-1h
 
 Find sessions in which a user tapped the same element five or more times in 24 hours. This is a query-side frustration heuristic built on `characteristics.has_user_interaction`, not the agent's own rage-tap detection. Tune the threshold to your app.
 
+> <sub>**Dictionary:** `interaction.type` (`experimental`), read 12/15/2026: *"Mobile is limited to `touch`, `gesture`, and `rotation`"*; `ui_element.detected_name` (`experimental`). The query keeps `touch` events on a named element.</sub>
+
 ```dql
 // Repeated taps on the same element within one session (frustration heuristic)
 // This is a query-side heuristic, NOT Dynatrace's rage-tap detection: the semantic
 // dictionary (read 09/28/2026) has no rage-tap field on user.events.
 fetch user.events, from:-24h
 | filter in(dt.rum.agent.type, {"android", "ios"}) and characteristics.has_user_interaction
+// Taps only (mobile interaction.type is touch, gesture or rotation), on a named element
+| filter interaction.type == "touch" and isNotNull(ui_element.detected_name)
 | summarize taps = count(), by:{dt.rum.session.id, frontend.name, ui_element.detected_name}
 | filter taps >= 5
 | sort taps desc
@@ -269,7 +273,7 @@ Visualize user action trends on an hourly basis, split by interaction type. This
 // User action trends over time (hourly)
 fetch user.events, from:-24h
 | filter in(dt.rum.agent.type, {"android", "ios"}) and characteristics.has_user_action
-| makeTimeseries action_count = count(), by:{interaction.type}, interval:1h
+| makeTimeseries action_count = count(default: 0), by:{interaction.type}, interval:1h
 ```
 
 ### 6.5 Top Apps by Action Volume

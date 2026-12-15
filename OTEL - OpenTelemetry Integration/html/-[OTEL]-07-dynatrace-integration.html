@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-07: Dynatrace OTLP Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Complete Setup for OpenTelemetry with Dynatrace</h2>
 <p>This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.</p>
@@ -772,7 +772,7 @@ fetch spans, from:-1h
 <tbody>
 <tr>
 <td>Token scopes</td>
-<td>Settings &gt; Access tokens</td>
+<td>Classic access token: Settings &gt; Access tokens. Platform token: Account Management &gt; My platform tokens</td>
 </tr>
 <tr>
 <td>Collector logs</td>
@@ -826,7 +826,7 @@ fetch spans, from:-1h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api">OTLP API (DT docs)</a> — <em>&quot;Binary format must be used.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api">OTLP API (DT docs)</a> — <em>&quot;Binary format must be used.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;The platform token management operations listed below are all performed using the Account Management pages.&quot;</em></sub></p>
 </blockquote>
 <p><a id="hybrid-with-oneagent"></a></p>
 <h2>9. Coexistence with OneAgent and DynaKube</h2>

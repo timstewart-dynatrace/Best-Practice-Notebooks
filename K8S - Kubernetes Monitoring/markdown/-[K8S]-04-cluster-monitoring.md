@@ -76,7 +76,7 @@ Building on the above, the Kubernetes app now surfaces a broader set of objects 
 
 #### Kubernetes Connection Lifecycle — Stale Connections Are Disabled (SaaS 1.344)
 
-Every monitored cluster has a **Kubernetes connection** on the tenant side. SaaS 1.344 (released 07/27/2026, staged tenant rollout from 07/29/2026) adds: *"Dynatrace will automatically disable stale Kubernetes connection settings if no successful connection has been established for 60 days. This action is recorded in the audit log and can be reversed by re-enabling the connection via the API or the web UI."*
+Every monitored cluster has a **Kubernetes connection** on the tenant side. SaaS 1.344 (staged tenant rollout from 07/29/2026) adds: *"Dynatrace will automatically disable stale Kubernetes connection settings if no successful connection has been established for 60 days. This action is recorded in the audit log and can be reversed by re-enabling the connection via the API or the web UI."*
 
 The connection is **disabled, not deleted**, and the change cuts two ways:
 
@@ -181,11 +181,13 @@ timeseries {
 
 ```dql
 // Node filesystem usage per disk - disk pressure detection (averaging all of a host's disks hides a full one)
-timeseries diskUsed = avg(dt.host.disk.used.percent), from:-1h, by:{dt.entity.host, dt.entity.disk}
+// Grouping by k8s.node.name and keeping non-null values limits it to Kubernetes nodes; other OneAgent hosts drop out
+timeseries diskUsed = avg(dt.host.disk.used.percent), from:-1h, by:{k8s.cluster.name, k8s.node.name, dt.entity.host, dt.entity.disk}
+| filter isNotNull(k8s.node.name)
 | fieldsAdd diskUsedPct = arrayAvg(diskUsed)
 | filter diskUsedPct > 80
-| fieldsAdd host = entityName(dt.entity.host), disk = entityName(dt.entity.disk)
-| fields host, disk, diskUsedPct
+| fieldsAdd disk = entityName(dt.entity.disk)
+| fields k8s.cluster.name, k8s.node.name, disk, diskUsedPct
 | sort diskUsedPct desc
 ```
 
@@ -228,7 +230,7 @@ timeseries diskUsed = avg(dt.host.disk.used.percent), from:-1h, by:{dt.entity.ho
 For environments where SVG doesn't render
 -->
 
-> <sub>**Sources:** [Reserve Compute Resources for System Daemons (kubernetes.io)](https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/) — *"Pods can consume all the available capacity on a node by default."*, *"kubeReserved is meant to capture resource reservation for kubernetes system daemons like the kubelet"*, *"systemReserved is meant to capture resource reservation for OS system daemons"*. **Derived:** the diagram's System Reserved band has no upstream default size.</sub>
+> <sub>**Sources:** [Reserve Compute Resources for System Daemons (kubernetes.io)](https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/) — *"Pods can consume all the available capacity on a node by default."*, *"kubeReserved is meant to capture resource reservation for kubernetes system daemons like the kubelet"*, *"systemReserved is meant to capture resource reservation for OS system daemons"*, *"The kubelet calculates 'Allocatable' by subtracting kubeReserved, systemReserved, and the eviction thresholds from the node's Capacity."* **Derived:** the diagram's System Reserved band has no upstream default size.</sub>
 
 > **Capacity planning across ActiveGate 1.343 / 1.345 upgrades:** the request and limit metrics — `dt.kubernetes.container.requests_cpu` / `requests_memory` and `limits_cpu` / `limits_memory` — **carry an effective pod value**: init containers are accounted for from ActiveGate 1.343, and pod-level `spec.resources` (Kubernetes 1.34+) and pod `overhead` from 1.345. The *Requested* line can therefore step **up** at either upgrade (init containers from 1.343, pod-level requests from 1.345), and the *Limits* line up at either upgrade or down at 1.345 — a pod-level limit can cap the total below the container sum, but Kubernetes does not allow pod-level requests below it — while *Used* (`dt.kubernetes.container.cpu_usage`, `memory_working_set`) does not move. Read a trend spanning either boundary as **two series, not one** — otherwise the discontinuity reads as a genuine reservation increase and skews right-sizing conclusions. Full explanation: K8S-08 §2.
 

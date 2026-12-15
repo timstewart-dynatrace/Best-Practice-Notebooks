@@ -1,6 +1,6 @@
 # OPMIG-05: Dynamic Routing & Bucket Management
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ---
 
@@ -451,7 +451,7 @@ fetch logs, from: now() - 7d
 ```dql
 // Bucket usage trend over time
 fetch logs, from: now() - 7d
-| makeTimeseries {record_count = count()}, by: {dt.system.bucket}, interval: 24h
+| makeTimeseries {record_count = count(default: 0)}, by: {dt.system.bucket}, interval: 24h
 ```
 
 ```dql

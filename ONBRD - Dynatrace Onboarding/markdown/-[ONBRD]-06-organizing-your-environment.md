@@ -1,6 +1,6 @@
 # ONBRD-06: Organizing Your Environment
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Tags, Segments, and Naming Conventions
 As your Dynatrace environment grows, organization becomes critical. This notebook covers how to structure your environment with tags, segments, and naming conventions for maintainability and access control.
@@ -48,7 +48,7 @@ OneAgent can enrich **all telemetry signals** (metrics, spans, logs, events, ent
 # Set during OneAgent installation
 Dynatrace-OneAgent-Linux.sh --set-host-tag="primary_tags.environment=production" --set-host-tag="dt.security_context=confidential"
 
-# Set on existing agents via oneagentctl
+# Set on existing agents via oneagentctl (restart the OneAgent service to apply; --restart-service does it)
 oneagentctl --set-host-tag="primary_tags.environment=production"
 oneagentctl --set-host-tag="dt.cost.costcenter=12345"
 
@@ -157,6 +157,8 @@ Change properties with `oneagentctl`, or centrally with Remote configuration man
 ```bash
 ./oneagentctl --set-host-property=env=production --set-host-property=team=platform
 ```
+
+A change made with `oneagentctl` applies after a service restart: *"When you use the set parameters, you need to restart OneAgent service to apply changes. You can use the `--restart-service` parameter with the command that triggers the restart automatically."* ([OneAgent configuration via command-line interface (DT docs)](https://docs.dynatrace.com/latest/ingest/oneagent/oneagent-configuration-via-command-line-interface))
 
 For automation, the docs point to the command line: *"To automate the addition of metadata to your hosts, use command-line parameters."* ([Define tags and metadata for hosts (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability-classic/hosts-classic/configuration/define-tags-and-metadata-for-hosts))
 

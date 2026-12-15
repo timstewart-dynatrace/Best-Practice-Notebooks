@@ -1,6 +1,6 @@
 # ONBRD-08: Your First Queries
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Learning DQL Fundamentals
 Dynatrace Query Language (DQL) is how you access data in Grail. This notebook introduces the core concepts and patterns you'll use daily.
@@ -429,7 +429,7 @@ With DQL fundamentals covered:
 
 ### Beyond the Basics
 
-- **`makeTimeseries`** — convert event-based data (logs, spans, bizevents) into time-bucketed metric series. Different from the `timeseries` command, which queries pre-ingested metrics. Example: `fetch logs, from:-2h | makeTimeseries errors = countIf(status == "ERROR"), interval:5m, by:{k8s.cluster.name}` (an error count per 5 minutes)
+- **`makeTimeseries`** — convert event-based data (logs, spans, bizevents) into time-bucketed metric series. Different from the `timeseries` command, which queries pre-ingested metrics. Example: `fetch logs, from:-2h | makeTimeseries errors = countIf(status == "ERROR", default: 0), interval:5m, by:{k8s.cluster.name}` (an error count per 5 minutes)
 - **Iterative array expressions** — `arrayAvg`, `arraySum`, `iAny`, etc. for working with timeseries arrays in `fieldsAdd` and `filter`
 - **Smartscape topology navigation** — `smartscapeNodes`, `smartscapeEdges`, `traverse` for entity relationships (the modern alternative to `dt.entity.*`)
 

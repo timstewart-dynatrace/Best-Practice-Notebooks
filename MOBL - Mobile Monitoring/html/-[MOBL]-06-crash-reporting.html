@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-06: Crash Reporting &amp; ANR Detection</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Mobile app crashes are the single most damaging event for user retention and app store ratings. Dynatrace automatically captures, symbolizes, and groups crashes across iOS and Android -- including Application Not Responding (ANR) events on Android and iOS. This notebook explains how crash reporting works end-to-end, how to configure symbolication for readable stack traces, and how to query crash data with DQL to identify trends and prioritize fixes.</p>
@@ -508,7 +508,7 @@ fetch user.events, from:-7d
 <pre><code class="language-dql">// Daily crash trend
 fetch user.events, from:-7d
 | filter characteristics.has_crash
-| makeTimeseries crash_count = count(), interval:24h
+| makeTimeseries crash_count = count(default: 0), interval:24h
 </code></pre>
 <p><a id="crash-rate-trends"></a></p>
 <h2>6. Crash Trends by Platform</h2>
@@ -518,7 +518,7 @@ fetch user.events, from:-7d
 <pre><code class="language-dql">// Crash timeseries by platform
 fetch user.events, from:-7d
 | filter characteristics.has_crash
-| makeTimeseries crash_count = count(), by:{os.name}, interval:24h
+| makeTimeseries crash_count = count(default: 0), by:{os.name}, interval:24h
 </code></pre>
 <h3>Reported Errors (Handled Exceptions)</h3>
 <p>In addition to unhandled crashes, developers can report caught exceptions using the SDK API. These are <code>user.events</code> records with <code>characteristics.has_error</code> and <code>characteristics.is_api_reported</code> (model <code>rum_api_reported_error</code>), and represent errors that the app handled gracefully but that you still want visibility into:</p>

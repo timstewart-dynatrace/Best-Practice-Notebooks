@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-01: OpenPipeline Migration Guide: Part 1</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Introduction &amp; Why Migrate from Classic to OpenPipeline</h2>
 <blockquote>
@@ -810,7 +810,7 @@ fetch logs, from: now() - 24h
 <pre><code class="language-dql">// Check log volume trends over time
 // Understand your ingestion patterns
 fetch logs, from: now() - 7d
-| makeTimeseries {log_count = count()}, interval: 1h
+| makeTimeseries {log_count = count(default: 0)}, interval: 1h
 </code></pre>
 <hr />
 <p><a id="migration-readiness-checklist"></a></p>

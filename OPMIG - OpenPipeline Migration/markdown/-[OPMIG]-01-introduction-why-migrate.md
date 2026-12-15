@@ -1,6 +1,6 @@
 # OPMIG-01: OpenPipeline Migration Guide: Part 1
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Introduction & Why Migrate from Classic to OpenPipeline
 
@@ -450,7 +450,7 @@ fetch logs, from: now() - 24h
 // Check log volume trends over time
 // Understand your ingestion patterns
 fetch logs, from: now() - 7d
-| makeTimeseries {log_count = count()}, interval: 1h
+| makeTimeseries {log_count = count(default: 0)}, interval: 1h
 ```
 
 ---

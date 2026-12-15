@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-12: Advanced Instrumentation &amp; Optimization</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers advanced mobile SDK techniques that go beyond automatic instrumentation. You will learn how to send custom business events, create manual and nested user actions, report errors and events programmatically, tag web requests for end-to-end tracing, instrument A/B tests and feature flags, tune SDK performance, and manage multi-app monitoring strategies. These techniques give you fine-grained control over what mobile telemetry reaches Grail and how it maps to your business logic.</p>
@@ -533,11 +533,15 @@ Dynatrace.sendBizEvent(withType: &quot;com.myapp.feature_flag&quot;, attributes:
 </code></pre>
 <h3>Track App Version Adoption Over Time</h3>
 <p>App version adoption is closely related to feature flag rollouts. Use this query to see how session volume (<code>user.sessions</code>, one record per session) distributes across app versions (<code>app.short_version</code>):</p>
+<blockquote>
+<p><strong>Several mobile apps on one tenant.</strong> The documented <code>user.sessions</code> model lists no <code>frontend.*</code> field, and this query groups by no app field, so on a tenant with more than one mobile app the same version string from different apps falls into one row.</p>
+<p><sub><strong>Dictionary:</strong> model <code>rum.user_session</code> (<code>user.sessions</code>) lists <code>app.short_version</code> and <code>os.name</code> and no <code>frontend.*</code> field, read 12/15/2026.</sub></p>
+</blockquote>
 <pre><code class="language-dql">// Track app version adoption over time
 fetch user.sessions, from:-7d
 | filter dt.rum.application.type == &quot;mobile&quot;
 | filter isNotNull(app.short_version)
-| makeTimeseries session_count = count(), by:{app.short_version}, time:start_time, interval:24h
+| makeTimeseries session_count = count(default: 0), by:{app.short_version}, time:start_time, interval:24h
 </code></pre>
 <p><a id="sdk-performance-optimization"></a></p>
 <h2>6. SDK Performance Optimization</h2>
@@ -656,7 +660,7 @@ fetch bizevents, from:-24h
 <pre><code class="language-dql">// Session volume comparison across all mobile apps
 fetch user.events, from:-7d
 | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;})
-| makeTimeseries session_count = countDistinct(dt.rum.session.id), by:{frontend.name}, interval:24h
+| makeTimeseries session_count = countDistinct(dt.rum.session.id, default: 0), by:{frontend.name}, interval:24h
 </code></pre>
 <hr />
 <h2>Series Complete</h2>

@@ -1,6 +1,6 @@
 # OPMIG-99: Best Practice Summary
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -155,7 +155,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | Post-migration validation checklist | All sources flowing, volumes match, no data loss, timestamps correct, routing correct, masking working, metrics generating | Critical |
-| Monitor pipeline volume hourly | `makeTimeseries count(), by:{dt.openpipeline.pipelines}, interval:1h` — drops = routing failures | Recommended |
+| Monitor pipeline volume hourly | `makeTimeseries count(default: 0), by:{dt.openpipeline.pipelines}, interval:1h` — drops = routing failures | Recommended |
 | Check log source health | `summarize last_seen = max(timestamp), by:{log.source}` — sources silent >30 min need investigation | Recommended |
 | Combine DPL alternatives for performance | One `replacePattern` with `('a'\|'b'\|'c')` instead of chained `replacePattern` calls — fewer passes per record (only when one replacement text fits all) | Recommended |
 | Drop processors before parse processors | Dropped records are never parsed — the saving is your dropped share | Critical |
@@ -253,7 +253,7 @@ fetch logs, from: now() - 7d
 ```dql
 // Volume trend - verify stable after migration
 fetch logs, from: now() - 7d
-| makeTimeseries {log_count = count()}, interval: 1h
+| makeTimeseries {log_count = count(default: 0)}, interval: 1h
 ```
 
 ```dql

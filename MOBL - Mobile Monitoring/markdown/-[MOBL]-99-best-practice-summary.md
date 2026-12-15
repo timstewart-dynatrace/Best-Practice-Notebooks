@@ -1,6 +1,6 @@
 # MOBL-99: Best Practice Summary
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -261,7 +261,7 @@ Mandatory patterns and filters for querying mobile data in Grail.
 
 ## References
 
-- [Dynatrace Mobile Monitoring Documentation](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications)
+- [Dynatrace Mobile Monitoring Documentation](https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends)
 - [iOS SDK Integration Guide](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/get-started-with-ios-monitoring)
 - [Instrument Android apps (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app)
 - [Session Replay for Mobile](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic)

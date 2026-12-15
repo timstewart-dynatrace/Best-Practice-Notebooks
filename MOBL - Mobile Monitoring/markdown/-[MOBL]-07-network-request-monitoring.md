@@ -1,6 +1,6 @@
 # MOBL-07: Network Request Monitoring
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -249,7 +249,7 @@ Track how network request volume changes throughout the day for each mobile appl
 // Network request volume timeseries by application
 fetch user.events, from:-24h
 | filter in(dt.rum.agent.type, {"android", "ios"}) and characteristics.has_request
-| makeTimeseries request_count = count(), by:{frontend.name}, interval:1h
+| makeTimeseries request_count = count(default: 0), by:{frontend.name}, interval:1h
 ```
 
 ### Request Volume by Status Code Group
@@ -262,7 +262,7 @@ fetch user.events, from:-24h
 | filter in(dt.rum.agent.type, {"android", "ios"}) and characteristics.has_request
 | filter isNotNull(http.response.status_code)
 | fieldsAdd status_group = if(http.response.status_code < 300, then:"2xx Success", else:if(http.response.status_code < 400, then:"3xx Redirect", else:if(http.response.status_code < 500, then:"4xx Client Error", else:"5xx Server Error")))
-| makeTimeseries request_count = count(), by:{status_group}, interval:1h
+| makeTimeseries request_count = count(default: 0), by:{status_group}, interval:1h
 ```
 
 ### Interpreting the Results
@@ -345,7 +345,7 @@ Continue to **MOBL-08: Session Replay for Mobile** to see how Session Replay rec
 
 ## References
 
-- [Dynatrace Mobile App Monitoring](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications)
+- [Dynatrace Mobile App Monitoring](https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends)
 - [instrument-hybrid-app (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-hybrid-app)
 - [Distributed tracing (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/distributed-tracing)
 - [Dynatrace Query Language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)

@@ -1,6 +1,6 @@
 # MOBL-02: iOS SDK Setup (Swift & SwiftUI)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -305,7 +305,7 @@ smartscapeNodes "FRONTEND"
 
 // CORRECTION (07/30/2026): a previous revision claimed dt.entity.mobile_application had no
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == "mobile"
-// (dt.smartscape.frontend). SaaS 1.344 (07/27/2026, staged tenant rollout from 07/29/2026)
+// (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
 // reached your tenant. The classic table below still works and remains a real fallback.
 // FALLBACK (classic surface -- still functional):
@@ -345,7 +345,7 @@ smartscapeNodes "FRONTEND"
 
 // CORRECTION (07/30/2026): a previous revision claimed dt.entity.mobile_application had no
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == "mobile"
-// (dt.smartscape.frontend). SaaS 1.344 (07/27/2026, staged tenant rollout from 07/29/2026)
+// (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
 // reached your tenant. The classic table below still works and remains a real fallback.
 // FALLBACK (classic surface -- still functional):
@@ -372,7 +372,7 @@ Continue to **MOBL-03: Android SDK Setup (Kotlin & Jetpack Compose)** for the An
 
 ## References
 
-- [Dynatrace Mobile Monitoring Documentation](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications)
+- [Dynatrace Mobile Monitoring Documentation](https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends)
 - [iOS SDK Integration Guide](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/get-started-with-ios-monitoring)
 - [SwiftUI Instrumentation](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/instrument-swiftui-controls)
 - [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios)

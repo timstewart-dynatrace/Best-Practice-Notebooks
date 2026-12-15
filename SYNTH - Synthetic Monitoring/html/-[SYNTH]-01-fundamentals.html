@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-01: Synthetic Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 1 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 1 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Understanding Proactive Availability and Performance Testing</h2>
 <p>This notebook introduces Dynatrace Synthetic Monitoring, which enables proactive testing of application availability, functionality, and performance from locations around the world.</p>
@@ -571,7 +571,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <h3>Path 3 — Entity definitions (classic tables and their Smartscape equivalents)</h3>
 <p><strong>Entity tables</strong> (<code>fetch dt.entity.synthetic_test</code>, <code>fetch dt.entity.http_check</code>, <code>fetch dt.entity.synthetic_location</code>) hold monitor and location <em>definitions</em> — use them to enumerate configured monitors and resolve names. They still exist and still return rows, but DQL queries against them are now documented as deprecated: <em>&quot;Queries against classic synthetic entities in DQL are deprecated. They remain supported for as long as Dynatrace Classic is supported, so you can adopt the new model at your own pace.&quot;</em></p>
-<p>Each of them now also has a <strong>Smartscape node type</strong>, and that is the preferred surface. SaaS 1.344 (released 07/27/2026, with a <strong>staged tenant rollout from 07/29/2026</strong>) moved the Digital Experience apps — Synthetic among them — so their queries and filters &quot;primarily use <code>dt.smartscape.*</code> entities, instead of <code>dt.entity.*</code>&quot;. Verify 1.344 has reached your tenant before relying on the app-side change; the node types themselves are already queryable via DQL regardless, and cost nothing to read (Smartscape queries scan 0 bytes).</p>
+<p>Each of them now also has a <strong>Smartscape node type</strong>, and that is the preferred surface. SaaS 1.344 (<strong>staged tenant rollout from 07/29/2026</strong>) moved the Digital Experience apps — Synthetic among them — so their queries and filters &quot;primarily use <code>dt.smartscape.*</code> entities, instead of <code>dt.entity.*</code>&quot;. Verify 1.344 has reached your tenant before relying on the app-side change; the node types themselves are already queryable via DQL regardless, and cost nothing to read (Smartscape queries scan 0 bytes).</p>
 <table>
 <thead>
 <tr>

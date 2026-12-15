@@ -1,6 +1,6 @@
 # MOBL-11: Dashboards & Alerting
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -87,7 +87,7 @@ The following query builds a daily timeseries of mobile sessions and of sessions
 // Crash rate timeseries (session grain): sessions vs. sessions with a crash
 fetch user.sessions, from:-7d
 | filter dt.rum.application.type == "mobile"
-| makeTimeseries {total_sessions = count(), crash_sessions = countIf(error.has_crash == true)}, time:start_time, interval:24h
+| makeTimeseries {total_sessions = count(default: 0), crash_sessions = countIf(error.has_crash == true, default: 0)}, time:start_time, interval:24h
 ```
 
 ### Interpreting the Results
@@ -169,7 +169,7 @@ Session volume is the simplest usage signal: how many people are using the app, 
 // Session volume timeseries (hourly)
 fetch user.sessions, from:-7d
 | filter dt.rum.application.type == "mobile"
-| makeTimeseries session_count = count(), time:start_time, interval:1h
+| makeTimeseries session_count = count(default: 0), time:start_time, interval:1h
 ```
 
 This query counts mobile sessions per hour (one `user.sessions` record per session) over the past 7 days. Use it as a dashboard tile to spot usage patterns (peak hours, weekday vs weekend) and detect sudden drops that may indicate an outage or broken update.
@@ -208,7 +208,7 @@ Build new mobile alerting as a **Davis anomaly detector** in the Anomaly Detecti
 // Notebook preview only: remove from:-2h when you paste this into the custom alert
 fetch user.events, from:-2h
 | filter characteristics.has_crash
-| makeTimeseries crashes = count(), by:{frontend.name}, interval:1m
+| makeTimeseries crashes = count(default: 0), by:{frontend.name}, interval:1m
 ```
 
 Set the static threshold (for example, above 10 crashes per hour, expressed per 1-minute interval, the interval the custom-alert guide recommends) and the event template in the detector. Confirm in the detector preview that the query is accepted as a source before relying on it. AIOPS-02 §4 walks through the analyzer, tuning and event-template settings, and ALERT-02 covers choosing between mechanisms.
@@ -375,7 +375,7 @@ Continue to **MOBL-12: Advanced Instrumentation & Optimization** to explore:
 
 - [Dashboards and notebooks (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks)
 - [Anomaly detection metric events (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events)
-- [Mobile App Monitoring](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications)
+- [Mobile App Monitoring](https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends)
 - [Davis Problems app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app)
 - [Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows)
 - [Event triggers for workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger)

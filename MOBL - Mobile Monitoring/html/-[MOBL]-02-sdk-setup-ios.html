@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-02: iOS SDK Setup (Swift &amp; SwiftUI)</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook walks through setting up the <strong>Dynatrace Mobile RUM SDK</strong> for iOS applications using <strong>Swift Package Manager (SPM)</strong>. You will learn how to create a mobile app configuration in Dynatrace, install and configure the SDK, instrument both UIKit and SwiftUI views, and verify that session and action data is flowing into your Dynatrace environment.</p>
@@ -531,7 +531,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 
 // CORRECTION (07/30/2026): a previous revision claimed dt.entity.mobile_application had no
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == &quot;mobile&quot;
-// (dt.smartscape.frontend). SaaS 1.344 (07/27/2026, staged tenant rollout from 07/29/2026)
+// (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
 // reached your tenant. The classic table below still works and remains a real fallback.
 // FALLBACK (classic surface -- still functional):
@@ -563,7 +563,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 
 // CORRECTION (07/30/2026): a previous revision claimed dt.entity.mobile_application had no
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == &quot;mobile&quot;
-// (dt.smartscape.frontend). SaaS 1.344 (07/27/2026, staged tenant rollout from 07/29/2026)
+// (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
 // reached your tenant. The classic table below still works and remains a real fallback.
 // FALLBACK (classic surface -- still functional):
@@ -586,7 +586,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <p>Continue to <strong>MOBL-03: Android SDK Setup (Kotlin &amp; Jetpack Compose)</strong> for the Android counterpart. Custom user actions are covered in <strong>MOBL-05: User Action Tracking</strong>, user tagging in <strong>MOBL-09: Session Properties &amp; Data Privacy</strong>, and business events in <strong>MOBL-12: Advanced Instrumentation &amp; Optimization</strong>.</p>
 <h2>References</h2>
 <ul>
-<li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications">Dynatrace Mobile Monitoring Documentation</a></li>
+<li><a href="https://docs.dynatrace.com/latest/observe/mobile/mobile-frontends">Dynatrace Mobile Monitoring Documentation</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/get-started-with-ios-monitoring">iOS SDK Integration Guide</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/instrument-swiftui-controls">SwiftUI Instrumentation</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a></li>

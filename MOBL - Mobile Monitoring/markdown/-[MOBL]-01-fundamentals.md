@@ -1,6 +1,6 @@
 # MOBL-01: Mobile Monitoring Fundamentals
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -17,7 +17,7 @@ Sprint 8.337 of OneAgent for Mobile lands platform updates and developer-tooling
 | **Swift Instrumentor: macOS 11.5+ required** | Build-time instrumentation tool now needs newer macOS | **Build pipeline impact** — update CI runner images for iOS builds |
 | **Session-level RUM toggle (Android)** | The New RUM Experience can be toggled at session start without app restart | Faster A/B testing of monitoring config |
 | **Touch event stability fix (Android)** | Better protection against invalid pointer states during multi-touch | Reduces crashes on gesture-heavy apps |
-| **I/O blocking ANR fix (Android)** | Resolved blocking I/O during startup that triggered ANR | Faster perceived startup; fewer ANR reports |
+| **App startup values fix (iOS)** | *"Fixed an issue that could cause incorrect app startup values to be reported in certain scenarios."* | Startup values reported by iOS apps on 8.337 can differ from earlier builds |
 | **SwiftUI button + Tab/TabSection (iOS)** | Fixed instrumentation for button labels and Tab/TabSection components | Re-run instrumentor on apps that previously failed |
 | **Modal animation performance (iOS)** | Fixed slow/stuttering modal presentation animations | UX improvement |
 
@@ -31,9 +31,11 @@ Sprint 8.337 of OneAgent for Mobile lands platform updates and developer-tooling
 |---|---|---|
 | **Gradle 9.7 compatibility** | The Dynatrace Android Gradle plugin now supports Gradle 9.7 | Unblocks Android projects already on 9.7; update `gradle-wrapper.properties` if pinned |
 | **Android fixes (build 8.345.1)** | ANR eliminated in Jetpack Compose instrumentation with Session Replay, and in Compose user-interaction monitoring; 5G NSA sessions no longer misreported as 4G; native crash attribution corrected across sessions | If Compose + Session Replay was deferred over ANR reports, this is the build that addresses them; network-type analytics shift for 5G NSA users |
-| **iOS fixes (build 8.345.1)** | User-action navigation and web-request detection improved; Session Replay stack overflow prevented; Initial Loading Action tracking corrected; iOS 27 tab-switch Session Replay fixed; a configuration-handling race condition eliminated | Several affect *measured values*, not just stability — Initial Loading Action in particular, so expect a step in that metric after adoption |
+| **iOS fixes (build 8.345.1)** | User-action navigation and web-request detection improved; Session Replay stack overflow prevented; iOS 27 tab-switch Session Replay fixed; a configuration-handling race condition eliminated | The user-action fix affects *measured values* (navigation and web-request linking), not just stability |
 
 Rollout started 08/11/2026. No Flutter, React Native, or Cordova changes in this sprint. As always with mobile, the agent version that matters is the one **compiled into shipped app builds** — these land as users update, not when the tenant updates.
+
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.337 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-337), [What's new in OneAgent for Mobile 8.345 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-345) — *"Fixed an issue where user actions would not properly detect navigations and web requests for linking."*</sub>
 
 ### OneAgent for Mobile 8.347 – 8.351 (August – November 2026)
 
@@ -173,7 +175,7 @@ Dynatrace models mobile monitoring data using specific entity types and data obj
 
 ### Querying Mobile App Entities
 
-Two surfaces answer this question, and **Smartscape is now the preferred one**. SaaS 1.344 (released 07/27/2026, with a **staged tenant rollout from 07/29/2026**) migrated the Digital Experience apps — Experience Vitals, Users & Sessions, Error Inspector, Synthetic — so that their queries and filters "primarily use `dt.smartscape.*` entities, instead of `dt.entity.*` and `dt.rum.application.*`". Verify 1.344 has reached your tenant before relying on the UI change; the `FRONTEND` node type itself is queryable via DQL independently of it.
+Two surfaces answer this question, and **Smartscape is now the preferred one**. SaaS 1.344 (**staged tenant rollout from 07/29/2026**) migrated the Digital Experience apps — Experience Vitals, Users & Sessions, Error Inspector, Synthetic — so that their queries and filters "primarily use `dt.smartscape.*` entities, instead of `dt.entity.*` and `dt.rum.application.*`". Verify 1.344 has reached your tenant before relying on the UI change; the `FRONTEND` node type itself is queryable via DQL independently of it.
 
 The classic `fetch dt.entity.mobile_application` table **still exists and still returns rows** — unlike some deprecated entity types, this one has not gone hollow. It remains a genuine fallback for tenants awaiting 1.344 and for saved queries still in circulation.
 
@@ -270,7 +272,7 @@ Understanding the differences between mobile and web RUM helps you choose the ri
 
 On the classic surface mobile and web applications were two different entity types. On Smartscape they are **one node type**: `FRONTEND`. The distinguishing field is `frontend.type` (`"mobile"` / `"web"`) — not the node type. There is **no `dt.smartscape.mobile_application`** and no `dt.smartscape.application`; both classic types map onto the single model `dt.smartscape.frontend`, titled *Frontend*.
 
-SaaS 1.344 (released 07/27/2026 — **staged tenant rollout from 07/29/2026**) is what promotes this to the primary surface: the Digital Experience apps moved their queries and filters onto `dt.smartscape.*` entities. Verify 1.344 has reached your tenant before depending on that; the node type is already queryable regardless, and the classic entity tables keep working either way.
+SaaS 1.344 (**staged tenant rollout from 07/29/2026**) is what promotes this to the primary surface: the Digital Experience apps moved their queries and filters onto `dt.smartscape.*` entities. Verify 1.344 has reached your tenant before depending on that; the node type is already queryable regardless, and the classic entity tables keep working either way.
 
 What this changes in practice:
 

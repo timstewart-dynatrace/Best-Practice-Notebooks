@@ -1,6 +1,6 @@
 # OPMIG-02: OpenPipeline Migration Guide: Part 2
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 2 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Architecture & Key Concepts
 ---
@@ -425,7 +425,7 @@ dt.env_vars.dt_tags
 dt.process.name  (classic pipelines only — use dt.process_group.detected_name before Processing)
 ```
 
-`k8s.cluster.name` is available before Processing when the OneAgent Log module runs in standalone mode (OneAgent 1.309, Dynatrace Operator 1.4.2+). `dt.entity.host`, `dt.entity.process_group` and `dt.entity.process_group_instance` are **not** on this list — the limits page does not restrict them, so do not design around them being missing; preview a processor on a real record to confirm what is present at that point.
+`k8s.cluster.name` is available before Processing when the OneAgent Log module runs in standalone mode (Dynatrace Operator 1.4.2+). `dt.entity.host`, `dt.entity.process_group` and `dt.entity.process_group_instance` are **not** on this list — the limits page does not restrict them, so do not design around them being missing; preview a processor on a real record to confirm what is present at that point.
 
 **Metric scope is stricter.** In the metric configuration scope the limits page lists `dt.entity.*` — every entity field, host included — under *"Fields excluded from dynamic route matching conditions and in the Processing stage"*. The list above applies in every configuration scope; in the metric scope, additionally keep all `dt.entity.*` out of routing conditions and Processing-stage processors.
 
@@ -438,7 +438,7 @@ dt.process.name  (classic pipelines only — use dt.process_group.detected_name 
 
 The limits page does not publish a general ban on creating `dt.*` fields, but that namespace belongs to the Dynatrace semantic dictionary. In community practice, custom fields use your own prefix (or none) so they never collide with a field Dynatrace adds later.
 
-> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *Restricted fields*: *"The following fields can be viewed-only; editing via OpenPipeline is not supported."*; *"The following fields are added after the Processing stage when Dynatrace runs its entity detection."* (list read 11/21/2026); *Metric configuration scope*: *"Fields excluded from dynamic route matching conditions and in the Processing stage"* — `dt.entity.*` (read 10/14/2026).</sub>
+> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *Restricted fields*: *"The following fields can be viewed-only; editing via OpenPipeline is not supported."*; *"The following fields are added after the Processing stage when Dynatrace runs its entity detection."* (list read 11/21/2026); *Metric configuration scope*: *"Fields excluded from dynamic route matching conditions and in the Processing stage"* — `dt.entity.*` (read 10/14/2026); the `k8s.cluster.name` footnote names Dynatrace Operator 1.4.2+ and the Log module in standalone mode, and no OneAgent version (read 12/15/2026).</sub>
 
 ### Workarounds for Common Limit Issues
 
@@ -579,7 +579,9 @@ Run the first query in [Exploring Your Pipeline Configuration](#exploring-your-p
 | `dt.entity.process_group_instance` | Process instance entity ID |
 | `dt.entity.service` | Service entity ID |
 | `host.name` | Host name (string) |
-| `process.executable.name` | Process executable name |
+| `process.executable.name` | Process executable name. A generic resource attribute; OneAgent logs carry `dt.process_group.detected_name` (process group name) instead |
+
+> <sub>**Dictionary:** `process.executable.name` (`experimental`, resource field) and `dt.process_group.detected_name` (`stable`), read 12/15/2026. **Derived:** on a live tenant 12/15/2026 (7 d), 102,598,052 of 103,252,478 OneAgent logs carried `dt.process_group.detected_name` and none carried `process.executable.name`.</sub>
 
 > ⚠️ **Important:** `dt.entity.service`, the Kubernetes and cloud-application entity fields and `dt.source_entity` are added AFTER the Processing stage, so you cannot use them in routing or processing conditions. The full list is under [Field & Matching Restrictions](#complete-openpipeline-limits-reference).
 
@@ -643,7 +645,7 @@ fetch spans, from: now() - 24h
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | filter isNotNull(dt.openpipeline.pipelines)
-| makeTimeseries {record_count = count()}, by: {dt.openpipeline.pipelines}, interval: 1h
+| makeTimeseries {record_count = count(default: 0)}, by: {dt.openpipeline.pipelines}, interval: 1h
 ```
 
 ```dql

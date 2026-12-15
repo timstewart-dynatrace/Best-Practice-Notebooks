@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-04: OpenPipeline Migration Guide: Part 4</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Pipeline Configuration Fundamentals</h2>
 <hr />
@@ -1053,7 +1053,7 @@ fetch logs, from: now() - 1h
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | filter isNotNull(dt.openpipeline.pipelines)
-| makeTimeseries {record_count = count()}, by: {dt.openpipeline.pipelines}, interval: 1h
+| makeTimeseries {record_count = count(default: 0)}, by: {dt.openpipeline.pipelines}, interval: 1h
 </code></pre>
 <pre><code class="language-dql">// Verify bucket routing is working
 // A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.

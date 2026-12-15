@@ -1,6 +1,6 @@
 # MOBL-10: DQL for Mobile Analytics
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/14/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -102,7 +102,7 @@ smartscapeNodes "FRONTEND"
 
 // CORRECTION (07/30/2026): a previous revision claimed dt.entity.mobile_application had no
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == "mobile"
-// (dt.smartscape.frontend). SaaS 1.344 (07/27/2026, staged tenant rollout from 07/29/2026)
+// (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
 // reached your tenant. The classic table below still works and remains a real fallback.
 // FALLBACK (classic surface -- still functional):
@@ -163,7 +163,7 @@ The following query creates a 7-day timeseries of daily crash counts, broken dow
 // Daily crash volume by application (7 day trend)
 fetch user.events, from:-7d
 | filter characteristics.has_crash
-| makeTimeseries crash_count = count(), by:{frontend.name}, interval:24h
+| makeTimeseries crash_count = count(default: 0), by:{frontend.name}, interval:24h
 ```
 
 **Expected output:** A time chart with one line per mobile application showing daily crash counts over the past 7 days.
@@ -285,6 +285,10 @@ fetch user.sessions, from:-7d
 > **OneAgent for Mobile 8.351 (rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"*. This crash rate is computed over sessions, so it will shift as users move to app builds on 8.351. Compare it across app versions before re-baselining a target. MOBL-01 lists the new rules.
 >
 > <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
+
+> **Several mobile apps on one tenant.** The documented `user.sessions` model lists no `frontend.*` field, and this query groups by no app field, so on a tenant with more than one mobile app the same version string from different apps falls into one row.
+>
+> <sub>**Dictionary:** model `rum.user_session` (`user.sessions`) lists `app.short_version` and `os.name` and no `frontend.*` field, read 12/15/2026.</sub>
 
 ## Summary
 

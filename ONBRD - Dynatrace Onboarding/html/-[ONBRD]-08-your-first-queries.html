@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-08: Your First Queries</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Learning DQL Fundamentals</h2>
 <p>Dynatrace Query Language (DQL) is how you access data in Grail. This notebook introduces the core concepts and patterns you'll use daily.</p>
@@ -669,7 +669,7 @@ fetch dt.entity.host, from:-7d
 </ol>
 <h3>Beyond the Basics</h3>
 <ul>
-<li><strong><code>makeTimeseries</code></strong> — convert event-based data (logs, spans, bizevents) into time-bucketed metric series. Different from the <code>timeseries</code> command, which queries pre-ingested metrics. Example: <code>fetch logs, from:-2h | makeTimeseries errors = countIf(status == &quot;ERROR&quot;), interval:5m, by:{k8s.cluster.name}</code> (an error count per 5 minutes)</li>
+<li><strong><code>makeTimeseries</code></strong> — convert event-based data (logs, spans, bizevents) into time-bucketed metric series. Different from the <code>timeseries</code> command, which queries pre-ingested metrics. Example: <code>fetch logs, from:-2h | makeTimeseries errors = countIf(status == &quot;ERROR&quot;, default: 0), interval:5m, by:{k8s.cluster.name}</code> (an error count per 5 minutes)</li>
 <li><strong>Iterative array expressions</strong> — <code>arrayAvg</code>, <code>arraySum</code>, <code>iAny</code>, etc. for working with timeseries arrays in <code>fieldsAdd</code> and <code>filter</code></li>
 <li><strong>Smartscape topology navigation</strong> — <code>smartscapeNodes</code>, <code>smartscapeEdges</code>, <code>traverse</code> for entity relationships (the modern alternative to <code>dt.entity.*</code>)</li>
 </ul>

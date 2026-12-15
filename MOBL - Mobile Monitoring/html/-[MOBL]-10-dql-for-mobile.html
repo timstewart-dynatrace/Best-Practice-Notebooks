@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-10: DQL for Mobile Analytics</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A comprehensive DQL reference for mobile analytics — querying the app inventory, user actions, crashes, app starts, device/OS segmentation, and geolocation from Grail <code>user.events</code> and <code>user.sessions</code>. This notebook is designed as a <strong>reusable query template library</strong> that SREs and platform engineers can copy, adapt, and integrate into dashboards, notebooks, and automation workflows.</p>
@@ -294,7 +294,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 
 // CORRECTION (07/30/2026): a previous revision claimed dt.entity.mobile_application had no
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == &quot;mobile&quot;
-// (dt.smartscape.frontend). SaaS 1.344 (07/27/2026, staged tenant rollout from 07/29/2026)
+// (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
 // reached your tenant. The classic table below still works and remains a real fallback.
 // FALLBACK (classic surface -- still functional):
@@ -361,7 +361,7 @@ fetch user.events, from:-24h
 <pre><code class="language-dql">// Daily crash volume by application (7 day trend)
 fetch user.events, from:-7d
 | filter characteristics.has_crash
-| makeTimeseries crash_count = count(), by:{frontend.name}, interval:24h
+| makeTimeseries crash_count = count(default: 0), by:{frontend.name}, interval:24h
 </code></pre>
 <p><strong>Expected output:</strong> A time chart with one line per mobile application showing daily crash counts over the past 7 days.</p>
 <blockquote>
@@ -475,6 +475,10 @@ fetch user.sessions, from:-7d
 <blockquote>
 <p><strong>OneAgent for Mobile 8.351 (rollout from 11/18/2026).</strong> <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em>. This crash rate is computed over sessions, so it will shift as users move to app builds on 8.351. Compare it across app versions before re-baselining a target. MOBL-01 lists the new rules.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em> <strong>Derived:</strong> values computed over sessions shift when the session start and end rules change.</sub></p>
+</blockquote>
+<blockquote>
+<p><strong>Several mobile apps on one tenant.</strong> The documented <code>user.sessions</code> model lists no <code>frontend.*</code> field, and this query groups by no app field, so on a tenant with more than one mobile app the same version string from different apps falls into one row.</p>
+<p><sub><strong>Dictionary:</strong> model <code>rum.user_session</code> (<code>user.sessions</code>) lists <code>app.short_version</code> and <code>os.name</code> and no <code>frontend.*</code> field, read 12/15/2026.</sub></p>
 </blockquote>
 <h2>Summary</h2>
 <p>This notebook provided 8 production-ready DQL queries covering the full spectrum of mobile analytics:</p>

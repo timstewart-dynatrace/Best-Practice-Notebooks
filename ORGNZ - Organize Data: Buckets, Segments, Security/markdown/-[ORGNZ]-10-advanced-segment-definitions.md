@@ -1,6 +1,6 @@
 # ORGNZ-10: Advanced Segment Definitions
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 10 of 10 | **Created:** February 2026 | **Last Updated:** 12/07/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 10 of 10 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -492,7 +492,7 @@ After creating the segments, validate they filter correctly across:
 
 ### Selections across apps
 
-The segment docs say segments filter data *"across apps"*. Dynatrace documents carry-over from Infrastructure & Operations to Logs, Clouds, Kubernetes and Services (SaaS 1.346). For other paths it is not documented, and **pinned** selections are per app: *"Pinned segment selections are unique per app"*. In community practice, teams check how each app they use handles the active selection before building an investigation flow that depends on it.
+The segment docs say segments filter data *"across apps"*. Dynatrace documents carry-over from Infrastructure & Operations to Logs, Clouds, Kubernetes and Services (SaaS 1.349). For other paths it is not documented, and **pinned** selections are per app: *"Pinned segment selections are unique per app"*. In community practice, teams check how each app they use handles the active selection before building an investigation flow that depends on it.
 
 ### App Support Matrix
 
@@ -507,9 +507,9 @@ The segment docs say segments filter data *"across apps"*. Dynatrace documents c
 | **Services** (Explorer) | Yes | Needs a `Data (all types)` include on a field service metrics carry |
 | **Smartscape** | Yes | Needs an `Entities` include; a metrics-only segment leaves the topology unfiltered |
 | **Kubernetes** (Explorer) | Yes | Segment selector in the Explorer |
-| **Logs, SLOs, Site Reliability Guardian** | Not on the documented list | The getting-started pages say *"Support for segments in further apps will follow."* Check the app's segment selector in your tenant |
+| **Logs, SLOs, Site Reliability Guardian** | Not on the documented list | Check the app's segment selector in your tenant |
 
-> <sub>**Sources:** [Analyze monitoring data with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-analyze-monitoring-data) — app list (Dashboards, Notebooks, Problems, Workflows, Distributed Tracing, Discovery & Coverage) and pins as quoted, [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — Services and Smartscape, [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters) — Kubernetes Explorer, Problems and Services, [SaaS 1.346 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-346) — *"Your active filters, timeframe, and segments carry over automatically, so you land in the target app with your context already applied."*</sub>
+> <sub>**Sources:** [Analyze monitoring data with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-analyze-monitoring-data) — pins as quoted, [Segments overview (DT docs)](https://docs.dynatrace.com/docs/manage/segments) — app list (Dashboards, Notebooks, Problems, Workflows, Distributed Tracing, Discovery & Coverage), [Use segments to scope Services and Smartscape apps (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/segment-services) — Services and Smartscape, [Segment data by Kubernetes clusters (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-kubernetes-clusters) — Kubernetes Explorer, Problems and Services, [SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349) — *"Your active filters, timeframe, and segments carry over automatically, so you land in the target app with your context already applied."*</sub>
 
 ### Dashboard Segment Behavior
 
