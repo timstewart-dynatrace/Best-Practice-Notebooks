@@ -725,7 +725,7 @@ fetch logs, from: now() - 1h
 <hr />
 <h3>Emergency Rollback Checklist</h3>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/get-objects">Settings API - GET objects (DT docs)</a> — <em>&quot;To execute this request, you need an access token with settings.read scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/put-object">Settings API - PUT an object (DT docs)</a> — <em>&quot;If true, the request runs only validation of the submitted settings object, without saving it.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;We recommend to migrate your legacy configurations to the Settings API.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow">Data flow (DT docs)</a> — <em>&quot;If no route matches the record, the record is routed via the Default route.&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing">Routing in OpenPipeline (DT docs)</a></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/get-objects">Settings API - GET objects (DT docs)</a> — <em>&quot;To execute this request, you need an access token with settings.read scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/put-object">Settings API - PUT an object (DT docs)</a> — <em>&quot;If true, the request runs only validation of the submitted settings object, without saving it.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;We recommend to migrate your legacy configurations to the Settings API.&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing">Routing in OpenPipeline (DT docs)</a> — <em>&quot;If no route matches the record, the record is routed via the Default route.&quot;</em></sub></p>
 </blockquote>
 <p>The schema IDs (<code>builtin:openpipeline.logs.pipelines</code>, <code>builtin:openpipeline.logs.routing</code>, <code>builtin:openpipeline.logs.ingest-sources</code>) and the per-processor and per-route <code>enabled</code> flags used above were read from a validation tenant's settings objects on 09/28/2026 — confirm them in your own tenant with the GET before you edit anything.</p>
 <p><strong>Before ANY pipeline changes:</strong></p>
@@ -878,7 +878,7 @@ fetch logs, from: now() - 1h
 <tr>
 <th>Strategy</th>
 <th>Use Case</th>
-<th>Expected Reduction</th>
+<th>Illustrative reduction (unmeasured; query 3 measures the DEBUG/TRACE and health-check rows)</th>
 </tr>
 </thead>
 <tbody>
@@ -895,7 +895,7 @@ fetch logs, from: now() - 1h
 <tr>
 <td>Sampling</td>
 <td>High-volume, low-value</td>
-<td>80-95% (with 10-20% sample)</td>
+<td>80-90% (with 10-20% sample)</td>
 </tr>
 <tr>
 <td>Metric extraction</td>
@@ -919,7 +919,7 @@ matchesPhrase(content, &quot;/ping&quot;) OR
 (loglevel == &quot;INFO&quot; AND matchesPhrase(log.source, &quot;chatty-service&quot;)))
 AND NOT (status == &quot;ERROR&quot;)
 
-// Expected: 60-80% volume reduction
+// Reduction depends on your volume mix: query 3 above measures the DEBUG/TRACE and /health share; add this condition's other terms to its droppable countIf to measure the rest
 </code></pre>
 <p><strong>Sampling Strategy:</strong></p>
 <pre><code class="language-dql">// Sample 10% of INFO logs, keep all ERROR/WARN
@@ -1094,7 +1094,7 @@ timeseries n = sum(dt.sfm.openpipeline.not_stored.records, default: 0),
 <li>Expected parsed fields missing</li>
 </ul>
 <p><strong>Diagnosis:</strong></p>
-<pre><code class="language-dql">// Find logs with parsing failures
+<pre><code class="language-dql">// Find logs with no detected level (loglevel is NONE): candidates for a parse rule
 fetch logs, from: now() - 1h
 | filter loglevel == &quot;NONE&quot;
 | fields timestamp, log.source, dt.openpipeline.pipelines, content
@@ -1138,7 +1138,7 @@ fetch logs, from: now() - 1h
 <pre><code class="language-dql">// Check if masking is working: lines the email masking pattern would still change.
 // Uses the same DPL pattern as the masking processor (OPMIG-08), so it returns 0 rows when masking is applied.
 fetch logs, from: now() - 1h
-| filter replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+&quot;, replacement: &quot;&quot;) != content
+| filter replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;&quot;) != content
 | fields timestamp, log.source, dt.openpipeline.pipelines, content
 | limit 20
 </code></pre>
@@ -1317,15 +1317,16 @@ fetch logs, from: now() - 1h
 // ALERT, FATAL and EMERGENCY, which loglevel == &quot;ERROR&quot; alone misses
 // dt.openpipeline.pipelines is an array: countDistinct counts distinct pipeline paths, not pipelines.
 // For a per-pipeline count, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
+// level_detected_logs: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 fetch logs, from: now() - 7d
 | summarize {
     total_logs = count(),
-    parsed_logs = countIf(loglevel != &quot;NONE&quot;),
+    level_detected_logs = countIf(loglevel != &quot;NONE&quot;),
     error_logs = countIf(status == &quot;ERROR&quot;),
     pipeline_paths_used = countDistinct(dt.openpipeline.pipelines),
     sources_active = countDistinct(log.source)
   }
-| fieldsAdd parse_rate = round((toDouble(parsed_logs) / toDouble(total_logs)) * 100, decimals: 1)
+| fieldsAdd level_detected_rate = round((toDouble(level_detected_logs) / toDouble(total_logs)) * 100, decimals: 1)
 | fieldsAdd error_rate = round((toDouble(error_logs) / toDouble(total_logs)) * 100, decimals: 2)
 </code></pre>
 <pre><code class="language-dql">// Find new log sources that may need pipeline configuration
@@ -1347,7 +1348,8 @@ fetch logs, from: now() - 24h
 <h3>Data Quality ✅</h3>
 <ul>
 <li>[ ] All log sources flowing</li>
-<li>[ ] Parsing rates &gt; 90% (the <code>parsing_health</code> threshold in the final validation query below)</li>
+<li>[ ] Level detection &gt; 90% (the <code>level_detection_health</code> threshold in the final validation query below)</li>
+<li>[ ] Each parse processor's output field is non-null on the records it should match</li>
 <li>[ ] Log levels correctly extracted</li>
 <li>[ ] Custom fields available</li>
 <li>[ ] Timestamps accurate</li>
@@ -1398,6 +1400,7 @@ fetch logs, from: now() - 24h
 <pre><code class="language-dql">// Final migration validation summary
 // dt.openpipeline.pipelines is an array: countDistinct counts distinct pipeline paths, not pipelines.
 // For a per-pipeline count, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
+// with_loglevel: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 fetch logs, from: now() - 24h
 | summarize {
     total_logs = count(),
@@ -1414,7 +1417,7 @@ fetch logs, from: now() - 24h
     // Routed = on a custom pipeline, not the classic one
     routing_health = if(total_logs - classic_pipeline &gt; total_logs * 0.95, &quot;✅ Good&quot;, else: &quot;⚠️ Check routing&quot;),
     classic_health = if(classic_pipeline == 0, &quot;✅ None on classic&quot;, else: &quot;⚠️ Still on classic pipeline&quot;),
-    parsing_health = if(with_loglevel &gt; total_logs * 0.90, &quot;✅ Good&quot;, else: &quot;⚠️ Check parsing&quot;)
+    level_detection_health = if(with_loglevel &gt; total_logs * 0.90, &quot;✅ Good&quot;, else: &quot;⚠️ Check level detection&quot;)
 </code></pre>
 <hr />
 <p><a id="congratulations"></a></p>

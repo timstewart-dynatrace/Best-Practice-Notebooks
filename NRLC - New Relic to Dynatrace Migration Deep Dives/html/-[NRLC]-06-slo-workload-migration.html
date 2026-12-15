@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-06: SLO &amp; Workload Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>SLOs are the service contracts that survive migration only if their math survives. Workloads are the groupings that determine what an SLO targets. This deep dive covers SLO metric expression migration, what the <code>audit-slos</code> command does and does not check (it validates the Dynatrace side only; the NR-vs-DT math comparison is manual), and the conversion of NR workloads to Gen3 OpenPipeline enrichments + IAM-scoped buckets.</p>
@@ -388,7 +388,7 @@ python3 migrate.py audit-slos
 </tr>
 <tr>
 <td>Services in a namespace</td>
-<td><code>type(SERVICE),fromRelationships.runsOn(type(KUBERNETES_NAMESPACE),entityName(&quot;prod&quot;))</code></td>
+<td><code>type(SERVICE),fromRelationships.&lt;relationship&gt;(type(CLOUD_APPLICATION_NAMESPACE),entityName.equals(&quot;prod&quot;))</code>. Look up <code>&lt;relationship&gt;</code> with <code>GET /api/v2/entityTypes/SERVICE</code> (<code>fromRelationships</code>)</td>
 </tr>
 <tr>
 <td>All entities in a workload</td>
@@ -398,7 +398,7 @@ python3 migrate.py audit-slos
 </table>
 <p><strong>Recommendation:</strong> prefer <strong>entity selectors over GUIDs</strong> in any migrated artifact (dashboards, alerts, SLOs). Selectors are portable across tenants; GUIDs are not.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/entity-v2/entity-selector">entity-selector (DT docs)</a> — <em>&quot;Changes the value operator of the entity name criterion to equals.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/entity-v2/entity-selector">entity-selector (DT docs)</a> — <em>&quot;Changes the value operator of the entity name criterion to equals.&quot;</em> and <em>&quot;To fetch the list of available relationships issue the GET entity type call and check the fromRelationships and toRelationships fields&quot;</em>. <strong>Dictionary:</strong> model <code>dt.entity.cloud_application_namespace</code> exists and <code>dt.entity.kubernetes_namespace</code> does not (<code>fetch dt.semantic_dictionary.models</code>, control <code>dt.entity.service</code> returned), read 12/15/2026.</sub></p>
 </blockquote>
 <p><a id="validation"></a></p>
 <h2>6. Validation — 7-Day SLI Delta</h2>

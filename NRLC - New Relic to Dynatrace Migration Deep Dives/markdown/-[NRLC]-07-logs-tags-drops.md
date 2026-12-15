@@ -1,6 +1,6 @@
 # NRLC-07: Logs, Tags & Drop Rules
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/09/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -86,7 +86,7 @@ Tested with `data record(content = "…") | parse content, "…"` on `10.0.0.1 -
 ### Tag rule (NR entity tag → OpenPipeline enrichment)
 ```yaml
 # OpenPipeline enrichment that adds environment attribute to ingested logs
-matcher: matchesValue(k8s.namespace.name, {"prod", "prod-*", "*-prod"})   # not "*prod*": it also matches non-production and preprod
+matcher: matchesValue(k8s.namespace.name, {"prod", "prod-*"})   # list your exact production namespaces; "*prod*" and "*-prod" also match non-prod and pre-prod
 field: environment
 value: prod
 ```
@@ -184,7 +184,7 @@ NR has account-wide tags applied to entities. DT has both **entity tags** (appli
 
 ```yaml
 # OpenPipeline enrichment example
-matcher: matchesValue(k8s.namespace.name, {"prod", "prod-*", "*-prod"})   # not "*prod*": it also matches non-production and preprod
+matcher: matchesValue(k8s.namespace.name, {"prod", "prod-*"})   # list your exact production namespaces; "*prod*" and "*-prod" also match non-prod and pre-prod
 field: environment
 value: prod
 ```

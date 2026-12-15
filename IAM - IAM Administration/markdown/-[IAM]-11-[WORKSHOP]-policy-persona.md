@@ -1,6 +1,6 @@
 # IAM-11: Policy Persona Workshop
 
-> **Series:** IAM — IAM Administration | **Notebook:** Bonus Workshop | **Created:** February 2026 | **Last Updated:** 12/13/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 

@@ -44,7 +44,7 @@ By the end of this notebook, you will:
 | **API Access** | `logs.read` and `logs.ingest` token scopes |
 | **Knowledge** | OPMIG-01 through OPMIG-03; basic understanding of log ingestion |
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — pipeline *Types* table, *Permissions* row.</sub>
+> <sub>**Sources:** [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — pipeline *Types* table, *Permissions* row.</sub>
 
 ### SaaS 1.337: Certain Configuration API endpoints are deprecated
 
@@ -769,17 +769,18 @@ fetch logs, from: now() - 1h
 ```
 
 ```dql
-// Verify parsing is extracting expected fields
-// Check for a specific field that should be parsed
+// Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
+// Check for a specific field that should be parsed: replace your_parsed_field with a field your parse processor writes
 // A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {
     total = count(),
-    with_loglevel = countIf(loglevel != "NONE")
+    with_loglevel = countIf(loglevel != "NONE"),
+    parsed_field = countIf(isNotNull(your_parsed_field))
   }, by: {dt.openpipeline.pipelines}
-| fieldsAdd parsing_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
+| fieldsAdd level_detected_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
 ```
 
 ```dql

@@ -1,6 +1,6 @@
 # IAM-08: Multi-Environment IAM
 
-> **Series:** IAM — IAM Administration | **Notebook:** 8 of 12 | **Created:** January 2026 | **Last Updated:** 12/01/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 8 of 12 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Scaling IAM Across Multiple Environments
 Enterprise organizations typically have multiple Dynatrace environments (development, staging, production). This notebook covers strategies for managing IAM consistently across environments while maintaining security boundaries.
@@ -341,7 +341,7 @@ Special considerations for MSPs and multi-tenant deployments.
 
 ```
 □ Data cannot be accessed across tenants
-□ Users cannot see other tenants exist
+□ Customer users hold no account-level permissions
 □ Configuration cannot impact other tenants
 □ Audit logs are tenant-specific
 □ Billing is tenant-specific
@@ -356,6 +356,8 @@ Special considerations for MSPs and multi-tenant deployments.
 | Customer admin access | Scoped to their environment only |
 | Audit | Separate audit logs per customer |
 | Compliance | Document isolation in SOC2 |
+
+> Account Management can't be scoped to one environment: *"…visibility is granted across clusters and environments."* ([Account Management permissions (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/account-management-permissions)) A customer admin scoped to their environment therefore gets environment-level policies only; user and group administration stays with the MSP, or needs a separate account (Multi-Tenant Architecture, above).
 
 <a id="monitoring-multi-environment-iam"></a>
 ## Monitoring Multi-Environment IAM

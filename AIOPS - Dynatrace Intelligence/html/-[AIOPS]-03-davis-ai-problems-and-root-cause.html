@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-03: Davis AI — Problems and Root Cause Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 3 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Davis is the Causal AI engine. It watches the constant stream of anomaly signals (the raw <code>dt.davis.events</code>), groups related signals using Smartscape topology, and produces <strong>problems</strong> with a ranked root cause.</p>
@@ -507,17 +507,22 @@ fetch dt.davis.problems, from:-7d
 <ul>
 <li><strong>A real topology gap.</strong> Multiple related entities were affected and a dependency chain plausibly exists between them, but Smartscape's model doesn't capture the edge — an undeclared dependency, a missing trace-context propagation hop, an entity type Smartscape doesn't yet model relationships for. This is the case where the topology-completeness work §1 already calls out genuinely improves the next problem's RCA.</li>
 </ul>
-<p><strong>A practical way to tell them apart in your own data:</strong> a null-root-cause problem with a single affected entity sits in the &quot;expected empty&quot; population; a null-root-cause problem with <em>multiple</em> affected entities is the one worth auditing for a topology gap.</p>
+<p><strong>A practical way to tell them apart in your own data:</strong> a null-root-cause problem with a single affected entity sits in the &quot;expected empty&quot; population; a null-root-cause problem with <em>multiple</em> affected entities is the one worth auditing for a topology gap. A single affected entity that is the environment itself is different: its events were attached to the environment alone, not to the entity that broke (§1). Check how those events are attributed before you count them as expected.</p>
 <p>Setting this expectation with stakeholders matters as much as the mechanism itself — a target of 100% RCA coverage treats every empty field as a miss, when a meaningful share of them are Causal AI doing exactly what it's designed to do.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting">Avoid overalerting (DT docs)</a> — <em>&quot;alerts from different entities are merged when the entities are causally connected in the Smartscape topology&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence">Dynatrace Intelligence (DT docs)</a> — <em>&quot;deterministic, causation-based analysis&quot;</em>. <strong>Derived:</strong> an empty root cause is expected when no second signal sits on a causally connected entity.</sub></p>
 </blockquote>
 <p><strong>Track this as a trend, not a snapshot.</strong> The bucketing query below characterizes a point in time; the same root-cause fields trended daily show whether the expected-empty population is holding steady or whether something upstream — topology, tagging, correlation — is regressing.</p>
-<pre><code class="language-dql">// Characterize your own null-root-cause problems: single-entity (expected) vs multi-entity (audit for topology gap)
+<pre><code class="language-dql">// Characterize your own null-root-cause problems: environment-only (check attribution), single-entity (expected), multi-entity (audit for topology gap)
 fetch dt.davis.problems, from:-30d
 | filter isNull(root_cause.smartscape_entity) and isNull(root_cause_entity_name)
 | fieldsAdd affected_count = arraySize(coalesce(smartscape.affected_entities, affected_entity_ids))
-| fieldsAdd bucket = if(affected_count &lt;= 1, &quot;single-entity (expected)&quot;, else: &quot;multi-entity (audit for topology gap)&quot;)
+| fieldsAdd env_only = isNull(smartscape.affected_entities)
+    and arraySize(affected_entity_ids) == 1
+    and startsWith(toString(affected_entity_ids[0]), &quot;ENVIRONMENT-&quot;)
+| fieldsAdd bucket = if(env_only, &quot;environment-only (check event attribution)&quot;,
+    else: if(affected_count &lt;= 1, &quot;single-entity (expected)&quot;,
+    else: &quot;multi-entity (audit for topology gap)&quot;))
 | summarize problem_count = count(), by:{bucket}
 | sort problem_count desc
 </code></pre>

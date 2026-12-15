@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-02: Span Processing &amp; Enrichment</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Filtering, Enriching, and Routing Distributed Traces at Ingestion</h2>
 <p>Span data from distributed tracing can be high-volume and noisy. Health check probes, readiness endpoints, and internal synthetic calls generate spans that consume storage but rarely provide troubleshooting value. OpenPipeline's <strong>Spans scope</strong> lets you filter, enrich, and route trace data before it reaches Grail — reducing cost and improving signal-to-noise ratio.</p>
@@ -362,7 +362,7 @@ fetch spans, from:-1h
 <td>Business domain tagging</td>
 </tr>
 <tr>
-<td><code>matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;, &quot;*-prod&quot;})</code> — your exact naming convention, not <code>&quot;*prod*&quot;</code>, which also matches <code>non-production</code> and <code>preprod</code></td>
+<td><code>matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;})</code> — list your exact production namespaces; <code>&quot;*prod*&quot;</code> and <code>&quot;*-prod&quot;</code> also match <code>non-prod</code> and <code>pre-prod</code></td>
 <td><code>environment</code></td>
 <td><code>&quot;production&quot;</code></td>
 <td>Environment classification</td>

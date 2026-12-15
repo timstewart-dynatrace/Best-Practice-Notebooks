@@ -281,7 +281,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Watch the default route</td>
-<td>Unmatched records take the default route — the classic pipeline (<code>logs:default</code>) for logs and business events, the view-only built-in default pipeline elsewhere. High volume there = missing routes. Classic processing <em>&quot;will be deactivated in a future release&quot;</em> (<a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a>)</td>
+<td>Unmatched records take the default route — the classic pipeline (<code>logs:default</code>) for logs and business events, the view-only built-in default pipeline elsewhere. High volume there = missing routes. Classic processing <em>&quot;will be deactivated in a future release&quot;</em> (<a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a>)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -445,8 +445,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Critical</td>
 </tr>
 <tr>
-<td>Target &gt;90% parsing success rate</td>
-<td>Query <code>countIf(loglevel != &quot;NONE&quot;)/count()</code> per pipeline — investigate below 90%</td>
+<td>Target &gt;90% level detection rate</td>
+<td>Query <code>countIf(loglevel != &quot;NONE&quot;)/count()</code> per pipeline — investigate below 90%. <code>loglevel</code> is set at ingest, before your processors run, so this is not a parse-success check: confirm each parse processor's output field is non-null</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -537,7 +537,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Email addresses</td>
-<td><code>[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+</code> → <code>[EMAIL_REDACTED]</code> (no built-in <code>EMAIL</code> matcher exists)</td>
+<td><code>[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*</code> → <code>[EMAIL_REDACTED]</code> (no built-in <code>EMAIL</code> matcher exists)</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -557,12 +557,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>API keys and tokens</td>
-<td><code>&lt;&lt;(('api_key' | 'API_KEY' | 'apiKey' | 'apikey' | 'APIKEY' | 'token' | 'TOKEN') '=') NSPACE</code> → <code>[REDACTED]</code>, plus a separate statement for JSON-quoted keys. DPL literals are case-sensitive; a trailing <code>LD</code> would erase the rest of the line</td>
+<td><code>&lt;&lt;(('api_key' | 'API_KEY' | 'apiKey' | 'apikey' | 'APIKEY' | 'token' | 'TOKEN') ' '{0,2} [:=] ' '{0,2}) NSPACE</code> → <code>[REDACTED]</code>, plus a separate statement for JSON-quoted keys. DPL literals are case-sensitive; a trailing <code>LD</code> would erase the rest of the line</td>
 <td>Critical</td>
 </tr>
 <tr>
 <td>Passwords</td>
-<td><code>&lt;&lt;(('password' | 'PASSWORD' | 'Password' | 'passwd' | 'pwd') '=') NSPACE</code> → <code>[REDACTED]</code>; in URLs <code>'password=' [^&amp; \t\r\n]+</code> (<code>\s</code> in a DPL class matches a literal <code>s</code>)</td>
+<td><code>&lt;&lt;(('password' | 'PASSWORD' | 'Password' | 'passwd' | 'pwd') ' '{0,2} [:=] ' '{0,2}) NSPACE</code> → <code>[REDACTED]</code>; in URLs <code>'password=' [^&amp; \t\r\n]+</code> (<code>\s</code> in a DPL class matches a literal <code>s</code>)</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -576,8 +576,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Recommended</td>
 </tr>
 <tr>
-<td>Chain all masking in single processor</td>
-<td>Apply CC, CVV, email, IP, SSN, tokens in sequence — single pass</td>
+<td>Keep masking processors small and focused</td>
+<td>One DQL processor per data family (cards + CVV, email, IP, secrets), first in the Processing stage, each with a narrow matching condition. OpenPipeline disables DQL processors that are too complex</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -592,6 +592,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing-stage">processing-stage (DT docs)</a> — <em>&quot;split complex logic across multiple processors with narrow definitions rather than combining it into one. OpenPipeline automatically disables DQL processors that are too complex.&quot;</em></sub></p>
+</blockquote>
 <p><a id="compliance"></a></p>
 <h2>8. Compliance</h2>
 <table>
@@ -725,32 +728,33 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Reference queries consolidated from across the OPMIG series — copy / paste into your tenant for ad-hoc validation, monitoring, or troubleshooting. These were previously scattered through OPMIG-09 (Troubleshooting &amp; Validation); they live here as a cookbook so the main notebook stays focused on teaching content.</p>
 <h3>11.1 Parsing Validation</h3>
 <p>Diagnostic queries to check whether your DQL/DPL parsers are working correctly. Run these after configuring or modifying parse processors.</p>
-<pre><code class="language-dql">// Parsing success rate by pipeline
+<pre><code class="language-dql">// Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 fetch logs, from: now() - 24h
 | summarize {
     total = count(),
     with_loglevel = countIf(loglevel != &quot;NONE&quot;),
     without_loglevel = countIf(loglevel == &quot;NONE&quot;)
   }, by: {dt.openpipeline.pipelines}
-| fieldsAdd parse_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
-| sort parse_rate asc
+| fieldsAdd level_detected_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
+| sort level_detected_rate asc
 </code></pre>
 <pre><code class="language-dql">// Log level distribution (verify expected values)
 fetch logs, from: now() - 24h
 | summarize {log_count = count()}, by: {loglevel}
 | sort log_count desc
 </code></pre>
-<pre><code class="language-dql">// Find log sources with low parsing rates
+<pre><code class="language-dql">// Find log sources with low level detection rates (no level detected at ingest: a candidate for a parse rule)
+// Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 fetch logs, from: now() - 24h
 | summarize {
     total = count(),
-    parsed = countIf(loglevel != &quot;NONE&quot;)
+    level_detected = countIf(loglevel != &quot;NONE&quot;)
   }, by: {log.source}
-| fieldsAdd parse_rate = round((toDouble(parsed) / toDouble(total)) * 100, decimals: 1)
-| filter parse_rate &lt; 90
-| sort parse_rate asc
+| fieldsAdd level_detected_rate = round((toDouble(level_detected) / toDouble(total)) * 100, decimals: 1)
+| filter level_detected_rate &lt; 90
+| sort level_detected_rate asc
 </code></pre>
-<pre><code class="language-dql">// Sample unparsed logs from problematic sources
+<pre><code class="language-dql">// Sample logs with no detected level from problematic sources
 // Replace 'your-source' with source from previous query
 fetch logs, from: now() - 1h
 | filter log.source == &quot;your-source&quot;

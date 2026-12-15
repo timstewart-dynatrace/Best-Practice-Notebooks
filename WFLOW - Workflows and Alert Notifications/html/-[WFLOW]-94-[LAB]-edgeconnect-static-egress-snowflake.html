@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-94 LAB: Static Egress IP for Workflow Connectors — EdgeConnect on AWS ECS (Snowflake)</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Reference:</strong> 94 — EdgeConnect Static Egress LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Reference:</strong> 94 — EdgeConnect Static Egress LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Many SaaS and internal targets a Dynatrace Workflow needs to call are <strong>IP-allow-listed</strong>: the target rejects any client whose source address isn't on a short approved list. Workflow actions run in the Dynatrace AppEngine runtime and egress from Dynatrace's <strong>shared SaaS IP ranges</strong> — addresses you don't control and wouldn't want to allow-list wholesale.</p>
@@ -209,8 +209,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>Note on EdgeConnect version:</strong> run the latest EdgeConnect release — <strong>1.811.4</strong> (10/22/2026) at the time of writing — and never older than <strong>1.724.3</strong>. The June 2026 release fixed a vulnerability where <em>&quot;secrets could be leaked in HTTP error messages&quot;</em> — relevant here because EdgeConnect carries authenticated Snowflake traffic. 1.811.4 updates the CA root certificates EdgeConnect trusts. Each release is supported for 12 months, so a pinned version also has an end date.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/edgeconnect/edgeconnect-release-notes-1-811-4">EdgeConnect 1.811.4 release notes (DT docs)</a> — <em>&quot;EdgeConnect now includes updated CA root certificates to address the eMudhra certificate private key issue.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/edgeconnect">EdgeConnect release notes (DT docs)</a> — <em>&quot;Support for each version of EdgeConnect ends 12 months after its release.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/edgeconnect/edgeconnect-release-notes-1-724-3">EdgeConnect 1.724.3 release notes (DT docs)</a> — <em>&quot;Fixed an issue where secrets could be leaked in HTTP error messages.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/edgeconnect/reference">EdgeConnect reference (DT docs)</a> — <em>&quot;ALLOW app-engine:edge-connects:write, oauth2:clients:manage WHERE oauth2:scopes = &quot;app-engine:edge-connects:connect&quot;;&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/snowflake/snowflake-workflows-setup">Set up Snowflake (DT docs)</a> — <em>&quot;To store bizevents, ensure that the actor has the storage:buckets:read and storage:events:write permissions.&quot;</em>. <strong>Derived:</strong> running the latest release follows from the 12-month support window and the 1.724.3 security fix.</sub></p>
+<p><strong>Note on EdgeConnect version:</strong> run the latest EdgeConnect release — <strong>1.835.2</strong> (12/14/2026) at the time of writing — and never older than <strong>1.724.3</strong>. The June 2026 release fixed a vulnerability where <em>&quot;secrets could be leaked in HTTP error messages&quot;</em> — relevant here because EdgeConnect carries authenticated Snowflake traffic. 1.811.4 updates the CA root certificates EdgeConnect trusts. Each release is supported for 12 months, so a pinned version also has an end date.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/edgeconnect/version-1-835-2">EdgeConnect 1.835.2 release notes (DT docs)</a> — <em>&quot;Release date: December 14, 2026&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/edgeconnect/edgeconnect-release-notes-1-811-4">EdgeConnect 1.811.4 release notes (DT docs)</a> — <em>&quot;EdgeConnect now includes updated CA root certificates to address the eMudhra certificate private key issue.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/edgeconnect">EdgeConnect release notes (DT docs)</a> — <em>&quot;Support for each version of EdgeConnect ends 12 months after its release.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/edgeconnect/edgeconnect-release-notes-1-724-3">EdgeConnect 1.724.3 release notes (DT docs)</a> — <em>&quot;Fixed an issue where secrets could be leaked in HTTP error messages.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/edgeconnect/reference">EdgeConnect reference (DT docs)</a> — <em>&quot;ALLOW app-engine:edge-connects:write, oauth2:clients:manage WHERE oauth2:scopes = &quot;app-engine:edge-connects:connect&quot;;&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/snowflake/snowflake-workflows-setup">Set up Snowflake (DT docs)</a> — <em>&quot;To store bizevents, ensure that the actor has the storage:buckets:read and storage:events:write permissions.&quot;</em>. <strong>Derived:</strong> running the latest release follows from the 12-month support window and the 1.724.3 security fix.</sub></p>
 </blockquote>
 <p><a id="the-problem"></a></p>
 <h2>2. The Problem: Shared Egress vs IP Allow-Lists</h2>
@@ -418,7 +418,7 @@ output &quot;snowflake_allowlist_ip&quot; {
 <p><a id="step-ecs"></a></p>
 <h2>7. Step 3 — AWS: ECS Task Definition and Service</h2>
 <p>EdgeConnect is configured entirely through environment variables; the OAuth credentials are injected from Secrets Manager. <code>assign_public_ip</code> stays <strong>false</strong> — a public task IP would bypass the NAT and break the allow-list.</p>
-<p><strong>Pin the image version.</strong> <code>dynatrace/edgeconnect:latest</code> makes rollbacks and change control impossible and can silently change behavior under you; pin the latest released version (1.811.4 here; never below 1.724.3, the June 2026 security fix), check the EdgeConnect release notes regularly, and bump it deliberately.</p>
+<p><strong>Pin the image version.</strong> <code>dynatrace/edgeconnect:latest</code> makes rollbacks and change control impossible and can silently change behavior under you; pin the latest released version (1.835.2 here; never below 1.724.3, the June 2026 security fix), check the EdgeConnect release notes regularly, and bump it deliberately.</p>
 <pre><code class="language-json">{
   &quot;family&quot;: &quot;edgeconnect-snowflake&quot;,
   &quot;requiresCompatibilities&quot;: [&quot;FARGATE&quot;],
@@ -429,7 +429,7 @@ output &quot;snowflake_allowlist_ip&quot; {
   &quot;containerDefinitions&quot;: [
     {
       &quot;name&quot;: &quot;edgeconnect&quot;,
-      &quot;image&quot;: &quot;dynatrace/edgeconnect:1.811.4&quot;,
+      &quot;image&quot;: &quot;dynatrace/edgeconnect:1.835.2&quot;,
       &quot;essential&quot;: true,
       &quot;environment&quot;: [
         { &quot;name&quot;: &quot;EDGE_CONNECT_NAME&quot;,

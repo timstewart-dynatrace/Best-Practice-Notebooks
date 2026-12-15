@@ -1,6 +1,6 @@
 # MOBL-08: Session Replay for Mobile
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 12/10/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -243,7 +243,7 @@ Enablement and the capture percentage live in the app settings (Section 2), and 
 |---|---|---|
 | **Agent** | OneAgent for iOS 8.323+ | OneAgent for Android 8.303+ |
 | **OS** | iOS 15.0+ (not tvOS or iPadOS) | Android 6.0+ (API 23+) |
-| **Toolchain** | Swift 5+, Xcode 16+; SwiftUI supported | Android Gradle plugin 8.1.1+, Kotlin 2.1.0+ (Kotlin Gradle plugin 2.2+ from OneAgent for Android 8.351, rolling out from 11/18/2026; check which agent version your build uses); Jetpack Compose 1.4+ from OneAgent 8.325 |
+| **Toolchain** | Swift 5+, Xcode 16+; SwiftUI supported | Android Gradle plugin 8.1.1+, Kotlin Gradle plugin 2.2.10+ (Session Replay for Android page; the 8.351 release note gives 2.2); Jetpack Compose 1.4+ from OneAgent 8.325 |
 | **Masking API** | `MaskingConfiguration` + `AgentManager.setMaskingConfiguration` | `MaskingConfiguration` + `DynatraceSessionReplay.setConfiguration`; `Modifier.dtMask()` for Compose |
 | **Debug check** | `DTXDebugMasking` environment variable (Xcode scheme) shows the screenshots taken | Session Replay logs as for OneAgent |
 
@@ -256,7 +256,7 @@ Enablement and the capture percentage live in the app settings (Section 2), and 
 | **Xamarin / .NET MAUI** | Not available | Both named as unsupported on the Session Replay overview |
 | **Cordova / Ionic** | Not available | For hybrid apps, only the native part is replayed |
 
-> <sub>**Sources:** [Session Replay for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android) — *"Kotlin version 2.1.0+ is supported."*; [OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2. Projects using older Kotlin compiler versions must update their Kotlin Gradle plugin to 2.2 or higher."*</sub>
+> <sub>**Sources:** [Session Replay for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-android) — *"Kotlin Gradle plugin version 2.2.10+ is supported"*; [OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2. Projects using older Kotlin compiler versions must update their Kotlin Gradle plugin to 2.2 or higher."*</sub>
 
 <a id="querying-session-data"></a>
 

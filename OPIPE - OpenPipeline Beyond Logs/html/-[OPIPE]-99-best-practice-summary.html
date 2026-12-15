@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <p>Recommended starting settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -350,7 +350,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Add <code>environment</code> enrichment</td>
-<td><code>matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;, &quot;*-prod&quot;})</code> → <code>environment = &quot;production&quot;</code> (match your exact naming convention; <code>&quot;*prod*&quot;</code> also matches <code>non-production</code> and <code>preprod</code>)</td>
+<td><code>matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;})</code> → <code>environment = &quot;production&quot;</code> (list your exact production namespaces; <code>&quot;*prod*&quot;</code> and <code>&quot;*-prod&quot;</code> also match <code>non-prod</code> and <code>pre-prod</code>)</td>
 <td>Recommended</td>
 </tr>
 <tr>

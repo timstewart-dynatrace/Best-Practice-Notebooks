@@ -166,6 +166,8 @@ The `AlertTransformer` creates one Workflow per NR policy:
 - **Tasks:** one per original notification channel (e.g., a policy with Email + Slack + PagerDuty becomes one Workflow with three tasks)
 - **Conditional branches:** for `PER_CONDITION` policies, separate trigger filters per condition; for `PER_POLICY` grouping, a single trigger covers all conditions
 
+Check each migrated Workflow's tasks before cutover; add any notification task the tool did not create.
+
 Delivery targets are deduplicated at the **task** level, not at a separate Notification-object level. Two Workflows that both send to the same Slack channel each name that channel in their own Slack *Send message* task (`dynatrace.slack:slack-send-message`); the bot token behind it lives once, in the Slack connection both tasks reference (§6).
 
 <a id="nrql-conditions"></a>
@@ -252,7 +254,7 @@ NR's APM conditions ("alert when error rate above 5% for 10 minutes") use a buil
 <a id="channels"></a>
 ## 6. Notification → Workflow Task Mapping
 
-In Gen3, notifications are not standalone objects — they are **tasks inside a Workflow**. Each NR notification channel becomes a task in the migrated Workflow.
+In Gen3, notifications are not standalone objects — they are **tasks inside a Workflow**. Each NR notification channel maps to a task in the migrated Workflow, as in the table below. Check each migrated Workflow's tasks before cutover; add any notification task the tool did not create.
 
 | NR Channel | Workflow Task | Migration Notes |
 |-----------|---------------|------------------|
@@ -335,7 +337,7 @@ Continue to **NRLC-05 Synthetic Monitor Migration** for monitor-type-by-monitor-
 <a id="tooling-alerts"></a>
 ## Tooling for Alert-Only Migration
 
-End-to-end commands for migrating only alerts (Metric Events + Workflows). Notification channels become Workflow tasks; secrets must be re-entered.
+End-to-end commands for migrating only alerts (Metric Events + Workflows). Notification channels map to Workflow tasks; check each migrated Workflow's tasks before cutover, add any notification task the tool did not create, and re-enter secrets.
 
 ```bash
 # 1. Inventory NR alert policies + conditions + notification channels

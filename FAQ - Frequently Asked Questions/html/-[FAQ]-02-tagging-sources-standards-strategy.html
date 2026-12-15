@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-02: Tagging — Sources, Standards, and Strategy</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 02 — Tagging Sources, Standards, and Strategy | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 02 — Tagging Sources, Standards, and Strategy | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> Written for the latest Dynatrace (Grail, OpenPipeline, primary tags).</p>
@@ -927,7 +927,7 @@ describes for the at-source path.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>GCP integration path:</strong> the classic GCP integration for now — the Clouds app's new connection for GCP <em>&quot;will follow soon&quot;</em>.</p>
+<p><strong>GCP integration path:</strong> the Clouds app's GCP connection is generally available (<em>&quot;GCP Cloud Platform Monitoring is now generally available.&quot;</em>, 10/29/2026); start new onboarding there once it has reached your tenant. Existing <code>dynatrace-gcp-monitor</code> deployments keep working while you move; its README: <em>&quot;This integration is in maintenance mode. A new GCP poller is under active development.&quot;</em></p>
 <h3>Cross-Cloud Tag Naming Drift — A Concrete Problem</h3>
 <p>The same conceptual dimension lands with different keys across providers:</p>
 <table>
@@ -972,6 +972,8 @@ describes for the at-source path.</p>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/clouds-app">Clouds app (DT docs)</a> — <em>&quot;New cloud connections (AWS, Azure, Google Cloud)&quot;</em> (read 11/27/2026)</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/gcp-onboarding">GCP Cloud Platform Monitoring (DT docs)</a> — <em>&quot;GCP Cloud Platform Monitoring is now generally available.&quot;</em> (page changelog, 10/29/2026)</sub></li>
+<li><sub><a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor">dynatrace-gcp-monitor (Dynatrace GitHub)</a> — <em>&quot;This integration is in maintenance mode. A new GCP poller is under active development.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment">Central enrichment rules (DT docs)</a> — the <code>AWS tag</code> / <code>GCP label</code> / <code>GCP tag</code> / <code>Azure tag</code> rule types and the <code>aws.tags.&lt;key&gt;</code>, <code>gcp.labels.&lt;key&gt;</code>, <code>gcp.tags.&lt;key&gt;</code>, <code>azure.tags.&lt;key&gt;</code> attributes they write</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-aws">Enrich AWS telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;OneAgent reads those tags from the AWS instance metadata and enriches them as Security context, Cost center, or Cost product, or directly as a Primary tag on all telemetry.&quot;</em> and <em>&quot;AWS tag key names are transformed when forwarded: lowercased, whitespace converted to underscores, and characters that aren't digits, ASCII letters, dots, or underscores stripped.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws">Apply primary Grail tags across an example AWS estate (DT docs)</a> — <em>&quot;Cloud rules apply only to data that arrives through the cloud connection, so OneAgent on a cloud VM doesn't evaluate them.&quot;</em> and <em>&quot;A Lambda function doesn't load the ingest enrichment configuration&quot;</em></sub></li>

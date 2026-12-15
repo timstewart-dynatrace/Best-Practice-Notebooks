@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-06: Dashboards and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers building database monitoring dashboards and configuring alerting for database health. You will learn dashboard design patterns for database KPIs, how to create alert-ready queries for slow query detection, connection pool thresholds, error rate monitoring, and database-specific SLO definitions. These queries are designed to be directly usable in <strong>Dashboards (new)</strong> tiles and in DQL-based <strong>custom alerts (Davis anomaly detectors)</strong> routed through Workflows.</p>
@@ -443,13 +443,14 @@ fetch spans, from:-24h
 </tbody>
 </table>
 <p>The <strong>Starting point</strong> column is this series' recommendation, not a published Dynatrace value — tune each threshold against your own baseline before alerting on it. Thresholds carried over from homegrown scripts should likewise be revalidated rather than copied — e.g., scripts typically count <em>blocking</em> SPIDs while the extension metric counts <em>blocked</em> processes. The decision framework for migrating a script/Telegraf estate onto these signals is in <strong>FAQ-14</strong>.</p>
-<p>Log-space alert query — databases whose transaction log crossed 80% in the window:</p>
+<p>Metric alert query — fires when any database's transaction log crossed 80% in the window (add a split to name it):</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2">Microsoft SQL Server extension (DT docs)</a> — the <code>sql-server.*</code> metric keys, the <code>failed_jobs</code> / <code>current_jobs</code> log streams, and the feature sets that emit them.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Alert query: transaction logs above 80% utilization (SQL Server extension)
+// max, not avg: an average across databases hides one full log. To name the database, add by:{&lt;database dimension&gt;} — read it from the metric in your environment.
 // Notebook preview only: remove from:-24h when you paste this into the custom alert
-timeseries logUsedPct = avg(`sql-server.databases.log.percentUsed`), from:-24h
+timeseries logUsedPct = max(`sql-server.databases.log.percentUsed`), from:-24h
 | fieldsAdd worst = arrayMax(logUsedPct)
 | filter worst &gt; 80
 </code></pre>

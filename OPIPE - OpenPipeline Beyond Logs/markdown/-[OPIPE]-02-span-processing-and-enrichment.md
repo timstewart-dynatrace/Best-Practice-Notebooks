@@ -1,6 +1,6 @@
 # OPIPE-02: Span Processing & Enrichment
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Filtering, Enriching, and Routing Distributed Traces at Ingestion
 
@@ -130,7 +130,7 @@ Add business-meaningful attributes based on technical fields:
 | Condition | Enrichment Field | Value | Purpose |
 |-----------|-----------------|-------|--------|
 | `dt.service.name` starts with `"checkout"` | `business.domain` | `"commerce"` | Business domain tagging |
-| `matchesValue(k8s.namespace.name, {"prod", "prod-*", "*-prod"})` — your exact naming convention, not `"*prod*"`, which also matches `non-production` and `preprod` | `environment` | `"production"` | Environment classification |
+| `matchesValue(k8s.namespace.name, {"prod", "prod-*"})` — list your exact production namespaces; `"*prod*"` and `"*-prod"` also match `non-prod` and `pre-prod` | `environment` | `"production"` | Environment classification |
 | `http.response.status_code` >= 500 | `incident.severity` | `"high"` | Severity pre-classification |
 | `db.system` is not null | `span.category` | `"database"` | Span categorization |
 

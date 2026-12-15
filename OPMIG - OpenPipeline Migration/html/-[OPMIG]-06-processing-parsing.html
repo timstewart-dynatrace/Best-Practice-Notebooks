@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-06: Processing, Parsing &amp; Transformation</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -223,7 +223,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>💡 <strong>Best Practice:</strong> Order processors logically — mask first, drop second, then parse, then enrich with computed fields based on parsed values.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — <em>&quot;The sequence of stages is fixed for all pipelines and cannot be modified.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only&quot;</em>. See also: <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;The sequence of stages is fixed for all pipelines and cannot be modified.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only&quot;</em>.</sub></p>
 </blockquote>
 <hr />
 <p><a id="dql-processor-commands"></a></p>
@@ -722,7 +722,7 @@ parse content, &quot;DATA? 'File \&quot;' LD:file '\&quot;, line ' INT:line ', i
 fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;****-****-****-****&quot;)
 
 // Email addresses
-| fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+&quot;, replacement: &quot;***@***.***&quot;)
+| fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;***@***.***&quot;)
 
 // SSN (123-45-6789 → ***-**-****)
 | fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;***-**-****&quot;)
@@ -1035,28 +1035,28 @@ parse content, &quot;LD? '/api/v' INT '/' NSPACE:service_name&quot;
 <p><a id="validating-your-processing"></a></p>
 <h2>Validating Your Processing</h2>
 <p>After configuring processors, validate that parsing is working correctly.</p>
-<pre><code class="language-dql">// Check parsing success rate across all pipelines
+<pre><code class="language-dql">// Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 // loglevel and status are never null: a record with no detected level reads NONE
 fetch logs, from: now() - 1h
 | summarize {
     total = count(),
     with_loglevel = countIf(loglevel != &quot;NONE&quot;)
   }
-| fieldsAdd parsing_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
+| fieldsAdd level_detected_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
 </code></pre>
-<pre><code class="language-dql">// Parsing success rate by pipeline
+<pre><code class="language-dql">// Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 // A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {
     total = count(),
-    parsed = countIf(loglevel != &quot;NONE&quot;)
+    level_detected = countIf(loglevel != &quot;NONE&quot;)
   }, by: {dt.openpipeline.pipelines}
-| fieldsAdd parsing_rate = round((toDouble(parsed) / toDouble(total)) * 100, decimals: 1)
-| sort parsing_rate asc
+| fieldsAdd level_detected_rate = round((toDouble(level_detected) / toDouble(total)) * 100, decimals: 1)
+| sort level_detected_rate asc
 </code></pre>
-<pre><code class="language-dql">// Sample logs that failed parsing (no level detected: loglevel is NONE)
+<pre><code class="language-dql">// Sample logs with no detected level (loglevel is NONE): candidates for a level parse rule
 fetch logs, from: now() - 1h
 | filter loglevel == &quot;NONE&quot;
 | fields timestamp, log.source, dt.openpipeline.pipelines, content
@@ -1074,7 +1074,7 @@ fetch logs, from: now() - 1h
     with_request_id = countIf(isNotNull(request_id))
   }, by: {dt.openpipeline.pipelines}
 </code></pre>
-<pre><code class="language-dql">// Sample successfully parsed logs to verify field extraction
+<pre><code class="language-dql">// Sample logs with a detected level; check that the fields your processors parse are present on them
 fetch logs, from: now() - 1h
 | filter loglevel != &quot;NONE&quot;
 | limit 20

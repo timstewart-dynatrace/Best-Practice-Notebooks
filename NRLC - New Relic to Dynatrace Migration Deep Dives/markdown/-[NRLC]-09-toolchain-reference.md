@@ -1,6 +1,6 @@
 # NRLC-09: Toolchain Reference & End-to-End Runbook
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/14/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -447,19 +447,6 @@ jobs:
 The `TF_VAR_*` names match the variables in the `provider.tf` that `export-terraform` writes; if you replace that provider block with your own, use the provider's environment variables instead (`DYNATRACE_ENV_URL`, `DYNATRACE_API_TOKEN`, and `DT_CLIENT_ID` / `DT_CLIENT_SECRET` / `DT_ACCOUNT_ID` or `DYNATRACE_PLATFORM_TOKEN`). The secret names on the right are placeholders.
 
 > <sub>**Sources:** [Dynatrace provider — authentication (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"Define `DYNATRACE_ENV_URL` for the Dynatrace environment URL."*, [dynatrace_platform_slo resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"please define the environment variables `DT_CLIENT_ID`, `DT_CLIENT_SECRET`, `DT_ACCOUNT_ID`"*, [Monaco commands (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas), [SaaS Upgrade Assistant (DT docs)](https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant).</sub>
-
-### Translation in CI
-
-Run the compiler in CI to validate any committed DQL:
-
-```yaml
-      - run: npx nrql-translator validate --file ./queries.nrql
-      - run: |
-          if [[ $(jq '.confidence' result.json) == "LOW" ]]; then
-            echo "::error::LOW-confidence translation — manual review required"
-            exit 1
-          fi
-```
 
 ### Drift Detection
 

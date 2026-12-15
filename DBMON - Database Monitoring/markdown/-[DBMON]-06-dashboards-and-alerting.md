@@ -1,6 +1,6 @@
 # DBMON-06: Dashboards and Alerting
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -232,14 +232,15 @@ The alert queries above are span-based (caller-side). If the **Microsoft SQL Ser
 
 The **Starting point** column is this series' recommendation, not a published Dynatrace value — tune each threshold against your own baseline before alerting on it. Thresholds carried over from homegrown scripts should likewise be revalidated rather than copied — e.g., scripts typically count *blocking* SPIDs while the extension metric counts *blocked* processes. The decision framework for migrating a script/Telegraf estate onto these signals is in **FAQ-14**.
 
-Log-space alert query — databases whose transaction log crossed 80% in the window:
+Metric alert query — fires when any database's transaction log crossed 80% in the window (add a split to name it):
 
 > <sub>**Sources:** [Microsoft SQL Server extension (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/microsoft-sql-server-2) — the `sql-server.*` metric keys, the `failed_jobs` / `current_jobs` log streams, and the feature sets that emit them.</sub>
 
 ```dql
 // Alert query: transaction logs above 80% utilization (SQL Server extension)
+// max, not avg: an average across databases hides one full log. To name the database, add by:{<database dimension>} — read it from the metric in your environment.
 // Notebook preview only: remove from:-24h when you paste this into the custom alert
-timeseries logUsedPct = avg(`sql-server.databases.log.percentUsed`), from:-24h
+timeseries logUsedPct = max(`sql-server.databases.log.percentUsed`), from:-24h
 | fieldsAdd worst = arrayMax(logUsedPct)
 | filter worst > 80
 ```

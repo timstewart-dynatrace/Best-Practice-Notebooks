@@ -1,6 +1,6 @@
 # MOBL-09: Session Properties & Data Privacy
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 12/07/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -62,6 +62,8 @@ The Android SDK documents `int`, `long`, `double` and `string` values; report a 
 
 ### Setting Properties from the SDK
 
+> **Latest RUM (Experience Vitals frontends): allow each property first.** *"To prevent unconfigured properties from being dropped during ingest, you must allow each property."* **Experience Vitals > Overview > Mobile** → frontend → **Settings** → **Capture properties** → **Allowed API-reported properties** → **New property**. *"You can allow up to 200 API-reported properties per frontend."*
+
 Properties can be reported at any point during a session, and are sent with the next beacon.
 
 Values are reported **on a user action** -- *"The reported values must be part of a user action"* -- and are then converted into user action and session properties in the Dynatrace UI. There is no static `reportValue`.
@@ -90,7 +92,7 @@ action.leaveAction()
 
 > **Correction (09/28/2026).** Earlier revisions called `DTXAction.reportValue(...)` / `Dynatrace.reportValue(...)` statically. Both SDKs report values on an action instance.
 
-> <sub>**Sources:** [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"The reported values must be part of a user action."*, [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios).</sub>
+> <sub>**Sources:** [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android) — *"The reported values must be part of a user action."*, [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios), [Event and session properties (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/additional-configuration/event-and-session-properties) — *"To prevent unconfigured properties from being dropped during ingest, you must allow each property."*, *"You can allow up to 200 API-reported properties per frontend."*</sub>
 
 ### Where Mobile Properties Come From
 
@@ -233,7 +235,7 @@ OneAgent **persists** these preferences and applies them again when the app rest
 | Session replay | No | No | Yes (if enabled) |
 | Device context | Device metadata in a single event | Yes | Yes |
 
-> **Note:** Crash reporting has its own separate opt-in flag (`crashReportingOptedIn`) that works independently of the data collection level. A user can be at the "Performance" level with crash reporting enabled or disabled.
+> **Note:** Crash reporting has its own opt-in flag (`crashReportingOptedIn`) at the Performance and User Behavior levels. The docs don't state whether crashes are sent at Off; test on a device before relying on it.
 
 > <sub>**Sources:** [Configure RUM privacy for mobile (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/additional-configuration/configure-rum-privacy-mobile) — Off: *"No personal data but device metadata is sent in a single event; all identifiers are randomized on every launch."*; *"Business events are sent even when data collection is set to Off. To prevent sending business events in this case, check the data collection level before calling sendBizEvent and only send when the level is Performance or User behavior."*</sub>
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-00: Tenant Prerequisites — Minimum Setup Before Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Reference:</strong> 00 — Tenant Prerequisites | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Reference:</strong> 00 — Tenant Prerequisites | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> confirm the target Dynatrace tenant is in a fit state to receive a New Relic migration. This is the readiness gate before NR2DT-01 (Discover) begins.</p>
@@ -250,7 +250,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="access"></a></p>
 <h2>2. Access &amp; Tooling (Mandatory)</h2>
 <h3>2.1 Platform Tokens &amp; Scopes</h3>
-<p><strong>Recommended Approach:</strong> issue a single Platform Token for the migration tooling with the scope set listed in NR2DT REFERENCE.md § Required API Tokens. Platform Tokens are the recommended default; Classic API tokens are being phased out; OAuth clients are reserved for external system integrations or account-admin automation.</p>
+<p><strong>Recommended Approach:</strong> issue a single Platform Token for the migration tooling with every scope listed under <em>Recommended token scopes for a full migrate run</em> at the end of <code>migrate.py preflight</code> (§2.2). Platform tokens replace Classic access tokens: existing Classic tokens keep working, but new ones can't be created in Latest Dynatrace. For tooling that calls the Dynatrace API directly, the docs describe platform tokens as the user-friendly alternative to OAuth clients.</p>
 <p><strong>Consideration:</strong> missing scopes only surface mid-migration when a specific component fails to write. The <code>migrate.py preflight</code> check (§2.2) catches the major ones up front.</p>
 <pre><code class="language-bash">export DYNATRACE_API_TOKEN=&quot;dt0s16.....&quot;  # Platform Token
 export DYNATRACE_ENVIRONMENT_URL=&quot;https://&lt;env-id&gt;.live.dynatrace.com&quot;
@@ -276,7 +276,7 @@ export DYNATRACE_ENVIRONMENT_URL=&quot;https://&lt;env-id&gt;.live.dynatrace.com
 <p><strong>Consideration:</strong> <code>migrate.py</code> imports NR alert conditions as Davis anomaly detectors, whose <code>executionSettings.actor</code> must be a service-user UUID. When the variable is unset, both <code>preflight</code> and <code>migrate</code> print a warning and the detectors fail to import, so Wave 3 fails on its first run.</p>
 <p><strong>Where covered:</strong> NR2DT-05 § Wave 3</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection app (DT docs)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py">migrate.py @ 78cbfce (tool repo, GitHub)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py">config/settings.py @ 78cbfce (tool repo, GitHub)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/.env.example">.env.example @ 78cbfce (tool repo, GitHub)</a>, read 10/05/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;Platform tokens replace Classic access tokens.&quot;</em> and <em>&quot;Platform tokens are a user-friendly alternative to OAuth clients and are suited for processes and applications that integrate directly with the Dynatrace API.&quot;</em> (read 12/10/2026), <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app">Anomaly Detection app (DT docs)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py">migrate.py @ 78cbfce (tool repo, GitHub)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py">config/settings.py @ 78cbfce (tool repo, GitHub)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/.env.example">.env.example @ 78cbfce (tool repo, GitHub)</a>, read 10/05/2026.</sub></p>
 </blockquote>
 <p><a id="telemetry"></a></p>
 <h2>3. Telemetry Infrastructure (Mandatory)</h2>

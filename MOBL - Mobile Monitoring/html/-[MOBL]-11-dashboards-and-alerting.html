@@ -422,8 +422,8 @@ fetch user.sessions, from:-7d
 <tbody>
 <tr>
 <td><strong>High Crash Rate</strong></td>
-<td>Crash count per hour</td>
-<td>&gt; 10 crashes in a sliding 1-hour window</td>
+<td>Crash count per minute</td>
+<td>Static threshold on crashes per minute, tuned to your baseline</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -459,7 +459,7 @@ fetch user.events, from:-2h
 | filter characteristics.has_crash
 | makeTimeseries crashes = count(default: 0), by:{frontend.name}, interval:1m
 </code></pre>
-<p>Set the static threshold (for example, above 10 crashes per hour, expressed per 1-minute interval, the interval the custom-alert guide recommends) and the event template in the detector. Confirm in the detector preview that the query is accepted as a source before relying on it. AIOPS-02 §4 walks through the analyzer, tuning and event-template settings, and ALERT-02 covers choosing between mechanisms.</p>
+<p>Set the static threshold in crashes per minute (the query's unit, at the 1-minute interval the custom-alert guide recommends) and the event template in the detector. Confirm in the detector preview that the query is accepted as a source before relying on it. AIOPS-02 §4 walks through the analyzer, tuning and event-template settings, and ALERT-02 covers choosing between mechanisms.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice">anomaly-detection-dql-best-practice (DT docs)</a> — <em>&quot;Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query&quot;</em> and <em>&quot;When you use the timeseries or makeTimeseries command, we highly recommend using interval: 1m . Otherwise, the custom alert might not work.&quot;</em></sub></p>
 </blockquote>

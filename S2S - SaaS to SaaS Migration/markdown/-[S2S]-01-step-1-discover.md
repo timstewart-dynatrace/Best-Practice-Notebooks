@@ -1,6 +1,6 @@
 # S2S-01: Step 1 — Discover: Migration Scenarios and Inventory
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 The first step in any SaaS-to-SaaS migration is understanding *why* you are migrating between tenants, inventorying what you have, and confirming what migrates automatically versus what requires manual effort. This notebook guides you through discovery, scenario identification, and tool selection.
 
@@ -48,11 +48,11 @@ The first step in any SaaS-to-SaaS migration is understanding *why* you are migr
 ![S2S Migration Overview](images/01-migration-overview.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Phase | Steps | Focus |
-|-------|-------|-------|
-| Plan | 1. Discover, 2. Strategize, 3. Design | Understand scope, select approach, architect target |
-| Upgrade | 4. Prepare, 5. Execute, 6. Integrate | Export config, migrate agents, reconnect integrations |
-| Run | 7. Expand, 8. Enable, 9. Optimize | Scale coverage, activate features, tune performance |
+| Diagram part | What it shows |
+|--------------|---------------|
+| Migration flow | Source SaaS tenant → **Export** (Monaco download, Terraform export) → **Transform** (entity ID remap, config adjust, URL/token update) → **Import** (Monaco deploy, Terraform apply, validation) → target SaaS tenant |
+| Automation split (community heuristic, not measured) | About 90% of configuration automated via Terraform/Monaco: dashboards, alerting, SLOs, policies, workflows. About 10% manual remainder, which takes most of the effort: agent tokens, OAuth clients |
+| Configuration-as-code pipeline | Existing environment → bulk extract → adapt config → deploy to target → new environment |
 For environments where SVG doesn't render
 -->
 

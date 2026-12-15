@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-03: Android SDK Setup (Kotlin &amp; Jetpack Compose)</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook walks through setting up Dynatrace Mobile RUM (Real User Monitoring) for Android applications using the Gradle plugin. It covers both traditional View-based architectures and modern Jetpack Compose UIs, including auto-instrumentation, manual action tracking, and data verification via DQL.</p>
@@ -179,11 +179,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Minimum versions</strong></td>
-<td>Android API level 23, Gradle 8.0, Android Gradle Plugin 8.1.1, Java 17, Kotlin 2.1.0 (an Android Studio release that supports AGP 8.1.1+); Kotlin Gradle plugin 2.2 from OneAgent for Mobile 8.351 (note below)</td>
+<td>Android API level 23, Gradle 8.0, Android Gradle Plugin 8.1.1, Java 17, Kotlin Gradle plugin 2.2.10 (support page, read 12/15/2026; the 8.351 release note gives 2.2)</td>
 </tr>
 <tr>
 <td><strong>Jetpack Compose</strong></td>
-<td>1.4 – 1.10; OneAgent for Mobile 8.351 adds 1.12 (note below)</td>
+<td>1.4 – 1.12 (1.12 from OneAgent for Mobile 8.351)</td>
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
@@ -196,10 +196,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>OneAgent for Mobile 8.351 (published 10/27/2026, staged rollout from 11/18/2026 — check which agent version your build pulls in).</strong> Breaking change: <em>&quot;OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2. Projects using older Kotlin compiler versions must update their Kotlin Gradle plugin to 2.2 or higher.&quot;</em> The same release adds that the Dynatrace Android Gradle plugin <em>&quot;now supports auto-instrumentation for Jetpack Compose version 1.12&quot;</em>. The support page still lists Kotlin 2.1.0 and Compose 1.4 – 1.10 (read 11/11/2026); until you move to 8.351, those remain the minimums for the agent version you build with.</p>
+<p><strong>OneAgent for Mobile 8.351 (published 10/27/2026, staged rollout from 11/18/2026 — check which agent version your build pulls in).</strong> Breaking change: <em>&quot;OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2. Projects using older Kotlin compiler versions must update their Kotlin Gradle plugin to 2.2 or higher.&quot;</em> The same release adds that the Dynatrace Android Gradle plugin <em>&quot;now supports auto-instrumentation for Jetpack Compose version 1.12&quot;</em>. The support page now lists Kotlin Gradle plugin 2.2.10 and Compose 1.4 – 1.12 (read 12/15/2026). Builds on agents before 8.351 were documented against Kotlin 2.1.0 until the page changed; if you stay on such an agent, verify your toolchain against its release notes.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-02-support-and-limitations">Support and limitations — Android (DT docs)</a> — <em>&quot;Android API level 23 Gradle 8.0 Android Gradle Plugin 8.1.1 Java 17 Kotlin 2.1.0 Jetpack Compose 1.4 - 1.10&quot;</em> (minimum versions, read 11/11/2026); <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — <em>&quot;OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2.&quot;</em>, <em>&quot;The Dynatrace Android Gradle plugin now supports auto-instrumentation for Jetpack Compose version 1.12.&quot;</em>, read 11/11/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-02-support-and-limitations">Support and limitations — Android (DT docs)</a> — <em>&quot;Android API level 23 Gradle 8.0 Android Gradle Plugin 8.1.1 Java 17 Kotlin Gradle plugin 2.2.10&quot;</em>, <em>&quot;Jetpack Compose 1.4 - 1.12&quot;</em> (minimum versions, read 12/15/2026); <a href="https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — <em>&quot;OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2.&quot;</em>, <em>&quot;The Dynatrace Android Gradle plugin now supports auto-instrumentation for Jetpack Compose version 1.12.&quot;</em>, read 11/11/2026.</sub></p>
 </blockquote>
 <p><a id="creating-mobile-app"></a></p>
 <h2>1. Creating a Mobile App in Dynatrace</h2>

@@ -175,13 +175,15 @@ fetch dt.davis.events, from:-30d
 | sort day asc
 ```
 
-**Correlation coverage.** The share of non-informational Davis events attached to something more specific than the environment entity. The docs ask for `dt.smartscape_source.id` to be an existing entity ID so that the correlation engine can resolve the entity; they do not describe what happens to an event without one. The data shows what to watch: an event attached only to the environment has nothing but the environment to be grouped on, and a problem built from them points no responder at the thing that broke (ALERT-02 §3). Measure the attachment itself, not whether `dt.smartscape_source.id` is present. On the same tenant over 7 days, 88% of events without that field were still attached to a real entity, and one cloud integration's events carried a source yet were attached to the environment alone. Over 30 days to 12/05/2026 the daily share below ranged from 14% to 76%:
+**Correlation coverage.** The share of non-informational Davis events attached to something more specific than the environment entity. The docs ask for `dt.smartscape_source.id` to be an existing entity ID so that the correlation engine can resolve the entity; they do not describe what happens to an event without one. The data shows what to watch: an event attached only to the environment has nothing but the environment to be grouped on, and a problem built from them points no responder at the thing that broke (ALERT-02 §3). Measure the attachment itself, not whether `dt.smartscape_source.id` is present. On the same tenant over 7 days to 12/15/2026, 65% of events without that field were still attached to a real entity, and one cloud integration's events carried a source yet were attached to the environment alone. Over 30 days to 12/15/2026 the daily share below ranged from 33% to 78%.
+
+`affected_entity_ids` is deprecated in favor of `smartscape.affected_entities` ([upgrade guide: alert notification (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification)). The query below still uses it because it is populated on every Davis event. Events from some cloud integrations carry an entity only in the Smartscape field, so this KPI can read low for them:
 
 ```dql
 // Correlation coverage — share of non-informational Davis events attached to something
 // other than the environment entity alone, trended daily.
-// affected_entity_ids is populated on every Davis event; smartscape.affected_entities was
-// present on fewer than half of them. Validated 12/05/2026: 31 daily values, 14.4-75.9%,
+// affected_entity_ids is deprecated but populated on every Davis event;
+// smartscape.affected_entities is not. Validated 12/15/2026: 31 daily values, 32.6-78.2%,
 // no notifications.
 fetch dt.davis.events, from:-30d
 | filter not(in(event.category, {"INFO","WARNING"}))

@@ -1,6 +1,6 @@
 # AUTOM-02: Settings API
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/10/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/12/2026
 
 The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.
 
@@ -123,7 +123,7 @@ Dynatrace also documents a Settings API on the platform API surface, at `https:/
 
 It is not a drop-in replacement for the `/api/v2/settings` calls in this notebook. `POST /platform/settings/v1/objects` takes **one** object per request, not a list, and its dry-run parameter is spelled `validate-only=true` rather than `validateOnly=true`. The examples here stay on the environment API v2 paths: their reference pages carry no deprecation notice (checked 11/11/2026), so moving existing automation is a choice rather than a deadline. A Dynatrace app should call the `@dynatrace-sdk/client-settings` SDK client rather than either REST API; the platform reference says *"This REST reference is for external and automation use."*
 
-> <sub>**Sources:** [Settings API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-settings-v1), [Create a settings object (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-settings-v1/objects-post) — *"To execute this request, you need a platform token or OAuth access token with settings:objects:write scope."*</sub>
+> <sub>**Sources:** [Settings API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-settings-v1), [Create a settings object (DT docs)](https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post) — *"To execute this request, you need a platform token or OAuth access token with settings:objects:write scope."*</sub>
 
 ### Core Endpoints
 

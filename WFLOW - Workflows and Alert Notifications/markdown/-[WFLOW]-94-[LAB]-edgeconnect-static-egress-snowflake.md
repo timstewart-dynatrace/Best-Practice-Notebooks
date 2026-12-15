@@ -1,6 +1,6 @@
 # WFLOW-94 LAB: Static Egress IP for Workflow Connectors — EdgeConnect on AWS ECS (Snowflake)
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Reference:** 94 — EdgeConnect Static Egress LAB | **Created:** July 2026 | **Last Updated:** 12/09/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Reference:** 94 — EdgeConnect Static Egress LAB | **Created:** July 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -42,9 +42,9 @@ The worked example is the **Snowflake for Workflows** connector against a Snowfl
 | **Snowflake Account** | `SECURITYADMIN`/`ACCOUNTADMIN` (or delegated roles) to create a service user, network rule, and network policy |
 | **Tooling** | Terraform ≥ 1.5 for the AWS samples; SnowSQL (or a worksheet) for the Snowflake SQL |
 
-> **Note on EdgeConnect version:** run the latest EdgeConnect release — **1.811.4** (10/22/2026) at the time of writing — and never older than **1.724.3**. The June 2026 release fixed a vulnerability where *"secrets could be leaked in HTTP error messages"* — relevant here because EdgeConnect carries authenticated Snowflake traffic. 1.811.4 updates the CA root certificates EdgeConnect trusts. Each release is supported for 12 months, so a pinned version also has an end date.
+> **Note on EdgeConnect version:** run the latest EdgeConnect release — **1.835.2** (12/14/2026) at the time of writing — and never older than **1.724.3**. The June 2026 release fixed a vulnerability where *"secrets could be leaked in HTTP error messages"* — relevant here because EdgeConnect carries authenticated Snowflake traffic. 1.811.4 updates the CA root certificates EdgeConnect trusts. Each release is supported for 12 months, so a pinned version also has an end date.
 >
-> <sub>**Sources:** [EdgeConnect 1.811.4 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/edgeconnect/edgeconnect-release-notes-1-811-4) — *"EdgeConnect now includes updated CA root certificates to address the eMudhra certificate private key issue."*; [EdgeConnect release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/edgeconnect) — *"Support for each version of EdgeConnect ends 12 months after its release."*; [EdgeConnect 1.724.3 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/edgeconnect/edgeconnect-release-notes-1-724-3) — *"Fixed an issue where secrets could be leaked in HTTP error messages."*; [EdgeConnect reference (DT docs)](https://docs.dynatrace.com/docs/ingest-from/edgeconnect/reference) — *"ALLOW app-engine:edge-connects:write, oauth2:clients:manage WHERE oauth2:scopes = "app-engine:edge-connects:connect";"*; [Set up Snowflake (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/snowflake/snowflake-workflows-setup) — *"To store bizevents, ensure that the actor has the storage:buckets:read and storage:events:write permissions."*. **Derived:** running the latest release follows from the 12-month support window and the 1.724.3 security fix.</sub>
+> <sub>**Sources:** [EdgeConnect 1.835.2 release notes (DT docs)](https://docs.dynatrace.com/latest/news/edgeconnect/version-1-835-2) — *"Release date: December 14, 2026"*; [EdgeConnect 1.811.4 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/edgeconnect/edgeconnect-release-notes-1-811-4) — *"EdgeConnect now includes updated CA root certificates to address the eMudhra certificate private key issue."*; [EdgeConnect release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/edgeconnect) — *"Support for each version of EdgeConnect ends 12 months after its release."*; [EdgeConnect 1.724.3 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/edgeconnect/edgeconnect-release-notes-1-724-3) — *"Fixed an issue where secrets could be leaked in HTTP error messages."*; [EdgeConnect reference (DT docs)](https://docs.dynatrace.com/docs/ingest-from/edgeconnect/reference) — *"ALLOW app-engine:edge-connects:write, oauth2:clients:manage WHERE oauth2:scopes = "app-engine:edge-connects:connect";"*; [Set up Snowflake (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/snowflake/snowflake-workflows-setup) — *"To store bizevents, ensure that the actor has the storage:buckets:read and storage:events:write permissions."*. **Derived:** running the latest release follows from the 12-month support window and the 1.724.3 security fix.</sub>
 
 <a id="the-problem"></a>
 ## 2. The Problem: Shared Egress vs IP Allow-Lists
@@ -235,7 +235,7 @@ Notes:
 
 EdgeConnect is configured entirely through environment variables; the OAuth credentials are injected from Secrets Manager. `assign_public_ip` stays **false** — a public task IP would bypass the NAT and break the allow-list.
 
-**Pin the image version.** `dynatrace/edgeconnect:latest` makes rollbacks and change control impossible and can silently change behavior under you; pin the latest released version (1.811.4 here; never below 1.724.3, the June 2026 security fix), check the EdgeConnect release notes regularly, and bump it deliberately.
+**Pin the image version.** `dynatrace/edgeconnect:latest` makes rollbacks and change control impossible and can silently change behavior under you; pin the latest released version (1.835.2 here; never below 1.724.3, the June 2026 security fix), check the EdgeConnect release notes regularly, and bump it deliberately.
 
 ```json
 {
@@ -248,7 +248,7 @@ EdgeConnect is configured entirely through environment variables; the OAuth cred
   "containerDefinitions": [
     {
       "name": "edgeconnect",
-      "image": "dynatrace/edgeconnect:1.811.4",
+      "image": "dynatrace/edgeconnect:1.835.2",
       "essential": true,
       "environment": [
         { "name": "EDGE_CONNECT_NAME",

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-02: SQL Database Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook focuses on monitoring relational SQL databases with Dynatrace. You will learn how to analyze query performance for PostgreSQL, MySQL, Microsoft SQL Server, and Oracle databases. We cover slow query detection, operation-level breakdowns, connection monitoring, and response time analysis using distributed trace spans.</p>
@@ -487,7 +487,8 @@ fetch spans, from:-6h
 // returning 0 while `startsWith(metric.key, &quot;dt.host.&quot;)` returns rows means
 // the discovery surface works and the extension simply is not there.
 // (`metrics` takes `from:` with NO leading comma, and caps discovery at 10 days.)
-timeseries blocked = avg(`sql-server.general.processesBlocked`), from:-24h
+// max, not avg: an average across instances hides one blocked instance. To name the instance, add by:{&lt;instance dimension&gt;} — read it from the metric in your environment.
+timeseries blocked = max(`sql-server.general.processesBlocked`), from:-24h
 </code></pre>
 <pre><code class="language-dql">// Always On availability-group sync health — extension Always On feature set
 // (point the Always On monitoring configuration at the primary replica)

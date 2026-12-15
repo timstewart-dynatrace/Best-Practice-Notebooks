@@ -241,10 +241,9 @@ The docs name host tags for each of these: *"OneAgent host tags: Add dt.security
 
 > <sub>**Sources:** [Configure security context (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-security-context), [Configure cost allocation (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-cost-allocation).</sub>
 
-> **Restart Requirements:**
-> - **Logs**: No application restart needed — OneAgent log module auto-enriches after its own restart
-> - **Spans**: Application restart **required** to apply enrichment to traces
-> - **Metrics**: OneAgent restart applies automatically
+> **When a change takes effect:** The host-tag and `DT_TAGS` documentation doesn't say when a changed value reaches logs, spans or metrics. For Ingest enrichment configuration rules, it says *"No agent restart is needed. Rules take effect on the next agent enrichment refresh cycle."* After you change a host tag or `DT_TAGS`, filter recent records for the new value before you rely on it, for example `fetch logs, from:-15m | filter primary_tags.team == "<new-value>" | summarize n = count()`, then the same with `fetch spans`. The coverage audit in §9 shows only whether a field is present, not which value it holds, and it doesn't check `primary_tags.*` or `dt.cost.*`.
+>
+> <sub>**Sources:** [Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent), as quoted.</sub>
 
 ### Verify Enrichment Coverage
 

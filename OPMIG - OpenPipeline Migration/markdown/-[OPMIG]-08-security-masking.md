@@ -1,6 +1,6 @@
 # OPMIG-08: Security, Masking & Compliance
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 8 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ---
 
@@ -76,7 +76,7 @@ Masking at capture is not limited to OneAgent. *"If you send logs to Dynatrace u
 | **Before storage** | Compliance-safe from the start |
 | **Before extraction** | Metrics/events don't contain PII |
 
-> <sub>**Sources:** [Data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — *"After data is ingested (and optionally pre-processed), it's routed to pipelines."*, *"Fields that you extract or restructure during pre-processing are available for routing matching conditions"*, *"Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes."*; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"The processor order in the stage; each processor output becomes the input for the next one."* **Derived:** masking in pre-processing combines *"You add processors and they run in the order you list them"* (Data flow) with the routing-conditions quote. See also: [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing); [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines).</sub>
+> <sub>**Sources:** [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing) — *"After data is ingested (and optionally pre-processed), it's routed to pipelines."*; [Data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — *"Fields that you extract or restructure during pre-processing are available for routing matching conditions"*, *"Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"The processor order in the stage; each processor output becomes the input for the next one."* **Derived:** masking in pre-processing combines *"You add processors and they run in the order you list them"* (Data flow) with the routing-conditions quote.</sub>
 
 ---
 
@@ -151,7 +151,7 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A
 
 **DPL Pattern:**
 ```text
-[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+
+[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*
 ```
 
 **Matches:**
@@ -162,13 +162,15 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A
 **Masking Processor (DQL):**
 ```dql
 // Name: Mask Emails · Matching condition: true
-fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "[EMAIL_REDACTED]")
-| fieldsAdd message = replacePattern(message, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "[EMAIL_REDACTED]")
+fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*", replacement: "[EMAIL_REDACTED]")
+| fieldsAdd message = replacePattern(message, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*", replacement: "[EMAIL_REDACTED]")
 ```
 
 > **Note:** the domain class includes `.`, so a sentence-final period is absorbed into the
 > match (`mail x@y.io.` → `mail [EMAIL_REDACTED]`). That over-masks by one character rather
 > than under-masking — the safe direction for PII.
+>
+> The domain must contain a dot followed by a letter, so `name@version` package strings (`lodash@4.17.21`) and `Class@hash` object identities (`com.foo.Bar@1a2b3c`) are left intact. The trade-off: an address at a bare host (`root@localhost`) is not masked. If your logs carry those, keep a looser domain class such as `'@' [a-zA-Z0-9.-]+` and accept that it also rewrites version and hash tokens (verified 12/15/2026 with `data record(...)`).
 
 ### IP Addresses
 
@@ -262,7 +264,7 @@ fieldsAdd content = replacePattern(content, "'password=' [^& \\t\\r\\n]+", repla
 ```dql
 // Apply multiple masks in sequence
 fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "[CC_REDACTED]")
-| fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "[EMAIL_REDACTED]")
+| fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*", replacement: "[EMAIL_REDACTED]")
 | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]", replacement: "[IP_REDACTED]")
 ```
 
@@ -299,7 +301,7 @@ fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A
 
 ```dql
 // Mask emails
-fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "[PII_REDACTED]")
+fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*", replacement: "[PII_REDACTED]")
 // Mask IP addresses
 | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]", replacement: "[IP_REDACTED]")
 // Mask user IDs
@@ -335,9 +337,9 @@ fieldsAdd content = replacePattern(content, "'patientId=' NSPACE", replacement: 
 
 ```dql
 // Mask passwords. DPL literals are case-sensitive, so list each casing; <<(…) keeps the key name
-fieldsAdd content = replacePattern(content, "<<(('password' | 'PASSWORD' | 'Password' | 'passwd' | 'pwd') '=') NSPACE", replacement: "[REDACTED]")
+fieldsAdd content = replacePattern(content, "<<(('password' | 'PASSWORD' | 'Password' | 'passwd' | 'pwd') ' '{0,2} [:=] ' '{0,2}) NSPACE", replacement: "[REDACTED]")
 // Mask API keys and tokens (token= also covers access_token=)
-| fieldsAdd content = replacePattern(content, "<<(('api_key' | 'API_KEY' | 'apiKey' | 'apikey' | 'APIKEY' | 'token' | 'TOKEN') '=') NSPACE", replacement: "[REDACTED]")
+| fieldsAdd content = replacePattern(content, "<<(('api_key' | 'API_KEY' | 'apiKey' | 'apikey' | 'APIKEY' | 'token' | 'TOKEN') ' '{0,2} [:=] ' '{0,2}) NSPACE", replacement: "[REDACTED]")
 // Mask JSON-quoted secrets: "password":"…", "api_key": "…"
 | fieldsAdd content = replacePattern(content, "<<('\"' ('password' | 'passwd' | 'api_key' | 'apiKey' | 'apikey' | 'token' | 'secret') '\"' ' '* ':' ' '* '\"') [^\"]+", replacement: "[REDACTED]")
 // Mask tokens
@@ -400,7 +402,7 @@ fetch logs, from: now() - 24h
 // Check for any remaining email addresses — if masking works, this returns 0 rows.
 // Uses the same DPL pattern as the masking processor, so it finds any address, not a fixed domain list.
 fetch logs, from: now() - 24h
-| filter replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "") != content
+| filter replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*", replacement: "") != content
 | fields timestamp, log.source, dt.openpipeline.pipelines
 | limit 10
 ```
@@ -544,8 +546,8 @@ fieldsAdd content = replacePattern(content, "<<(('cvv' | 'CVV' | 'Cvv' | 'cvc' |
 
 **Masking Processor 3: Emails** (DQL processor, matching condition `true`)
 ```dql
-fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "[EMAIL_REDACTED]")
-| fieldsAdd customer_email = replacePattern(customer_email, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "[EMAIL_REDACTED]")
+fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*", replacement: "[EMAIL_REDACTED]")
+| fieldsAdd customer_email = replacePattern(customer_email, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*", replacement: "[EMAIL_REDACTED]")
 ```
 
 **Masking Processor 4: IP Addresses** (DQL processor, matching condition `true`)

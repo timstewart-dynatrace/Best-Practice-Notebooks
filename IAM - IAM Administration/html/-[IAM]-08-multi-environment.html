@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-08: Multi-Environment IAM</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Scaling IAM Across Multiple Environments</h2>
 <p>Enterprise organizations typically have multiple Dynatrace environments (development, staging, production). This notebook covers strategies for managing IAM consistently across environments while maintaining security boundaries.</p>
@@ -832,7 +832,7 @@ Usage Steps:
 </table>
 <h3>Tenant Isolation Checklist</h3>
 <pre><code>□ Data cannot be accessed across tenants
-□ Users cannot see other tenants exist
+□ Customer users hold no account-level permissions
 □ Configuration cannot impact other tenants
 □ Audit logs are tenant-specific
 □ Billing is tenant-specific
@@ -868,6 +868,9 @@ Usage Steps:
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p>Account Management can't be scoped to one environment: <em>&quot;…visibility is granted across clusters and environments.&quot;</em> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/account-management-permissions">Account Management permissions (DT docs)</a>) A customer admin scoped to their environment therefore gets environment-level policies only; user and group administration stays with the MSP, or needs a separate account (Multi-Tenant Architecture, above).</p>
+</blockquote>
 <p><a id="monitoring-multi-environment-iam"></a></p>
 <h2>Monitoring Multi-Environment IAM</h2>
 <p>Query patterns for multi-environment oversight. Run these in each environment — audit events are recorded per environment, so there is no cross-environment audit query. Account-level changes are in the account audit log (Account Management &gt; Settings &gt; Audit log).</p>

@@ -1,6 +1,6 @@
 # FAQ-02: Tagging — Sources, Standards, and Strategy
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 02 — Tagging Sources, Standards, and Strategy | **Created:** May 2026 | **Last Updated:** 12/09/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 02 — Tagging Sources, Standards, and Strategy | **Created:** May 2026 | **Last Updated:** 12/15/2026
 
 > **Applies to: Dynatrace SaaS.** Written for the latest Dynatrace (Grail, OpenPipeline, primary tags).
 
@@ -434,7 +434,7 @@ Cloud-provider tags are the source of record for cost-allocation, compliance, an
 | Region / zone | `gcp.region`, `gcp.zone` | Programmatic codes |
 | Resource name | `gcp.resource.name` | From OneAgent 1.349, written by default onto OneAgent data from the resource it runs on — the Google Cloud counterpart of `aws.arn` |
 
-**GCP integration path:** the classic GCP integration for now — the Clouds app's new connection for GCP *"will follow soon"*.
+**GCP integration path:** the Clouds app's GCP connection is generally available (*"GCP Cloud Platform Monitoring is now generally available."*, 10/29/2026); start new onboarding there once it has reached your tenant. Existing `dynatrace-gcp-monitor` deployments keep working while you move; its README: *"This integration is in maintenance mode. A new GCP poller is under active development."*
 
 ### Cross-Cloud Tag Naming Drift — A Concrete Problem
 
@@ -453,6 +453,8 @@ The tag keys differ by provider (`CostCenter`, `costCenter`, `cost_center`). The
 
 > <sub>**Sources:**</sub>
 > - <sub>[Clouds app (DT docs)](https://docs.dynatrace.com/docs/shortlink/clouds-app) — *"New cloud connections (AWS, Azure, Google Cloud)"* (read 11/27/2026)</sub>
+> - <sub>[GCP Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/gcp-onboarding) — *"GCP Cloud Platform Monitoring is now generally available."* (page changelog, 10/29/2026)</sub>
+> - <sub>[dynatrace-gcp-monitor (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-gcp-monitor) — *"This integration is in maintenance mode. A new GCP poller is under active development."*</sub>
 > - <sub>[Central enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment) — the `AWS tag` / `GCP label` / `GCP tag` / `Azure tag` rule types and the `aws.tags.<key>`, `gcp.labels.<key>`, `gcp.tags.<key>`, `azure.tags.<key>` attributes they write</sub>
 > - <sub>[Enrich AWS telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-aws) — *"OneAgent reads those tags from the AWS instance metadata and enriches them as Security context, Cost center, or Cost product, or directly as a Primary tag on all telemetry."* and *"AWS tag key names are transformed when forwarded: lowercased, whitespace converted to underscores, and characters that aren't digits, ASCII letters, dots, or underscores stripped."*</sub>
 > - <sub>[Apply primary Grail tags across an example AWS estate (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws) — *"Cloud rules apply only to data that arrives through the cloud connection, so OneAgent on a cloud VM doesn't evaluate them."* and *"A Lambda function doesn't load the ingest enrichment configuration"*</sub>

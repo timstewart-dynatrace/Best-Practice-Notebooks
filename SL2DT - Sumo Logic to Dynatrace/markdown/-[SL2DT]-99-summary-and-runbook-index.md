@@ -1,6 +1,6 @@
 # SL2DT-99: Summary & Runbook Index
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 11 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 11 of 11 | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -176,6 +176,8 @@ fetch logs, from:-1h
 fetch logs, from:-1h
 | filter sumo.source_category == "prod/api"
 | parse content, "LD? 'latency=' INT:latency"
+// adjust 'path=' to your log layout (Sumo's `by path` used a field extracted outside the query, e.g. by a Field Extraction Rule)
+| parse content, "LD? 'path=' NSPACE:http.path"
 | summarize {
     p50 = percentile(latency, 50),
     p95 = percentile(latency, 95),

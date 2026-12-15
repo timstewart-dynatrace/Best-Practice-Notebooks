@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-07: Logs, Tags &amp; Drop Rules</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The cost-optimization layer of the migration. NR's flat retention and ingest-time drop rules become DT's tiered Grail buckets, OpenPipeline filters, and entity tags. This deep dive covers log forwarding patterns, drop rule conversion, log parsing rule (Grok→DPL) translation, and tag taxonomy migration.</p>
@@ -312,7 +312,7 @@ matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;front
 <p>Tested with <code>data record(content = &quot;…&quot;) | parse content, &quot;…&quot;</code> on <code>10.0.0.1 - 123 2026-10-05T12:00:00.123Z</code>, <code>10.0.0.1 - 123.5 2026-10-05T12:00:00.004Z</code> and <code>api.example.com - 123 2026-10-05T12:00:00.123Z</code> — all three parse (10/05/2026). The literal translation <code>IPADDR:client_ip ' - ' INT:response_ms ' ' TIMESTAMP('yyyy-MM-dd''T''HH:mm:ss.SSS'):ts</code> returns null on all three: <code>IPADDR</code> rejects host names (Grok <code>IPORHOST</code> accepts them), <code>INT</code> rejects decimals (Grok <code>NUMBER</code> accepts them), and the timestamp format does not cover the trailing <code>Z</code>. The <code>.SSSZ</code> timestamp matcher in the converted pattern needs exactly three fraction digits: on <code>10.0.0.1 - 123 2026-10-05T12:00:00.123456Z</code> and <code>10.0.0.1 - 123 2026-10-05T12:00:00Z</code> every field is null (12/04/2026). The §3 table gives a pattern for mixed fractions.</p>
 <h3>Tag rule (NR entity tag → OpenPipeline enrichment)</h3>
 <pre><code class="language-yaml"># OpenPipeline enrichment that adds environment attribute to ingested logs
-matcher: matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;, &quot;*-prod&quot;})   # not &quot;*prod*&quot;: it also matches non-production and preprod
+matcher: matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;})   # list your exact production namespaces; &quot;*prod*&quot; and &quot;*-prod&quot; also match non-prod and pre-prod
 field: environment
 value: prod
 </code></pre>
@@ -490,7 +490,7 @@ matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;front
 <p><em>(Note: Gen2 entity tags and auto-tagging rules still exist, but the canonical Gen3 pattern enriches data at ingest so the attribute is queryable in DQL and can drive bucket routing or <code>dt.security_context</code>, which IAM conditions can scope. The attribute itself is not an IAM condition.)</em></p>
 <p><strong>Recommended approach:</strong> convert NR tags to <strong>OpenPipeline enrichment rules</strong>. New ingested data automatically receives the attribute as it lands in Grail, so DQL queries and IAM bucket-scoping work without depending on Gen2 entity tagging.</p>
 <pre><code class="language-yaml"># OpenPipeline enrichment example
-matcher: matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;, &quot;*-prod&quot;})   # not &quot;*prod*&quot;: it also matches non-production and preprod
+matcher: matchesValue(k8s.namespace.name, {&quot;prod&quot;, &quot;prod-*&quot;})   # list your exact production namespaces; &quot;*prod*&quot; and &quot;*-prod&quot; also match non-prod and pre-prod
 field: environment
 value: prod
 </code></pre>

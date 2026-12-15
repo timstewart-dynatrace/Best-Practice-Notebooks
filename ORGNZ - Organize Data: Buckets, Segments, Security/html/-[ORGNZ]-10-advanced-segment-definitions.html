@@ -566,12 +566,8 @@ applied to ordinary queries.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/tags-security-context">Configure security context (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/tags/tags-cost-allocation">Configure cost allocation (DT docs)</a>.</sub></p>
 </blockquote>
 <blockquote>
-<p><strong>Restart Requirements:</strong></p>
-<ul>
-<li><strong>Logs</strong>: No application restart needed — OneAgent log module auto-enriches after its own restart</li>
-<li><strong>Spans</strong>: Application restart <strong>required</strong> to apply enrichment to traces</li>
-<li><strong>Metrics</strong>: OneAgent restart applies automatically</li>
-</ul>
+<p><strong>When a change takes effect:</strong> The host-tag and <code>DT_TAGS</code> documentation doesn't say when a changed value reaches logs, spans or metrics. For Ingest enrichment configuration rules, it says <em>&quot;No agent restart is needed. Rules take effect on the next agent enrichment refresh cycle.&quot;</em> After you change a host tag or <code>DT_TAGS</code>, filter recent records for the new value before you rely on it, for example <code>fetch logs, from:-15m | filter primary_tags.team == &quot;&lt;new-value&gt;&quot; | summarize n = count()</code>, then the same with <code>fetch spans</code>. The coverage audit in §9 shows only whether a field is present, not which value it holds, and it doesn't check <code>primary_tags.*</code> or <code>dt.cost.*</code>.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent">Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)</a>, as quoted.</sub></p>
 </blockquote>
 <h3>Verify Enrichment Coverage</h3>
 <p>Before building segments, verify that the fields you plan to filter on actually exist on your signal data. Fields with 0% coverage need enrichment via OneAgent configuration or OpenPipeline.</p>
