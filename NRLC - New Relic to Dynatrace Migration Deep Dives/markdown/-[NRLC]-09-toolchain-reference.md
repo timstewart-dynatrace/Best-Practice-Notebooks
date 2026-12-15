@@ -1,6 +1,6 @@
 # NRLC-09: Toolchain Reference & End-to-End Runbook
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/10/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -334,7 +334,7 @@ python3 migrate.py archive --account <nr-account-id> --since '30 days ago' \
   --event-types Transaction,Log,SyntheticCheck --output ./nrdb-archive
 ```
 
-Historical NRDB data is **not migratable to Grail** — archive as JSONL before decommissioning NR. Resumable per-event-type cursors let you interrupt and restart safely.
+Historical NRDB data is **not migrated to Grail by the toolchain** — archive as JSONL before decommissioning NR. For logs, SaaS 1.352 adds a Preview that imports NDJSON archives from cloud object storage into a Grail bucket with their original timestamps; check that your tenant is in the preview and that your archive's record shape fits before relying on it. Until then, the JSONL archive is the working path. Resumable per-event-type cursors let you interrupt and restart safely.
 
 ### Phase 2 — Translate & Stage
 
@@ -407,6 +407,8 @@ Behavioral validation — the same query run in New Relic and in Dynatrace over 
 ### Phase 5 — Decommission NR
 
 Disable NR alert routes; archive dashboards; halt NR ingest. Retain rollback manifests for 30+ days. `DynatraceClient.delete_entity` (Phase 20) now dispatches unified Gen3 deletes — rollback actually executes.
+
+> <sub>**Sources:** [SaaS 1.352 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps."* and *"Log archive import is available as a preview."*</sub>
 
 <a id="cicd"></a>
 ## 7. CI/CD Integration Patterns

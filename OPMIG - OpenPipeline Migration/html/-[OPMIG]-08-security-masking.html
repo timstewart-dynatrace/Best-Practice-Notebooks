@@ -592,7 +592,11 @@ fetch logs, from: now() - 24h
            has_pan_mask = contains(content, &quot;[PAN_REDACTED]&quot;),
            has_ssn_mask = contains(content, &quot;[SSN_REDACTED]&quot;),
            has_phi_mask = contains(content, &quot;[PHI_REDACTED]&quot;),
-           has_token_mask = contains(content, &quot;[TOKEN_REDACTED]&quot;)
+           has_token_mask = contains(content, &quot;[TOKEN_REDACTED]&quot;),
+           has_apikey_mask = contains(content, &quot;[API_KEY_REDACTED]&quot;),
+           has_user_mask = contains(content, &quot;[USER_REDACTED]&quot;),
+           // [REDACTED] alone: the SOC 2 password, API-key and Bearer masks and the CVV mask
+           has_generic_mask = contains(content, &quot;[REDACTED]&quot;)
 | summarize {
     total = count(),
     cc_masked = countIf(has_cc_mask),
@@ -602,7 +606,10 @@ fetch logs, from: now() - 24h
     pan_masked = countIf(has_pan_mask),
     ssn_masked = countIf(has_ssn_mask),
     phi_masked = countIf(has_phi_mask),
-    token_masked = countIf(has_token_mask)
+    token_masked = countIf(has_token_mask),
+    apikey_masked = countIf(has_apikey_mask),
+    user_masked = countIf(has_user_mask),
+    generic_masked = countIf(has_generic_mask)
   }, by: {dt.openpipeline.pipelines}
 </code></pre>
 <pre><code class="language-dql">// Check for SSN-shaped values (###-##-####) that masking missed — should return 0 rows
@@ -764,10 +771,6 @@ fetch logs, from: now() - 24h
 <td>Use matching conditions</td>
 <td>Skip unneeded records</td>
 </tr>
-<tr>
-<td>Order patterns by frequency</td>
-<td>Most common first</td>
-</tr>
 </tbody>
 </table>
 <hr />
@@ -804,7 +807,8 @@ fetch logs, from: now() - 1h
     with_cc = countIf(contains(content, &quot;[CC_REDACTED]&quot;)),
     with_email = countIf(contains(content, &quot;[EMAIL_REDACTED]&quot;)),
     with_ip = countIf(contains(content, &quot;[IP_REDACTED]&quot;)),
-    with_token = countIf(contains(content, &quot;[TOKEN_REDACTED]&quot;))
+    with_token = countIf(contains(content, &quot;[TOKEN_REDACTED]&quot;)),
+    with_cvv = countIf(contains(content, &quot;[REDACTED]&quot;))
   }
 </code></pre>
 <hr />

@@ -1,6 +1,6 @@
 # OTEL-07: Dynatrace OTLP Integration
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/11/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/14/2026
 
 ## Complete Setup for OpenTelemetry with Dynatrace
 This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.
@@ -104,6 +104,10 @@ Find your environment ID:
 | `openTelemetryTrace.ingest` | Traces | Yes (for traces) |
 | `metrics.ingest` | Metrics | Yes (for metrics) |
 | `logs.ingest` | Logs | Yes (for logs) |
+
+> **Latest Dynatrace:** these steps create a Classic access token, and Latest Dynatrace no longer creates new ones: *"Platform tokens replace Classic access tokens. You can still use your existing Classic access tokens in Latest Dynatrace, but you can't create new ones there."* On Latest Dynatrace, create a platform token with the `openpipeline:*:ingest` scopes and the `Bearer` scheme (see *Token Type and Auth Scheme* below).
+>
+> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Platform tokens replace Classic access tokens."*</sub>
 
 ### Token Format
 

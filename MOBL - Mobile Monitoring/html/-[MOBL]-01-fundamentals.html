@@ -236,7 +236,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<p>Released 08/03/2026 with rollout from 08/11/2026. No Flutter, React Native, or Cordova changes in this sprint. As always with mobile, the agent version that matters is the one <strong>compiled into shipped app builds</strong> — these land as users update, not when the tenant updates.</p>
+<p>Rollout started 08/11/2026. No Flutter, React Native, or Cordova changes in this sprint. As always with mobile, the agent version that matters is the one <strong>compiled into shipped app builds</strong> — these land as users update, not when the tenant updates.</p>
 <h3>OneAgent for Mobile 8.347 – 8.351 (August – November 2026)</h3>
 <table>
 <thead>
@@ -248,12 +248,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td><strong>8.347</strong> (published 08/28/2026, rollout from 09/08/2026)</td>
+<td><strong>8.347</strong> (rollout from 09/08/2026)</td>
 <td>An <strong>app start user action</strong> on every launch, and <strong>capped cold-start durations</strong></td>
 <td>Action counts rise and startup percentiles fall once instrumented builds ship; both are measurement changes, not app changes (MOBL-05 §2)</td>
 </tr>
 <tr>
-<td><strong>8.349</strong> (published 10/15/2026, rollout from 10/06/2026)</td>
+<td><strong>8.349</strong> (rollout from 10/06/2026)</td>
 <td>Xcode 27 / iOS 27 / tvOS 27, Gradle 9.8 and Android Gradle Plugin 9.4.0 support; <strong>breaking:</strong> the debug-only certificate-validation option is removed from the Android Gradle plugin and SDK</td>
 <td>Builds that still set it fail to compile (MOBL-03 Prerequisites)</td>
 </tr>
@@ -263,7 +263,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>If an AGP 9 app sends no events, move to 8.349.2 or later (MOBL-03 §6)</td>
 </tr>
 <tr>
-<td><strong>8.351</strong> (published 10/27/2026, rollout from 11/18/2026)</td>
+<td><strong>8.351</strong> (rollout from 11/18/2026)</td>
 <td><strong>New session rules</strong> for RUM on Latest Dynatrace (below); Jetpack Compose 1.12 support; <strong>breaking:</strong> Kotlin Gradle plugin 2.2 minimum</td>
 <td>Session counts and per-session ratios change for apps on 8.351 (below); Kotlin upgrade before adopting (MOBL-03 Prerequisites)</td>
 </tr>

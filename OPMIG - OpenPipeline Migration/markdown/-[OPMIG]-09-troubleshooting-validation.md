@@ -299,7 +299,7 @@ When OpenPipeline issues occur in production, follow these emergency procedures.
    In **Settings**, go to **Process and contextualize > OpenPipeline > Logs > Pipelines**, select the pipeline,
    open the **Processing** stage, find the drop processor, toggle it off, and save the pipeline.
 
-   Effect: Immediate (within 1-2 minutes)
+   Effect: usually within minutes (no documented propagation time); confirm with step 3
 
 2. **Disable Drop Processor (Settings API)**
 
@@ -338,8 +338,9 @@ When OpenPipeline issues occur in production, follow these emergency procedures.
 
 **Symptoms:**
 - Logs delayed or not appearing
-- Pipeline processing time spiking
-- Parse errors in pipeline metrics
+- A rise in `dt.sfm.openpipeline.not_stored.records` for the pipeline's `pipeline_id` — for example `reason` = `buffer_overflow`, records dropped after a processor exhausted processing memory
+
+> <sub>**Sources:** [OpenPipeline self-monitoring metrics (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/self-monitoring-metrics) — *"Records that were not stored—dropped, not persisted, or invalid."*; *"Check pipeline_id to determine where: present means a pipeline, absent means an ingest source."* [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — *"Once the available processing memory is exhausted, the record is dropped. This is reported in metric dt.sfm.openpipeline.not_stored.records with dimension reason set to buffer_overflow"*.</sub>
 
 **Immediate Actions:**
 
@@ -1276,7 +1277,7 @@ Migration complete? Move to **OPLOGS-01: OpenPipeline Fundamentals** for day-to-
 
 ## References
 
-- [openpipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline)
+- [openpipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline)
 - [processing-stage (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing-stage)
 - [dynatrace-query-language (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language)
 - [openpipeline-limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — Concrete numeric limits

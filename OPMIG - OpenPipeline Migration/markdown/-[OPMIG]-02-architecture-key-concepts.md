@@ -338,6 +338,8 @@ This reference collects the OpenPipeline limits that matter most for planning yo
 | **Metrics** | Ingest time minus 1 hour | **Adjusted** to ingest time + 10 min |
 
 > ⚠️ **Critical:** Historical data imports require workarounds. Contact Dynatrace support for backfilling options.
+>
+> SaaS 1.352 adds log archive import as a preview: it imports NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps. Verify the preview is available on your tenant before relying on it; until then, contact Dynatrace support for backfilling.
 
 ### Pipeline Group Limits *(per group)*
 
@@ -446,7 +448,7 @@ The limits page does not publish a general ban on creating `dt.*` fields, but th
 | **>10 DQL commands** | Break into multiple processors (order matters!) |
 | **>100 parse patterns** | Use multiple parse processors in sequence |
 | **>16MB after processing** | Drop unnecessary fields, reduce field sizes |
-| **>5 pipelines in a group needed** | Consolidate processing logic, use conditional processors |
+| **Extraction needed in >5 pipelines for one record** | Consolidate extraction; a pipeline group holds up to 10 pipeline slots, but a single record is extracted in at most 5 pipelines |
 | **>10 metric dimensions** | Reduce cardinality, use separate metrics |
 
 † Not stated on the *OpenPipeline limits* page (read 09/28/2026) or the *Log Management and Analytics default limits* page (read 10/30/2026) — treat as community-reported and verify in your tenant before planning to it. Every unmarked number in the tables above is on one of those pages. Where a record-type limit is stricter, *"the record-type limit takes precedence"*.
@@ -456,6 +458,7 @@ The limits page does not publish a general ban on creating `dt.*` fields, but th
 > - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *Nested objects*: 5 levels; *Number of log attributes*: 500; *"Attribute key 100 bytes The key of an attribute value"*; *"Attribute value length 32 kB The maximum length of an attribute value"*; *"Values per attribute 32 values The maximum number of individual values an attribute can contain"* (read 11/21/2026).</sub>
 > - <sub>[What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
 > - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours. The limit can be increased to 72 hours on request."*</sub>
+> - <sub>[SaaS 1.352 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps."* *"Log archive import is available as a preview."*</sub>
 
 ---
 

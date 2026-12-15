@@ -832,6 +832,7 @@ Result: All DEBUG logs are dropped before storage
 </table>
 <blockquote>
 <p>⚠️ <strong>Critical:</strong> Historical data imports require workarounds. Contact Dynatrace support for backfilling options.</p>
+<p>SaaS 1.352 adds log archive import as a preview: it imports NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps. Verify the preview is available on your tenant before relying on it; until then, contact Dynatrace support for backfilling.</p>
 </blockquote>
 <h3>Pipeline Group Limits <em>(per group)</em></h3>
 <table>
@@ -1105,8 +1106,8 @@ dt.process.name  (classic pipelines only — use dt.process_group.detected_name 
 <td>Drop unnecessary fields, reduce field sizes</td>
 </tr>
 <tr>
-<td><strong>&gt;5 pipelines in a group needed</strong></td>
-<td>Consolidate processing logic, use conditional processors</td>
+<td><strong>Extraction needed in &gt;5 pipelines for one record</strong></td>
+<td>Consolidate extraction; a pipeline group holds up to 10 pipeline slots, but a single record is extracted in at most 5 pipelines</td>
 </tr>
 <tr>
 <td><strong>&gt;10 metric dimensions</strong></td>
@@ -1122,6 +1123,7 @@ dt.process.name  (classic pipelines only — use dt.process_group.detected_name 
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>Nested objects</em>: 5 levels; <em>Number of log attributes</em>: 500; <em>&quot;Attribute key 100 bytes The key of an attribute value&quot;</em>; <em>&quot;Attribute value length 32 kB The maximum length of an attribute value&quot;</em>; <em>&quot;Values per attribute 32 values The maximum number of individual values an attribute can contain&quot;</em> (read 11/21/2026).</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em> <em>&quot;For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours. The limit can be increased to 72 hours on request.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 release notes (DT docs)</a> — <em>&quot;Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps.&quot;</em> <em>&quot;Log archive import is available as a preview.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <hr />

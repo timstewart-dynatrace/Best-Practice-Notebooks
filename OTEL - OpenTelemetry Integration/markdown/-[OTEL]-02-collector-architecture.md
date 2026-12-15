@@ -1,6 +1,6 @@
 # OTEL-02: OpenTelemetry Collector Architecture
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 2 of 8 | **Created:** January 2026 | **Last Updated:** 12/11/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 2 of 8 | **Created:** January 2026 | **Last Updated:** 12/14/2026
 
 ## Understanding the OTel Collector Pipeline
 The OpenTelemetry Collector is the backbone of OTel deployments—a vendor-agnostic service for receiving, processing, and exporting telemetry data. This notebook covers its architecture, components, and configuration.
@@ -156,6 +156,10 @@ processors:
     send_batch_size: 1000
     send_batch_max_size: 1500
 ```
+
+> **Collector core v0.167.0+ (Dynatrace Collector 0.63.0+):** the `batch` processor is deprecated: *"Existing pipelines continue to work and log a migration warning at startup."* Upstream points to exporter-level batching (`sending_queue.batch`) instead, and the Dynatrace batching page configures batching under each `otlp_http` exporter's `sending_queue`. On the versions this series pins, the `batch` processor above remains the working path.
+>
+> <sub>**Sources:** [batchprocessor README (OpenTelemetry GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector/main/processor/batchprocessor/README.md) — *"The `batch` processor is deprecated for traces, metrics, and logs."*; [Dynatrace OTel Collector CHANGELOG (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/dynatrace-otel-collector/main/CHANGELOG.md) — 0.63.0: *"This release includes version v0.167.0 of the upstream Collector components."*, *"Deprecate the batch processor for traces, metrics, and logs. Existing pipelines continue to work and log a migration warning at startup."*; [Batch OTLP requests with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/batch) — *"we recommend you adjust the batching configuration in all setups similar to what is below"*.</sub>
 
 ### Memory Limiter (Critical)
 

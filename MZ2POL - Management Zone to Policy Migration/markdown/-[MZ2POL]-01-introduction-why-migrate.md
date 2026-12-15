@@ -1,6 +1,6 @@
 # MZ2POL-01: Introduction - Why Migrate from Management Zones
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 2 of 17 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -131,7 +131,7 @@ For environments where SVG doesn't render
 
 **What they do**: Provide dynamic data filtering at query time
 
-- Reusable, pre-defined filter conditions using DQL
+- Reusable, pre-defined filter conditions injected into DQL queries
 - Support variables for dynamic filtering
 - Layerable - several segments can be applied together
 - Replace MZ filtering for cross-app data segmentation
@@ -191,7 +191,7 @@ fetch dt.entity.service, from:-7d
 
 - **Layered segments** - apply several filters together
 - **Dynamic variables** - adapt to user context
-- **DQL-powered** - full query language for conditions
+- **Injected into queries** - selecting a segment in an app adds its conditions to that app's DQL queries
 
 ### Separation of Concerns
 
@@ -258,7 +258,7 @@ Segments are not an access-control mechanism and are not a routing mechanism. An
 5. **Cutover**: Transition users to new model
 6. **Cleanup**: Remove deprecated MZ configurations
 
-> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the **Minimum duration** option and the `dt.duration_marker` field quoted above; [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the Problem-trigger filtering, primary_tags and delay/update/severity quotes.</sub>
+> <sub>**Sources:** [Event trigger (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the **Minimum duration** option and the `dt.duration_marker` field quoted above; [Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — the Problem-trigger filtering, primary_tags and delay/update/severity quotes; [Visibility of segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility) — *"Regardless of configured visibility, any segment can be accessed with `storage:filter-segments:read` permission."*</sub>
 
 <a id="choose-your-reading-path"></a>
 ## 6. Choose Your Reading Path

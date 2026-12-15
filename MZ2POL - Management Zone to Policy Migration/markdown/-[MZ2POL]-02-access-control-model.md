@@ -1,6 +1,6 @@
 # MZ2POL-02: Understanding the New Access Control Model
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 3 of 17 | **Created:** December 2025 | **Last Updated:** 12/04/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 3 of 17 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -298,13 +298,13 @@ The second line is transitional: it scopes the classic `environment:roles:viewer
 ## 5. Segments Deep Dive
 ### What Are Segments?
 
-Segments are **DQL-based filter conditions** that control what data users see - they're the replacement for MZ data filtering.
+Segments are **preconfigured filter conditions**, injected into DQL queries, that control what data users see - they're the replacement for MZ data filtering.
 
 ### Key Characteristics
 
 - **Query-time evaluation** — conditions are injected into the query
 - **Layerable** - several segments can be applied together
-- **DQL-powered** - full query language flexibility
+- **Filter conditions per data type** (includes); only variable values come from a DQL query
 - Support **variables** for dynamic filtering
 - **Independent of permissions** - filtering only
 
@@ -315,7 +315,7 @@ When a segment is applied, Grail:
 2. Applies filters based on the targeted data object
 3. Within one segment, several conditions for the same data object are OR-combined; conditions from several applied segments are AND-combined (an intersection)
 
-> <sub>**Sources:** [Segments in queries (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries) — *"Multiple conditions for the same data object in a single segment will result in OR-combined filter conditions."*, *"Conditions from multiple different segments will result in AND-combined filter conditions to form an intersection of parallelly selected segments."*</sub>
+> <sub>**Sources:** [Segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments) — *"A segment is a set of preconfigured filter conditions. When you select a segment in an app, such as Dashboards or Notebooks, the segment injects its conditions into the DQL queries"*; [Segment includes (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-includes) — *"Includes reference a certain data type and are defined by a filter condition for data of that type."*; [Segment variables (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-variables) — *"DQL query used to populate variable values."*; [Segments in queries (DT docs)](https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-queries) — *"Multiple conditions for the same data object in a single segment will result in OR-combined filter conditions."*, *"Conditions from multiple different segments will result in AND-combined filter conditions to form an intersection of parallelly selected segments."*</sub>
 
 ### Segment vs. Management Zone Filtering
 
@@ -323,7 +323,7 @@ When a segment is applied, Grail:
 |--------|-----------------|----------|
 | Evaluation | Rules assign entities to the zone; dimension rules match logs and metrics | Conditions injected into each query |
 | Grail data | Not evaluated | Native |
-| Flexibility | Rule conditions | DQL filter conditions |
+| Flexibility | Rule conditions | Filter conditions per data type |
 | Variables | No | Yes |
 | Combining dimensions | Within one zone's rules | Layer several segments |
 
@@ -506,7 +506,7 @@ In this notebook, you learned:
 1. **ABAC Framework**: How Users → Groups → Policies → Permissions flow
 2. **Policies**: Define WHAT users can do (permissions)
 3. **Boundaries**: Restrict WHERE policies apply (scope)
-4. **Segments**: Filter WHAT data users see (DQL-based)
+4. **Segments**: Filter WHAT data users see (conditions injected into queries)
 5. **Mapping**: How MZ patterns translate to the new model
 
 ## Next Steps

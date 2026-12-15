@@ -1,6 +1,6 @@
 # OTEL-08: Troubleshooting OTel Pipelines
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/07/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 8 of 8 | **Created:** January 2026 | **Last Updated:** 12/14/2026
 
 ## Debugging OpenTelemetry Data Flows
 When telemetry data doesn't arrive as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic techniques, and resolution steps for OpenTelemetry pipelines.
@@ -64,7 +64,9 @@ otelcol-contrib validate --config=config.yaml
 |-------|-------|-----|
 | `unknown type` | Invalid component name | Check spelling, verify contrib has component |
 | `duplicate key` | YAML syntax error | Check indentation |
-| `no pipelines defined` | Missing service section | Add service.pipelines |
+| `service must have at least one pipeline` | No `service.pipelines` defined | Add service.pipelines |
+
+> <sub>**Sources:** [service/pipelines/config.go (opentelemetry-collector GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector/main/service/pipelines/config.go) — *"service must have at least one pipeline"*.</sub>
 
 ### Enable Debug Logging
 

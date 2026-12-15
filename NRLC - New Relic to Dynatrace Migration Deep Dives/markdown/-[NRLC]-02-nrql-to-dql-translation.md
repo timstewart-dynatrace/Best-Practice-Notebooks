@@ -1,6 +1,6 @@
 # NRLC-02: NRQL → DQL Translation
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 2 of 9 | **Created:** April 2026 | **Last Updated:** 12/10/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 2 of 9 | **Created:** April 2026 | **Last Updated:** 12/14/2026
 
 ## Overview
 
@@ -284,9 +284,11 @@ NRQL's `FROM` references NR event classes; DQL's `fetch` references Grail data o
 | `SyntheticCheck` | `fetch dt.synthetic.events` + `filter in(event.type, {"http_monitor_execution", "browser_monitor_execution"})` | For availability, also `filter not(coalesce(execution.retry_on_error, false) and result.state == "FAIL")` — a retried browser failure is otherwise counted twice |
 | Custom event type | `fetch bizevents` or `fetch events` | Depends on ingest mapping |
 
-**The compiler does not add the request-root filter.** A compiled `FROM Transaction` query reads every span: add `filter isNotNull(endpoint.name)` to it, whatever its confidence. Over one hour on the validation tenant, `fetch spans` returned 249,521 spans against 77,038 request roots, about 3.2× (11/23/2026). A compiled `FROM TransactionError` query filters on `request.is_failed == true`; on the validation tenant every such span was a request root (3,642 of 3,642, 11/23/2026).
+**The compiler does not add the request-root filter.** A compiled `FROM Transaction` query reads every span: add `filter isNotNull(endpoint.name)` to it, whatever its confidence. Over one hour on the validation tenant, `fetch spans` returned 249,521 spans against 77,038 request roots, about 3.2× (11/23/2026). A compiled `FROM TransactionError` query filters on `request.is_failed == true`; on the validation tenant every such span was a request root (3,642 of 3,642, 11/23/2026). `request.is_failed` is `deprecated` in the semantic dictionary (read 12/14/2026); replace it with one of the two filters in the table above.
 
 The compiler picks the `fetch` source from a built-in lookup. There is no CLI flag to override it — if your NR custom event lands in a different DT data object, edit the translated DQL.
+
+> <sub>**Sources:** **Dictionary:** `request.is_failed` (`deprecated`), `span.status_code` (`stable`), read 12/14/2026.</sub>
 
 <a id="function-mapping"></a>
 ## 7. Function Mapping (Aggregations)

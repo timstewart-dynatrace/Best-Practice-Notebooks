@@ -56,7 +56,7 @@ A service mesh emits telemetry without touching application code — the sidecar
 
 Mesh spans cover proxy-to-proxy hops; combine them with app-level SDK spans (via W3C trace-context propagation, §4) for an end-to-end trace. See the Dynatrace Istio/Envoy integration docs for the provider configuration.
 
-> <sub>**Sources:** [Istio and Envoy integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/integrations).</sub>
+> <sub>**Sources:** [Istio (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/istio), [Envoy (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/envoy).</sub>
 
 <a id="auto-instrumentation"></a>
 ## 2. Auto-Instrumentation

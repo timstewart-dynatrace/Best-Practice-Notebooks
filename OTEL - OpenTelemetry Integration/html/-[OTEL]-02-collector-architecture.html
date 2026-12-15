@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-02: OpenTelemetry Collector Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
 </blockquote>
 <h2>Understanding the OTel Collector Pipeline</h2>
 <p>The OpenTelemetry Collector is the backbone of OTel deployments—a vendor-agnostic service for receiving, processing, and exporting telemetry data. This notebook covers its architecture, components, and configuration.</p>
@@ -444,6 +444,10 @@ For environments where SVG doesn't render
     send_batch_size: 1000
     send_batch_max_size: 1500
 </code></pre>
+<blockquote>
+<p><strong>Collector core v0.167.0+ (Dynatrace Collector 0.63.0+):</strong> the <code>batch</code> processor is deprecated: <em>&quot;Existing pipelines continue to work and log a migration warning at startup.&quot;</em> Upstream points to exporter-level batching (<code>sending_queue.batch</code>) instead, and the Dynatrace batching page configures batching under each <code>otlp_http</code> exporter's <code>sending_queue</code>. On the versions this series pins, the <code>batch</code> processor above remains the working path.</p>
+<p><sub><strong>Sources:</strong> <a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector/main/processor/batchprocessor/README.md">batchprocessor README (OpenTelemetry GitHub)</a> — <em>&quot;The <code>batch</code> processor is deprecated for traces, metrics, and logs.&quot;</em>; <a href="https://raw.githubusercontent.com/Dynatrace/dynatrace-otel-collector/main/CHANGELOG.md">Dynatrace OTel Collector CHANGELOG (Dynatrace GitHub)</a> — 0.63.0: <em>&quot;This release includes version v0.167.0 of the upstream Collector components.&quot;</em>, <em>&quot;Deprecate the batch processor for traces, metrics, and logs. Existing pipelines continue to work and log a migration warning at startup.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/batch">Batch OTLP requests with the OTel Collector (DT docs)</a> — <em>&quot;we recommend you adjust the batching configuration in all setups similar to what is below&quot;</em>.</sub></p>
+</blockquote>
 <h3>Memory Limiter (Critical)</h3>
 <pre><code class="language-yaml">processors:
   memory_limiter:

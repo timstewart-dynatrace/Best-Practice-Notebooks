@@ -436,7 +436,11 @@ fetch logs, from: now() - 24h
            has_pan_mask = contains(content, "[PAN_REDACTED]"),
            has_ssn_mask = contains(content, "[SSN_REDACTED]"),
            has_phi_mask = contains(content, "[PHI_REDACTED]"),
-           has_token_mask = contains(content, "[TOKEN_REDACTED]")
+           has_token_mask = contains(content, "[TOKEN_REDACTED]"),
+           has_apikey_mask = contains(content, "[API_KEY_REDACTED]"),
+           has_user_mask = contains(content, "[USER_REDACTED]"),
+           // [REDACTED] alone: the SOC 2 password, API-key and Bearer masks and the CVV mask
+           has_generic_mask = contains(content, "[REDACTED]")
 | summarize {
     total = count(),
     cc_masked = countIf(has_cc_mask),
@@ -446,7 +450,10 @@ fetch logs, from: now() - 24h
     pan_masked = countIf(has_pan_mask),
     ssn_masked = countIf(has_ssn_mask),
     phi_masked = countIf(has_phi_mask),
-    token_masked = countIf(has_token_mask)
+    token_masked = countIf(has_token_mask),
+    apikey_masked = countIf(has_apikey_mask),
+    user_masked = countIf(has_user_mask),
+    generic_masked = countIf(has_generic_mask)
   }, by: {dt.openpipeline.pipelines}
 ```
 
@@ -517,7 +524,6 @@ Before deploying masking rules, test them:
 |----------|--------|
 | Apply to specific fields | Faster than all fields |
 | Use matching conditions | Skip unneeded records |
-| Order patterns by frequency | Most common first |
 
 ---
 
@@ -567,7 +573,8 @@ fetch logs, from: now() - 1h
     with_cc = countIf(contains(content, "[CC_REDACTED]")),
     with_email = countIf(contains(content, "[EMAIL_REDACTED]")),
     with_ip = countIf(contains(content, "[IP_REDACTED]")),
-    with_token = countIf(contains(content, "[TOKEN_REDACTED]"))
+    with_token = countIf(contains(content, "[TOKEN_REDACTED]")),
+    with_cvv = countIf(contains(content, "[REDACTED]"))
   }
 ```
 

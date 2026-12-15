@@ -42,14 +42,14 @@ Recommended starting settings for distributed tracing and span analysis. Each en
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
-| Filter immediately after fetch | All `filter` commands before any `fieldsAdd`, `summarize`, `sort` | Critical |
+| Filter immediately after fetch | Record-level `filter` commands before any `fieldsAdd`, `summarize`, `sort`; a filter on an aggregated or computed value (`filter n > 10`, `filter error_rate_pct > 5`) must follow the `summarize` or `fieldsAdd` that creates it | Critical |
 | Selective filters first | Grail has **no field indexes**; a filter that rules out most data lets it skip reading (1 h: no filter 910 MB, `dt.service.name == "checkout"` 54 MB, `trace.id == toUid(…)` 57 MB) | Critical |
 | Measure, don't guess | Read `scannedBytes` in the query result before and after a change | Recommended |
 | `==` for exact matches; `~` is a case-insensitive token search, not an exact match | `span.name ~ "GET"` matched 25,846 spans where `span.name == "GET"` matched 16,242 (15 min, validation tenant, 10/28/2026) — use `==` when you mean equality | Recommended |
 | Combine conditions in single filter | `filter span.kind == "server" and dt.service.name == "checkout" and duration > 100ms` | Recommended |
 | Substring tests after selective filters | `contains(url.path, …)` skips little data on its own | Recommended |
 | Select only needed fields | Smaller results — scanned bytes are unchanged | Optional |
-| Compute derived fields after filtering | `fieldsAdd duration_ms = ...` must appear after all `filter` steps | Recommended |
+| Compute derived fields after filtering | `fieldsAdd duration_ms = ...` after the record-level `filter` steps | Recommended |
 | Sort late: after filter and summarize, just before limit | Sorting rows that a later filter or summarize would drop wastes resources | Critical |
 | Limit after sort, at pipeline end | `sort desc \| limit 20` as final commands — never `limit` before `summarize` | Critical |
 

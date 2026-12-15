@@ -252,7 +252,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>So: if you are moving automation off the Configuration API <em>today</em>, Settings v2 is the correct target and this table is the mapping. If you are planning the Gen3 migration, do not stop here — retarget log processing onto OpenPipeline rather than rebuilding it as Settings v2 objects you will migrate again; the list names no replacement for log custom attributes. See <strong>OPMIG-05</strong> to <strong>OPMIG-07</strong> for the pipeline equivalents.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em>; Log Monitoring table rows <em>&quot;builtin:logmonitoring.log-events Log events Removed&quot;</em>, <em>&quot;builtin:logmonitoring.schemaless-log-metric Log metrics Replaced by OpenPipeline&quot;</em>, <em>&quot;builtin:logmonitoring.log-security-context-rules Log Security Context Replaced by OpenPipeline&quot;</em> and <em>&quot;builtin:logmonitoring.log-buckets-rules Log buckets Replaced by Grail bucket assignment&quot;</em> (re-read 12/08/2026).</sub></p>
 </blockquote>
-<p>If your migration tooling reaches into the Configuration API for any of these, switch to the Settings v2 endpoints in Environment API v2 (see <strong>AUTOM-02 § Sprint 1.337</strong> for general patterns and <strong>AUTOM-04 (Terraform)</strong> for <code>dynatrace_settings</code> resource usage).</p>
+<p>If your migration tooling reaches into the Configuration API for any of these, switch to the Settings v2 endpoints in Environment API v2 (see <strong>AUTOM-02 § Sprint 1.337</strong> for general patterns and <strong>AUTOM-04 (Terraform)</strong> for managing settings with the provider's per-schema resources, such as <code>dynatrace_openpipeline_v2_logs_pipelines</code>).</p>
 <h3>Starting from Your Classic Rules: Translate a Classic Pipeline (Early Access)</h3>
 <p>The OpenPipeline API has an <strong>Early Access</strong> endpoint that translates your classic processing rules into an OpenPipeline pipeline configuration. Call <code>GET /platform/openpipeline/v1/classic-pipelines/translate</code> with <code>configuration=logs</code> or <code>configuration=bizevents</code>. Optional flags skip disabled rules (<code>skipDisabledRules</code>), skip built-in processing rules (<code>skipBuiltinProcessingRules</code>) or include sample data (<code>includeSampleData</code>). The token needs the <code>settings:objects:read</code> scope.</p>
 <pre><code class="language-bash">curl -s -H &quot;Authorization: Bearer $DT_PLATFORM_TOKEN&quot; \
@@ -385,7 +385,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Actions:</strong></p>
 <ol>
 <li>Click on your <code>nginx-access-logs</code> pipeline</li>
-<li>Go to <strong>Processing</strong> tab</li>
+<li>Go to the <strong>Processing</strong> stage</li>
 <li>Click <strong>[+ Processor]</strong> button</li>
 <li>Select <strong>DQL</strong> from processor types</li>
 </ol>
@@ -437,7 +437,7 @@ fieldsAdd environment = &quot;production&quot;
 <h3>Step 3: Configure Metric Extraction</h3>
 <p><strong>Actions:</strong></p>
 <ol>
-<li>Go to <strong>Metric extraction</strong> tab</li>
+<li>Go to the <strong>Metric extraction</strong> stage</li>
 <li>Click <strong>[+ Metric]</strong></li>
 </ol>
 <p><strong>Configuration for Request Count:</strong></p>
@@ -628,7 +628,7 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 <hr />
 <p><a id="understanding-the-interface"></a></p>
 <h2>Understanding the Interface</h2>
-<h3>Pipeline Configuration Tabs</h3>
+<h3>Pipeline Stages</h3>
 <p>Each pipeline has these configuration sections:</p>
 <table>
 <thead>
@@ -683,7 +683,7 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 </table>
 <p>The stage order is fixed; only the processor order <em>within</em> a stage is yours (see OPMIG-02 § Understanding Processing Order).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — stage and processor table. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — stage and processor table. <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in SaaS 1.351 (DT docs)</a> — <em>&quot;The Davis stage is now called Alerts stage&quot;</em>; <em>&quot;The Davis events processor is now called Alerts processor&quot;</em>; <em>&quot;The change affects names in the UI only&quot;</em>. <a href="https://docs.dynatrace.com/latest/news/saas/sprint-345">What's new in SaaS 1.345 (DT docs)</a> — <em>&quot;Accordion-based vertical pipeline UX with clear stage configuration status.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Two additions in SaaS 1.345 (August 2026 — staged tenant rollout).</strong> The <strong>Inline lookup</strong> processor maps an attribute to a new value from a lookup table defined inside the processor, with no external system — useful for error-code descriptions, app-ID-to-cost-centre mapping, and deriving <code>dt.security_context</code>. Separately, any field named with the <strong><code>dt.temp.</code></strong> prefix (for example <code>dt.temp.total</code>) is available throughout processing but is <strong>not persisted to Grail</strong>, so intermediate values feeding metric/event/bizevent extraction no longer have to be stored on the record. Inline lookup is listed for logs, generic and SDLC events, security events, business events, spans, metrics, user events and user sessions, not for Davis events or Davis problems. Temporary fields are available to later processors in the same pipeline. Verify each has reached your tenant before designing against it.</p>
@@ -724,7 +724,7 @@ Matching condition: k8s.namespace.name == &quot;kube-system&quot; AND loglevel =
 </ol>
 <h4>Step 3: Add Processing (Parsing)</h4>
 <ol>
-<li>Go to <strong>Processing</strong> tab</li>
+<li>Go to the <strong>Processing</strong> stage</li>
 <li>Click <strong>+ Processor</strong> → <strong>DQL</strong></li>
 <li>Configure:
 <ul>

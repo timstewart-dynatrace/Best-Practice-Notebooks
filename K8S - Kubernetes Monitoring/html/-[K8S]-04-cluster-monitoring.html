@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-04: Cluster Health Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 4 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 4 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Deep-Dive into Kubernetes Cluster Metrics</h2>
 <p>Cluster health monitoring provides visibility into the infrastructure layer of Kubernetes: nodes, control plane, and cluster-wide resources. This notebook covers key metrics, thresholds, and DQL queries for proactive cluster management.</p>
@@ -231,15 +231,15 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<h3>Dynatrace Kubernetes Dashboard</h3>
-<p>The built-in Kubernetes dashboard provides:</p>
+<h3>Dynatrace Kubernetes App</h3>
+<p>The <strong>Kubernetes</strong> app provides:</p>
 <ul>
 <li>Cluster overview with node status</li>
 <li>Namespace resource usage</li>
 <li>Workload health summary</li>
 <li>Recent events and problems</li>
 </ul>
-<p>Navigate to: <strong>Infrastructure &gt; Kubernetes</strong></p>
+<p>Open the <strong>Kubernetes</strong> app.</p>
 <h3>Enhanced Kubernetes Visibility in the Kubernetes App</h3>
 <p>Three additions to the Kubernetes app's cluster and workload views:</p>
 <table>
@@ -487,7 +487,10 @@ For environments where SVG doesn't render
 <p><sub><strong>Sources:</strong> <a href="https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/">Reserve Compute Resources for System Daemons (kubernetes.io)</a> — <em>&quot;Pods can consume all the available capacity on a node by default.&quot;</em>, <em>&quot;kubeReserved is meant to capture resource reservation for kubernetes system daemons like the kubelet&quot;</em>, <em>&quot;systemReserved is meant to capture resource reservation for OS system daemons&quot;</em>. <strong>Derived:</strong> the diagram's System Reserved band has no upstream default size.</sub></p>
 </blockquote>
 <blockquote>
-<p><strong>Capacity planning across ActiveGate 1.343 / 1.345 upgrades:</strong> the request and limit metrics — <code>dt.kubernetes.container.requests_cpu</code> / <code>requests_memory</code> and <code>limits_cpu</code> / <code>limits_memory</code> — <strong>carry an effective pod value</strong>: init containers are accounted for from ActiveGate 1.343, and pod-level <code>spec.resources</code> (Kubernetes 1.34+) and pod <code>overhead</code> from 1.345. The <em>Requested</em> line can therefore step at either upgrade — up for init containers, up or down for pod-level limits — while <em>Used</em> (<code>dt.kubernetes.container.cpu_usage</code>, <code>memory_working_set</code>) does not move. Read a trend spanning either boundary as <strong>two series, not one</strong> — otherwise the discontinuity reads as a genuine reservation increase and skews right-sizing conclusions. Full explanation: K8S-08 §2.</p>
+<p><strong>Capacity planning across ActiveGate 1.343 / 1.345 upgrades:</strong> the request and limit metrics — <code>dt.kubernetes.container.requests_cpu</code> / <code>requests_memory</code> and <code>limits_cpu</code> / <code>limits_memory</code> — <strong>carry an effective pod value</strong>: init containers are accounted for from ActiveGate 1.343, and pod-level <code>spec.resources</code> (Kubernetes 1.34+) and pod <code>overhead</code> from 1.345. The <em>Requested</em> line can therefore step <strong>up</strong> at either upgrade (init containers from 1.343, pod-level requests from 1.345), and the <em>Limits</em> line up at either upgrade or down at 1.345 — a pod-level limit can cap the total below the container sum, but Kubernetes does not allow pod-level requests below it — while <em>Used</em> (<code>dt.kubernetes.container.cpu_usage</code>, <code>memory_working_set</code>) does not move. Read a trend spanning either boundary as <strong>two series, not one</strong> — otherwise the discontinuity reads as a genuine reservation increase and skews right-sizing conclusions. Full explanation: K8S-08 §2.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/kubernetes-app/reference/effective-pod-resources">Effective pod resources (DT docs)</a> — <em>&quot;This applies to limits only; Kubernetes does not allow pod-level requests to be lower than the container sum.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// CPU requests by namespace — requests are a container-grain metric, summed to namespace
 // (there is no dt.kubernetes.workload.requests_cpu; requests live under container.*)

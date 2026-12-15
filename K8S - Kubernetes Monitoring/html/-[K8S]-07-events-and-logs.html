@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-07: Kubernetes Events and Log Ingestion</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 7 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 7 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Capturing and Analyzing Kubernetes Events and Logs</h2>
 <p>Kubernetes events and container logs provide crucial insights for debugging and operational awareness. This notebook covers event monitoring, log ingestion configuration, and analysis patterns in Dynatrace.</p>
@@ -252,7 +252,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 | Stored in etcd | Event persisted temporarily |
 | TTL expires (1h) | Event deleted from etcd |
 | Dynatrace Ingests | Captured before deletion |
-| Persisted in Grail | Bucket `default_davis_k8s_ops_events`, 35 days by default |
+| Persisted in Grail | Bucket `default_davis_k8s_ops_events` (important events) or `default_davis_custom_events` (other events); 35 days on the validation tenant |
 | Log Ingest | Container stdout / stderr |
 | OpenPipeline Routing | Match rules on severity, k8s.namespace, source |
 | Processing | Parse and extract fields; drop debug, mask PII |
@@ -262,7 +262,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 **Why both paths matter:** events answer what happened (FailedScheduling, BackOff, Unhealthy); logs answer what the app said. Query them with `fetch events` and `fetch logs`, and correlate through k8s.namespace.name + k8s.pod.name + timestamp.
 For environments where SVG doesn't render
 -->
-<p><strong>Important:</strong> Kubernetes events are short-lived. Dynatrace captures them for long-term storage and analysis. On the validation tenant (10/02/2026) they were stored in the <code>default_davis_k8s_ops_events</code> bucket, retention 35 days — check <code>fetch dt.system.buckets</code> for your own.</p>
+<p><strong>Important:</strong> Kubernetes events are short-lived. Dynatrace captures them for long-term storage and analysis. On the validation tenant (12/15/2026) important events (Warning type or an important reason) were stored in the <code>default_davis_k8s_ops_events</code> bucket and other Kubernetes events in <code>default_davis_custom_events</code>, both with 35-day retention — check <code>fetch dt.system.buckets</code> and the <code>dt.system.bucket</code> field on your own events.</p>
 <p><a id="event-ingestion-configuration"></a></p>
 <h2>2. Event Ingestion Configuration</h2>
 <h3>ActiveGate Kubernetes Monitoring</h3>
@@ -285,11 +285,11 @@ For environments where SVG doesn't render
 <tbody>
 <tr>
 <td><strong>Monitor events</strong></td>
-<td><em>&quot;All events are monitored unless event filters are specified. All ingested events are subject to licensing by default.&quot;</em></td>
+<td><em>&quot;When you enable Monitor events, all events are ingested and all important events are considered in the Davis root-cause detection.&quot;</em></td>
 </tr>
 <tr>
 <td><strong>Filter events</strong></td>
-<td><em>&quot;Include only events specified by Events Field Selectors&quot;</em></td>
+<td><em>&quot;Filtering is turned off by default, which means that all events are ingested.&quot;</em> Turn it on to ingest only the events that match the field selectors below.</td>
 </tr>
 <tr>
 <td><strong>Events field selectors</strong></td>
@@ -297,7 +297,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Include important events</strong></td>
-<td><em>&quot;Automatically include all events that are relevant for Davis&quot;</em></td>
+<td>With <strong>Filter events</strong> on, also ingests the events Davis uses for root-cause analysis. An event is important when <em>&quot;The event reason is in the predefined list of important reasons.&quot;</em> or <em>&quot;The event type is <code>Warning</code>.&quot;</em></td>
 </tr>
 </tbody>
 </table>
@@ -325,7 +325,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-cloud-kubernetes-monitoring">Kubernetes monitoring settings schema (DT docs)</a> — <em>&quot;Automatically include all events that are relevant for Davis&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/kubernetes-monitoring/monitor-events-kubernetes">Monitor Kubernetes/OpenShift events (DT docs)</a> — the setting descriptions quoted above; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-cloud-kubernetes-monitoring">Kubernetes monitoring settings schema (DT docs)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Recent Kubernetes events
 // Data object corrected 08/12/2026. Kubernetes events are NOT logs. This cell scraped

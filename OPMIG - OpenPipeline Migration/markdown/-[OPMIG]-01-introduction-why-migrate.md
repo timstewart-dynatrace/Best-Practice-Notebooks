@@ -523,6 +523,8 @@ Before migrating, understand these key limits:
 | **Davis events, security events** | Ingest time minus 1 hour — older records are dropped | **Adjusted** to ingest time + 10 min |
 
 > ⚠️ **Important:** Always send data with recent timestamps. Historical data imports require special considerations.
+>
+> SaaS 1.352 adds log archive import as a preview: it imports NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps. Verify the preview is available on your tenant before relying on it; until then, plan historical imports around the limits above.
 
 ### Routing & Pipeline Limits
 
@@ -559,6 +561,7 @@ OPMIG-02 carries the full list. `dt.entity.host` and `dt.entity.process_group` a
 > - <sub>[OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"Events, Business Events, System events The ingest time minus 24 hours"*; *"Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour"*; pipelines: *"For all pipeline types, including custom pipelines used as standalone or as member pipelines, built-in pipelines, and base pipelines."*; *"The following fields are added after the Processing stage when Dynatrace runs its entity detection."*; *Metric configuration scope*: *"Fields excluded from dynamic route matching conditions and in the Processing stage"* — `dt.entity.*`; *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"The maximum size of a record after processing is 16 MB."*; *"You can extract data on a single record in a maximum of five different pipelines"*</sub>
 > - <sub>[What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
 > - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours. The limit can be increased to 72 hours on request."*; *"Attribute key 100 bytes The key of an attribute value"*; *"Attribute value length 32 kB The maximum length of an attribute value"* (read 11/21/2026)</sub>
+> - <sub>[SaaS 1.352 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps."* *"Log archive import is available as a preview."*</sub>
 
 ---
 
@@ -583,11 +586,11 @@ Now that you understand OpenPipeline and have assessed your current state, conti
 
 ## References
 
-- [OpenPipeline Documentation](https://docs.dynatrace.com/docs/platform/openpipeline)
+- [OpenPipeline overview](https://docs.dynatrace.com/latest/ingest/openpipeline)
 - [OpenPipeline Limits](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits)
 - [Processing Examples](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples)
 - [Log Processing Tutorial](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/tutorial-log-processing-pipeline)
-- [Ingest API Reference](https://docs.dynatrace.com/docs/platform/openpipeline/reference/api-ingestion-reference)
+- [Ingest sources in OpenPipeline](https://docs.dynatrace.com/docs/platform/openpipeline/reference/api-ingestion-reference)
 
 ---
 
