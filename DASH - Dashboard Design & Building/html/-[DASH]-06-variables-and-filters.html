@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-06: Variables and Filters</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Variables transform a static dashboard into a dynamic, reusable tool. Instead of building separate dashboards for each service, environment, or team, a single template dashboard with variables can serve everyone. This notebook covers variable types in Dynatrace dashboards, filter propagation across tiles, variable-driven DQL queries, DQL-populated dropdowns for services and hosts, and strategies for building template dashboards that work across environments.</p>
@@ -446,9 +446,9 @@ For environments where SVG doesn't render
 <li>All tiles that reference <code>$service</code> in their query re-execute with the new filter</li>
 <li>Tiles that do not reference the variable remain unchanged</li>
 </ol>
-<p><strong>Data-point filters (SaaS 1.351, rollout start 11/11/2026, staged tenant rollout; verify it has reached your tenant).</strong> You can <em>&quot;select a data point in a DQL tile and choose Filter dashboard by for one of its fields&quot;</em>. <em>&quot;Filters don't rerun queries: Filtering happens in your browser, on results that are already loaded&quot;</em>, and <em>&quot;Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records.&quot;</em> Until it arrives, variables are the way to filter tiles.</p>
+<p><strong>Data-point filters.</strong> The Dashboard variables page describes filtering a dashboard from a chart: <em>&quot;In a DQL tile chart, select a data point.&quot;</em> Then, <em>&quot;In the menu that opens, in the Filter dashboard by section, select the field you want to filter by.&quot;</em> <em>&quot;Filters don't rerun queries: Filtering happens in your browser, on results that are already loaded&quot;</em>, and <em>&quot;Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records.&quot;</em> If your tenant does not show <strong>Filter dashboard by</strong>, variables remain the way to filter tiles.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in Dynatrace SaaS 1.351 (DT docs)</a>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable">Dashboard variables (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable">Dashboard variables (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Best Practices for Filter Propagation</h3>
 <table>

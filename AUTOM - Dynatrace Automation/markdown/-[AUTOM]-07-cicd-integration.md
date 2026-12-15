@@ -1,6 +1,6 @@
 # AUTOM-07: CI/CD Integration
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 CI/CD integration brings software development practices to Dynatrace configuration management. By storing configs in Git and deploying via pipelines, teams gain version control, review processes, and automated deployments.
 
@@ -2106,7 +2106,7 @@ The script relies on these documented response shapes (abbreviated):
 
 ```text
 GET  /iam/v1/accounts/{accountUuid}/platform-tokens?page=1&size=100
-     → { "pageSize": …, "pageNumber": 1, "total": …,
+     → { "pageSize": …, "pageNumber": …, "total": …,
          "results": [ { "tokenId": "…", "userUuid": "…", "expirationDate": "2026-12-01T00:00:00Z", … } ] }
 POST /iam/v1/accounts/{accountUuid}/platform-tokens
      → { "name": "…", "tokenId": "…", "token": "<secret>" }
@@ -2151,7 +2151,7 @@ OAUTH_BEARER=$(get_bearer)
 # status, page and size), so filter on userUuid client-side, page by page.
 NOW_EPOCH=$(date -u +%s)
 EXPIRED_IDS=""
-PAGE=1   # the documented example response starts at pageNumber 1
+PAGE=1   # page indexing is not documented (the example shows pageNumber 0): check .pageNumber on your first call
 while :; do
   BODY=$(curl -sS --fail-with-body -H "Authorization: Bearer ${OAUTH_BEARER}" \
     "${TOKENS}?page=${PAGE}&size=100")
@@ -2223,7 +2223,7 @@ terraform apply -auto-approve   # the actual work
 Key points the script encodes:
 
 - **Pre-mint sweep deletes only expired tokens.** Active tokens (`expirationDate > now`) and tokens with no expiration are never touched, so a parallel CI job's in-flight token cannot be revoked mid-apply. In community practice, the naive *delete-oldest-N* approach is avoided: under concurrent jobs it can revoke another job's in-flight token.
-- **The sweep filters and pages client-side.** The list endpoint takes only `searchTerm`, `status`, `page` and `size` — there is no user filter — and returns `{pageSize, pageNumber, total, results}`. The response model lists `userUuid` on each entry, but the page's example body shows an `owner` field instead; run one list call against your account and confirm which field carries the Service User's UUID before trusting the sweep. Note also that the sweep reads tokens for **every** user in the account, which is what the account-wide `platform-token:tokens:manage` scope allows.
+- **The sweep filters and pages client-side.** The list endpoint takes only `searchTerm`, `status`, `page` and `size` — there is no user filter — and returns `{pageSize, pageNumber, total, results}`. Each entry carries `userUuid`, which the response model marks as required, and the sweep filters on it. The page does not say whether `page` starts at 0 or 1 (its example shows `"pageNumber": 0`), so run one list call against your account and check `.pageNumber` before trusting the sweep. Note also that the sweep reads tokens for **every** user in the account, which is what the account-wide `platform-token:tokens:manage` scope allows.
 - **Token IDs are `tokenId`.** Both the list entries and the mint response use `tokenId` (there is no `id`), and the DELETE path's `{platformTokenId}` takes that value. The script stops if the mint response has no `tokenId`, rather than registering a cleanup that would delete nothing.
 - **All six mint-body fields are sent.** `resource` narrows the token to an environment (`urn:dtenvironment:…`) or the account (`urn:dtaccount:…`); the docs' example uses the account URN. The OAuth token request also passes `resource=urn:dtaccount:<uuid>`, as the OAuth client docs show.
 - **Short TTL (1h).** Orphaned tokens from crashed CI runners expire into eligibility for the next job's sweep — self-healing capacity.

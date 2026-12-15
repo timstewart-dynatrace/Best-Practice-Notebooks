@@ -1,6 +1,6 @@
 # OPLOGS-99: Best Practice Summary
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.
 
@@ -243,10 +243,12 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Ingestion pipeline summary
+// dt.openpipeline.pipelines is an array: countDistinct counts distinct pipeline paths, not pipelines.
+// For a per-pipeline count, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | summarize {
     log_count = count(),
-    unique_pipelines = countDistinct(dt.openpipeline.pipelines)
+    unique_pipeline_paths = countDistinct(dt.openpipeline.pipelines)
   }, by: {dt.openpipeline.source, dt.system.bucket}
 | sort log_count desc
 ```

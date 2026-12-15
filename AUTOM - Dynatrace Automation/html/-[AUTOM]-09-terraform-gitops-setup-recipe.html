@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-09: Terraform GitOps Setup Recipe</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/04/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <p>A practical, opinionated recipe for standing up a Terraform GitOps shop for Dynatrace from scratch. This notebook covers what AUTOM-04 (Terraform resources) and AUTOM-07 (CI/CD integration) deliberately don't — repo layout, state backend choices, multi-environment promotion, lifecycle protections, secrets handling end-to-end, team onboarding, and operational realities. Use it as the bootstrap reference; consult AUTOM-04 for resource-level patterns and AUTOM-07 for CI/CD pipeline specifics.</p>
 <blockquote>
@@ -807,7 +807,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td>§3 <em>Vault Integration</em></td>
-<td>Pulling short-lived credentials at pipeline start</td>
+<td>Pulling credentials from Vault at pipeline start (per-job token expiry needs the §11 token-minting pattern)</td>
 </tr>
 <tr>
 <td>§3 <em>Policy-as-Code Gates</em></td>
@@ -900,7 +900,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Vault (or AWS Secrets Manager / Azure Key Vault)</strong></td>
-<td>Best — short-lived credentials, audit trail, decoupled from CI tool</td>
+<td>Best — audit trail, decoupled from CI tool; per-job token expiry needs the AUTOM-07 §11 token-minting pattern</td>
 </tr>
 <tr>
 <td><strong>OIDC federation to cloud → cloud secrets manager → Dynatrace token</strong></td>

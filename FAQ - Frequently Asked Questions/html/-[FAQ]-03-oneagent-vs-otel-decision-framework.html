@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-03: OneAgent and OpenTelemetry — Choosing Per Workload</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 03 — OneAgent and OpenTelemetry — Choosing Per Workload | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 03 — OneAgent and OpenTelemetry — Choosing Per Workload | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> Release-gated capabilities are named with their SaaS version.</p>
@@ -673,7 +673,7 @@ Why Path C (SDK replacement) is impossible for Go, PHP and Ruby: no OneAgent SDK
 <tbody>
 <tr>
 <td><strong>Java / JVM</strong> (Java, Kotlin, Scala, Groovy, Clojure)</td>
-<td>OneAgent: Spring (MVC + Boot + WebFlux), Servlet / JAX-RS, Akka HTTP 10.1+, Play 2.2–3.0 (3.0 from OneAgent 1.351, staged rollout from 12/01/2026), Tomcat / Jetty / WebLogic / WebSphere / JBoss, gRPC, OkHttp, Apache HttpClient, Java 11+ HttpClient. OTel: similar list plus Akka Actors 2.3+, Finatra 2.9+, Scala ForkJoinPool 2.8+</td>
+<td>OneAgent: Spring (MVC + Boot + WebFlux), Servlet / JAX-RS, Akka HTTP 10.1+, Play 2.2–3.0 (3.0: the Java support page lists OneAgent 1.321+, and the OneAgent 1.351 release note announces version 3 coverage; verify on your agent version), Tomcat / Jetty / WebLogic / WebSphere / JBoss, gRPC, OkHttp, Apache HttpClient, Java 11+ HttpClient. OTel: similar list plus Akka Actors 2.3+, Finatra 2.9+, Scala ForkJoinPool 2.8+</td>
 <td>Both: all major JDBC drivers, Kafka, RabbitMQ / AMQP, JMS, ActiveMQ, Redis, Cassandra, MongoDB, Elasticsearch</td>
 <td>Neither auto-instruments <strong>http4s</strong>, <strong>Tapir</strong>, <strong>fs2 streams</strong>, <strong>Monix</strong>, or <strong>Cats Effect IO</strong> — these are async-fragmenting and need runtime-aware OTel libs (see §7)</td>
 </tr>
@@ -725,9 +725,10 @@ Why Path C (SDK replacement) is impossible for Go, PHP and Ruby: no OneAgent SDK
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/technology-support/application-software/java">Java technology support (DT docs)</a> — JVM runtime versions</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/technology-support/application-software/java">Java technology support (DT docs)</a> — JVM runtime versions; Play: <em>&quot;Play Framework 2.9, 3.0 1.321+&quot;</em> (table row, read 12/15/2026)</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351">OneAgent 1.351 (DT docs)</a> — <em>&quot;Expanded the Play framework supported coverage to include version 3.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/technology-support/application-software/dotnet">.NET technology support (DT docs)</a> — Advanced .NET Instrumentation Mode: <em>&quot;It is available as an opt-in feature starting with OneAgent version 1.341+.&quot;</em>; the technology support matrix marks ServiceStack.Redis <em>&quot;This feature is only available when using Advanced .NET Instrumentation Mode.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/technology-support">Technology support matrix (DT docs)</a> — the OneAgent framework lists per runtime: Akka HTTP server 10.1+, Play Framework 2.2–3.0 (<em>&quot;Play Framework 2.2 - 2.6 , 2.7 , 2.8 , 2.9 , 3.0&quot;</em>, read 12/07/2026; <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351">OneAgent 1.351 (DT docs)</a> — <em>&quot;Expanded the Play framework supported coverage to include version 3.&quot;</em>); .NET Remoting, WCF and MSMQ Client; the Python web frameworks; the Go library tables; <em>&quot;application binary must be dynamically linked unless you're using Go static monitoring&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/technology-support">Technology support matrix (DT docs)</a> — the OneAgent framework lists per runtime: Akka HTTP server 10.1+; .NET Remoting, WCF and MSMQ Client; the Python web frameworks; the Go library tables; <em>&quot;application binary must be dynamically linked unless you're using Go static monitoring&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/technology-support/application-software/go">Go technology support (DT docs)</a> — <em>&quot;Automatic injection and instrumentation of 64-bit Go executables on x86&quot;</em>; <em>&quot;Incoming and outgoing web request monitoring&quot;</em></sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-java-instrumentation/blob/main/docs/supported-libraries.md">supported-libraries (opentelemetry-java-instrumentation)</a> — kotlinx.coroutines 1.0+, Akka HTTP 10.0+, Akka Actors 2.3+, Finatra 2.9+, Scala ForkJoinPool 2.8+</sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-js-contrib/tree/main/packages/auto-instrumentations-node">@opentelemetry/auto-instrumentations-node (OTel JS contrib)</a></sub></li>

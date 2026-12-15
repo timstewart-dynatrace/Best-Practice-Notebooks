@@ -1,6 +1,6 @@
 # AIOPS-04: Davis CoPilot — Dynatrace Assist for Investigation
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 4 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 4 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -24,6 +24,7 @@ This notebook covers the surfaces, the supported tasks, the data privacy posture
 | Problems app summary | Problems app | Narrative problem context |
 | Kubernetes app | K8s app | Warning signal explanations |
 | Databases app | Databases app | Execution plan clarification |
+| MCP server | IDE / agent (Claude Code, Cursor, GitHub Copilot) | Documentation and troubleshooting retrieval, DQL generation from your IDE (AIOPS-06) |
 For environments where SVG doesn't render
 -->
 

@@ -1,6 +1,6 @@
 # DASH-06: Variables and Filters
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -235,9 +235,9 @@ Filter propagation ensures that when a user selects a variable value, all releva
 2. All tiles that reference `$service` in their query re-execute with the new filter
 3. Tiles that do not reference the variable remain unchanged
 
-**Data-point filters (SaaS 1.351, rollout start 11/11/2026, staged tenant rollout; verify it has reached your tenant).** You can *"select a data point in a DQL tile and choose Filter dashboard by for one of its fields"*. *"Filters don't rerun queries: Filtering happens in your browser, on results that are already loaded"*, and *"Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records."* Until it arrives, variables are the way to filter tiles.
+**Data-point filters.** The Dashboard variables page describes filtering a dashboard from a chart: *"In a DQL tile chart, select a data point."* Then, *"In the menu that opens, in the Filter dashboard by section, select the field you want to filter by."* *"Filters don't rerun queries: Filtering happens in your browser, on results that are already loaded"*, and *"Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records."* If your tenant does not show **Filter dashboard by**, variables remain the way to filter tiles.
 
-> <sub>**Sources:** [What's new in Dynatrace SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351); [Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable).</sub>
+> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable).</sub>
 
 ### Best Practices for Filter Propagation
 

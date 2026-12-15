@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DTM-01: Cluster Design Best Practices</h1>
 <blockquote>
-<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 01 — Cluster Design Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> DTM — Dynatrace Managed | <strong>Reference:</strong> 01 — Cluster Design Best Practices | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Dynatrace Classic only.</strong> This series applies to <strong>Dynatrace Managed</strong>, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.</p>
@@ -362,7 +362,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="hosts-os-cloud"></a></p>
 <h2>6. Hosts, Operating Systems and Cloud</h2>
 <p><strong>Host basics that rule out designs.</strong> Managed <em>&quot;supports installation on physical and virtualized hosts but not in containers.&quot;</em> It <em>&quot;requires a fixed IPv4 address. It supports only IPv4 address spaces.&quot;</em> Set an English locale: <em>&quot;Set the system locale to an English option, for example LANG=en_US.UTF-8&quot;</em>.</p>
-<p><strong>Don't build new nodes on an operating system that is about to leave support, or already has.</strong> The operating system requirements page lists the supported distributions and announces these removals; the first two have already taken effect:</p>
+<p><strong>Don't build new nodes on an operating system that is about to leave support, or already has.</strong> The operating system requirements page lists the supported distributions and announces removals further out than this table shows. The nearest are below; the first two have already taken effect:</p>
 <table>
 <thead>
 <tr>
@@ -386,6 +386,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>SUSE Enterprise Linux 15.4</td>
 <td>07/01/2027</td>
+</tr>
+<tr>
+<td>Ubuntu 22.04</td>
+<td>11/01/2027</td>
+</tr>
+<tr>
+<td>Red Hat Enterprise Linux 9.6</td>
+<td>12/01/2027</td>
 </tr>
 </tbody>
 </table>

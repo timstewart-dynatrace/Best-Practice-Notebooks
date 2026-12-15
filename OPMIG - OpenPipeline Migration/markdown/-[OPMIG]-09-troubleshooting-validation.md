@@ -1142,12 +1142,14 @@ After migration, establish these maintenance practices.
 // Weekly health report query
 // error_logs uses the normalized `status` field: status == "ERROR" also covers SEVERE, CRITICAL,
 // ALERT, FATAL and EMERGENCY, which loglevel == "ERROR" alone misses
+// dt.openpipeline.pipelines is an array: countDistinct counts distinct pipeline paths, not pipelines.
+// For a per-pipeline count, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 7d
 | summarize {
     total_logs = count(),
     parsed_logs = countIf(loglevel != "NONE"),
     error_logs = countIf(status == "ERROR"),
-    pipelines_used = countDistinct(dt.openpipeline.pipelines),
+    pipeline_paths_used = countDistinct(dt.openpipeline.pipelines),
     sources_active = countDistinct(log.source)
   }
 | fieldsAdd parse_rate = round((toDouble(parsed_logs) / toDouble(total_logs)) * 100, decimals: 1)
@@ -1227,6 +1229,8 @@ Final validation before declaring migration complete.
 
 ```dql
 // Final migration validation summary
+// dt.openpipeline.pipelines is an array: countDistinct counts distinct pipeline paths, not pipelines.
+// For a per-pipeline count, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 24h
 | summarize {
     total_logs = count(),
@@ -1237,7 +1241,7 @@ fetch logs, from: now() - 24h
     with_loglevel = countIf(loglevel != "NONE"),
     with_masking = countIf(contains(content, "REDACTED")),
     unique_sources = countDistinct(log.source),
-    unique_pipelines = countDistinct(dt.openpipeline.pipelines)
+    unique_pipeline_paths = countDistinct(dt.openpipeline.pipelines)
   }
 | fieldsAdd 
     // Routed = on a custom pipeline, not the classic one

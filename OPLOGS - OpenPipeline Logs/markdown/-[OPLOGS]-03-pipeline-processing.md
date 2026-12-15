@@ -1,6 +1,6 @@
 # OPLOGS-03: OpenPipeline Processing
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/13/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Configuring Pipeline Stages for Log Transformation
 This notebook covers OpenPipeline processing stages: parsing, enrichment, metric extraction, event generation, bucket routing, and filtering.
@@ -509,11 +509,13 @@ What the stage order means for this pipeline:
 ```dql
 // Verify current pipeline processing — and how much is still on the classic pipeline
 // dt.openpipeline.pipelines is set on classic records too ("logs:default"), so isNotNull() proves nothing
+// dt.openpipeline.pipelines is an array: countDistinct counts distinct pipeline paths, not pipelines.
+// For a per-pipeline count, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | summarize {
     total_logs = count(),
     classic = countIf(in(dt.openpipeline.pipelines, "logs:default")),
-    unique_pipelines = countDistinct(dt.openpipeline.pipelines)
+    unique_pipeline_paths = countDistinct(dt.openpipeline.pipelines)
   }, by: {dt.openpipeline.source}
 | sort total_logs desc
 ```
