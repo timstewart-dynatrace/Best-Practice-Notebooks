@@ -1,6 +1,6 @@
 # AUTOM-09: Terraform GitOps Setup Recipe
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 9 of 9 | **Created:** May 2026 | **Last Updated:** 12/04/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 9 of 9 | **Created:** May 2026 | **Last Updated:** 12/15/2026
 
 A practical, opinionated recipe for standing up a Terraform GitOps shop for Dynatrace from scratch. This notebook covers what AUTOM-04 (Terraform resources) and AUTOM-07 (CI/CD integration) deliberately don't — repo layout, state backend choices, multi-environment promotion, lifecycle protections, secrets handling end-to-end, team onboarding, and operational realities. Use it as the bootstrap reference; consult AUTOM-04 for resource-level patterns and AUTOM-07 for CI/CD pipeline specifics.
 
@@ -508,7 +508,7 @@ This recipe assumes a Terraform plan-and-apply pipeline. The full implementation
 |------------------|----------------|
 | §3 GitHub Actions | Combined-auth Terraform workflow, Vault integration, drift detection, reusable workflows |
 | §3 *Terraform Workflow with Combined Auth* | Platform Token + API Token together — the canonical pattern |
-| §3 *Vault Integration* | Pulling short-lived credentials at pipeline start |
+| §3 *Vault Integration* | Pulling credentials from Vault at pipeline start (per-job token expiry needs the §11 token-minting pattern) |
 | §3 *Policy-as-Code Gates* | Sentinel / OPA / Conftest integration |
 | §3 *Drift Detection* | Scheduled `terraform plan` runs that report diffs to a channel |
 | §4 GitLab CI/CD | GitLab equivalent of the above |
@@ -543,7 +543,7 @@ Where the Dynatrace tokens, cloud provider credentials, and Vault tokens come fr
 | **GitHub Actions encrypted secrets** | Easy; tied to GitHub; secrets exposed only to workflow runs |
 | **GitLab CI/CD variables** | Easy; tied to GitLab; per-env masking + protection flags |
 | **Bitbucket repository / deployment variables** | Easy; tied to Bitbucket; secured variable becomes write-only |
-| **Vault (or AWS Secrets Manager / Azure Key Vault)** | Best — short-lived credentials, audit trail, decoupled from CI tool |
+| **Vault (or AWS Secrets Manager / Azure Key Vault)** | Best — audit trail, decoupled from CI tool; per-job token expiry needs the AUTOM-07 §11 token-minting pattern |
 | **OIDC federation to cloud → cloud secrets manager → Dynatrace token** | Most secure but most plumbing; appropriate for high-stakes envs |
 
 The pragmatic baseline: pipeline-native secrets for the bootstrap; migrate to Vault once you have multiple envs and need rotation discipline.

@@ -1,6 +1,6 @@
 # AIOPS-01: Dynatrace Intelligence Overview
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 1 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 1 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -17,7 +17,7 @@ This notebook orients you to the surface area: what the categories are, where th
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Layer | Components |
 |-------|-----------|
-| User Surface | Problems app, Anomaly Detection app, Dynatrace Assist (chat), Workflows |
+| User Surface | Problems app, Anomaly Detection app, Dynatrace Assist (chat), Workflows, MCP server (IDE / agent integration) |
 | AI Categories | Causal AI (RCA), Predictive AI (forecasts), Generative AI (DQL2NL) |
 | Foundation | Smartscape topology, Grail data lakehouse |
 For environments where SVG doesn't render

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-05: Dynatrace Workflows</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/12/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <p>Dynatrace Workflows is a built-in automation engine that enables event-driven actions directly within the platform. Unlike external tools, workflows run inside Dynatrace with full access to observability data.</p>
 <hr />
@@ -504,7 +504,7 @@ export default async function () {
 </tr>
 </tbody>
 </table>
-<p>Connectors other than Email are installed from Dynatrace Hub. (<a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions">Workflow actions (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now">ServiceNow Connector (DT docs)</a>)</p>
+<p>Third-party Connectors such as Slack, Jira, ServiceNow, PagerDuty and Jenkins are installed from Dynatrace Hub: <em>&quot;Install these Connectors from Dynatrace Hub, then use their actions in a workflow task.&quot;</em> Email is listed as a Dynatrace integration instead: <em>&quot;These actions are available in Workflows after you install the matching Dynatrace app.&quot;</em> (<a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions">Workflow actions (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now">ServiceNow Connector (DT docs)</a>)</p>
 <h3>HTTP Request Task</h3>
 <p>Call any REST API:</p>
 <pre><code class="language-yaml">tasks:

@@ -1,6 +1,6 @@
 # ALERT-99: Best-Practice Summary and Setup Checklist
 
-> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 99 | **Created:** June 2026 | **Last Updated:** 12/08/2026
+> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 99 | **Created:** June 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -195,7 +195,9 @@ When the share drops, break the environment-only events down by what produced th
 ```dql
 // What produces the environment-only events? A CUSTOM_* type with no source points at
 // that detector's event template; a built-in provider points at the integration instead.
-// Validated 10/06/2026: 6 rows, no notifications.
+// detectors = 0 with an ingest provider (e.g. EVENTS_REST_API_INGEST): no settings object
+// produced the event, so fix the payload or pipeline that sends it.
+// Validated 12/15/2026: 5 rows, no notifications.
 fetch dt.davis.events, from:-30d
 | filter not(in(event.category, {"INFO","WARNING"}))
 | filter arraySize(affected_entity_ids) == 1 and startsWith(toString(affected_entity_ids[0]), "ENVIRONMENT-")
@@ -205,9 +207,9 @@ fetch dt.davis.events, from:-30d
 | limit 20
 ```
 
-**Reading the two together.** When correlation coverage falls, the breakdown above says where to look. A `CUSTOM_*` event type with no source points at that detector's event template (the Enrichment block of Section 2's checklist). A built-in provider whose events land on the environment points at that integration, not at a template you own. A falling denoising ratio *despite* stable correlation coverage points the other way, at scoping or tuning rather than attribution.
+**Reading the two together.** When correlation coverage falls, the breakdown above says where to look. A `CUSTOM_*` event type with no source points at that detector's event template (the Enrichment block of Section 2's checklist). If `detectors` is 0 and `event.provider` is an ingest path (for example `EVENTS_REST_API_INGEST` or `OPENPIPELINE_DATA_EXTRACTION`), no settings object produced the event and there is no template to fix: fix the payload or pipeline that sends it. A built-in provider whose events land on the environment points at that integration, not at a template you own. A falling denoising ratio *despite* stable correlation coverage points the other way, at scoping or tuning rather than attribution.
 
-> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*; *"The same Smartscape entity rule groups all events that share the same dt.smartscape_source.id field value."* Coverage, breakdown, denoising and over-count figures are tenant measurements run 10/06/2026. **Derived:** the audit signals table extends the documented review targets with the correlation-coverage and problem-age checks implied by the entity-ID and long-running-alert guidance; the denoising-ratio and correlation-coverage trend queries apply the two-data-object model (AIOPS-03 §3) to already-documented fields as standing metrics.</sub>
+> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting) — *"make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string"*; *"The same Smartscape entity rule groups all events that share the same dt.smartscape_source.id field value."* Coverage, breakdown, denoising and over-count figures are tenant measurements run 10/06/2026. **Derived:** the audit signals table extends the documented review targets with the correlation-coverage and problem-age checks implied by the entity-ID and long-running-alert guidance; the denoising-ratio and correlation-coverage trend queries apply the two-data-object model (AIOPS-03 §3) to already-documented fields as standing metrics; the `detectors` = 0 reading follows from the breakdown's `countDistinctExact(dt.settings.object_id)` column (re-run 12/15/2026).</sub>
 
 <a id="map"></a>
 ## 4. Cross-Series Map

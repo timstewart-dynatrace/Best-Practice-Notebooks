@@ -1,6 +1,6 @@
 # AUTOM-05: Dynatrace Workflows
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/12/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 Dynatrace Workflows is a built-in automation engine that enables event-driven actions directly within the platform. Unlike external tools, workflows run inside Dynatrace with full access to observability data.
 
@@ -227,7 +227,7 @@ tasks:
 | **Jenkins** | Trigger builds and query build status |
 | **Email** | Send email notification |
 
-Connectors other than Email are installed from Dynatrace Hub. ([Workflow actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions), [ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now))
+Third-party Connectors such as Slack, Jira, ServiceNow, PagerDuty and Jenkins are installed from Dynatrace Hub: *"Install these Connectors from Dynatrace Hub, then use their actions in a workflow task."* Email is listed as a Dynatrace integration instead: *"These actions are available in Workflows after you install the matching Dynatrace app."* ([Workflow actions (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions), [ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now))
 
 ### HTTP Request Task
 

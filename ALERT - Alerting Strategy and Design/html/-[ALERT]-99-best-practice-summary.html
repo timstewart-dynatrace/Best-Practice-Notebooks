@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ALERT-99: Best-Practice Summary and Setup Checklist</h1>
 <blockquote>
-<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 99 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 99 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The series on one page: the principles, a complete end-to-end setup checklist, and the cross-series map of where each piece is built. Use this as the standing reference once you have read ALERT-01 through ALERT-04.</p>
@@ -426,7 +426,9 @@ fetch dt.davis.events, from:-30d
 <p>When the share drops, break the environment-only events down by what produced them:</p>
 <pre><code class="language-dql">// What produces the environment-only events? A CUSTOM_* type with no source points at
 // that detector's event template; a built-in provider points at the integration instead.
-// Validated 10/06/2026: 6 rows, no notifications.
+// detectors = 0 with an ingest provider (e.g. EVENTS_REST_API_INGEST): no settings object
+// produced the event, so fix the payload or pipeline that sends it.
+// Validated 12/15/2026: 5 rows, no notifications.
 fetch dt.davis.events, from:-30d
 | filter not(in(event.category, {&quot;INFO&quot;,&quot;WARNING&quot;}))
 | filter arraySize(affected_entity_ids) == 1 and startsWith(toString(affected_entity_ids[0]), &quot;ENVIRONMENT-&quot;)
@@ -435,9 +437,9 @@ fetch dt.davis.events, from:-30d
 | sort events desc
 | limit 20
 </code></pre>
-<p><strong>Reading the two together.</strong> When correlation coverage falls, the breakdown above says where to look. A <code>CUSTOM_*</code> event type with no source points at that detector's event template (the Enrichment block of Section 2's checklist). A built-in provider whose events land on the environment points at that integration, not at a template you own. A falling denoising ratio <em>despite</em> stable correlation coverage points the other way, at scoping or tuning rather than attribution.</p>
+<p><strong>Reading the two together.</strong> When correlation coverage falls, the breakdown above says where to look. A <code>CUSTOM_*</code> event type with no source points at that detector's event template (the Enrichment block of Section 2's checklist). If <code>detectors</code> is 0 and <code>event.provider</code> is an ingest path (for example <code>EVENTS_REST_API_INGEST</code> or <code>OPENPIPELINE_DATA_EXTRACTION</code>), no settings object produced the event and there is no template to fix: fix the payload or pipeline that sends it. A built-in provider whose events land on the environment points at that integration, not at a template you own. A falling denoising ratio <em>despite</em> stable correlation coverage points the other way, at scoping or tuning rather than attribution.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting">Avoid overalerting (DT docs)</a> — <em>&quot;make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string&quot;</em>; <em>&quot;The same Smartscape entity rule groups all events that share the same dt.smartscape_source.id field value.&quot;</em> Coverage, breakdown, denoising and over-count figures are tenant measurements run 10/06/2026. <strong>Derived:</strong> the audit signals table extends the documented review targets with the correlation-coverage and problem-age checks implied by the entity-ID and long-running-alert guidance; the denoising-ratio and correlation-coverage trend queries apply the two-data-object model (AIOPS-03 §3) to already-documented fields as standing metrics.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/use-cases/avoid-overalerting">Avoid overalerting (DT docs)</a> — <em>&quot;make sure to set the dt.smartscape_source.id field to an existing Smartscape entity ID, like a host or service entity ID rather than an arbitrary string&quot;</em>; <em>&quot;The same Smartscape entity rule groups all events that share the same dt.smartscape_source.id field value.&quot;</em> Coverage, breakdown, denoising and over-count figures are tenant measurements run 10/06/2026. <strong>Derived:</strong> the audit signals table extends the documented review targets with the correlation-coverage and problem-age checks implied by the entity-ID and long-running-alert guidance; the denoising-ratio and correlation-coverage trend queries apply the two-data-object model (AIOPS-03 §3) to already-documented fields as standing metrics; the <code>detectors</code> = 0 reading follows from the breakdown's <code>countDistinctExact(dt.settings.object_id)</code> column (re-run 12/15/2026).</sub></p>
 </blockquote>
 <p><a id="map"></a></p>
 <h2>4. Cross-Series Map</h2>

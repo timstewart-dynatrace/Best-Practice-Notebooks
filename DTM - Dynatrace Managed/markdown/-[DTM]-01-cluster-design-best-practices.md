@@ -1,6 +1,6 @@
 # DTM-01: Cluster Design Best Practices
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 01 — Cluster Design Best Practices | **Created:** October 2026 | **Last Updated:** 12/08/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 01 — Cluster Design Best Practices | **Created:** October 2026 | **Last Updated:** 12/15/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -139,7 +139,7 @@ Storage is the part of the design that is hardest to fix after data arrives. The
 
 **Host basics that rule out designs.** Managed *"supports installation on physical and virtualized hosts but not in containers."* It *"requires a fixed IPv4 address. It supports only IPv4 address spaces."* Set an English locale: *"Set the system locale to an English option, for example LANG=en_US.UTF-8"*.
 
-**Don't build new nodes on an operating system that is about to leave support, or already has.** The operating system requirements page lists the supported distributions and announces these removals; the first two have already taken effect:
+**Don't build new nodes on an operating system that is about to leave support, or already has.** The operating system requirements page lists the supported distributions and announces removals further out than this table shows. The nearest are below; the first two have already taken effect:
 
 | Operating system | Managed support ends |
 |------------------|----------------------|
@@ -147,6 +147,8 @@ Storage is the part of the design that is hardest to fix after data arrives. The
 | Ubuntu 16.04 | 11/01/2026 (ended) |
 | Amazon Linux 2 | 01/01/2027 |
 | SUSE Enterprise Linux 15.4 | 07/01/2027 |
+| Ubuntu 22.04 | 11/01/2027 |
+| Red Hat Enterprise Linux 9.6 | 12/01/2027 |
 
 The list moves with every release, so read the page when you provision, not this table. A cluster of identical nodes (§3) also means **one operating system version across all nodes**; in community practice, mixing versions makes later upgrades harder to plan.
 
