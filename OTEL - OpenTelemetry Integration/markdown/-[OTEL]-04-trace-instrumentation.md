@@ -1,6 +1,6 @@
 # OTEL-04: Trace Instrumentation
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 4 of 8 | **Created:** January 2026 | **Last Updated:** 12/14/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 4 of 8 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Instrumenting Applications for Distributed Tracing
 Traces provide visibility into request flows across services. This notebook covers automatic and manual instrumentation techniques for popular languages with OpenTelemetry.
@@ -325,7 +325,7 @@ with tracer.start_as_current_span("operation") as span:
 | Layer | Field | Value |
 |---|---|---|
 | OTel SDK (Python/Java/Go/JS) | `StatusCode.ERROR` | `ERROR` — uppercase, this is the spec |
-| OTel Collector config (`tail_sampling` `status_code` policy) | `status_codes: [ERROR, UNSET]` | `ERROR` — uppercase, also correct |
+| OTel Collector config (`tail_sampling` `status_code` policy) | `status_codes: [ERROR]` | `ERROR` — uppercase, also correct |
 | **Grail / DQL** | **`span.status_code`** | **`error`** — **lowercase** |
 
 Two further Grail facts to carry into any DQL you write against span status:
@@ -441,7 +441,7 @@ processors:
     policies:
       - name: keep-errors
         type: status_code
-        status_code: {status_codes: [ERROR, UNSET]}
+        status_code: {status_codes: [ERROR]}
       - name: keep-slow
         type: latency
         latency: {threshold_ms: 500}
@@ -449,6 +449,8 @@ processors:
         type: probabilistic
         probabilistic: {sampling_percentage: 20}
 ```
+
+Don't add `UNSET` to the error policy: it is the default span status (the OTel spec: *"this will override the default `Span` status, which is `Unset`"*), so a policy matching it keeps almost every trace and the 20% sample rarely applies. The Dynatrace sampling page's example lists `UNSET`; drop it if you want sampling to reduce volume.
 
 Tail sampling is **stateful** — *"All spans for a given trace MUST be received by the same collector instance for effective sampling decisions."* At scale that means two layers of collectors: a `loadbalancing` exporter in front — its default routing key for traces is `traceID` — and the tail-sampling tier behind it (the same two-tier shape OTEL-03 §5 uses for metrics, keyed by trace instead of resource). Never shard one trace across gateways.
 
@@ -485,6 +487,7 @@ service:
 
 > <sub>**Sources:**</sub>
 > - <sub>[Sampling with the OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/sampling) — `tail_sampling` policies (`status_code`/`latency`/`probabilistic`, `decision_wait`), `span_metrics`-before-sampling to avoid metric bias, and the no-mixed-mode warning; its connector sets `aggregation_temporality: "AGGREGATION_TEMPORALITY_DELTA"`</sub>
+> - <sub>[Trace API spec (opentelemetry.io)](https://opentelemetry.io/docs/specs/otel/trace/api/) — *"this will override the default `Span` status, which is `Unset`"*</sub>
 > - <sub>[spanmetrics connector README (OpenTelemetry Collector Contrib GitHub)](https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/connector/spanmetricsconnector/README.md) — *"`aggregation_temporality` (default: `AGGREGATION_TEMPORALITY_CUMULATIVE`)"*</sub>
 > - <sub>[About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*</sub>
 > - <sub>[Tail Sampling Processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor) — *"All spans for a given trace MUST be received by the same collector instance for effective sampling decisions."*</sub>

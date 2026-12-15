@@ -191,7 +191,7 @@ Dashboards are for humans looking at screens. Alerts are for ensuring problems a
 
 | Alert | Metric/Query | Threshold | Severity |
 |-------|-------------|-----------|----------|
-| **High Crash Rate** | Crash count per hour | > 10 crashes in a sliding 1-hour window | Critical |
+| **High Crash Rate** | Crash count per minute | Static threshold on crashes per minute, tuned to your baseline | Critical |
 | **Session Drop** | Session count drop | < 50% of the rolling 7-day baseline | Warning |
 | **Slow App Launch** | App start duration | > 5 seconds average over 15 minutes | Warning |
 | **High Error Rate** | HTTP 5xx from mobile | > 5% of requests returning server errors | Critical |
@@ -211,7 +211,7 @@ fetch user.events, from:-2h
 | makeTimeseries crashes = count(default: 0), by:{frontend.name}, interval:1m
 ```
 
-Set the static threshold (for example, above 10 crashes per hour, expressed per 1-minute interval, the interval the custom-alert guide recommends) and the event template in the detector. Confirm in the detector preview that the query is accepted as a source before relying on it. AIOPS-02 §4 walks through the analyzer, tuning and event-template settings, and ALERT-02 covers choosing between mechanisms.
+Set the static threshold in crashes per minute (the query's unit, at the 1-minute interval the custom-alert guide recommends) and the event template in the detector. Confirm in the detector preview that the query is accepted as a source before relying on it. AIOPS-02 §4 walks through the analyzer, tuning and event-template settings, and ALERT-02 covers choosing between mechanisms.
 
 > <sub>**Sources:** [anomaly-detection-dql-best-practice (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query"* and *"When you use the timeseries or makeTimeseries command, we highly recommend using interval: 1m . Otherwise, the custom alert might not work."*</sub>
 

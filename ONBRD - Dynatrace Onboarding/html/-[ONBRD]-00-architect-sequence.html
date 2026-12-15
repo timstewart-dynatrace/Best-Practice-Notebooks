@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-00: Architect's Sequence &amp; Dependency Runbook</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 00 — Architect's Sequence &amp; Dependency Runbook | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 00 — Architect's Sequence &amp; Dependency Runbook | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Sequence-and-dependency runbook for an architect or experienced tenant lead onboarding a new Dynatrace tenant in 2026. Assumes you have onboarded a tenant before — this is order, dependencies, decisions, not a GUI tour.</p>
@@ -256,7 +256,7 @@ For environments where SVG doesn't render
 <ul>
 <li><strong>Decision:</strong> Which clouds (AWS / Azure / GCP) and integration mechanism per cloud.</li>
 <li><strong>Depends on:</strong> Step 02 (Platform Token); optionally Step 03 (AG for legacy paths).</li>
-<li><strong>2026 specifics:</strong> Clouds app for AWS (GA) and Azure (direct connection since SaaS 1.337 — no ActiveGate for metric polling); the GCP Clouds-app connection is generally available (10/29/2026) — verify it has reached your tenant; until then the classic GCP integration (<code>dynatrace-gcp-monitor</code> on GKE) remains the working path. It sends straight to your environment URL and needs no ActiveGate on SaaS. AWS Lambda primary-field propagation to logs and spans via the <code>DT_TAGS</code> env var (OneAgent 1.337). IAM Role pattern for production multi-account.</li>
+<li><strong>2026 specifics:</strong> Clouds app for AWS (GA) and Azure (direct connection since SaaS 1.337 — no ActiveGate for metric polling); the GCP Clouds-app connection is generally available (10/29/2026; SaaS only): start new onboarding with it once it has reached your tenant. Existing classic GCP integrations (<code>dynatrace-gcp-monitor</code> on GKE) keep working while you move, and on Managed the classic integration is the only path. The classic collector sends straight to your environment URL and needs no ActiveGate on SaaS. AWS Lambda primary-field propagation to logs and spans via the <code>DT_TAGS</code> env var (OneAgent 1.337). IAM Role pattern for production multi-account.</li>
 <li><strong>Output:</strong> cloud entities visible in Smartscape, with cloud tags on the nodes (for example the <code>tags:aws</code> record on AWS nodes); on signals, cloud tags appear as <code>aws.tags.&lt;key&gt;</code> / <code>azure.tags.&lt;key&gt;</code> / <code>gcp.labels.&lt;key&gt;</code> only for keys you add to the tag-enrichment configuration.</li>
 <li><strong>Deep dive:</strong> CLOUD series for per-provider depth; <strong>FAQ-02: Tagging — Sources, Standards, and Strategy</strong> for cross-cloud tag normalization.</li>
 </ul>

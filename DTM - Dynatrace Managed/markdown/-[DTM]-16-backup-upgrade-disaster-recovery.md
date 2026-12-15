@@ -1,6 +1,6 @@
 # DTM-16: Backup, Upgrade, and Disaster Recovery
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/08/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 16 — Backup, Upgrade, and Disaster Recovery | **Created:** September 2026 | **Last Updated:** 12/15/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -95,7 +95,7 @@ su - dynatrace -s /bin/bash -c "touch /nfs/dynatrace/backup/$(uname -n)"
 
 So *"The shared file system mount must be available at system restart."* Make it persistent, for example in `fstab`. Then a reboot during an NFS outage won't take Dynatrace down with it.
 
-If it happens anyway, the docs give the way out: *"Edit the <install-dir>/elasticsearch/config/elasticsearch.yml file. Remove the line with the path.repo: parameter."* Then start the node again (DTM-11 §5), and re-enable backups once the mount is back.
+If it happens anyway, the docs give the way out: *"Edit the <install-dir>/elasticsearch/config/elasticsearch.yml file."* and *"Remove the line with the path.repo: parameter."* Then start the node again (DTM-11 §5), and re-enable backups once the mount is back.
 
 **How much space.** Plan for twice 20% of the metrics store plus the full Elasticsearch store (DTM-12 §9, DTM-13 §8).
 
@@ -156,7 +156,7 @@ The docs don't prescribe a restore test. In community practice, a restore that h
 - **Disk.** *"You have at least 5 GB of available disk space on the partition where Dynatrace Managed is installed."*
 - **Downtime below three nodes.** *"If your Managed Cluster consists of fewer than three nodes, Dynatrace Managed will not be accessible during the update process."*
 - **Kubernetes workloads.** *"keep the Docker OneAgent installation package for every OneAgent version that's still in use, because without it the Managed Cluster fails to build the OneAgent image and your pods fail to pull it."*
-- **The built-in container registry is deprecated (Managed 1.346).** The Kubernetes deployment form now offers *"Amazon ECR (new default)"*, Docker Hub, a private container registry, or *"Built-in registry (deprecated)"*, and *"You must manually update the image locations in the generated dynakube.yaml before deployment."* The deadline: *"The built-in cluster container registry will be shut down on January 1, 2028, and will no longer function because it doesn't support ARM architectures."* The action plan is *"Migrate to Amazon ECR or Docker Hub."*
+- **The built-in container registry is deprecated (Managed 1.346).** The Kubernetes deployment form now offers *"Amazon ECR (new default)"*, Docker Hub, a private container registry, or *"Built-in registry (deprecated)"*, and *"You must manually update the image locations in the generated dynakube.yaml before deployment."* The deadline: the End-of-life announcements page (published 12/03/2026) gives *"End of Life (EoL): July 1, 2028. On this date, the Dynatrace built-in registry shuts down."* The 1.346 release note gave an earlier date, January 1, 2028, and the reason: the registry *"doesn't support ARM architectures."* The action plan is *"Migrate to Amazon ECR or Docker Hub."*
 
 ### 5.3 Skipping versions
 
@@ -166,12 +166,12 @@ The docs don't prescribe a restore test. In community practice, a restore that h
 
 *"These software updates are mandatory and are typically released every four weeks."* With the 24-hour rules, a weekly maintenance window, and only some versions skippable, a cluster can only catch up so fast.
 
-> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster), [Managed version update logic (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/managed-version-update-logic), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-proactive-support), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-346), [Managed 1.324 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-324). **Derived:** "can only catch up so fast" combines the four-week cadence with the 24-hour rules and the skip rule.</sub>
+> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster), [Managed version update logic (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/managed-version-update-logic), [Mission Control proactive support (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/basics/mission-control-proactive-support), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-346), [End-of-life announcements (DT docs)](https://docs.dynatrace.com/managed/news/end-of-life-announcements), [Managed 1.324 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-324). **Derived:** "can only catch up so fast" combines the four-week cadence with the 24-hour rules and the skip rule.</sub>
 
 <a id="version-support"></a>
 ## 6. Version Support
 
-*"New versions are rolled out within configurable maintenance windows."* The release-notes page lists which versions are currently supported. As it stood when read on 11/10/2026 (page updated Nov 06, 2026):
+Updates run in a maintenance window you set: *"Define a suitable maintenance window in which the automatic update should run."* The release-notes page lists which versions are currently supported. As it stood when read on 11/10/2026 (page updated Nov 06, 2026):
 
 | Version | Rollout start | Currently supported |
 |---------|---------------|---------------------|
@@ -190,7 +190,7 @@ The table of earlier versions shows the pattern. Standard support for a version 
 
 **What falling behind costs** goes beyond support. Several changes in this series only reach you through updates: Cassandra and Elasticsearch fixes (DTM-12 §10, DTM-13 §9), and changes to ActiveGate compatibility and Mission Control ciphers (DTM-14).
 
-> <sub>**Sources:** [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-346). [Dynatrace FY2026 Form 10-K (Dynatrace IR)](https://ir.dynatrace.com/sec-filings/all-sec-filings/content/0001773383-26-000019/dt-20260331.htm). **Derived:** the "three versions later" pattern reads the rollout and support-end dates in the page's previous-versions table.</sub>
+> <sub>**Sources:** [Update a cluster (DT docs)](https://docs.dynatrace.com/managed/managed-cluster/operation/update-cluster), [Dynatrace Managed release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed), [Managed 1.346 release notes (DT docs)](https://docs.dynatrace.com/managed/whats-new/managed/sprint-346). [Dynatrace FY2026 Form 10-K (Dynatrace IR)](https://ir.dynatrace.com/sec-filings/all-sec-filings/content/0001773383-26-000019/dt-20260331.htm). **Derived:** the "three versions later" pattern reads the rollout and support-end dates in the page's previous-versions table.</sub>
 
 <a id="pha"></a>
 ## 7. Premium High Availability and Data-Center Failover

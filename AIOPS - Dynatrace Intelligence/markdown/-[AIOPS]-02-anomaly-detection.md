@@ -1,6 +1,6 @@
 # AIOPS-02: Anomaly Detection
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/11/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -107,7 +107,7 @@ Three places to configure detection — pick one per environment, not one per de
 
 | Surface | When to use |
 |---------|-------------|
-| **Anomaly Detection app** | Exploration, one-off detectors, quick wins. Best for SREs in the moment. |
+| **Anomaly Detection app** (deprecated; from SaaS 1.344 custom alerts are created in **Settings**) | Exploration, one-off detectors, quick wins. Best for SREs in the moment. |
 | **Settings 2.0 (UI)** | Steady-state detection that's been validated; lives under specific settings schemas. |
 | **Config-as-code (Monaco / Terraform)** | Anything you want versioned, reviewable, and reproducible across environments. |
 

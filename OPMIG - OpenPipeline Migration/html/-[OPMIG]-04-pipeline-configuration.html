@@ -207,7 +207,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — pipeline <em>Types</em> table, <em>Permissions</em> row.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — pipeline <em>Types</em> table, <em>Permissions</em> row.</sub></p>
 </blockquote>
 <h3>SaaS 1.337: Certain Configuration API endpoints are deprecated</h3>
 <p>SaaS 1.337 deprecated certain Configuration API endpoints: <em>&quot;Many Configuration API endpoints are now covered by the Settings endpoints in the Environment API v2.&quot;</em> The affected endpoints <em>&quot;remain fully active&quot;</em> and have no sunset date, but <em>&quot;these endpoints may be removed in a future release&quot;</em> — so point new automation at the Settings endpoints rather than the deprecated paths.</p>
@@ -1021,17 +1021,18 @@ fetch logs, from: now() - 1h
 | summarize {record_count = count()}, by: {dt.openpipeline.pipelines}
 | sort record_count desc
 </code></pre>
-<pre><code class="language-dql">// Verify parsing is extracting expected fields
-// Check for a specific field that should be parsed
+<pre><code class="language-dql">// Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
+// Check for a specific field that should be parsed: replace your_parsed_field with a field your parse processor writes
 // A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {
     total = count(),
-    with_loglevel = countIf(loglevel != &quot;NONE&quot;)
+    with_loglevel = countIf(loglevel != &quot;NONE&quot;),
+    parsed_field = countIf(isNotNull(your_parsed_field))
   }, by: {dt.openpipeline.pipelines}
-| fieldsAdd parsing_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
+| fieldsAdd level_detected_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
 </code></pre>
 <pre><code class="language-dql">// Sample recent logs from your pipeline to inspect parsed fields
 // Replace 'your-pipeline-id' with the pipeline ID (logs:pipeline_&lt;name&gt;_&lt;n&gt;), not its display name

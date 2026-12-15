@@ -1,6 +1,6 @@
 # SL2DT-05: Monitor & Alert Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/13/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -334,6 +334,8 @@ tasks:
         | filter sumo.source_category == "prod/api"
         | parse content, "LD? 'latency=' INT:latency"
         | filter latency > 2000
+        // adjust 'path=' to your log layout (Sumo's `by path` used a field extracted outside the query, e.g. by a Field Extraction Rule)
+        | parse content, "LD? 'path=' NSPACE:http.path"
         | summarize c = count(), by:{http.path}
         | sort c desc
         | limit 20

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-05: Monitor &amp; Alert Conversion</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 5 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 5 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> rebuild Sumo Monitors in Dynatrace, choosing the right target for each (a custom alert, a Workflow with a DQL threshold, or — on the classic surface — a metric event). This is the notebook where the biggest fidelity-vs-better-approach decisions happen.</p>
@@ -550,6 +550,8 @@ timeseries c = sum(log.sumo.api_error_count), from:-1h, by:{dt.entity.host}
         | filter sumo.source_category == &quot;prod/api&quot;
         | parse content, &quot;LD? 'latency=' INT:latency&quot;
         | filter latency &gt; 2000
+        // adjust 'path=' to your log layout (Sumo's `by path` used a field extracted outside the query, e.g. by a Field Extraction Rule)
+        | parse content, &quot;LD? 'path=' NSPACE:http.path&quot;
         | summarize c = count(), by:{http.path}
         | sort c desc
         | limit 20

@@ -290,7 +290,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Per-cloud integration</td>
-<td><strong>Clouds app</strong> for AWS (GA) and Azure (SaaS 1.337+, no AG for metric polling); GCP Clouds-app connection generally available (10/29/2026) — verify it has reached your tenant; the classic GCP integration (<code>dynatrace-gcp-monitor</code> on GKE, no ActiveGate on SaaS) remains the working path until then</td>
+<td><strong>Clouds app</strong> for AWS (GA) and Azure (SaaS 1.337+, no AG for metric polling); GCP Clouds-app connection generally available (10/29/2026; SaaS only) for new onboarding once it has reached your tenant; existing classic GCP integrations (<code>dynatrace-gcp-monitor</code> on GKE, no ActiveGate on SaaS) keep working while you move, and the classic integration is the path on Managed</td>
 <td>If existing CloudWatch / Azure Monitor pipelines exist, evaluate migration effort vs leaving in place</td>
 </tr>
 <tr>

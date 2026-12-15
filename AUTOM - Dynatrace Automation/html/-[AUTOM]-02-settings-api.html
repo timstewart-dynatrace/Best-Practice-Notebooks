@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-02: Settings API</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/12/2026</p>
 </blockquote>
 <p>The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.</p>
 <hr />
@@ -327,7 +327,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Dynatrace also documents a Settings API on the platform API surface, at <code>https://{your-environment-id}.apps.dynatrace.com/platform/settings/v1/…</code> (published 10/13/2026). It covers the same object life cycle — <em>&quot;create, update, list, and delete objects, and check effective values, history, and permissions&quot;</em> — and adds endpoints for an object's ownership and per-user and per-group permissions. It takes only platform tokens and OAuth clients: <em>&quot;Platform API endpoints use Platform token and OAuth client authentication.&quot;</em> Creating an object needs <code>settings:objects:write</code>.</p>
 <p>It is not a drop-in replacement for the <code>/api/v2/settings</code> calls in this notebook. <code>POST /platform/settings/v1/objects</code> takes <strong>one</strong> object per request, not a list, and its dry-run parameter is spelled <code>validate-only=true</code> rather than <code>validateOnly=true</code>. The examples here stay on the environment API v2 paths: their reference pages carry no deprecation notice (checked 11/11/2026), so moving existing automation is a choice rather than a deadline. A Dynatrace app should call the <code>@dynatrace-sdk/client-settings</code> SDK client rather than either REST API; the platform reference says <em>&quot;This REST reference is for external and automation use.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-settings-v1">Settings API (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-settings-v1/objects-post">Create a settings object (DT docs)</a> — <em>&quot;To execute this request, you need a platform token or OAuth access token with settings:objects:write scope.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-settings-v1">Settings API (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/platform-services/platform-settings-v1/objects-post">Create a settings object (DT docs)</a> — <em>&quot;To execute this request, you need a platform token or OAuth access token with settings:objects:write scope.&quot;</em></sub></p>
 </blockquote>
 <h3>Core Endpoints</h3>
 <table>

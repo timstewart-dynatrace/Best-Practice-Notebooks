@@ -1,6 +1,6 @@
 # OPIPE-99: Best Practice Summary
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 Recommended starting settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -67,7 +67,7 @@ Recommended starting settings for OpenPipeline beyond logs — spans, metrics, e
 | Quantify noise before configuring drops | Count health checks, scrapes, OPTIONS as % of total — measure your own share | Recommended |
 | Route spans to purpose buckets | Frontend: `frontend_spans` 14d. API: `api_spans` 35d. DB: `db_spans` 14d. Default: built-in retention | Recommended |
 | Add `business.domain` enrichment | `matchesValue(service.name, "checkout*")` → `business.domain = "commerce"` (`service.name` is on OTel spans and rare on OneAgent spans — use `dt.service.name` where that is what your spans carry) | Recommended |
-| Add `environment` enrichment | `matchesValue(k8s.namespace.name, {"prod", "prod-*", "*-prod"})` → `environment = "production"` (match your exact naming convention; `"*prod*"` also matches `non-production` and `preprod`) | Recommended |
+| Add `environment` enrichment | `matchesValue(k8s.namespace.name, {"prod", "prod-*"})` → `environment = "production"` (list your exact production namespaces; `"*prod*"` and `"*-prod"` also match `non-prod` and `pre-prod`) | Recommended |
 | Pre-classify severity | `http.response.status_code >= 500` → `incident.severity = "high"` | Optional |
 | Prefer metric extraction over event generation | Extraction: 1 data point/interval (low cost). Generation: 1 record/span (high cost) | Critical |
 

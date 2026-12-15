@@ -346,6 +346,7 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 <li><strong>Tasks:</strong> one per original notification channel (e.g., a policy with Email + Slack + PagerDuty becomes one Workflow with three tasks)</li>
 <li><strong>Conditional branches:</strong> for <code>PER_CONDITION</code> policies, separate trigger filters per condition; for <code>PER_POLICY</code> grouping, a single trigger covers all conditions</li>
 </ul>
+<p>Check each migrated Workflow's tasks before cutover; add any notification task the tool did not create.</p>
 <p>Delivery targets are deduplicated at the <strong>task</strong> level, not at a separate Notification-object level. Two Workflows that both send to the same Slack channel each name that channel in their own Slack <em>Send message</em> task (<code>dynatrace.slack:slack-send-message</code>); the bot token behind it lives once, in the Slack connection both tasks reference (§6).</p>
 <p><a id="nrql-conditions"></a></p>
 <h2>4. NRQL Condition → Metric Event</h2>
@@ -510,7 +511,7 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 <p><strong>Review pattern:</strong> the engine imports the signal shape (which metric, which entity scope, which direction), but Dynatrace Intelligence's adaptive nature means DT will fire on different events than NR did. The dual-alert window (§7) catches this — expect DT volume to deviate from NR volume in both directions, and tune from there.</p>
 <p><a id="channels"></a></p>
 <h2>6. Notification → Workflow Task Mapping</h2>
-<p>In Gen3, notifications are not standalone objects — they are <strong>tasks inside a Workflow</strong>. Each NR notification channel becomes a task in the migrated Workflow.</p>
+<p>In Gen3, notifications are not standalone objects — they are <strong>tasks inside a Workflow</strong>. Each NR notification channel maps to a task in the migrated Workflow, as in the table below. Check each migrated Workflow's tasks before cutover; add any notification task the tool did not create.</p>
 <table>
 <thead>
 <tr>
@@ -642,7 +643,7 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 <p>Continue to <strong>NRLC-05 Synthetic Monitor Migration</strong> for monitor-type-by-monitor-type migration.</p>
 <p><a id="tooling-alerts"></a></p>
 <h2>Tooling for Alert-Only Migration</h2>
-<p>End-to-end commands for migrating only alerts (Metric Events + Workflows). Notification channels become Workflow tasks; secrets must be re-entered.</p>
+<p>End-to-end commands for migrating only alerts (Metric Events + Workflows). Notification channels map to Workflow tasks; check each migrated Workflow's tasks before cutover, add any notification task the tool did not create, and re-enter secrets.</p>
 <pre><code class="language-bash"># 1. Inventory NR alert policies + conditions + notification channels
 python3 migrate.py migrate --export-only --components alerts,notification_channels --output ./alerts-run
 

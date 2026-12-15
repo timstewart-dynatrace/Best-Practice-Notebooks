@@ -136,14 +136,21 @@ When the SDK is properly configured and `DTXAutoStart` is enabled, the Dynatrace
 
 | Component | What Is Captured |
 |-----------|------------------|
-| **UIViewController lifecycle** | `viewDidAppear`, `viewDidDisappear` -- tracked as user actions with the view controller class name |
-| **UITableView / UICollectionView taps** | Cell selection events including index path and reuse identifier |
-| **UINavigationController** | Push/pop navigation transitions and associated view controller names |
-| **UITabBarController** | Tab selection changes |
-| **URLSession network requests** | HTTP method, URL, status code, response size, and timing for all requests made through `URLSession` |
-| **WKWebView** | Web request monitoring within hybrid views (requires `DTXHybridApplication` set to `true`) |
-| **App lifecycle** | App launch, foreground/background transitions, session start/end |
-| **Crashes** | Unhandled exceptions and signal crashes with symbolicated stack traces |
+| **UIViewController views** | Views detected automatically for `UIViewController` subclasses, from iOS lifecycle callbacks |
+| **Taps on UI elements** | A touch on an element with an action handler (for example, a button or a list item) can become a user action, named after the element type and the screen class, for example `touch on UIButton on ViewController` |
+| **View navigations** | Transitions between views, reported as navigation events. The app going to background is reported too, as a navigation with a source view but no current view. View controllers inside container controllers are detected too: `UINavigationController` push and pop, `UITabBarController` tab selections, `UISplitViewController` detail changes, and modal presentations |
+| **URLSession network requests** | Request URL, HTTP method, response status code, request and response size, request duration, and errors for requests made through `URLSession` |
+| **WKWebView** | `WKWebView` requests are among the automatically instrumented APIs. Requests issued inside the web view are captured by the RUM JavaScript when hybrid monitoring is set up (`DTXHybridApplication` shares the visit with it) |
+| **App start** | App starts (cold, warm, hot) after a startup or foreground transition, each also reported as a user action |
+| **Crashes** | Exception name and reason, signal name and number, and the full stack trace. Upload dSYM files for human-readable stack traces |
+
+> <sub>**Sources:**</sub>
+> - <sub>[App performance (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-05-app-performance) — *"Based on this information, OneAgent can automatically detect views for UIViewController subclasses."*, *"The App Start event measures how long it takes for an app to become ready after a startup or foreground transition."*, *"OneAgent automatically detects view controllers within container controllers"*, *"Visibility change to background—a navigation with a source view but no current view."*</sub>
+> - <sub>[User action instrumentation (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions) — *"Only user interactions that have an action handler attached can produce a user action."*, *"OneAgent automatically creates a user action for each app start (cold, warm, or hot)."*</sub>
+> - <sub>[Mobile RUM concepts (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/mobile-rum-concepts) — *"A navigation represents the transition between views in a mobile application."*</sub>
+> - <sub>[Web request performance (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-06-web-request-performance) — *"The OneAgent for iOS automatically instruments web requests made using Apple's URLSession API"*</sub>
+> - <sub>[Auto-instrumentation features (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/instrumentation/ios-auto-instrumentation-features) — *"Note that OneAgent does not monitor requests issued inside WKWebView."*; [iOS configuration keys (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/ios-configuration-keys) — *"This is necessary to share the same visit for user actions created by the RUM JavaScript."*</sub>
+> - <sub>[Error and crash reporting (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-07-error-and-crash-reporting) — *"Without symbolication, stack traces contain memory addresses instead of function names and line numbers."*</sub>
 
 ### How It Works
 

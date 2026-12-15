@@ -54,7 +54,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Processor order (Processing stage) | Masking → Drop → Parse → Enrich → Transform; bucket assignment and extraction are later, fixed stages | Critical |
 | Name processors descriptively | `{action}-{target}` format (e.g., `mask-credit-cards`, `drop-debug-logs`) | Recommended |
 | Test every processor with sample data | Use OpenPipeline UI "Sample data" field before saving | Critical |
-| Watch the default route | Unmatched records take the default route — the classic pipeline (`logs:default`) for logs and business events, the view-only built-in default pipeline elsewhere. High volume there = missing routes. Classic processing *"will be deactivated in a future release"* ([Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing)) | Recommended |
+| Watch the default route | Unmatched records take the default route — the classic pipeline (`logs:default`) for logs and business events, the view-only built-in default pipeline elsewhere. High volume there = missing routes. Classic processing *"will be deactivated in a future release"* ([Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines)) | Recommended |
 | Max 5 pipelines extract per record | A record takes one route; a pipeline group adds its base pipelines. After 5, extraction stops but the record still persists | Recommended |
 
 > <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — per-configuration-scope and per-pipeline tables; *"You can extract data on a single record in a maximum of five different pipelines"*.</sub>
@@ -100,7 +100,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Start key=value patterns with `LD?` | `parse` anchors at the start of the field: `LD? ('user='\|'userId='\|'user_id=') NSPACE:user_id` finds the key anywhere; without `LD?` it returns null unless the line begins with the key. `LD? IPADDR:ip` on a line beginning with the IP returns `92.168.1.100` (OPMIG-06) | Critical |
 | Grok-to-DPL conversion | `%{IP}` → `IPADDR`, `%{INT}` → `INT`, `%{WORD}` → `WORD`, `%{GREEDYDATA}` → `DATA` | Recommended |
 | Test patterns in DPL Architect | `https://{env}.apps.dynatrace.com/ui/apps/dynatrace.dpl.architect` | Critical |
-| Target >90% parsing success rate | Query `countIf(loglevel != "NONE")/count()` per pipeline — investigate below 90% | Recommended |
+| Target >90% level detection rate | Query `countIf(loglevel != "NONE")/count()` per pipeline — investigate below 90%. `loglevel` is set at ingest, before your processors run, so this is not a parse-success check: confirm each parse processor's output field is non-null | Recommended |
 | Normalize missing log levels | `if(contains(content, "[ERROR]"), "ERROR", else: ...)` for logs without `loglevel` | Recommended |
 
 <a id="metric-extraction-red"></a>
@@ -125,17 +125,19 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Masking processors FIRST in the Processing stage | Sensitive data redacted before parsing, extraction and storage. Routing runs before any processor — keep PII out of routing conditions | Critical |
 | Credit cards | Built-in `CREDITCARD` matcher, bounded: `!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]` → `[CC_REDACTED]`. Unbounded, it rewrites digit runs inside UUIDs | Critical |
 | CVV codes | `<<(('cvv' \| 'CVV' \| 'Cvv' \| 'cvc' \| 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+` → `[REDACTED]`, key kept. Matches `cvv=123`, `cvv: 123` and JSON `"credit_card_cvv":123` | Critical |
-| Email addresses | `[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+` → `[EMAIL_REDACTED]` (no built-in `EMAIL` matcher exists) | Critical |
+| Email addresses | `[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*` → `[EMAIL_REDACTED]` (no built-in `EMAIL` matcher exists) | Critical |
 | IP addresses (GDPR) | Built-in `IPADDR` matcher, bounded: `!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]` → `[IP_REDACTED]`. Unbounded, it rewrites part of an ARN such as `us-east-1::` | Critical |
 | SSNs | `!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]` → `[SSN_REDACTED]` (`INT` takes no `{n}` quantifier) | Critical |
 | Bearer tokens | `'Bearer ' NSPACE` → `Bearer [TOKEN_REDACTED]` | Critical |
-| API keys and tokens | `<<(('api_key' \| 'API_KEY' \| 'apiKey' \| 'apikey' \| 'APIKEY' \| 'token' \| 'TOKEN') '=') NSPACE` → `[REDACTED]`, plus a separate statement for JSON-quoted keys. DPL literals are case-sensitive; a trailing `LD` would erase the rest of the line | Critical |
-| Passwords | `<<(('password' \| 'PASSWORD' \| 'Password' \| 'passwd' \| 'pwd') '=') NSPACE` → `[REDACTED]`; in URLs `'password=' [^& \t\r\n]+` (`\s` in a DPL class matches a literal `s`) | Critical |
+| API keys and tokens | `<<(('api_key' \| 'API_KEY' \| 'apiKey' \| 'apikey' \| 'APIKEY' \| 'token' \| 'TOKEN') ' '{0,2} [:=] ' '{0,2}) NSPACE` → `[REDACTED]`, plus a separate statement for JSON-quoted keys. DPL literals are case-sensitive; a trailing `LD` would erase the rest of the line | Critical |
+| Passwords | `<<(('password' \| 'PASSWORD' \| 'Password' \| 'passwd' \| 'pwd') ' '{0,2} [:=] ' '{0,2}) NSPACE` → `[REDACTED]`; in URLs `'password=' [^& \t\r\n]+` (`\s` in a DPL class matches a literal `s`) | Critical |
 | Remove always-sensitive fields | `fieldsRemove password, secret, api_key, token, authorization` | Recommended |
 | Use descriptive placeholders | `[CC_REDACTED]`, `[EMAIL_REDACTED]`, `[PHI_REDACTED]` — enables audit counts by type | Recommended |
-| Chain all masking in single processor | Apply CC, CVV, email, IP, SSN, tokens in sequence — single pass | Recommended |
+| Keep masking processors small and focused | One DQL processor per data family (cards + CVV, email, IP, secrets), first in the Processing stage, each with a narrow matching condition. OpenPipeline disables DQL processors that are too complex | Recommended |
 | Validate masking weekly | `filter replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "") != content` must return 0 — `matchesPhrase(content, "4111")` misses unbroken 16-digit numbers | Critical |
 | Handle masking failure as critical incident | Stop storing the exposed records, identify exposure window, restrict access via IAM, delete exposed records (Grail record deletion API) | Critical |
+
+> <sub>**Sources:** [processing-stage (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing-stage) — *"split complex logic across multiple processors with narrow definitions rather than combining it into one. OpenPipeline automatically disables DQL processors that are too complex."*</sub>
 
 <a id="compliance"></a>
 ## 8. Compliance
@@ -186,15 +188,15 @@ Reference queries consolidated from across the OPMIG series — copy / paste int
 Diagnostic queries to check whether your DQL/DPL parsers are working correctly. Run these after configuring or modifying parse processors.
 
 ```dql
-// Parsing success rate by pipeline
+// Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 fetch logs, from: now() - 24h
 | summarize {
     total = count(),
     with_loglevel = countIf(loglevel != "NONE"),
     without_loglevel = countIf(loglevel == "NONE")
   }, by: {dt.openpipeline.pipelines}
-| fieldsAdd parse_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
-| sort parse_rate asc
+| fieldsAdd level_detected_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
+| sort level_detected_rate asc
 ```
 
 ```dql
@@ -205,19 +207,20 @@ fetch logs, from: now() - 24h
 ```
 
 ```dql
-// Find log sources with low parsing rates
+// Find log sources with low level detection rates (no level detected at ingest: a candidate for a parse rule)
+// Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 fetch logs, from: now() - 24h
 | summarize {
     total = count(),
-    parsed = countIf(loglevel != "NONE")
+    level_detected = countIf(loglevel != "NONE")
   }, by: {log.source}
-| fieldsAdd parse_rate = round((toDouble(parsed) / toDouble(total)) * 100, decimals: 1)
-| filter parse_rate < 90
-| sort parse_rate asc
+| fieldsAdd level_detected_rate = round((toDouble(level_detected) / toDouble(total)) * 100, decimals: 1)
+| filter level_detected_rate < 90
+| sort level_detected_rate asc
 ```
 
 ```dql
-// Sample unparsed logs from problematic sources
+// Sample logs with no detected level from problematic sources
 // Replace 'your-source' with source from previous query
 fetch logs, from: now() - 1h
 | filter log.source == "your-source"

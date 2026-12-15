@@ -1,6 +1,6 @@
 # APPSEC-09: IAM and Gen3 Permissions for AppSec
 
-> **Series:** APPSEC — Application Security | **Notebook:** 9 of 10 | **Created:** June 2026 | **Last Updated:** 12/02/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 9 of 10 | **Created:** June 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -13,9 +13,9 @@ This is the most-grounded notebook in the series — the [IAM policy statements 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Persona | Read | Manage | Sensitive data |
 |---------|------|--------|-------------------|
-| Analyst | yes | no | no |
+| Analyst | yes | no (with Standard User) | no |
 | Security Engineer | yes | yes (tenant-wide — write takes no conditions) | optional |
-| AppDev | namespace-scoped Grail findings | no | no |
+| AppDev | namespace-scoped Grail findings (only without Read Security Events) | no | no |
 -->
 
 ---
@@ -100,7 +100,7 @@ These are usually already granted by the managed user policies covered in § 6 �
 <a id="personas"></a>
 ## 3. Persona Policies (Worked Examples)
 
-Three personas, three policies. Copy and adapt to your tenant's group structure. Each assumes the group also holds the Vulnerabilities app's documented default policies (*Read Entities*, *Read Security Events*, one of *Admin/Pro/Standard User*) — the statements below are the AppSec-specific part.
+Three personas, three policies. Copy and adapt to your tenant's group structure. Personas A and B assume the Vulnerabilities app's documented default policies (*Read Entities*, *Read Security Events*, and a user policy) — the statements below are the AppSec-specific part. Persona A must use **Standard User**: *Admin User* and *Pro User* both include `vulnerability-service:vulnerabilities:write`. Persona C must **not** hold *Read Security Events* — it grants unconditional `security.events` read, and an unconditional ALLOW is evaluated before, and overrides, the namespace condition. Because the Vulnerabilities app lists *Read Security Events* as required, Persona C is a Grail-query persona, not a Vulnerabilities-app persona.
 
 ### Persona A — Security Analyst (read-only)
 
@@ -134,11 +134,11 @@ ALLOW storage:security.events:read
 This scopes **Grail reads of records that carry `k8s.namespace.name`** — compliance findings and vulnerability findings (APPSEC-06 § 2). It does not give the team its own view of RVA vulnerabilities:
 
 - **RVA vulnerability events carry no `k8s.namespace.name`**, so the namespace condition cannot match them. To scope them, set `dt.security_context` on security events with OpenPipeline enrichment and condition on that instead — and test with a scoped user before rollout.
-- **`vulnerability-service:vulnerabilities:read` is tenant-wide.** Adding it would show the team every vulnerability in the Vulnerabilities app. Leave it out unless tenant-wide visibility is acceptable.
+- **`vulnerability-service:vulnerabilities:read` is tenant-wide.** Every Admin, Pro and Standard User policy includes `vulnerability-service:vulnerabilities:read`, so a group holding any of them sees every vulnerability in the app; namespace scoping applies to Grail queries only.
 
 Two syntax details: IAM lists use `IN ("…", "…")` with parentheses — DQL's `{…}` array syntax fails policy validation — and every persona needs `storage:buckets:read` alongside the table permission, or `fetch security.events` returns nothing.
 
-> <sub>**Sources:** [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) for the conditions and operators on each token (`storage:k8s.namespace.name` accepts `=`, `IN`, `startsWith`, `MATCH`; `vulnerability-service:vulnerabilities:write` — *"Allows modifying vulnerability related information"* — lists none); [IAM policy statement syntax (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax) for the `IN ("…", "…")` list form; [Upgrade security notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting/upgrade-security-notifications) — *"Management zones are not available in Latest Dynatrace. Replace management zone scoping with Grail record-based field filters."*; [Vulnerability events (DT semantic dictionary)](https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/vulnerability) — RVA vulnerability events name clusters and workloads in `related_entities.*` arrays, and the Kubernetes resource fields appear only on finding and scan events (all re-read 10/02/2026). **Derived:** a namespace condition cannot match records that lack the field — not tested with a scoped user on RVA data, which the validation tenant does not have.</sub>
+> <sub>**Sources:** [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) for the conditions and operators on each token (`storage:k8s.namespace.name` accepts `=`, `IN`, `startsWith`, `MATCH`; `vulnerability-service:vulnerabilities:write` — *"Allows modifying vulnerability related information"* — lists none); [IAM policy statement syntax (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax) for the `IN ("…", "…")` list form; [Upgrade security notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-09-team-based-global-alerting/upgrade-security-notifications) — *"Management zones are not available in Latest Dynatrace. Replace management zone scoping with Grail record-based field filters."*; [Vulnerability events (DT semantic dictionary)](https://docs.dynatrace.com/docs/semantic-dictionary/model/security-events/vulnerability) — RVA vulnerability events name clusters and workloads in `related_entities.*` arrays, and the Kubernetes resource fields appear only on finding and scan events (all re-read 10/02/2026); [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *Admin User* and *Pro User* each contain *"ALLOW vulnerability-service:vulnerabilities:write;"*, *Standard User* contains only the read statement, and *Read Security Events* *"Grants unconditional access to the security events from both, `events` and `security.events` tables"*; [IAM policy statement syntax (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policystatement-syntax) — *"Check for an unconditional `ALLOW` on a service request, and grant access if it matches."*; [Vulnerabilities (DT docs)](https://docs.dynatrace.com/docs/secure/vulnerabilities) — *"An admin user needs to assign the following IAM policies to the group of users that will access the `vulnerability-service`:"* (re-read 12/15/2026). **Derived:** a namespace condition cannot match records that lack the field — not tested with a scoped user on RVA data, which the validation tenant does not have; Persona C cannot be both namespace-scoped and a Vulnerabilities-app user, because the app requires *Read Security Events*.</sub>
 
 <a id="boundary-patterns"></a>
 ## 4. Boundary Patterns for AppSec Data
@@ -173,7 +173,7 @@ This is the carve-out where AppSec IAM most often gets too generous — make it 
 
 Following IAM-04 § 6 guidance, prefer Dynatrace's default policies over hand-rolled custom policies wherever they cover the use case. The ones that matter for AppSec are documented by name:
 
-- **Read Security Events** — security events from the `events` and `security.events` tables and the default security-event buckets (includes `storage:buckets:read` for `security.events`)
+- **Read Security Events** — security events from the `events` and `security.events` tables and the default security-event buckets (includes `storage:buckets:read` for `security.events`) — do not assign it to a namespace-scoped group (§ 3)
 - **Read Entities** — required by the Vulnerabilities app
 - **Admin User / Pro User / Standard User** — one of these is required by the Vulnerabilities app
 - **Read Sensitive Data** — `storage:fieldsets:read` + the classic sensitive-data role (§ 5)
@@ -201,13 +201,13 @@ In community practice, teams avoid granting `vulnerability-service:vulnerabiliti
 Audit IAM bindings for AppSec the same way you would audit any sensitive-data access. In community practice a quarterly minimum cadence is common — adapt it to your audit regime:
 
 1. **Who has `storage:fieldsets:read` or `view-sensitive-request-data`?** Pull the group memberships; remove anyone who hasn't used it in 90 days.
-2. **Who has `vulnerability-service:vulnerabilities:write`** (and, while classic apps remain, `manage-security-problems`)? Write is a privileged, tenant-wide grant.
+2. **Who has `vulnerability-service:vulnerabilities:write`** (and, while classic apps remain, `manage-security-problems`)? Write is a privileged, tenant-wide grant — including every group bound to the *Admin User* or *Pro User* default policy, both of which include it.
 3. **Which service users act as workflow actors** with AppSec permissions? Confirm each one is still in active workflow service.
 4. **Are namespace-scoped policies still aligned with team ownership?** Team boundaries shift; policies don't auto-update.
 
 The query for "who can read security.events in production?" can be answered via the IAM API (see IAM-04 § 7 Policy Testing and Validation).
 
-> <sub>**Sources:** [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements).</sub>
+> <sub>**Sources:** [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements); [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *Admin User* and *Pro User* each contain *"ALLOW vulnerability-service:vulnerabilities:write;"* (re-read 12/15/2026).</sub>
 
 <a id="evolving"></a>
 ## 9. What's Still Evolving

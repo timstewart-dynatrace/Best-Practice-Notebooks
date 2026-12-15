@@ -1,6 +1,6 @@
 # NRLC-06: SLO & Workload Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/10/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -212,12 +212,12 @@ DT entity selectors are the language for entity rules. Common patterns:
 | All hosts in account | `type(HOST)` |
 | Hosts tagged `env:prod` | `type(HOST),tag("env:prod")` |
 | Specific service by name | `type(SERVICE),entityName.equals("checkout-service")` (plain `entityName("…")` is a contains match) |
-| Services in a namespace | `type(SERVICE),fromRelationships.runsOn(type(KUBERNETES_NAMESPACE),entityName("prod"))` |
+| Services in a namespace | `type(SERVICE),fromRelationships.<relationship>(type(CLOUD_APPLICATION_NAMESPACE),entityName.equals("prod"))`. Look up `<relationship>` with `GET /api/v2/entityTypes/SERVICE` (`fromRelationships`) |
 | All entities in a workload | `tag("workload:<name>")` (Gen2 entity tag) **or** Gen3 DQL filter `filter workload.name == "<name>"` (attribute set by OpenPipeline enrichment) |
 
 **Recommendation:** prefer **entity selectors over GUIDs** in any migrated artifact (dashboards, alerts, SLOs). Selectors are portable across tenants; GUIDs are not.
 
-> <sub>**Sources:** [entity-selector (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/entity-v2/entity-selector) — *"Changes the value operator of the entity name criterion to equals."*</sub>
+> <sub>**Sources:** [entity-selector (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/entity-v2/entity-selector) — *"Changes the value operator of the entity name criterion to equals."* and *"To fetch the list of available relationships issue the GET entity type call and check the fromRelationships and toRelationships fields"*. **Dictionary:** model `dt.entity.cloud_application_namespace` exists and `dt.entity.kubernetes_namespace` does not (`fetch dt.semantic_dictionary.models`, control `dt.entity.service` returned), read 12/15/2026.</sub>
 
 <a id="validation"></a>
 ## 6. Validation — 7-Day SLI Delta

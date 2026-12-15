@@ -1,6 +1,6 @@
 # DBMON-02: SQL Database Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -310,7 +310,8 @@ Blocked processes from the engine's point of view — the signal caller-side spa
 // returning 0 while `startsWith(metric.key, "dt.host.")` returns rows means
 // the discovery surface works and the extension simply is not there.
 // (`metrics` takes `from:` with NO leading comma, and caps discovery at 10 days.)
-timeseries blocked = avg(`sql-server.general.processesBlocked`), from:-24h
+// max, not avg: an average across instances hides one blocked instance. To name the instance, add by:{<instance dimension>} — read it from the metric in your environment.
+timeseries blocked = max(`sql-server.general.processesBlocked`), from:-24h
 ```
 
 ```dql

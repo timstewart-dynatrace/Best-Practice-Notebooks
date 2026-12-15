@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-08: Security, Masking &amp; Compliance</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -255,7 +255,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow">Data flow (DT docs)</a> — <em>&quot;After data is ingested (and optionally pre-processed), it's routed to pipelines.&quot;</em>, <em>&quot;Fields that you extract or restructure during pre-processing are available for routing matching conditions&quot;</em>, <em>&quot;Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing">Processing in OpenPipeline (DT docs)</a> — <em>&quot;The processor order in the stage; each processor output becomes the input for the next one.&quot;</em> <strong>Derived:</strong> masking in pre-processing combines <em>&quot;You add processors and they run in the order you list them&quot;</em> (Data flow) with the routing-conditions quote. See also: <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing">Routing in OpenPipeline (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing">Routing in OpenPipeline (DT docs)</a> — <em>&quot;After data is ingested (and optionally pre-processed), it's routed to pipelines.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow">Data flow (DT docs)</a> — <em>&quot;Fields that you extract or restructure during pre-processing are available for routing matching conditions&quot;</em>, <em>&quot;Custom ingest sources are available for the generic events, SDLC events, and security events configuration scopes.&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;The processor order in the stage; each processor output becomes the input for the next one.&quot;</em> <strong>Derived:</strong> masking in pre-processing combines <em>&quot;You add processors and they run in the order you list them&quot;</em> (Data flow) with the routing-conditions quote.</sub></p>
 </blockquote>
 <hr />
 <p><a id="understanding-masking"></a></p>
@@ -347,7 +347,7 @@ fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCA
 redacts anything. Use the hand-rolled character-class pattern below.</p>
 </blockquote>
 <p><strong>DPL Pattern:</strong></p>
-<pre><code class="language-text">[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+
+<pre><code class="language-text">[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*
 </code></pre>
 <p><strong>Matches:</strong></p>
 <ul>
@@ -357,13 +357,14 @@ redacts anything. Use the hand-rolled character-class pattern below.</p>
 </ul>
 <p><strong>Masking Processor (DQL):</strong></p>
 <pre><code class="language-dql">// Name: Mask Emails · Matching condition: true
-fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
-| fieldsAdd message = replacePattern(message, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
+fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
+| fieldsAdd message = replacePattern(message, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
 </code></pre>
 <blockquote>
 <p><strong>Note:</strong> the domain class includes <code>.</code>, so a sentence-final period is absorbed into the
 match (<code>mail x@y.io.</code> → <code>mail [EMAIL_REDACTED]</code>). That over-masks by one character rather
 than under-masking — the safe direction for PII.</p>
+<p>The domain must contain a dot followed by a letter, so <code>name@version</code> package strings (<code>lodash@4.17.21</code>) and <code>Class@hash</code> object identities (<code>com.foo.Bar@1a2b3c</code>) are left intact. The trade-off: an address at a bare host (<code>root@localhost</code>) is not masked. If your logs carry those, keep a looser domain class such as <code>'@' [a-zA-Z0-9.-]+</code> and accept that it also rewrites version and hash tokens (verified 12/15/2026 with <code>data record(...)</code>).</p>
 </blockquote>
 <h3>IP Addresses</h3>
 <p><strong>DPL Pattern:</strong></p>
@@ -431,7 +432,7 @@ the secret in the log. <code>NSPACE</code> consumes to the next whitespace and m
 <h3>Chaining Multiple Masks</h3>
 <pre><code class="language-dql">// Apply multiple masks in sequence
 fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCARD !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[CC_REDACTED]&quot;)
-| fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
 | fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z.-] IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[IP_REDACTED]&quot;)
 </code></pre>
 <hr />
@@ -462,7 +463,7 @@ fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z-] CREDITCA
 </ul>
 <p><strong>Pipeline Configuration:</strong></p>
 <pre><code class="language-dql">// Mask emails
-fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+&quot;, replacement: &quot;[PII_REDACTED]&quot;)
+fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;[PII_REDACTED]&quot;)
 // Mask IP addresses
 | fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z.-] IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[IP_REDACTED]&quot;)
 // Mask user IDs
@@ -492,9 +493,9 @@ fieldsAdd content = replacePattern(content, &quot;'patientId=' NSPACE&quot;, rep
 </ul>
 <p><strong>Pipeline Configuration:</strong></p>
 <pre><code class="language-dql">// Mask passwords. DPL literals are case-sensitive, so list each casing; &lt;&lt;(…) keeps the key name
-fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('password' | 'PASSWORD' | 'Password' | 'passwd' | 'pwd') '=') NSPACE&quot;, replacement: &quot;[REDACTED]&quot;)
+fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('password' | 'PASSWORD' | 'Password' | 'passwd' | 'pwd') ' '{0,2} [:=] ' '{0,2}) NSPACE&quot;, replacement: &quot;[REDACTED]&quot;)
 // Mask API keys and tokens (token= also covers access_token=)
-| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('api_key' | 'API_KEY' | 'apiKey' | 'apikey' | 'APIKEY' | 'token' | 'TOKEN') '=') NSPACE&quot;, replacement: &quot;[REDACTED]&quot;)
+| fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('api_key' | 'API_KEY' | 'apiKey' | 'apikey' | 'APIKEY' | 'token' | 'TOKEN') ' '{0,2} [:=] ' '{0,2}) NSPACE&quot;, replacement: &quot;[REDACTED]&quot;)
 // Mask JSON-quoted secrets: &quot;password&quot;:&quot;…&quot;, &quot;api_key&quot;: &quot;…&quot;
 | fieldsAdd content = replacePattern(content, &quot;&lt;&lt;('\&quot;' ('password' | 'passwd' | 'api_key' | 'apiKey' | 'apikey' | 'token' | 'secret') '\&quot;' ' '* ':' ' '* '\&quot;') [^\&quot;]+&quot;, replacement: &quot;[REDACTED]&quot;)
 // Mask tokens
@@ -562,7 +563,7 @@ fetch logs, from: now() - 24h
 <pre><code class="language-dql">// Check for any remaining email addresses — if masking works, this returns 0 rows.
 // Uses the same DPL pattern as the masking processor, so it finds any address, not a fixed domain list.
 fetch logs, from: now() - 24h
-| filter replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+&quot;, replacement: &quot;&quot;) != content
+| filter replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;&quot;) != content
 | fields timestamp, log.source, dt.openpipeline.pipelines
 | limit 10
 </code></pre>
@@ -785,8 +786,8 @@ fetch logs, from: now() - 24h
 <pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;&lt;&lt;(('cvv' | 'CVV' | 'Cvv' | 'cvc' | 'CVC') '2'? [^0-9A-Za-z]{1,5}) [0-9]+&quot;, replacement: &quot;[REDACTED]&quot;)
 </code></pre>
 <p><strong>Masking Processor 3: Emails</strong> (DQL processor, matching condition <code>true</code>)</p>
-<pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
-| fieldsAdd customer_email = replacePattern(customer_email, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
+<pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
+| fieldsAdd customer_email = replacePattern(customer_email, &quot;[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*&quot;, replacement: &quot;[EMAIL_REDACTED]&quot;)
 </code></pre>
 <p><strong>Masking Processor 4: IP Addresses</strong> (DQL processor, matching condition <code>true</code>)</p>
 <pre><code class="language-dql">fieldsAdd content = replacePattern(content, &quot;!&lt;&lt;[0-9A-Za-z.-] IPADDR !&gt;&gt;[0-9A-Za-z-]&quot;, replacement: &quot;[IP_REDACTED]&quot;)

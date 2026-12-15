@@ -615,7 +615,7 @@ fetch logs, from: now() - 1h
 
 ### Emergency Rollback Checklist
 
-> <sub>**Sources:** [Settings API - GET objects (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/get-objects) — *"To execute this request, you need an access token with settings.read scope."*; [Settings API - PUT an object (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/put-object) — *"If true, the request runs only validation of the submitted settings object, without saving it."*; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"We recommend to migrate your legacy configurations to the Settings API."*; [Data flow (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/data-flow) — *"If no route matches the record, the record is routed via the Default route."*; [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing)</sub>
+> <sub>**Sources:** [Settings API - GET objects (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/get-objects) — *"To execute this request, you need an access token with settings.read scope."*; [Settings API - PUT an object (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/put-object) — *"If true, the request runs only validation of the submitted settings object, without saving it."*; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"We recommend to migrate your legacy configurations to the Settings API."*; [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing) — *"If no route matches the record, the record is routed via the Default route."*</sub>
 
 The schema IDs (`builtin:openpipeline.logs.pipelines`, `builtin:openpipeline.logs.routing`, `builtin:openpipeline.logs.ingest-sources`) and the per-processor and per-route `enabled` flags used above were read from a validation tenant's settings objects on 09/28/2026 — confirm them in your own tenant with the GET before you edit anything.
 
@@ -764,11 +764,11 @@ fetch logs, from: now() - 1h
 
 **Volume Reduction Strategies:**
 
-| Strategy | Use Case | Expected Reduction |
+| Strategy | Use Case | Illustrative reduction (unmeasured; query 3 measures the DEBUG/TRACE and health-check rows) |
 |----------|----------|-------------------|
 | Drop DEBUG/TRACE | Development, verbose apps | 40-70% |
 | Drop health checks | Microservices, K8s | 20-40% |
-| Sampling | High-volume, low-value | 80-95% (with 10-20% sample) |
+| Sampling | High-volume, low-value | 80-90% (with 10-20% sample) |
 | Metric extraction | SLI metrics, counts | 99%+ (logs → metrics) |
 | Aggregation | Repeated messages | 50-80% |
 
@@ -784,7 +784,7 @@ matchesPhrase(content, "/ping") OR
 (loglevel == "INFO" AND matchesPhrase(log.source, "chatty-service")))
 AND NOT (status == "ERROR")
 
-// Expected: 60-80% volume reduction
+// Reduction depends on your volume mix: query 3 above measures the DEBUG/TRACE and /health share; add this condition's other terms to its droppable countIf to measure the rest
 ```
 
 **Sampling Strategy:**
@@ -952,7 +952,7 @@ timeseries n = sum(dt.sfm.openpipeline.not_stored.records, default: 0),
 **Diagnosis:**
 
 ```dql
-// Find logs with parsing failures
+// Find logs with no detected level (loglevel is NONE): candidates for a parse rule
 fetch logs, from: now() - 1h
 | filter loglevel == "NONE"
 | fields timestamp, log.source, dt.openpipeline.pipelines, content
@@ -1000,7 +1000,7 @@ fetch logs, from: now() - 1h
 // Check if masking is working: lines the email masking pattern would still change.
 // Uses the same DPL pattern as the masking processor (OPMIG-08), so it returns 0 rows when masking is applied.
 fetch logs, from: now() - 1h
-| filter replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "") != content
+| filter replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*", replacement: "") != content
 | fields timestamp, log.source, dt.openpipeline.pipelines, content
 | limit 20
 ```
@@ -1144,15 +1144,16 @@ After migration, establish these maintenance practices.
 // ALERT, FATAL and EMERGENCY, which loglevel == "ERROR" alone misses
 // dt.openpipeline.pipelines is an array: countDistinct counts distinct pipeline paths, not pipelines.
 // For a per-pipeline count, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
+// level_detected_logs: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 fetch logs, from: now() - 7d
 | summarize {
     total_logs = count(),
-    parsed_logs = countIf(loglevel != "NONE"),
+    level_detected_logs = countIf(loglevel != "NONE"),
     error_logs = countIf(status == "ERROR"),
     pipeline_paths_used = countDistinct(dt.openpipeline.pipelines),
     sources_active = countDistinct(log.source)
   }
-| fieldsAdd parse_rate = round((toDouble(parsed_logs) / toDouble(total_logs)) * 100, decimals: 1)
+| fieldsAdd level_detected_rate = round((toDouble(level_detected_logs) / toDouble(total_logs)) * 100, decimals: 1)
 | fieldsAdd error_rate = round((toDouble(error_logs) / toDouble(total_logs)) * 100, decimals: 2)
 ```
 
@@ -1179,7 +1180,8 @@ Final validation before declaring migration complete.
 ### Data Quality ✅
 
 - [ ] All log sources flowing
-- [ ] Parsing rates > 90% (the `parsing_health` threshold in the final validation query below)
+- [ ] Level detection > 90% (the `level_detection_health` threshold in the final validation query below)
+- [ ] Each parse processor's output field is non-null on the records it should match
 - [ ] Log levels correctly extracted
 - [ ] Custom fields available
 - [ ] Timestamps accurate
@@ -1231,6 +1233,7 @@ Final validation before declaring migration complete.
 // Final migration validation summary
 // dt.openpipeline.pipelines is an array: countDistinct counts distinct pipeline paths, not pipelines.
 // For a per-pipeline count, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
+// with_loglevel: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 fetch logs, from: now() - 24h
 | summarize {
     total_logs = count(),
@@ -1247,7 +1250,7 @@ fetch logs, from: now() - 24h
     // Routed = on a custom pipeline, not the classic one
     routing_health = if(total_logs - classic_pipeline > total_logs * 0.95, "✅ Good", else: "⚠️ Check routing"),
     classic_health = if(classic_pipeline == 0, "✅ None on classic", else: "⚠️ Still on classic pipeline"),
-    parsing_health = if(with_loglevel > total_logs * 0.90, "✅ Good", else: "⚠️ Check parsing")
+    level_detection_health = if(with_loglevel > total_logs * 0.90, "✅ Good", else: "⚠️ Check level detection")
 ```
 
 ---

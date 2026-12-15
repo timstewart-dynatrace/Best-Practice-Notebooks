@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-05: Boundary Design Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Controlling Data Visibility with Boundaries</h2>
 <p>Boundaries determine <strong>what data</strong> users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.</p>
@@ -944,7 +944,7 @@ Boundary:
   settings:dt.security_context IN (&quot;checkout&quot;);
   environment:management-zone  IN (&quot;checkout&quot;);      # transitional
 </code></pre>
-<p>A zone line alone would scope only the classic <code>environment:roles:manage-settings</code> statement; <code>settings:objects:write</code> needs the <code>settings:dt.security_context</code> line, or the group could write settings across the environment. That condition applies only to settings objects on the scope of an entity that can carry a security context — verify how the environment-scoped schemas you grant behave before relying on it, and narrow them with <code>settings:schemaId</code> in the policy where needed.</p>
+<p>Scope settings with the <code>settings:dt.security_context</code> line: a zone line also applies to zone-matchable settings objects, and on Group 3 environments (SaaS 1.349) it never matches (§3). That condition applies only to settings objects on the scope of an entity that can carry a security context — verify how the environment-scoped schemas you grant behave before relying on it, and narrow them with <code>settings:schemaId</code> in the policy where needed.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a> — <em>Standard User</em> and <em>All Grail data read access</em> policy statements; <em>All Grail data read access</em>: <em>&quot;Grants unconditional access to ALL Grail tables and to ALL Grail buckets.&quot;</em> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a> — <code>settings:dt.security_context</code>: <em>&quot;This condition is applicable to any settings object that is allowed on the scope of an entity that can have a security context assigned.&quot;</em></sub></p>
 </blockquote>

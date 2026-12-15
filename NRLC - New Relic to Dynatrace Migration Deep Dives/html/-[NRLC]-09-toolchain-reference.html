@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-09: Toolchain Reference &amp; End-to-End Runbook</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The master reference for the open-source toolchain that powers every preceding notebook in this series. This deep dive covers how <code>Dynatrace-NewRelic</code>, <code>nrql-engine</code>, and <code>nrql-translator</code> fit together, how to operate the orchestrating CLI, the configuration surface, the export formats (Monaco v2 YAML, Terraform HCL), and a complete end-to-end runbook.</p>
@@ -878,15 +878,6 @@ jobs:
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace provider — authentication (Dynatrace GitHub)</a> — <em>&quot;Define <code>DYNATRACE_ENV_URL</code> for the Dynatrace environment URL.&quot;</em>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md">dynatrace_platform_slo resource (Dynatrace GitHub)</a> — <em>&quot;please define the environment variables <code>DT_CLIENT_ID</code>, <code>DT_CLIENT_SECRET</code>, <code>DT_ACCOUNT_ID</code>&quot;</em>, <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT docs)</a>.</sub></p>
 </blockquote>
-<h3>Translation in CI</h3>
-<p>Run the compiler in CI to validate any committed DQL:</p>
-<pre><code class="language-yaml">      - run: npx nrql-translator validate --file ./queries.nrql
-      - run: |
-          if [[ $(jq '.confidence' result.json) == &quot;LOW&quot; ]]; then
-            echo &quot;::error::LOW-confidence translation — manual review required&quot;
-            exit 1
-          fi
-</code></pre>
 <h3>Drift Detection</h3>
 <p>Schedule a daily drift audit to detect manual DT changes that drifted from the GitOps source of truth — Phase 20 <code>migrate.py audit</code>:</p>
 <pre><code class="language-bash"># audit exits 1 when it finds drift; the JSON report carries drift_count and by_kind

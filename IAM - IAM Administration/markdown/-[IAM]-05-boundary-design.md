@@ -1,6 +1,6 @@
 # IAM-05: Boundary Design Patterns
 
-> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/13/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Controlling Data Visibility with Boundaries
 Boundaries determine **what data** users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.
@@ -580,7 +580,7 @@ Boundary:
   environment:management-zone  IN ("checkout");      # transitional
 ```
 
-A zone line alone would scope only the classic `environment:roles:manage-settings` statement; `settings:objects:write` needs the `settings:dt.security_context` line, or the group could write settings across the environment. That condition applies only to settings objects on the scope of an entity that can carry a security context — verify how the environment-scoped schemas you grant behave before relying on it, and narrow them with `settings:schemaId` in the policy where needed.
+Scope settings with the `settings:dt.security_context` line: a zone line also applies to zone-matchable settings objects, and on Group 3 environments (SaaS 1.349) it never matches (§3). That condition applies only to settings objects on the scope of an entity that can carry a security context — verify how the environment-scoped schemas you grant behave before relying on it, and narrow them with `settings:schemaId` in the policy where needed.
 
 > <sub>**Sources:** [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *Standard User* and *All Grail data read access* policy statements; *All Grail data read access*: *"Grants unconditional access to ALL Grail tables and to ALL Grail buckets."* [IAM policy reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — `settings:dt.security_context`: *"This condition is applicable to any settings object that is allowed on the scope of an entity that can have a security context assigned."*</sub>
 

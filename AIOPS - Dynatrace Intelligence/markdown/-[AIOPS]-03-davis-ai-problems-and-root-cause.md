@@ -1,6 +1,6 @@
 # AIOPS-03: Davis AI — Problems and Root Cause Analysis
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/05/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -298,7 +298,7 @@ None of these three call for action. They're worth distinguishing from a fourth 
 
 - **A real topology gap.** Multiple related entities were affected and a dependency chain plausibly exists between them, but Smartscape's model doesn't capture the edge — an undeclared dependency, a missing trace-context propagation hop, an entity type Smartscape doesn't yet model relationships for. This is the case where the topology-completeness work §1 already calls out genuinely improves the next problem's RCA.
 
-**A practical way to tell them apart in your own data:** a null-root-cause problem with a single affected entity sits in the "expected empty" population; a null-root-cause problem with *multiple* affected entities is the one worth auditing for a topology gap.
+**A practical way to tell them apart in your own data:** a null-root-cause problem with a single affected entity sits in the "expected empty" population; a null-root-cause problem with *multiple* affected entities is the one worth auditing for a topology gap. A single affected entity that is the environment itself is different: its events were attached to the environment alone, not to the entity that broke (§1). Check how those events are attributed before you count them as expected.
 
 Setting this expectation with stakeholders matters as much as the mechanism itself — a target of 100% RCA coverage treats every empty field as a miss, when a meaningful share of them are Causal AI doing exactly what it's designed to do.
 
@@ -307,11 +307,16 @@ Setting this expectation with stakeholders matters as much as the mechanism itse
 **Track this as a trend, not a snapshot.** The bucketing query below characterizes a point in time; the same root-cause fields trended daily show whether the expected-empty population is holding steady or whether something upstream — topology, tagging, correlation — is regressing.
 
 ```dql
-// Characterize your own null-root-cause problems: single-entity (expected) vs multi-entity (audit for topology gap)
+// Characterize your own null-root-cause problems: environment-only (check attribution), single-entity (expected), multi-entity (audit for topology gap)
 fetch dt.davis.problems, from:-30d
 | filter isNull(root_cause.smartscape_entity) and isNull(root_cause_entity_name)
 | fieldsAdd affected_count = arraySize(coalesce(smartscape.affected_entities, affected_entity_ids))
-| fieldsAdd bucket = if(affected_count <= 1, "single-entity (expected)", else: "multi-entity (audit for topology gap)")
+| fieldsAdd env_only = isNull(smartscape.affected_entities)
+    and arraySize(affected_entity_ids) == 1
+    and startsWith(toString(affected_entity_ids[0]), "ENVIRONMENT-")
+| fieldsAdd bucket = if(env_only, "environment-only (check event attribution)",
+    else: if(affected_count <= 1, "single-entity (expected)",
+    else: "multi-entity (audit for topology gap)"))
 | summarize problem_count = count(), by:{bucket}
 | sort problem_count desc
 ```

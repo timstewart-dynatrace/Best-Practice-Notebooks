@@ -1,6 +1,6 @@
 # SL2DT-04: SumoQL → DQL Translation
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 12/13/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -333,6 +333,8 @@ DQL:
 fetch logs, from:-1h
 | filter sumo.source_category == "prod/api"
 | parse content, "LD? 'latency=' INT:latency"
+// adjust 'path=' to your log layout (Sumo's `by path` used a field extracted outside the query, e.g. by a Field Extraction Rule)
+| parse content, "LD? 'path=' NSPACE:http.path"
 | summarize {
     p50 = percentile(latency, 50),
     p95 = percentile(latency, 95),

@@ -1,6 +1,6 @@
 # ONBRD-04: Cloud & SaaS Integrations
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/01/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Extending Visibility Beyond OneAgent
 While OneAgent provides deep application and infrastructure monitoring, many organizations need visibility into cloud services and SaaS platforms that can't run an agent. This notebook covers how to integrate AWS, Azure, GCP, and third-party SaaS tools into Dynatrace.
@@ -60,7 +60,7 @@ For environments where SVG doesn't render
 |--------|--------------------------|
 | **AWS** | Clouds app (GA) — direct connection |
 | **Azure** | Clouds app — direct connection (SaaS 1.337+); *"no need to deploy ActiveGate compute resources for metric polling"* ([Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/azure-onboarding)) |
-| **GCP** | Classic `dynatrace-gcp-monitor` (on GKE, no AG on SaaS) until the Clouds connection reaches your tenant; then evaluate it |
+| **GCP** | GCP connection in the Clouds app (generally available 10/29/2026; SaaS only; no ActiveGate for metric polling) for new onboarding once it has reached your tenant. Existing `dynatrace-gcp-monitor` deployments keep working while you move (maintenance mode); on Managed it is the only path |
 | **AWS Lambda** | Clouds app for CloudWatch metrics; OneAgent Lambda layer for traces and logs, with `DT_TAGS` primary fields (OneAgent 1.337+) |
 | **Custom DB / SaaS / SNMP** | Extensions 2.0 — remote extensions on an AG group |
 | **OTel-instrumented app** | OTLP ingest direct to Dynatrace |
@@ -73,7 +73,7 @@ For environments where SVG doesn't render
 | **Dependency mapping** | Understand managed services (RDS, Lambda, etc.) |
 | **Complete topology** | Smartscape includes cloud services from day one |
 
-> <sub>**Sources:** [SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"There’s no need to deploy ActiveGate compute resources for metric polling within your Google Cloud environment."*, [OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337) — *"Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent."*, [Extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions) — *"Run extensions remotely from an ActiveGate group to collect data from remote technologies and cloud environments."*</sub>
+> <sub>**Sources:** [SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"There’s no need to deploy ActiveGate compute resources for metric polling within your Google Cloud environment."*, [GCP connection introduction (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/create-your-first-connection/introduction-create-a-gcp-connection) — *"GCP Cloud Platform Monitoring is only available for Dynatrace SaaS environments."*, [dynatrace-gcp-monitor README (Dynatrace GitHub)](https://raw.githubusercontent.com/dynatrace-oss/dynatrace-gcp-monitor/master/README.md) — *"This integration is in maintenance mode."*, [OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337) — *"Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent."*, [Extensions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions) — *"Run extensions remotely from an ActiveGate group to collect data from remote technologies and cloud environments."*</sub>
 
 > **Where to go deeper:** the **CLOUD series** (9 notebooks) covers per-provider deep dives (AWS, Azure, GCP). The **AUTOM series** covers GitOps/Terraform automation for extension deployment at scale.
 
@@ -188,7 +188,7 @@ Use only where the Clouds app is not used:
 
 The GCP integration uses Cloud Monitoring (formerly Stackdriver) APIs.
 
-> **Status note (11/2026):** Dynatrace's GCP pages record *"GCP Cloud Platform Monitoring is now generally available."* (10/29/2026). The setup page: *"Connect your Google Cloud accounts to Dynatrace and manage your GCP environment with full observability."* SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout) announces the new Clouds experience for Google Cloud: *"There’s no need to deploy ActiveGate compute resources for metric polling within your Google Cloud environment."* Verify it has reached your tenant before planning around it. Until it does, the classic integration below is the working path. Review the **CLOUD series** for per-provider detail.
+> **Status note (11/2026):** Dynatrace's GCP pages record *"GCP Cloud Platform Monitoring is now generally available."* (10/29/2026). The overview page: *"GCP Cloud Platform Monitoring connects your Google Cloud environment to Dynatrace using keyless, secretless service account impersonation to ingest topology, metrics, and logs."* SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout) announces the new Clouds experience for Google Cloud: *"There’s no need to deploy ActiveGate compute resources for metric polling within your Google Cloud environment."* Start new onboarding with the Clouds-app connection once it has reached your tenant; existing `dynatrace-gcp-monitor` deployments keep working while you move. On Managed, the classic integration below is the path: the connection is *"only available for Dynatrace SaaS environments."* Review the **CLOUD series** for per-provider detail.
 
 ### Supported Services
 
@@ -211,7 +211,7 @@ The classic integration is a collector you deploy inside Google Cloud. On SaaS i
 
 An ActiveGate appears in the classic setup only as a Managed option: *"For Managed deployments: You can use an existing ActiveGate for log ingestion."*
 
-> <sub>**Sources:** [Set up Dynatrace on Google Cloud (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform), [SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348), [Google Cloud monitoring guide (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide), [Set up the Dynatrace GCP integration on GKE (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/deploy-k8) — *"Under Template , select GCP Services Monitoring ."*, [Deploy the Google Cloud metric integration in Cloud Functions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/deploy-with-google-cloud-function)</sub>
+> <sub>**Sources:** [Set up Dynatrace on Google Cloud (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform), [GCP connection introduction (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/create-your-first-connection/introduction-create-a-gcp-connection) — *"GCP Cloud Platform Monitoring is only available for Dynatrace SaaS environments."*, [SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348), [Google Cloud monitoring guide (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide), [Set up the Dynatrace GCP integration on GKE (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/deploy-k8) — *"Under Template , select GCP Services Monitoring ."*, [Deploy the Google Cloud metric integration in Cloud Functions (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/deploy-with-google-cloud-function)</sub>
 
 <a id="extensions-20-framework"></a>
 ## 5. Extensions Framework
@@ -467,7 +467,7 @@ With cloud and SaaS integrations configured:
 
 ### Integration Checklist
 
-- [ ] AWS / Azure / GCP integration configured (Clouds app for AWS/Azure; `dynatrace-gcp-monitor` for GCP — no AG on SaaS — until the Clouds connection reaches your tenant)
+- [ ] AWS / Azure / GCP integration configured (Clouds app for AWS/Azure/GCP; `dynatrace-gcp-monitor` for existing GCP deployments and Managed)
 - [ ] Required cloud permissions granted
 - [ ] ActiveGate group assigned for remote extensions
 - [ ] Extensions 2.0 evaluated for custom integrations; any remaining EF1.0 extensions (JMX / PMI: end of support on SaaS 07/01/2027) identified for migration

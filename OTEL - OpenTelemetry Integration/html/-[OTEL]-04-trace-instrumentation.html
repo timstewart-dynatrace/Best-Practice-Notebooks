@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-04: Trace Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Instrumenting Applications for Distributed Tracing</h2>
 <p>Traces provide visibility into request flows across services. This notebook covers automatic and manual instrumentation techniques for popular languages with OpenTelemetry.</p>
@@ -509,7 +509,7 @@ with tracer.start_as_current_span(&quot;operation&quot;) as span:
 </tr>
 <tr>
 <td>OTel Collector config (<code>tail_sampling</code> <code>status_code</code> policy)</td>
-<td><code>status_codes: [ERROR, UNSET]</code></td>
+<td><code>status_codes: [ERROR]</code></td>
 <td><code>ERROR</code> — uppercase, also correct</td>
 </tr>
 <tr>
@@ -633,7 +633,7 @@ provider = TracerProvider(sampler=TraceIdRatioBased(0.1))
     policies:
       - name: keep-errors
         type: status_code
-        status_code: {status_codes: [ERROR, UNSET]}
+        status_code: {status_codes: [ERROR]}
       - name: keep-slow
         type: latency
         latency: {threshold_ms: 500}
@@ -641,6 +641,7 @@ provider = TracerProvider(sampler=TraceIdRatioBased(0.1))
         type: probabilistic
         probabilistic: {sampling_percentage: 20}
 </code></pre>
+<p>Don't add <code>UNSET</code> to the error policy: it is the default span status (the OTel spec: <em>&quot;this will override the default <code>Span</code> status, which is <code>Unset</code>&quot;</em>), so a policy matching it keeps almost every trace and the 20% sample rarely applies. The Dynatrace sampling page's example lists <code>UNSET</code>; drop it if you want sampling to reduce volume.</p>
 <p>Tail sampling is <strong>stateful</strong> — <em>&quot;All spans for a given trace MUST be received by the same collector instance for effective sampling decisions.&quot;</em> At scale that means two layers of collectors: a <code>loadbalancing</code> exporter in front — its default routing key for traces is <code>traceID</code> — and the tail-sampling tier behind it (the same two-tier shape OTEL-03 §5 uses for metrics, keyed by trace instead of resource). Never shard one trace across gateways.</p>
 <h3>The trap: sampling biases trace-derived metrics</h3>
 <p>If OpenTelemetry traces are sampled, trace-derived metrics (request counts, error rates) are computed only from the sampled subset — a 20% sampler makes throughput look 5× lower than reality.</p>
@@ -671,6 +672,7 @@ service:
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector-use-cases/sampling">Sampling with the OTel Collector (DT docs)</a> — <code>tail_sampling</code> policies (<code>status_code</code>/<code>latency</code>/<code>probabilistic</code>, <code>decision_wait</code>), <code>span_metrics</code>-before-sampling to avoid metric bias, and the no-mixed-mode warning; its connector sets <code>aggregation_temporality: &quot;AGGREGATION_TEMPORALITY_DELTA&quot;</code></sub></li>
+<li><sub><a href="https://opentelemetry.io/docs/specs/otel/trace/api/">Trace API spec (opentelemetry.io)</a> — <em>&quot;this will override the default <code>Span</code> status, which is <code>Unset</code>&quot;</em></sub></li>
 <li><sub><a href="https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/main/connector/spanmetricsconnector/README.md">spanmetrics connector README (OpenTelemetry Collector Contrib GitHub)</a> — <em>&quot;<code>aggregation_temporality</code> (default: <code>AGGREGATION_TEMPORALITY_CUMULATIVE</code>)&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">About OTLP metrics ingest (DT docs)</a> — <em>&quot;Cumulative histograms aren't ingested (similarly to cumulative counters).&quot;</em></sub></li>
 <li><sub><a href="https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/tailsamplingprocessor">Tail Sampling Processor (OpenTelemetry Collector Contrib GitHub)</a> — <em>&quot;All spans for a given trace MUST be received by the same collector instance for effective sampling decisions.&quot;</em></sub></li>

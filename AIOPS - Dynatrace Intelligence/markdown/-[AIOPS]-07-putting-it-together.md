@@ -1,6 +1,6 @@
 # AIOPS-07: Putting It Together — Detect, Investigate, Remediate
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 7 of 8 | **Created:** May 2026 | **Last Updated:** 12/09/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 7 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -15,7 +15,7 @@ The previous six notebooks each focused on one slice of Dynatrace Intelligence. 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Phase | AI category | Surfaces |
 |-------|-------------|----------|
-| Detect | Predictive | Anomaly Detection app, custom DQL alerts |
+| Detect | Predictive | Anomaly Detection app (deprecated; from SaaS 1.344 custom alerts are created in **Settings**), custom DQL alerts |
 | Investigate | Causal + Generative | Problems app, Dynatrace Assist |
 | Remediate | Generative + Agentic | Workflows, AutomationEngine, MCP |
 For environments where SVG doesn't render

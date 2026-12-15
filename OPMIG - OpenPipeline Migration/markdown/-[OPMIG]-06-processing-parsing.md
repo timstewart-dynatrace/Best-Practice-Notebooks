@@ -1,6 +1,6 @@
 # OPMIG-06: Processing, Parsing & Transformation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ---
 
@@ -60,7 +60,7 @@ Within the Processing stage, processors execute in the order they're defined, an
 
 > 💡 **Best Practice:** Order processors logically — mask first, drop second, then parse, then enrich with computed fields based on parsed values.
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/processing) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*. See also: [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines).</sub>
+> <sub>**Sources:** [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"The sequence of stages is fixed for all pipelines and cannot be modified."*; [What's new in SaaS 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-351) — *"The Davis stage is now called Alerts stage"*; *"The Davis events processor is now called Alerts processor"*; *"The change affects names in the UI only"*.</sub>
 
 ---
 
@@ -509,7 +509,7 @@ Masking uses `replacePattern`, which takes a **DPL** pattern (not a regular expr
 fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", replacement: "****-****-****-****")
 
 // Email addresses
-| fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9.-]+", replacement: "***@***.***")
+| fieldsAdd content = replacePattern(content, "[a-zA-Z0-9._%+-]+ '@' [a-zA-Z0-9-]+ '.' [a-zA-Z] [a-zA-Z0-9.-]*", replacement: "***@***.***")
 
 // SSN (123-45-6789 → ***-**-****)
 | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]", replacement: "***-**-****")
@@ -761,32 +761,32 @@ parse content, "LD? '/api/v' INT '/' NSPACE:service_name"
 After configuring processors, validate that parsing is working correctly.
 
 ```dql
-// Check parsing success rate across all pipelines
+// Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 // loglevel and status are never null: a record with no detected level reads NONE
 fetch logs, from: now() - 1h
 | summarize {
     total = count(),
     with_loglevel = countIf(loglevel != "NONE")
   }
-| fieldsAdd parsing_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
+| fieldsAdd level_detected_rate = round((toDouble(with_loglevel) / toDouble(total)) * 100, decimals: 1)
 ```
 
 ```dql
-// Parsing success rate by pipeline
+// Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 // A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before summarize (a record then counts once per pipeline).
 fetch logs, from: now() - 1h
 | filter isNotNull(dt.openpipeline.pipelines)
 | summarize {
     total = count(),
-    parsed = countIf(loglevel != "NONE")
+    level_detected = countIf(loglevel != "NONE")
   }, by: {dt.openpipeline.pipelines}
-| fieldsAdd parsing_rate = round((toDouble(parsed) / toDouble(total)) * 100, decimals: 1)
-| sort parsing_rate asc
+| fieldsAdd level_detected_rate = round((toDouble(level_detected) / toDouble(total)) * 100, decimals: 1)
+| sort level_detected_rate asc
 ```
 
 ```dql
-// Sample logs that failed parsing (no level detected: loglevel is NONE)
+// Sample logs with no detected level (loglevel is NONE): candidates for a level parse rule
 fetch logs, from: now() - 1h
 | filter loglevel == "NONE"
 | fields timestamp, log.source, dt.openpipeline.pipelines, content
@@ -808,7 +808,7 @@ fetch logs, from: now() - 1h
 ```
 
 ```dql
-// Sample successfully parsed logs to verify field extraction
+// Sample logs with a detected level; check that the fields your processors parse are present on them
 fetch logs, from: now() - 1h
 | filter loglevel != "NONE"
 | limit 20

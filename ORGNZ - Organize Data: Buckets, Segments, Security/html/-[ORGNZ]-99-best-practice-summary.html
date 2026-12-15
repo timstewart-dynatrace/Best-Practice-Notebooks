@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-99: Best Practice Summary &amp; DQL Reference</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the ORGNZ series (notebooks 01-10) into a single reference of recommended starting settings. Each section gives a concrete setting, value, or action to start from (adjust it to your environment) — and a <strong>Validation Queries</strong> subsection with executable DQL to verify your configuration against a live Grail environment.</p>
@@ -820,8 +820,8 @@ fetch logs, from:-1h
 </tr>
 <tr>
 <td>58</td>
-<td>Restart applications after enrichment changes for spans</td>
-<td>Logs: no restart needed (OneAgent auto-enriches); Spans: application restart required; Metrics: OneAgent restart applies automatically</td>
+<td>Check each signal after changing host tags or <code>DT_TAGS</code></td>
+<td>The docs don't say when a changed host tag or <code>DT_TAGS</code> value reaches logs, spans or metrics. For Ingest enrichment configuration rules, <em>&quot;No agent restart is needed&quot;</em>; they apply <em>&quot;on the next agent enrichment refresh cycle&quot;</em>. Filter recent logs and spans for the new value (<code>filter primary_tags.&lt;key&gt; == &quot;&lt;value&gt;&quot;</code>) before relying on it; the row 59 audit shows only whether a field is present</td>
 <td>Critical</td>
 <td>Operations</td>
 </tr>
@@ -849,7 +849,7 @@ fetch logs, from:-1h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-345">OneAgent 1.345 release notes (DT docs)</a> — row 60a, as quoted.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-345">OneAgent 1.345 release notes (DT docs)</a> — row 60a, as quoted; <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent">Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)</a> — row 58, as quoted.</sub></p>
 </blockquote>
 <h3>Validation Queries — Metadata Enrichment</h3>
 <p>Audit primary Grail field coverage before building segment definitions:</p>
@@ -867,7 +867,7 @@ fetch logs, from:-1h
     hg_pct = round(toDouble(with_host_group) / toDouble(total) * 100, decimals: 1),
     sec_pct = round(toDouble(with_security_ctx) / toDouble(total) * 100, decimals: 1)
 </code></pre>
-<pre><code class="language-dql">// Audit primary Grail field coverage on spans — spans require app restart to pick up new enrichment
+<pre><code class="language-dql">// Audit primary Grail field coverage on spans — low-coverage fields need enrichment before segment use
 fetch spans, from:-1h
 | summarize
     total = count(),

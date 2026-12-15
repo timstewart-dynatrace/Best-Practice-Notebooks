@@ -66,7 +66,7 @@ Dynatrace Intelligence does not pile every AI buzzword into one model. It separa
 | Surface | Powered by | What you see |
 |---------|-----------|--------------|
 | **Problems app** | Causal AI + Generative summaries | Grouped problems, ranked root cause, narrative summary |
-| **Anomaly Detection app** | Predictive AI (analyzers) | Detector configurations, custom alerts, baseline reviews |
+| **Anomaly Detection app** (deprecated; from SaaS 1.344 custom alerts are created in **Settings**) | Predictive AI (analyzers) | Detector configurations, custom alerts, baseline reviews |
 | **Smartscape Davis** | Causal AI | Dependency-aware problem grouping happens implicitly |
 | **Dynatrace Assist (chat)** | Generative AI | Natural-language DQL, query explanation, conversation starters |
 | **Kubernetes app** | Generative AI | Warning-signal explanations |
