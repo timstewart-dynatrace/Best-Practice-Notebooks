@@ -1,6 +1,6 @@
 # OPLOGS-08: Security & Data Protection
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/16/2026
 
 ## Sensitive Data Discovery, Masking, and Compliance
 This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.
@@ -54,7 +54,7 @@ Medium Risk (Consider Masking):
 Low-Medium Risk (Context Dependent):
 - IP addresses: 192.168.1.100
 
-All sensitive data should be masked at ingestion using OpenPipeline.
+Mask sensitive data at capture (with OneAgent, or before Fluent Bit, OpenTelemetry or the log ingest API sends the data) so it never leaves your environment, and at ingest with OpenPipeline as an additional layer.
 -->
 
 ### Common Sensitive Data Patterns
@@ -410,7 +410,7 @@ fetch logs, from: now() - 1h
 ## 7. Masking Best Practices
 ### Do's ✅
 
-1. **Mask at ingestion** - Use OpenPipeline processors to mask before storage
+1. **Mask at capture and at ingest** - Mask at capture (with OneAgent, or before Fluent Bit, OpenTelemetry or the log ingest API sends the data) so sensitive values never leave your environment, and use OpenPipeline processors to mask at ingest, before storage (§2)
 2. **Use hashing** - For fields that need correlation but not visibility
 3. **Audit regularly** - Run discovery queries to find new sensitive data patterns
 4. **Document patterns** - Keep a registry of masked data types and patterns

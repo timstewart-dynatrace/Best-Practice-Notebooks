@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-02: Assessment &amp; Inventory</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 2 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 2 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> produce a complete inventory of the source Sumo Logic account and a cut-scope decision artifact before any migration work begins. The cut-scope decision is the single biggest cost driver — get it right here and the rest of the migration is proportional to actual business value.</p>
@@ -213,19 +213,19 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td><code>inventory/dashboards.json</code></td>
+<td><code>inventory/dashboards-list.json</code> + <code>inventory/dashboards/&lt;id&gt;.json</code></td>
 <td>JSON</td>
-<td>Every dashboard, panels, queries</td>
+<td>Every dashboard, panels, queries (§ 3.1)</td>
 </tr>
 <tr>
-<td><code>inventory/monitors.json</code></td>
+<td><code>inventory/monitors.json</code> + <code>inventory/monitors/&lt;id&gt;.json</code></td>
 <td>JSON</td>
-<td>Every monitor, threshold config, action</td>
+<td>Every monitor, threshold config, action (§ 3.2)</td>
 </tr>
 <tr>
-<td><code>inventory/searches.json</code></td>
+<td><code>inventory/content-personal.json</code> + <code>inventory/searches.json</code></td>
 <td>JSON</td>
-<td>Saved searches + scheduled searches</td>
+<td>Saved searches + scheduled searches (§ 3.3)</td>
 </tr>
 <tr>
 <td><code>inventory/fers.json</code></td>
@@ -236,6 +236,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><code>inventory/collectors.json</code></td>
 <td>JSON</td>
 <td>Collector + source inventory</td>
+</tr>
+<tr>
+<td><code>inventory/partitions.json</code></td>
+<td>JSON</td>
+<td>Partitions (§ 3.4)</td>
 </tr>
 <tr>
 <td><code>inventory/roles.json</code> + <code>users.json</code></td>
@@ -364,7 +369,8 @@ curl -u &quot;$SUMO_ACCESS_ID:$SUMO_ACCESS_KEY&quot; \
   &quot;$SUMO_API/api/v2/content/folders/personal&quot; \
   &gt; inventory/content-personal.json
 
-# Walk folder tree, save each search. Scheduled searches have a `searchSchedule` field.
+# Walk folder tree, save each search into inventory/searches.json (SL2DT-04 reads it).
+# Scheduled searches have a `searchSchedule` field.
 </code></pre>
 <h3>3.4 FERs, Collectors, Partitions, Roles, Users</h3>
 <pre><code class="language-bash">curl -u &quot;$SUMO_ACCESS_ID:$SUMO_ACCESS_KEY&quot; \
@@ -747,7 +753,7 @@ For environments where SVG doesn't render
 <p><strong>G2 — Inventory + Cut-Scope Complete</strong></p>
 <p>All must be true:</p>
 <ul>
-<li>[ ] All 7 inventory JSON files written + committed</li>
+<li>[ ] Every inventory JSON file in § 1 written + committed</li>
 <li>[ ] <code>audit-usage.csv</code> pulled for last 90 days</li>
 <li>[ ] <code>taxonomy-map.md</code> populated with top-100 <code>_sourceCategory</code> → target bucket mappings</li>
 <li>[ ] <code>cut-scope.md</code> signed off by every team owner</li>

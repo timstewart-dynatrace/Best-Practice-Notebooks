@@ -1,6 +1,6 @@
 # MZ2POL-04: Policies and Boundaries
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/13/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 5 of 17 | **Created:** December 2025 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -450,7 +450,7 @@ Permissions are a union across every group a user belongs to. Dynatrace: *"If th
 | Name-based / selector | tag set at source (MZ2POL-11) | via dt.security_context | primary_tags.<key> |
 | Transversal (all DBs) | structured context comp:db/… | MATCH ("comp:db*") | primary_tags.component |
 | Hand-kept list | explicit membership tag | via dt.security_context | primary_tags.segment |
-| Note | Entities accept only storage:dt.security_context | | |
+| Note | Entities accept only storage:dt.security_context and storage:entity.type | | |
 For environments where SVG doesn't render
 -->
 

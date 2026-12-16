@@ -1,6 +1,6 @@
 # NR2DT-00: Tenant Prerequisites — Minimum Setup Before Migration
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/15/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -65,7 +65,7 @@ These five items shape the target Dynatrace tenant. They do not all have to be *
 
 ### 1.3 `dt.security_context` Tagging Strategy
 
-**Recommended Approach:** decide the `dt.security_context` value space before tagging anything. `dt.security_context` is the universal field that Gen3 IAM policies use to scope access across both configurations and data — without it, cross-entity-type policies cannot be written.
+**Recommended Approach:** decide the `dt.security_context` value space before tagging anything. `dt.security_context` is the universal field that Gen3 IAM policies use to scope access across both configurations and data. Record-level read conditions on logs, spans, metrics, events and business events also accept host group ID, Kubernetes namespace and cluster name, and host name, but those describe where the data comes from; `dt.security_context` is a custom field (*"Custom field for security context"*, [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)), so you choose its values to match your access model.
 
 **Consideration:** `dt.security_context` is the default mechanism for general data access scoping. Bucket-based scoping is reserved for the specific scenarios noted in §1.1.
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-08: Security &amp; Data Protection</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Sensitive Data Discovery, Masking, and Compliance</h2>
 <p>This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.</p>
@@ -196,7 +196,7 @@ Medium Risk (Consider Masking):
 Low-Medium Risk (Context Dependent):
 - IP addresses: 192.168.1.100
 
-All sensitive data should be masked at ingestion using OpenPipeline.
+Mask sensitive data at capture (with OneAgent, or before Fluent Bit, OpenTelemetry or the log ingest API sends the data) so it never leaves your environment, and at ingest with OpenPipeline as an additional layer.
 -->
 <h3>Common Sensitive Data Patterns</h3>
 <table>
@@ -551,7 +551,7 @@ fetch logs, from: now() - 1h
 <h2>7. Masking Best Practices</h2>
 <h3>Do's ✅</h3>
 <ol>
-<li><strong>Mask at ingestion</strong> - Use OpenPipeline processors to mask before storage</li>
+<li><strong>Mask at capture and at ingest</strong> - Mask at capture (with OneAgent, or before Fluent Bit, OpenTelemetry or the log ingest API sends the data) so sensitive values never leave your environment, and use OpenPipeline processors to mask at ingest, before storage (§2)</li>
 <li><strong>Use hashing</strong> - For fields that need correlation but not visibility</li>
 <li><strong>Audit regularly</strong> - Run discovery queries to find new sensitive data patterns</li>
 <li><strong>Document patterns</strong> - Keep a registry of masked data types and patterns</li>

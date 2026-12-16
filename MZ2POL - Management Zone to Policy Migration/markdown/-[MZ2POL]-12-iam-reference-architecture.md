@@ -1,6 +1,6 @@
 # MZ2POL-12: IAM Reference Architecture for a Former Management-Zone Estate
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 13 of 17 | **Created:** October 2026 | **Last Updated:** 12/13/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 13 of 17 | **Created:** October 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -259,7 +259,7 @@ For environments where SVG doesn't render
 ### Design principles
 
 1. **Groups by team × role, not by zone.** A zone estate typically has many more zones than teams. Consolidate first (MZ2POL-05 §2's "one per dimension" applies to boundaries too).
-2. **Default policies for the "what", boundaries for the "where".** Custom policies only for `DENY` carve-outs or permissions no default covers — settings write is one: *Settings Writer*, *Settings Reader*, *Storage Default Monitoring Read*, *Storage All System Data Read* and the *Environment role - …* policies are legacy defaults that *"are not accessible for new policy assignments"*. A team lead's settings-write policy is a few lines (MZ2POL-04 §10).
+2. **Default policies for the "what", boundaries for the "where".** Custom policies only for `DENY` carve-outs or permissions no default covers — general-purpose settings write is one: *Settings Writer*, *Settings Reader*, *Storage Default Monitoring Read*, *Storage All System Data Read* and the *Environment role - …* policies are legacy defaults that *"are not accessible for new policy assignments"*. A team lead's settings-write policy is a few lines (MZ2POL-04 §10).
 3. **One boundary per team, covering every domain the bound policies grant.** `storage:` for Grail, `settings:` for settings, `environment:management-zone` only while classic pages are in use. Test the settings lines with a dry run first (§4.2 caveat).
 4. **Shared data is a security-context value, not a second boundary.** Give shared infrastructure its own value (`shared`) and add it to the team's `MATCH` list. A list on one condition multiplies the statement (OR) inside one boundary; a second boundary is evaluated separately and can leak (§4.1). Dynatrace's boundary page does suggest more boundaries for a team that needs more than ten lines — *"Only 10 restrictions per boundary, to keep them manageable."* If you split, every boundary on the binding needs a condition for every permission the policy grants, or the permission comes out unconditional under the boundary that omits it.
 5. **`MATCH` for `storage:dt.security_context` wherever the permission accepts it.** Dynatrace warns that record fields *"might contain an array"*, and on the validation tenant every event record did (§10); `MATCH` is the only operator with *"for any value"* semantics on records. One exception has no `MATCH`: `storage:entities:read` (`=`, `IN`, `startsWith`). For entities, Dynatrace says the context *"Can be a multi-value field and startsWith will evaluate for any matching value"* — it does not say the same for `=` or `IN`, nor what a boundary's `MATCH` line does when it lands on `storage:entities:read` (as it does under *Read Entities* or *All Grail data read access*). That combination is unverified: test entity access with a pilot user before relying on it.
@@ -277,7 +277,7 @@ For environments where SVG doesn't render
 <a id="personas"></a>
 ## 7. Persona Walkthrough
 
-Six personas, each traced from the zone setup they had to the bindings that replace it. Policy names are current Dynatrace default policies, except the team lead's custom settings-write policy — no current default grants settings write below *Admin User*.
+Six personas, each traced from the zone setup they had to the bindings that replace it. Policy names are current Dynatrace default policies, except the team lead's custom settings-write policy — no current general-purpose default grants settings write below *Admin User*. *Standard User* and *Pro User* grant it only for the user's own settings (`settings:scope startsWith 'user-'`), and task-specific integration defaults such as *Data-Acquisition Cloud Integrations All* grant it for their task.
 
 | Persona | Classic setup (zone-scoped roles) | Group and policies | Boundary | Sees in Grail | Convenience layer |
 |---|---|---|---|---|---|
@@ -294,7 +294,7 @@ Three things the table makes visible:
 - **The support-engineer row is a real gap.** Fieldset access is not record-scoped in the default policy, so the zone that limited *View sensitive request data* to one team has no exact equivalent. Decide per case whether the data-access boundary is sufficient, or grant a custom `storage:fieldsets:read WHERE storage:fieldset-name = "…"` statement.
 - **Segments are on every row as convenience, never as control.** They change the view, not the permission.
 
-> <sub>**Sources:** [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *"Read Sensitive Data Grants unconditional permissions to read sensitive data in Dynatrace."* and *"Read System Events Grants read access to all Dynatrace system events data."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail). **Derived:** each row combines the default-policy contents with the boundary rules in §3–§4.</sub>
+> <sub>**Sources:** [Dynatrace default policies reference (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — *"Read Sensitive Data Grants unconditional permissions to read sensitive data in Dynatrace."* and *"Read System Events Grants read access to all Dynatrace system events data."* and *"Grants permissions to users who will manage (create/modify/delete) cloud connections in the Fleet Management app."*, [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail). **Derived:** each row combines the default-policy contents with the boundary rules in §3–§4.</sub>
 
 <a id="mapping-classic-permissions"></a>
 ## 8. Mapping Classic Zone Permissions

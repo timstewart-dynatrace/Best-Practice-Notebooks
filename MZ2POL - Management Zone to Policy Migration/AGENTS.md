@@ -47,7 +47,7 @@ Read only the file(s) matching the question. All paths are under `markdown/`.
 
 | When the question is about… | Read |
 |---|---|
-| Exporting and analyzing existing MZ configurations via the SDK/Settings API, rule-pattern analysis, `dt.security_context` coverage, migration-readiness scoring | `-[MZ2POL]-00-sdk-mz-analysis-tool.md` |
+| Exporting and analyzing existing MZ configurations via the SDK/Settings API, rule-pattern analysis, zone usage over 90 days, entity counts per zone, `dt.security_context` coverage, tag, Kubernetes namespace and host-group analysis, and a migration-readiness summary table | `-[MZ2POL]-00-sdk-mz-analysis-tool.md` |
 | Why Management Zones are deprecated, MZ-vs-new-model differences, migration urgency and timeline | `-[MZ2POL]-01-introduction-why-migrate.md` |
 | The ABAC framework: how policies, boundaries, segments, and buckets relate, permission flow, MZ-concept mapping | `-[MZ2POL]-02-access-control-model.md` |
 | MZ inventory and pattern classification, security-context and bucket planning, priority matrix, migration timeline and dependency checklist | `-[MZ2POL]-03-assessment-planning.md` |

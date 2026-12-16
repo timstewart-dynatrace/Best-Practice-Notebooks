@@ -1,6 +1,6 @@
 # NRLC-06: SLO & Workload Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/15/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -120,7 +120,7 @@ Structurally similar; the math layer is what migrates.
 
 The SLI is a fraction:
 
-```
+```text
 SLI = good_events / total_events
 ```
 

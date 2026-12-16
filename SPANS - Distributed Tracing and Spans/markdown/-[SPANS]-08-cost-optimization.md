@@ -1,6 +1,6 @@
 # SPANS-08: Cost-Efficient DQL Queries
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/16/2026
 
 ## Optimizing Span Queries for Performance and Cost Efficiency
 This notebook covers best practices for writing cost-efficient DQL queries, minimizing query consumption while maintaining effective observability.
@@ -117,6 +117,8 @@ Measured on one hour of spans (10/02/2026):
 | `trace.id == toUid("…")` | 57 MB |
 | `dt.service.name == "checkout"` | 54 MB |
 
+Only the last two rule out most of the data. `span.kind == "server"` and `span.status_code == "error"` still read roughly 40 to 60 percent of the scan (re-measured 12/16/2026: 568 MB and 408 MB of 979 MB), so they narrow less. Filter on them early, and combine them with a more selective condition when you have one.
+
 ![Selective vs Broad Filters](images/08-indexed-fields.png)
 
 <!--MARKDOWN_TABLE_ALTERNATIVE
@@ -124,10 +126,10 @@ Measured on one hour of spans (10/02/2026):
 |--------|-------------|---------------------|
 | trace.id == toUid("…") | One trace | 57 MB |
 | dt.service.name == "checkout" | One service | 54 MB |
-| span.kind == "server" | About a third of spans | 555 MB |
-| span.status_code == "error" | Error spans | ~460 MB |
+| span.kind == "server" | About a third of spans; narrows less | 555 MB |
+| span.status_code == "error" | Error spans; narrows less | ~460 MB |
 | contains(url.path, "…") | Substring test — run after selective filters | — |
-| No filter | Everything | 910 MB |
+| No filter (baseline) | Everything | 910 MB |
 -->
 
 > 💡 **Tip:** `trace.id` is a `uid`, not a string. `trace.id == "abc…"` is **always false** — Grail says so in an INFO and a SEVERE notification, but returns zero rows rather than an error. Write `trace.id == toUid("abc…")`.
@@ -135,7 +137,7 @@ Measured on one hour of spans (10/02/2026):
 > <sub>**Sources:** [Dynatrace Grail architecture (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-grail/architecture). **Dictionary:** `trace.id` (`stable`, `uid`), read 10/02/2026.</sub>
 
 ```dql
-// ✅ FAST: Selective filters first
+// ✅ FAST: Filters first, right after fetch
 fetch spans, from:-1h
 | filter isNotNull(dt.service.name)
 | filter span.kind == "server"
@@ -152,11 +154,11 @@ fetch spans, from:-1h
 ```
 
 ```dql
-// ✅ BETTER: Selective filters first, then the substring test
+// ✅ BETTER: Equality filters first, then the substring test
 fetch spans, from:-1h
 | filter span.kind == "server"
 | filter isNotNull(dt.service.name)
-| filter contains(url.path, "checkout")  // substring test after the selective filters
+| filter contains(url.path, "checkout")  // substring test after the equality filters
 | limit 100
 ```
 
@@ -414,7 +416,7 @@ fetch spans, from:-1h, bucket: {"default_spans"}   // use your own bucket names
 // Follows all optimization rules
 fetch spans, from:-1h                      // 1. Appropriate time range
 | filter span.kind == "server"             // 2. Filter early
-| filter span.status_code == "error"       // 3. Selective filter
+| filter span.status_code == "error"       // 3. Narrow further
 | fields start_time, span.name, duration, http.route  // 4. Only needed fields (smaller results)
 | summarize {
     error_count = count(),
@@ -436,8 +438,8 @@ Query Optimization Checklist:
 ☐ 1. Time range - Is it as short as possible for my needs?
 ☐ 2. Filter early - Are filters immediately after fetch?
 ☐ 3. Selectivity - Do my first filters rule out most of the data?
-      • trace.id (toUid!), dt.service.name, span.name
-      • span.kind, span.status_code
+      • Most selective: trace.id (toUid!), dt.service.name, span.name
+      • Narrow less, still filter early: span.kind, span.status_code
 ☐ 4. Field selection - Am I selecting only needed fields?
 ☐ 5. Low cardinality - Are my group-by fields low cardinality?
 ☐ 6. Result limits - Do I have appropriate limits?

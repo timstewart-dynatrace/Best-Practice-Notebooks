@@ -1,6 +1,6 @@
 # AUTOM-02: Settings API
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/12/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 2 of 9 | **Created:** January 2026 | **Last Updated:** 12/16/2026
 
 The Settings API (also called Settings 2.0) is Dynatrace's modern REST API for configuration management. It provides a unified way to manage all Dynatrace settings through JSON objects with schema validation.
 
@@ -341,8 +341,8 @@ curl -X POST "https://{tenant}.live.dynatrace.com/api/v2/settings/objects?valida
 The request shape is identical for any schema that carries forward — swap the `schemaId` and the `value` block. `builtin:davis.anomaly-detectors` and the `builtin:openpipeline.<scope>.*` family are good next examples to try, and both survive the upgrade.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Management zones schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones) — rule `type` *"The element has these enums ME DIMENSION SELECTOR"*; condition `tag` *"Format: [CONTEXT]tagKey:tagValue"*</sub>
-> - <sub>[Auto-tagging schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-tags-auto-tagging) — rule `type` *"The element has these enums ME SELECTOR"*</sub>
+> - <sub>[Management zones schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-management-zones) — rule `type` enum *"`ME` Monitored entity, `DIMENSION` Dimensional data, `SELECTOR` Entity selector"*</sub>
+> - <sub>[Auto-tagging schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-tags-auto-tagging) — rule `type` enum *"`ME` Monitored entity, `SELECTOR` Entity selector"*</sub>
 > - <sub>Schema definitions vendored in the Terraform provider (Dynatrace GitHub): [`builtin:management-zones`](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/builtin/managementzones/schema.json), [`builtin:tags.auto-tagging`](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/builtin/tags/autotagging/schema.json) — `conditions` `minObjects` 1 / `maxObjects` 30; per-field preconditions on `key`, `operator` and `entityType`; [auto-tagging acceptance test](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/dynatrace/api/builtin/tags/autotagging/testcases/update-rules-set/create.tf) uses `TAG_KEY_EQUALS` with a bare tag key, read 10/02/2026</sub>
 > - <sub>[Settings API key concepts (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/key-concepts) — *"Setting validateOnly=true runs the full server-side validation of the submitted objects without persisting anything."*</sub>
 

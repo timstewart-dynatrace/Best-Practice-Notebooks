@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-05: Deploying OneAgent</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Getting Data Into Dynatrace</h2>
 <p>OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.</p>
@@ -687,8 +687,8 @@ spec:
 <p><strong>Mirror every architecture, with its signatures.</strong> Dynatrace publishes multi-arch images, and the mirroring guide says: <em>&quot;We strongly recommend that you use the Skopeo CLI instead of Docker CLI for copying Dynatrace container images from public to private registries, as the Docker CLI does not provide an easy way to copy multi-arch images and signatures.&quot;</em> A <code>docker pull</code> / <code>tag</code> / <code>push</code> loop copies only the architecture of the machine that ran it, so a mixed-architecture node pool (K8S-02 §3) would find no image on its other nodes. <code>skopeo copy --all</code> copies the whole multi-arch index. Signatures are copied only when Skopeo's registries configuration sets <code>use-sigstore-attachments</code> to <code>true</code>.</p>
 <p><strong>Image Mirroring Script:</strong></p>
 <pre><code class="language-bash"># Mirror required images to a private registry, keeping every architecture.
-# Copy from a supported public registry; the guide says &quot;Please do not use the Dynatrace
-# built-in registry for copying images to private registries&quot; (Classic Full-Stack excepted).
+# Copy from a supported public registry; the guide: &quot;Copy Dynatrace images from a supported public registry.&quot;
+# The built-in registry is deprecated (end of life 07/01/2028); the Classic Full-Stack OneAgent image is only there.
 # These repositories publish no :latest tag - pin immutable tags. The tags below existed on
 # 10/02/2026 (operator: 11/03/2026); pick current ones from gallery.ecr.aws/dynatrace before you mirror.
 OPERATOR_TAG=v1.10.4

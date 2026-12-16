@@ -175,7 +175,7 @@ To stop monitoring debug builds entirely, set `enabled(false)` on the debug conf
 | `variantFilter` | configuration | Regex matched (case-sensitive) against the build-variant name; the first matching configuration wins |
 | `autoStart { applicationId, beaconUrl }` | configuration | IDs from the instrumentation wizard; OneAgent starts automatically with them |
 | `enabled` | configuration | `false` disables monitoring for the variants the configuration matches |
-| `userOptIn` | configuration | `true` starts OneAgent in user opt-in mode (see MOBL-09 §3) |
+| `userOptIn` | configuration | `true` starts OneAgent in user opt-in mode (see MOBL-09 §4) |
 | `crashReporting` | configuration | Crash reporting is **on by default**; `crashReporting(false)` turns it off |
 | `hybridWebView { enabled }` | configuration | Hybrid (WebView) monitoring properties live in the `hybridWebView` block |
 | `strictMode` | extension | Controls whether an unmatched variant fails the build |
@@ -225,7 +225,7 @@ The Dynatrace Gradle plugin automatically instruments the following interactions
 3. **User actions:** Each Activity load or tap generates a user action with child events (network calls, errors).
 4. **Beacons:** Collected data is sent to the Dynatrace cluster via the beacon URL.
 
-> **Note:** Auto-instrumentation covers both `View`-based layouts (XML + Activities/Fragments) and Jetpack Compose. Jetpack Compose auto-instrumentation is enabled by default from Dynatrace Android Gradle plugin 8.271. See the next section for when manual actions still help.
+> **Note:** Auto-instrumentation covers both `View`-based layouts (XML layouts and Activities) and Jetpack Compose. Fragments are not auto-instrumented (see the table above). Jetpack Compose auto-instrumentation is enabled by default from Dynatrace Android Gradle plugin 8.271. See the next section for when manual actions still help.
 
 > <sub>**Sources:** [Configure monitoring capabilities (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities) — Activity lifecycle row: *"For activities, Dynatrace reports the time of each entered lifecycle state until the activity is visible."* and *"If available, the timestamps of lifecycle callbacks are displayed in the user action waterfall analysis and are marked as a lifecycle event."* Fragments row: [LifecycleSensors (DT Android Gradle plugin DSL reference)](https://docs.dynatrace.com/javadoc/oneagent/android/gradle-plugin/dsl/com.dynatrace.tools.android.dsl.LifecycleSensors.html) — *"Specifies if the sensor for the class Fragment is enabled."*; [App performance for Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/05-app-performance) — *"For Fragments, Jetpack Compose screens, or other UI components, views can be captured manually"*</sub>
 
@@ -371,7 +371,7 @@ smartscapeNodes "FRONTEND"
 
 // CORRECTION (07/30/2026): a previous revision claimed dt.entity.mobile_application had no
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == "mobile"
-// (dt.smartscape.frontend). SaaS 1.344 (07/27/2026, staged tenant rollout from 07/29/2026)
+// (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
 // reached your tenant. The classic table below still works and remains a real fallback.
 // FALLBACK (classic surface -- still functional):

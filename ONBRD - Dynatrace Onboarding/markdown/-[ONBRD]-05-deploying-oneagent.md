@@ -1,6 +1,6 @@
 # ONBRD-05: Deploying OneAgent
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/16/2026
 
 ## Getting Data Into Dynatrace
 OneAgent is the foundation of Dynatrace monitoring. This notebook covers deployment strategies, installation methods, and verification steps to ensure your infrastructure is reporting data.
@@ -420,8 +420,8 @@ spec:
 **Image Mirroring Script:**
 ```bash
 # Mirror required images to a private registry, keeping every architecture.
-# Copy from a supported public registry; the guide says "Please do not use the Dynatrace
-# built-in registry for copying images to private registries" (Classic Full-Stack excepted).
+# Copy from a supported public registry; the guide: "Copy Dynatrace images from a supported public registry."
+# The built-in registry is deprecated (end of life 07/01/2028); the Classic Full-Stack OneAgent image is only there.
 # These repositories publish no :latest tag - pin immutable tags. The tags below existed on
 # 10/02/2026 (operator: 11/03/2026); pick current ones from gallery.ecr.aws/dynatrace before you mirror.
 OPERATOR_TAG=v1.10.4

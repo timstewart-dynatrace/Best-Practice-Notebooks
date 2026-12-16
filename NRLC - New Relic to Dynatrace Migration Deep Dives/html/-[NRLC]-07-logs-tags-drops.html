@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-07: Logs, Tags &amp; Drop Rules</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The cost-optimization layer of the migration. NR's flat retention and ingest-time drop rules become DT's tiered Grail buckets, OpenPipeline filters, and entity tags. This deep dive covers log forwarding patterns, drop rule conversion, log parsing rule (Grok→DPL) translation, and tag taxonomy migration.</p>
@@ -304,10 +304,10 @@ matchesValue(content, &quot;*health*&quot;) and k8s.workload.name == &quot;front
 </code></pre>
 <p>The NR <code>service</code> attribute has no fixed Dynatrace counterpart on logs — map it to whatever attribute your logs actually carry (check with the coverage query in §6). On the validation tenant <code>service.name</code> was set on about 2% of logs and <code>k8s.workload.name</code> on about 22% (10/05/2026); a rule written against an attribute your logs lack matches nothing and drops nothing. Write substring tests as <code>matchesValue(field, &quot;*text*&quot;)</code> — OPLOGS-03 records that matching conditions reject <code>contains()</code>.</p>
 <h3>Parsing rule (Grok → DPL)</h3>
-<pre><code>-- Grok
+<pre><code class="language-text">-- Grok
 %{IPORHOST:client_ip} - %{NUMBER:response_ms} %{TIMESTAMP_ISO8601:ts}
 </code></pre>
-<pre><code>NSPACE:client_ip ' - ' DOUBLE:response_ms ' ' TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts
+<pre><code class="language-text">NSPACE:client_ip ' - ' DOUBLE:response_ms ' ' TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts
 </code></pre>
 <p>Tested with <code>data record(content = &quot;…&quot;) | parse content, &quot;…&quot;</code> on <code>10.0.0.1 - 123 2026-10-05T12:00:00.123Z</code>, <code>10.0.0.1 - 123.5 2026-10-05T12:00:00.004Z</code> and <code>api.example.com - 123 2026-10-05T12:00:00.123Z</code> — all three parse (10/05/2026). The literal translation <code>IPADDR:client_ip ' - ' INT:response_ms ' ' TIMESTAMP('yyyy-MM-dd''T''HH:mm:ss.SSS'):ts</code> returns null on all three: <code>IPADDR</code> rejects host names (Grok <code>IPORHOST</code> accepts them), <code>INT</code> rejects decimals (Grok <code>NUMBER</code> accepts them), and the timestamp format does not cover the trailing <code>Z</code>. The <code>.SSSZ</code> timestamp matcher in the converted pattern needs exactly three fraction digits: on <code>10.0.0.1 - 123 2026-10-05T12:00:00.123456Z</code> and <code>10.0.0.1 - 123 2026-10-05T12:00:00Z</code> every field is null (12/04/2026). The §3 table gives a pattern for mixed fractions.</p>
 <h3>Tag rule (NR entity tag → OpenPipeline enrichment)</h3>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-95 LAB: CMDB-Driven Host Tag Enrichment</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Reference:</strong> 95 — CMDB-Driven Host Tag Enrichment LAB | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Reference:</strong> 95 — CMDB-Driven Host Tag Enrichment LAB | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A frequent ask: read host→application mappings from a CMDB and apply them as host tags in bulk. This hands-on LAB builds that end to end as a Dynatrace <strong>Workflow</strong> — two <em>Run JavaScript</em> tasks that enrich hosts from CMDB lookup tables and apply the tags via the OneAgent Remote Configuration Management API, safely (dry-run first) and idempotently (skip tags that already exist).</p>
@@ -758,7 +758,7 @@ export default async function () {
 <li><strong>Re-runnable:</strong> <code>overwrite: true</code> replaces an existing table. To remove a table, POST <code>{&quot;filePath&quot;: &quot;/lookups/&lt;name&gt;&quot;}</code> to <code>/platform/storage/resource-store/v1/files:delete</code> (needs <code>storage:files:delete</code>; deletion is irreversible).</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/lookup-data">Lookup data in Grail (DT docs)</a> — <em>&quot;Delete the file from the Resource Store. POST/platform/storage/resource-store/v1/files:delete&quot;</em>, <em>&quot;To upload lookup data to Grail via REST API or to delete it, the policy bound to your user group must contain the following permissions: storage:files:write storage:files:delete&quot;</em> and <em>&quot;nested fields are extracted to the root level by default&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/lookup-data">Lookup data in Grail (DT docs)</a> — <em>&quot;To upload lookup data to Grail via REST API or to delete it, the policy bound to your user group must contain the following permissions: storage:files:write storage:files:delete&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/setup/manage-lookup-files">Manage lookup files in Grail (DT docs)</a> — <em>&quot;Delete the file from the Resource Store. POST/platform/storage/resource-store/v1/files:delete&quot;</em> and <em>&quot;nested fields are extracted to the root level by default&quot;</em>.</sub></p>
 </blockquote>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>
