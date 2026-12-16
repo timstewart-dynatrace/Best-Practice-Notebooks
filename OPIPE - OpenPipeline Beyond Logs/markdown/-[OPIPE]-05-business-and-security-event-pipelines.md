@@ -1,6 +1,6 @@
 # OPIPE-05: Business & Security Event Pipelines
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/11/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Processing Business Transactions and Security Events at Ingestion
 
@@ -154,6 +154,10 @@ Security events include threat detections, vulnerability findings, compliance fi
 > <sub>**Sources:** [Threat Observability concepts (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/concepts) — event-type tables per category.</sub>
 
 > **Platform audit events are not security events.** Configuration changes and user actions are recorded as `AUDIT_EVENT` records in `dt.system.events`, outside the security-events scope.
+
+> **SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): security events from logs.** *"You can now extract Detection findings or custom security events from your logs at ingest time using OpenPipeline."* To set it up, *"configure a log processing pipeline in OpenPipeline and add a security event extraction processor with your matching condition and field mappings."* This notebook does not cover that processor. Check that the release has reached your tenant before relying on it.
+>
+> <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start: October 12, 2026"*.</sub>
 
 ```dql
 // Security event overview (security events are stored in security.events, not events)

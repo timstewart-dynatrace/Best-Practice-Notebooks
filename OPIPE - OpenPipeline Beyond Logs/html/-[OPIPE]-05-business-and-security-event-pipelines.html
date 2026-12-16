@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-05: Business &amp; Security Event Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Processing Business Transactions and Security Events at Ingestion</h2>
 <p>Business events and security events are two OpenPipeline scopes with distinct governance requirements. Business events drive revenue analytics, conversion tracking, and SLO calculations. Security events drive compliance reporting, threat detection, and audit trails. Both benefit from ingestion-time processing — enrichment, routing, and metric extraction — but the rules are different.</p>
@@ -451,6 +451,10 @@ fetch bizevents, from:-24h
 </blockquote>
 <blockquote>
 <p><strong>Platform audit events are not security events.</strong> Configuration changes and user actions are recorded as <code>AUDIT_EVENT</code> records in <code>dt.system.events</code>, outside the security-events scope.</p>
+</blockquote>
+<blockquote>
+<p><strong>SaaS 1.348 (rollout start 10/12/2026, staged tenant rollout): security events from logs.</strong> <em>&quot;You can now extract Detection findings or custom security events from your logs at ingest time using OpenPipeline.&quot;</em> To set it up, <em>&quot;configure a log processing pipeline in OpenPipeline and add a security event extraction processor with your matching condition and field mappings.&quot;</em> This notebook does not cover that processor. Check that the release has reached your tenant before relying on it.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Security event overview (security events are stored in security.events, not events)
 fetch security.events, from:-24h

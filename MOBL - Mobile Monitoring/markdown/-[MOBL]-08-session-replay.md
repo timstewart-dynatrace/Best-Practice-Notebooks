@@ -1,6 +1,6 @@
 # MOBL-08: Session Replay for Mobile
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 8 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -54,7 +54,7 @@ Two capture modes exist:
 
 > **Note:** Session Replay Classic is available only for native iOS and Android apps. On Latest Dynatrace with DPS licensing, Session Replay for **Flutter** and **React Native** is available as a preview (pages published 09/30/2026 and 09/28/2026; register for the preview program; not available for RUM Classic or Dynatrace Managed). The older Session Replay overview still says it *"is not supported on Cordova, React Native, Flutter, Xamarin, and .NET MAUI"* — the newer preview pages are the current statement. Cordova, Xamarin and .NET MAUI are not supported; for hybrid apps, only the native part is replayed.
 
-> <sub>**Sources:** [Session Replay for Flutter (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-flutter) — *"Session Replay for Flutter is available as a preview."*, *"The preview is available to customers with Latest Dynatrace and DPS licensing."*; [Session Replay for React Native (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-react-native) — *"Session Replay for React Native is available as a preview."*</sub>
+> <sub>**Sources:** [Session Replay for Flutter (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-flutter) — *"Session Replay for Flutter is available as a preview."*, *"The preview is available to customers with latest and DPS licensing."*; [Session Replay for React Native (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest/configure-session-replay-mobile/latest-session-replay-react-native) — *"Session Replay for React Native is available as a preview."*</sub>
 
 > **Correction (09/28/2026).** Earlier revisions said Session Replay "is **not** a video recording", captures "UI state rather than pixels", and typically adds "< 50 KB per session". None of this is supported by the Session Replay documentation, which describes screenshots and a video-like reconstruction.
 
@@ -293,7 +293,7 @@ fetch user.sessions, from:-24h
 
 Track session volume over the past 7 days, and how many sessions carry a replay (`characteristics.has_replay`), to identify usage patterns, weekend vs. weekday differences, and growth trends.
 
-> **OneAgent for Mobile 8.351 (published 10/27/2026, rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"*. Session counts shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as a change in usage. MOBL-01 lists the new rules.
+> **OneAgent for Mobile 8.351 (rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"*. Session counts shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as a change in usage. MOBL-01 lists the new rules.
 >
 > <sub>**Sources:** [What's new in OneAgent for Mobile 8.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent-mobile/sprint-351) — *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"* **Derived:** values computed over sessions shift when the session start and end rules change.</sub>
 
@@ -301,7 +301,7 @@ Track session volume over the past 7 days, and how many sessions carry a replay 
 // Daily session volume trends, and how many carry a replay
 fetch user.sessions, from:-7d
 | filter dt.rum.application.type == "mobile"
-| makeTimeseries {sessions = count(), replay_sessions = countIf(characteristics.has_replay == true)}, time:start_time, interval:24h
+| makeTimeseries {sessions = count(default: 0), replay_sessions = countIf(characteristics.has_replay == true, default: 0)}, time:start_time, interval:24h
 ```
 
 ### Crash Sessions for Replay Review

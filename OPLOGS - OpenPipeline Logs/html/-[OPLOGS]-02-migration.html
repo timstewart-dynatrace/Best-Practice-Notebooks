@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-02: Migration to OpenPipeline</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Planning and Executing Your Log Migration</h2>
 <p>This notebook guides you through assessing your current log environment and planning migration to OpenPipeline.</p>
@@ -237,6 +237,10 @@ fetch logs, from: now() - 24h
 <p>Log records keep arriving through the same ingest sources (OneAgent, <code>/api/v2/logs/ingest</code>, OTLP) whichever path you take. What changes is <strong>where they are processed</strong>. Until a dynamic route sends a record to one of your pipelines, it falls through to the default route — and on a tenant where the classic pipeline exists, that means the classic processing rules:</p>
 <blockquote>
 <p><em>&quot;Data that doesn't match is processed by the default route and continues to be processed by the classic pipeline until you turn off the rules.&quot;</em></p>
+</blockquote>
+<p>On accounts created from September 2026 there is no classic pipeline: unmatched records go to the built-in default pipeline, which <em>&quot;ensures that records are assigned to the default bucket&quot;</em>. Processing with the classic pipeline will also be deactivated in a future release (no date published).</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;For new accounts created from September 2026, classic pipeline is not available.&quot;</em>, <em>&quot;Processing with the classic pipeline will be deactivated in a future release.&quot;</em>, <em>&quot;The default pipeline is a built-in pipeline that processes unassigned incoming data for storage.&quot;</em></sub></p>
 </blockquote>
 <p>So the migration is: build pipelines, add routes for each data set, compare the output with the classic rules, then turn the classic rules off. Records the classic pipeline processed carry the pipeline id <code>logs:default</code> — the query below measures how much is still on it. <code>dt.openpipeline.source</code> and <code>dt.openpipeline.pipelines</code> are populated for classic records too, so an <code>isNotNull()</code> check on them proves nothing.</p>
 <p><strong>Before you reroute a data set</strong>, handle the documented breaking changes (<em>&quot;Some behaviors differ between the classic pipeline and OpenPipeline and can break downstream consumers&quot;</em>):</p>

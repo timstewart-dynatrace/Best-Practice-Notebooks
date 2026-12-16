@@ -1,6 +1,6 @@
 # MOBL-04: Cross-Platform Frameworks
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -314,6 +314,10 @@ cordova plugin add @dynatrace/cordova-plugin --save
 ```
 
 Configuration is managed through a `dynatrace.config.js` file similar to the React Native approach. The plugin instruments `XMLHttpRequest`, `fetch`, and page transitions within the WebView.
+
+> **Hybrid apps on RUM on Grail (OneAgent for Mobile 8.353, rollout start December 15, 2026).** Starting with Mobile Agent 8.353 and RUM JavaScript 1.353.2, RUM on Grail supports Cordova, Ionic and Capacitor apps, and native apps that use a WebView. Verify that both versions have reached your app and tenant before relying on it.
+
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.353 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353) — *"Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView."*</sub>
 
 ### Xamarin (end of support)
 

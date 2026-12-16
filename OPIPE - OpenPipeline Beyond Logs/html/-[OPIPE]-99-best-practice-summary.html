@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <p>Recommended starting settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -214,7 +214,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Check pipeline count per scope</td>
-<td><code>countDistinct(dt.openpipeline.pipelines)</code> — as a community rule of thumb, 3+ for logs and 2+ for spans</td>
+<td><code>coalesce(arraySize(arrayRemoveNulls(arrayDistinct(arrayFlatten(collectDistinct(dt.openpipeline.pipelines))))), 0)</code> (the field is an array, so <code>countDistinct</code> on it counts pipeline paths) — as a community rule of thumb, 3+ for logs and 2+ for spans</td>
 <td>Recommended</td>
 </tr>
 </tbody>

@@ -1,6 +1,6 @@
 # OPIPE-99: Best Practice Summary
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 Recommended starting settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -33,7 +33,7 @@ Recommended starting settings for OpenPipeline beyond logs — spans, metrics, e
 | Know the fixed stage order | Ingest → Routing → pipeline → Storage. Inside the pipeline the stage sequence is fixed: Processing (mask, drop, transform) → Smartscape node → Smartscape edge → Permission → Product allocation → Cost allocation → Bucket assignment → Metric extraction → Alerts (Davis before SaaS 1.351, staged rollout) → Data extraction | Critical |
 | Know the default bucket retention | Built-in buckets; on the validation tenant `default_logs` keeps 35 days and `default_spans` 10 days — read yours with `fetch dt.system.buckets` | Recommended |
 | Audit default-route share weekly | `countIf(iAny(dt.openpipeline.pipelines[] == "logs:default"))/count()` — CRITICAL if >80%, WARNING if >50% | Critical |
-| Check pipeline count per scope | `countDistinct(dt.openpipeline.pipelines)` — as a community rule of thumb, 3+ for logs and 2+ for spans | Recommended |
+| Check pipeline count per scope | `coalesce(arraySize(arrayRemoveNulls(arrayDistinct(arrayFlatten(collectDistinct(dt.openpipeline.pipelines))))), 0)` (the field is an array, so `countDistinct` on it counts pipeline paths) — as a community rule of thumb, 3+ for logs and 2+ for spans | Recommended |
 
 <a id="matching-conditions"></a>
 ## 2. Matching Conditions

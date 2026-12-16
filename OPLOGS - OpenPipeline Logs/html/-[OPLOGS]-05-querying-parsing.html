@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-05: Querying &amp; Parsing Logs</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>DQL Fundamentals and DPL Pattern Matching</h2>
 <p>This notebook covers DQL query syntax, filtering, string matching, and DPL (Dynatrace Pattern Language) for extracting structured data from logs.</p>
@@ -624,6 +624,16 @@ fetch logs, from: now() - 1h
 <p><a id="working-with-json-logs"></a></p>
 <h2>6. Working with JSON Logs</h2>
 <p>Many applications emit JSON-formatted logs. DQL provides tools to work with JSON content.</p>
+<p><strong>Shorter form (SaaS 1.347+):</strong> the <code>jsonExtract</code> command <em>&quot;Parses a JSON string and extracts the root-level keys of the JSON object to root-level record fields.&quot;</em> It needs a fixed field list, so put a <code>fields</code> command in front of it; without one the query fails with <code>COMMAND_REQUIRES_FIXED_INPUT_SCHEMA</code>. <em>&quot;Existing fields in the record are never removed or overwritten.&quot;</em> The <code>parse content, &quot;JSON:json_data&quot;</code> cells below keep working, including on a tenant that SaaS 1.347 (rollout started September 16, 2026) has not reached yet.</p>
+<pre><code class="language-dql">fetch logs, from: now() - 1h
+| filter startsWith(content, &quot;{&quot;)
+| fields timestamp, content
+| jsonExtract content
+| limit 10
+</code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/extraction-and-parsing-commands">DQL extraction commands (DT docs)</a> — <em>&quot;When using the jsonExtract command in DQL queries, all fields in the input stream must be known at query planning time.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-347">SaaS 1.347 (DT docs)</a> — <em>&quot;The new jsonExtract command in DQL enables you to parse JSON strings and automatically extract root-level keys as record fields.&quot;</em> <strong>Tenant check:</strong> the query above, and the same query without <code>fields</code>, run on a live tenant on 12/16/2026.</sub></p>
+</blockquote>
 <pre><code class="language-dql">// Find JSON-formatted logs
 fetch logs, from: now() - 1h
 | filter startsWith(content, &quot;{&quot;)

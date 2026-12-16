@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-05: Migrating Management Zone Filtering to Segments</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 6 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 6 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Management Zones do three jobs: <strong>access control</strong>, <strong>filtering</strong>, and <strong>alerting</strong> (see MZ2POL-09 for the third). Most migration guidance — including the rest of this series — covers the <strong>access-control</strong> job, which becomes IAM policies, boundaries, and <code>dt.security_context</code>. This notebook covers the second job: <strong>filtering and scoping what people see</strong>, which becomes <strong>Segments</strong>.</p>
@@ -243,6 +243,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>A useful heuristic</h3>
 <p>If removing the Management Zone would let someone see data they are <strong>not allowed</strong> to see, it is doing the access-control job — go to MZ2POL-04. If removing it would only make their dashboards noisy, it is doing the filtering job, and this notebook covers it. If removing it would change who gets paged, it is doing the alerting job — go to MZ2POL-09.</p>
 <p>Most MZ estates contain far more of the filtering kind than teams expect. Run the inventory in MZ2POL-00 and MZ2POL-03 first; it classifies the estate for you.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility">Visibility of segments (DT docs)</a> — <em>&quot;Regardless of configured visibility, any segment can be accessed with <code>storage:filter-segments:read</code> permission.&quot;</em></sub></p>
+</blockquote>
 <hr />
 <p><a id="no-auto-conversion"></a></p>
 <h2>2. There Is No Automatic Conversion</h2>
