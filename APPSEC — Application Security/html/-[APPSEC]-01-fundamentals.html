@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-01: Fundamentals and the Three Pillars of Application Security</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Dynatrace Application Security</strong> is the platform's security data plane in Gen3 SaaS. It rests on three product pillars — Runtime Vulnerability Analytics (RVA), Runtime Application Protection (RAP), and Security Posture Management (SPM) — and on the same Grail foundation that backs observability data. Findings are first-class entities that flow through workflows, dashboards, and Dynatrace Assist (formerly Davis CoPilot) like any other Dynatrace signal.</p>
@@ -235,7 +235,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td><strong>Security events</strong> (RVA state and change events, RAP detection findings, SPM compliance findings, plus any third-party security findings you ingest)</td>
+<td><strong>Security events</strong> (RVA state and change events and per-process <code>VULNERABILITY_FINDING</code> / <code>VULNERABILITY_SCAN</code> records, RAP detection findings, SPM compliance findings, plus any third-party security findings you ingest)</td>
 <td>Grail <code>security.events</code> table</td>
 <td>DQL: <code>fetch security.events</code></td>
 <td>Read-only — triage happens in the Vulnerabilities and Threats &amp; Exploits apps; IAM: <code>storage:security.events:read</code> + <code>storage:buckets:read</code></td>

@@ -1,6 +1,6 @@
 # ORGNZ-09: Enterprise Data Organization Patterns
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/06/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -64,7 +64,7 @@ Segment: finance-team-view
   - Includes related services and hosts
 
 Security Context: lob:finance
-  - IAM policy: ALLOW WHERE security_context MATCH ('lob:finance')
+  - IAM record condition: storage:dt.security_context MATCH ("lob:finance")
   - Only finance team members can access
 ```
 
@@ -77,8 +77,8 @@ Complete isolation by business unit:
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | LOB | Buckets | Segment | Security Context | Policy |
 |-----|---------|---------|------------------|--------|
-| Finance | finance_logs_365d, finance_events_90d | finance-all-data | lob:finance | ALLOW WHERE context MATCH ('lob:finance') |
-| Retail | retail_logs_90d, retail_events_35d | retail-all-data | lob:retail | ALLOW WHERE context MATCH ('lob:retail') |
+| Finance | finance_logs_365d, finance_events_90d | finance-all-data | lob:finance | Record condition: storage:dt.security_context MATCH ("lob:finance") |
+| Retail | retail_logs_90d, retail_events_35d | retail-all-data | lob:retail | Record condition: storage:dt.security_context MATCH ("lob:retail") |
 For environments where SVG doesn't render
 -->
 
@@ -124,14 +124,16 @@ ALLOW storage:logs:read, storage:events:read WHERE storage:dt.security_context M
 
 > <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"If you expect your record filters might contain an array, use the MATCH operator in your IAM statements."*</sub>
 
+Each pattern below shows only the record condition; combine it with the table permissions as in Pattern 1's policy above.
+
 <a id="enterprise-pattern-2-environment-based-tiering"></a>
 ## Enterprise Pattern 2: Environment-Based Tiering
 Different access levels for production vs non-production:
 
 | Tier | Buckets | Security Context | Policy | Access | Audit |
 |------|---------|------------------|--------|--------|-------|
-| **Production** | prod_logs, prod_events, prod_spans | `env:production` | `ALLOW WHERE storage:dt.security_context MATCH ('env:production')` | Restricted to production support team | Full audit logging enabled |
-| **Non-Production** | default_logs, default_metrics, default_spans | `env:dev`, `env:staging`, `env:qa` | `ALLOW WHERE storage:dt.security_context MATCH ('env:dev*', 'env:staging*', 'env:qa*')` | Broader developer access | Reduced audit requirements |
+| **Production** | prod_logs, prod_events, prod_spans | `env:production` | Record condition: `storage:dt.security_context MATCH ('env:production')` | Restricted to production support team | Full audit logging enabled |
+| **Non-Production** | default_logs, default_metrics, default_spans | `env:dev`, `env:staging`, `env:qa` | Record condition: `storage:dt.security_context MATCH ('env:dev*', 'env:staging*', 'env:qa*')` | Broader developer access | Reduced audit requirements |
 
 ### Tiered Access Groups
 
@@ -148,9 +150,9 @@ Organize by cloud provider and account:
 
 | Cloud | Bucket | Security Context | Policy |
 |-------|--------|------------------|--------|
-| **AWS** | aws_logs_35d | `cloud:aws/<account-id>` | `ALLOW WHERE storage:aws.account.id = '123456789012'` |
-| **Azure** | azure_logs_35d | `cloud:azure/<subscription>` | `ALLOW WHERE storage:azure.subscription = 'sub-id'` |
-| **GCP** | gcp_logs_35d | `cloud:gcp/<project>` | `ALLOW WHERE storage:gcp.project.id = 'my-project'` |
+| **AWS** | aws_logs_35d | `cloud:aws/<account-id>` | Record condition: `storage:aws.account.id = '123456789012'` |
+| **Azure** | azure_logs_35d | `cloud:azure/<subscription>` | Record condition: `storage:azure.subscription = 'sub-id'` |
+| **GCP** | gcp_logs_35d | `cloud:gcp/<project>` | Record condition: `storage:gcp.project.id = 'my-project'` |
 
 <a id="enterprise-pattern-4-kubernetes-native-organization"></a>
 ## Enterprise Pattern 4: Kubernetes-Native Organization
@@ -160,9 +162,9 @@ Cluster: `main-cluster`
 
 | Namespace | Security Context | Policy |
 |-----------|------------------|--------|
-| **production** | `k8s:main-cluster/production` | `ALLOW WHERE storage:k8s.namespace.name = 'production'` |
-| **staging** | `k8s:main-cluster/staging` | `ALLOW WHERE storage:k8s.namespace.name = 'staging'` |
-| **development** | `k8s:main-cluster/development` | `ALLOW WHERE storage:k8s.namespace.name = 'development'` |
+| **production** | `k8s:main-cluster/production` | Record condition: `storage:k8s.namespace.name = 'production'` |
+| **staging** | `k8s:main-cluster/staging` | Record condition: `storage:k8s.namespace.name = 'staging'` |
+| **development** | `k8s:main-cluster/development` | Record condition: `storage:k8s.namespace.name = 'development'` |
 
 ### Cross-Namespace Segment
 

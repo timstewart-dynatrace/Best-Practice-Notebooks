@@ -1,6 +1,6 @@
 # SL2DT-10: Migrating Telegraf-Collected Metrics
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 10 of 11 | **Created:** July 2026 | **Last Updated:** 12/13/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 10 of 11 | **Created:** July 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -34,6 +34,7 @@ Steps 03 through 06 cover the **log** path end to end. Metrics are a separate wo
 | **Sumo access** | Metrics sources readable; Telegraf `.conf` files retrievable from the hosts |
 | **Dynatrace access** | Tenant with metric ingest available; for the remote route, a token with `metrics.ingest` scope |
 | **Prior reading** | SL2DT-02 (inventory and cut scope), FAQ-11 (how metrics work in Dynatrace), OPIPE-04 (cardinality budgets) |
+| **Grail read permissions** | To run the DQL cells: `storage:metrics:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="outputs"></a>
 ## 1. What You'll Produce

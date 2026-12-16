@@ -813,6 +813,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Critical</td>
 </tr>
 <tr>
+<td>Exclude maintenance-window executions from availability and SLOs (a window does not pause monitors)</td>
+<td><code>filter not(coalesce(maintenance.is_under_maintenance, false))</code> after the retry filter; not yet observed on a flagged synthetic execution, so test it against one of your windows (SYNTH-06 § 2)</td>
+<td>Critical</td>
+</tr>
+<tr>
 <td>Track error budget burn rate daily</td>
 <td>Daily query: failures / daily budget allocation</td>
 <td>Recommended</td>
@@ -834,6 +839,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-maintenance-windows">Upgrade maintenance windows (DT docs)</a> — <em>&quot;A maintenance window doesn't yet pause monitor execution.&quot;</em> and <em>&quot;You can also filter on maintenance.is_under_maintenance in your DQL queries.&quot;</em></sub></p>
+</blockquote>
 <p><a id="dashboard-and-reporting"></a></p>
 <h2>13. Dashboard and Reporting</h2>
 <table>

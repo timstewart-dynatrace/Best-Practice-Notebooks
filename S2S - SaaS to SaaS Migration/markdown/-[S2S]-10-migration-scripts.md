@@ -1,6 +1,6 @@
 # S2S-10: Migration Scripts
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 10 | **Created:** April 2026 | **Last Updated:** 12/04/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 10 | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -28,7 +28,7 @@ Reusable scripts for SaaS-to-SaaS configuration export. They download Monaco, ex
 | **Shell (Option A)** | Bash (macOS, Linux, or WSL) with `curl`, `jq`, `shasum` — plus `tar` for the optional SUA package |
 | **Shell (Option B)** | PowerShell 5.1+ on Windows 10/11 — the optional SUA package uses the `tar.exe` that ships with Windows 10 1803+ and Windows 11 |
 | **Network** | HTTPS access to `github.com` (Monaco download), the source tenant URL, and — for the deploy — the target tenant URL |
-| **Target credentials** | For the deploy: a target API token for classic configuration and settings, plus a platform token or OAuth client for platform configuration (documents, automations, buckets, segments, SLOs, OpenPipeline) |
+| **Target credentials** | For the deploy: a target API token for classic configuration and settings, plus a platform token or OAuth client for platform configuration (documents, automations, buckets, segments, SLOs). OpenPipeline is Settings 2.0 and goes with the API token |
 
 <a id="why-direct-deploy"></a>
 
@@ -563,7 +563,7 @@ Write-Host "Done."
 
 - The script downloads Monaco automatically — no pre-installation required — and keeps the binary for the deploy step
 - A short-lived export token (`s2s-monaco-export-temp`) is created with read scopes only, expires after 24 hours, and is revoked as soon as the download finishes — also when it fails
-- The export token is a classic API token, so the download covers classic configuration and Settings 2.0. Platform configuration (documents, automations, buckets, segments, SLOs, OpenPipeline) needs a platform token or OAuth client — Monaco's `--platform-token` flag takes the *"Platform token environment variable"*, and `--oauth-client-id` / `--oauth-client-secret` name an OAuth client's variables (**S2S-04** §3). These scripts download through a manifest, and Monaco accepts those flags only together with `--url` (it stops with an error when they are combined with a manifest download). Put the credential in the manifest instead: *"Reference the environment variable you have created in the platform token section of your manifest file"*, or for an OAuth client, *"Reference the environment variables you have created in the OAuth section of your manifest file"*
+- The export token is a classic API token, so the download covers classic configuration and Settings 2.0. OpenPipeline configuration is Settings 2.0 objects (**S2S-07**), so the download includes the `builtin:openpipeline.*` schemas — [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling): *"Settings 2.0 resources require a classic Dynatrace API access token or OAuth credentials."* Pipelines and ingest sources have owners, and these scripts do not pass `--admin-access`, so the export can miss pipelines and ingest sources other users own (**S2S-07** §1). Platform configuration (documents, automations, buckets, segments, SLOs) needs a platform token or OAuth client — Monaco's `--platform-token` flag takes the *"Platform token environment variable"*, and `--oauth-client-id` / `--oauth-client-secret` name an OAuth client's variables (**S2S-04** §3). These scripts download through a manifest, and Monaco accepts those flags only together with `--url` (it stops with an error when they are combined with a manifest download). Put the credential in the manifest instead: *"Reference the environment variable you have created in the platform token section of your manifest file"*, or for an OAuth client, *"Reference the environment variables you have created in the OAuth section of your manifest file"*
 - Monaco is pinned to v2.30.0 (released 09/23/2026); check the [releases page](https://github.com/Dynatrace/dynatrace-configuration-as-code/releases) before reuse and bump `MONACO_VERSION` / `$MonacoVersion`
 - Output is a folder `export-<tenant>-<timestamp>/` holding the Monaco manifest and the `project_<tenant>/` configuration (Monaco appends the environment name to the project folder unless `--force` is passed)
 - With `SUA_PACKAGE=1` (Bash) or `-PackageForSUA` (PowerShell), the script also writes `configurationExport-<timestamp>.tar.gz` for the SaaS Upgrade Assistant (§1, Path B) — the export folder is kept either way, so Path A stays available

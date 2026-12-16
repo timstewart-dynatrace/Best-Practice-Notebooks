@@ -502,7 +502,7 @@ applied to ordinary queries.</p>
 <ul>
 <li>Identified by the prefix <code>primary_tags.</code></li>
 <li>Example: <code>primary_tags.stage=prod</code>, <code>primary_tags.team=platform</code></li>
-<li>Set via host tags, environment variables (<code>DT_TAGS</code>), Kubernetes annotations or central enrichment rules, or OpenPipeline — not host properties (see <em>Enrichment via Host Tags</em> below)</li>
+<li>Set via host tags, environment variables (<code>DT_TAGS</code>), Kubernetes annotations or central enrichment rules, or OpenPipeline — not host properties in <code>hostcustomproperties.conf</code> (OneAgent 1.345+) (see <em>Enrichment via Host Tags</em> below)</li>
 <li>Propagated across all data points, similar to Primary Grail Fields</li>
 </ul>
 <blockquote>

@@ -1,6 +1,6 @@
 # K8S-03: GitOps for DynaKube
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 3 of 14 | **Created:** January 2026 | **Last Updated:** 12/14/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 3 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Managing DynaKube with ArgoCD and Flux
 GitOps enables declarative, version-controlled management of your Dynatrace monitoring configuration. This notebook covers integrating DynaKube with popular GitOps tools: ArgoCD and Flux.
@@ -27,6 +27,7 @@ GitOps enables declarative, version-controlled management of your Dynatrace moni
 | **Git Repository** | Write access for configuration |
 | **Kubernetes** | Dynatrace Operator installed |
 | **Knowledge** | Familiarity with K8S-02: DynaKube Deployment |
+| **Grail read permissions** | To run the DQL cells: `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="gitops-principles-for-observability"></a>
 ## 1. GitOps Principles for Observability

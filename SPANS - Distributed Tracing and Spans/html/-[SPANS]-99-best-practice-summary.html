@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SPANS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> SPANS — Distributed Tracing and Spans | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <p>Recommended starting settings for distributed tracing and span analysis. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -524,12 +524,17 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Weekly PII audit: emails in URLs</td>
-<td>Leak check: <code>countIf(replacePattern(url.path, &quot;[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+&quot;, &quot;&quot;) != url.path)</code> — must be 0</td>
+<td>Leak check: <code>countIf(replacePattern(url.path, &quot;[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*&quot;, &quot;&quot;) != url.path)</code> — must be 0</td>
 <td>Critical</td>
 </tr>
 <tr>
 <td>Weekly audit: sensitive data in <code>db.query.text</code></td>
 <td><code>contains(db.query.text, &quot;password&quot;, caseSensitive: false)</code> and similar (also check <code>db.statement</code>, the pre-1.0 name older OpenTelemetry instrumentations still send)</td>
+<td>Critical</td>
+</tr>
+<tr>
+<td>Re-run the masking leak check after deploying</td>
+<td>OpenPipeline disables DQL processors that are too complex; a disabled mask stores data unmasked</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -559,7 +564,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Mask emails in span URLs via OpenPipeline</td>
-<td>DQL processor: <code>replacePattern(url.path, &quot;[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+&quot;, &quot;[EMAIL-MASKED]&quot;)</code></td>
+<td>DQL processor: <code>replacePattern(url.path, &quot;[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*&quot;, &quot;[EMAIL-MASKED]&quot;)</code></td>
 <td>Critical</td>
 </tr>
 <tr>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-05: Alert Migration - Workflow-Based Alerts</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>While Davis Anomaly Detectors are preferred for continuous monitoring, some Splunk alerts are better suited for workflow-based alerting. This notebook explains when and how to use Dynatrace Workflows for alert migration.</p>
@@ -389,12 +389,13 @@ export default async function () {
           'deployment.name': record['k8s.deployment.name'],
           'team': 'checkout'
         },
-        timeout: 15 // minutes
+        timeout: 75 // minutes: longer than the schedule interval, so each run refreshes the open event (max 360)
       }
     });
   }
 }
 </code></pre>
+<p>Set <code>timeout</code> longer than the schedule interval; with the default 15 minutes, an hourly run's event closes 45 minutes before the next run.</p>
 <p>The Run JavaScript action docs describe this retrieval pattern: <em>&quot;Use the automation-utils SDK for a concise way to retrieve a predecessor task's result&quot;</em>. If you need the execution ID, the runtime passes it as <code>executionId</code> (<em>&quot;The runtime injects workflow and task identifiers into the function parameters&quot;</em>).</p>
 <h3>Why <code>entitySelector</code> is the load-bearing line</h3>
 <p>Davis groups alerts by the entity they are <em>about</em>. Most Davis events carry <code>dt.smartscape_source.id</code> — the Smartscape entity ID of whatever the signal concerns; 84.9% did on a validation tenant over 7 days, 08/11/2026 — and the documented rule is that the same-Smartscape-entity rule groups all events sharing the same <code>dt.smartscape_source.id</code> value. Events naming the same entity inside the correlation window collapse into <strong>one</strong> problem that updates as the condition persists.</p>

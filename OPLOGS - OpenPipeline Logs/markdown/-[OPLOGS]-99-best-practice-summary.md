@@ -55,7 +55,7 @@ Recommended starting settings for OpenPipeline log processing. Each entry gives 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | Mask in the Processing stage, before anything copies the field | OpenPipeline masking is a DQL processor in the first stage (Processing); records reach Bucket assignment and storage only after it — but a processor placed *before* the masking processor sees the raw value | Critical |
-| Mask email addresses | Pattern: `[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+` in a DQL processor (`replacePattern`) → `[EMAIL-MASKED]` | Critical |
+| Mask email addresses | Pattern: `[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*` in a DQL processor (`replacePattern`) → `[EMAIL-MASKED]` | Critical |
 | Mask credit card numbers | Pattern: `!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]` (bounded — unbounded `CREDITCARD` rewrites digit runs inside UUIDs) in a DQL processor (`replacePattern`) → `[CC-MASKED]` | Critical |
 | Mask SSNs | Pattern: `!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]` (bounded — unbounded, it rewrites part of a longer digit run such as `9123-45-67890` or an agent build string) in a DQL processor (`replacePattern`) → `[SSN-MASKED]` | Critical |
 | Mask API keys and tokens | Pattern: `<<(('api_key' \| 'API_KEY' \| 'apikey' \| 'APIKEY' \| 'key' \| 'KEY' \| 'token' \| 'TOKEN') '=') [A-Za-z0-9_-]{20,}` (key=value) → `[KEY-MASKED]` in a DQL processor (`replacePattern`). DPL literals are case-sensitive, so list each casing; include `_` and `-` in the value class, or keys like `sk_live_…` stay in clear. For JSON-quoted keys (`"api_key": "…"`) add the second statement in OPLOGS-08 §2 | Critical |
@@ -65,10 +65,11 @@ Recommended starting settings for OpenPipeline log processing. Each entry gives 
 | Run sensitive data discovery weekly | Search for `@`, `key=`, `token=`, `password`, `eyJ`, `card` patterns | Recommended |
 | Run a leak check after every masking change | `countIf(replacePattern(content, "<masking pattern>", "<its replacement>") != content)` must be 0 — it finds a value the masking pattern would still catch, anywhere in the line. Use the processor's own replacement string, not `""`: when the pattern's value class also matches the replacement (`[^&]+` matches `[REDACTED]`), `""` counts already-masked lines as leaks | Critical |
 | Run monthly PII exposure audit | Track `email_exposure_pct`, `key_exposure_pct`, `password_exposure_pct` — all must trend toward 0% | Critical |
+| Re-run the masking leak check after deploying | OpenPipeline disables DQL processors that are too complex; a disabled mask stores data unmasked | Critical |
 
-Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax such as `\b`, `\d` or `$1` is rejected when the processor is saved.
+Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax doesn't carry over: a bare `\d` or `\b` fails to parse, while `[\d]` matches the letter `d` and `$1` is inserted literally, with no error. Test each statement with `data record` before you save the processor.
 
-> <sub>**Sources:** [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data) — *"You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions."*, [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"each processor output becomes the input for the next one"*</sub>
+> <sub>**Sources:** [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data) — *"You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions."*, [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"each processor output becomes the input for the next one"*, [Processing stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"OpenPipeline automatically disables DQL processors that are too complex."*</sub>
 
 <a id="dql-query-patterns"></a>
 ## 4. DQL Query Patterns
@@ -104,7 +105,7 @@ Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax such as `\b`, 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | Calculate droppable log percentage weekly | Health check + heartbeat + debug as % of total — the share you can drop is specific to your estate; measure before setting a target | Recommended |
-| Measure storage by log level daily | `fieldsAdd content_bytes = stringLength(content)` then `summarize sum(content_bytes)/1048576.0, by:{loglevel}` | Recommended |
+| Measure content length by log level daily | `fieldsAdd content_bytes = stringLength(content)` then `summarize sum(content_bytes)/1048576.0, by:{loglevel}`. This is content length, not billed volume (about a third of billed Ingest & Process on a test tenant): scale by your own ratio from the billing usage events before pricing Retain | Recommended |
 | Track bucket volume distribution weekly | Query all buckets showing total logs, unique sources, debug %, error % per bucket | Recommended |
 
 <a id="security-access-control"></a>

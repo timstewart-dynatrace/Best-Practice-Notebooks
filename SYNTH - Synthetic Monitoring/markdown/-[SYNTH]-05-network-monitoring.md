@@ -23,6 +23,7 @@ This notebook covers Dynatrace Synthetic **Network Availability Monitors** (mult
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with Synthetic Monitoring
+- ✅ Permissions to run the DQL cells: `storage:smartscape:read` (monitor list), `storage:metrics:read` (`timeseries`), `storage:events:read` (`dt.synthetic.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
 - ✅ Completed SYNTH-01 through SYNTH-04
 - ✅ A private synthetic location — *"Network availability monitors are supported only on private Synthetic locations"*
 

@@ -1,6 +1,6 @@
 # BIZEV-07: Gen2 vs Gen3 — Business Events Without (or Before) the Full Move
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 7 of 7 | **Created:** July 2026 | **Last Updated:** 12/10/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 7 of 7 | **Created:** July 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -50,7 +50,7 @@ Three situations, three answers:
 | **SaaS tenant, Grail available, operated classic** | **Yes — today** | Adopt business events with a minimal Gen3 footprint: capture via settings, report in the new Dashboards/Notebooks apps only, keep everything else classic (Section 4); add **OpenPipeline** only if you need custom buckets or new `bizevents.*` metrics (mandatory for accounts created from September 2026). Bridge KPIs back into classic dashboards via metric extraction (Section 5) |
 | **SaaS on latest Dynatrace** | Yes — fully | This notebook is background reading; BIZEV-01 through BIZEV-06 apply as written |
 
-The most under-communicated fact for delaying customers: **a "move to new dashboards only for business-event reporting" is a real, supported adoption shape.** Classic and new dashboards run side by side on the same tenant, capture configuration lives in Settings (not in a Gen3 app), and extracted `bizevents.*` metrics are readable from Data Explorer and classic dashboards — so even the executive KPI tiles can stay where they are.
+The most under-communicated fact for delaying customers: **a "move to new dashboards only for business-event reporting" is a real, supported adoption shape.** Classic and new dashboards run side by side on the same tenant, capture configuration lives in Settings (not in a Gen3 app), and extracted `bizevents.*` metrics are readable from Data Explorer and classic dashboards (until the environment moves to Group 3, which removes both) — so even the executive KPI tiles can stay where they are.
 
 ![Business Events: Adoption Paths by Platform Generation](images/07-gen2-vs-gen3-business-events-decision_930x500.png)
 
@@ -61,7 +61,7 @@ The most under-communicated fact for delaying customers: **a "move to new dashbo
 | A | SaaS classic-operated, Grail available | Yes, today | Hybrid adoption: capture via OneAgent rules / RUM API / ingest API; report in new Dashboards + Notebooks only; everything else stays classic. Smallest Gen3 footprint: two apps + two IAM permissions, plus OpenPipeline only if you need custom buckets or new bizevents.* metrics (the classic pipeline is not available to accounts created from September 2026). |
 | Full | SaaS on latest Dynatrace | Yes, fully | Full series applies: DQL funnels (BIZEV-03), revenue impact (BIZEV-04), OpenPipeline metrics (BIZEV-05), Workflows (BIZEV-06), Business Flow app. |
 | Bridge | Path A | — | Business-event metric extraction produces bizevents.* metrics readable in Data Explorer, classic dashboards, and classic metric-event alerting. |
-| Licensing | All | — | Classic DDU licensing covers business events (100 DDUs/GB ingest) — no DPS contract required; under DPS they bill via Events powered by Grail. |
+| Licensing | Paths A and B | — | Classic DDU or DPS covers business events (100 DDUs/GB ingest under DDU); moving an environment to Group 3 requires DPS. |
 -->
 
 > <sub>**Sources:** [Business Observability overview (DT docs)](https://docs.dynatrace.com/latest/observe/business-observability), [Business events (Dynatrace Hub)](https://www.dynatrace.com/hub/detail/business-events/) — "Business events are supported on Dynatrace SaaS. … Grail is a prerequisite for business events.", [Upgrade Dashboards Classic (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/get-apps-and-surfaces-working/upgrade-guide-dashboards) — "You can use Dashboards Classic and the Dashboards app side by side.", [Bucket assignment via classic pipeline (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-event-processing/bo-bucket-assignment) — "For new accounts created from September 2026, classic pipeline is not available."</sub>
@@ -79,12 +79,12 @@ These labels get used loosely in the field, so this notebook pins them down:
 
 Two implications of the hybrid state matter for business events:
 
-1. **"Moving" is per-feature, not per-tenant.** Dynatrace documents feature-by-feature upgrade paths (dashboards, segments, metric alerting, alert notifications) that can be adopted independently. Adopting the new Dashboards app for one use case does not force management-zone retirement, classic-dashboard migration, or any other change.
+1. **Within an environment, adoption is per-feature.** Dynatrace documents feature-by-feature upgrade paths (dashboards, segments, metric alerting, alert notifications) that can be adopted independently. Moving the environment itself to Latest Dynatrace (Group 3) is a separate, per-environment opt-in that requires DPS and removes Dashboards Classic and Data Explorer. Adopting the new Dashboards app for one use case does not force management-zone retirement, classic-dashboard migration, or any other change.
 2. **Managed is categorically different.** A Managed cluster has no Grail and no path to enabling it in place — the platform capabilities built on Grail (business events, OpenPipeline, Workflows, the new apps) are exclusive to SaaS. For Managed, the question is not "which features do we adopt first" but "what do we run until the SaaS migration."
 
 > **Which state are you in?** On SaaS, open the user menu / app launcher: if the Notebooks and Dashboards *apps* are available, Grail is there and Path A applies. On Managed, Path B is the ceiling until migration.
 
-> <sub>**Sources:** [Upgrade guides landing page (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade), [Managed-to-SaaS migration (Dynatrace News)](https://www.dynatrace.com/news/blog/partners-drive-customer-success-with-dynatrace-managed-to-saas-migration/) — "the latest innovations on the Dynatrace platform, including Grail, Davis CoPilot, OpenPipeline, and Workflows, are exclusively available to SaaS customers." **Derived:** the per-feature adoption framing combines the documented independent upgrade guides with the side-by-side dashboards statement in Section 1.</sub>
+> <sub>**Sources:** [Upgrade guides landing page (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade), [Managed-to-SaaS migration (Dynatrace News)](https://www.dynatrace.com/news/blog/partners-drive-customer-success-with-dynatrace-managed-to-saas-migration/) — "the latest innovations on the Dynatrace platform, including Grail, Davis CoPilot, OpenPipeline, and Workflows, are exclusively available to SaaS customers." **Derived:** the per-feature adoption framing combines the documented independent upgrade guides with the side-by-side dashboards statement in Section 1. [Upgrade groups reference (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/foundations/upgrade-groups-reference) — *"When an environment moves to Group 3, 50 of the 54 Dynatrace Classic apps are removed."*, [How to upgrade your environment (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/plan-your-upgrade/how-to-upgrade-environment) — *"To move an environment to Latest Dynatrace (Group 3), you need: Dynatrace Platform Subscription (DPS)"*.</sub>
 
 <a id="the-hard-requirement-business-events-need-grail"></a>
 ## 3. The Hard Requirement: Business Events Need Grail
@@ -262,7 +262,7 @@ The middle column is the point of this notebook: **the hybrid column is almost t
 <a id="licensing-classic-ddus-vs-dps"></a>
 ## 8. Licensing: Classic DDUs vs DPS
 
-A common blocker-that-isn't: *"we can't use business events because we haven't moved to DPS."* Business events are billable under **both** license models on a Grail SaaS tenant:
+A common blocker-that-isn't: *"we can't use business events because we haven't moved to DPS."* Business events are billable under **both** license models on a Grail SaaS tenant that has not moved to Latest Dynatrace (Group 3); moving to Group 3 requires DPS:
 
 ### Classic (DDU) licensing
 
@@ -284,7 +284,7 @@ The classic toolchain is not free either: calculated service metrics, USQL custo
 
 > **Verify against your rate card.** Weights and inclusions above are the documented list-model values; enterprise contracts vary. Confirm with your account team before committing to a volume plan.
 
-> <sub>**Sources:** [DDUs for business events (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units/ddus-for-business-events) — weights, free tier, no-host-included note, retention options, [Events powered by Grail (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-events), [Metric cost calculation (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units/metric-cost-calculation) — 0.001 DDU/data point and included-allowance ineligibility.</sub>
+> <sub>**Sources:** [DDUs for business events (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units/ddus-for-business-events) — weights, free tier, no-host-included note, retention options, [Events powered by Grail (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-events), [Metric cost calculation (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units/metric-cost-calculation) — 0.001 DDU/data point and included-allowance ineligibility, [How to upgrade your environment (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/plan-your-upgrade/how-to-upgrade-environment) — *"To move an environment to Latest Dynatrace (Group 3), you need: Dynatrace Platform Subscription (DPS)"*.</sub>
 
 <a id="what-carries-forward-at-migration-time"></a>
 ## 9. What Carries Forward at Migration Time
@@ -345,10 +345,10 @@ If you are on Path B today, build it so the eventual move is a translation, not 
 
 Key takeaways:
 
-- **Gen2 vs Gen3 is per-feature on SaaS, per-platform on Managed.** The hybrid state is supported and documented (side-by-side dashboards), not a temporary accident.
+- **Gen2 vs Gen3 is per-feature within a SaaS environment until it moves to Group 3, per-platform on Managed.** The hybrid state is supported and documented (side-by-side dashboards), not a temporary accident.
 - **Path A (hybrid)** delivers nearly the full business-events capability set; the "move" it requires is using Notebooks and the new Dashboards app for this one workload.
 - **Path B (classic toolchain)** is metrics and sessions, not events — capable for KPIs and RUM funnels, structurally unable to answer ad-hoc or record-grain questions.
-- **Licensing is not the blocker** — classic DDU licensing covers business events at documented weights.
+- **Licensing is not the blocker for Path A** — classic DDU licensing covers business events at documented weights; the full move to Group 3 requires DPS.
 - **Name things properly now** (reverse-domain event types) and the eventual migration is a mapping exercise.
 
 ### Where to go next

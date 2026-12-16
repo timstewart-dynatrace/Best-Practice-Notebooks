@@ -1,6 +1,6 @@
 # SL2DT-06: Dashboard Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 6 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 6 of 11 | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -32,6 +32,7 @@ The translation work leans on SL2DT-04 for the queries and on train-the-trainer 
 | **Inputs** | `inventory/dashboards/` + translations from SL2DT-04 + cut-scope from SL2DT-02 |
 | **Dynatrace access** | Platform Token with `document:documents:write` (for notebooks/dashboards) |
 | **Prior reading** | DASH-01 (Dashboard strategy), dynatrace-notebook-authoring skill |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="outputs"></a>
 ## 1. What You'll Produce

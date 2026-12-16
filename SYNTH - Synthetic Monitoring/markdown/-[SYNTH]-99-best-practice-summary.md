@@ -224,10 +224,13 @@ Set starting thresholds for synthetic response time, then tune them to your own 
 | Define an availability SLO for every critical synthetic monitor | SLO target: **99.9%** (8.76 hours downtime/year) | Critical |
 | Define a performance SLO for P95 response time | SLO: **95%** of executions < **3000ms** | Recommended |
 | Calculate error budget as `total_executions * (1 - SLO_target)` | Budget: 0.1% of executions for 99.9% SLO | Critical |
+| Exclude maintenance-window executions from availability and SLOs (a window does not pause monitors) | `filter not(coalesce(maintenance.is_under_maintenance, false))` after the retry filter; not yet observed on a flagged synthetic execution, so test it against one of your windows (SYNTH-06 § 2) | Critical |
 | Track error budget burn rate daily | Daily query: failures / daily budget allocation | Recommended |
 | Use a **30-day rolling window** for SLO evaluation | SLO timeframe: **30 days** | Critical |
 | Alert when error budget is **50% consumed** in less than half the window | Burn rate alert: above 1x the sustainable rate (50% of the budget in half the window is exactly 1x; 2x would be 50% in a quarter of the window) | Recommended |
 | Map SLA tiers to availability targets: 99.9% = 8.76h/yr, 99.5% = 43.8h/yr, 99.0% = 87.6h/yr | Set SLO target to match contractual SLA | Critical |
+
+> <sub>**Sources:** [Upgrade maintenance windows (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-maintenance-windows) — *"A maintenance window doesn't yet pause monitor execution."* and *"You can also filter on maintenance.is_under_maintenance in your DQL queries."*</sub>
 
 <a id="dashboard-and-reporting"></a>
 ## 13. Dashboard and Reporting

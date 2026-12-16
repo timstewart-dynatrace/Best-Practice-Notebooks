@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the S2D (Splunk to Dynatrace) migration series into a single reference. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -581,7 +581,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>44</td>
 <td>Set event timeout in the JavaScript event creation step</td>
-<td><code>timeout: 15</code> (minutes) to auto-expire events</td>
+<td><code>timeout</code> longer than the schedule interval (max 360 minutes)</td>
 <td>Recommended</td>
 <td>Alerting</td>
 </tr>

@@ -1,6 +1,6 @@
 # S2D-04: Alert Migration - Anomaly Detectors
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/06/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -147,10 +147,12 @@ The product is a floor, not a total. Each violating sample must be above the thr
 // dt.entity.cloud_application is deprecated (semantic dictionary); its Smartscape successors are not on log records yet (10/2026)
 fetch logs
 | filter status == "ERROR"
-| filter matchesPhrase(k8s.cluster.name, "production")
+| filter k8s.cluster.name == "production"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
 | makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
 ```
+
+`matchesPhrase` matches the phrase as a token anywhere in the value, so `"checkout-service"` also matches `legacy-checkout-service`. Use `==` when deployment names overlap. Cluster and namespace filters use `==` for that reason.
 
 > **Query cost.** A DQL custom alert runs its query every minute, and a log query is billed per GiB scanned on every run. Dynatrace's log-alerting guidance calls this method *"not typically recommended as the primary alerting strategy"* and marks metrics based on logs as recommended. On a validation tenant (10/23/2026), one hour of `filter status == "ERROR" | makeTimeseries count = count(), interval:1m` over all logs scanned 348 MB. The same per-minute counts from the built-in `dt.log.status_per_entity_count` metric scanned 0 bytes and matched the log query exactly.
 >
@@ -174,7 +176,7 @@ The cell below is the same log query with `from:-24h`, so you can preview it in 
 // dt.entity.cloud_application is deprecated (semantic dictionary); its Smartscape successors are not on log records yet (10/2026)
 fetch logs, from:-24h
 | filter status == "ERROR"
-| filter matchesPhrase(k8s.cluster.name, "production")
+| filter k8s.cluster.name == "production"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
 | makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
 ```
@@ -206,7 +208,7 @@ The custom-alert query is the same as Option 1 (no `from:`/`to:`); only the dete
 // dt.entity.cloud_application is deprecated (semantic dictionary); its Smartscape successors are not on log records yet (10/2026)
 fetch logs, from:-24h
 | filter status == "ERROR"
-| filter matchesPhrase(k8s.cluster.name, "production")
+| filter k8s.cluster.name == "production"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
 | makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
 ```
@@ -290,8 +292,8 @@ Your query must return timeseries data with a 1-minute interval.
 // dt.entity.cloud_application is deprecated (semantic dictionary); its Smartscape successors are not on log records yet (10/2026)
 fetch logs
 | filter status == "ERROR"
-| filter matchesPhrase(k8s.cluster.name, "your-cluster")
-| filter matchesPhrase(k8s.namespace.name, "your-namespace")
+| filter k8s.cluster.name == "your-cluster"
+| filter k8s.namespace.name == "your-namespace"
 | makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
 ```
 
@@ -303,8 +305,8 @@ Notebook preview of the same template:
 // dt.entity.cloud_application is deprecated (semantic dictionary); its Smartscape successors are not on log records yet (10/2026)
 fetch logs, from:-24h
 | filter status == "ERROR"
-| filter matchesPhrase(k8s.cluster.name, "your-cluster")
-| filter matchesPhrase(k8s.namespace.name, "your-namespace")
+| filter k8s.cluster.name == "your-cluster"
+| filter k8s.namespace.name == "your-namespace"
 | makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
 ```
 

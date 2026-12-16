@@ -260,7 +260,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Recommended</td>
 </tr>
 <tr>
-<td>Max 10 DQL commands per processor (not on the limits page — verify)</td>
+<td>DQL processor script max 8,192 characters</td>
 <td>Break into multiple processors if exceeded</td>
 <td>Recommended</td>
 </tr>
@@ -316,7 +316,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Recommended</td>
 </tr>
 <tr>
-<td>Max 10 conditions per route (not on the limits page — verify)</td>
+<td>Matching condition max 4,096 characters</td>
 <td>Use broader patterns if exceeded</td>
 <td>Recommended</td>
 </tr>
@@ -385,7 +385,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Extract metrics, then don't store the raw logs</td>
-<td>Assign the raw logs <strong>No storage assignment</strong> — a Drop record processor runs before Metric extraction and would leave nothing to extract. 1M requests/day as logs = ~$140/mo; as metrics = ~$1/mo at placeholder rates (99.3% savings)</td>
+<td>Assign the raw logs <strong>No storage assignment</strong> — a Drop record processor runs before Metric extraction and would leave nothing to extract. 1M requests/day as logs = ~$140/mo; as metrics = ~$1/mo at placeholder rates (retained volume 17.5 GB → ~10 MB; the logs' Ingest &amp; Process still applies)</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -503,8 +503,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Recommended</td>
 </tr>
 <tr>
-<td>Max 10 metric extractions per pipeline (not on the limits page — verify)</td>
-<td>Max 5 event extractions, max 3 business event extractions</td>
+<td>Data from a single record can be extracted in at most five different pipelines</td>
+<td>Extraction stops on that record past the threshold; the record is still processed and stored</td>
 <td>Recommended</td>
 </tr>
 </tbody>
@@ -704,7 +704,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Timestamp window</td>
-<td>Logs: 72h past for environments created in SaaS 1.348+, 24h for older ones (72h on request). Metrics, Davis events and security events: 1h past. Future timestamps &gt;10 min are <strong>adjusted</strong> to ingest time + 10 min, not dropped (spans and user events excepted)</td>
+<td>Logs: 72h past for environments created in SaaS 1.348+, 24h for older ones (72h on request). Metrics, Davis events and security events: 1h past. Future timestamps &gt;10 min are <strong>adjusted</strong>, not dropped (spans and user events excepted): to ingest time + 10 min per the OpenPipeline limits page; for logs, the log limits page says such entries <em>&quot;have their timestamps set to the moment of ingestion&quot;</em>. Don't rely on either exact value</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -720,7 +720,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>Nested objects</em>: 5 levels; <em>Number of log attributes</em>: 500; <em>&quot;Values per attribute 32 values The maximum number of individual values an attribute can contain&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour&quot;</em>; <em>&quot;If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes.&quot;</em>; <em>&quot;The request payload size maximum limit is 10 MB per configuration scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log Management and Analytics default limits (DT docs)</a> — <em>Nested objects</em>: 5 levels; <em>Number of log attributes</em>: 500; <em>&quot;Values per attribute 32 values The maximum number of individual values an attribute can contain&quot;</em>; <em>&quot;There is no ingestion limitation on log entries with future timestamps, but entries with timestamps further than 10 minutes into the future have their timestamps set to the moment of ingestion.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a> — <em>&quot;Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour&quot;</em>; <em>&quot;If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes.&quot;</em>; <em>&quot;The request payload size maximum limit is 10 MB per configuration scope.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in SaaS 1.348 (DT docs)</a> — <em>&quot;The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="dql-cookbook"></a></p>

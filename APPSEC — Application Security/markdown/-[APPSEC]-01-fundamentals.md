@@ -1,6 +1,6 @@
 # APPSEC-01: Fundamentals and the Three Pillars of Application Security
 
-> **Series:** APPSEC — Application Security | **Notebook:** 1 of 10 | **Created:** June 2026 | **Last Updated:** 12/08/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 1 of 10 | **Created:** June 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -78,7 +78,7 @@ AppSec produces two kinds of records that you'll query, alert on, and dashboard:
 
 | Surface | Where it lives | How to read it | How to manage it |
 |---------|----------------|----------------|------------------|
-| **Security events** (RVA state and change events, RAP detection findings, SPM compliance findings, plus any third-party security findings you ingest) | Grail `security.events` table | DQL: `fetch security.events` | Read-only — triage happens in the Vulnerabilities and Threats & Exploits apps; IAM: `storage:security.events:read` + `storage:buckets:read` |
+| **Security events** (RVA state and change events and per-process `VULNERABILITY_FINDING` / `VULNERABILITY_SCAN` records, RAP detection findings, SPM compliance findings, plus any third-party security findings you ingest) | Grail `security.events` table | DQL: `fetch security.events` | Read-only — triage happens in the Vulnerabilities and Threats & Exploits apps; IAM: `storage:security.events:read` + `storage:buckets:read` |
 | **Vulnerabilities** (deduplicated across affected entities) | `vulnerability-service` (not a Grail bucket) | **Vulnerabilities** app; API; Dynatrace Assist | Mute affected entities, add ticket links (app / API); IAM: `vulnerability-service:vulnerabilities:read` / `:write` + the app's default policies (APPSEC-09) |
 
 This split matters for two reasons:

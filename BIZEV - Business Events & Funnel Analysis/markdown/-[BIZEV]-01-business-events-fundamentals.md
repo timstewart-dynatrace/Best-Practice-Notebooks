@@ -1,6 +1,6 @@
 # BIZEV-01: Business Events Fundamentals
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -59,7 +59,7 @@ Business events are stored in the `bizevents` data object in Dynatrace Grail. Th
 |-------|-------------|----------|
 | `event.type` | The business event type identifier | `com.myapp.purchase.completed` |
 | `event.provider` | The source system or application | `www.easytravel.com` |
-| `event.category` | Optional significance category (ITIL event management) | `Availability` |
+| `event.category` | Optional classification; the docs describe it both as an extra business classification (dictionary, `bizevents`: e.g. `checkout`) and as an ITIL significance category (OneAgent capture field table) | `checkout` |
 | `timestamp` | When the event occurred | `2026-03-12T10:30:00Z` |
 
 > **Note:** Business events can also carry arbitrary custom attributes as part of their payload — product IDs, order amounts, user segments, geographic data, and more.
@@ -122,11 +122,12 @@ Set `event.type` and `event.provider` on every event. If either is missing, the 
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `event.category` | string | Significance of the event per the ITIL event management standard (e.g., `Availability`) |
+| `event.category` | string | Optional classification; the docs describe it both as an extra business classification (dictionary, `bizevents`: e.g. `checkout`) and as an ITIL significance category (OneAgent capture field table) |
 | `dt.entity.service` | entity ID | Associated service entity — `deprecated`; use `dt.smartscape.service` |
 | `dt.source_entity` | entity ID | Entity that generated the event — `deprecated`; use `dt.smartscape_source.id` |
 
-> <sub>**Dictionary:** `dt.entity.service` (`deprecated`), `dt.smartscape.service` (`stable`), `dt.source_entity` (`deprecated`), `dt.smartscape_source.id` (`stable`), `event.category` (`stable`), read 10/25/2026.</sub>
+> <sub>**Dictionary:** `dt.entity.service` (`deprecated`), `dt.smartscape.service` (`stable`), `dt.source_entity` (`deprecated`), `dt.smartscape_source.id` (`stable`), read 10/25/2026; `event.category` (`stable`, `bizevents` model), read 12/15/2026.</sub>
+> <sub>**Sources:** [Get business events via OneAgent (DT docs)](https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-oneagent) — *"Standard categorization based on the significance of an event according to the ITIL event management standard"* and *"Optional event.category provides additional classification to help add context, for example, add a stock exchange name such as NASDAQ."*</sub>
 
 ### Custom Payload Fields
 

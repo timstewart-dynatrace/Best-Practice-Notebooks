@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-08: Grail Segments</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Grail segments</strong> are logical groupings of data that enable real-time filtering across massive datasets without creating thousands of individual rules. Segments bring business context to observability data and are consistently available across the Dynatrace platform.</p>
@@ -187,7 +187,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><a href="#segment-structure">Segment Structure</a></li>
 <li><a href="#segment-limits">Segment Limits</a></li>
 <li><a href="#segment-design-patterns">Segment Design Patterns</a></li>
-<li><a href="#leveraging-oneagent-enrichments">Leveraging OneAgent Enrichments</a></li>
+<li><a href="#leveraging-primary-grail-fields">Leveraging Primary Grail Fields</a></li>
 <li><a href="#entity-relationship-strategies">Entity Relationship Strategies</a></li>
 <li><a href="#testing-segments">Testing Segments</a></li>
 <li><a href="#scoping-services-and-smartscape">Scoping Services and Smartscape</a></li>
@@ -456,9 +456,9 @@ Benefit: Focused production monitoring without dev/test noise
 </tbody>
 </table>
 <p>The variable lists the environments users can pick. A host group that encodes the stage works the same way with a starts-with value, <code>dt.host_group.id = &quot;prod-*&quot;</code>.</p>
-<p><a id="leveraging-oneagent-enrichments"></a></p>
-<h2>Leveraging OneAgent Enrichments</h2>
-<p>OneAgent automatically enriches signals with metadata for precise filtering:</p>
+<p><a id="leveraging-primary-grail-fields"></a></p>
+<h2>Leveraging Primary Grail Fields</h2>
+<p>Dynatrace enriches signals with primary Grail fields, which segments can filter on whatever the collection path. The docs say Dynatrace <em>&quot;automatically enriches them on all signals (logs, metrics, spans, events, and problems) and on all relevant Smartscape nodes, without any manual configuration&quot;</em>:</p>
 <table>
 <thead>
 <tr>
@@ -517,7 +517,7 @@ Benefit: Focused production monitoring without dev/test noise
 </table>
 <p><code>Data (all types)</code> is the recommended include for Smartscape nodes as well as signals, so the one condition covers logs, spans and the hosts themselves — no separate host-entity include.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes">Filter Smartscape nodes with segments (DT docs)</a> — <em>&quot;you can filter monitored entities using the recommended Data (all types) include block or the type-specific include block for entities.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a> — <em>&quot;Primary Grail tags are customer-defined&quot;</em>; standard tags <em>&quot;are available only on the respective Smartscape node.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes">Filter Smartscape nodes with segments (DT docs)</a> — <em>&quot;you can filter monitored entities using the recommended Data (all types) include block or the type-specific include block for entities.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags">Primary Grail fields and tags (DT docs)</a> — <em>&quot;Dynatrace automatically enriches them on all signals (logs, metrics, spans, events, and problems) and on all relevant Smartscape nodes, without any manual configuration&quot;</em>; <em>&quot;Primary Grail tags are customer-defined&quot;</em>; standard tags <em>&quot;are available only on the respective Smartscape node.&quot;</em></sub></p>
 </blockquote>
 <p><a id="entity-relationship-strategies"></a></p>
 <h2>Entity Relationship Strategies</h2>

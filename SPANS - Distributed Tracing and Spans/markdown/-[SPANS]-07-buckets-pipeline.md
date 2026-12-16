@@ -1,6 +1,6 @@
 # SPANS-07: Grail Buckets & OpenPipeline
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/16/2026
 
 ## Data Architecture and Processing for Distributed Traces
 This notebook covers Dynatrace Grail's bucket architecture for span storage, OpenPipeline configuration patterns, and data governance strategies.
@@ -67,11 +67,11 @@ DT_TAGS="primary_tags.team=platform primary_tags.environment=production"
 |--------|------------------------|----------------------------------|
 | When applied | After data arrives at platform | At the source, before transmission |
 | Scope | Entity tags only | All signals: metrics, spans, logs, events, entities |
-| Grail integration | Limited | Full — feeds OpenPipeline routing, bucket assignment, permissions |
+| Grail integration | Classic only: auto-tagging rules *"have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app"* | Full — feeds OpenPipeline routing, bucket assignment, permissions |
 | Cost allocation | Not supported | `dt.cost.costcenter`, `dt.cost.product` fields |
 | Security context | Not supported | `dt.security_context` for data governance |
 
-> **See:** [Primary Grail fields and tags enrichment through OneAgent](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment)
+> **See:** [Primary Grail fields and tags enrichment through OneAgent](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment), [Classic auto-tagging vs primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic)
 
 <a id="understanding-grail-buckets"></a>
 ## 1. Understanding Grail Buckets

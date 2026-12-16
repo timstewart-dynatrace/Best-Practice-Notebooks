@@ -1,6 +1,6 @@
 # ORGNZ-08: Grail Segments
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -24,7 +24,7 @@
 3. [Segment Structure](#segment-structure)
 4. [Segment Limits](#segment-limits)
 5. [Segment Design Patterns](#segment-design-patterns)
-6. [Leveraging OneAgent Enrichments](#leveraging-oneagent-enrichments)
+6. [Leveraging Primary Grail Fields](#leveraging-primary-grail-fields)
 7. [Entity Relationship Strategies](#entity-relationship-strategies)
 8. [Testing Segments](#testing-segments)
 9. [Scoping Services and Smartscape](#scoping-services-and-smartscape)
@@ -176,9 +176,9 @@ Production workloads only, from an environment tag:
 
 The variable lists the environments users can pick. A host group that encodes the stage works the same way with a starts-with value, `dt.host_group.id = "prod-*"`.
 
-<a id="leveraging-oneagent-enrichments"></a>
-## Leveraging OneAgent Enrichments
-OneAgent automatically enriches signals with metadata for precise filtering:
+<a id="leveraging-primary-grail-fields"></a>
+## Leveraging Primary Grail Fields
+Dynatrace enriches signals with primary Grail fields, which segments can filter on whatever the collection path. The docs say Dynatrace *"automatically enriches them on all signals (logs, metrics, spans, events, and problems) and on all relevant Smartscape nodes, without any manual configuration"*:
 
 | Enrichment | Source | Example Use |
 |------------|--------|-------------|
@@ -197,7 +197,7 @@ OneAgent automatically enriches signals with metadata for precise filtering:
 
 `Data (all types)` is the recommended include for Smartscape nodes as well as signals, so the one condition covers logs, spans and the hosts themselves — no separate host-entity include.
 
-> <sub>**Sources:** [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes) — *"you can filter monitored entities using the recommended Data (all types) include block or the type-specific include block for entities."*; [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — *"Primary Grail tags are customer-defined"*; standard tags *"are available only on the respective Smartscape node."*</sub>
+> <sub>**Sources:** [Filter Smartscape nodes with segments (DT docs)](https://docs.dynatrace.com/docs/manage/segments/getting-started/segments-getting-started-filter-smartscape-nodes) — *"you can filter monitored entities using the recommended Data (all types) include block or the type-specific include block for entities."*; [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/primary-tags) — *"Dynatrace automatically enriches them on all signals (logs, metrics, spans, events, and problems) and on all relevant Smartscape nodes, without any manual configuration"*; *"Primary Grail tags are customer-defined"*; standard tags *"are available only on the respective Smartscape node."*</sub>
 
 <a id="entity-relationship-strategies"></a>
 ## Entity Relationship Strategies

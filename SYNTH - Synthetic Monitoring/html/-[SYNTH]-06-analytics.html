@@ -168,6 +168,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>Prerequisites</h2>
 <ul>
 <li>✅ Access to a Dynatrace environment with Synthetic Monitoring</li>
+<li>✅ Permissions to run the DQL cells: <code>storage:events:read</code> (<code>dt.synthetic.events</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</li>
 <li>✅ Completed SYNTH-01 through SYNTH-05</li>
 <li>✅ Active synthetic monitors generating data</li>
 </ul>
@@ -279,9 +280,10 @@ Example SLA Targets:
 <blockquote>
 <p><strong>Count each scheduled run once.</strong> A browser monitor that retries on error writes the failed attempt <em>and</em> a re-run (<code>execution.type</code> <code>re-run</code>) for the same scheduled run. The Synthetic events model describes <code>execution.retry_on_error</code> as <em>&quot;Should we ignore this execution attempt (which was a failure) - will there be retry.&quot;</em> Counting both inflates failures: on the validation tenant (10/02/2026), 2,015 of 4,701 browser executions in 24 hours were re-runs. The aggregating queries below drop the superseded attempt with <code>filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)</code>. The <code>coalesce</code> matters: HTTP executions carry no value for the field, and without it their failures would be filtered out as well.</p>
 <p><strong>Monitor names are not unique.</strong> A browser monitor and an HTTP monitor can share a name, so per-monitor queries group by <code>dt.synthetic.monitor.id</code> as well as <code>monitor.name</code>.</p>
+<p><strong>Maintenance windows don't pause monitors (as of 12/2026).</strong> Executions during a window still run, so they count against availability and the error budget. Dynatrace marks them with <code>maintenance.is_under_maintenance = true</code>. The availability and SLO queries below drop them with <code>filter not(coalesce(maintenance.is_under_maintenance, false))</code> after the retry filter; the <code>coalesce</code> keeps every execution outside a window, where the field is not set. This filter has not yet been observed on a flagged synthetic execution on the validation tenant, where no maintenance window covers a monitor. On unflagged data it changes nothing (same count before and after, checked 12/15/2026). Test it against one of your own windows before relying on it.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/batch">synthetic batch and browser model (DT docs)</a> — <em>&quot;execution.type MUST be one of the following&quot;</em> (the list includes <code>re-run</code> and <code>standard</code>; the tenant returned <code>RE_RUN</code> / <code>STANDARD</code> for browser until 12/03/2026 and <code>re-run</code> / <code>standard</code> since, and <code>standard</code> for HTTP; read 12/08/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/synthetic/batch">synthetic batch and browser model (DT docs)</a> — <em>&quot;execution.type MUST be one of the following&quot;</em> (the list includes <code>re-run</code> and <code>standard</code>; the tenant returned <code>RE_RUN</code> / <code>STANDARD</code> for browser until 12/03/2026 and <code>re-run</code> / <code>standard</code> since, and <code>standard</code> for HTTP; read 12/08/2026); <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-synthetic-monitoring/upgrade-maintenance-windows">Upgrade maintenance windows (DT docs)</a> — <em>&quot;A maintenance window doesn't yet pause monitor execution.&quot;</em>, <em>&quot;Executions during the window are marked with maintenance.is_under_maintenance = true.&quot;</em> and <em>&quot;You can also filter on maintenance.is_under_maintenance in your DQL queries.&quot;</em>; <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications/maintenance-windows/maintenance-windows-lifecycle">Maintenance window lifecycle (DT docs)</a> — <em>&quot;improve reporting and availability calculations&quot;</em>. <strong>Dictionary:</strong> <code>maintenance.is_under_maintenance</code> (<code>stable</code>), read 12/15/2026.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// Overall synthetic availability (last 7 days)
 // Execution-weighted across every monitor and location. For a downtime estimate,
@@ -290,6 +292,7 @@ Example SLA Targets:
 fetch dt.synthetic.events, from: now() - 7d
 | filter endsWith(event.type, &quot;_monitor_execution&quot;)
 | filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // excludes runs inside a maintenance window (field set only while a window covers the monitor)
 | summarize {
     total_executions = count(),
     successful = countIf(result.state == &quot;SUCCESS&quot;),
@@ -306,6 +309,7 @@ fetch dt.synthetic.events, from: now() - 7d
 fetch dt.synthetic.events, from: now() - 7d
 | filter endsWith(event.type, &quot;_monitor_execution&quot;)
 | filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // excludes runs inside a maintenance window (field set only while a window covers the monitor)
 | summarize {
     executions = count(),
     failed = countIf(result.state == &quot;FAIL&quot;),
@@ -320,6 +324,7 @@ fetch dt.synthetic.events, from: now() - 7d
 fetch dt.synthetic.events, from: now() - 7d
 | filter endsWith(event.type, &quot;_monitor_execution&quot;)
 | filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // excludes runs inside a maintenance window (field set only while a window covers the monitor)
 | summarize {
     total = count(),
     successful = countIf(result.state == &quot;SUCCESS&quot;),
@@ -333,6 +338,7 @@ fetch dt.synthetic.events, from: now() - 7d
 fetch dt.synthetic.events, from: now() - 7d
 | filter endsWith(event.type, &quot;_monitor_execution&quot;)
 | filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // excludes runs inside a maintenance window (field set only while a window covers the monitor)
 | fieldsAdd hour_bucket = bin(timestamp, 1h)
 | summarize {
     success_count = countIf(result.state == &quot;SUCCESS&quot;),
@@ -345,6 +351,7 @@ fetch dt.synthetic.events, from: now() - 7d
 fetch dt.synthetic.events, from: now() - 30d
 | filter endsWith(event.type, &quot;_monitor_execution&quot;)
 | filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // excludes runs inside a maintenance window (field set only while a window covers the monitor)
 | fieldsAdd day = formatTimestamp(timestamp, format: &quot;yyyy-MM-dd&quot;)
 | summarize {
     total = count(),
@@ -483,6 +490,7 @@ fetch dt.synthetic.events, from: now() - 24h
 fetch dt.synthetic.events, from: now() - 24h
 | filter endsWith(event.type, &quot;_monitor_execution&quot;)
 | filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // excludes runs inside a maintenance window (field set only while a window covers the monitor)
 | summarize {
     total = count(),
     successful = countIf(result.state == &quot;SUCCESS&quot;),
@@ -577,6 +585,7 @@ fetch dt.synthetic.events, from: now() - 24h
 fetch dt.synthetic.events, from: now() - 30d
 | filter endsWith(event.type, &quot;_monitor_execution&quot;)
 | filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // excludes runs inside a maintenance window (field set only while a window covers the monitor)
 | summarize {
     total_executions = count(),
     successful = countIf(result.state == &quot;SUCCESS&quot;),
@@ -596,6 +605,7 @@ fetch dt.synthetic.events, from: now() - 30d
 fetch dt.synthetic.events, from: now() - 30d
 | filter endsWith(event.type, &quot;_monitor_execution&quot;)
 | filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // excludes runs inside a maintenance window (field set only while a window covers the monitor)
 | filter result.state == &quot;SUCCESS&quot;
 | fieldsAdd response_ms = result.statistics.duration / 1ms
 | summarize {
@@ -615,6 +625,7 @@ fetch dt.synthetic.events, from: now() - 30d
 fetch dt.synthetic.events, from: now() - 7d
 | filter endsWith(event.type, &quot;_monitor_execution&quot;)
 | filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // excludes runs inside a maintenance window (field set only while a window covers the monitor)
 | fieldsAdd day = formatTimestamp(timestamp, format: &quot;yyyy-MM-dd&quot;)
 | summarize {
     total = count(),
@@ -797,6 +808,7 @@ fetch dt.synthetic.events, from: now() - 30m
 fetch dt.synthetic.events, from: now() - 24h
 | filter endsWith(event.type, &quot;_monitor_execution&quot;)
 | filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // excludes runs inside a maintenance window (field set only while a window covers the monitor)
 | summarize {
     availability_pct = round(countIf(result.state == &quot;SUCCESS&quot;) * 100.0 / count(), decimals: 2)
   }
@@ -847,6 +859,7 @@ fetch dt.synthetic.events, from: now() - 24h
 fetch dt.synthetic.events, from: now() - 24h
 | filter endsWith(event.type, &quot;_monitor_execution&quot;)
 | filter not(coalesce(execution.retry_on_error, false) and result.state == &quot;FAIL&quot;)  // one result per scheduled run
+| filter not(coalesce(maintenance.is_under_maintenance, false))  // excludes runs inside a maintenance window (field set only while a window covers the monitor)
 | fieldsAdd hour_bucket = bin(timestamp, 1h)
 | summarize {
     success_count = countIf(result.state == &quot;SUCCESS&quot;),

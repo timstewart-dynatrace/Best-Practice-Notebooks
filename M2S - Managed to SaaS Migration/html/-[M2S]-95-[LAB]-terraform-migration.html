@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-95 LAB: Terraform for Managed-to-SaaS Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Reference:</strong> 95 — Terraform Migration LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Reference:</strong> 95 — Terraform Migration LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <p>An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.</p>
 <p>This is <strong>not</strong> a Terraform tutorial. Provider installation, authentication models, state backends, module design, and GitOps promotion are covered in the AUTOM series and are not repeated here. What this LAB adds is the part AUTOM does not cover: the Managed-source-specific mechanics — what a Managed cluster can and cannot hand you as HCL, how to keep entity IDs from breaking your configuration on arrival, and where each Terraform action belongs in the nine-step M2S journey.</p>
@@ -765,7 +765,7 @@ export DYNATRACE_API_TOKEN=&quot;$SAAS_API_TOKEN&quot;
 </tr>
 <tr>
 <td>4 — Visualization</td>
-<td>Dashboards, saved views</td>
+<td>Dashboards, calculated metrics (saved views are manual, § 3.3)</td>
 <td>Last — most entity-dependent</td>
 </tr>
 </tbody>

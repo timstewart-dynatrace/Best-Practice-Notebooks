@@ -1,6 +1,6 @@
 # K8S-09: Troubleshooting Kubernetes Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 9 of 14 | **Created:** January 2026 | **Last Updated:** 12/14/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 9 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Debugging Dynatrace Monitoring in Kubernetes
 When monitoring doesn't work as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic procedures, and resolution steps for Dynatrace Kubernetes monitoring.
@@ -30,6 +30,7 @@ When monitoring doesn't work as expected, systematic troubleshooting is essentia
 | **kubectl** | Configured for your cluster |
 | **Permissions** | Cluster admin or debug access |
 | **Knowledge** | K8S-01 through K8S-03 |
+| **Grail read permissions** | To run the DQL cells: `storage:metrics:read` (`timeseries`), `storage:events:read`, `storage:logs:read`, `storage:smartscape:read` (Smartscape nodes), `storage:entities:read` (`entityName()`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="troubleshooting-methodology"></a>
 ## 1. Troubleshooting Methodology

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-05: KPIs and Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Business events contain the raw signals needed to compute meaningful Key Performance Indicators (KPIs) — transaction volume, average order value, error rates by business process, and more. This notebook shows how to define and compute business KPIs from event data using DQL, extract metrics from business events via OpenPipeline for long-term retention, build composite business health scores, and perform trend analysis to detect shifts in business performance.</p>
@@ -266,17 +266,17 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="transaction-volume-kpis"></a></p>
 <h2>2. Transaction Volume KPIs</h2>
 <p>Transaction volume is the most fundamental business KPI — it tells you how active your business is.</p>
-<pre><code class="language-dql">// Transaction volume by event type over the last 24 hours
+<pre><code class="language-dql">// Business event volume by event type over the last 24 hours
 fetch bizevents, from:-24h
 | summarize volume = count(), by:{event.type}
 | sort volume desc
 | limit 15
 </code></pre>
-<pre><code class="language-dql">// Hourly transaction volume trend — spot peak and off-peak hours
+<pre><code class="language-dql">// Hourly business event volume trend — spot peak and off-peak hours
 fetch bizevents, from:-24h
-| makeTimeseries tx_volume = count(), interval:1h
+| makeTimeseries event_volume = count(), interval:1h
 </code></pre>
-<pre><code class="language-dql">// Daily transaction volume for the past 7 days by event type
+<pre><code class="language-dql">// Daily business event volume for the past 7 days by event type
 fetch bizevents, from:-7d
 | fieldsAdd day = bin(timestamp, 24h)
 | summarize daily_volume = count(), by:{day, event.type}
@@ -477,7 +477,7 @@ fetch bizevents, from:-1h
 </code></pre>
 <pre><code class="language-dql">// Multi-KPI summary — compute all key metrics in one query
 fetch bizevents, from:-24h
-| summarize {total_transactions = count(),
+| summarize {total_business_events = count(),
            order_count = countIf(event.type == &quot;com.myapp.order.completed&quot;),
            payment_failures = countIf(event.type == &quot;com.myapp.payment.failed&quot;),
            total_payments = countIf(in(event.type, {&quot;com.myapp.payment.processed&quot;, &quot;com.myapp.payment.failed&quot;}))}
@@ -492,7 +492,7 @@ fetch bizevents, from:-24h
 <p><a id="trend-analysis"></a></p>
 <h2>7. Trend Analysis</h2>
 <p>Trends reveal whether KPIs are improving or degrading over time. Use <code>makeTimeseries</code> for visual trends and <code>summarize</code> with <code>bin()</code> for tabular comparisons.</p>
-<pre><code class="language-dql">// Weekly trend — transaction volume per day for the past 4 weeks
+<pre><code class="language-dql">// Weekly trend — business event volume per day for the past 4 weeks
 fetch bizevents, from:-28d
 | fieldsAdd day = bin(timestamp, 24h)
 | summarize daily_volume = count(), by:{day}

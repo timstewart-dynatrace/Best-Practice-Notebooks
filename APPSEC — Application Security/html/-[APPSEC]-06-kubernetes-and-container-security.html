@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-06: Kubernetes and Container Security</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Kubernetes and container workloads produce findings across all three AppSec pillars at once — RVA on the running containerized application, RAP on its request traffic, SPM on the cluster configuration, and vulnerability findings on the container images. This notebook covers how the pieces fit together and the K8s-specific levers.</p>
@@ -232,7 +232,7 @@ spec:
 </blockquote>
 <p><a id="image-vulns"></a></p>
 <h2>2. Container Image Vulnerabilities</h2>
-<p>RVA reports vulnerable libraries loaded by processes running in containers, plus vulnerabilities on Kubernetes nodes. A container image is a <em>related</em> entity of those findings, not the thing RVA scans. RVA vulnerability events identify the cluster and workload through the arrays <code>related_entities.kubernetes_clusters.names</code> and <code>related_entities.kubernetes_workloads.names</code>; they carry no <code>k8s.namespace.name</code>.</p>
+<p>RVA reports vulnerable libraries loaded by processes running in containers, plus vulnerabilities on Kubernetes nodes. A container image is a <em>related</em> entity of those findings, not the thing RVA scans. RVA vulnerability state and change events identify the cluster and workload through the arrays <code>related_entities.kubernetes_clusters.names</code> and <code>related_entities.kubernetes_workloads.names</code>; they carry no <code>k8s.namespace.name</code>.</p>
 <p>Container-<em>image</em> findings are a different record: <code>VULNERABILITY_FINDING</code> events with <code>object.type == &quot;CONTAINER_IMAGE&quot;</code>, <code>container_image.registry</code> / <code>container_image.repository</code>, and the Kubernetes resource fields (<code>k8s.cluster.name</code>, <code>k8s.namespace.name</code>). These come from vulnerability findings, including ingested third-party image scanners.</p>
 <p>Practical pattern: report image findings <strong>by namespace</strong> rather than by individual workload — namespaces are usually a stable team/service boundary, while workload names churn with deployments.</p>
 <blockquote>

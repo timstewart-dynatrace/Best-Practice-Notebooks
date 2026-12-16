@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-04: AWS Lambda &amp; Serverless Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers serverless monitoring with Dynatrace, focusing on AWS Lambda. You will learn how to monitor Lambda function performance (cold starts, duration, errors, throttles), integrate API Gateway tracing, analyze Step Functions workflows, assess DynamoDB performance, and build end-to-end serverless application tracing.</p>
@@ -156,7 +156,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Sprint 1.337 SaaS introduced <strong>Service Detection v2 (SDv2) for AWS Lambda</strong> in Early Access; the SDv2 configuration docs now describe it as generally available. It is a major upgrade for serverless monitoring:</p>
 <ol>
 <li>
-<p><strong>Unified rules for OTel and OneAgent.</strong> SDv2 detects Lambda functions whether they emit traces via OneAgent (Lambda layer) or via the OpenTelemetry Lambda extension. Sprint 1.337: <em>&quot;Lambda functions are automatically detected as services and named according to the originating function's name.&quot;</em></p>
+<p><strong>One ruleset for OTel and OneAgent.</strong> SaaS 1.337: <em>&quot;a single unified ruleset for both OpenTelemetry and OneAgent instrumentation&quot;</em>. Lambda functions are detected as services named after the function, whichever path emits the traces. Sprint 1.337: <em>&quot;Lambda functions are automatically detected as services and named according to the originating function's name.&quot;</em></p>
 </li>
 <li>
 <p><strong>FaaS-specific metrics.</strong> Sprint 1.337 names them by function only:</p>
@@ -186,8 +186,9 @@ timeseries invocations = sum(dt.service.faas_invoke.count), from:-1h, by:{faas.t
 | sort failure_rate_pct desc
 </code></pre>
 <p><strong>Status:</strong> <em>&quot;SDv2 is generally available for AWS Lambda services monitored by OneAgent. This feature is deactivated by default.&quot;</em> It has a prerequisite: <em>&quot;SDv2 for AWS Lambda services only works when the [Built-in] FaaS name service detection rule is enabled.&quot;</em> Existing Lambda monitoring via OneAgent layer or OTel extension keeps working.</p>
+<p>SDv2 changes service identity: <em>&quot;Because SDv2 assigns new service IDs, update any alerts and dashboards that reference your existing SDv1 services.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">SaaS 1.337 (DT docs)</a> — the Early Access introduction and the three metric functions, <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v2/configure-sdv2-for-oneagent">Configure SDv2 for OneAgent (DT docs)</a> — the GA status and the FaaS-name-rule prerequisite.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">SaaS 1.337 (DT docs)</a> — the Early Access introduction and the three metric functions, <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v2/configure-sdv2-for-oneagent">Configure SDv2 for OneAgent (DT docs)</a> — the GA status, the FaaS-name-rule prerequisite and the new-service-ID warning.</sub></p>
 </blockquote>
 <hr />
 <hr />

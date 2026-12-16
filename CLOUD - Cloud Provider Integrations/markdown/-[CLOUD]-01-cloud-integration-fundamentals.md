@@ -1,6 +1,6 @@
 # CLOUD-01: Cloud Integration Fundamentals
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -39,7 +39,7 @@ Dynatrace supports multiple approaches for cloud integration, with **direct conn
 |---|---|---|---|
 | **Clouds App (Direct Connection)** | Dynatrace SaaS connects directly to cloud provider APIs — no ActiveGate needed | 5 min | Recommended for SaaS: full entity discovery, topology, metrics |
 | **Classic ActiveGate Polling** | Environment ActiveGate queries cloud provider APIs on a schedule | 5-15 min | Legacy approach; required for Managed deployments |
-| **API-Based / Streaming** | Cloud provider pushes data to Dynatrace via API (e.g., Firehose, Event Hub, Pub/Sub) | Near real-time | High-frequency metrics, log forwarding |
+| **API-Based / Streaming** | Cloud provider pushes data to Dynatrace via API (e.g., Firehose, Event Hub, Pub/Sub) | Near real-time | Log forwarding (Event Hub, Pub/Sub, Firehose); high-frequency AWS metrics (Metric Streams via Firehose) |
 | **OneAgent on Host** | Agent installed directly on VMs/containers | Seconds | Deep code-level visibility, distributed tracing |
 
 ### How the Clouds App Works (Recommended)
@@ -101,12 +101,12 @@ For Managed deployments or environments with specific network constraints, the c
 |---|---|
 | Dynatrace SaaS (new setup) | **Clouds app** direct connection |
 | Dynatrace Managed | Classic ActiveGate polling |
-| High-frequency alerting (< 5 min) | API-based streaming (Firehose, Event Hub, Pub/Sub) |
+| High-frequency alerting (< 5 min) | AWS: CloudWatch Metric Streams via Firehose. Event Hub and Pub/Sub carry logs and events, not metrics. |
 | Serverless workloads (Lambda, Functions) | Clouds app + Lambda Layer for tracing |
 | Strict network isolation | Classic ActiveGate (outbound-only) |
 | Large-scale environments (1000+ resources) | Clouds app + selective streaming for critical metrics |
 
-> <sub>**Sources:** [AWS integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services) — CloudFormation onboarding and the connection model, [Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration) — the Azure onboarding path, [Google Cloud integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform) — GCP connection onboarding. **Derived:** the Clouds-app-vs-classic advantages list is this entry's comparison; no page frames them as a trade-off table. *(The AWS row previously read "Generally Available" — no source applies that lifecycle term, so it now reads "Available", matching CLOUD-05 § 4 and DBMON-01 § 7.)*</sub>
+> <sub>**Sources:** [AWS integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services) — CloudFormation onboarding and the connection model, [Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration) — the Azure onboarding path, [Google Cloud integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform) — GCP connection onboarding, [Amazon CloudWatch Metric Streams (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams) — the AWS streaming metric path, [Azure logs and events (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/ingest-telemetry/azure-logs-and-events/azure-logs-and-events-overview) — *"Azure forwards your logs and events to an Azure Event Hubs namespace, and Dynatrace pulls them from there."* **Derived:** the Clouds-app-vs-classic advantages list is this entry's comparison; no page frames them as a trade-off table. *(The AWS row previously read "Generally Available" — no source applies that lifecycle term, so it now reads "Available", matching CLOUD-05 § 4 and DBMON-01 § 7.)*</sub>
 
 ### Two Directions of Authentication
 

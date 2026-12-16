@@ -1,6 +1,6 @@
 # SYNTH-02: Browser Monitors
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 2 of 6 | **Created:** December 2025 | **Last Updated:** 12/08/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 2 of 6 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Creating and Optimizing Browser-Based Synthetic Tests
 This notebook covers browser monitors in Dynatrace, including single-URL monitors, browser clickpaths, and performance analysis using the latest Dynatrace platform capabilities.
@@ -23,6 +23,7 @@ This notebook covers browser monitors in Dynatrace, including single-URL monitor
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with Synthetic Monitoring
+- ✅ Permissions to run the DQL cells: `storage:smartscape:read` (monitor list), `storage:metrics:read` (`timeseries`), `storage:events:read` (`dt.synthetic.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
 - ✅ Completed SYNTH-01 Fundamentals
 - ✅ Web application URL to monitor
 

@@ -25,7 +25,7 @@ Kubernetes introduces unique observability challenges: ephemeral workloads, dyna
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Kubernetes monitoring enabled |
 | **Kubernetes Cluster** | Any distribution (EKS, AKS, GKE, OpenShift, etc.) |
-| **Permissions** | To run the queries: `storage:metrics:read`, `storage:events:read`, `storage:smartscape:read` (Smartscape nodes) — plus the bucket permissions for the data you query |
+| **Permissions** | To run the queries: `storage:metrics:read`, `storage:events:read`, `storage:smartscape:read` (Smartscape nodes) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 | **Knowledge** | Basic Kubernetes concepts (pods, deployments, services) |
 
 <a id="kubernetes-observability-challenges"></a>

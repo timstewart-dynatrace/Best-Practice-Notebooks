@@ -30,6 +30,7 @@ This notebook is intentionally terse. Each section points to the authoritative d
 |-------------|---------|
 | **Audience** | Anyone onboarding to a Sumo-to-Dynatrace engagement |
 | **Prior reading** | None required — this notebook is the entry point |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:metrics:read`, `storage:events:read` (`dt.davis.problems`), `storage:entities:read` (`dt.entity.host` lookup) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="framework"></a>
 ## 1. Migration Framework Summary

@@ -1,6 +1,6 @@
 # BIZEV-06: Executive Reporting
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/01/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -41,12 +41,12 @@ An executive dashboard answers three questions at a glance:
 
 ### The Executive Summary Query
 
-This single query provides a high-level business snapshot.
+This single query provides a high-level business snapshot. Its `total_business_events` counts every business event, including non-transaction sources such as ingested cost data ([SaaS 1.349 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349): *"Ingested cost data is stored as business events in Grail"*); add an `event.type` filter for a transaction count.
 
 ```dql
 // Executive snapshot: business health in the last 24 hours
 fetch bizevents, from:-24h
-| summarize {total_transactions = count(),
+| summarize {total_business_events = count(),
            distinct_event_types = countDistinct(event.type),
            distinct_providers = countDistinct(event.provider),
            earliest_event = min(timestamp),
@@ -100,7 +100,7 @@ fetch dt.davis.problems, from:-7d
 // Business event volume
 fetch bizevents, from:-7d
 | fieldsAdd day = bin(timestamp, 24h)
-| summarize daily_transactions = count(), by:{day}
+| summarize daily_business_events = count(), by:{day}
 | sort day asc
 ```
 
@@ -224,18 +224,18 @@ Dashboard tiles should each answer one specific question. Here are the essential
 ### Tile 1: Current Transaction Rate
 
 ```dql
-// Dashboard tile: current transactions per minute (last 15 min)
+// Dashboard tile: current business events per minute (last 15 min)
 fetch bizevents, from:-15m
-| summarize tx_count = count()
-| fieldsAdd tx_per_minute = round(toDouble(tx_count) / 15.0, decimals: 1)
+| summarize event_count = count()
+| fieldsAdd events_per_minute = round(toDouble(event_count) / 15.0, decimals: 1)
 ```
 
 ### Tile 2: Transaction Trend
 
 ```dql
-// Dashboard tile: transaction trend (last 6 hours, 15-min intervals)
+// Dashboard tile: business event trend (last 6 hours, 15-min intervals)
 fetch bizevents, from:-6h
-| makeTimeseries tx_count = count(), interval:15m
+| makeTimeseries event_count = count(), interval:15m
 ```
 
 ### Tile 3: Event Distribution by Provider

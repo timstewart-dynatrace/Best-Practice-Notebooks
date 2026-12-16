@@ -1,6 +1,6 @@
 # M2S-04: Step 4 — Prepare: Readiness and Pre-Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.
 
@@ -108,7 +108,7 @@ SaaS uses the DPS consumption model. Key differences from Managed licensing:
 |--------|---------|------------|
 | **Billing unit** | Host units (HU), or DPS | DPS credits |
 | **Consumption model** | Fixed capacity (HU), or consumption-based (DPS) | Consumption-based |
-| **Data retention** | Managed by customer | Configurable per data type |
+| **Data retention** | Managed by customer | Configurable per Grail bucket (Grail metrics: 15 months included by default) |
 | **Grail storage** | N/A (Managed uses Cassandra) | Included in DPS |
 
 ### 1.3 Timeline Coordination
@@ -161,12 +161,13 @@ After the tenant is provisioned, configure these baseline settings:
 
 | Setting | Location | Value |
 |---------|----------|-------|
-| **Timezone** | Settings > Preferences | Match your primary operations timezone |
-| **Currency** | Settings > Preferences | Match your reporting currency |
-| **Data retention** | Settings > Data privacy > Data retention | Set per data type (logs, metrics, spans) |
+| **Timezone** | Account Management > Settings > Environments | Required per environment, but informational: it affects only report generation for dashboard subscriptions |
+| **Data retention** | Grail bucket configuration | Set retention per bucket for logs, spans and metrics; Grail metrics include 15 months by default and a metrics bucket can be extended up to 10 years (retention beyond day 462 bills Metrics Retain) |
 | **Session timeout** | Not configurable | SaaS user sessions end after 1 hour of inactivity and 12 hours at most (system-wide, non-adjustable); tell users before cutover |
 
-> **Decide Grail bucket strategy before any logs flow — it is largely irreversible.** The **Data retention** row above sets *default* per-type retention. For a log-heavy migration the higher-leverage decision is your **custom Grail bucket layout**: which log sources land in which buckets, each bucket's retention, and its query-billing model. Records cannot be moved between buckets after ingest, and a bucket's name and class (live/historic) are fixed at creation, while retention and the query-billing model can be changed later — so this must be designed *before* Step 5 redirects high-volume log sources (otherwise everything lands in `default_logs` and cannot be re-bucketed later). Design it now against **ORGNZ-03: Bucket Strategy and Design** and **OPLOGS-04: Buckets & Data Governance**, and plan to route logs via the OpenPipeline **Storage** stage.
+> <sub>**Sources:** [Account Management settings (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/settings) — *"The time zone setting here is informational and does not affect any Dynatrace functionality other than report generation for dashboard subscriptions"*; [Data retention periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods) — *"Select the desired retention period for your logs in the bucket configuration."*, *"Select the desired retention period for your traces in the bucket configuration."*; [Metrics powered by Grail FAQ (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics/faq) — *"Grail metrics come with 15 months of included retention at 1-minute granularity by default. This retention can be increased to up to 10 years."*; [Metrics (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics) — *"Metrics retention is configured at the bucket level."*, *"Only data you keep beyond day 462 generates Metrics Retain consumption."*</sub>
+
+> **Decide Grail bucket strategy before any logs flow — it is largely irreversible.** The **Data retention** row above is set per bucket. For a log-heavy migration the higher-leverage decision is your **custom Grail bucket layout**: which log sources land in which buckets, each bucket's retention, and its query-billing model. Records cannot be moved between buckets after ingest, and a bucket's name and class (live/historic) are fixed at creation, while retention and the query-billing model can be changed later — so this must be designed *before* Step 5 redirects high-volume log sources (otherwise everything lands in `default_logs` and cannot be re-bucketed later). Design it now against **ORGNZ-03: Bucket Strategy and Design** and **OPLOGS-04: Buckets & Data Governance**, and plan to route logs via the OpenPipeline **Storage** stage.
 >
 > <sub>**Sources:** [Use Grail buckets to partition data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data) — *"you can't move data between buckets once it's been ingested"*; [Create a bucket (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-storage-management-v1/bucket-definitions-post) — *"The bucket name can't be edited or changed at a later time."*; [Update a bucket (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-storage-management-v1/bucket-definitions-bucket-name-put) — `bucketClass`: *"The class of the bucket. Read-only after creation."*; `includedQueryLimitDays`: *"The period in days in which queries from the bucket are included in the pricing model."*; `retentionDays` is an updatable field.</sub>
 
@@ -724,7 +725,7 @@ Complete every checkpoint before proceeding to Step 5 (Execute). Each item corre
 | SaaS tenant provisioned in correct data residency region | [ ] |
 | Tenant accessible at `{tenant-id}.live.dynatrace.com` | [ ] |
 | Tenant accessible at `{tenant-id}.apps.dynatrace.com` | [ ] |
-| Baseline settings configured (timezone, currency, retention) | [ ] |
+| Baseline settings configured (timezone, retention) | [ ] |
 | Grail bucket strategy designed before ingest (buckets, retention, query-billing) — see ORGNZ-03 / OPLOGS-04 | [ ] |
 | API access verified | [ ] |
 

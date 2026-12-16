@@ -1,6 +1,6 @@
 # M2S-95 LAB: Terraform for Managed-to-SaaS Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/14/2026
+> **Series:** M2S — Managed to SaaS Migration | **Reference:** 95 — Terraform Migration LAB | **Created:** July 2026 | **Last Updated:** 12/15/2026
 
 An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.
 
@@ -343,7 +343,7 @@ Do not apply the whole export in one transaction. M2S-05 §2 establishes a depen
 | 1 — Foundation | Network zones, management zones or segments, tagging rules | `-target` the foundation module |
 | 2 — Instrumentation | Process groups, service detection, request attributes | Apply after Wave 1 succeeds |
 | 3 — Monitoring | Alerting profiles, anomaly detection, SLOs | Depends on Wave 2 naming |
-| 4 — Visualization | Dashboards, saved views | Last — most entity-dependent |
+| 4 — Visualization | Dashboards, calculated metrics (saved views are manual, § 3.3) | Last — most entity-dependent |
 
 ```bash
 # Wave-by-wave apply, reviewing the plan at each boundary
