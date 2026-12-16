@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-06: Dashboard Conversion</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 6 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 6 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> rebuild in-scope Sumo dashboards in Dynatrace using Notebooks (for analytical dashboards) or Dashboards (for operational/executive views). Map each Sumo panel to a DQL section + visualization. Do <strong>not</strong> migrate every dashboard — only those that survived cut-scope (SL2DT-02).</p>
@@ -340,13 +340,17 @@ sub { font-size: .8em; vertical-align: baseline; }
       &quot;value&quot;: &quot;fetch logs, from:-1h | filter sumo.source_category == \&quot;prod/api\&quot; | makeTimeseries c = count(), interval:1m, by:{k8s.workload.name}&quot;,
       &quot;timeframe&quot;: { &quot;from&quot;: &quot;now()-1h&quot;, &quot;to&quot;: &quot;now()&quot; }
     },
+    &quot;visualization&quot;: &quot;lineChart&quot;,
     &quot;visualizationSettings&quot;: {
       &quot;chartSettings&quot;: { &quot;gapPolicy&quot;: &quot;connect&quot; }
     }
-  },
-  &quot;visualization&quot;: &quot;lineChart&quot;
+  }
 }
 </code></pre>
+<p>In a notebook document, a DQL section's query and visualization sit inside <code>state</code>.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-notebooks">Notebook document structure (DT docs)</a> — <em>&quot;Query and visualization properties are nested inside a <code>state</code> object.&quot;</em></sub></p>
+</blockquote>
 <p><strong>Pick the split field by coverage, not by name.</strong> Sumo's <code>by service</code> was usually a field your collectors or FERs set, and Dynatrace has no single field that carries it for every log. <code>service.name</code> is an OpenTelemetry resource attribute and is empty on most OneAgent-collected logs: on the validation tenant (1 h, 10/14/2026) it was set on 1.3% of logs, <code>dt.smartscape.service</code> on 3.6%, <code>k8s.workload.name</code> on 41%, and <code>log.source</code> on 80%. The example splits by <code>k8s.workload.name</code>; for non-Kubernetes sources use <code>log.source</code> or <code>sumo.source_category</code>. Count <code>countIf(isNotNull(&lt;field&gt;))</code> against <code>count()</code> on your own logs first — every log without the field lands in one null row.</p>
 <h3>Mapping Workflow</h3>
 <p>For each panel:</p>

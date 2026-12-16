@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-07: Session Replay</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Session Replay allows you to visually replay a user's interaction with your web application — seeing exactly what the user saw, where they clicked, how they scrolled, and when errors occurred. Unlike traditional analytics that show numbers, session replay provides qualitative context for quantitative data.</p>
@@ -484,7 +484,7 @@ fetch user.sessions, from:-24h
 </tbody>
 </table>
 <p><strong>SaaS 1.344 (rollout from 07/29/2026): Session Replay reports the reason itself.</strong> Users &amp; Sessions gains specific information about why session recordings become unavailable, which collapses the elimination exercise below into a single read in the UI. Check that your tenant is on 1.344 or later before relying on it; on a tenant still on an earlier sprint, the manual order below is the working path.</p>
-<p><strong>Semantic Dictionary 1.352 adds <code>replay.status</code> (<code>experimental</code>) to user sessions.</strong> It is <em>&quot;an array with one entry per frontend, each holding the frontend.name and the Session Replay status with the highest severity received for that frontend.&quot;</em> The statuses include <code>cost_control</code>, <code>view_excluded</code>, <code>unsupported_browser</code>, <code>disabled</code> and <code>no_license</code>, <em>&quot;and the list can grow&quot;</em>; the field is <em>&quot;Omitted when no replay status was received.&quot;</em> Check that it is populated on your tenant before relying on it; until it is, the manual order below is the working path.</p>
+<p><strong>The public Semantic Dictionary (1.353) lists <code>replay.status</code> (<code>experimental</code>) on user sessions.</strong> It is <em>&quot;an array with one entry per frontend, each holding the frontend.name and the Session Replay status with the highest severity received for that frontend.&quot;</em> The statuses include <code>cost_control</code>, <code>view_excluded</code>, <code>unsupported_browser</code>, <code>disabled</code> and <code>no_license</code>, <em>&quot;and the list can grow&quot;</em>; the field is <em>&quot;Omitted when no replay status was received.&quot;</em> Check that it is populated on your tenant before relying on it; until it is, the manual order below is the working path.</p>
 <p><strong>Eliminate in this order.</strong> In community practice the sequence that pays off is cheapest and most likely first, so you rarely reach the bottom.</p>
 <ol>
 <li><strong>Sampling rate.</strong> Compute actual replay coverage (the third query in this section) and compare it against the effective rate — RUM cost and traffic control × Session Replay cost and traffic control. If coverage ≈ that effective rate, <strong>nothing is broken</strong> — you are looking at sampling, and the fix is to raise the rate, not to debug.</li>
@@ -499,7 +499,7 @@ fetch user.sessions, from:-24h
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">Dynatrace SaaS release notes 1.344 (DT docs)</a> — Session Replay unavailability details in Users &amp; Sessions</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web">Configure Session Replay Classic for web applications (DT docs)</a> — <em>&quot;Actual percentage of sessions recorded with SR = cost and traffic control for RUM × cost and traffic control for Session Replay&quot;</em>; <em>&quot;If Session Replay is enabled and no URL exclusion rules are defined, all pages are recorded with Session Replay by default.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-restrictions-web">Technical restrictions for Session Replay Classic for web applications (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-352">Semantic Dictionary 1.352 changelog (DT docs)</a> — <em>&quot;Added User session replay.status&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions">User sessions — semantic dictionary (DT docs)</a> — <em>&quot;Omitted when no replay status was received.&quot;</em>, <em>&quot;and the list can grow&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions">User sessions — semantic dictionary (DT docs)</a> — <code>replay.status</code>: <em>&quot;Omitted when no replay status was received.&quot;</em></sub></li>
 </ul>
 </blockquote>

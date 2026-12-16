@@ -249,7 +249,7 @@ Based on last-90-day data:
 | **Cut** | Not accessed in 90d+ |
 | **Retire** | Team dissolved / owner gone / superseded |
 
-Typical outcome: 20–30% migrate, 10–20% migrate-on-request, 40–60% cut, 5–10% retire. Your mileage will vary — a regulated-industry customer may have compliance constraints requiring 100% audit-trail-preservation.
+In community practice, a large share of assets is often cut or retired; your own usage data decides the split. Your mileage will vary — a regulated-industry customer may have compliance constraints requiring 100% audit-trail-preservation.
 
 <a id="taxonomy"></a>
 ## 5. Map `_sourceCategory` Taxonomy

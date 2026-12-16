@@ -312,6 +312,7 @@ DQL:
 fetch logs, from:-1h
 | filter sumo.source_category == "prod/api"
 | filter contains(content, "error", caseSensitive:false)   // Sumo keywords are case-insensitive (Rule 5)
+| filter isNotNull(host.name)   // logs with no host.name (e.g. OTLP or API ingest) would otherwise be counted together in one null row
 | summarize c = count(), by:{host.name}
 | sort c desc
 | limit 10

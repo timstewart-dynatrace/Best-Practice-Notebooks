@@ -1,6 +1,6 @@
 # WEBRUM-07: Session Replay
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 7 of 10 | **Created:** March 2026 | **Last Updated:** 12/13/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 7 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -217,7 +217,7 @@ The queries above filter for `characteristics.has_replay == true`. A `false` —
 
 **SaaS 1.344 (rollout from 07/29/2026): Session Replay reports the reason itself.** Users & Sessions gains specific information about why session recordings become unavailable, which collapses the elimination exercise below into a single read in the UI. Check that your tenant is on 1.344 or later before relying on it; on a tenant still on an earlier sprint, the manual order below is the working path.
 
-**Semantic Dictionary 1.352 adds `replay.status` (`experimental`) to user sessions.** It is *"an array with one entry per frontend, each holding the frontend.name and the Session Replay status with the highest severity received for that frontend."* The statuses include `cost_control`, `view_excluded`, `unsupported_browser`, `disabled` and `no_license`, *"and the list can grow"*; the field is *"Omitted when no replay status was received."* Check that it is populated on your tenant before relying on it; until it is, the manual order below is the working path.
+**The public Semantic Dictionary (1.353) lists `replay.status` (`experimental`) on user sessions.** It is *"an array with one entry per frontend, each holding the frontend.name and the Session Replay status with the highest severity received for that frontend."* The statuses include `cost_control`, `view_excluded`, `unsupported_browser`, `disabled` and `no_license`, *"and the list can grow"*; the field is *"Omitted when no replay status was received."* Check that it is populated on your tenant before relying on it; until it is, the manual order below is the working path.
 
 **Eliminate in this order.** In community practice the sequence that pays off is cheapest and most likely first, so you rarely reach the bottom.
 
@@ -232,7 +232,7 @@ That order also sorts by what you can act on — 1 and 2 are configuration you c
 > - <sub>[Dynatrace SaaS release notes 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — Session Replay unavailability details in Users & Sessions</sub>
 > - <sub>[Configure Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web) — *"Actual percentage of sessions recorded with SR = cost and traffic control for RUM × cost and traffic control for Session Replay"*; *"If Session Replay is enabled and no URL exclusion rules are defined, all pages are recorded with Session Replay by default."*</sub>
 > - <sub>[Technical restrictions for Session Replay Classic for web applications (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-restrictions-web)</sub>
-> - <sub>[Semantic Dictionary 1.352 changelog (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-352) — *"Added User session replay.status"*</sub>
+> - <sub>[User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions) — *"Omitted when no replay status was received."*, *"and the list can grow"*</sub>
 > - <sub>[User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — `replay.status`: *"Omitted when no replay status was received."*</sub>
 
 <a id="correlating-data"></a>

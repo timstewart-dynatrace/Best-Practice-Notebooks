@@ -1,6 +1,6 @@
 # SL2DT-05: Monitor & Alert Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/15/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -124,9 +124,12 @@ From SaaS 1.344 custom alerts are created and managed in **Settings**, and the A
 
 The query must return a timeseries (`timeseries` or `makeTimeseries`), set `interval:1m`, and carry no `from:` / `to:`. For a fixed threshold, use `dt.statistics.ui.anomaly_detection.StaticThresholdAnomalyDetectionAnalyzer` with a `threshold` input; for a weekly or daily pattern, `dt.statistics.ui.anomaly_detection.SeasonalBaselineAnomalyDetectionAnalyzer` with `tolerance`. `source` is free text — a shared value such as `sumo-migration` lets you filter every migrated alert in the UI.
 
+The `dt.source_entity` property follows the API page's own example. The semantic dictionary marks `dt.source_entity` `deprecated` (it holds an entity ID from the classic entity storage) and `dt.smartscape_source.id` (an entity ID from the Smartscape storage) `stable`.
+
 > <sub>**Sources:**</sub>
 > - <sub>[Anomaly Detection app (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to"* Settings; *"Because Anomaly Detection is deprecated, we highly recommend that you use"* Settings.</sub>
 > - <sub>[Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/set-up-anomaly-detectors-via-api) — schema `builtin:davis.anomaly-detectors`; *"The query must have a time interval explicitly set to interval:1m. You can't set timeframes using from: and to: DQL operators with this configuration."*</sub>
+> - <sub>**Dictionary:** `dt.source_entity` (`deprecated`), `dt.smartscape_source.id` (`stable`), read 12/16/2026.</sub>
 
 ### Sumo outlier → custom alert example
 
@@ -461,7 +464,9 @@ Expect more alerts in the first week post-cutover — baselines aren't learned y
 
 ### anomaly detection — let it learn
 
-Dynatrace Intelligence needs ~2 weeks of data to build a stable baseline. During week 1–2, expect more sensitivity alerts. Keep them in a separate "tuning" severity class if possible; don't page on-call for them.
+Learned baselines need history before they settle: an auto-adaptive threshold is calculated from the last seven days of data, and a seasonal baseline from the last 14 days. Until a new detector has that much history, expect more sensitivity alerts. Keep them in a separate "tuning" severity class if possible; don't page on-call for them.
+
+> <sub>**Sources:** [Auto-adaptive thresholds (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold) — *"The reference values for threshold calculation are the metric data values over the last seven days."*, [Seasonal baseline (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/reference/ai-models/seasonal-baseline) — *"The seasonal baseline model uses the metric values for each minute during the last 14 days as the reference for the baseline calculation."* **Derived:** the settling period follows from each model's reference window.</sub>
 
 ### Checking alert volume
 
@@ -501,7 +506,7 @@ Dynatrace has no P1/P2/P3 severity. A problem carries an `event.category` (for e
 **G5 — Monitors Rebuilt**
 
 - [ ] Every Sumo monitor has a decision logged (custom alert / Workflow / Metric Event / retire)
-- [ ] ≥40% of new monitors use anomaly detection (not static thresholds) — track this metric
+- [ ] Track the share of new monitors that use anomaly detection (not static thresholds); set your own target
 - [ ] Top-10 business-critical monitors validated end-to-end (fires on known-bad condition, doesn't fire on normal)
 - [ ] Notification integrations (ServiceNow, Slack, PagerDuty) tested with live test incidents
 - [ ] First-week alert volume ≤ Sumo baseline

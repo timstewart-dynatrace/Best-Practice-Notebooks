@@ -1,6 +1,6 @@
 # K8S-04: Cluster Health Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 4 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
 
 ## Deep-Dive into Kubernetes Cluster Metrics
 Cluster health monitoring provides visibility into the infrastructure layer of Kubernetes: nodes, control plane, and cluster-wide resources. This notebook covers key metrics, thresholds, and DQL queries for proactive cluster management.
@@ -336,7 +336,7 @@ Kubernetes events are ingested into the **`events`** object, not into `logs`. Tw
 |---|---|
 | `fetch events \| filter event.kind == "K8S_EVENT"` | **`event.kind` never takes that value.** Over 24 h on a live tenant (08/11/2026) the only values present were `DAVIS_EVENT`, `SYNTHETIC_EVENT`, `FLEET_EVENT` and `DAVIS_PROBLEM`. Kubernetes events carry `event.kind == "DAVIS_EVENT"`, so *kind* cannot discriminate them. Zero rows, no error. |
 | `fetch logs \| filter matchesPhrase(log.source, "kubernetes")` | Zero rows **after scanning 46.5 GB** (same tenant, same window). Expensive and empty — the worst combination. |
-| `k8s.event.reason` | The field resolves but is **null on every Kubernetes event record**. Another silent zero. Semantic Dictionary 1.350 (09/21/2026) adds `k8s.event.reason`, `k8s.event.type` and `k8s.event.involved_object.kind` to the global field reference, but on the validation tenant (11/11/2026) all three were still null on 6,351 of 6,351 Kubernetes event records over 24 h, while `dt.kubernetes.event.reason` was set on all of them. Keep querying `dt.kubernetes.event.*`, and re-run the comparison below before moving a query to the new names. |
+| `k8s.event.reason` | The field resolves but is **null on every Kubernetes event record**. Another silent zero. The Semantic Dictionary's Kubernetes field reference lists `k8s.event.reason`, `k8s.event.type` and `k8s.event.involved_object.kind` (`experimental`), but on the validation tenant (11/11/2026) all three were still null on 6,351 of 6,351 Kubernetes event records over 24 h, while `dt.kubernetes.event.reason` was set on all of them. Keep querying `dt.kubernetes.event.*`, and re-run the comparison below before moving a query to the new names. |
 
 **The correct discriminator is `event.provider == "KUBERNETES_EVENT"`**, and the reason field is **`dt.kubernetes.event.reason`**. Companion fields on the same records: `dt.kubernetes.event.message`, `.count`, `.first_seen`, `.last_seen`, `.involved_object.kind`, `.involved_object.name`, plus the standard `k8s.cluster.name` / `k8s.namespace.name` / `k8s.pod.name` / `k8s.workload.name` / `k8s.node.name` dimensions.
 
@@ -350,7 +350,7 @@ fetch events, from:-24h
     dt_kubernetes_event_reason = countIf(isNotNull(dt.kubernetes.event.reason))
 ```
 
-> <sub>**Sources:** [Semantic Dictionary changelog 1.350 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-350) — *Global field reference*, change type *Added*: `k8s.event.involved_object.kind`, `k8s.event.reason`, `k8s.event.type`. **Dictionary:** `k8s.event.involved_object.kind`, `k8s.event.reason`, `k8s.event.type` (`experimental`); no row for `dt.kubernetes.event` under `filter startsWith(name, …)` in `dt.semantic_dictionary.fields`, read 11/29/2026 (control: the same query on `"k8s.namespace"` returned rows such as `k8s.namespace.name`).</sub>
+> <sub>**Sources:** [Kubernetes fields — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/fields/k8s) — lists `k8s.event.involved_object.kind`, `k8s.event.reason` and `k8s.event.type`, each `experimental`. **Dictionary:** `k8s.event.involved_object.kind`, `k8s.event.reason`, `k8s.event.type` (`experimental`); no row for `dt.kubernetes.event` under `filter startsWith(name, …)` in `dt.semantic_dictionary.fields`, read 11/29/2026 (control: the same query on `"k8s.namespace"` returned rows such as `k8s.namespace.name`).</sub>
 
 ### Event Reasons to Monitor
 

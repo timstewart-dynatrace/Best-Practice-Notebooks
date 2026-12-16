@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-08: Automation &amp; GitOps</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 8 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 8 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> automate the promotion path for dashboards, monitors, workflows, IAM, OpenPipeline, and bucket configs. Migration is only sustainable if post-cutover changes go through the same CI/CD discipline — not via UI clickops that drift out of source control.</p>
@@ -405,7 +405,7 @@ monaco deploy monaco/manifest.yaml --group production
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Manage resources with Monaco (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Migration Use Case — Bulk Dashboard Import</h3>
-<p>If you have 2,000 translated dashboards, iterating via Terraform's <code>dynatrace_document</code> is slow (one API call per resource, sequential apply). Monaco batches and deploys in parallel — typical 5–10x faster for bulk work.</p>
+<p>If you have 2,000 translated dashboards, iterating via Terraform's <code>dynatrace_document</code> is slow (one API call per resource, sequential apply). Monaco batches and deploys in parallel, which in community practice is noticeably faster for bulk work. Time a sample batch in your own pipeline.</p>
 <p><a id="ci"></a></p>
 <h2>5. CI/CD Pipeline Patterns</h2>
 <h3>Typical Pipeline Stages</h3>
@@ -591,8 +591,12 @@ def validate_dashboard(dt_config) -&gt; list[str]:
     if not isinstance(tiles, dict) or not isinstance(layouts, dict):
         return problems          # nothing further is checkable
 
+    required = {&quot;data&quot;: (&quot;query&quot;, &quot;visualization&quot;), &quot;markdown&quot;: (&quot;content&quot;,),
+                &quot;code&quot;: (), &quot;slo&quot;: ()}   # docs: &quot;Supported values are data, code, markdown, and slo.&quot;
     for tile_id, tile in tiles.items():
-        for key in (&quot;type&quot;, &quot;query&quot;, &quot;visualization&quot;):
+        if tile.get(&quot;type&quot;) not in required:
+            problems.append(f&quot;tile {tile_id}: type {tile.get('type')!r} is not data, code, markdown or slo&quot;)
+        for key in required.get(tile.get(&quot;type&quot;), ()):
             if not tile.get(key):
                 problems.append(f&quot;tile {tile_id}: missing {key}&quot;)
         if tile_id not in layouts:
@@ -685,7 +689,7 @@ def preflight():
 </table>
 <p><code>dt0s01.</code> is not an OAuth token: it is the account SCIM token — <em>&quot;This is an API token. It's used as an authorization method: a valid token allows the user to make changes within the Dynatrace account through SCIM.&quot;</em> The OAuth prefix is <code>dt0s02</code>: <em>&quot;OAuth2 Clients created by users through Account Management to be used with Dynatrace Apps and Account Management API.&quot;</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/reference/api-basics/api-authentication">Dynatrace API authentication (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards">Dashboard document structure (DT docs)</a> — <em>&quot;Schema version. Use 21 for new dashboards.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post">Create a document (DT docs)</a> — <em>&quot;The document's <code>name</code> and <code>type</code> must be provided.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/reference/api-basics/api-authentication">Dynatrace API authentication (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards">Dashboard document structure (DT docs)</a> — <em>&quot;Schema version. Use 21 for new dashboards.&quot;</em>, <em>&quot;A markdown tile displays static text content formatted with Markdown.&quot;</em>, <em>&quot;A data tile runs a DQL query and displays the results as a visualization.&quot;</em>, <em>&quot;Supported values are <code>data</code>, <code>code</code>, <code>markdown</code>, and <code>slo</code>.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post">Create a document (DT docs)</a> — <em>&quot;The document's <code>name</code> and <code>type</code> must be provided.&quot;</em></sub></p>
 </blockquote>
 <p>Wrong scheme → <code>401 Unsupported authorization scheme</code>, even with every scope.</p>
 <h3>What the Local Gate Does and Does Not Cover</h3>
@@ -720,21 +724,27 @@ def preflight():
       args: { creates: /opt/dynatrace/oneagent/agent/lib64/liboneagentloader.so }
 </code></pre>
 <h3>CloudFormation / AWS</h3>
-<p>Use the Dynatrace AWS Clouds app (native integration) rather than custom lambdas. Clouds app push path is settled practice — no ActiveGate needed for most AWS metrics.</p>
-<p>Terraform for AWS role creation:</p>
+<p>Use the Dynatrace AWS Clouds app (native integration) rather than custom lambdas. Per the AWS ingest overview, the new AWS Cloud Platform Monitoring is <em>&quot;fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment.&quot;</em></p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services">Amazon Web Services (DT docs)</a> — <em>&quot;The new AWS Cloud Platform Monitoring is fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment.&quot;</em></sub></p>
+</blockquote>
+<p>Terraform for AWS role creation. Per the AWS connection guide, the monitoring role trusts the Dynatrace account <code>314146291599</code>, and its external ID is the <code>objectId</code> of the AWS connection you created in Dynatrace:</p>
 <pre><code class="language-hcl">resource &quot;aws_iam_role&quot; &quot;dynatrace_monitoring&quot; {
   name = &quot;DynatraceMonitoringRole&quot;
   assume_role_policy = jsonencode({
     Version = &quot;2012-10-17&quot;
     Statement = [{
       Effect    = &quot;Allow&quot;
-      Principal = { AWS = &quot;arn:aws:iam::509560245411:role/dynatrace-monitoring-role&quot; }
+      Principal = { AWS = &quot;arn:aws:iam::314146291599:root&quot; }
       Action    = &quot;sts:AssumeRole&quot;
       Condition = { StringEquals = { &quot;sts:ExternalId&quot; = var.external_id } }
     }]
   })
 }
 </code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-api">Create an AWS connection via API (DT docs)</a> — <em>&quot;In the Account ID (the originating account, which is the Dynatrace account), set the ID to: 314146291599.&quot;</em></sub></p>
+</blockquote>
 <h3>Azure / GCP</h3>
 <p>Native cloud integrations via Dynatrace tenant UI or API. Avoid custom exporters unless absolutely needed.</p>
 <h3>Decision Matrix</h3>

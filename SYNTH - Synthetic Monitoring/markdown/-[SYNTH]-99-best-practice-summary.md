@@ -1,6 +1,6 @@
 # SYNTH-99: Best Practice Summary
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -194,10 +194,10 @@ Set starting thresholds for synthetic response time, then tune them to your own 
 | DNS resolution time target | Good: **< 50ms**, Warning: **50-200ms**, Critical: **> 200ms** | Recommended |
 | TCP connect time target | Good: **< 100ms**, Warning: **100-300ms**, Critical: **> 300ms** | Recommended |
 | Time to First Byte (TTFB) target | Good: **< 500ms**, Warning: **500ms-1s**, Critical: **> 1s** | Critical |
-| Take Web Vitals targets (LCP, FCP, CLS) from RUM, not synthetic | Synthetic browser monitors expose availability and step/total duration, not Web Vitals keys — until SaaS 1.352 (staged tenant rollout from 12/01/2026; verify it has reached your tenant) adds Core Web Vitals keys for browser monitors on the new JS agent. See SYNTH-02 and the WEBRUM series | Recommended |
+| Take Web Vitals targets (LCP, INP, CLS) from RUM, not synthetic | Synthetic browser monitors expose availability and step/total duration, not Web Vitals keys — until SaaS 1.352 (staged tenant rollout from 12/01/2026; verify it has reached your tenant) adds Core Web Vitals keys for browser monitors on the new JS agent. See SYNTH-02 and the WEBRUM series | Recommended |
 | Flag performance anomalies when max response time > **2x** the average | Deviation factor threshold: **2.0** | Recommended |
 
-> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail"*.</sub>
+> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail"*; [Web Vitals (web.dev)](https://web.dev/articles/vitals) — *"The current set focuses on three aspects of the user experience"* (LCP, INP, CLS).</sub>
 
 <a id="alerting-configuration"></a>
 ## 11. Alerting Configuration

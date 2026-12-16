@@ -281,9 +281,9 @@ Upload one source map per platform for every release you ship — a release with
 
 Check the volume of mobile events flowing into Dynatrace, grouped by application (`frontend.name`) in the Grail `user.events` store, with one count per event type taken from the `characteristics.has_*` flags. This helps confirm that your cross-platform instrumentation is actively reporting data. The flags can overlap (a failed request is both a request and an error), so the columns need not add up to the total.
 
-> **Correction (11/11/2026).** Earlier revisions grouped by `characteristics.classifier`, which the User events dictionary page describes as *"Used for internal optimization when storing the data and not intended for query usage."* **Semantic Dictionary 1.349** removes it from the user-event models, and Semantic Dictionary 1.350 re-lists it under the Basic user-event model; the User events page still calls it not intended for query usage, so select with the `has_*` flags.
+> **Correction (11/11/2026).** Earlier revisions grouped by `characteristics.classifier`, which the User events dictionary page describes as *"Used for internal optimization when storing the data and not intended for query usage."* The same page lists it as `experimental` (Semantic Dictionary 1.353), so select with the stable `has_*` flags.
 
-> <sub>**Sources:** [User events (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*; [Semantic Dictionary changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-349); [Semantic Dictionary changelog 1.350 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-350). **Dictionary:** `characteristics.classifier` (`experimental`), `characteristics.has_*` (`stable`), read 11/11/2026.</sub>
+> <sub>**Sources:** [User events (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*. **Dictionary:** `characteristics.classifier` (`experimental`), `characteristics.has_*` (`stable`), read 12/09/2026.</sub>
 
 ```dql
 // Event volume by application, one count per event characteristic
