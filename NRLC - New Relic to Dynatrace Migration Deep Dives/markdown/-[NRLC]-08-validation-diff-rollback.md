@@ -1,6 +1,6 @@
 # NRLC-08: Validation, Diff & Rollback
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 12/14/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 8 of 9 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -62,7 +62,7 @@ The `DQLSyntaxValidator` runs offline pattern checks: balanced parentheses and b
 
 With a tenant and `DYNATRACE_OAUTH_TOKEN` set, `DTEnvironmentRegistry.validate_dql_syntax` submits the query for execution. Without the OAuth token it submits nothing and returns *"No OAuth token -- live validation unavailable"*:
 
-```
+```http
 POST /platform/storage/query/v1/query:execute
 ```
 

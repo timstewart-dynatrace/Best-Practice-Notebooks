@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-08: Validation, Diff &amp; Rollback</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Validation is what separates a real migration from &quot;we hope this works.&quot; This deep dive covers DQL syntax validation, live tenant validation against the DT Environment Registry, diff against existing DT configuration, the rollback manifest pattern, and conversion-quality reports. These are the safety nets the migration runs through before each cutover gate.</p>
@@ -240,7 +240,7 @@ For environments where SVG doesn't render
 <h2>2. DQL Syntax Validation</h2>
 <p>The <code>DQLSyntaxValidator</code> runs offline pattern checks: balanced parentheses and braces, a valid first command, known invalid patterns and anti-patterns. It makes no network call, so it cannot catch an unknown function or a field that does not exist.</p>
 <p>With a tenant and <code>DYNATRACE_OAUTH_TOKEN</code> set, <code>DTEnvironmentRegistry.validate_dql_syntax</code> submits the query for execution. Without the OAuth token it submits nothing and returns <em>&quot;No OAuth token -- live validation unavailable&quot;</em>:</p>
-<pre><code>POST /platform/storage/query/v1/query:execute
+<pre><code class="language-http">POST /platform/storage/query/v1/query:execute
 </code></pre>
 <p>That catches parser errors, but not an unknown field: on the validation tenant, a filter on a nonexistent field returned 0 rows with an empty <code>notifications</code> array (10/31/2026). Tier 3 is what finds it.</p>
 <h3>Auto-Fix Loop</h3>

@@ -1,6 +1,6 @@
 # WEBRUM-01: Web RUM Fundamentals
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -124,7 +124,7 @@ smartscapeNodes "FRONTEND"
 | sort name asc
 ```
 
-SaaS 1.344 (released 07/27/2026, with a **staged tenant rollout from 07/29/2026**) is what makes this the primary entity surface: the Digital Experience apps — Experience Vitals, Users & Sessions, Error Inspector, Synthetic — moved so that their queries and filters "primarily use `dt.smartscape.*` entities, instead of `dt.entity.*` and `dt.rum.application.*`". Verify 1.344 has reached your tenant before depending on the app-side change. The node type is queryable via DQL either way, and classic `fetch dt.entity.application` still works — keep it as a genuine fallback during the rollout.
+SaaS 1.344 (**staged tenant rollout from 07/29/2026**) is what makes this the primary entity surface: the Digital Experience apps — Experience Vitals, Users & Sessions, Error Inspector, Synthetic — moved so that their queries and filters "primarily use `dt.smartscape.*` entities, instead of `dt.entity.*` and `dt.rum.application.*`". Verify 1.344 has reached your tenant before depending on the app-side change. The node type is queryable via DQL either way, and classic `fetch dt.entity.application` still works — keep it as a genuine fallback during the rollout.
 
 Three details worth knowing before you use the node:
 
@@ -248,7 +248,7 @@ User actions represent individual interactions within a session. In New RUM each
 >
 > OneAgent 1.349 (published 11/05/2026, **staged rollout from 11/09/2026**) adds `interaction.is_user_action_trigger` to the interaction event that created the action. On the validation tenant the semantic dictionary has no row for that field yet (11/11/2026), so check your own tenant before you filter on it. The public Semantic Dictionary documents the field from version 1.352, on the User interactions model, as `experimental`.
 
-> <sub>**Sources:** [What's new in OneAgent 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347) — *"User actions are always triggered by a user via an interaction, and if (soft) navigations occur, they are now part of the same user action, even when multiple navigations happen in quick succession."*, *"RUM JavaScript now creates user actions for drop events, input changes, and Enter keypresses, expanding user action generation beyond click interactions."*; [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"RUM JavaScript now sets a new field interaction.is_user_action_trigger on the interaction event that caused the user action to be created."*; re-read 11/11/2026; [Semantic Dictionary 1.352 changelog (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-352) — *"Added User interaction interaction.is_user_action_trigger"*; [User interactions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-interactions) — *"interaction.is_user_action_trigger boolean experimental"*. **Dictionary:** no row for `interaction.is_user_action_trigger`, read 11/11/2026 (control: `characteristics.has_user_action` returned `stable`). **Derived:** the shift in action counts and type mix follows from the 1.347 change to what one action contains.</sub>
+> <sub>**Sources:** [What's new in OneAgent 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-347) — *"User actions are always triggered by a user via an interaction, and if (soft) navigations occur, they are now part of the same user action, even when multiple navigations happen in quick succession."*, *"RUM JavaScript now creates user actions for drop events, input changes, and Enter keypresses, expanding user action generation beyond click interactions."*; [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"RUM JavaScript now sets a new field interaction.is_user_action_trigger on the interaction event that caused the user action to be created."*; re-read 11/11/2026; [Semantic Dictionary 1.352 changelog (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-352) — *"Added User interaction interaction.is_user_action_trigger"*; [User interactions: Basic — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-user-interactions/basic) — *"interaction.is_user_action_trigger boolean experimental"*. **Dictionary:** no row for `interaction.is_user_action_trigger`, read 11/11/2026 (control: `characteristics.has_user_action` returned `stable`). **Derived:** the shift in action counts and type mix follows from the 1.347 change to what one action contains.</sub>
 
 Let's explore the most common user actions:
 

@@ -1,6 +1,6 @@
 # DTM-99: Best Practice Summary and Health-Check Checklist
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 99 — Best Practice Summary and Health-Check Checklist | **Created:** September 2026 | **Last Updated:** 12/08/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 99 — Best Practice Summary and Health-Check Checklist | **Created:** September 2026 | **Last Updated:** 12/16/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -35,7 +35,7 @@ Use it as the operating reference, and the earlier notebooks for the detail behi
 | **Access** | Cluster Management Console (CMC) administrator access; root (or `sudo`) on the cluster nodes; a cluster API token with `ServiceProviderAPI` for the external checks |
 | **Query language** | None. Managed has no Grail, so this series has **no DQL cells** |
 | **Read first** | DTM-10. This notebook summarizes DTM-10 to DTM-16, and the design and configuration checks of DTM-01 to DTM-05, and points back to them |
-| **Version basis** | Written against the Managed documentation read 10/01/2026 |
+| **Version basis** | Written against the Managed documentation read 10/01/2026 and re-checked 11/10/2026, when every cited page was re-fetched. §3.1 was added 12/08/2026 against pages read that day; other rows added later carry their own date or Managed version |
 
 <a id="short-answer"></a>
 ## 1. Short Answer

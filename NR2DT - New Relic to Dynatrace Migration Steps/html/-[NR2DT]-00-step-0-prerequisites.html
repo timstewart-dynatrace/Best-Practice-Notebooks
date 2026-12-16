@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-00: Tenant Prerequisites — Minimum Setup Before Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Reference:</strong> 00 — Tenant Prerequisites | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Reference:</strong> 00 — Tenant Prerequisites | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> confirm the target Dynatrace tenant is in a fit state to receive a New Relic migration. This is the readiness gate before NR2DT-01 (Discover) begins.</p>
@@ -217,7 +217,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>ONBRD series — Host group setup at OneAgent install time</li>
 </ul>
 <h3>1.3 <code>dt.security_context</code> Tagging Strategy</h3>
-<p><strong>Recommended Approach:</strong> decide the <code>dt.security_context</code> value space before tagging anything. <code>dt.security_context</code> is the universal field that Gen3 IAM policies use to scope access across both configurations and data — without it, cross-entity-type policies cannot be written.</p>
+<p><strong>Recommended Approach:</strong> decide the <code>dt.security_context</code> value space before tagging anything. <code>dt.security_context</code> is the universal field that Gen3 IAM policies use to scope access across both configurations and data. Record-level read conditions on logs, spans, metrics, events and business events also accept host group ID, Kubernetes namespace and cluster name, and host name, but those describe where the data comes from; <code>dt.security_context</code> is a custom field (<em>&quot;Custom field for security context&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>), so you choose its values to match your access model.</p>
 <p><strong>Consideration:</strong> <code>dt.security_context</code> is the default mechanism for general data access scoping. Bucket-based scoping is reserved for the specific scenarios noted in §1.1.</p>
 <p><strong>Trade-offs of Deferring:</strong> every IAM binding that lands without a <code>dt.security_context</code> filter becomes an unscoped policy that grants broader access than intended.</p>
 <p><strong>Where covered:</strong></p>

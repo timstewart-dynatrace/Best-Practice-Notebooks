@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-01: Automation Landscape</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <p>Dynatrace provides multiple ways to automate configuration management and operational tasks. This series covers all major automation options, helping you choose the right approach for your needs.</p>
 <hr />
@@ -750,7 +750,7 @@ For environments where SVG doesn't render
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/yaml-configuration-saas">Monaco YAML configuration (DT docs)</a> — <em>&quot;Automation defines a workflow.&quot;</em>; <em>&quot;Document defines a dashboard, a notebook and a launchpad.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/configuration/monaco-manage-resources">Monaco manage resources (DT docs)</a> — <em>&quot;a platform token or OAuth client for the Dynatrace Platform APIs, such as automation workflows, documents, and Grail buckets.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/synthetic/synthetic-monitors">Synthetic monitors API (DT docs)</a> — <em>&quot;Create a new synthetic monitor with the exact parameters you need.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic">Synthetic API v2 (DT docs)</a> — <em>&quot;Create, read, update and delete synthetic monitors (browser, http and network availability monitor).&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas">Settings 2.0 available schemas (DT docs)</a> — the <code>builtin:synthetic.http.*</code> and <code>builtin:synthetic.browser.*</code> schemas (monitor name, frequency and locations, outage handling, performance thresholds) take an existing monitor as their scope.</sub></li>
 <li><sub><strong>Derived:</strong> the Synthetic monitors row combines both: the Settings API configures a monitor that the Synthetic Monitors API created.</sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md"><code>dynatrace_automation_workflow</code> (Dynatrace GitHub)</a></sub></li>
@@ -1171,7 +1171,7 @@ For environments where SVG doesn't render
 <p><a id="emerging-capabilities"></a></p>
 <h2>8. Emerging Capabilities</h2>
 <h3>Dynatrace Intelligence Agents</h3>
-<p>Announced at Perform 2026, <strong>Dynatrace Intelligence</strong> is an agentic operations system that fuses deterministic and agentic AI. Its docs say it <em>&quot;can propose and run approved actions through agentic workflows and built-in agents operating under policy guardrails&quot;</em> (Preview).</p>
+<p>Announced at Perform 2026, <strong>Dynatrace Intelligence</strong> is an agentic operations system that fuses deterministic and agentic AI. Its docs say it <em>&quot;can propose and run approved actions through agentic workflows and built-in agents under policy guardrails (Preview).&quot;</em></p>
 <table>
 <thead>
 <tr>
@@ -1267,7 +1267,7 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence">Dynatrace Intelligence (DT docs)</a> — <em>&quot;Dynatrace Intelligence can propose and run approved actions through agentic workflows and built-in agents operating under policy guardrails&quot;</em> (marked Preview on the page)</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/intelligence/overview">Dynatrace Intelligence overview (DT docs)</a> — <em>&quot;Dynatrace Intelligence can propose and run approved actions through agentic workflows and built-in agents under policy guardrails (Preview).&quot;</em></sub></li>
 <li><sub><a href="https://www.dynatrace.com/news/press-release/dynatrace-intelligence-redefines-observability/">Dynatrace Intelligence press release (Dynatrace)</a> — <em>&quot;unveiled Dynatrace Intelligence, a new agentic operations system that fuses deterministic and agentic AI&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;Every request to the MCP server needs a bearer token in the authorization header.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/dynatrace-mcp">dynatrace-mcp README (Dynatrace GitHub)</a> — <em>&quot;This repository is deprecated. Version 2.1.2 was the final release — no further updates will be made.&quot;</em></sub></li>

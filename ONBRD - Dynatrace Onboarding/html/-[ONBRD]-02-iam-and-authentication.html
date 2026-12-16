@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-02: IAM and Authentication</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 2 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Setting Up Secure Access</h2>
 <p>Before inviting your team, configure authentication and permissions properly. This notebook covers SAML/SSO setup, API tokens, and the modern permission model.</p>
@@ -391,7 +391,7 @@ ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;${bindParam:te
 </code></pre>
 <p>The first statement is not optional: a table permission alone returns no records. <code>storage:buckets:read</code> is <em>&quot;Required additionally to a table permission.&quot;</em></p>
 <p>Parameters are written as <code>${bindParam:&lt;name&gt;}</code> — Dynatrace's policy templating rule is <em>&quot;Policy parameters should be prefixed with bindParam: and enclosed in ${...}.&quot;</em> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policy-templating">Policy templating (DT docs)</a>). Bind the policy to <code>team-payments</code>, <code>team-checkout</code>, <code>team-fraud</code>, etc., varying only the <code>team</code> parameter — one policy, N bindings. The parameter shape is load-bearing: design once, change rarely.</p>
-<p>The <strong><code>dt.security_context</code></strong> field is the standardized boundary for Gen3 IAM scoping across both data and configurations. Without it, cross-entity-type policies cannot be written. Decide your <code>dt.security_context</code> value space before tagging anything (covered in <strong>ONBRD-06</strong>).</p>
+<p>The <strong><code>dt.security_context</code></strong> field is the standardized boundary for Gen3 IAM scoping across both data and configurations. Record-level read conditions on logs, spans, metrics, events and business events also accept host group ID, Kubernetes namespace and cluster name, and host name, but those describe where the data comes from. <code>dt.security_context</code> is a custom field (<em>&quot;Custom field for security context&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>), so you choose its values to match your access model. Decide your <code>dt.security_context</code> value space before tagging anything (covered in <strong>ONBRD-06</strong>).</p>
 <h3>Where to Go Deeper</h3>
 <ul>
 <li><strong>IAM-04 / IAM-05</strong> — Designing effective policies and boundary conditions</li>

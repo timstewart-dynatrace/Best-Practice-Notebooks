@@ -1,6 +1,6 @@
 # SL2DT-02: Assessment & Inventory
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 2 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 2 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -43,11 +43,12 @@ By the end of this step, commit these artifacts:
 
 | Artifact | Format | Purpose |
 |----------|--------|---------|
-| `inventory/dashboards.json` | JSON | Every dashboard, panels, queries |
-| `inventory/monitors.json` | JSON | Every monitor, threshold config, action |
-| `inventory/searches.json` | JSON | Saved searches + scheduled searches |
+| `inventory/dashboards-list.json` + `inventory/dashboards/<id>.json` | JSON | Every dashboard, panels, queries (§ 3.1) |
+| `inventory/monitors.json` + `inventory/monitors/<id>.json` | JSON | Every monitor, threshold config, action (§ 3.2) |
+| `inventory/content-personal.json` + `inventory/searches.json` | JSON | Saved searches + scheduled searches (§ 3.3) |
 | `inventory/fers.json` | JSON | Field Extraction Rules |
 | `inventory/collectors.json` | JSON | Collector + source inventory |
+| `inventory/partitions.json` | JSON | Partitions (§ 3.4) |
 | `inventory/roles.json` + `users.json` | JSON | RBAC model |
 | `inventory/audit-usage.csv` | CSV | Usage data — last access per asset |
 | `taxonomy-map.md` | Markdown | `_sourceCategory` → bucket/attribute/tag decision |
@@ -161,7 +162,8 @@ curl -u "$SUMO_ACCESS_ID:$SUMO_ACCESS_KEY" \
   "$SUMO_API/api/v2/content/folders/personal" \
   > inventory/content-personal.json
 
-# Walk folder tree, save each search. Scheduled searches have a `searchSchedule` field.
+# Walk folder tree, save each search into inventory/searches.json (SL2DT-04 reads it).
+# Scheduled searches have a `searchSchedule` field.
 ```
 
 ### 3.4 FERs, Collectors, Partitions, Roles, Users
@@ -450,7 +452,7 @@ Present aggregate to the executive sponsor. This is the basis for the migration 
 
 All must be true:
 
-- [ ] All 7 inventory JSON files written + committed
+- [ ] Every inventory JSON file in § 1 written + committed
 - [ ] `audit-usage.csv` pulled for last 90 days
 - [ ] `taxonomy-map.md` populated with top-100 `_sourceCategory` → target bucket mappings
 - [ ] `cut-scope.md` signed off by every team owner

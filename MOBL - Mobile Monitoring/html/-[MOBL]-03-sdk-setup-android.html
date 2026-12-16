@@ -386,7 +386,7 @@ configure&lt;com.dynatrace.tools.android.dsl.DynatraceExtension&gt; {
 <tr>
 <td><code>userOptIn</code></td>
 <td>configuration</td>
-<td><code>true</code> starts OneAgent in user opt-in mode (see MOBL-09 §3)</td>
+<td><code>true</code> starts OneAgent in user opt-in mode (see MOBL-09 §4)</td>
 </tr>
 <tr>
 <td><code>crashReporting</code></td>
@@ -488,7 +488,7 @@ configure&lt;com.dynatrace.tools.android.dsl.DynatraceExtension&gt; {
 <li><strong>Beacons:</strong> Collected data is sent to the Dynatrace cluster via the beacon URL.</li>
 </ol>
 <blockquote>
-<p><strong>Note:</strong> Auto-instrumentation covers both <code>View</code>-based layouts (XML + Activities/Fragments) and Jetpack Compose. Jetpack Compose auto-instrumentation is enabled by default from Dynatrace Android Gradle plugin 8.271. See the next section for when manual actions still help.</p>
+<p><strong>Note:</strong> Auto-instrumentation covers both <code>View</code>-based layouts (XML layouts and Activities) and Jetpack Compose. Fragments are not auto-instrumented (see the table above). Jetpack Compose auto-instrumentation is enabled by default from Dynatrace Android Gradle plugin 8.271. See the next section for when manual actions still help.</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities">Configure monitoring capabilities (DT docs)</a> — Activity lifecycle row: <em>&quot;For activities, Dynatrace reports the time of each entered lifecycle state until the activity is visible.&quot;</em> and <em>&quot;If available, the timestamps of lifecycle callbacks are displayed in the user action waterfall analysis and are marked as a lifecycle event.&quot;</em> Fragments row: <a href="https://docs.dynatrace.com/javadoc/oneagent/android/gradle-plugin/dsl/com.dynatrace.tools.android.dsl.LifecycleSensors.html">LifecycleSensors (DT Android Gradle plugin DSL reference)</a> — <em>&quot;Specifies if the sensor for the class Fragment is enabled.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/android/05-app-performance">App performance for Android (DT docs)</a> — <em>&quot;For Fragments, Jetpack Compose screens, or other UI components, views can be captured manually&quot;</em></sub></p>
@@ -643,7 +643,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 
 // CORRECTION (07/30/2026): a previous revision claimed dt.entity.mobile_application had no
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == &quot;mobile&quot;
-// (dt.smartscape.frontend). SaaS 1.344 (07/27/2026, staged tenant rollout from 07/29/2026)
+// (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
 // reached your tenant. The classic table below still works and remains a real fallback.
 // FALLBACK (classic surface -- still functional):
