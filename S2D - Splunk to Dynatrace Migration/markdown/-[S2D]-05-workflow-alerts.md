@@ -1,6 +1,6 @@
 # S2D-05: Alert Migration - Workflow-Based Alerts
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/13/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -187,12 +187,14 @@ export default async function () {
           'deployment.name': record['k8s.deployment.name'],
           'team': 'checkout'
         },
-        timeout: 15 // minutes
+        timeout: 75 // minutes: longer than the schedule interval, so each run refreshes the open event (max 360)
       }
     });
   }
 }
 ```
+
+Set `timeout` longer than the schedule interval; with the default 15 minutes, an hourly run's event closes 45 minutes before the next run.
 
 The Run JavaScript action docs describe this retrieval pattern: *"Use the automation-utils SDK for a concise way to retrieve a predecessor task's result"*. If you need the execution ID, the runtime passes it as `executionId` (*"The runtime injects workflow and task identifiers into the function parameters"*).
 

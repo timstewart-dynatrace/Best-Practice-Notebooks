@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-06: Executive Reporting</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/01/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Executive stakeholders need a clear, business-focused view of platform health — not infrastructure metrics and log counts. This notebook demonstrates how to build executive-ready queries that combine technical and business signals, create SLA/SLO tracking from a business perspective, design queries suitable for scheduled report workflows, and present data in formats that non-technical audiences can immediately understand. The queries here are designed to populate dashboards and automated reports.</p>
@@ -200,10 +200,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>What is the trend?</strong> — KPIs are stable or improving</li>
 </ol>
 <h3>The Executive Summary Query</h3>
-<p>This single query provides a high-level business snapshot.</p>
+<p>This single query provides a high-level business snapshot. Its <code>total_business_events</code> counts every business event, including non-transaction sources such as ingested cost data (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 release notes (DT docs)</a>: <em>&quot;Ingested cost data is stored as business events in Grail&quot;</em>); add an <code>event.type</code> filter for a transaction count.</p>
 <pre><code class="language-dql">// Executive snapshot: business health in the last 24 hours
 fetch bizevents, from:-24h
-| summarize {total_transactions = count(),
+| summarize {total_business_events = count(),
            distinct_event_types = countDistinct(event.type),
            distinct_providers = countDistinct(event.provider),
            earliest_event = min(timestamp),
@@ -246,7 +246,7 @@ fetch dt.davis.problems, from:-7d
 // Business event volume
 fetch bizevents, from:-7d
 | fieldsAdd day = bin(timestamp, 24h)
-| summarize daily_transactions = count(), by:{day}
+| summarize daily_business_events = count(), by:{day}
 | sort day asc
 </code></pre>
 <pre><code class="language-dql">// Problem count per day — overlay with business event volume
@@ -367,15 +367,15 @@ fetch bizevents, from:bin(now(), 24h) - 24h, to:bin(now(), 24h)
 <h2>5. Business Value Dashboards</h2>
 <p>Dashboard tiles should each answer one specific question. Here are the essential tiles for a business value dashboard.</p>
 <h3>Tile 1: Current Transaction Rate</h3>
-<pre><code class="language-dql">// Dashboard tile: current transactions per minute (last 15 min)
+<pre><code class="language-dql">// Dashboard tile: current business events per minute (last 15 min)
 fetch bizevents, from:-15m
-| summarize tx_count = count()
-| fieldsAdd tx_per_minute = round(toDouble(tx_count) / 15.0, decimals: 1)
+| summarize event_count = count()
+| fieldsAdd events_per_minute = round(toDouble(event_count) / 15.0, decimals: 1)
 </code></pre>
 <h3>Tile 2: Transaction Trend</h3>
-<pre><code class="language-dql">// Dashboard tile: transaction trend (last 6 hours, 15-min intervals)
+<pre><code class="language-dql">// Dashboard tile: business event trend (last 6 hours, 15-min intervals)
 fetch bizevents, from:-6h
-| makeTimeseries tx_count = count(), interval:15m
+| makeTimeseries event_count = count(), interval:15m
 </code></pre>
 <h3>Tile 3: Event Distribution by Provider</h3>
 <pre><code class="language-dql">// Dashboard tile: event distribution by provider (pie chart)

@@ -1,6 +1,6 @@
 # M2S-01: Step 1 — Discover: Understand SaaS Differences
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 The first step in any Managed-to-SaaS migration is understanding what you are moving to and why. This notebook helps you document the benefits of Dynatrace SaaS for your organization, take inventory of your current Managed environment, and confirm your use cases and goals for the upgrade.
 
@@ -66,13 +66,16 @@ A complete discovery must cover ALL of these categories — missing any one will
 ![SaaS Benefits Overview](images/01-saas-benefits.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Benefit Category | Managed | SaaS |
-|-----------------|---------|------|
-| Infrastructure | Customer-managed clusters | Fully managed by Dynatrace |
-| Updates | Automatic every 4 weeks; you schedule and run them | Automatic every 2 weeks, run by Dynatrace |
-| Availability | Customer-managed HA | 99.5% SLA (99.95% with Enterprise Success and Support) |
-| Data Platform | Time-series DB + Elasticsearch | Grail data lakehouse |
-| Capabilities | Core monitoring | AppEngine, AutomationEngine, Dynatrace Assist |
+| Benefit | What it means |
+|---------|---------------|
+| Reduced Operations | No server maintenance; no cluster OS patching |
+| Automatic Updates | Upgrades every 2 weeks, run by Dynatrace |
+| Elastic Scalability | Scale automatically; no capacity planning |
+| Enhanced Security | Dynatrace manages the infrastructure; SOC 2 and ISO certified |
+| Global Availability | Multi-AZ, in-region; built-in resilience |
+| Cost Optimization | Predictable licensing; no hardware costs |
+| Migration impact: Managed (before) | Infrastructure overhead, cluster OS patching, capacity planning |
+| Migration impact: SaaS (after) | No cluster operations, automatic updates, elastic scale, new features |
 For environments where SVG doesn't render
 -->
 

@@ -27,12 +27,12 @@ Recommended starting settings for OpenPipeline beyond logs — spans, metrics, e
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | One pipeline per source type per scope | Separate pipelines for each distinct data source | Critical |
-| Never leave >20% of volume on the default route | Target 0% in the default bucket for production environments | Critical |
+| Never leave >20% of volume on the default route | Target 0% on the default route for production environments | Critical |
 | Route ordering: most specific first | Security/audit → application → infrastructure → API-ingested → default catch-all | Critical |
 | Configure each scope independently | Logs, Spans, Metrics, Events, Business Events, Security Events, and the other configuration scopes — changes in one scope have zero effect on others | Recommended |
 | Know the fixed stage order | Ingest → Routing → pipeline → Storage. Inside the pipeline the stage sequence is fixed: Processing (mask, drop, transform) → Smartscape node → Smartscape edge → Permission → Product allocation → Cost allocation → Bucket assignment → Metric extraction → Alerts (Davis before SaaS 1.351, staged rollout) → Data extraction | Critical |
 | Know the default bucket retention | Built-in buckets; on the validation tenant `default_logs` keeps 35 days and `default_spans` 10 days — read yours with `fetch dt.system.buckets` | Recommended |
-| Audit default bucket percentage weekly | `countIf(dt.system.bucket == "default_logs")/count()` — CRITICAL if >80%, WARNING if >50% | Critical |
+| Audit default-route share weekly | `countIf(iAny(dt.openpipeline.pipelines[] == "logs:default"))/count()` — CRITICAL if >80%, WARNING if >50% | Critical |
 | Check pipeline count per scope | `countDistinct(dt.openpipeline.pipelines)` — as a community rule of thumb, 3+ for logs and 2+ for spans | Recommended |
 
 <a id="matching-conditions"></a>

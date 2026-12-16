@@ -420,19 +420,20 @@ fetch logs, from: now() - 1h
 // Estimate the retained volume that routing DEBUG/TRACE to a 7-day bucket avoids
 // Log Retain is billed per GiB-day stored; Log Ingest & Process is billed per GiB ingested,
 // so a shorter retention lowers Retain only. The records are still ingested.
-// stringLength(content) approximates stored size; other fields on the record add to it.
+// stringLength(content) is content length, not billed or stored volume: on a test tenant it was about a third
+// of billed Ingest & Process. Scale by your own ratio from the billing usage events before pricing Retain.
 fetch logs, from: now() - 24h
 | fieldsAdd content_bytes = stringLength(content)
 | summarize {
     total_logs = count(),
-    total_mb = sum(content_bytes) / 1048576.0,
+    content_mb = sum(content_bytes) / 1048576.0,
     debug_logs = countIf(loglevel == "DEBUG" OR loglevel == "TRACE"),
-    debug_mb = sum(if(loglevel == "DEBUG" OR loglevel == "TRACE", content_bytes, else: 0)) / 1048576.0
+    debug_content_mb = sum(if(loglevel == "DEBUG" OR loglevel == "TRACE", content_bytes, else: 0)) / 1048576.0
   }
 | fieldsAdd debug_pct = round((debug_logs * 100.0) / total_logs, decimals: 1)
-| fieldsAdd debug_stored_gib_35d = round(debug_mb * 35 / 1024.0, decimals: 2)
-| fieldsAdd debug_stored_gib_7d = round(debug_mb * 7 / 1024.0, decimals: 2)
-| fieldsAdd retain_gib_days_avoided_per_day = round(debug_mb * (35 - 7) / 1024.0, decimals: 2)
+| fieldsAdd debug_content_gib_35d = round(debug_content_mb * 35 / 1024.0, decimals: 2)
+| fieldsAdd debug_content_gib_7d = round(debug_content_mb * 7 / 1024.0, decimals: 2)
+| fieldsAdd content_gib_days_avoided_per_day = round(debug_content_mb * (35 - 7) / 1024.0, decimals: 2)
 ```
 
 <a id="filtering-sampling"></a>
@@ -487,7 +488,7 @@ Here is one complete log pipeline, written as the processors you add in **Settin
 | 1 | Processing | **Drop record** | `matchesValue(content, "*health*") AND loglevel == "INFO"` | — |
 | 2 | Processing | **DQL** | `matchesValue(content, "GET *") OR matchesValue(content, "POST *")` | `parse content, "[A-Z]+:method ' ' NSPACE:path ' ' INT:http.status_code ' ' INT:duration_ms"` — for single-spaced lines that start with the method (`GET /api/users 200 45`); parse into `http.status_code`, not `status`, which is the log record's own status field. Check the 100–599 range at query time first (§1): `INT` takes any integer, so a counter in that position parses as a "status code" |
 | 3 | Processing | **DQL** | `true` | `fieldsAdd environment = if(contains(k8s.namespace.name, "prod"), "production", else: "non-prod")` |
-| 4 | Processing | **DQL** (masking — the pattern is DPL, not regex) | `true` | `fieldsAdd content = replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+", "[EMAIL-MASKED]")` |
+| 4 | Processing | **DQL** (masking — the pattern is DPL, not regex) | `true` | `fieldsAdd content = replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*", "[EMAIL-MASKED]")` |
 | 5 | Bucket assignment | **Bucket assignment** | `loglevel == "DEBUG"` | Bucket: `debug_logs` |
 | 6 | Metric extraction | **Counter metric** | `isNotNull(http.status_code)` | Metric key `log.http.requests`; dimensions `k8s.namespace.name`, `http.status_code` |
 | 7 | Data extraction | **Business event** | `status == "ERROR"` | Event type `com.app.error` (static); event provider `app-logs` (static) |

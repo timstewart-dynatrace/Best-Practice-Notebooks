@@ -324,8 +324,8 @@ Tier 3 (DEBUG):     35,000 MB/day → DROPPED (0 days)
 
 **Optimized Monthly Cost:**
 ```text
-Ingestion (only non-dropped — assumes dropped records carry no ingest charge; check your rate card):
-  65,000 MB/day × 30 days × 0.001 × $0.08 = $156/month
+Ingestion (all ingested volume — on DPS, "filtering generates usage for Ingest & Process, but not for Retain"):
+  100,000 MB/day × 30 days × 0.001 × $0.08 = $240/month
 
 Storage:
   Tier 1: 5,000 × 90 × 0.0001 × 30 × $0.08 = $108/month
@@ -335,14 +335,14 @@ Storage:
 Query (20% of monthly volume):
   (5,000 × 30 × 0.2 + 60,000 × 30 × 0.2) × 0.001 × $0.08 = $31.20/month
 
-TOTAL:      $799.20/month
+TOTAL:      $883.20/month
 ```
 
 **ROI Analysis:**
 ```text
-Monthly Savings:     $1,128 - $799.20 = $328.80/month
-Annual Savings:      $328.80 × 12 = $3,945.60/year
-Savings Percentage:  29.1%
+Monthly Savings:     $1,128 - $883.20 = $244.80/month
+Annual Savings:      $244.80 × 12 = $2,937.60/year
+Savings Percentage:  21.7%
 Implementation Time: 4-8 hours
 Payback Period:      Immediate (operational change only)
 ```
@@ -396,10 +396,10 @@ TOTAL:         100 GB/day
 Payment (365d): 10,000 × 365 × 0.0001 × 30 × $0.08 = $876/month
 Audit (365d):   5,000 × 365 × 0.0001 × 30 × $0.08 = $438/month
 App (35d):      60,000 × 35 × 0.0001 × 30 × $0.08 = $504/month
-Debug (drop):   $0/month
-Ingestion:      75,000 × 30 × 0.001 × $0.08 = $180/month
+Debug (drop):   $0/month storage
+Ingestion:      100,000 × 30 × 0.001 × $0.08 = $240/month
 
-TOTAL:          $1,998/month
+TOTAL:          $2,058/month
 ```
 
 **vs. No Optimization (all 35 days):**
@@ -411,7 +411,7 @@ TOTAL:     $1,080/month (but non-compliant!)
 
 **Key Insight:** Sometimes optimization increases cost but ensures compliance. The cost of non-compliance (fines, audits) far exceeds storage costs.
 
-> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."*; [Davis data units (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units) — *"Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform."*</sub>
+> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."*; [Davis data units (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units) — *"Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform."*; [Log Analytics (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics) — *"Filter and exclude incoming logs based on content, topology, or metadata (filtering generates usage for Ingest & Process, but not for Retain)."*</sub>
 
 ---
 
@@ -480,19 +480,19 @@ fetch spans, from: now() - 7d
 ```
 
 ```dql
-// Estimate storage reduction from tiered retention
-// Shows potential savings from routing to different buckets
-// Error/warn tier uses status, which also counts SEVERE, CRITICAL, FATAL and the rest
+// Estimate storage reduction from tiered retention (relative units: records × retention days)
+// Error tier uses status, which also counts SEVERE, CRITICAL, FATAL and the rest
+// Every record not in the error or debug/trace tier stays at 35 days (WARN, INFO, NONE, NOTICE …)
+// Dropped records still count toward Ingest & Process on DPS; this measures retention only
 fetch logs, from: now() - 7d
 | summarize {
     total = count(),
-    error_warn = countIf(status == "ERROR" OR status == "WARN"),
-    info = countIf(loglevel == "INFO"),
+    error_tier = countIf(status == "ERROR"),
     debug_trace = countIf(loglevel == "DEBUG" OR loglevel == "TRACE")
   }
-| fieldsAdd tier1_90day = error_warn
-| fieldsAdd tier2_35day = info
+| fieldsAdd tier1_90day = error_tier
 | fieldsAdd tier3_drop = debug_trace
+| fieldsAdd tier2_35day = total - tier1_90day - tier3_drop
 | fieldsAdd current_cost_units = total * 35
 | fieldsAdd optimized_cost_units = (tier1_90day * 90) + (tier2_35day * 35) + (tier3_drop * 0)
 | fieldsAdd savings_pct = round((1.0 - (toDouble(optimized_cost_units) / toDouble(current_cost_units))) * 100, decimals: 1)

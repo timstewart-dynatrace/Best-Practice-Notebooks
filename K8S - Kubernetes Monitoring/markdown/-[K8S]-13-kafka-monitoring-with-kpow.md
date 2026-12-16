@@ -32,6 +32,7 @@ This notebook covers deploying Kpow on Kubernetes, scraping its Prometheus metri
 | **Kpow License** | Community or Enterprise license from Factor House. Community and Enterprise use different Helm charts (§2), and Factor House badges its Prometheus integration pages *Enterprise*: confirm your edition includes Prometheus egress before relying on §3 |
 | **Helm** | v3+ for Kpow deployment |
 | **Knowledge** | Completed K8S-01, K8S-05 (Workload Monitoring) |
+| **Grail read permissions** | To run the DQL cells: `storage:metrics:read` (`timeseries`), `storage:events:read`, `storage:logs:read`, `storage:spans:read`, `storage:entities:read` (`dt.entity.process_group_instance`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="kpow-architecture-and-metrics"></a>
 ## 1. Kpow Architecture and Metrics

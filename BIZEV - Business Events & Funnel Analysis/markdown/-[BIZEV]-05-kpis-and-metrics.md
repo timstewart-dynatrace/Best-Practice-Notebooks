@@ -1,6 +1,6 @@
 # BIZEV-05: KPIs and Metrics
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -61,7 +61,7 @@ A KPI is a quantifiable measure of business performance. The best KPIs are:
 Transaction volume is the most fundamental business KPI — it tells you how active your business is.
 
 ```dql
-// Transaction volume by event type over the last 24 hours
+// Business event volume by event type over the last 24 hours
 fetch bizevents, from:-24h
 | summarize volume = count(), by:{event.type}
 | sort volume desc
@@ -69,13 +69,13 @@ fetch bizevents, from:-24h
 ```
 
 ```dql
-// Hourly transaction volume trend — spot peak and off-peak hours
+// Hourly business event volume trend — spot peak and off-peak hours
 fetch bizevents, from:-24h
-| makeTimeseries tx_volume = count(), interval:1h
+| makeTimeseries event_volume = count(), interval:1h
 ```
 
 ```dql
-// Daily transaction volume for the past 7 days by event type
+// Daily business event volume for the past 7 days by event type
 fetch bizevents, from:-7d
 | fieldsAdd day = bin(timestamp, 24h)
 | summarize daily_volume = count(), by:{day, event.type}
@@ -228,7 +228,7 @@ fetch bizevents, from:-1h
 ```dql
 // Multi-KPI summary — compute all key metrics in one query
 fetch bizevents, from:-24h
-| summarize {total_transactions = count(),
+| summarize {total_business_events = count(),
            order_count = countIf(event.type == "com.myapp.order.completed"),
            payment_failures = countIf(event.type == "com.myapp.payment.failed"),
            total_payments = countIf(in(event.type, {"com.myapp.payment.processed", "com.myapp.payment.failed"}))}
@@ -248,7 +248,7 @@ fetch bizevents, from:-24h
 Trends reveal whether KPIs are improving or degrading over time. Use `makeTimeseries` for visual trends and `summarize` with `bin()` for tabular comparisons.
 
 ```dql
-// Weekly trend — transaction volume per day for the past 4 weeks
+// Weekly trend — business event volume per day for the past 4 weeks
 fetch bizevents, from:-28d
 | fieldsAdd day = bin(timestamp, 24h)
 | summarize daily_volume = count(), by:{day}

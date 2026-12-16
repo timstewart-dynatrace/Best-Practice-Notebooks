@@ -666,8 +666,8 @@ Tier 2 (WARN/INFO): 60,000 MB/day → default_logs (35 days)
 Tier 3 (DEBUG):     35,000 MB/day → DROPPED (0 days)
 </code></pre>
 <p><strong>Optimized Monthly Cost:</strong></p>
-<pre><code class="language-text">Ingestion (only non-dropped — assumes dropped records carry no ingest charge; check your rate card):
-  65,000 MB/day × 30 days × 0.001 × $0.08 = $156/month
+<pre><code class="language-text">Ingestion (all ingested volume — on DPS, &quot;filtering generates usage for Ingest &amp; Process, but not for Retain&quot;):
+  100,000 MB/day × 30 days × 0.001 × $0.08 = $240/month
 
 Storage:
   Tier 1: 5,000 × 90 × 0.0001 × 30 × $0.08 = $108/month
@@ -677,12 +677,12 @@ Storage:
 Query (20% of monthly volume):
   (5,000 × 30 × 0.2 + 60,000 × 30 × 0.2) × 0.001 × $0.08 = $31.20/month
 
-TOTAL:      $799.20/month
+TOTAL:      $883.20/month
 </code></pre>
 <p><strong>ROI Analysis:</strong></p>
-<pre><code class="language-text">Monthly Savings:     $1,128 - $799.20 = $328.80/month
-Annual Savings:      $328.80 × 12 = $3,945.60/year
-Savings Percentage:  29.1%
+<pre><code class="language-text">Monthly Savings:     $1,128 - $883.20 = $244.80/month
+Annual Savings:      $244.80 × 12 = $2,937.60/year
+Savings Percentage:  21.7%
 Implementation Time: 4-8 hours
 Payback Period:      Immediate (operational change only)
 </code></pre>
@@ -724,10 +724,10 @@ TOTAL:         100 GB/day
 <pre><code class="language-text">Payment (365d): 10,000 × 365 × 0.0001 × 30 × $0.08 = $876/month
 Audit (365d):   5,000 × 365 × 0.0001 × 30 × $0.08 = $438/month
 App (35d):      60,000 × 35 × 0.0001 × 30 × $0.08 = $504/month
-Debug (drop):   $0/month
-Ingestion:      75,000 × 30 × 0.001 × $0.08 = $180/month
+Debug (drop):   $0/month storage
+Ingestion:      100,000 × 30 × 0.001 × $0.08 = $240/month
 
-TOTAL:          $1,998/month
+TOTAL:          $2,058/month
 </code></pre>
 <p><strong>vs. No Optimization (all 35 days):</strong></p>
 <pre><code class="language-text">Storage:   100,000 × 35 × 0.0001 × 30 × $0.08 = $840/month
@@ -736,7 +736,7 @@ TOTAL:     $1,080/month (but non-compliant!)
 </code></pre>
 <p><strong>Key Insight:</strong> Sometimes optimization increases cost but ensures compliance. The cost of non-compliance (fines, audits) far exceeds storage costs.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail">Record deletion in Grail via API (DT docs)</a> — <em>&quot;To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS).&quot;</em>; <a href="https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units">Davis data units (DT docs)</a> — <em>&quot;Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail">Record deletion in Grail via API (DT docs)</a> — <em>&quot;To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS).&quot;</em>; <a href="https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units">Davis data units (DT docs)</a> — <em>&quot;Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform.&quot;</em>; <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics">Log Analytics (DT docs)</a> — <em>&quot;Filter and exclude incoming logs based on content, topology, or metadata (filtering generates usage for Ingest &amp; Process, but not for Retain).&quot;</em></sub></p>
 </blockquote>
 <hr />
 <hr />
@@ -789,19 +789,19 @@ fetch spans, from: now() - 7d
 | summarize {span_count = count()}, by: {dt.system.bucket}
 | sort span_count desc
 </code></pre>
-<pre><code class="language-dql">// Estimate storage reduction from tiered retention
-// Shows potential savings from routing to different buckets
-// Error/warn tier uses status, which also counts SEVERE, CRITICAL, FATAL and the rest
+<pre><code class="language-dql">// Estimate storage reduction from tiered retention (relative units: records × retention days)
+// Error tier uses status, which also counts SEVERE, CRITICAL, FATAL and the rest
+// Every record not in the error or debug/trace tier stays at 35 days (WARN, INFO, NONE, NOTICE …)
+// Dropped records still count toward Ingest &amp; Process on DPS; this measures retention only
 fetch logs, from: now() - 7d
 | summarize {
     total = count(),
-    error_warn = countIf(status == &quot;ERROR&quot; OR status == &quot;WARN&quot;),
-    info = countIf(loglevel == &quot;INFO&quot;),
+    error_tier = countIf(status == &quot;ERROR&quot;),
     debug_trace = countIf(loglevel == &quot;DEBUG&quot; OR loglevel == &quot;TRACE&quot;)
   }
-| fieldsAdd tier1_90day = error_warn
-| fieldsAdd tier2_35day = info
+| fieldsAdd tier1_90day = error_tier
 | fieldsAdd tier3_drop = debug_trace
+| fieldsAdd tier2_35day = total - tier1_90day - tier3_drop
 | fieldsAdd current_cost_units = total * 35
 | fieldsAdd optimized_cost_units = (tier1_90day * 90) + (tier2_35day * 35) + (tier3_drop * 0)
 | fieldsAdd savings_pct = round((1.0 - (toDouble(optimized_cost_units) / toDouble(current_cost_units))) * 100, decimals: 1)

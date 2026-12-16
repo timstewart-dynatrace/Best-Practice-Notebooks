@@ -156,7 +156,7 @@ Place masking processors first, so sensitive data is redacted before parsing, ex
 | email: user@test.com | email pattern → [EMAIL-MASKED] | email: [EMAIL-MASKED] |
 | card: 4111111111111111 | CREDITCARD → [CC-MASKED] | card: [CC-MASKED] |
 | ssn: 123-45-6789 | SSN pattern → [SSN-MASKED] | ssn: [SSN-MASKED] |
-| ip: 192.168.1.100 | IPADDR → xxx.xxx.xxx.xxx | ip: xxx.xxx.xxx.xxx |
+| ip: 192.168.1.100 | bounded IPADDR → xxx.xxx.xxx.xxx | ip: xxx.xxx.xxx.xxx |
 
 Key benefits: masked at ingest · before any copy · before storage · never stored unmasked.
 -->
@@ -181,17 +181,23 @@ Key benefits: masked at ingest · before any copy · before storage · never sto
 ### DPL masking statements (DQL processor, Processing stage)
 
 ```text
-fieldsAdd content = replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+", "[EMAIL-MASKED]")
+fieldsAdd content = replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*", "[EMAIL-MASKED]")
 | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", "[CC-MASKED]")
 | fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z-] [0-9]{3} '-' [0-9]{2} '-' [0-9]{4} !>>[0-9A-Za-z-]", "[SSN-MASKED]")
 | fieldsAdd content = replacePattern(content, "<<(('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '=') [A-Za-z0-9_-]{20,}", "[KEY-MASKED]")
 | fieldsAdd content = replacePattern(content, "<<('\"' ('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '\"' ' '* ':' ' '* '\"') [A-Za-z0-9_-]{20,}", "[KEY-MASKED]")
-| fieldsAdd content = replacePattern(content, "IPADDR", "xxx.xxx.xxx.xxx")
+| fieldsAdd content = replacePattern(content, "!<<[0-9A-Za-z.-] IPADDR !>>[0-9A-Za-z-]", "xxx.xxx.xxx.xxx")
 ```
 
-> DPL, not regex — see FAQ-15 §3. `CREDITCARD` validates the Luhn checksum. There is no `EMAIL` matcher; the character-class pattern above is the working form. Regex syntax (`\b`, `\d`, `(?:…)`, `$1`) is rejected when you save the processor. Test every statement with `data record(content="…") | fieldsAdd x = replacePattern(…)` before deploying — including against your real key formats. The key class includes `_` and `-`: with `[A-Za-z0-9]{20,}`, a key like `sk_live_51Hx…` (underscores) or a dash-separated key matched nothing and was **stored in clear** (verified 10/02/2026). Keys shorter than 20 characters are not matched by design; lower the bound if yours are shorter. DPL literals are case-sensitive — list each casing your applications emit (`Token=` is not covered above), or match a key in any casing with an `ENUM` matcher and `cis=true`: `<<(ENUM{'key'=1, 'token'=2}(cis=true) '=') [A-Za-z0-9_-]{20,}` masked `Token=…` and `ApiKey=…`, which the key statement above left in clear (verified 12/14/2026 with `replacePattern` in a query; test it in your processor before relying on it), and keep the separate statement for JSON-quoted keys (`"api_key": "…"`). Bound `CREDITCARD` with negative lookarounds: unbounded, it matches Luhn-valid digit runs inside UUIDs (`9cbcb510-8833-4981-87ab-…` → `9cbcb[CC-MASKED]ab-…`) and corrupts the IDs at ingest — on the validation tenant 1,525 lines in 15 minutes matched unbounded and 169 bounded (10/12/2026).
+> DPL, not regex — see FAQ-15 §3. `CREDITCARD` validates the Luhn checksum. There is no `EMAIL` matcher; the character-class pattern above is the working form. Its domain must contain a dot followed by a letter, so `name@version` package strings (`lodash@4.17.21`) and `Class@hash` object identities (`com.foo.Bar@1a2b3c`) are left intact; the trade-off is that an address at a bare host (`root@localhost`) is not masked. If your logs carry those, keep the looser `'@' [A-Za-z0-9.-]+` and accept that it also rewrites version and hash tokens (verified 12/15/2026 with `data record`). Regex syntax doesn't carry over. A bare `\d` or `\b` fails to parse, but `[\d]` parses and matches the letter `d`, and `$1` in the replacement is inserted literally, with no error. Test every statement with `data record(content="…") | fieldsAdd x = replacePattern(…)` before you save the processor — including against your real key formats. The key class includes `_` and `-`: with `[A-Za-z0-9]{20,}`, a key like `sk_live_51Hx…` (underscores) or a dash-separated key matched nothing and was **stored in clear** (verified 10/02/2026). Keys shorter than 20 characters are not matched by design; lower the bound if yours are shorter. DPL literals are case-sensitive — list each casing your applications emit (`Token=` is not covered above), or match a key in any casing with an `ENUM` matcher and `cis=true`: `<<(ENUM{'key'=1, 'token'=2}(cis=true) '=') [A-Za-z0-9_-]{20,}` masked `Token=…` and `ApiKey=…`, which the key statement above left in clear (verified 12/14/2026 with `replacePattern` in a query; test it in your processor before relying on it), and keep the separate statement for JSON-quoted keys (`"api_key": "…"`). Bound `CREDITCARD` with negative lookarounds: unbounded, it matches Luhn-valid digit runs inside UUIDs (`9cbcb510-8833-4981-87ab-…` → `9cbcb[CC-MASKED]ab-…`) and corrupts the IDs at ingest — on the validation tenant 1,525 lines in 15 minutes matched unbounded and 169 bounded (10/12/2026).
+>
+> Bound `IPADDR` too: unbounded, it rewrites part of an ARN at ingest (`arn:aws:lambda:us-east-1::runtime` → `us-east-xxx.xxx.xxx.xxxruntime`, `arn:aws:iam::123456789012` → `iamxxx.xxx.xxx.xxx56789012`). The bound leaves `:` out of the lookbehind so `ip:10.1.2.3` is still masked. IPv4-shaped versions such as `rv:1.9.2.20` and `Chrome/133.0.0.0` are still masked, the safe direction (verified with `data record`, 12/15/2026).
 >
 > <sub>**Sources:** [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data) — *"You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions."*, [ENUM (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-enum) — *"Matches string values case-insensitively, so `error`, `Error`, and `ERROR` all match the same enum key."*</sub>
+
+**Check that the processor stays active.** *"OpenPipeline automatically disables DQL processors that are too complex,"* and the docs advise: *"Avoid lookahead, lookbehind, optional markers (`?`), and large alternative groups."* The statements above use lookbehind (`replacePattern` has no back-references, so a lookbehind keeps the key name), lookahead bounds and, for the key list, a large alternative group. After you deploy the processor, run the leak check below on newly ingested data. A non-zero count means records are reaching storage unmasked, whatever the cause.
+
+> <sub>**Sources:** [Processing stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"OpenPipeline automatically disables DQL processors that are too complex."*, *"Avoid lookahead, lookbehind, optional markers (`?`), and large alternative groups"*</sub>
 
 ```dql
 // Verify masking is working
@@ -199,7 +205,7 @@ fieldsAdd content = replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]
 fetch logs, from: now() - 1h
 | summarize {
     total = count(),
-    unmasked_email = countIf(replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+", "") != content),
+    unmasked_email = countIf(replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*", "") != content),
     unmasked_card = countIf(replacePattern(content, "!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]", "") != content),
     masked_markers = countIf(contains(content, "MASKED"))
   }
@@ -423,7 +429,7 @@ fetch logs, from: now() - 1h
 One **DQL** processor in the **Processing** stage (matcher `true`, or a narrower one), placed before any processor that copies or parses `content`:
 
 ```text
-fieldsAdd content = replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+", "[EMAIL-MASKED]")
+fieldsAdd content = replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*", "[EMAIL-MASKED]")
 | fieldsAdd content = replacePattern(content, "<<(('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '=') [A-Za-z0-9_-]{20,}", "[KEY-MASKED]")
 | fieldsAdd content = replacePattern(content, "<<('\"' ('api_key' | 'API_KEY' | 'apikey' | 'APIKEY' | 'key' | 'KEY' | 'token' | 'TOKEN') '\"' ' '* ':' ' '* '\"') [A-Za-z0-9_-]{20,}", "[KEY-MASKED]")
 ```

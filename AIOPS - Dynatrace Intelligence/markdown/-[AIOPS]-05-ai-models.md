@@ -1,6 +1,6 @@
 # AIOPS-05: AI Models — Causal, Predictive, and Generative
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/09/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -49,13 +49,13 @@ For environments where SVG doesn't render
 
 | Category | What it does | Where it runs | Configurable? |
 |----------|--------------|---------------|---------------|
-| **Causal** | Topology-aware root cause | Davis backend | No (Smartscape itself is the configuration) |
+| **Causal** | Topology-aware root cause | Davis backend | Root cause: no (Smartscape itself is the configuration). Problem grouping: from SaaS 1.352 (staged rollout from 12/01/2026), correlation rules let you *"decide how Dynatrace groups alert events into problems"*; verify they have reached your tenant |
 | **Predictive** | Baselines, forecasts, novelty | Davis analyzer engine | Yes — sensitivity, sliding window, scope |
 | **Generative** | LLM-backed Assist & summaries | Enterprise-vendor LLMs (Azure AI, AWS Bedrock) via Dynatrace; DQL generation uses a custom Dynatrace model | Limited — you can't swap the LLM |
 
 Three different model families. Three different architectural approaches. Treat them differently.
 
-> <sub>**Sources:** [AI models (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-intelligence-ai-models) — *"Dynatrace Intelligence uses specialized AI models to analyze your environment and provide actionable insights."* It lists causal correlation, predictive AI and seasonal baseline under anomaly detection models, and DQL generation under generative AI models. [Auto-adaptive thresholds (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold) — *"Another important parameter for dynamic thresholds is the sliding window that is used to compare current measurements against the calculated threshold."*</sub>
+> <sub>**Sources:** [AI models (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-intelligence-ai-models) — *"Dynatrace Intelligence uses specialized AI models to analyze your environment and provide actionable insights."* It lists causal correlation, predictive AI and seasonal baseline under anomaly detection models, and DQL generation under generative AI models. [Auto-adaptive thresholds (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold) — *"Another important parameter for dynamic thresholds is the sliding window that is used to compare current measurements against the calculated threshold."* [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Define correlation rules to control how alert events group into problems"*</sub>
 
 <a id="causal"></a>
 ## 2. Causal AI Root Cause Analysis

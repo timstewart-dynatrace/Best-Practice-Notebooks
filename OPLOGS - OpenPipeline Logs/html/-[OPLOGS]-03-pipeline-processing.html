@@ -760,19 +760,20 @@ fetch logs, from: now() - 1h
 <pre><code class="language-dql">// Estimate the retained volume that routing DEBUG/TRACE to a 7-day bucket avoids
 // Log Retain is billed per GiB-day stored; Log Ingest &amp; Process is billed per GiB ingested,
 // so a shorter retention lowers Retain only. The records are still ingested.
-// stringLength(content) approximates stored size; other fields on the record add to it.
+// stringLength(content) is content length, not billed or stored volume: on a test tenant it was about a third
+// of billed Ingest &amp; Process. Scale by your own ratio from the billing usage events before pricing Retain.
 fetch logs, from: now() - 24h
 | fieldsAdd content_bytes = stringLength(content)
 | summarize {
     total_logs = count(),
-    total_mb = sum(content_bytes) / 1048576.0,
+    content_mb = sum(content_bytes) / 1048576.0,
     debug_logs = countIf(loglevel == &quot;DEBUG&quot; OR loglevel == &quot;TRACE&quot;),
-    debug_mb = sum(if(loglevel == &quot;DEBUG&quot; OR loglevel == &quot;TRACE&quot;, content_bytes, else: 0)) / 1048576.0
+    debug_content_mb = sum(if(loglevel == &quot;DEBUG&quot; OR loglevel == &quot;TRACE&quot;, content_bytes, else: 0)) / 1048576.0
   }
 | fieldsAdd debug_pct = round((debug_logs * 100.0) / total_logs, decimals: 1)
-| fieldsAdd debug_stored_gib_35d = round(debug_mb * 35 / 1024.0, decimals: 2)
-| fieldsAdd debug_stored_gib_7d = round(debug_mb * 7 / 1024.0, decimals: 2)
-| fieldsAdd retain_gib_days_avoided_per_day = round(debug_mb * (35 - 7) / 1024.0, decimals: 2)
+| fieldsAdd debug_content_gib_35d = round(debug_content_mb * 35 / 1024.0, decimals: 2)
+| fieldsAdd debug_content_gib_7d = round(debug_content_mb * 7 / 1024.0, decimals: 2)
+| fieldsAdd content_gib_days_avoided_per_day = round(debug_content_mb * (35 - 7) / 1024.0, decimals: 2)
 </code></pre>
 <p><a id="filtering-sampling"></a></p>
 <h2>7. Filtering (Drop Record)</h2>
@@ -863,7 +864,7 @@ fetch logs, from: now() - 24h
 <td>Processing</td>
 <td><strong>DQL</strong> (masking — the pattern is DPL, not regex)</td>
 <td><code>true</code></td>
-<td><code>fieldsAdd content = replacePattern(content, &quot;[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+&quot;, &quot;[EMAIL-MASKED]&quot;)</code></td>
+<td><code>fieldsAdd content = replacePattern(content, &quot;[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*&quot;, &quot;[EMAIL-MASKED]&quot;)</code></td>
 </tr>
 <tr>
 <td>5</td>

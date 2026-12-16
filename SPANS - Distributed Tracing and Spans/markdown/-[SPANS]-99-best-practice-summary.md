@@ -1,6 +1,6 @@
 # SPANS-99: Best Practice Summary
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 Recommended starting settings for distributed tracing and span analysis. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -116,14 +116,15 @@ Recommended starting settings for distributed tracing and span analysis. Each en
 | Use `http.route` in dashboards, never `url.path` | `http.route` = pattern (a route derived from the path can still keep literal segments), `url.path` = actual values (may contain PII) | Critical |
 | Audit query strings where they live | Tokens sit in `url.query` / `url.full`, not `url.path` — check all three | Critical |
 | Mask card numbers as whole path segments | `replacePattern(url.path, "<<'/' CREDITCARD (>>'/' \| >>'?' \| EOF)", "[CARD-MASKED]")` — a bare `CREDITCARD` also matches digit runs inside hex IDs | Critical |
-| Weekly PII audit: emails in URLs | Leak check: `countIf(replacePattern(url.path, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+", "") != url.path)` — must be 0 | Critical |
+| Weekly PII audit: emails in URLs | Leak check: `countIf(replacePattern(url.path, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*", "") != url.path)` — must be 0 | Critical |
 | Weekly audit: sensitive data in `db.query.text` | `contains(db.query.text, "password", caseSensitive: false)` and similar (also check `db.statement`, the pre-1.0 name older OpenTelemetry instrumentations still send) | Critical |
+| Re-run the masking leak check after deploying | OpenPipeline disables DQL processors that are too complex; a disabled mask stores data unmasked | Critical |
 | Exceptions are span events | `iAny(span.events[][span_event.name] == "exception")`; text in `exception.message` / `exception.stack_trace` | Recommended |
 | Monitor 401/403/429 as security signals | `filter in(http.response.status_code, {401, 403, 429})` with 10-min bucketing on dashboard | Critical |
 | Brute force detection | 401 count >10 per hour per endpoint = alert (community threshold — tune it) | Recommended |
 | Enumeration detection | 404 count >100 with high unique path count = scanning alert (community threshold) | Recommended |
 | Limit `trace.id` exposure | `takeAny(trace.id)` per error pattern — never expose all trace IDs | Recommended |
-| Mask emails in span URLs via OpenPipeline | DQL processor: `replacePattern(url.path, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+", "[EMAIL-MASKED]")` | Critical |
+| Mask emails in span URLs via OpenPipeline | DQL processor: `replacePattern(url.path, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*", "[EMAIL-MASKED]")` | Critical |
 | Mask tokens in query params via OpenPipeline | DQL processor: `replacePattern(url.query, "<<(('token' \| 'TOKEN' \| 'Token' \| 'key' \| 'KEY' \| 'Key' \| 'secret' \| 'SECRET' \| 'Secret' \| 'password' \| 'PASSWORD' \| 'Password') '=') [^&]+", "[REDACTED]")` — DPL literals are case-sensitive, so list each casing | Critical |
 
 <a id="openpipeline-span-configuration"></a>

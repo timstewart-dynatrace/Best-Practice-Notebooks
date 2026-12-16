@@ -27,6 +27,7 @@ This notebook covers specialized monitoring scenarios including NGINX Ingress Co
 | **Kubernetes Cluster** | A supported Dynatrace Operator release installed — each version is supported for 1 year after release ([Dynatrace Operator end of support (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/dynatrace-operator) — *"Each Dynatrace Operator version is supported for 1 year after its release."*) |
 | **NGINX Ingress** | ingress-nginx controller (for Section 1) |
 | **Knowledge** | Completed K8S-01 through K8S-02 |
+| **Grail read permissions** | To run the DQL cells: `storage:metrics:read` (`timeseries`), `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="nginx-ingress-controller-monitoring"></a>
 ## 1. NGINX Ingress Controller Monitoring

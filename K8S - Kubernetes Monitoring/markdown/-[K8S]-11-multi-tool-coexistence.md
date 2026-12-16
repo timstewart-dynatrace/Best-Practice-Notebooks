@@ -1,6 +1,6 @@
 # K8S-11: Multi-Tool Coexistence & Advanced Configuration
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 11 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Running Dynatrace Alongside Other Monitoring Tools
 Many organizations run multiple monitoring tools during migrations or for specialized use cases. This notebook covers patterns for running Dynatrace alongside tools like New Relic, Datadog, or Prometheus without conflicts.
@@ -71,6 +71,9 @@ spec:
   
   # Log monitoring still works without OneAgent
   logMonitoring: {}
+  # Log Module image: resolved automatically from SaaS 1.350 with Operator 1.11 when
+  # public-registry resolution is on (platform token or the use-public-registry annotation).
+  # Otherwise, also set spec.templates.logMonitoring.imageRef (§ 6).
 ```
 
 This is appropriate when:

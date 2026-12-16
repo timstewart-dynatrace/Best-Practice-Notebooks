@@ -1,6 +1,6 @@
 # MOBL-03: Android SDK Setup (Kotlin & Jetpack Compose)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -13,7 +13,7 @@ This notebook walks through setting up Dynatrace Mobile RUM (Real User Monitorin
 1. [Creating a Mobile App in Dynatrace](#creating-mobile-app)
 2. [Gradle Plugin Setup](#gradle-plugin)
 3. [build.gradle Configuration](#build-gradle-config)
-4. [Auto-Instrumentation (Activities & Fragments)](#auto-instrumentation)
+4. [Auto-Instrumentation](#auto-instrumentation)
 5. [Jetpack Compose Integration](#jetpack-compose)
 6. [ProGuard & R8 Configuration](#proguard-r8)
 7. [Verifying Data in Dynatrace](#verifying-data)
@@ -69,7 +69,7 @@ While in the Dynatrace UI, review these settings:
 <a id="gradle-plugin"></a>
 ## 2. Gradle Plugin Setup
 
-The Dynatrace Android Gradle plugin handles bytecode instrumentation at build time. It automatically instruments Activity and Fragment lifecycle events, network requests, and UI interactions without requiring code changes.
+The Dynatrace Android Gradle plugin handles bytecode instrumentation at build time. It automatically instruments Activity lifecycle events, network requests, and UI interactions without requiring code changes.
 
 ![Android Gradle Plugin](images/android-gradle-plugin.png)
 
@@ -201,7 +201,7 @@ configure<com.dynatrace.tools.android.dsl.DynatraceExtension> {
 > <sub>**Sources:** [Configure plugin for instrumentation processes (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/configure-plugin-for-instrumentation), [Adjust OneAgent configuration (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/adjust-oneagent-configuration) — *"All properties related to hybrid application monitoring are part of HybridWebView DSL, so configure them via the hybridWebView block."*, [Configure monitoring capabilities (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities) — *"You can deactivate crash reporting with the crashReporting property."*</sub>
 
 <a id="auto-instrumentation"></a>
-## 4. Auto-Instrumentation (Activities & Fragments)
+## 4. Auto-Instrumentation
 
 The Dynatrace Gradle plugin automatically instruments the following interactions at build time -- no code changes required:
 
@@ -210,7 +210,7 @@ The Dynatrace Gradle plugin automatically instruments the following interactions
 | Category | What Is Captured | Notes |
 |----------|------------------|-------|
 | **Activity lifecycle** | `onCreate`, `onStart`, `onResume`: the time of each lifecycle state until the Activity is visible (app start, activity display, activity redisplay) | Shown as lifecycle events in the user action waterfall |
-| **Fragment lifecycle** | Fragment attach, detach, view creation | Visible as child actions |
+| **Fragments** | Not auto-instrumented yet. For the plugin's `fragment` lifecycle sensor: *"The default value is false (will be changed when Fragment instrumentation is available)."* | In the New RUM Experience, *"For Fragments, Jetpack Compose screens, or other UI components, views can be captured manually"* with `Dynatrace.startView(...)` |
 | **Button clicks** | `View.OnClickListener` events | Captured with view ID and text |
 | **Jetpack Compose** | `Modifier.clickable`, `combinedClickable`, `toggleable`, `swipeable`, `pullRefresh`, `Slider`/`RangeSlider`, `HorizontalPager` | Enabled by default from plugin 8.271 |
 | **RecyclerView taps** | Item click events in lists | Requires standard click listeners |
@@ -227,7 +227,7 @@ The Dynatrace Gradle plugin automatically instruments the following interactions
 
 > **Note:** Auto-instrumentation covers both `View`-based layouts (XML + Activities/Fragments) and Jetpack Compose. Jetpack Compose auto-instrumentation is enabled by default from Dynatrace Android Gradle plugin 8.271. See the next section for when manual actions still help.
 
-> <sub>**Sources:** [Configure monitoring capabilities (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities) — Activity lifecycle row: *"For activities, Dynatrace reports the time of each entered lifecycle state until the activity is visible."* and *"If available, the timestamps of lifecycle callbacks are displayed in the user action waterfall analysis and are marked as a lifecycle event."*</sub>
+> <sub>**Sources:** [Configure monitoring capabilities (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities) — Activity lifecycle row: *"For activities, Dynatrace reports the time of each entered lifecycle state until the activity is visible."* and *"If available, the timestamps of lifecycle callbacks are displayed in the user action waterfall analysis and are marked as a lifecycle event."* Fragments row: [LifecycleSensors (DT Android Gradle plugin DSL reference)](https://docs.dynatrace.com/javadoc/oneagent/android/gradle-plugin/dsl/com.dynatrace.tools.android.dsl.LifecycleSensors.html) — *"Specifies if the sensor for the class Fragment is enabled."*; [App performance for Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/05-app-performance) — *"For Fragments, Jetpack Compose screens, or other UI components, views can be captured manually"*</sub>
 
 <a id="jetpack-compose"></a>
 ## 5. Jetpack Compose Integration
@@ -397,7 +397,7 @@ fetch user.events, from:-1h
 
 This query shows the most frequent user actions reported from Android devices in the last hour. Look for:
 
-- **Load actions** from Activity/Fragment lifecycle (auto-instrumented)
+- **Load actions** from Activity lifecycle (auto-instrumented)
 - **Tap actions** from button clicks or Compose `enterAction()` calls
 - **Custom actions** from your manual instrumentation
 
@@ -454,7 +454,7 @@ In this notebook, you learned:
 
 - How to create and configure a mobile application in the Dynatrace UI
 - How to apply the Dynatrace Android Gradle plugin in the top-level `build.gradle.kts` and configure variant-specific configurations
-- The full range of auto-instrumented interactions (Activities, Fragments, clicks, HTTP requests)
+- The full range of auto-instrumented interactions (Activities, clicks, HTTP requests)
 - That Jetpack Compose is auto-instrumented from plugin 8.271, and when a manual business-level action still helps
 - That R8 keep rules ship with the agent, and that mapping files must be uploaded for every release
 - How to verify Android monitoring data using DQL queries

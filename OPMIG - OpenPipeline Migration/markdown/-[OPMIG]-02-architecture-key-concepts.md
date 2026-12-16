@@ -320,7 +320,6 @@ This reference collects the OpenPipeline limits that matter most for planning yo
 |-------|-------|--------|
 | **Max pipelines per record** | 5 | Data can be extracted from one record in at most 5 pipelines (a pipeline group's base + member pipelines). After 5, data extraction stops but the record is still persisted. |
 | **Max processors per pipeline** | 1,000 (100 in a base pipeline) | Cannot add more processors to pipeline |
-| **Max DQL commands per processor** | 10 commands † | Split complex logic into multiple processors |
 | **Max parse operations per processor** | 100 patterns † | Create additional parse processors |
 | **Max attributes per log record** | 500 | *"The maximum number of attributes a log can contain"* |
 | **Processing timeout per record** | 30 seconds † | Record dropped if exceeded |
@@ -330,7 +329,7 @@ This reference collects the OpenPipeline limits that matter most for planning yo
 
 | Data Type | Earliest accepted timestamp (older → **dropped** before processing) | Timestamp more than 10 min in the future |
 |-----------|---------------|----------------------|
-| **Logs** | Ingest time minus the log age limit: 72 hours for environments created on or after the **SaaS 1.348** release (2026-10-15); 24 hours for older environments unless Dynatrace Support raises it to 72 on request | **Adjusted** to ingest time + 10 min |
+| **Logs** | Ingest time minus the log age limit: 72 hours for environments created on or after the **SaaS 1.348** release (2026-10-15); 24 hours for older environments unless Dynatrace Support raises it to 72 on request | **Adjusted** — to ingest time + 10 min per the OpenPipeline limits page; the log limits page says such entries *"have their timestamps set to the moment of ingestion"*. Don't rely on either exact value. |
 | **Spans** | 60 minutes past (end time) † | Not adjusted (the adjustment doesn't apply to spans) |
 | **Events, system events** | Ingest time minus 24 hours | **Adjusted** to ingest time + 10 min |
 | **Davis events, security events** | Ingest time minus 1 hour | **Adjusted** to ingest time + 10 min |
@@ -356,7 +355,6 @@ This reference collects the OpenPipeline limits that matter most for planning yo
 | **Max pipeline groups** | 100 | Per configuration scope |
 | **Max dynamic routes** | 100 routes | Per configuration scope |
 | **Max ingest sources** | 100 | Per configuration scope |
-| **Max conditions per route** | 10 conditions † | Combine with AND/OR operators |
 | **Max pipeline name length** | 100 characters † | Validation error |
 | **Max route name length** | 100 characters † | Validation error |
 
@@ -364,9 +362,7 @@ This reference collects the OpenPipeline limits that matter most for planning yo
 
 | Limit | Value | Notes |
 |-------|-------|-------|
-| **Max metric extractions per pipeline** | 10 † | Value + counter metrics combined |
-| **Max event extractions per pipeline** | 5 † | All event types combined |
-| **Max bizevent extractions per pipeline** | 3 † | Business events only |
+| **Pipelines that extract from one record** | 5 | Extraction stops on that record past the threshold; the record is still processed and stored |
 | **Max dimensions per metric** | 10 dimensions † | Keep cardinality low |
 | **Metric key length** | 250 characters † | Validation error |
 | **Event type name length** | 100 characters † | Validation error |
@@ -445,7 +441,7 @@ The limits page does not publish a general ban on creating `dt.*` fields, but th
 | Problem | Workaround |
 |---------|------------|
 | **>1,000 processors needed (>100 in a base pipeline)** | Split the processing across pipelines — for example member pipelines in a pipeline group |
-| **>10 DQL commands** | Break into multiple processors (order matters!) |
+| **DQL processor script over 8,192 characters** | Break into multiple processors (order matters!) |
 | **>100 parse patterns** | Use multiple parse processors in sequence |
 | **>16MB after processing** | Drop unnecessary fields, reduce field sizes |
 | **Extraction needed in >5 pipelines for one record** | Consolidate extraction; a pipeline group holds up to 10 pipeline slots, but a single record is extracted in at most 5 pipelines |
@@ -457,7 +453,7 @@ The limits page does not publish a general ban on creating `dt.*` fields, but th
 > - <sub>[OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"Events, Business Events, System events The ingest time minus 24 hours"*; *"Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour"*; pipelines: *"For all pipeline types, including custom pipelines used as standalone or as member pipelines, built-in pipelines, and base pipelines."*; *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"A processed log record is persisted only if all the following field conditions are satisfied. If the schema is not valid, the log is dropped."*; *"The request payload size maximum limit is 10 MB per configuration scope."*; *"Once the available processing memory is exhausted, the record is dropped."*</sub>
 > - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *Nested objects*: 5 levels; *Number of log attributes*: 500; *"Attribute key 100 bytes The key of an attribute value"*; *"Attribute value length 32 kB The maximum length of an attribute value"*; *"Values per attribute 32 values The maximum number of individual values an attribute can contain"* (read 11/21/2026).</sub>
 > - <sub>[What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
-> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours. The limit can be increased to 72 hours on request."*</sub>
+> - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits) — *"For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours."* *"For environments created before that release (Dynatrace version 1.347 and earlier), the default log age limit is 24 hours. The limit can be increased to 72 hours on request."* *"There is no ingestion limitation on log entries with future timestamps, but entries with timestamps further than 10 minutes into the future have their timestamps set to the moment of ingestion."*</sub>
 > - <sub>[SaaS 1.352 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps."* *"Log archive import is available as a preview."*</sub>
 
 ---
@@ -477,8 +473,8 @@ Understanding WHEN entity fields become available is critical for pipeline desig
 | 2. ROUTING | ❌ Not Available | Cannot route by entity |
 | 3. PROCESSING | ❌ Not Available | Cannot use in conditions |
 | 4. ENTITY DETECTION | ⭐ Added Here | Automatic by Dynatrace |
-| 5. EXTRACTION | ✅ Available | Use as metric dimensions |
-| 6. STORAGE | ✅ Available | Route to buckets by entity |
+| 5. BUCKET ASSIGNMENT | ✅ Available | Route to buckets by entity |
+| 6. EXTRACTION | ✅ Available | Use as metric dimensions |
 -->
 
 ### Practical Examples
@@ -517,6 +513,10 @@ Bucket Routing (in Storage stage):
   
 Why: Entity fields available in storage stage
 ```
+
+> On Latest Dynatrace, the upgrade guide says *"classic-entity fields aren't applicable"*; new pipelines should prefer the Smartscape fields (for example `dt.smartscape.service`), which arrive on the same records.
+>
+> <sub>**Sources:** [Upgrade from classic pipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"Classic entities, classic metrics, and classic-entity fields aren't applicable to Latest Dynatrace."*</sub>
 
 ### Design Patterns
 

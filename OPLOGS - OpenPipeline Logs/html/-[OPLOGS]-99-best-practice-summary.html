@@ -294,7 +294,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Mask email addresses</td>
-<td>Pattern: <code>[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9.-]+</code> in a DQL processor (<code>replacePattern</code>) → <code>[EMAIL-MASKED]</code></td>
+<td>Pattern: <code>[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*</code> in a DQL processor (<code>replacePattern</code>) → <code>[EMAIL-MASKED]</code></td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -342,11 +342,16 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Track <code>email_exposure_pct</code>, <code>key_exposure_pct</code>, <code>password_exposure_pct</code> — all must trend toward 0%</td>
 <td>Critical</td>
 </tr>
+<tr>
+<td>Re-run the masking leak check after deploying</td>
+<td>OpenPipeline disables DQL processors that are too complex; a disabled mask stores data unmasked</td>
+<td>Critical</td>
+</tr>
 </tbody>
 </table>
-<p>Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax such as <code>\b</code>, <code>\d</code> or <code>$1</code> is rejected when the processor is saved.</p>
+<p>Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax doesn't carry over: a bare <code>\d</code> or <code>\b</code> fails to parse, while <code>[\d]</code> matches the letter <code>d</code> and <code>$1</code> is inserted literally, with no error. Test each statement with <code>data record</code> before you save the processor.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data">OpenPipeline processing examples (DT docs)</a> — <em>&quot;You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;each processor output becomes the input for the next one&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data">OpenPipeline processing examples (DT docs)</a> — <em>&quot;You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;each processor output becomes the input for the next one&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">Processing stage (DT docs)</a> — <em>&quot;OpenPipeline automatically disables DQL processors that are too complex.&quot;</em></sub></p>
 </blockquote>
 <p><a id="dql-query-patterns"></a></p>
 <h2>4. DQL Query Patterns</h2>
@@ -471,8 +476,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Recommended</td>
 </tr>
 <tr>
-<td>Measure storage by log level daily</td>
-<td><code>fieldsAdd content_bytes = stringLength(content)</code> then <code>summarize sum(content_bytes)/1048576.0, by:{loglevel}</code></td>
+<td>Measure content length by log level daily</td>
+<td><code>fieldsAdd content_bytes = stringLength(content)</code> then <code>summarize sum(content_bytes)/1048576.0, by:{loglevel}</code>. This is content length, not billed volume (about a third of billed Ingest &amp; Process on a test tenant): scale by your own ratio from the billing usage events before pricing Retain</td>
 <td>Recommended</td>
 </tr>
 <tr>

@@ -1,6 +1,6 @@
 # OPIPE-01: OpenPipeline as a Multi-Scope Platform
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Beyond Logs: Processing Spans, Metrics, and Events at Ingestion
 
@@ -245,11 +245,11 @@ DT_TAGS="primary_tags.team=platform primary_tags.environment=production"
 <a id="the-default-pipeline-anti-pattern"></a>
 ## 3. The Default Pipeline Anti-Pattern
 
-Every OpenPipeline scope has a built-in **Default Pipeline** — for logs and business events, only where the Classic pipeline is not available. It is a catch-all: any data that does not match a custom pipeline's routing rules flows through the default pipeline and lands in the default bucket (e.g., `default_logs`, `default_spans`). For new accounts created from September 2026 the Classic pipeline is not available, and processing with the Classic pipeline will be deactivated in a future release (no date published).
+Every OpenPipeline scope has a built-in **Default Pipeline** — for logs and business events, only where the Classic pipeline is not available. It is a catch-all: any data that does not match a custom pipeline's routing rules flows through the default route: for logs and business events to the Classic pipeline where it is available, otherwise to the Default pipeline, which *"ensures that records are assigned to the default bucket"* (e.g., `default_logs`, `default_spans`). For new accounts created from September 2026 the Classic pipeline is not available, and processing with the Classic pipeline will be deactivated in a future release (no date published).
 
 This is convenient for getting started. It becomes a serious problem at scale — Dynatrace's own guidance is to *"limit the use of the default pipeline to monitoring unassigned incoming data"*.
 
-> <sub>**Sources:** [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"It's not available for log and business event configuration scopes where the Classic pipeline is available."*; *"For new accounts created from September 2026, classic pipeline is not available."*, *"Processing with the classic pipeline will be deactivated in a future release."*</sub>
+> <sub>**Sources:** [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"It's not available for log and business event configuration scopes where the Classic pipeline is available."*; *"For new accounts created from September 2026, classic pipeline is not available."*, *"Processing with the classic pipeline will be deactivated in a future release."*, *"ensures that records are assigned to the default bucket"*; [Upgrade from classic pipeline to OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-your-data-pipeline/migration-classic-pipeline) — *"If some data doesn't match the new route condition, it's still routed by the default route to the classic pipeline."*, `fetch logs | filter in(dt.openpipeline.pipelines, "logs:default")`</sub>
 
 ### Why "Everything in Default" Fails
 
@@ -267,14 +267,17 @@ This is convenient for getting started. It becomes a serious problem at scale �
 Run the following queries to check if your environment has this problem.
 
 ```dql
-// Check: What percentage of logs land in the default bucket?
+// Check: What percentage of logs take the default route (no custom route matched)?
+// logs:default is the Classic pipeline's id (DT upgrade guide). On accounts without
+// the Classic pipeline, unmatched logs go to the Default pipeline, which stores them in default_logs.
 fetch logs, from:-1h
-| summarize total = count(),
-    default_count = countIf(dt.system.bucket == "default_logs")
-| fieldsAdd default_pct = round(toDouble(default_count) / toDouble(total) * 100, decimals: 1)
-| fieldsAdd assessment = if(default_pct > 80, then: "CRITICAL: Most data in default bucket",
-    else: if(default_pct > 50, then: "WARNING: Majority in default bucket",
-    else: "OK: Data is distributed across buckets"))
+| summarize {total = count(),
+    on_default_route = countIf(iAny(dt.openpipeline.pipelines[] == "logs:default")),
+    in_default_bucket = countIf(dt.system.bucket == "default_logs")}
+| fieldsAdd default_route_pct = round(100.0 * toDouble(on_default_route) / toDouble(total), decimals: 1)
+| fieldsAdd assessment = if(default_route_pct > 80, then: "CRITICAL: Most logs on the default route",
+    else: if(default_route_pct > 50, then: "WARNING: Majority on the default route",
+    else: "OK: Most logs matched a custom route"))
 ```
 
 ```dql
@@ -308,14 +311,15 @@ fetch logs, from:-1h
 ```
 
 ```dql
-// Same check for spans: are they all in default_spans?
+// Same check for spans: how many are stored in default_spans?
+// default_spans is where the Default pipeline stores unmatched spans; a custom pipeline can also store there — read dt.openpipeline.pipelines in the span pipelines query in § 1 to confirm
 fetch spans, from:-1h
 | summarize total = count(),
     default_count = countIf(dt.system.bucket == "default_spans")
 | fieldsAdd default_pct = round(toDouble(default_count) / toDouble(total) * 100, decimals: 1)
 | fieldsAdd assessment = if(default_pct > 80, then: "CRITICAL: Most spans in default bucket",
     else: if(default_pct > 50, then: "WARNING: Majority in default bucket",
-    else: "OK: Spans are distributed across buckets"))
+    else: "OK: Few spans in default_spans"))
 ```
 
 <a id="pipeline-design-principles"></a>

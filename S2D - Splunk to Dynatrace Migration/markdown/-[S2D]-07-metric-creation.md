@@ -1,6 +1,6 @@
 # S2D-07: Metric Creation from Logs
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/13/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -82,6 +82,7 @@ Count the number of log records matching certain criteria.
 
 ```dql
 // Counter metric candidate: Error log count
+// matchesPhrase matches the phrase anywhere in the value: "checkout-service" also matches "legacy-checkout-service"; use == when deployment names overlap
 fetch logs, from:-24h
 | filter status == "ERROR"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
@@ -145,8 +146,8 @@ This defines how the metric will be segmented.
 // Query to convert to metric
 fetch logs, from:-24h
 | filter status == "ERROR"
-| filter matchesPhrase(k8s.cluster.name, "production")
-| filter matchesPhrase(k8s.namespace.name, "ecommerce")
+| filter k8s.cluster.name == "production"
+| filter k8s.namespace.name == "ecommerce"
 | makeTimeseries error_count = count(), by:{k8s.deployment.name, k8s.namespace.name}, interval:1m
 ```
 
@@ -155,7 +156,7 @@ fetch logs, from:-24h
 | Field | Value |
 |-------|-------|
 | **Metric Type** | Counter |
-| **Filter** | `status == "ERROR" AND matchesPhrase(k8s.cluster.name, "production") AND matchesPhrase(k8s.namespace.name, "ecommerce")` |
+| **Filter** | `status == "ERROR" AND k8s.cluster.name == "production" AND k8s.namespace.name == "ecommerce"` |
 | **Dimensions** | `k8s.deployment.name`, `k8s.namespace.name` |
 | **Metric Name** | `log.ecommerce.error_count` |
 

@@ -207,7 +207,7 @@ When Primary Grail Fields don't align with how your organization wants to segmen
 
 - Identified by the prefix `primary_tags.`
 - Example: `primary_tags.stage=prod`, `primary_tags.team=platform`
-- Set via host tags, environment variables (`DT_TAGS`), Kubernetes annotations or central enrichment rules, or OpenPipeline — not host properties (see *Enrichment via Host Tags* below)
+- Set via host tags, environment variables (`DT_TAGS`), Kubernetes annotations or central enrichment rules, or OpenPipeline — not host properties in `hostcustomproperties.conf` (OneAgent 1.345+) (see *Enrichment via Host Tags* below)
 - Propagated across all data points, similar to Primary Grail Fields
 
 > **Kubernetes coverage:** both central enrichment rules and dedicated annotations (`metadata.dynatrace.com/primary_tags.<key>`) reach Kubernetes platform metrics, Kubernetes events and Smartscape Kubernetes entities, so one `primary_tags.*` include scopes K8s metrics, events, logs and spans alike. On the validation tenant on 10/13/2026, 7,377 of 8,617 Kubernetes events in 24 h carried a `primary_tags.*` field, and `dt.kubernetes.container.restarts` split by it. Two documented caveats apply:

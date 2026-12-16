@@ -50,7 +50,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | One pipeline per use case | Name as `{source}-{purpose}` (e.g., `nginx-access-logs`) | Critical |
 | Max 100 pipelines per scope | Consolidate with conditional processors if approaching limit | Recommended |
 | Max 1,000 processors per pipeline (100 in a base pipeline) | Split into multiple pipelines if exceeded | Recommended |
-| Max 10 DQL commands per processor (not on the limits page — verify) | Break into multiple processors if exceeded | Recommended |
+| DQL processor script max 8,192 characters | Break into multiple processors if exceeded | Recommended |
 | Processor order (Processing stage) | Masking → Drop → Parse → Enrich → Transform; bucket assignment and extraction are later, fixed stages | Critical |
 | Name processors descriptively | `{action}-{target}` format (e.g., `mask-credit-cards`, `drop-debug-logs`) | Recommended |
 | Test every processor with sample data | Use OpenPipeline UI "Sample data" field before saving | Critical |
@@ -66,7 +66,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 |----------|---------|----------|
 | Specific routes before general routes | First match wins — compliance routes at highest priority | Critical |
 | Max 100 routes per scope | Combine conditions with AND/OR to stay within limit | Recommended |
-| Max 10 conditions per route (not on the limits page — verify) | Use broader patterns if exceeded | Recommended |
+| Matching condition max 4,096 characters | Use broader patterns if exceeded | Recommended |
 | Route by `log.source` for source-based routing | `log.source == "nginx"` for specific apps | Recommended |
 | Route by `k8s.namespace.name` for environments | `prod` → 35-day bucket, `staging` → 14-day, `dev` → 7-day | Recommended |
 | Do NOT route on post-Processing entity fields | `dt.entity.service`, the Kubernetes and cloud-application entity fields and `dt.source_entity` are added AFTER the Processing stage (full list on the limits page, OPMIG-02) | Critical |
@@ -83,7 +83,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Bucket naming | `<environment>_<purpose>_logs` — 3–100 characters, starting with a letter; lowercase letters, digits, underscores and hyphens only; the name can't be changed later | Recommended |
 | Drop DEBUG/TRACE before storage | Drop processor: `loglevel == "DEBUG" OR loglevel == "TRACE"` — reduction equals your DEBUG/TRACE share; measure it first (OPMIG-03) | Critical |
 | Drop health check logs | `(matchesValue(content, "*/health*") OR matchesValue(content, "*/ready*") OR matchesValue(content, "*/metrics*")) AND NOT (status == "ERROR")` — measure the share first (`contains()` is not enabled in matchers) | Recommended |
-| Extract metrics, then don't store the raw logs | Assign the raw logs **No storage assignment** — a Drop record processor runs before Metric extraction and would leave nothing to extract. 1M requests/day as logs = ~$140/mo; as metrics = ~$1/mo at placeholder rates (99.3% savings) | Recommended |
+| Extract metrics, then don't store the raw logs | Assign the raw logs **No storage assignment** — a Drop record processor runs before Metric extraction and would leave nothing to extract. 1M requests/day as logs = ~$140/mo; as metrics = ~$1/mo at placeholder rates (retained volume 17.5 GB → ~10 MB; the logs' Ingest & Process still applies) | Recommended |
 | Staging/dev short retention | Staging: 14 days. Dev: 7 days. Storage for that data falls with retention (7 of 35 days ≈ 80% less) | Recommended |
 | Review bucket strategy quarterly | Usage trends, retention validation, unused buckets, compliance audit | Recommended |
 
@@ -115,7 +115,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Max 5-7 dimensions per metric | Never use `user_id`, `request_id`, `session_id`, `client_ip` as dimensions | Critical |
 | Keep cardinality below 10,000 series | Bucket high-cardinality fields (e.g., duration → fast/normal/slow) | Critical |
 | Normalize API paths in dimensions | `/api/users/12345` → `/api/users/{id}` | Recommended |
-| Max 10 metric extractions per pipeline (not on the limits page — verify) | Max 5 event extractions, max 3 business event extractions | Recommended |
+| Data from a single record can be extracted in at most five different pipelines | Extraction stops on that record past the threshold; the record is still processed and stored | Recommended |
 
 <a id="security-masking"></a>
 ## 7. Security & Masking
@@ -170,11 +170,11 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | Max record size | Request payload max 10 MB per configuration scope; record max 16 MB after processing — exceeding = rejected/dropped | Critical |
-| Timestamp window | Logs: 72h past for environments created in SaaS 1.348+, 24h for older ones (72h on request). Metrics, Davis events and security events: 1h past. Future timestamps >10 min are **adjusted** to ingest time + 10 min, not dropped (spans and user events excepted) | Critical |
+| Timestamp window | Logs: 72h past for environments created in SaaS 1.348+, 24h for older ones (72h on request). Metrics, Davis events and security events: 1h past. Future timestamps >10 min are **adjusted**, not dropped (spans and user events excepted): to ingest time + 10 min per the OpenPipeline limits page; for logs, the log limits page says such entries *"have their timestamps set to the moment of ingestion"*. Don't rely on either exact value | Critical |
 | Max fields per record | Logs: 5 levels of nested objects, 500 attributes per record, 32 KB per log attribute. 32 values per attribute | Recommended |
 | Rate limits | Log Ingest API: no rate on its API page; retry a `429` with exponential backoff. OTLP: 1,000 req/min. Config API: 100 req/min (OTLP and Config API figures not on the limits page — verify) | Recommended |
 
-> <sub>**Sources:** [Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *Nested objects*: 5 levels; *Number of log attributes*: 500; *"Values per attribute 32 values The maximum number of individual values an attribute can contain"*; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour"*; *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"The request payload size maximum limit is 10 MB per configuration scope."*; [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
+> <sub>**Sources:** [Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits) — *Nested objects*: 5 levels; *Number of log attributes*: 500; *"Values per attribute 32 values The maximum number of individual values an attribute can contain"*; *"There is no ingestion limitation on log entries with future timestamps, but entries with timestamps further than 10 minutes into the future have their timestamps set to the moment of ingestion."*; [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits) — *"Metrics, extracted metrics, Davis events and Security events The ingest time minus 1 hour"*; *"If the timestamp is more than 10 minutes in the future, it's adjusted to the ingest server time plus 10 minutes."*; *"The request payload size maximum limit is 10 MB per configuration scope."*; [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"The log ingestion pipeline now accepts log records with timestamps up to 72 hours in the past, extended from the previous 24-hour limit."*</sub>
 
 ---
 

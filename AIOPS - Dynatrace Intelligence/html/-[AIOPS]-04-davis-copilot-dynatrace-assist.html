@@ -229,8 +229,8 @@ For environments where SVG doesn't render
 <li><strong>Discover troubleshooting guides</strong> — vector-grounded retrieval over remediation content</li>
 </ol>
 <p>The first two are the daily-driver uses. Problem summarization is high-value during incidents. Documentation and troubleshooting retrieval are most useful via MCP from your IDE (covered in AIOPS-06).</p>
-<h3>Agentic Mode, Personalization and QuickStart (SaaS 1.344–1.347)</h3>
-<p>Three releases since this notebook was first written change what Assist does:</p>
+<h3>Agentic Mode, Personalization, Context and Discovery (SaaS 1.344–1.352)</h3>
+<p>Seven releases since this notebook was first written change what Assist does:</p>
 <table>
 <thead>
 <tr>
@@ -255,11 +255,31 @@ For environments where SVG doesn't render
 <td><strong>Assist on QuickStart findings.</strong> <em>&quot;Select Dynatrace Assist on any of the findings to get deep insights and answers.&quot;</em></td>
 <td>A second way into an investigation, from a finding rather than a blank chat. Verify the release has reached your tenant</td>
 </tr>
+<tr>
+<td><strong>SaaS 1.348</strong> (rollout from 10/12/2026)</td>
+<td><strong>Context-aware Assist.</strong> <em>&quot;Dynatrace Assist now has access to the app content you have open next to the chat&quot;</em>; <em>&quot;any personal data in that content is masked and shown as placeholders rather than real values.&quot;</em></td>
+<td>Ask about the dashboard or page you have open without describing it. <em>&quot;Dynatrace Assist now relies on WebSocket for communication with the server&quot;</em>, so check that your network path allows it</td>
+</tr>
+<tr>
+<td><strong>SaaS 1.350</strong> (rollout from 11/04/2026)</td>
+<td><strong>Reads environment configuration and content.</strong> <em>&quot;Assist can now read settings, dashboards, notebooks, segments, lookup tables, and much more&quot;</em></td>
+<td><em>&quot;Access is read-only and respects your existing permissions.&quot;</em> What Assist can see is what the asking user can see</td>
+</tr>
+<tr>
+<td><strong>SaaS 1.351</strong> (rollout from 11/11/2026)</td>
+<td><strong>Dynatrace Intelligence on by default for new environments.</strong> <em>&quot;New Dynatrace environments now come with Dynatrace Intelligence enabled out of the box&quot;</em></td>
+<td>Applies to new environments only. <em>&quot;New environments have PII blocking off by default&quot;</em>: review the PII-blocking setting in §7 before wide use</td>
+</tr>
+<tr>
+<td><strong>SaaS 1.352</strong> (rollout from 12/01/2026)</td>
+<td><strong>Environment Discovery Agent.</strong> <em>&quot;With the new Environment Discovery Agent, Dynatrace Assist can now build a foundational understanding of your Dynatrace environment&quot;</em> and <em>&quot;keeps a summary of your environment up to date on a schedule you choose.&quot;</em></td>
+<td>Fewer setup questions in a new chat. Verify the release has reached your tenant</td>
+</tr>
 </tbody>
 </table>
 <p>The capabilities above remain the baseline: on a tenant that has not reached a release, Assist behaves as described before this table.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-347">What's new in Dynatrace SaaS 1.347 (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">What's new in Dynatrace SaaS 1.344 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-346">What's new in Dynatrace SaaS 1.346 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-347">What's new in Dynatrace SaaS 1.347 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">What's new in Dynatrace SaaS 1.348 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">What's new in Dynatrace SaaS 1.350 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-351">What's new in Dynatrace SaaS 1.351 (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="surfaces"></a></p>
 <h2>2. Where It Surfaces in the Product</h2>

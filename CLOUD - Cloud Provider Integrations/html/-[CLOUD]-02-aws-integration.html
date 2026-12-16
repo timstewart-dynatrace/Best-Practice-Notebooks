@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-02: AWS Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers how to set up and optimize Dynatrace's AWS integration. You will learn about IAM role-based and key-based authentication, which AWS services are supported, how to query AWS entities and metrics, and strategies for managing API costs.</p>
@@ -835,7 +835,7 @@ timeseries {
 <tr>
 <td><strong>Metric selection granularity</strong></td>
 <td>Per-metric / per-statistic control needed</td>
-<td>Namespace-level acceptable for the streamed subset</td>
+<td>Namespace-level selection, with per-metric exclusion, acceptable for the streamed subset</td>
 </tr>
 <tr>
 <td><strong>AWS tag-driven workflows</strong></td>
@@ -1088,7 +1088,7 @@ resource &quot;aws_cloudwatch_metric_stream&quot; &quot;to_dynatrace&quot; {
 <li><strong>CloudWatch → Metrics → Streams → Create metric stream</strong></li>
 <li><strong>Custom setup with Firehose</strong> → enter the Firehose name</li>
 <li><strong>Change output format → OpenTelemetry 1.0</strong></li>
-<li>Metrics scope: <strong>All metrics</strong> or <strong>Select metrics</strong> (namespace-level only)</li>
+<li>Metrics scope: <strong>All metrics</strong>, or <strong>Exclude metrics by metric name</strong> within each selected namespace</li>
 <li>Name and <strong>Create</strong></li>
 </ol>
 <h3>7.5 Post-Setup — Enable the AWS Entities Hub Extension</h3>
@@ -1111,8 +1111,8 @@ resource &quot;aws_cloudwatch_metric_stream&quot; &quot;to_dynatrace&quot; {
 <td>Filter by tag is unavailable for the streamed subset. Workflow: stream high-volume namespaces, keep polling on tag-driven services.</td>
 </tr>
 <tr>
-<td><strong>Namespace-level metric selection only</strong></td>
-<td>All-or-nothing per AWS service in the stream — you cannot exclude individual metrics within a namespace.</td>
+<td><strong>Metric selection is per namespace, with optional per-metric exclusion</strong></td>
+<td>You can exclude individual metrics by name within a namespace; there is no per-statistic control.</td>
 </tr>
 <tr>
 <td><strong>Silent delivery failures</strong></td>
@@ -1137,7 +1137,7 @@ resource &quot;aws_cloudwatch_metric_stream&quot; &quot;to_dynatrace&quot; {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics">Monitor AWS with CloudWatch metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-settings-app">Create AWS connection via Settings (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections">Upgrade from classic to new cloud connections (DT docs)</a> — <em>&quot;Not yet supported by new AWS connections. If you rely on Metric Streams today, keep that classic ingestion path until support ships.&quot;</em> and <em>&quot;Classic entity IDs and classic entity types do not carry over to new Smartscape nodes.&quot;</em>, <a href="https://docs.dynatrace.com/latest/public/metric-and-entity-mapping/aws.json">AWS metric and entity mapping file (DT docs)</a> — classic <code>EC2_INSTANCE</code> → <code>AWS_EC2_INSTANCE</code>, <code>AWS_LAMBDA_FUNCTION</code> → <code>AWS_LAMBDA_FUNCTION</code>. <strong>Derived:</strong> the §7.1 &quot;polling + selective streaming&quot; coexistence pattern synthesizes both pages — no single page recommends this composition by name.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a> — <em>&quot;Exclude metrics by metric name, if you want to manually exclude metrics for each namespace.&quot;</em>, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_MetricStreamFilter.html">MetricStreamFilter (AWS docs)</a> — <em>&quot;The names of the metrics to either include or exclude from the metric stream.&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics">Monitor AWS with CloudWatch metrics (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-settings-app">Create AWS connection via Settings (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections">Upgrade from classic to new cloud connections (DT docs)</a> — <em>&quot;Not yet supported by new AWS connections. If you rely on Metric Streams today, keep that classic ingestion path until support ships.&quot;</em> and <em>&quot;Classic entity IDs and classic entity types do not carry over to new Smartscape nodes.&quot;</em>, <a href="https://docs.dynatrace.com/latest/public/metric-and-entity-mapping/aws.json">AWS metric and entity mapping file (DT docs)</a> — classic <code>EC2_INSTANCE</code> → <code>AWS_EC2_INSTANCE</code>, <code>AWS_LAMBDA_FUNCTION</code> → <code>AWS_LAMBDA_FUNCTION</code>. <strong>Derived:</strong> the §7.1 &quot;polling + selective streaming&quot; coexistence pattern synthesizes both pages — no single page recommends this composition by name.</sub></p>
 </blockquote>
 <p><a id="cost-optimization"></a></p>
 <h2>8. Cost Optimization</h2>

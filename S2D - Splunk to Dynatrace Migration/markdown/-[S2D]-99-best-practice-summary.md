@@ -1,6 +1,6 @@
 # S2D-99: Best Practice Summary
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -107,7 +107,7 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 | 41 | Use Workflows only when: timeframe > 60 min, alert runs few times/day, business-hours only, or is actually a report | Otherwise use Anomaly Detectors | Critical | Alerting |
 | 42 | Specify timeframe explicitly in the DQL query, not from dashboard | `fetch logs, from:now()-7d` in the workflow query itself | Critical | Alerting |
 | 43 | Workflow queries do NOT require `makeTimeseries` output | Use `summarize` to return a single aggregated value | Recommended | Alerting |
-| 44 | Set event timeout in the JavaScript event creation step | `timeout: 15` (minutes) to auto-expire events | Recommended | Alerting |
+| 44 | Set event timeout in the JavaScript event creation step | `timeout` longer than the schedule interval (max 360 minutes) | Recommended | Alerting |
 | 45 | Workflow-posted events: refresh by resending; timeout defaults to 15 minutes, capped at 360 | [Ingest an event (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event): *"Problem-opening events can be refreshed and therefore kept open by sending the same payload again."* *"If not set, 15 is used."* *"capped to a maximum of 360 minutes (6 hours)"* | Critical | Alerting |
 | 46 | Workflow events are NOT correlated by Dynatrace Intelligence | No root-cause analysis or problem grouping | Recommended | Alerting |
 | 47 | Account for workflow license consumption | Every standard workflow is billed per hour it exists, regardless of how often it runs; each execution also consumes Standard Function Calls, and the DQL it executes is billed separately as query consumption | Recommended | Licensing |

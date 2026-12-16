@@ -184,7 +184,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Never leave &gt;20% of volume on the default route</td>
-<td>Target 0% in the default bucket for production environments</td>
+<td>Target 0% on the default route for production environments</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -208,8 +208,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Recommended</td>
 </tr>
 <tr>
-<td>Audit default bucket percentage weekly</td>
-<td><code>countIf(dt.system.bucket == &quot;default_logs&quot;)/count()</code> — CRITICAL if &gt;80%, WARNING if &gt;50%</td>
+<td>Audit default-route share weekly</td>
+<td><code>countIf(iAny(dt.openpipeline.pipelines[] == &quot;logs:default&quot;))/count()</code> — CRITICAL if &gt;80%, WARNING if &gt;50%</td>
 <td>Critical</td>
 </tr>
 <tr>

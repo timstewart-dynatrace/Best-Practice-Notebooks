@@ -1,6 +1,6 @@
 # S2S-05: Step 5 — Execute: Configuration Import and Agent Cutover
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -147,7 +147,7 @@ export DT_TARGET_URL="https://<target-env-id>.live.dynatrace.com"
 export DT_TARGET_TOKEN="dt0c01.xxx..."
 ```
 
-Platform configurations (documents, automations, buckets, segments, SLOs, OpenPipeline) additionally need a platform token or an OAuth client under the environment's `auth` block.
+Platform configurations (documents, automations, buckets, segments, SLOs) additionally need a platform token or an OAuth client under the environment's `auth` block. OpenPipeline configuration is Settings 2.0 objects (**S2S-07**), so the API token or OAuth client covers it.
 
 ### Dry-Run (Offline)
 

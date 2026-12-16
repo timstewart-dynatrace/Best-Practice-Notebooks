@@ -1,6 +1,6 @@
 # SL2DT-09: Cutover, Validation & Decommission
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 12/13/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 9 of 11 | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -34,6 +34,7 @@ The work here is mostly procedural: follow the runbook, execute gates, document 
 | **Dynatrace access** | Full write on all tenants; on-call access for alerts |
 | **Sumo access** | Admin (needed for decommission + data export) |
 | **Prior reading** | All preceding SL2DT notebooks |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:events:read` (`dt.davis.problems`), `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="outputs"></a>
 ## 1. What You'll Produce

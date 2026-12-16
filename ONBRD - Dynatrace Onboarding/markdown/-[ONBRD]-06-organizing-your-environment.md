@@ -1,6 +1,6 @@
 # ONBRD-06: Organizing Your Environment
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/16/2026
 
 ## Tags, Segments, and Naming Conventions
 As your Dynatrace environment grows, organization becomes critical. This notebook covers how to structure your environment with tags, segments, and naming conventions for maintainability and access control.
@@ -61,11 +61,11 @@ DT_TAGS="primary_tags.team=platform primary_tags.environment=production"
 |--------|------------------------|----------------------------------|
 | When applied | After data arrives at platform | At the source, before transmission |
 | Scope | Entity tags only | All signals: metrics, spans, logs, events, entities |
-| Grail integration | Limited | Full — feeds OpenPipeline routing, bucket assignment, permissions |
+| Grail integration | Classic only: auto-tagging rules *"have no effect on Smartscape on Grail and are not used in any Latest Dynatrace app"* | Full — feeds OpenPipeline routing, bucket assignment, permissions |
 | Cost allocation | Not supported | `dt.cost.costcenter`, `dt.cost.product` fields |
 | Security context | Not supported | `dt.security_context` for data governance |
 
-> **See:** [Primary Grail fields and tags enrichment through OneAgent](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment)
+> **See:** [Primary Grail fields and tags enrichment through OneAgent](https://docs.dynatrace.com/docs/ingest-from/dynatrace-oneagent/oneagent-attribute-enrichment), [Classic auto-tagging vs primary Grail tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/foundations/tags-difference-classic)
 
 > **Version Support Policy:** OneAgent and ActiveGate versions are supported for **9 months (Standard)** or **12 months (Enterprise)**. See [Support Policy](https://www.dynatrace.com/company/trust-center/support-policy/). For third-party technologies, *"Dynatrace typically supports technologies and their versions six months longer than the vendor"* (see [OneAgent end-of-support announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-support-news/oneagent)).
 

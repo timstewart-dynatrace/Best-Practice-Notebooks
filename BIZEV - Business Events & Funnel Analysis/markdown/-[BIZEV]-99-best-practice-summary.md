@@ -1,6 +1,6 @@
 # BIZEV-99: Best Practice Summary
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -40,7 +40,7 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | 1 | Use `bizevents` for business transactions | `fetch bizevents` — never use `events` or `logs` for business analytics | Critical | Data Source |
 | 2 | Always populate `event.type` | Set to a reverse-domain string (e.g., `com.myapp.order.completed`) on every event | Critical | Schema |
 | 3 | Always populate `event.provider` | Set to the source application or system name | Critical | Schema |
-| 4 | Carry the business line in a custom field | Add a payload field such as `product_category` (e.g., `ecommerce`, `payments`); `event.category` is an ITIL significance category | Recommended | Schema |
+| 4 | Carry the business line in a custom field | Add a payload field such as `product_category` (e.g., `ecommerce`, `payments`); `event.category` is a documented classification field with two described meanings; keep the business line in its own field | Recommended | Schema |
 | 5 | Include a `user_id` or `session_id` field | Required for funnel analysis and distinct-user conversion rates | Critical | Schema |
 | 6 | Include a numeric `amount` field on transaction events | Store as a number, never as a string — enables `sum()`, `avg()` without casting | Critical | Schema |
 | 7 | Use consistent field types across all events | Keep each field's type the same on every event (a number is never sent as a string). The ingest API stores JSON numbers as double, so declare numeric fields as double, not integer, when you process them | Recommended | Schema |

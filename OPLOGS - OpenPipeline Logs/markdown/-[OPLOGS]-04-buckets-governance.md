@@ -1,6 +1,6 @@
 # OPLOGS-04: Buckets & Data Governance
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/10/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Strategic Storage Management for OpenPipeline Logs
 This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.
@@ -175,40 +175,45 @@ Example (DEBUG logs):
 > <sub>**Sources:** [Log Analytics overview (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics) — *"In the usage-based model, Log - Retain and Log - Query are charged separately"*, [Log Management & Analytics - Retain (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-retain) — *"consumption per day = (volume of uncompressed logs stored in GiB) x (GiB-day price for Retain on your rate card)"*, [Log Management & Analytics - Ingest & Process (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-ingest) — *"It is calculated per gibibyte (GiB)."*</sub>
 
 ```dql
-// Estimate storage by log level
+// Content length by log level
+// Content length (stringLength), not billed or stored volume: on a test tenant about a third of billed Ingest & Process. Scale by your own ratio (billing query in § 6)
 fetch logs, from: now() - 24h
 | fieldsAdd content_bytes = stringLength(content)
 | summarize {
     log_count = count(),
-    total_mb = round(sum(content_bytes) / 1048576.0, decimals: 2),
+    content_mb = round(sum(content_bytes) / 1048576.0, decimals: 2),
     avg_bytes = round(avg(content_bytes), decimals: 0)
   }, by: {loglevel}
-| sort total_mb desc
+| sort content_mb desc
 ```
+
+> **Content length is not billed volume.** `stringLength(content)` leaves out attributes and per-record overhead. On a validation tenant it was about a third of billed Ingest & Process volume (12/15/2026: 3.07 GiB of content against 9.86 GiB billed in 24 hours). Scale by your own ratio from the billing query in § 6 before pricing Retain.
 
 ```dql
 // Retained DEBUG/TRACE volume at 35 vs 7 days (steady state)
+// Content length (stringLength), not billed or stored volume: on a test tenant about a third of billed Ingest & Process. Scale by your own ratio (billing query in § 6)
 // Retain is billed per GiB-day stored; Ingest & Process (per GiB ingested) does not change with retention
 fetch logs, from: now() - 24h
 | filter loglevel == "DEBUG" OR loglevel == "TRACE"
 | fieldsAdd content_bytes = stringLength(content)
-| summarize {daily_mb = sum(content_bytes) / 1048576.0}
-| fieldsAdd daily_ingest_gb = round(daily_mb / 1024, decimals: 2)
-| fieldsAdd stored_35d_gb = round(daily_mb * 35 / 1024, decimals: 2)
-| fieldsAdd stored_7d_gb = round(daily_mb * 7 / 1024, decimals: 2)
-| fieldsAdd retain_gib_days_avoided_per_day = round(daily_mb * (35 - 7) / 1024, decimals: 2)
-| fieldsAdd daily_mb = round(daily_mb, decimals: 2)
+| summarize {daily_content_mb = sum(content_bytes) / 1048576.0}
+| fieldsAdd daily_content_gb = round(daily_content_mb / 1024, decimals: 2)
+| fieldsAdd content_35d_gb = round(daily_content_mb * 35 / 1024, decimals: 2)
+| fieldsAdd content_7d_gb = round(daily_content_mb * 7 / 1024, decimals: 2)
+| fieldsAdd content_gib_days_avoided_per_day = round(daily_content_mb * (35 - 7) / 1024, decimals: 2)
+| fieldsAdd daily_content_mb = round(daily_content_mb, decimals: 2)
 ```
 
 ```dql
 // Retention planning: volume by bucket and loglevel
+// Content length (stringLength), not billed or stored volume: on a test tenant about a third of billed Ingest & Process. Scale by your own ratio (billing query in § 6)
 fetch logs, from: now() - 24h
 | fieldsAdd content_bytes = stringLength(content)
 | summarize {
     log_count = count(),
-    daily_mb = round(sum(content_bytes) / 1048576.0, decimals: 2)
+    daily_content_mb = round(sum(content_bytes) / 1048576.0, decimals: 2)
   }, by: {dt.system.bucket, loglevel}
-| sort dt.system.bucket asc, daily_mb desc
+| sort dt.system.bucket asc, daily_content_mb desc
 ```
 
 <a id="bucket-routing-configuration"></a>
@@ -408,19 +413,20 @@ Stored volume: ~8% lower (Retain); ingest unchanged
 
 ```dql
 // Stored volume per log level: everything at 35 days vs tiered retention
-// delta_gb > 0: less stored; delta_gb < 0: more stored (90-day error retention adds Retain cost)
+// delta_content_gb > 0: less stored; delta_content_gb < 0: more stored (90-day error retention adds Retain cost)
 // Rounding happens only on the outputs, so the products are not distorted
+// Content length (stringLength), not billed or stored volume: on a test tenant about a third of billed Ingest & Process. Scale by your own ratio (billing query in § 6)
 fetch logs, from: now() - 24h
 | fieldsAdd content_bytes = stringLength(content)
-| summarize {daily_gb = sum(content_bytes) / 1073741824.0, log_count = count()}, by: {loglevel}
+| summarize {daily_content_gb = sum(content_bytes) / 1073741824.0, log_count = count()}, by: {loglevel}
 | fieldsAdd tiered_retention_days = if(loglevel == "DEBUG" OR loglevel == "TRACE", 7,
                                     else: if(in(loglevel, {"ERROR", "SEVERE", "CRITICAL", "FATAL", "ALERT", "EMERGENCY"}), 90,
                                     else: 35))
-| fieldsAdd stored_35d_gb = round(daily_gb * 35, decimals: 1)
-| fieldsAdd stored_tiered_gb = round(daily_gb * tiered_retention_days, decimals: 1)
-| fieldsAdd delta_gb = round(daily_gb * (35 - tiered_retention_days), decimals: 1)
-| fieldsAdd daily_gb = round(daily_gb, decimals: 3)
-| sort delta_gb desc
+| fieldsAdd content_35d_gb = round(daily_content_gb * 35, decimals: 1)
+| fieldsAdd content_tiered_gb = round(daily_content_gb * tiered_retention_days, decimals: 1)
+| fieldsAdd delta_content_gb = round(daily_content_gb * (35 - tiered_retention_days), decimals: 1)
+| fieldsAdd daily_content_gb = round(daily_content_gb, decimals: 3)
+| sort delta_content_gb desc
 ```
 
 ```dql
@@ -432,9 +438,9 @@ fetch logs, from: now() - 24h
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {
     log_count = count(),
-    total_mb = round(sum(content_bytes) / 1048576.0, decimals: 2)
+    content_mb = round(sum(content_bytes) / 1048576.0, decimals: 2)
   }, by: {k8s.namespace.name, k8s.workload.name}
-| sort total_mb desc
+| sort content_mb desc
 | limit 20
 ```
 

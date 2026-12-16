@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-01: Business Events Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Business events are purpose-built telemetry that captures meaningful business transactions — purchases, logins, form submissions, API calls — as first-class observability data in Dynatrace Grail. Unlike generic events or logs that focus on infrastructure health, business events (<code>bizevents</code>) tie technical signals directly to business outcomes. This notebook introduces the business events data model, explains how they differ from generic events, and demonstrates the core DQL patterns for exploring business event data.</p>
@@ -236,8 +236,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><code>event.category</code></td>
-<td>Optional significance category (ITIL event management)</td>
-<td><code>Availability</code></td>
+<td>Optional classification; the docs describe it both as an extra business classification (dictionary, <code>bizevents</code>: e.g. <code>checkout</code>) and as an ITIL significance category (OneAgent capture field table)</td>
+<td><code>checkout</code></td>
 </tr>
 <tr>
 <td><code>timestamp</code></td>
@@ -357,7 +357,7 @@ fetch bizevents, from:-24h
 <tr>
 <td><code>event.category</code></td>
 <td>string</td>
-<td>Significance of the event per the ITIL event management standard (e.g., <code>Availability</code>)</td>
+<td>Optional classification; the docs describe it both as an extra business classification (dictionary, <code>bizevents</code>: e.g. <code>checkout</code>) and as an ITIL significance category (OneAgent capture field table)</td>
 </tr>
 <tr>
 <td><code>dt.entity.service</code></td>
@@ -372,7 +372,8 @@ fetch bizevents, from:-24h
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Dictionary:</strong> <code>dt.entity.service</code> (<code>deprecated</code>), <code>dt.smartscape.service</code> (<code>stable</code>), <code>dt.source_entity</code> (<code>deprecated</code>), <code>dt.smartscape_source.id</code> (<code>stable</code>), <code>event.category</code> (<code>stable</code>), read 10/25/2026.</sub></p>
+<p><sub><strong>Dictionary:</strong> <code>dt.entity.service</code> (<code>deprecated</code>), <code>dt.smartscape.service</code> (<code>stable</code>), <code>dt.source_entity</code> (<code>deprecated</code>), <code>dt.smartscape_source.id</code> (<code>stable</code>), read 10/25/2026; <code>event.category</code> (<code>stable</code>, <code>bizevents</code> model), read 12/15/2026.</sub>
+<sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-oneagent">Get business events via OneAgent (DT docs)</a> — <em>&quot;Standard categorization based on the significance of an event according to the ITIL event management standard&quot;</em> and <em>&quot;Optional event.category provides additional classification to help add context, for example, add a stock exchange name such as NASDAQ.&quot;</em></sub></p>
 </blockquote>
 <h3>Custom Payload Fields</h3>
 <p>Business events can carry any number of custom attributes. These are typically defined during instrumentation:</p>

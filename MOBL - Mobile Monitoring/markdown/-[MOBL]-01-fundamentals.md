@@ -1,6 +1,6 @@
 # MOBL-01: Mobile Monitoring Fundamentals
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 1 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -134,7 +134,7 @@ Dynatrace provides native SDKs for all major mobile platforms and cross-platform
 | Platform | SDK | Language | Auto-Instrumentation |
 |----------|-----|----------|---------------------|
 | iOS | Dynatrace iOS Agent | Swift, Objective-C | UIKit (runtime), SwiftUI (build-time `DTSwiftInstrumentor`) |
-| Android | Dynatrace Android Agent | Kotlin, Java | Activities, Fragments, Jetpack Compose (plugin 8.271+) |
+| Android | Dynatrace Android Agent | Kotlin, Java | Activities, Jetpack Compose (plugin 8.271+) |
 | Flutter | dynatrace_flutter_plugin | Dart | Navigation, HTTP |
 | React Native | @dynatrace/react-native-plugin | JavaScript/TypeScript | Navigation, Fetch/XHR |
 | Cordova | @dynatrace/cordova-plugin | JavaScript | WebView-based |

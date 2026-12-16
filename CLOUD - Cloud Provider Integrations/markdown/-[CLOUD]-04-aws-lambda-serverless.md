@@ -1,6 +1,6 @@
 # CLOUD-04: AWS Lambda & Serverless Monitoring
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 4 of 8 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -10,7 +10,7 @@ This notebook covers serverless monitoring with Dynatrace, focusing on AWS Lambd
 
 Sprint 1.337 SaaS introduced **Service Detection v2 (SDv2) for AWS Lambda** in Early Access; the SDv2 configuration docs now describe it as generally available. It is a major upgrade for serverless monitoring:
 
-1. **Unified rules for OTel and OneAgent.** SDv2 detects Lambda functions whether they emit traces via OneAgent (Lambda layer) or via the OpenTelemetry Lambda extension. Sprint 1.337: *"Lambda functions are automatically detected as services and named according to the originating function's name."*
+1. **One ruleset for OTel and OneAgent.** SaaS 1.337: *"a single unified ruleset for both OpenTelemetry and OneAgent instrumentation"*. Lambda functions are detected as services named after the function, whichever path emits the traces. Sprint 1.337: *"Lambda functions are automatically detected as services and named according to the originating function's name."*
 2. **FaaS-specific metrics.** Sprint 1.337 names them by function only:
    - **Invocation count and failure count**
    - **Invocation duration**
@@ -38,7 +38,9 @@ timeseries invocations = sum(dt.service.faas_invoke.count), from:-1h, by:{faas.t
 
 **Status:** *"SDv2 is generally available for AWS Lambda services monitored by OneAgent. This feature is deactivated by default."* It has a prerequisite: *"SDv2 for AWS Lambda services only works when the [Built-in] FaaS name service detection rule is enabled."* Existing Lambda monitoring via OneAgent layer or OTel extension keeps working.
 
-> <sub>**Sources:** [SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — the Early Access introduction and the three metric functions, [Configure SDv2 for OneAgent (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v2/configure-sdv2-for-oneagent) — the GA status and the FaaS-name-rule prerequisite.</sub>
+SDv2 changes service identity: *"Because SDv2 assigns new service IDs, update any alerts and dashboards that reference your existing SDv1 services."*
+
+> <sub>**Sources:** [SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — the Early Access introduction and the three metric functions, [Configure SDv2 for OneAgent (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/service-detection/service-detection-v2/configure-sdv2-for-oneagent) — the GA status, the FaaS-name-rule prerequisite and the new-service-ID warning.</sub>
 
 ---
 

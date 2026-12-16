@@ -19,7 +19,7 @@ Organizing data in Dynatrace Grail using buckets, segments, and security context
 7. [Advanced Permission Patterns](markdown/-[ORGNZ]-07-advanced-permission-patterns.md) — Record and field-level permissions
 8. [Grail Segments](markdown/-[ORGNZ]-08-grail-segments.md) — Logical data filtering with segments
 9. [Enterprise Data Organization Patterns](markdown/-[ORGNZ]-09-enterprise-patterns.md) — Combining buckets, segments, and security context for enterprise governance
-10. [Advanced Segment Definitions](markdown/-[ORGNZ]-10-advanced-segment-definitions.md) — Complex segment filters with multi-include patterns
+10. [Advanced Segment Definitions](markdown/-[ORGNZ]-10-advanced-segment-definitions.md) — Segment filter syntax, include rules, variables, host-group segments, segment permissions and the Filter Segments API
 99. [Best Practice Summary & DQL Reference](markdown/-[ORGNZ]-99-best-practice-summary.md) — Consolidated best practices and validation DQL from the ORGNZ series
 
 ## Usage
