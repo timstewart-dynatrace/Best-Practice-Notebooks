@@ -408,7 +408,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Errors (RED)</td>
-<td>Metric: <code>span.error_count</code>, Sampling aware counter, <code>span.kind == &quot;server&quot;</code> AND <code>isNotNull(endpoint.name)</code> AND <code>http.response.status_code &gt;= 500</code>, dims: <code>dt.service.name</code>, <code>http.route</code>, <code>http.response.status_code</code>, both sampling options enabled</td>
+<td>Metric: <code>span.error_count</code>, Sampling aware counter, <code>span.kind == &quot;server&quot;</code> AND <code>isNotNull(endpoint.name)</code> AND (<code>http.response.status_code &gt;= 500</code> OR <code>span.status_code == &quot;error&quot;</code>), dims: <code>dt.service.name</code>, <code>http.route</code>, <code>http.response.status_code</code>, both sampling options enabled</td>
 <td>Critical</td>
 </tr>
 <tr>

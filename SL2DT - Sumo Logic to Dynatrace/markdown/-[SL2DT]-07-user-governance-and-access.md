@@ -1,6 +1,6 @@
 # SL2DT-07: User Governance & Access
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 12/13/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 7 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -159,11 +159,12 @@ ALLOW storage:logs:read, storage:events:read
   WHERE storage:bucket-name startsWith "custom_logs_prod";
 ALLOW storage:logs:write;
 ALLOW document:documents:read, document:documents:write;
-ALLOW settings:objects:read, settings:objects:write
-  WHERE settings:schemaId = "builtin:monitoring.slo";
+ALLOW slo:slos:read, slo:slos:write;
 ```
 
 > **Storage writes cannot be bucket-scoped (live-verified 07/2026):** `storage:logs:write WHERE storage:bucket-name ...` is rejected with `Invalid condition name`. Grant writes unscoped in a deliberately-assigned policy and route data via OpenPipeline. Wildcard permissions (`storage:*:read`, `ALLOW *`) are also rejected — enumerate.
+
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"slo:slos:write Grants permission to write Service-Level Objectives."*; [Removed settings schemas (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — lists `builtin:monitoring.slo` as *"Service-level objective definitions Replaced by Service-Level Objectives"*.</sub>
 
 #### Pattern 4 — Full admin (limit to platform engineering)
 

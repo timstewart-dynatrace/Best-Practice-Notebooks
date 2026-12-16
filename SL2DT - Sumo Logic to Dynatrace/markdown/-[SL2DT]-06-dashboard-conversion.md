@@ -1,6 +1,6 @@
 # SL2DT-06: Dashboard Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 6 of 11 | **Created:** April 2026 | **Last Updated:** 12/15/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 6 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -101,13 +101,17 @@ Each Sumo panel becomes one DQL section (with `visualization` field) in the note
       "value": "fetch logs, from:-1h | filter sumo.source_category == \"prod/api\" | makeTimeseries c = count(), interval:1m, by:{k8s.workload.name}",
       "timeframe": { "from": "now()-1h", "to": "now()" }
     },
+    "visualization": "lineChart",
     "visualizationSettings": {
       "chartSettings": { "gapPolicy": "connect" }
     }
-  },
-  "visualization": "lineChart"
+  }
 }
 ```
+
+In a notebook document, a DQL section's query and visualization sit inside `state`.
+
+> <sub>**Sources:** [Notebook document structure (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-notebooks) — *"Query and visualization properties are nested inside a `state` object."*</sub>
 
 **Pick the split field by coverage, not by name.** Sumo's `by service` was usually a field your collectors or FERs set, and Dynatrace has no single field that carries it for every log. `service.name` is an OpenTelemetry resource attribute and is empty on most OneAgent-collected logs: on the validation tenant (1 h, 10/14/2026) it was set on 1.3% of logs, `dt.smartscape.service` on 3.6%, `k8s.workload.name` on 41%, and `log.source` on 80%. The example splits by `k8s.workload.name`; for non-Kubernetes sources use `log.source` or `sumo.source_category`. Count `countIf(isNotNull(<field>))` against `count()` on your own logs first — every log without the field lands in one null row.
 

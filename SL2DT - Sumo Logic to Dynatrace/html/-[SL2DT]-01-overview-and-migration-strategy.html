@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-01: Overview &amp; Migration Strategy</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 1 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 1 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this notebook:</strong> establish the strategy, mental model, and vocabulary for migrating from Sumo Logic to Dynatrace. Every decision in the following ten notebooks ladders up to a choice made here.</p>
@@ -164,7 +164,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 </li>
 <li>
-<p><strong>OpenPipeline extraction processor recommended-field suggestions.</strong> When converting Sumo Field Extraction Rules (FERs) to OpenPipeline DPL processors (SL2DT-03), the UI now flags permission-relevant fields and Smartscape identifiers — preventing the most common misconfiguration: promoting sensitive content into a permission-relevant position.</p>
+<p><strong>OpenPipeline extraction processor recommended-field suggestions.</strong> When converting Sumo Field Extraction Rules (FERs) to OpenPipeline DPL processors (SL2DT-03), extraction processors now supply a recommended set of fields to extract, covering permission- and cost-relevant fields, Smartscape identifiers and Grail primary tags, which <em>&quot;helps avoid misconfiguration and exposing sensitive data.&quot;</em></p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">What's new in SaaS 1.337 (DT docs)</a> — <em>&quot;OpenPipeline extraction processors now supply a recommended set of fields to be extracted, which helps avoid misconfiguration and exposing sensitive data.&quot;</em></sub></p>
+</blockquote>
 </li>
 <li>
 <p><strong>Configuration API → Settings v2 acceleration + Platform tokens.</strong> New automation (SL2DT-08) should target Settings v2 paths and use Platform tokens (<code>dt0s16</code>, <code>Authorization: Bearer</code>). Classic <code>dt0c01</code> still works for legacy paths but is not the default for new pipelines.</p>
@@ -460,7 +463,7 @@ For environments where SVG doesn't render
 </ul>
 <p><a id="mvp"></a></p>
 <h2>5. MVP vs Full Fidelity — The Cut-Scope Decision</h2>
-<p>Migrations fail when the scope is &quot;everything in Sumo.&quot; A typical Sumo deployment has 5,000–10,000 dashboards and monitors; audit logs routinely show that 70–80% of them haven't been accessed in 90+ days.</p>
+<p>Migrations fail when the scope is &quot;everything in Sumo.&quot; In community practice, large Sumo estates often hold thousands of dashboards and monitors, and a large share of them have not been opened in months. Measure that share with your own audit-log data before you set the scope.</p>
 <p><strong>The cut-scope decision is a project-plan make-or-break.</strong> Get it wrong in either direction:</p>
 <table>
 <thead>
@@ -500,7 +503,7 @@ For environments where SVG doesn't render
 <p>App teams' first instinct is to copy the <code>&gt; 100</code> threshold from Sumo to Dynatrace. This is wrong in two ways:</p>
 <ol>
 <li><strong>Baseline differs.</strong> Dynatrace's ingest path (OneAgent + OpenPipeline) may produce slightly different metric values than Sumo. 100 in Sumo ≠ 100 in DT.</li>
-<li><strong>Dynatrace Intelligence is better.</strong> For 80%+ of static-threshold monitors, Anomaly Detection produces fewer false positives and catches real anomalies that static thresholds miss.</li>
+<li><strong>Dynatrace Intelligence is better.</strong> In community practice, many static-threshold monitors produce fewer false positives, and catch anomalies a fixed threshold misses, once rebuilt on a learned baseline. Compare alert volume before and after on your own monitors.</li>
 </ol>
 <p><strong>Fix:</strong> SL2DT-05 has a decision framework — &quot;when does static win vs Dynatrace Intelligence.&quot;</p>
 <h3>6.2 <code>_sourceCategory</code> Flat-Mapped to a Single Field</h3>

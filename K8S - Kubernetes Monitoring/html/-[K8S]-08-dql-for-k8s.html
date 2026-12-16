@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-08: DQL Queries for Kubernetes</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 8 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 8 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Advanced Query Patterns for Kubernetes Data</h2>
 <p>This notebook provides a comprehensive reference of DQL queries for Kubernetes monitoring. From basic entity queries to complex performance analysis, these patterns help you extract insights from your Kubernetes data.</p>
@@ -578,13 +578,13 @@ timeseries cpuReq = sum(dt.kubernetes.container.requests_cpu, rollup: avg), from
 </tr>
 <tr>
 <td><code>k8s.event.reason</code></td>
-<td>Field resolves, <strong>null on every record</strong>. Semantic Dictionary 1.350 (09/21/2026) adds <code>k8s.event.reason</code>, <code>k8s.event.type</code> and <code>k8s.event.involved_object.kind</code> to the global field reference, but on the validation tenant (11/11/2026) all three were still null on 6,351 of 6,351 Kubernetes event records over 24 h, while <code>dt.kubernetes.event.reason</code> was set on all of them. Keep querying <code>dt.kubernetes.event.*</code>, and compare the two families (K8S-04 § 5 has the query) before moving a query to the new names.</td>
+<td>Field resolves, <strong>null on every record</strong>. The Semantic Dictionary's Kubernetes field reference lists <code>k8s.event.reason</code>, <code>k8s.event.type</code> and <code>k8s.event.involved_object.kind</code> (<code>experimental</code>), but on the validation tenant (11/11/2026) all three were still null on 6,351 of 6,351 Kubernetes event records over 24 h, while <code>dt.kubernetes.event.reason</code> was set on all of them. Keep querying <code>dt.kubernetes.event.*</code>, and compare the two families (K8S-04 § 5 has the query) before moving a query to the new names.</td>
 </tr>
 </tbody>
 </table>
 <p><strong>The working pair is <code>event.provider == &quot;KUBERNETES_EVENT&quot;</code> plus <code>dt.kubernetes.event.reason</code>.</strong> Companion fields: <code>dt.kubernetes.event.message</code>, <code>.count</code>, <code>.first_seen</code>, <code>.last_seen</code>, <code>.involved_object.kind</code>, <code>.involved_object.name</code>, alongside <code>k8s.cluster.name</code> / <code>k8s.namespace.name</code> / <code>k8s.pod.name</code> / <code>k8s.workload.name</code> / <code>k8s.node.name</code>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-350">Semantic Dictionary changelog 1.350 (DT docs)</a> — <em>Global field reference</em>, change type <em>Added</em>: <code>k8s.event.involved_object.kind</code>, <code>k8s.event.reason</code>, <code>k8s.event.type</code>. Null-rate comparison executed on the validation tenant 11/11/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/fields/k8s">Kubernetes fields — semantic dictionary (DT docs)</a> — lists <code>k8s.event.involved_object.kind</code>, <code>k8s.event.reason</code> and <code>k8s.event.type</code>, each <code>experimental</code>. Null-rate comparison executed on the validation tenant 11/11/2026.</sub></p>
 </blockquote>
 <h3>Log Query Patterns</h3>
 <pre><code class="language-dql">// Error logs by namespace

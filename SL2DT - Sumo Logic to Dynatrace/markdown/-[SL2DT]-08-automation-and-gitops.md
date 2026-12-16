@@ -1,6 +1,6 @@
 # SL2DT-08: Automation & GitOps
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/13/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -228,7 +228,7 @@ The template references `{{ .name }}` and `{{ .prod_bucket }}`. Values that diff
 
 ### Migration Use Case — Bulk Dashboard Import
 
-If you have 2,000 translated dashboards, iterating via Terraform's `dynatrace_document` is slow (one API call per resource, sequential apply). Monaco batches and deploys in parallel — typical 5–10x faster for bulk work.
+If you have 2,000 translated dashboards, iterating via Terraform's `dynatrace_document` is slow (one API call per resource, sequential apply). Monaco batches and deploys in parallel, which in community practice is noticeably faster for bulk work. Time a sample batch in your own pipeline.
 
 <a id="ci"></a>
 ## 5. CI/CD Pipeline Patterns
@@ -426,8 +426,12 @@ def validate_dashboard(dt_config) -> list[str]:
     if not isinstance(tiles, dict) or not isinstance(layouts, dict):
         return problems          # nothing further is checkable
 
+    required = {"data": ("query", "visualization"), "markdown": ("content",),
+                "code": (), "slo": ()}   # docs: "Supported values are data, code, markdown, and slo."
     for tile_id, tile in tiles.items():
-        for key in ("type", "query", "visualization"):
+        if tile.get("type") not in required:
+            problems.append(f"tile {tile_id}: type {tile.get('type')!r} is not data, code, markdown or slo")
+        for key in required.get(tile.get("type"), ()):
             if not tile.get(key):
                 problems.append(f"tile {tile_id}: missing {key}")
         if tile_id not in layouts:
@@ -512,7 +516,7 @@ Critical pattern — every HTTP call must pick the right header:
 
 `dt0s01.` is not an OAuth token: it is the account SCIM token — *"This is an API token. It's used as an authorization method: a valid token allows the user to make changes within the Dynatrace account through SCIM."* The OAuth prefix is `dt0s02`: *"OAuth2 Clients created by users through Account Management to be used with Dynatrace Apps and Account Management API."*
 
-> <sub>**Sources:** [Dynatrace API authentication (DT docs)](https://docs.dynatrace.com/classic/reference/api-basics/api-authentication), [Dashboard document structure (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards) — *"Schema version. Use 21 for new dashboards."*, [Create a document (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post) — *"The document's `name` and `type` must be provided."*</sub>
+> <sub>**Sources:** [Dynatrace API authentication (DT docs)](https://docs.dynatrace.com/classic/reference/api-basics/api-authentication), [Dashboard document structure (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/document-api/document-structure-dashboards) — *"Schema version. Use 21 for new dashboards."*, *"A markdown tile displays static text content formatted with Markdown."*, *"A data tile runs a DQL query and displays the results as a visualization."*, *"Supported values are `data`, `code`, `markdown`, and `slo`."*, [Create a document (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-document-v1/documents-post) — *"The document's `name` and `type` must be provided."*</sub>
 
 Wrong scheme → `401 Unsupported authorization scheme`, even with every scope.
 
@@ -558,9 +562,11 @@ OneAgent installation via Ansible playbook:
 
 ### CloudFormation / AWS
 
-Use the Dynatrace AWS Clouds app (native integration) rather than custom lambdas. Clouds app push path is settled practice — no ActiveGate needed for most AWS metrics.
+Use the Dynatrace AWS Clouds app (native integration) rather than custom lambdas. Per the AWS ingest overview, the new AWS Cloud Platform Monitoring is *"fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment."*
 
-Terraform for AWS role creation:
+> <sub>**Sources:** [Amazon Web Services (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services) — *"The new AWS Cloud Platform Monitoring is fully managed by Dynatrace SaaS—no need to deploy ActiveGate compute resources for metric polling within your AWS environment."*</sub>
+
+Terraform for AWS role creation. Per the AWS connection guide, the monitoring role trusts the Dynatrace account `314146291599`, and its external ID is the `objectId` of the AWS connection you created in Dynatrace:
 
 ```hcl
 resource "aws_iam_role" "dynatrace_monitoring" {
@@ -569,13 +575,15 @@ resource "aws_iam_role" "dynatrace_monitoring" {
     Version = "2012-10-17"
     Statement = [{
       Effect    = "Allow"
-      Principal = { AWS = "arn:aws:iam::509560245411:role/dynatrace-monitoring-role" }
+      Principal = { AWS = "arn:aws:iam::314146291599:root" }
       Action    = "sts:AssumeRole"
       Condition = { StringEquals = { "sts:ExternalId" = var.external_id } }
     }]
   })
 }
 ```
+
+> <sub>**Sources:** [Create an AWS connection via API (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-api) — *"In the Account ID (the originating account, which is the Dynatrace account), set the ID to: 314146291599."*</sub>
 
 ### Azure / GCP
 

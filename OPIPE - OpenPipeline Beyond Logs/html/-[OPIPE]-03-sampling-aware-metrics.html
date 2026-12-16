@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-03: Sampling-Aware Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Extracting Accurate Metrics from Sampled Trace Data</h2>
 <p>When distributed tracing uses sampling (head sampling, tail sampling, or adaptive sampling), only a fraction of spans are stored. Extracting metrics from these sampled spans requires special handling — a naive <code>count()</code> on sampled data gives you a fraction of reality, not the truth.</p>
@@ -485,7 +485,7 @@ fetch spans, from:-1h
 <tr>
 <td><code>span.error_count</code></td>
 <td>Sampling aware counter</td>
-<td><code>span.kind == &quot;server&quot;</code> AND <code>isNotNull(endpoint.name)</code> AND <code>http.response.status_code &gt;= 500</code></td>
+<td><code>span.kind == &quot;server&quot;</code> AND <code>isNotNull(endpoint.name)</code> AND (<code>http.response.status_code &gt;= 500</code> OR <code>span.status_code == &quot;error&quot;</code>)</td>
 <td><code>dt.service.name</code>, <code>http.route</code>, <code>http.response.status_code</code></td>
 <td>Yes — enable both sampling options</td>
 </tr>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-99: Summary &amp; Runbook Index</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 11 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 11 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this notebook:</strong> single-page index for the entire SL2DT series. Use as a reference card during migration work, a hand-off document for incoming teams, and a quick-start for future Sumo-to-Dynatrace engagements.</p>
@@ -500,6 +500,7 @@ fetch logs, from:-1h
 fetch logs, from:-1h
 | filter sumo.source_category == &quot;prod/api&quot;
 | filter status == &quot;ERROR&quot;
+| filter isNotNull(host.name)   // logs with no host.name (e.g. OTLP or API ingest) would otherwise be counted together in one null row
 | summarize c = count(), by:{host.name}
 | sort c desc
 | limit 10

@@ -1,6 +1,6 @@
 # WEBRUM-08: Dashboards and Alerting
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -205,7 +205,7 @@ Operations teams need real-time visibility into errors, performance anomalies, a
 // (characteristics.has_page_summary), so a page-summary filter silently empties them.
 // ttfb.* is the opposite — it lives on page summaries. Select with the stable has_* flags, not
 // characteristics.classifier (corrected 09/28/2026): the docs call classifier "not intended for
-// query usage" and Semantic Dictionary 1.349 removes it from the user-event models (re-listed in SD 1.350, still not for query use).
+// query usage" and lists it as experimental (User events page, Semantic Dictionary 1.353).
 // Real-time error rate — errors per 15 minutes over the last 6 hours
 fetch user.events, from:-6h
 | filter characteristics.has_error == true
@@ -418,7 +418,6 @@ In this notebook, we covered:
 - [Dynatrace RUM Dashboards](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/analyze-and-use)
 - [Metric Events for Alerting](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection-classic/metric-events)
 - [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
-- [Semantic Dictionary changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-349)
 
 ---
 

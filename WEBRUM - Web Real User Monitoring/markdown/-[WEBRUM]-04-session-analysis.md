@@ -1,6 +1,6 @@
 # WEBRUM-04: Session Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 12/13/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -229,9 +229,9 @@ A "bounce" is a session with only one user action — the user loaded one page a
 
 Dynatrace's own definition: *"A session with only one user action or navigation is tagged as bounced."* The queries in this series count a bounce as `user_action_count == 1`, the same rule in WEBRUM-04, -05, -08 and -09. Sessions with zero user actions are kept out of the bounce count and shown separately in the engagement query above. Dynatrace's definition also counts a session whose only activity is a single navigation, so compare the result with the **Bounced Sessions** filter in Users & Sessions on your tenant before treating the two as identical.
 
-Semantic Dictionary 1.352 adds a session field for Dynatrace's rule, `characteristics.is_bounce` (`experimental`): when true, *"the user session contains exactly one user action or standalone navigation"*. It is *"Not available for live sessions"*. On the validation tenant on 12/03/2026 no session carried it (0 of 22,931 sessions over 7 days). Check that it is populated on your tenant before switching to it; until then, `user_action_count == 1` remains the working rule in this series.
+The public Semantic Dictionary (1.353) has a session field for Dynatrace's rule, `characteristics.is_bounce` (`experimental`): when true, *"the user session contains exactly one user action or standalone navigation"*. It is *"Not available for live sessions"*. On the validation tenant on 12/03/2026 no session carried it (0 of 22,931 sessions over 7 days). Check that it is populated on your tenant before switching to it; until then, `user_action_count == 1` remains the working rule in this series.
 
-> <sub>**Sources:** [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-sessions-web) — *"A session with only one user action or navigation is tagged as bounced."*, [Semantic Dictionary 1.352 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-352) — *"Added User session characteristics.is_bounce"*, [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions). **Tenant:** `fetch user.sessions, from:-7d`, `countIf(isNotNull(characteristics.is_bounce))` = 0 of 22,931, run 12/03/2026.</sub>
+> <sub>**Sources:** [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-sessions-web) — *"A session with only one user action or navigation is tagged as bounced."*, [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions) — *"the user session contains exactly one user action or standalone navigation"*, *"Not available for live sessions"*. **Tenant:** `fetch user.sessions, from:-7d`, `countIf(isNotNull(characteristics.is_bounce))` = 0 of 22,931, run 12/03/2026.</sub>
 
 ```dql
 // Bounce rate by application
@@ -352,7 +352,6 @@ In this notebook, we covered:
 - [Define user action and session properties (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/additional-configuration/define-user-action-and-session-properties)
 - [USQL — custom session queries (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data)
 - [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*
-- [Semantic Dictionary changelog 1.349 (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/changelog/version-1-349)
 
 ---
 

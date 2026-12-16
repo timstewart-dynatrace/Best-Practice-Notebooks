@@ -1,6 +1,6 @@
 # SL2DT-01: Overview & Migration Strategy
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 12/06/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -17,7 +17,9 @@ Three sprint-1.337 changes simplify the Sumo Logic → Dynatrace migration:
 1. **Primary fields on AWS Lambda (OneAgent 1.337).** Primary fields set via `DT_TAGS` are now added to logs and spans in AWS Lambda deployments of OneAgent, along with `aws.arn`, `aws.region` and `aws.account.id`. If Sumo collected Lambda logs, that enrichment can come from the agent instead of an OpenPipeline processor. The change is specific to Lambda; it does not change how primary fields reach host-level logs.
 
    > <sub>**Sources:** [What's new in OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-337) — *"are now added to logs and spans in AWS Lambda deployments of OneAgent."*</sub>
-2. **OpenPipeline extraction processor recommended-field suggestions.** When converting Sumo Field Extraction Rules (FERs) to OpenPipeline DPL processors (SL2DT-03), the UI now flags permission-relevant fields and Smartscape identifiers — preventing the most common misconfiguration: promoting sensitive content into a permission-relevant position.
+2. **OpenPipeline extraction processor recommended-field suggestions.** When converting Sumo Field Extraction Rules (FERs) to OpenPipeline DPL processors (SL2DT-03), extraction processors now supply a recommended set of fields to extract, covering permission- and cost-relevant fields, Smartscape identifiers and Grail primary tags, which *"helps avoid misconfiguration and exposing sensitive data."*
+
+   > <sub>**Sources:** [What's new in SaaS 1.337 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-337) — *"OpenPipeline extraction processors now supply a recommended set of fields to be extracted, which helps avoid misconfiguration and exposing sensitive data."*</sub>
 3. **Configuration API → Settings v2 acceleration + Platform tokens.** New automation (SL2DT-08) should target Settings v2 paths and use Platform tokens (`dt0s16`, `Authorization: Bearer`). Classic `dt0c01` still works for legacy paths but is not the default for new pipelines.
 
 These changes reinforce — they don't change — the Gen3-first migration baseline documented in this series.
@@ -154,7 +156,7 @@ Ownership matters. App teams see monitor conversion as "more work without new va
 <a id="mvp"></a>
 ## 5. MVP vs Full Fidelity — The Cut-Scope Decision
 
-Migrations fail when the scope is "everything in Sumo." A typical Sumo deployment has 5,000–10,000 dashboards and monitors; audit logs routinely show that 70–80% of them haven't been accessed in 90+ days.
+Migrations fail when the scope is "everything in Sumo." In community practice, large Sumo estates often hold thousands of dashboards and monitors, and a large share of them have not been opened in months. Measure that share with your own audit-log data before you set the scope.
 
 **The cut-scope decision is a project-plan make-or-break.** Get it wrong in either direction:
 
@@ -186,7 +188,7 @@ Six anti-patterns recur in every Sumo-to-Dynatrace migration. Watch for them fro
 App teams' first instinct is to copy the `> 100` threshold from Sumo to Dynatrace. This is wrong in two ways:
 
 1. **Baseline differs.** Dynatrace's ingest path (OneAgent + OpenPipeline) may produce slightly different metric values than Sumo. 100 in Sumo ≠ 100 in DT.
-2. **Dynatrace Intelligence is better.** For 80%+ of static-threshold monitors, Anomaly Detection produces fewer false positives and catches real anomalies that static thresholds miss.
+2. **Dynatrace Intelligence is better.** In community practice, many static-threshold monitors produce fewer false positives, and catch anomalies a fixed threshold misses, once rebuilt on a learned baseline. Compare alert volume before and after on your own monitors.
 
 **Fix:** SL2DT-05 has a decision framework — "when does static win vs Dynatrace Intelligence."
 

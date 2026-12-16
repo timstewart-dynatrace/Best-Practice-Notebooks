@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-03: Log Ingest Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> stand up Dynatrace ingest that produces parity with (or improvement over) the Sumo collector footprint. Design Grail buckets, deploy OneAgent + OTel + OpenPipeline pipelines, convert every Field Extraction Rule into an OpenPipeline processor.</p>
@@ -187,7 +187,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Dynatrace tenant</strong></td>
-<td>Gen3 SaaS, Platform Token with <code>storage:buckets:write</code> and <code>settings:objects:write</code> scopes (OpenPipeline pipelines, ingest sources and routing are Settings 2.0 objects). Changing <strong>routing</strong> needs <code>settings:objects:write</code> on <code>builtin:openpipeline.logs.routing</code>, which covers every route in the scope — see §2</td>
+<td>Gen3 SaaS, Platform Token with <code>storage:buckets:read</code>, <code>storage:logs:write</code> and <code>settings:objects:write</code> scopes (OpenPipeline pipelines, ingest sources and routing are Settings 2.0 objects). Changing <strong>routing</strong> needs <code>settings:objects:write</code> on <code>builtin:openpipeline.logs.routing</code>, which covers every route in the scope — see §2</td>
 </tr>
 <tr>
 <td><strong>Prior reading</strong></td>
@@ -241,7 +241,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>This step uses two distinct credential types — they are <strong>not interchangeable</strong>, and mixing them up is a common source of &quot;permission denied&quot; confusion during ingest setup.</p>
 <h3>Platform Token — query/runtime API calls</h3>
 <p>Platform Token (prefix <code>dt0s16.</code>) with these scopes, for runtime/query-time API calls (bucket read/write of data, log/settings read/write, OpenPipeline configuration through the Settings API):</p>
-<pre><code class="language-text">storage:buckets:read, storage:buckets:write
+<pre><code class="language-text">storage:buckets:read
 storage:logs:read, storage:logs:write
 storage:entities:read   (entityName() host lookup in §5)
 settings:objects:read, settings:objects:write   (includes OpenPipeline pipelines, ingest sources, routing)

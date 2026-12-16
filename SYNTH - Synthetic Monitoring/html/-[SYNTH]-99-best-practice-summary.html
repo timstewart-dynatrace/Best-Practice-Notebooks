@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the SYNTH series (notebooks 01-06) into a single reference of recommended starting settings. Each practice gives a concrete setting or value to start from, its priority level, and category; adjust it to your environment. Use this as a checklist when deploying or auditing Dynatrace synthetic monitoring.</p>
@@ -711,7 +711,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Critical</td>
 </tr>
 <tr>
-<td>Take Web Vitals targets (LCP, FCP, CLS) from RUM, not synthetic</td>
+<td>Take Web Vitals targets (LCP, INP, CLS) from RUM, not synthetic</td>
 <td>Synthetic browser monitors expose availability and step/total duration, not Web Vitals keys — until SaaS 1.352 (staged tenant rollout from 12/01/2026; verify it has reached your tenant) adds Core Web Vitals keys for browser monitors on the new JS agent. See SYNTH-02 and the WEBRUM series</td>
 <td>Recommended</td>
 </tr>
@@ -723,7 +723,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;For browser monitors that use the new JS agent, Dynatrace now writes Core Web Vitals metrics to Grail&quot;</em>; <a href="https://web.dev/articles/vitals">Web Vitals (web.dev)</a> — <em>&quot;The current set focuses on three aspects of the user experience&quot;</em> (LCP, INP, CLS).</sub></p>
 </blockquote>
 <p><a id="alerting-configuration"></a></p>
 <h2>11. Alerting Configuration</h2>

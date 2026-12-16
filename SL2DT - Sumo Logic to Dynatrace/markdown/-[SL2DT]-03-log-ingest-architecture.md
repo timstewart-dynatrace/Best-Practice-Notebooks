@@ -1,6 +1,6 @@
 # SL2DT-03: Log Ingest Architecture
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 12/13/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -33,7 +33,7 @@ This step is gating. Downstream monitors (SL2DT-05), dashboards (SL2DT-06), and 
 | Requirement | Details |
 |-------------|---------|
 | **Audience** | Platform engineering + ingest team |
-| **Dynatrace tenant** | Gen3 SaaS, Platform Token with `storage:buckets:write` and `settings:objects:write` scopes (OpenPipeline pipelines, ingest sources and routing are Settings 2.0 objects). Changing **routing** needs `settings:objects:write` on `builtin:openpipeline.logs.routing`, which covers every route in the scope — see §2 |
+| **Dynatrace tenant** | Gen3 SaaS, Platform Token with `storage:buckets:read`, `storage:logs:write` and `settings:objects:write` scopes (OpenPipeline pipelines, ingest sources and routing are Settings 2.0 objects). Changing **routing** needs `settings:objects:write` on `builtin:openpipeline.logs.routing`, which covers every route in the scope — see §2 |
 | **Prior reading** | SL2DT-02 (taxonomy map + collector inventory + FER inventory); OPMIG-01 (OpenPipeline fundamentals); K8S-01 (if K8s sources) |
 | **Tools** | Terraform + Monaco for config-as-code (recommended); kubectl for K8s; cURL for Platform Token validation |
 
@@ -61,7 +61,7 @@ This step uses two distinct credential types — they are **not interchangeable*
 Platform Token (prefix `dt0s16.`) with these scopes, for runtime/query-time API calls (bucket read/write of data, log/settings read/write, OpenPipeline configuration through the Settings API):
 
 ```text
-storage:buckets:read, storage:buckets:write
+storage:buckets:read
 storage:logs:read, storage:logs:write
 storage:entities:read   (entityName() host lookup in §5)
 settings:objects:read, settings:objects:write   (includes OpenPipeline pipelines, ingest sources, routing)

@@ -1,6 +1,6 @@
 # OPIPE-03: Sampling-Aware Metrics
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/08/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Extracting Accurate Metrics from Sampled Trace Data
 
@@ -235,7 +235,7 @@ Metric extraction from spans is configured in the **Spans scope** of OpenPipelin
 | Metric Key | Processor | Condition | Dimensions | Sampling-Aware |
 |-----------|-------------|-----------|------------|----------------|
 | `span.request_count` | Sampling aware counter | `span.kind == "server"` AND `isNotNull(endpoint.name)` | `dt.service.name`, `http.route` | Yes — enable both sampling options |
-| `span.error_count` | Sampling aware counter | `span.kind == "server"` AND `isNotNull(endpoint.name)` AND `http.response.status_code >= 500` | `dt.service.name`, `http.route`, `http.response.status_code` | Yes — enable both sampling options |
+| `span.error_count` | Sampling aware counter | `span.kind == "server"` AND `isNotNull(endpoint.name)` AND (`http.response.status_code >= 500` OR `span.status_code == "error"`) | `dt.service.name`, `http.route`, `http.response.status_code` | Yes — enable both sampling options |
 | `span.duration` | Sampling aware histogram | `span.kind == "server"` AND `isNotNull(endpoint.name)` | `dt.service.name`, `http.route` | Yes (Measurement: Duration) |
 
 Selecting **Duration** as the measurement turns on the sampling options for you: per the docs, *"Duration pre-sets field extraction to the span duration and enables all sampling options automatically."* Percentiles from sampled spans stay representative either way; what the sampling-aware variant adds is correct extrapolated counts and sums.

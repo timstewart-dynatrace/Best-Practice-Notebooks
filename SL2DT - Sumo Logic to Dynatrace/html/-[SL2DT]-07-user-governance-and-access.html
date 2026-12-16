@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-07: User Governance &amp; Access</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 7 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 7 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> translate Sumo's RBAC model (roles + search filters + capabilities) into Dynatrace Platform IAM (groups + policies + bucket scoping). Do not defer this work — IAM decisions are made in Wave 1 of the migration, not at the end.</p>
@@ -347,11 +347,13 @@ ALLOW storage:logs:read, storage:events:read
   WHERE storage:bucket-name startsWith &quot;custom_logs_prod&quot;;
 ALLOW storage:logs:write;
 ALLOW document:documents:read, document:documents:write;
-ALLOW settings:objects:read, settings:objects:write
-  WHERE settings:schemaId = &quot;builtin:monitoring.slo&quot;;
+ALLOW slo:slos:read, slo:slos:write;
 </code></pre>
 <blockquote>
 <p><strong>Storage writes cannot be bucket-scoped (live-verified 07/2026):</strong> <code>storage:logs:write WHERE storage:bucket-name ...</code> is rejected with <code>Invalid condition name</code>. Grant writes unscoped in a deliberately-assigned policy and route data via OpenPipeline. Wildcard permissions (<code>storage:*:read</code>, <code>ALLOW *</code>) are also rejected — enumerate.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;slo:slos:write Grants permission to write Service-Level Objectives.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Removed settings schemas (DT docs)</a> — lists <code>builtin:monitoring.slo</code> as <em>&quot;Service-level objective definitions Replaced by Service-Level Objectives&quot;</em>.</sub></p>
 </blockquote>
 <h4>Pattern 4 — Full admin (limit to platform engineering)</h4>
 <p>Do not author a wildcard policy (<code>ALLOW *</code> is rejected by the API). Bind the built-in <strong>Admin User</strong> managed policy — or, for a classic-parity custom grant, combine <code>environment:roles:viewer</code> + <code>environment:roles:manage-settings</code> with enumerated storage/settings permissions.</p>

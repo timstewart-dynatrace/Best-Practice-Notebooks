@@ -1,6 +1,6 @@
 # SL2DT-99: Summary & Runbook Index
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 11 of 11 | **Created:** April 2026 | **Last Updated:** 12/15/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 11 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -152,6 +152,7 @@ fetch logs, from:-1h
 fetch logs, from:-1h
 | filter sumo.source_category == "prod/api"
 | filter status == "ERROR"
+| filter isNotNull(host.name)   // logs with no host.name (e.g. OTLP or API ingest) would otherwise be counted together in one null row
 | summarize c = count(), by:{host.name}
 | sort c desc
 | limit 10
