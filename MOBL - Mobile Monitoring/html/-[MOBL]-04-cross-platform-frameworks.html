@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-04: Cross-Platform Frameworks</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Cross-platform frameworks like Flutter and React Native let teams ship to iOS and Android from a single codebase. Dynatrace provides dedicated plugins for these frameworks that bridge into the native mobile SDKs, giving you auto-instrumentation, crash reporting, and custom action tracking without writing platform-specific monitoring code. (Session Replay for Flutter and React Native is available as a preview on Latest Dynatrace with DPS licensing; it is not available for Cordova, Xamarin or .NET MAUI -- see MOBL-08.)</p>
@@ -526,6 +526,12 @@ fetch user.events, from:-1h
 <pre><code class="language-bash">cordova plugin add @dynatrace/cordova-plugin --save
 </code></pre>
 <p>Configuration is managed through a <code>dynatrace.config.js</code> file similar to the React Native approach. The plugin instruments <code>XMLHttpRequest</code>, <code>fetch</code>, and page transitions within the WebView.</p>
+<blockquote>
+<p><strong>Hybrid apps on RUM on Grail (OneAgent for Mobile 8.353, rollout start December 15, 2026).</strong> Starting with Mobile Agent 8.353 and RUM JavaScript 1.353.2, RUM on Grail supports Cordova, Ionic and Capacitor apps, and native apps that use a WebView. Verify that both versions have reached your app and tenant before relying on it.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353">What's new in OneAgent for Mobile 8.353 (DT docs)</a> — <em>&quot;Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView.&quot;</em></sub></p>
+</blockquote>
 <h3>Xamarin (end of support)</h3>
 <p>Dynatrace <strong>deprecated</strong> its Xamarin NuGet package (<code>Dynatrace.OneAgent.Xamarin</code>) in May 2024, following Microsoft's end of support for the Xamarin SDKs, and <strong>ended support in May 2025</strong>. Existing Xamarin apps should be migrated to .NET and the Dynatrace .NET MAUI package.</p>
 <h3>.NET MAUI</h3>

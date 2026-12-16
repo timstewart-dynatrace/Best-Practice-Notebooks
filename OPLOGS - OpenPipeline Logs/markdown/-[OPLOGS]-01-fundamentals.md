@@ -1,6 +1,6 @@
 # OPLOGS-01: OpenPipeline Fundamentals
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/16/2026
 
 ## Understanding the Unified Data Ingestion Framework
 This notebook introduces OpenPipeline, Dynatrace's unified data processing framework for logs, traces, metrics, and events.
@@ -173,7 +173,9 @@ Logs sent directly via the Dynatrace API:
 - Cloud provider logs (AWS, Azure, GCP)
 
 #### Delivery reliability
-The Log Ingest API acknowledges accepted data with **HTTP 204 No Content** (empty body). When a request fails on a *retryable* response code (each endpoint documents which codes are retryable), the **client is responsible for retrying with exponential backoff** — Dynatrace does not retry on the sender's behalf. When you send through an Environment ActiveGate endpoint, the ActiveGate buffers ingested data to an on-disk queue (default **300 MB**, configured by `disk_queue_max_size_mb`; location by `disk_queue_path`) and forwards it to Dynatrace in batches; when that queue fills, the API returns **`503 Usable space limit reached`** as a back-pressure signal — increase `disk_queue_max_size_mb` if this recurs under normal load. Cloud-forwarder integrations (e.g. Amazon Data Firehose) implement their own buffering and smart-retry against the OpenPipeline endpoint.
+The Log Ingest API acknowledges accepted data with **HTTP 204 No Content** (empty body). When a request fails on a *retryable* response code (each endpoint documents which codes are retryable), the **client is responsible for retrying with exponential backoff** — Dynatrace does not retry on the sender's behalf. When you send through an Environment ActiveGate endpoint, the ActiveGate buffers ingested data to an on-disk queue (default **300 MB**, configured by `disk_queue_max_size_mb`; location by `disk_queue_path`) and forwards it to Dynatrace in batches; when that queue fills, the API returns **`503 Usable space limit reached`** as a back-pressure signal — increase `disk_queue_max_size_mb` if this recurs under normal load. Cloud forwarders retry on their own side. Amazon Data Firehose, for example, retries a failing HTTP endpoint destination: *"It keeps retrying until the retry duration expires. After that, Amazon Data Firehose considers it a data delivery failure and backs up the data to your Amazon S3 bucket."*
+
+> <sub>**Sources:** [Handle data delivery failures (AWS docs)](https://docs.aws.amazon.com/firehose/latest/dev/retry.html)</sub>
 
 ### OTLP (`/api/v2/otlp/v1/logs`)
 OpenTelemetry Protocol logs:

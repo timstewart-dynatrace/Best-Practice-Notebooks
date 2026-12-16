@@ -1,6 +1,6 @@
 # MZ2POL-03: Assessment and Migration Planning
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 4 of 17 | **Created:** December 2025 | **Last Updated:** 12/09/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 4 of 17 | **Created:** December 2025 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -322,7 +322,7 @@ Before migrating, identify all MZ dependencies. This checklist names the categor
 
 In this notebook, you:
 
-1. **Inventoried** all Management Zones with DQL queries
+1. **Inventoried** all Management Zones (Settings or the MZ2POL-00 SDK analysis tool) and approximated their entity distribution with DQL
 2. **Classified** MZs by pattern (team, environment, region, etc.)
 3. **Created** migration mapping templates
 4. **Planned** security context strategy

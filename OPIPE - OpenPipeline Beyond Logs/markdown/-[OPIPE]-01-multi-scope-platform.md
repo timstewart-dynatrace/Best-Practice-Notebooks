@@ -1,6 +1,6 @@
 # OPIPE-01: OpenPipeline as a Multi-Scope Platform
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Beyond Logs: Processing Spans, Metrics, and Events at Ingestion
 
@@ -282,10 +282,15 @@ fetch logs, from:-1h
 
 ```dql
 // Check: How many distinct pipelines are processing your logs?
+// dt.openpipeline.pipelines is an array (the pipelines a record passed through), so
+// countDistinct on it would count distinct pipeline paths. Flatten the arrays first
+// to count each pipeline once.
 fetch logs, from:-1h
-| summarize pipeline_count = countDistinct(dt.openpipeline.pipelines),
+| summarize pipeline_ids = arrayDistinct(arrayFlatten(collectDistinct(dt.openpipeline.pipelines))),
     bucket_count = countDistinct(dt.system.bucket),
     source_count = countDistinct(dt.openpipeline.source)
+| fieldsAdd pipeline_count = coalesce(arraySize(arrayRemoveNulls(pipeline_ids)), 0)
+| fieldsRemove pipeline_ids
 | fieldsAdd assessment = if(pipeline_count <= 1, then: "CRITICAL: All logs go through one pipeline",
     else: if(pipeline_count < 3, then: "WARNING: Very few pipelines configured",
     else: "OK: Multiple pipelines configured"))

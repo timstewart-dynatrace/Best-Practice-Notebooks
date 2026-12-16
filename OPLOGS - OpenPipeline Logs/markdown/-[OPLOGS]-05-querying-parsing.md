@@ -1,6 +1,6 @@
 # OPLOGS-05: Querying & Parsing Logs
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/13/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/16/2026
 
 ## DQL Fundamentals and DPL Pattern Matching
 This notebook covers DQL query syntax, filtering, string matching, and DPL (Dynatrace Pattern Language) for extracting structured data from logs.
@@ -317,6 +317,18 @@ fetch logs, from: now() - 1h
 <a id="working-with-json-logs"></a>
 ## 6. Working with JSON Logs
 Many applications emit JSON-formatted logs. DQL provides tools to work with JSON content.
+
+**Shorter form (SaaS 1.347+):** the `jsonExtract` command *"Parses a JSON string and extracts the root-level keys of the JSON object to root-level record fields."* It needs a fixed field list, so put a `fields` command in front of it; without one the query fails with `COMMAND_REQUIRES_FIXED_INPUT_SCHEMA`. *"Existing fields in the record are never removed or overwritten."* The `parse content, "JSON:json_data"` cells below keep working, including on a tenant that SaaS 1.347 (rollout started September 16, 2026) has not reached yet.
+
+```dql
+fetch logs, from: now() - 1h
+| filter startsWith(content, "{")
+| fields timestamp, content
+| jsonExtract content
+| limit 10
+```
+
+> <sub>**Sources:** [DQL extraction commands (DT docs)](https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/extraction-and-parsing-commands) — *"When using the jsonExtract command in DQL queries, all fields in the input stream must be known at query planning time."*; [SaaS 1.347 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-347) — *"The new jsonExtract command in DQL enables you to parse JSON strings and automatically extract root-level keys as record fields."* **Tenant check:** the query above, and the same query without `fields`, run on a live tenant on 12/16/2026.</sub>
 
 ```dql
 // Find JSON-formatted logs

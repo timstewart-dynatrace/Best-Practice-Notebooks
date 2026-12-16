@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-01: OpenPipeline Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Understanding the Unified Data Ingestion Framework</h2>
 <p>This notebook introduces OpenPipeline, Dynatrace's unified data processing framework for logs, traces, metrics, and events.</p>
@@ -386,7 +386,10 @@ fetch logs, from: now() - 1h
 <li>Cloud provider logs (AWS, Azure, GCP)</li>
 </ul>
 <h4>Delivery reliability</h4>
-<p>The Log Ingest API acknowledges accepted data with <strong>HTTP 204 No Content</strong> (empty body). When a request fails on a <em>retryable</em> response code (each endpoint documents which codes are retryable), the <strong>client is responsible for retrying with exponential backoff</strong> — Dynatrace does not retry on the sender's behalf. When you send through an Environment ActiveGate endpoint, the ActiveGate buffers ingested data to an on-disk queue (default <strong>300 MB</strong>, configured by <code>disk_queue_max_size_mb</code>; location by <code>disk_queue_path</code>) and forwards it to Dynatrace in batches; when that queue fills, the API returns <strong><code>503 Usable space limit reached</code></strong> as a back-pressure signal — increase <code>disk_queue_max_size_mb</code> if this recurs under normal load. Cloud-forwarder integrations (e.g. Amazon Data Firehose) implement their own buffering and smart-retry against the OpenPipeline endpoint.</p>
+<p>The Log Ingest API acknowledges accepted data with <strong>HTTP 204 No Content</strong> (empty body). When a request fails on a <em>retryable</em> response code (each endpoint documents which codes are retryable), the <strong>client is responsible for retrying with exponential backoff</strong> — Dynatrace does not retry on the sender's behalf. When you send through an Environment ActiveGate endpoint, the ActiveGate buffers ingested data to an on-disk queue (default <strong>300 MB</strong>, configured by <code>disk_queue_max_size_mb</code>; location by <code>disk_queue_path</code>) and forwards it to Dynatrace in batches; when that queue fills, the API returns <strong><code>503 Usable space limit reached</code></strong> as a back-pressure signal — increase <code>disk_queue_max_size_mb</code> if this recurs under normal load. Cloud forwarders retry on their own side. Amazon Data Firehose, for example, retries a failing HTTP endpoint destination: <em>&quot;It keeps retrying until the retry duration expires. After that, Amazon Data Firehose considers it a data delivery failure and backs up the data to your Amazon S3 bucket.&quot;</em></p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.aws.amazon.com/firehose/latest/dev/retry.html">Handle data delivery failures (AWS docs)</a></sub></p>
+</blockquote>
 <h3>OTLP (<code>/api/v2/otlp/v1/logs</code>)</h3>
 <p>OpenTelemetry Protocol logs:</p>
 <ul>

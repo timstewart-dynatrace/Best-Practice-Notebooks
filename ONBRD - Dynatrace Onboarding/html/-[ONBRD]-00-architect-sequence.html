@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-00: Architect's Sequence &amp; Dependency Runbook</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 00 — Architect's Sequence &amp; Dependency Runbook | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 00 — Architect's Sequence &amp; Dependency Runbook | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Sequence-and-dependency runbook for an architect or experienced tenant lead onboarding a new Dynatrace tenant in 2026. Assumes you have onboarded a tenant before — this is order, dependencies, decisions, not a GUI tour.</p>
@@ -248,7 +248,7 @@ For environments where SVG doesn't render
 <ul>
 <li><strong>Decision:</strong> Need ActiveGate? Needed when hosts have no direct egress, for private synthetic locations, remote extensions, Kubernetes monitoring and classic AWS / Azure polling; otherwise routing OneAgent traffic through an ActiveGate is a trade-off against going direct (see the decision table and the routing trade-offs in <strong>ONBRD-03: Deploying ActiveGate</strong> § 2). Defer if every host can reach your environment and nothing else needs one.</li>
 <li><strong>Depends on:</strong> Step 02 (Platform Token to register AG).</li>
-<li><strong>2026 specifics:</strong> Disk at least 8 GB, about 12.5 GB on an ActiveGate that runs extensions (sizing depth in <strong>ONBRD-03</strong> and <strong>FAQ-10: How Do I Size and Scale ActiveGates?</strong>); 2–3 AGs per zone for load distribution + failover.</li>
+<li><strong>2026 specifics:</strong> Disk at least 8 GB, about 12.5 GB on an ActiveGate that runs extensions (sizing depth in <strong>ONBRD-03</strong> and <strong>FAQ-10: How Do I Size and Scale ActiveGates?</strong>); at least 2 AGs per zone, so one can take over while the other is down (2–3 for load distribution in community practice; <strong>ONBRD-03</strong> § 3).</li>
 <li><strong>Output:</strong> at least one AG registered; cluster connectivity verified; AG visible in <strong>Fleet Management</strong> (or via <code>smartscapeNodes &quot;ACTIVEGATE&quot;</code>).</li>
 <li><strong>Deep dive:</strong> CLOUD series for AG-routed cloud integrations; AUTOM series for AG config-as-code.</li>
 </ul>
