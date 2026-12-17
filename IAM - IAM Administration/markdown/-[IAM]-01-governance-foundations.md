@@ -1,6 +1,6 @@
 # IAM-01: IAM Governance Foundations
 
-> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/13/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 1 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
 
 ## Building a Strong Foundation for Identity Management
 Effective IAM governance is the cornerstone of enterprise security. This notebook establishes the framework for managing identities, groups, policies, and access controls in Dynatrace's Gen3 IAM system.
@@ -78,15 +78,12 @@ The Gen3 model provides several advantages over legacy Management Zones:
 ## 2. The ABAC Model
 Attribute-Based Access Control (ABAC) evaluates access requests based on attributes rather than static role assignments.
 
-![IAM Governance Framework](images/01-iam-governance-framework.png)
-<!-- MARKDOWN_TABLE_ALTERNATIVE
 | Layer | Component | Function |
 |-------|-----------|----------|
 | Identity | Users, Groups | Who is requesting access |
 | Policy | Permissions | What actions are allowed |
 | Boundary | Conditions | Narrows the permissions of the policy binding it is attached to |
 | Data view | Segments | Filters what a user chooses to view — never restricts access |
--->
 
 ### How Access is Evaluated
 
@@ -102,12 +99,12 @@ Access is granted only if a policy allows the action — and, where a boundary i
 
 ### Policy Statement Structure
 
-```
+```text
 ALLOW <service>:<resource>:<action> [WHERE <condition>];
 ```
 
 Example:
-```
+```text
 ALLOW storage:buckets:read;
 ALLOW storage:logs:read WHERE storage:dt.security_context = "team-a";
 ```
@@ -141,6 +138,19 @@ Effective IAM governance requires clear ownership and accountability. Define the
 | **Environment Administrator** | Manage environment-specific settings and integrations | Platform Team |
 | **Security Auditor** | Review access logs, compliance reporting | Security/Compliance |
 | **Group Owner** | Manage membership of specific groups | Application Teams |
+
+![IAM Governance Framework](images/01-iam-governance-framework.png)
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Part | Content |
+|------|---------|
+| CISO / Security Lead | Policy approval; compliance oversight; break-glass approval |
+| IAM Administrator | Group/policy management; access provisioning; audit reviews |
+| Team Lead / Manager | Access requests; team member approval; periodic review sign-off |
+| Request and escalation flow | User request → manager approval → IAM admin provision → access granted; escalate to CISO if denied |
+| Access tiers (example SLAs) | Standard access: 24-48 hours; privileged access: 3-5 business days; emergency access: immediate (with approval) |
+-->
+
+The figure shows one example of how these roles map to people; the SLAs are examples to adapt, not Dynatrace requirements.
 
 ### Separation of Duties
 
@@ -193,10 +203,10 @@ Environment access is granted by binding policies — Dynatrace's default polici
 
 ### Best Practice: Least Privilege
 
-```
-Account Level → Minimal, highly restricted
-Environment Level → Scoped to team/function need
-```
+| Level | Access |
+|-------|--------|
+| Account level | Minimal, highly restricted |
+| Environment level | Scoped to team/function need |
 
 **Example Structure:**
 
@@ -230,10 +240,10 @@ A single team controls all IAM operations.
 - Smaller deployments (< 500 users)
 
 **Implementation:**
-```
-Central IAM Team → All policy/group/boundary management
-App Teams → Request access via tickets
-```
+| Who | Responsibility |
+|-----|----------------|
+| Central IAM team | All policy/group/boundary management |
+| App teams | Request access via tickets |
 
 ### Federated Model
 
@@ -250,11 +260,11 @@ Distributed ownership with central oversight.
 - DevOps/platform engineering models
 
 **Implementation:**
-```
-Central IAM Team → Policies, standards, audit
-Group Owners → Group membership management
-Environment Owners → Environment-specific boundaries
-```
+| Who | Responsibility |
+|-----|----------------|
+| Central IAM team | Policies, standards, audit |
+| Group owners | Group membership management |
+| Environment owners | Environment-specific boundaries |
 
 ### Hybrid Model
 

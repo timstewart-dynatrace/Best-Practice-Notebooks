@@ -1,6 +1,6 @@
 # S2S-09: Step 9 — Optimize: Cutover Validation and Decommission
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 12/02/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 9 of 9 | **Phase:** Run | **Step:** Optimize | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -182,13 +182,17 @@ fetch spans, from:-1h
 
 ```dql
 // Post-cutover: Verify OpenPipeline enrichment is active
+// Test the field your migrated enrichment rule sets; dt.cost.costcenter is a stand-in, replace it.
+// Not dt.security_context alone: host tags or at-source enrichment may already set it,
+// so it reports "active" before any migrated rule runs.
+// enrichment_pct is the share of logs carrying the field; what share to expect depends on your rule's scope.
 fetch logs, from:-1h
-| fieldsAdd has_security_context = isNotNull(dt.security_context)
+| fieldsAdd has_rule_field = isNotNull(dt.cost.costcenter)
 | summarize
     total = count(),
-    enriched = countIf(has_security_context == true)
+    enriched = countIf(has_rule_field == true)
 | fieldsAdd enrichment_pct = round(toDouble(enriched) / toDouble(total) * 100.0, decimals: 1)
-| fieldsAdd status = if(enrichment_pct > 50.0, then: "Enrichment healthy", else: "Check OpenPipeline config")
+| fieldsAdd status = if(enriched > 0, then: "Rule output present — compare the share with your rule's scope", else: "No rule output — check OpenPipeline config")
 ```
 
 ### Detected Problem Validation

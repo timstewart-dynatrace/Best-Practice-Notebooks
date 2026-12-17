@@ -1,6 +1,6 @@
 # IAM-95 LAB: Terraform IAM Provisioning — Groups, Policies, Boundaries, Bindings
 
-> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/09/2026
+> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -16,7 +16,7 @@ This is one of **three provisioning flavors** — pick the one that fits your wo
 
 **What you will build** (the BPN pattern from IAM-05 / IAM-10):
 
-```
+```text
 Persona groups (Standard / Power / Admin)
   └── account-level persona policies, bound 1:1
 
@@ -25,7 +25,7 @@ Team groups — driven entirely by ONE `teams` variable
         ├── Policy: ONE shared parameterized template  ← created once, reused by every team
         │     ALLOW storage:logs:read WHERE storage:dt.security_context IN ("${bindParam:team}");
         └── Boundary: one per team (defense-in-depth)
-              storage:dt.security_context IN ("<team-context>");
+              storage:dt.security_context MATCH ("<team-context>");
 ```
 
 **Time:** 30–45 minutes | **Difficulty:** Intermediate | **Cost:** No consumption impact (IAM objects only)
@@ -232,7 +232,7 @@ locals {
 # ------------------------------------------------------------------------------
 locals {
   # Gen3 boundary per team — standardize on dt.security_context (IAM-05)
-  gen3_team_boundary_query_example = "storage:dt.security_context IN (\"checkout\"); settings:dt.security_context IN (\"checkout\");"
+  gen3_team_boundary_query_example = "storage:dt.security_context MATCH (\"checkout\"); settings:dt.security_context IN (\"checkout\");"
 
   # Gen2 boundary — management-zone is the Classic universal scoping field
   gen2_mz_boundary_query_example = "environment:management-zone IN (\"Checkout\");"
@@ -439,7 +439,7 @@ cat > modules/policy_boundaries/main.tf <<'EOF'
 #
 # Boundary query syntax (BPN IAM-05):
 #   Gen3 (Grail/AppEngine policies):
-#     storage:dt.security_context IN ("checkout");
+#     storage:dt.security_context MATCH ("checkout");
 #     settings:dt.security_context IN ("checkout");
 #     storage:bucket-name IN ("checkout_logs");
 #   Gen2 / Classic (environment:* policies, transitional while MZs still exist):
@@ -463,7 +463,7 @@ variable "boundaries" {
     name = string
 
     # Boundary query, e.g.:
-    #   storage:dt.security_context IN ("checkout"); settings:dt.security_context IN ("checkout");
+    #   storage:dt.security_context MATCH ("checkout"); settings:dt.security_context IN ("checkout");
     query = string
   }))
   default = {}
@@ -774,7 +774,7 @@ module "policy_boundaries" {
       name = "${var.name_prefix}bnd-team-${team_key}"
       query = join(" ", concat(
         [
-          "storage:dt.security_context IN (\"${team.security_context}\");",
+          "storage:dt.security_context MATCH (\"${team.security_context}\");",
           "settings:dt.security_context IN (\"${team.security_context}\");",
         ],
         # Gen2/Classic condition — transitional while management zones exist
@@ -954,13 +954,13 @@ terraform plan
 
 **Expected output (tail of plan):**
 
-```
+```text
 Plan: 17 to add, 0 to change, 0 to destroy.
 ```
 
 17 resources = 5 groups (3 personas + 2 teams) + 5 policies (3 personas + 1 shared team template + 1 classic-viewer template) + 2 boundaries + 5 bindings. Inspect the parameterized policy in the plan — the `${bindParam:team}` placeholders must appear **literally** (they are resolved per binding, not by Terraform):
 
-```
+```text
 + statement_query = <<-EOT
       ALLOW app-engine:apps:run;
       ALLOW document:documents:read;
@@ -979,7 +979,7 @@ terraform apply
 
 Type `yes` at the prompt. **Expected output (abridged):**
 
-```
+```text
 module.iam_groups.dynatrace_iam_group.this["team_alpha"]: Creation complete after 0s [id=00d43484-fc8a-435f-8e4f-57ea9d056d35]
 module.policy_boundaries.dynatrace_iam_policy_boundary.this["team_alpha"]: Creation complete after 0s [id=d81e7853-abd4-4159-908f-75c202432cf1]
 module.iam_policies.dynatrace_iam_policy.this["team_data_access"]: Creation complete after 1s [id=dea9e886-...#-#account#-#<account-uuid>]
@@ -1012,8 +1012,8 @@ Note the binding IDs end in `#-#environment#-#abc12345` — proof the grants are
 
 **Expected boundary query (Alpha — with transitional MZ condition):**
 
-```
-storage:dt.security_context IN ("tftest-alpha");
+```text
+storage:dt.security_context MATCH ("tftest-alpha");
 settings:dt.security_context IN ("tftest-alpha");
 environment:management-zone IN ("TFTEST-Alpha");
 ```
@@ -1040,7 +1040,7 @@ terraform plan
 
 **Expected output:**
 
-```
+```text
 Plan: 3 to add, 0 to change, 0 to destroy.
 ```
 
@@ -1055,7 +1055,7 @@ terraform destroy
 
 **Expected output (tail):**
 
-```
+```text
 Destroy complete! Resources: 17 destroyed.
 ```
 

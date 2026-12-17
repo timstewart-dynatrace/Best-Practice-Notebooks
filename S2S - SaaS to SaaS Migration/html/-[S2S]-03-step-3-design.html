@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-03: Step 3 — Design: Target Tenant Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Design | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With discovery complete (Step 1) and a migration strategy selected (Step 2), this step designs the target tenant architecture. Good design prevents the most painful migration failures — naming collisions, broken data pipelines, overprivileged access, and orphaned integrations. Every design decision made here becomes a deployment instruction in Step 4 (Prepare).</p>
@@ -305,6 +305,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>SaaS 1.349 (staged tenant rollout from 10/27/2026), Group 3 (Enhanced) environments only:</strong> IAM conditions that rely on management zones <em>&quot;stop matching settings objects&quot;</em> — <em>&quot;Because management zones no longer exist, these conditions never match.&quot;</em> (<a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">What's new in Dynatrace SaaS 1.349 (DT docs)</a>). Check which group your target environment belongs to before designing management-zone-scoped settings policies; on Group 3, use <code>settings:schemaId</code> or the string-based host group identifier instead, as the release note's action plan says.</p>
+</blockquote>
 <h3>IAM Design Template</h3>
 <p>Use this template to map source IAM to target IAM:</p>
 <table>
@@ -637,7 +640,7 @@ fetch dt.system.events, from:-30d
 <h2>4. Cloud Integration Mapping</h2>
 <p>Cloud connections are environment-scoped — credentials, IAM roles and monitoring scopes are recreated in the target, never moved. Two generations exist, and the design should pick one per provider explicitly:</p>
 <ul>
-<li><strong>Latest Dynatrace — Cloud Platform Monitoring</strong> (AWS and Azure connections, Clouds app). Polling runs inside Dynatrace SaaS: <em>&quot;no need to deploy ActiveGate compute resources for metric polling&quot;</em>.</li>
+<li><strong>Latest Dynatrace — Cloud Platform Monitoring</strong> (AWS and Azure connections, Clouds app; GCP connections). Polling runs inside Dynatrace SaaS: <em>&quot;no need to deploy ActiveGate compute resources for metric polling&quot;</em>.</li>
 <li><strong>Dynatrace Classic integrations</strong> (classic AWS/Azure integrations, the classic Azure log forwarder). Use these only as the fallback where the target cannot use the Latest connection yet.</li>
 </ul>
 <blockquote>
@@ -688,8 +691,8 @@ fetch dt.system.events, from:-30d
 <td>GCP</td>
 <td>Cloud Monitoring</td>
 <td>Projects</td>
-<td>Service account</td>
-<td>New key or service account for the target (not re-verified in this update — see the CLOUD series)</td>
+<td>Service account (impersonated, no key)</td>
+<td>New GCP connection from the target; grant the target's Dynatrace principal impersonation on the monitoring service account (the principal is per environment)</td>
 </tr>
 </tbody>
 </table>
@@ -728,9 +731,9 @@ fetch dt.system.events, from:-30d
 </tr>
 <tr>
 <td>GCP</td>
-<td>Service account key</td>
+<td>GCP connection (per-environment principal)</td>
 <td>Document project and SA</td>
-<td>Generate a new key for the target</td>
+<td>Grant the target's Dynatrace principal impersonation; no JSON key</td>
 <td>Cloud team</td>
 </tr>
 <tr>
@@ -745,6 +748,7 @@ fetch dt.system.events, from:-30d
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform">GCP Cloud Platform Monitoring (DT docs)</a> — <em>&quot;Dynatrace authenticates with service account impersonation—no credentials are stored or managed.&quot;</em>; <em>&quot;It is unique to your Dynatrace environment and can't be reused across environments.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding">AWS Cloud Platform Monitoring (DT docs)</a> — <em>&quot;All AWS connection creation methods are powered by CloudFormation&quot;</em>; <em>&quot;Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/azure-onboarding">Azure Cloud Platform Monitoring (DT docs)</a> — <em>&quot;no need to deploy ActiveGate compute resources for metric polling within your Azure environment.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection">Create your first Azure connection (DT docs)</a> — <em>&quot;Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads.&quot;</em></sub></li>
@@ -1026,8 +1030,11 @@ fetch dt.system.buckets
 | sort display_name asc
 </code></pre>
 <pre><code class="language-dql">// Target tenant: verify enrichment rules are populating tags
+// Test the field your migrated enrichment rule sets; dt.cost.costcenter is a stand-in, replace it.
+// Not dt.security_context alone: host tags or at-source enrichment may already set it,
+// so it reports &quot;active&quot; before any migrated rule runs.
 fetch logs, from:-1h
-| filter isNotNull(dt.security_context)
+| filter isNotNull(dt.cost.costcenter)
 | summarize tagged_records = count()
 | fieldsAdd status = if(tagged_records &gt; 0, then: &quot;Enrichment rules active&quot;, else: &quot;No tagged records — check enrichment config&quot;)
 </code></pre>

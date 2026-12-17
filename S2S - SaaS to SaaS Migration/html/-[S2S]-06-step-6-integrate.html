@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-06: Step 6 — Integrate: Cloud, Dashboards, and Workflows</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With agents reporting to the target tenant and core configuration imported (Step 5), this step reconnects everything that depends on external systems: cloud integrations, dashboards, workflows, notification channels, synthetic monitors, and extensions. These integrations were deliberately deferred until agents were providing entity context — without entities, cloud metrics have no topology to attach to, dashboards show no data, and workflows have no triggers.</p>
@@ -305,7 +305,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Cloud connections are tenant-specific. Credentials, trust relationships and monitoring scopes are recreated in the target — Monaco can deploy cloud integration <strong>configurations</strong> but <strong>cannot export credentials</strong>.</p>
 <p>Two generations of cloud monitoring exist, and this section is written <strong>Latest first</strong>:</p>
 <ul>
-<li><strong>Latest Dynatrace — Cloud Platform Monitoring</strong> (AWS and Azure connections, viewed in the Clouds app). Polling runs inside Dynatrace SaaS: <em>&quot;no need to deploy ActiveGate compute resources for metric polling&quot;</em>.</li>
+<li><strong>Latest Dynatrace — Cloud Platform Monitoring</strong> (AWS and Azure connections, viewed in the Clouds app; GCP connections). Polling runs inside Dynatrace SaaS: <em>&quot;no need to deploy ActiveGate compute resources for metric polling&quot;</em>.</li>
 <li><strong>Dynatrace Classic integrations</strong> — the fallback, marked as such below, for a target that cannot use the Latest connection yet.</li>
 </ul>
 <h3>Azure — Azure Cloud Platform Monitoring (Latest)</h3>
@@ -458,7 +458,6 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-limits">Log limits (DT docs)</a> — <em>&quot;For environments created on or after the release of Dynatrace version 1.348, the default log age limit is 72 hours.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-integrations/set-up-log-forwarder-azure">Set up the Azure log forwarder (DT docs, Dynatrace Classic)</a> — <em>&quot;Azure log forwarding is performed directly through Cluster API. If you don't want to use direct ingest through the Cluster API, you have to use an existing ActiveGate for log ingestion.&quot;</em></sub></p>
 </blockquote>
 <h3>GCP Integration</h3>
-<p>Not re-verified in this update — see the CLOUD series for the current connection model.</p>
 <table>
 <thead>
 <tr>
@@ -469,9 +468,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td><strong>Service Account</strong></td>
-<td>JSON key for Cloud Monitoring</td>
-<td>Generate new key for same service account, or create new SA</td>
+<td><strong>GCP connection</strong></td>
+<td>Service account impersonation, no key</td>
+<td>Create a new connection from the target and grant the <strong>target's</strong> Dynatrace principal <code>roles/iam.serviceAccountTokenCreator</code> on the monitoring service account (the principal is per environment)</td>
+</tr>
+<tr>
+<td><strong>dynatrace-gcp-monitor on GKE (Classic, maintenance mode)</strong></td>
+<td>No JSON key</td>
+<td>Set <code>dynatraceUrl</code> and <code>dynatraceAccessKey</code> in the monitor's <code>values.yaml</code> to the target's URL and API token, then upgrade the Helm release; keep the existing GKE service-account binding (see <strong>CLOUD-06</strong>)</td>
 </tr>
 <tr>
 <td><strong>Pub/Sub</strong></td>
@@ -485,6 +489,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/google-cloud-platform">GCP Cloud Platform Monitoring (DT docs)</a> — <em>&quot;Dynatrace authenticates with service account impersonation—no credentials are stored or managed.&quot;</em>; <em>&quot;It is unique to your Dynatrace environment and can't be reused across environments.&quot;</em>; <em>&quot;Each monitored project needs monitoring.googleapis.com enabled and the service account granted roles/monitoring.viewer, roles/cloudasset.viewer, and roles/browser.&quot;</em>; <a href="https://github.com/dynatrace-oss/dynatrace-gcp-monitor">dynatrace-gcp-monitor README (Dynatrace GitHub)</a> — <em>&quot;This integration is in maintenance mode. A new GCP poller is under active development.&quot;</em>; <a href="https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/deploy-k8">Deploy dynatrace-gcp-monitor on GKE (DT docs, Dynatrace Classic)</a> — <em>&quot;The Helm deployment package contains a values.yaml file with the necessary configuration for this deployment.&quot;</em></sub></p>
+</blockquote>
 <h3>Validate Cloud Integration Data</h3>
 <p>After configuring cloud integrations in the target tenant, verify data is flowing:</p>
 <pre><code class="language-dql">// Target tenant: check for detected problems indicating integration issues
@@ -1073,7 +1080,7 @@ smartscapeNodes &quot;BROWSER_MONITOR&quot;, from: now() - 7d
 <td><strong>GCP integration configured</strong></td>
 <td>☐</td>
 <td>Cloud / Platform</td>
-<td>Service account key generated, Cloud Monitoring connected</td>
+<td>Target's Dynatrace principal granted impersonation on the monitoring service account; connection validated</td>
 </tr>
 <tr>
 <td><strong>Log ingest active</strong></td>

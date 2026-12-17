@@ -44,7 +44,7 @@ This step is gating. Downstream monitors (SL2DT-05), dashboards (SL2DT-06), and 
 |----------|---------|
 | Grail bucket configs | One per retention/IAM tier from taxonomy map |
 | OneAgent rollout config | Hosts auto-instrumented |
-| OTel Collector manifests | Non-OneAgent sources (syslog, HTTP, cloud) |
+| OTel Collector manifests | Non-OneAgent sources that use a Collector receiver (syslog, HTTP); cloud sources use the Dynatrace cloud integrations (SL2DT-02 §6) |
 | OpenPipeline pipeline configs | Per bucket + per `_sourceCategory` scope |
 | OpenPipeline processors | FER equivalents (one per original FER) |
 | Ingest validation report | Parity check: Sumo volume vs DT volume per scope |

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-03: Group Architecture and Design</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Designing Scalable Group Structures</h2>
 <p>Groups are the foundation of access management. A well-designed group architecture simplifies administration, improves security, and scales with your organization.</p>
@@ -248,7 +248,7 @@ All groups are peers: no nesting, no inheritance between groups. A user in sever
 -->
 <h3>Pattern 1: Ad Hoc</h3>
 <p>Groups created as needs arise, with no role or team convention.</p>
-<pre><code>Groups:
+<pre><code class="language-text">Groups:
 ├── platform-admins
 ├── platform-viewers
 ├── team-a-users
@@ -259,7 +259,7 @@ All groups are peers: no nesting, no inheritance between groups. A user in sever
 <strong>Cons:</strong> Doesn't scale — no role or team convention to keep group names and grants consistent</p>
 <h3>Pattern 2: Role-Based</h3>
 <p>Groups organized by function/role.</p>
-<pre><code>Groups:
+<pre><code class="language-text">Groups:
 ├── dt-admins              (full access)
 ├── dt-editors             (read + write)
 ├── dt-viewers             (read only)
@@ -269,7 +269,7 @@ All groups are peers: no nesting, no inheritance between groups. A user in sever
 <strong>Cons:</strong> Limited data segregation</p>
 <h3>Pattern 3: Team-Based</h3>
 <p>Groups organized by team ownership.</p>
-<pre><code>Groups:
+<pre><code class="language-text">Groups:
 ├── checkout-team          (checkout service owners)
 ├── payments-team          (payments service owners)
 ├── platform-team          (infrastructure owners)
@@ -279,7 +279,7 @@ All groups are peers: no nesting, no inheritance between groups. A user in sever
 <strong>Cons:</strong> Permission levels mixed within groups</p>
 <h3>Pattern 4: Matrix (Recommended for Enterprise)</h3>
 <p>Combines role and team dimensions.</p>
-<pre><code>Groups:
+<pre><code class="language-text">Groups:
 ├── checkout-admins        (checkout team, admin access)
 ├── checkout-editors       (checkout team, edit access)
 ├── checkout-viewers       (checkout team, view access)
@@ -318,7 +318,7 @@ All groups are peers: no nesting, no inheritance between groups. A user in sever
 <h2>3. Naming Conventions</h2>
 <p>Consistent naming makes groups discoverable and self-documenting.</p>
 <h3>Recommended Format</h3>
-<pre><code>&lt;scope&gt;-&lt;team/domain&gt;-&lt;role&gt;
+<pre><code class="language-text">&lt;scope&gt;-&lt;team/domain&gt;-&lt;role&gt;
 </code></pre>
 <p><strong>Examples:</strong></p>
 <table>
@@ -473,11 +473,11 @@ All groups are peers: no nesting, no inheritance between groups. A user in sever
 Values sent: group ObjectIds (not group names): enter these as SAML Group Attribute Values
 </code></pre>
 <p><strong>Okta:</strong></p>
-<pre><code>Attribute: groups
+<pre><code class="language-text">Attribute: groups
 Value: Matches regex: dt-.*
 </code></pre>
 <p><strong>OneLogin:</strong></p>
-<pre><code>SAML Attribute: groups
+<pre><code class="language-text">SAML Attribute: groups
 Value: Member Of (filtered)
 </code></pre>
 <h3>Mapping Configuration in Dynatrace</h3>
@@ -687,7 +687,7 @@ Value: Member Of (filtered)
 </ol>
 <h3>Break-Glass Groups</h3>
 <p>Emergency access should be handled through special groups:</p>
-<pre><code>dt-breakglass-admins
+<pre><code class="language-text">dt-breakglass-admins
 ├── Empty by default
 ├── Temporary membership only (&lt; 24h)
 ├── Requires documented incident
@@ -725,16 +725,16 @@ Value: Member Of (filtered)
 </table>
 <h3>Cross-Environment Group Patterns</h3>
 <p><strong>Pattern A: Environment-Specific Groups</strong></p>
-<pre><code>dt-prod-checkout-admins    (prod env only)
+<pre><code class="language-text">dt-prod-checkout-admins    (prod env only)
 dt-nonprod-checkout-admins (nonprod env only)
 </code></pre>
 <p><strong>Pattern B: Role Groups + Environment Assignment</strong></p>
-<pre><code>dt-checkout-admins
+<pre><code class="language-text">dt-checkout-admins
 ├── Assigned to Prod env with boundary X
 └── Assigned to NonProd env with boundary Y
 </code></pre>
 <p><strong>Pattern C: Tiered Groups</strong></p>
-<pre><code>dt-tier1-admins  (all environments, full access)
+<pre><code class="language-text">dt-tier1-admins  (all environments, full access)
 dt-tier2-admins  (nonprod only, full access)
 dt-tier3-viewers (all environments, view only)
 </code></pre>

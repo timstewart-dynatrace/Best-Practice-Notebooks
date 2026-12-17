@@ -85,7 +85,7 @@ Six decisions shape the entire migration. Make them early, document them in `DEC
 | Decision | Default | When to deviate |
 |----------|---------|------------------|
 | **`_sourceCategory` strategy** | Mixed: bucket for coarse isolation + attribute for query grouping | Bucket-only if retention tiers dominate; attribute-only if uniform retention |
-| **Ingest path per source** | OneAgent for hosts, OTel Collector for cloud/HTTP | Sumo Forwarding if OneAgent can't be deployed |
+| **Ingest path per source** | OneAgent for hosts and Kubernetes; Dynatrace cloud integrations for CloudWatch, EventHub and Pub/Sub; OpenPipeline HTTP endpoint for HTTP sources; ActiveGate syslog or an OTel Collector for syslog and other non-OneAgent sources | An OTel Collector (HTTP or OTLP receiver) where a team already runs one; map each collector in **SL2DT-02** §6 |
 | **Monitor conversion** | anomaly detection for metric-backed alerts | Static threshold only when truly static |
 | **Dashboard target** | Notebooks for analytical, Dashboards for operational | Hybrid for SRE pages |
 | **Automation tool split** | Terraform for IAM/buckets/pipelines, Monaco for dashboards/monitors | Single-tool if team mandates |

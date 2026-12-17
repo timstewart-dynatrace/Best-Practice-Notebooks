@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-09: Troubleshooting Access Issues</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 9 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 9 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Systematic Diagnosis of IAM Problems</h2>
 <p>Access issues are among the most common support requests. This notebook provides a systematic methodology for diagnosing and resolving IAM-related problems including permission denials, policy conflicts, and boundary issues.</p>
@@ -267,7 +267,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <h3>Information Gathering</h3>
 <p>Before troubleshooting, collect:</p>
-<pre><code>User Information:
+<pre><code class="language-text">User Information:
 □ User's email address
 □ What action they're trying to perform
 □ Exact error message received
@@ -392,13 +392,47 @@ Environment Information:
 <li>Check boundary conditions</li>
 </ol>
 <h3>Permission Evaluation Order</h3>
-<pre><code>1. User authenticated? → No = Auth failure
-2. User in any groups? → No = No permissions
-3. Any DENY statement matches? → Yes = Access denied (boundaries never apply to DENY)
-4. Any policy grants permission? → No = Access denied
-5. Boundary on the granting binding excludes the data? → Yes = Check boundary scope
-6. Access granted
-</code></pre>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Check</th>
+<th>Outcome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>User authenticated?</td>
+<td>No = auth failure</td>
+</tr>
+<tr>
+<td>2</td>
+<td>User in any groups?</td>
+<td>No = no permissions</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Any DENY statement matches?</td>
+<td>Yes = access denied (boundaries never apply to DENY)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Any policy grants permission?</td>
+<td>No = access denied</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Boundary on the granting binding excludes the data?</td>
+<td>Yes = check boundary scope</td>
+</tr>
+<tr>
+<td>6</td>
+<td>—</td>
+<td>Access granted</td>
+</tr>
+</tbody>
+</table>
 <h3>Common Permission Issues</h3>
 <table>
 <thead>
@@ -528,20 +562,49 @@ Environment Information:
 <h2>5. Boundary Troubleshooting</h2>
 <p>Boundaries restrict what data users can access within their permissions. A boundary is attached to a <strong>policy binding</strong> — the assignment of a policy to a group — not to a user or a group as a whole. The same user can therefore hold one permission through a bounded binding and the same permission through an unbounded one.</p>
 <h3>Boundary Evaluation</h3>
-<pre><code>User wants to access data
-  ↓
-A DENY statement matches? → Yes = Access denied (boundaries don't apply to DENY)
-  ↓ No
-Any binding grants the permission? → No = Access denied
-  ↓ Yes
-Is any granting binding unbounded? → Yes = That binding's policy applies without boundary conditions
-  ↓ No (every granting binding has a boundary)
-Does the boundary have conditions for this permission's service? → No = Unconditional for that binding
-  ↓ Yes
-Data within the boundary conditions? → No = Data hidden
-  ↓ Yes
-Data returned
-</code></pre>
+<p>The user wants to access data. Work down the steps until one ends the evaluation:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Question</th>
+<th>Ends with</th>
+<th>Otherwise</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A DENY statement matches?</td>
+<td>Yes = access denied (boundaries don't apply to DENY)</td>
+<td>No: go to 2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Any binding grants the permission?</td>
+<td>No = access denied</td>
+<td>Yes: go to 3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Is any granting binding unbounded?</td>
+<td>Yes = that binding's policy applies without boundary conditions</td>
+<td>No (every granting binding has a boundary): go to 4</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Does the boundary have conditions for this permission's service?</td>
+<td>No = unconditional for that binding</td>
+<td>Yes: go to 5</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Data within the boundary conditions?</td>
+<td>No = data hidden</td>
+<td>Yes = data returned</td>
+</tr>
+</tbody>
+</table>
 <p>Two consequences catch most teams out. A service (domain) left out of a boundary is <strong>unscoped, not blocked</strong>: only conditions added for a service are applied to that service's permissions. And when more than one boundary applies to a policy, effective statements are calculated for each boundary separately, so two narrow boundaries on one binding can each leave the other's domain unconditional.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">IAM policy boundaries (DT docs)</a> — <em>&quot;Boundaries don't apply to DENY statements.&quot;</em>; <em>&quot;Only conditions added to service configuration will be applied to relative permissions.&quot;</em>; <em>&quot;When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately.&quot;</em></sub></p>
@@ -918,7 +981,7 @@ fetch dt.system.events, from:-1h
 <p><a id="troubleshooting-checklist"></a></p>
 <h2>Troubleshooting Checklist</h2>
 <p>Use this checklist when debugging access issues:</p>
-<pre><code>AUTHENTICATION
+<pre><code class="language-text">AUTHENTICATION
 □ User can access IdP login page
 □ User can authenticate with IdP
 □ SAML assertion is valid
@@ -982,7 +1045,7 @@ DATA
 </table>
 <h3>Information for Escalation</h3>
 <p>Include in escalation:</p>
-<pre><code>□ User email/identifier
+<pre><code class="language-text">□ User email/identifier
 □ Exact error message
 □ Steps to reproduce
 □ Timestamp of issue

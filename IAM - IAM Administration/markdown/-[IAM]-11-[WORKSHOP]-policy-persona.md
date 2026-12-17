@@ -1,6 +1,6 @@
 # IAM-11: Policy Persona Workshop
 
-> **Series:** IAM — IAM Administration | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -278,7 +278,7 @@ Gen3 UI policies use three services together:
 - `document:` — Controls what the persona can **do** with dashboards and notebooks (read, write, create, delete, share)
 - `environment:roles:viewer` — Grants baseline read access to the environment. For a persona whose classic entity view is limited by a management-zone boundary, grant it **only** in that boundary-scoped policy (see *Writing Policies*) — an unbounded grant here would undo the boundary
 
-```
+```text
 // Grant baseline environment viewer role — unscoped personas only;
 // MZ-scoped personas get it from their boundary-scoped Data-Classic policy instead
 ALLOW environment:roles:viewer;
@@ -336,9 +336,9 @@ Consider five dimensions:
 
 | Persona | Metrics | Logs | Traces | Events | Gen3 Boundary (Grail data) | Gen2 Boundary (Classic entities) | Sensitive Fields |
 |---------|:---:|:---:|:---:|:---:|---|---|:---:|
-| Standard User | All | Own apps | Own apps | All | `storage:dt.security_context IN ("team")` | `environment:management-zone IN ("Team-MZ")` | No |
+| Standard User | All | Own apps | Own apps | All | `storage:dt.security_context MATCH ("team")` | `environment:management-zone IN ("Team-MZ")` | No |
 | Power User | All | All | All | All | None (env-wide) | None (env-wide) | No |
-| SRE - Scoped | All | Own org | Own org | All | `storage:dt.security_context IN ("org")` | `environment:management-zone IN ("Org-MZ")` | Yes |
+| SRE - Scoped | All | Own org | Own org | All | `storage:dt.security_context MATCH ("org")` | `environment:management-zone IN ("Org-MZ")` | Yes |
 | SRE - Platform | All | All | All | All | None (env-wide) | None (env-wide) | Yes |
 | Security Viewer | None | None | None | Audit + security events | None — the data policy scopes itself (below) | None | No |
 | Admin | All | All | All | All | None (env-wide) | None (env-wide) | Yes |
@@ -369,14 +369,14 @@ For each persona, create one policy per domain (UI, Data, Config). Use the schem
 
 #### Configuration Policy Examples
 
-```
+```text
 // GLOBAL-Standard-Config
 // Standard Users: read-only access to all settings
 // Write access is implicitly denied — no ALLOW means no access
 ALLOW settings:objects:read, settings:schemas:read;
 ```
 
-```
+```text
 // GLOBAL-PowerUser-Config
 // Power Users: read all settings, write only alerting and notifications
 ALLOW settings:objects:read, settings:schemas:read;
@@ -397,7 +397,7 @@ ALLOW settings:objects:read, settings:objects:write, settings:schemas:read
 >
 > <sub>**Sources:** [Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*, [Anomaly detectors schema table (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-davis-anomaly-detectors).</sub>
 
-```
+```text
 // ORG1-SRE-Config (use templated policy from IAM-10 if multiple orgs)
 // SREs: full settings access scoped by schema group
 ALLOW settings:objects:read, settings:schemas:read;
@@ -421,7 +421,7 @@ ALLOW settings:objects:read, settings:objects:write, settings:schemas:read
 
 A policy statement (or template reference from **IAM-10**) for each persona covering configuration access.
 
-> **Binding count:** Scoped personas (Standard User, SRE-Scoped) need **4 policy bindings**: UI + Gen3-Data + Gen2-Data (Classic entity) + Config. Unscoped personas (Power User, SRE-Platform, Admin) and Security Viewer — whose data policy scopes itself — need **3 bindings**: UI + Data + Config. Budget 18-24 policy bindings for a typical 6-persona deployment. See **Writing Policies** for the complete Standard User example showing all four bindings.
+> **Binding count:** Scoped personas (Standard User, SRE-Scoped) need **5 policy bindings**: UI + Gen3-Data + shared Data (no boundary) + Gen2-Data (Classic entity) + Config. Unscoped personas (Power User, SRE-Platform, Admin) and Security Viewer — whose data policy scopes itself — need **3 bindings**: UI + Data + Config. Budget 20-26 policy bindings for a typical 6-persona deployment. See **Writing Policies** for the complete Standard User example showing all five bindings.
 
 <a id="writing-policies"></a>
 
@@ -437,28 +437,29 @@ Every persona needs at least one policy in each domain:
 
 **Data Policy** — Controls which data (metrics, logs, traces, events) is returned when the persona queries the platform. Scoped by boundaries, buckets, or security context.
 
-![Data Policy Domain — shows the relationship between data policies, boundaries, and bucket scoping](images/11-policy-data-domain.png)
+![Data Policy Domain — which data bindings carry a boundary, and what a scoped persona sees](images/11-policy-data-domain.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Domain | Description |
-|--------|-------------|
-| Data Policy | Controls what data (metrics, logs, traces, events) is returned to a persona when using the platform |
-| Scope mechanisms | Boundaries, bucket names, security context, entity selectors |
-| Key permissions | storage:logs:read, storage:metrics:read, storage:spans:read, storage:events:read |
-For environments where images don't render
+| Policy | Boundary on the binding | What the persona sees |
+|--------|-------------------------|-----------------------|
+| GLOBAL-Standard-Data (Gen3): storage:buckets:read; logs and spans WHERE storage:dt.security_context | storage:dt.security_context MATCH ("team"); settings:dt.security_context IN ("team"); | The team's logs and spans |
+| GLOBAL-Standard-Data-Shared: storage:metrics:read; storage:events:read | None — bind without a boundary | Environment-wide metrics and events |
+| GLOBAL-Standard-Data-Classic (Gen2): environment:roles:viewer | environment:management-zone IN ("Team-MZ"); (transitional) | Classic pages for Team-MZ |
+For environments where SVG doesn't render
 -->
 
 **Config Policy** — Controls which settings and configurations the persona can read or modify. Scoped by schema ID or schema group.
 
-![Config Policy Domain — maps schema IDs and schema groups to read/write permissions per persona](images/11-policy-config-domain.png)
+![Config Policy Domain — read all settings, write scoped by schema ID or schema group per persona](images/11-policy-config-domain.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Domain | Description |
-|--------|-------------|
-| Config Policy | Controls what settings and configurations a persona can read or modify |
-| Scope mechanisms | settings:schemaId, settings:schemaGroup |
-| Key permissions | settings:objects:read, settings:objects:write |
-For environments where images don't render
+| Persona | Read | Write |
+|---------|------|-------|
+| Standard User | All settings (settings:objects:read, settings:schemas:read) | None (implicit deny) |
+| Power User | All settings | settings:schemaId builtin:davis.anomaly-detectors; settings:schemaGroup group:preferences; automation:workflows:* |
+| SRE (per org) | All settings | settings:schemaGroup group:host-monitoring, group:anomaly-detection, group:failure-detection, group:processes-and-containers |
+| Rule | Schema IDs (builtin:, app:) match settings:schemaId; group: values match settings:schemaGroup (= and IN only) | Config bindings carry no boundary in this design |
+For environments where SVG doesn't render
 -->
 
 ### Assembling a Complete Persona Policy Set
@@ -470,11 +471,12 @@ For each persona, compose three policy documents using your deliverables from Go
 | 1 | Goal 4 app visibility matrix | `<SCOPE>-<PERSONA>-UI` |
 | 2a | Goal 5 Gen3 Grail data requirements | `<SCOPE>-<PERSONA>-Data` (Gen3) |
 | 2b | Goal 5 Gen2 Classic entity requirements | `<SCOPE>-<PERSONA>-Data-Classic` (Gen2; omit if env-wide) |
+| 2c | Goal 5 environment-wide metrics and events | `<SCOPE>-<PERSONA>-Data-Shared` (bind without a boundary) |
 | 3 | Goal 3 schema audit + Goal 6 config design | `<SCOPE>-<PERSONA>-Config` |
 
 **Example: Complete Standard User policy set**
 
-```
+```text
 // GLOBAL-Standard-UI
 // No environment:roles:viewer here — Standard Users are MZ-scoped, so the role is granted
 // only in GLOBAL-Standard-Data-Classic, under the MZ boundary. An unbounded grant in this
@@ -486,18 +488,24 @@ ALLOW app-engine:apps:run WHERE shared:app-id IN ("dynatrace.dashboards", "dynat
 ALLOW document:documents:read;
 ```
 
-```
+```text
 // GLOBAL-Standard-Data (Gen3 Grail data — pair with a Gen3 boundary)
-// Gen3 boundary: storage:dt.security_context IN ("team"); settings:dt.security_context IN ("team");
+// Gen3 boundary: storage:dt.security_context MATCH ("team"); settings:dt.security_context IN ("team");
 // storage:buckets:read is required in addition to every table permission
 ALLOW storage:buckets:read;
 ALLOW storage:logs:read WHERE storage:dt.security_context IN ("${bindParam:team}");
 ALLOW storage:spans:read WHERE storage:dt.security_context IN ("${bindParam:team}");
+```
+
+```text
+// GLOBAL-Standard-Data-Shared (bind WITHOUT a boundary)
 ALLOW storage:metrics:read;
 ALLOW storage:events:read;
 ```
 
-```
+A boundary applies to every permission whose service accepts its condition, so grant environment-wide metrics and events in a separate binding with no boundary. [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries): *"The boundary is automatically applied to all permissions where it fits"*; the IAM policy reference lists `storage:dt.security_context` as a condition on both `storage:metrics:read` and `storage:events:read`.
+
+```text
 // GLOBAL-Standard-Data-Classic (Gen2 Classic entity access — pair with a Gen2 boundary)
 // Gen2 boundary: environment:management-zone IN ("Team-MZ");
 // Attach this binding SEPARATELY from the Gen3 binding above, with its own boundary. Never attach
@@ -506,7 +514,7 @@ ALLOW storage:events:read;
 ALLOW environment:roles:viewer;
 ```
 
-```
+```text
 // GLOBAL-Standard-Config
 // Read-only access to all settings — write is implicitly denied
 ALLOW settings:objects:read, settings:schemas:read;
@@ -530,7 +538,7 @@ Consistent naming is critical for maintainability. When you have 20+ policies ac
 
 ### Policy Naming Convention
 
-```
+```text
 <SCOPE>-<PERSONA>-<DOMAIN>
 ```
 
@@ -551,7 +559,7 @@ Consistent naming is critical for maintainability. When you have 20+ policies ac
 
 Groups follow a parallel pattern (see **IAM-03: Group Architecture**):
 
-```
+```text
 DT-<SCOPE>-<PERSONA>
 ```
 
@@ -565,16 +573,16 @@ DT-<SCOPE>-<PERSONA>
 
 This workshop keeps Gen3 (Grail data) and Gen2 (Classic entities) conditions in **separate named boundaries**, one per binding, and uses a suffix to distinguish them. That is a design choice, not a platform rule: a single boundary that mixes `environment:management-zone` and `storage:` conditions is documented and works. The rule that matters is the opposite one — **never attach two boundaries to one binding**, because effective statements are calculated for each boundary separately and each leaves the other's domain unscoped:
 
-```
+```text
 bnd-gen3-<ISOLATION-TYPE>-<SCOPE>   ← storage:/settings: domain conditions
 bnd-gen2-<ISOLATION-TYPE>-<SCOPE>   ← environment: domain conditions
 ```
 
 | Boundary Name | Domain | Conditions |
 |---|---|---|
-| `bnd-gen3-team-checkout` | Gen3 (Grail) | `storage:dt.security_context IN ("checkout");` `settings:dt.security_context IN ("checkout");` |
+| `bnd-gen3-team-checkout` | Gen3 (Grail) | `storage:dt.security_context MATCH ("checkout");` `settings:dt.security_context IN ("checkout");` |
 | `bnd-gen2-team-checkout` | Gen2 (Classic) | `environment:management-zone IN ("Checkout-Team");` |
-| `bnd-gen3-env-production` | Gen3 (Grail) | `storage:dt.security_context IN ("production");` |
+| `bnd-gen3-env-production` | Gen3 (Grail) | `storage:dt.security_context MATCH ("production");` |
 | `bnd-gen2-env-production` | Gen2 (Classic) | `environment:management-zone IN ("Production-MZ");` |
 
 > **Two bindings per scoped group:** attach `bnd-gen3-team-*` to the Gen3 data policy binding, and `bnd-gen2-team-*` to the Gen2 Classic entity policy binding. See **IAM-05: Boundary Design Patterns** for the full two-binding pattern. (Security Viewer needs no boundary — its data policy scopes the audit read itself; see Goal 5.)
@@ -587,7 +595,7 @@ bnd-gen2-<ISOLATION-TYPE>-<SCOPE>   ← environment: domain conditions
 
 The following diagram shows the end-to-end flow from persona identification through policy assignment, including automation with Monaco:
 
-![Policy Flow — six steps from role identification through policy-as-code automation](images/11-policy-flow-automation.png)
+![Policy Flow — six steps from role identification through policy-as-code automation, with the bindings of a scoped persona](images/11-policy-flow-automation.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Step | Action | Tool |
@@ -598,7 +606,8 @@ The following diagram shows the end-to-end flow from persona identification thro
 | 4. Bind | Assign policies to AD/SCIM groups | Dynatrace UI or IAM API |
 | 5. Validate | Run DQL audit queries to verify assignments | IAM-07 queries |
 | 6. Automate | Manage policies as code with Monaco | IAM-10 Monaco YAML |
-For environments where images don't render
+| Step 4 bindings (scoped persona) | UI: no boundary; Data (Gen3): Gen3 boundary, storage MATCH and settings IN; Data-Shared: no boundary; Data-Classic (Gen2): Gen2 boundary on environment:management-zone; Config: no boundary | Never two boundaries on one binding |
+For environments where SVG doesn't render
 -->
 
 > **Next Step:** Once your policies are defined and bound, use **IAM-10: Templated Policy Assignments** to parameterize policies that repeat across teams or scopes, and manage everything as code with Monaco.
@@ -691,12 +700,12 @@ The RUM fieldset hides its fields *"from query results unless explicitly allowed
 To read sensitive fieldsets, a user needs an explicit `storage:fieldsets:read` permission. Without it, the query still runs (no 403), but *"sensitive fields won't be shown in the result."*
 
 **Unconditional** (access to all fieldsets):
-```
+```text
 ALLOW storage:fieldsets:read;
 ```
 
 **Conditional** (scoped to specific buckets, tables, or fieldsets):
-```
+```text
 // By bucket
 ALLOW storage:fieldsets:read
   WHERE storage:bucket-name IN ("default_spans", "sensitive_spans");

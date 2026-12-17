@@ -312,8 +312,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Ingest path per source</strong></td>
-<td>OneAgent for hosts, OTel Collector for cloud/HTTP</td>
-<td>Sumo Forwarding if OneAgent can't be deployed</td>
+<td>OneAgent for hosts and Kubernetes; Dynatrace cloud integrations for CloudWatch, EventHub and Pub/Sub; OpenPipeline HTTP endpoint for HTTP sources; ActiveGate syslog or an OTel Collector for syslog and other non-OneAgent sources</td>
+<td>An OTel Collector (HTTP or OTLP receiver) where a team already runs one; map each collector in <strong>SL2DT-02</strong> §6</td>
 </tr>
 <tr>
 <td><strong>Monitor conversion</strong></td>

@@ -1,6 +1,6 @@
 # IAM-03: Group Architecture and Design
 
-> **Series:** IAM — IAM Administration | **Notebook:** 3 of 12 | **Created:** January 2026 | **Last Updated:** 12/13/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 3 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
 
 ## Designing Scalable Group Structures
 Groups are the foundation of access management. A well-designed group architecture simplifies administration, improves security, and scales with your organization.
@@ -74,7 +74,7 @@ All groups are peers: no nesting, no inheritance between groups. A user in sever
 
 Groups created as needs arise, with no role or team convention.
 
-```
+```text
 Groups:
 ├── platform-admins
 ├── platform-viewers
@@ -90,7 +90,7 @@ Groups:
 
 Groups organized by function/role.
 
-```
+```text
 Groups:
 ├── dt-admins              (full access)
 ├── dt-editors             (read + write)
@@ -105,7 +105,7 @@ Groups:
 
 Groups organized by team ownership.
 
-```
+```text
 Groups:
 ├── checkout-team          (checkout service owners)
 ├── payments-team          (payments service owners)
@@ -120,7 +120,7 @@ Groups:
 
 Combines role and team dimensions.
 
-```
+```text
 Groups:
 ├── checkout-admins        (checkout team, admin access)
 ├── checkout-editors       (checkout team, edit access)
@@ -149,7 +149,7 @@ Consistent naming makes groups discoverable and self-documenting.
 
 ### Recommended Format
 
-```
+```text
 <scope>-<team/domain>-<role>
 ```
 
@@ -221,13 +221,13 @@ Values sent: group ObjectIds (not group names): enter these as SAML Group Attrib
 ```
 
 **Okta:**
-```
+```text
 Attribute: groups
 Value: Matches regex: dt-.*
 ```
 
 **OneLogin:**
-```
+```text
 SAML Attribute: groups
 Value: Member Of (filtered)
 ```
@@ -335,7 +335,7 @@ Users should NOT be in both groups simultaneously:
 
 Emergency access should be handled through special groups:
 
-```
+```text
 dt-breakglass-admins
 ├── Empty by default
 ├── Temporary membership only (< 24h)
@@ -358,20 +358,20 @@ When you have multiple Dynatrace environments, design groups that work across th
 ### Cross-Environment Group Patterns
 
 **Pattern A: Environment-Specific Groups**
-```
+```text
 dt-prod-checkout-admins    (prod env only)
 dt-nonprod-checkout-admins (nonprod env only)
 ```
 
 **Pattern B: Role Groups + Environment Assignment**
-```
+```text
 dt-checkout-admins
 ├── Assigned to Prod env with boundary X
 └── Assigned to NonProd env with boundary Y
 ```
 
 **Pattern C: Tiered Groups**
-```
+```text
 dt-tier1-admins  (all environments, full access)
 dt-tier2-admins  (nonprod only, full access)
 dt-tier3-viewers (all environments, view only)

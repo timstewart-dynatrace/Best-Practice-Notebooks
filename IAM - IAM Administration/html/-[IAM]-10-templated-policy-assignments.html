@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-10: Templated Policy-Group Assignments</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Parameterized policies eliminate the need to duplicate policies for every team, bucket, or security context. Instead of creating 20 nearly-identical policies for 20 teams, you create <strong>one policy template</strong> with <code>${bindParam:...}</code> placeholders and supply different values when binding the policy to each group.</p>
@@ -277,20 +277,20 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>In community practice, teams treat parameter names as case-sensitive and keep them to alphanumeric characters and hyphens — the templating page states no naming rules, so verify a new name with a test binding</li>
 </ul>
 <h3>Single Parameter Example</h3>
-<pre><code>ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;;
+<pre><code class="language-text">ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;;
 </code></pre>
 <p>When bound with <code>{&quot;parameters&quot;: {&quot;team&quot;: &quot;checkout&quot;}}</code>, this resolves to:</p>
-<pre><code>ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;checkout&quot;;
+<pre><code class="language-text">ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;checkout&quot;;
 </code></pre>
 <h3>Multiple Parameters Example</h3>
-<pre><code>ALLOW storage:logs:read
+<pre><code class="language-text">ALLOW storage:logs:read
   WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;
   AND storage:bucket-name = &quot;${bindParam:bucket}&quot;;
 </code></pre>
 <p>Binding: <code>{&quot;parameters&quot;: {&quot;team&quot;: &quot;checkout&quot;, &quot;bucket&quot;: &quot;checkout_logs&quot;}}</code></p>
 <h3>Multi-Statement Template</h3>
 <p>A single template can grant access across multiple data types using the same parameter:</p>
-<pre><code>ALLOW storage:buckets:read;
+<pre><code class="language-text">ALLOW storage:buckets:read;
 ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;;
 ALLOW storage:spans:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;;
 ALLOW storage:metrics:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;;
@@ -493,7 +493,7 @@ done
 <h3>What Monaco Can and Cannot Express</h3>
 <p>Monaco manages IAM as <strong>account resources</strong> — <code>policies:</code>, <code>groups:</code> and <code>boundaries:</code> are dedicated top-level YAML types (not Settings schemas), deployed with Monaco's dedicated account commands rather than <code>monaco deploy</code>. Its documented account format covers policies, groups, boundaries and the policy-to-group binding with boundaries — but <strong>not binding <code>parameters</code></strong>. Bind templated (<code>${bindParam:…}</code>) policies with their parameter values through the IAM API (Section 4) or Terraform (<strong>IAM-95</strong>); use Monaco for the policy text itself and for unparameterized bindings.</p>
 <h3>Project Structure</h3>
-<pre><code>iam-config/
+<pre><code class="language-text">iam-config/
 ├── manifest.yaml          # includes an accounts: section with the OAuth client
 └── account/
     └── iam.yaml           # policies:, boundaries:, groups:
@@ -530,7 +530,7 @@ policies:
 <h2>6. Common Template Patterns</h2>
 <h3>Pattern 1: Team-Scoped Data Access</h3>
 <p>The most common pattern — scope all data access by team security context.</p>
-<pre><code>ALLOW storage:buckets:read;
+<pre><code class="language-text">ALLOW storage:buckets:read;
 ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;;
 ALLOW storage:spans:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;;
 ALLOW storage:metrics:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;;
@@ -538,16 +538,21 @@ ALLOW storage:metrics:read WHERE storage:dt.security_context = &quot;${bindParam
 <p><strong>Binding:</strong> <code>{&quot;parameters&quot;: {&quot;team&quot;: &quot;checkout&quot;}}</code> or <code>{&quot;parameters&quot;: {&quot;team&quot;: &quot;payments&quot;}}</code></p>
 <h3>Pattern 2: Environment-Scoped Access</h3>
 <p>Scope access by environment (prod, staging, dev).</p>
-<pre><code>ALLOW storage:buckets:read;
+<pre><code class="language-text">ALLOW storage:buckets:read;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
-      storage:events:read, storage:bizevents:read
+      storage:bizevents:read
   WHERE storage:dt.security_context = &quot;${bindParam:environment}&quot;;
+ALLOW storage:events:read
+  WHERE storage:dt.security_context MATCH (&quot;${bindParam:environment}&quot;);
 ALLOW settings:objects:read WHERE settings:dt.security_context = &quot;${bindParam:environment}&quot;;
 </code></pre>
+<blockquote>
+<p>⚠️ <strong>Events need <code>MATCH</code>, and <code>MATCH</code> with a parameter is not documented — test before rollout.</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a>: <em>&quot;Using <code>=</code>, <code>STARTSWITH</code> or <code>IN</code> when the field holds an array will always return <code>false</code>.&quot;</em> Event records hold <code>dt.security_context</code> as an array, so events get their own <code>MATCH</code> statement. Bind the template to a test group and confirm a member can <code>fetch events</code> for the bound value before rolling it out.</p>
+</blockquote>
 <p><strong>Binding:</strong> <code>{&quot;parameters&quot;: {&quot;environment&quot;: &quot;prod&quot;}}</code> or <code>{&quot;parameters&quot;: {&quot;environment&quot;: &quot;staging&quot;}}</code></p>
 <h3>Pattern 3: Bucket-Scoped Team Isolation</h3>
 <p>Bucket-level separation per team, for retention, cost or compliance boundaries. For access isolation, scope on <code>dt.security_context</code> (Pattern 1): buckets are <em>&quot;not intended as the primary mechanism for securing or segmenting data access.&quot;</em></p>
-<pre><code>ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:log-bucket}&quot;;
+<pre><code class="language-text">ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:log-bucket}&quot;;
 ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:span-bucket}&quot;;
 ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:metric-bucket}&quot;;
 ALLOW storage:logs:read WHERE storage:bucket-name = &quot;${bindParam:log-bucket}&quot;;
@@ -557,16 +562,22 @@ ALLOW storage:metrics:read WHERE storage:bucket-name = &quot;${bindParam:metric-
 <p><strong>Binding:</strong> <code>{&quot;parameters&quot;: {&quot;log-bucket&quot;: &quot;checkout_logs&quot;, &quot;span-bucket&quot;: &quot;checkout_spans&quot;, &quot;metric-bucket&quot;: &quot;checkout_metrics&quot;}}</code></p>
 <h3>Pattern 4: Combined Team + Environment</h3>
 <p>Defense-in-depth: require both team and bucket match.</p>
-<pre><code>ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:bucket}&quot;;
+<pre><code class="language-text">ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:bucket}&quot;;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
-      storage:events:read, storage:bizevents:read
+      storage:bizevents:read
   WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;
   AND storage:bucket-name = &quot;${bindParam:bucket}&quot;;
+ALLOW storage:events:read
+  WHERE storage:dt.security_context MATCH (&quot;${bindParam:team}&quot;)
+  AND storage:bucket-name = &quot;${bindParam:bucket}&quot;;
 </code></pre>
+<blockquote>
+<p>⚠️ <strong>Events need <code>MATCH</code>, and <code>MATCH</code> with a parameter is not documented — test before rollout.</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a>: <em>&quot;Using <code>=</code>, <code>STARTSWITH</code> or <code>IN</code> when the field holds an array will always return <code>false</code>.&quot;</em> Event records hold <code>dt.security_context</code> as an array, so events get their own <code>MATCH</code> statement. Bind the template to a test group and confirm a member can <code>fetch events</code> for the bound value before rolling it out.</p>
+</blockquote>
 <p><strong>Binding:</strong> <code>{&quot;parameters&quot;: {&quot;team&quot;: &quot;checkout&quot;, &quot;bucket&quot;: &quot;prod_checkout_logs&quot;}}</code></p>
 <h3>Pattern 5: Settings Schema Scoped</h3>
 <p>Grant access to specific settings categories.</p>
-<pre><code>ALLOW settings:objects:read, settings:objects:write
+<pre><code class="language-text">ALLOW settings:objects:read, settings:objects:write
   WHERE settings:schemaId startsWith &quot;${bindParam:schema-prefix}&quot;;
 </code></pre>
 <p><strong>Binding:</strong> <code>{&quot;parameters&quot;: {&quot;schema-prefix&quot;: &quot;builtin:openpipeline.logs.&quot;}}</code> for a log-processing team</p>
@@ -576,14 +587,19 @@ ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
 </blockquote>
 <h3>Pattern 6: Full Three-Domain (MZ Replacement)</h3>
 <p>Complete replacement of a Management Zone — covers entity, data, and settings access.</p>
-<pre><code>ALLOW storage:buckets:read;
+<pre><code class="language-text">ALLOW storage:buckets:read;
 ALLOW storage:entities:read WHERE storage:dt.security_context = &quot;${bindParam:scope}&quot;;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
-      storage:events:read, storage:bizevents:read
+      storage:bizevents:read
   WHERE storage:dt.security_context = &quot;${bindParam:scope}&quot;;
+ALLOW storage:events:read
+  WHERE storage:dt.security_context MATCH (&quot;${bindParam:scope}&quot;);
 ALLOW settings:objects:read, settings:objects:write
   WHERE settings:dt.security_context = &quot;${bindParam:scope}&quot;;
 </code></pre>
+<blockquote>
+<p>⚠️ <strong>Events need <code>MATCH</code>, and <code>MATCH</code> with a parameter is not documented — test before rollout.</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a>: <em>&quot;Using <code>=</code>, <code>STARTSWITH</code> or <code>IN</code> when the field holds an array will always return <code>false</code>.&quot;</em> Event records hold <code>dt.security_context</code> as an array, so events get their own <code>MATCH</code> statement. Bind the template to a test group and confirm a member can <code>fetch events</code> for the bound value before rolling it out.</p>
+</blockquote>
 <blockquote>
 <p><strong>Record writes (logs, metrics, events) cannot be condition-scoped (live-verified 07/2026)</strong> — <code>storage:*</code> wildcards are rejected, and <code>storage:logs:write WHERE ...</code> fails with <code>Invalid condition name</code>. Grant <code>storage:logs:write, storage:metrics:write, storage:events:write</code> unscoped in a separate policy only where genuinely needed.</p>
 </blockquote>

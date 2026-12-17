@@ -1,6 +1,6 @@
 # IAM-05: Boundary Design Patterns
 
-> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
 
 ## Controlling Data Visibility with Boundaries
 Boundaries determine **what data** users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.
@@ -55,7 +55,7 @@ A policy bound without a boundary applies to all data its permissions cover.
 
 Boundaries are **account-level** objects, attached per policy binding — and the binding itself can be account- or environment-scoped:
 
-```
+```text
 Group: dt-checkout-editors
 ├── Policy: Pro User
 └── Boundary: checkout-services-only
@@ -71,7 +71,7 @@ Boundary conditions fall into three domains, and each line scopes only the permi
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Boundary line | Scopes | Domain |
 |---|---|---|
-| storage:dt.security_context IN ("checkout"); | storage:logs/spans/metrics/events/entities:read (record and entity reads) | Grail (storage) |
+| storage:dt.security_context MATCH ("checkout"); | storage:logs/spans/metrics/events/entities:read (record and entity reads) | Grail (storage) |
 | settings:dt.security_context IN ("checkout"); | settings:objects:read / :write on objects whose scope carries a security context | Settings |
 | environment:management-zone IN ("checkout"); | environment:roles:viewer, :manage-settings, :logviewer … (classic pages) | Classic — transitional, delete at MZ retirement |
 | Drop a line | That domain's permissions become unscoped (not blocked) | |
@@ -116,13 +116,13 @@ A boundary never adds access, and a missing line never removes it. If the bound 
 ## 3. Boundary Syntax Reference
 ### Basic Boundary Structure
 
-```
+```text
 <domain>:<field> <operator> (<values>)
 ```
 
 **One boundary, one line per domain the bound policies grant.** A boundary line scopes only the permissions of its own service: Dynatrace's rule is *"Only conditions added to service configuration will be applied to relative permissions."* An `environment:management-zone` line scopes `environment:roles:*` statements and nothing in Grail; a `storage:dt.security_context` line scopes `storage:` reads and nothing classic. Whatever the boundary has no line for stays **unscoped**. So when the bound policies span Grail, settings and — during the transition — classic roles, the boundary carries a line for each, together. Dynatrace's own boundary page shows this mixed shape: its `Kubernetes` boundary holds `environment:management-zone startsWith "[Kubernetes]";` next to `storage:k8s.namespace.name IN ("DEV","PREPROD");`.
 
-```
+```text
 # Policy
 ALLOW storage:buckets:read;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read;
@@ -130,14 +130,14 @@ ALLOW settings:objects:read, settings:objects:write;
 ALLOW environment:roles:viewer;
 ```
 
-```
+```text
 # Boundary — one boundary covering every domain the policy grants
-storage:dt.security_context  IN ("checkout");
+storage:dt.security_context MATCH ("checkout");
 settings:dt.security_context IN ("checkout");
 environment:management-zone  IN ("checkout");
 ```
 
-> **Unverified — dry-run this shape before relying on it.** `settings:objects:read` and `settings:objects:write` accept both `environment:management-zone` and `settings:dt.security_context`, so two lines of this boundary land on the same settings statements. The boundary page defines what *repeated* condition names do — *"each policy statement is multiplied by such conditions"* — but not what two *different* names on one permission do. If they are ANDed, settings access needs the zone and the security context at once, and stops altogether when the scoped-settings change makes zone conditions never match. Resolve a pilot user's settings permissions with `POST /iam/resolution/{level-type}/{level-id}/effectivepermissions:dry-run` (bindings with their boundaries, before you apply them), or use the two-binding shape below, which keeps the zone line away from the settings statements.
+> **Unverified — dry-run this shape before relying on it.** `settings:objects:read` and `settings:objects:write` accept both `environment:management-zone` and `settings:dt.security_context`, so two lines of this boundary land on the same settings statements. The boundary page defines what *repeated* condition names do — *"each policy statement is multiplied by such conditions"* — but not what two *different* names on one permission do. If they are ANDed, settings access needs the zone and the security context at once, and stops altogether when the scoped-settings change makes zone conditions never match. Resolve a pilot user's settings permissions with `POST /iam/resolution/{level-type}/{level-id}/effectivepermissions:dry-run` (bindings with their boundaries, before you apply them; listed in the [Dynatrace API changelog 1.332 (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-332) under its Cluster API section), or use the two-binding shape below, which keeps the zone line away from the settings statements.
 
 The `environment:management-zone` line (and the `environment:roles:viewer` statement it scopes) is transitional: delete both when classic pages are retired, without rebinding anything. `storage:buckets:read` is *"Required additionally to a table permission"*; it takes `storage:bucket-name` / `storage:table-name` conditions rather than `dt.security_context`, so the table permissions carry the record scoping.
 
@@ -154,6 +154,8 @@ The `environment:management-zone` line (and the `environment:roles:viewer` state
 > <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — the array semantics quoted above.</sub>
 
 **`MATCH` is not available everywhere.** `environment:management-zone` does accept it (the policy reference lists `IN`, `startsWith`, `NOT startsWith`, `=`, `!=` and `MATCH` on `environment:roles:viewer`), but `storage:entities:read` (classic entities) supports only `=`, `IN` and `startsWith` for `storage:dt.security_context`. `settings:dt.security_context` lists `IN`, `=`, `startsWith` and `MATCH`.
+
+> **Entity reads are the exception.** The IAM policy reference lists `=`, `IN` and `startsWith` — no `MATCH` — for `storage:dt.security_context` on `storage:entities:read`. How a `MATCH` boundary line applies to an entity-read permission bound under it is not documented, so if the boundary is also bound with *Read Entities*, sign in as a pilot user and confirm entity access before rollout.
 
 ### Operators
 
@@ -187,7 +189,7 @@ The `environment:management-zone` line (and the `environment:roles:viewer` state
 
 Grant access to multiple security contexts — one boundary, a line per domain:
 
-```
+```text
 # Policy
 ALLOW storage:buckets:read;
 ALLOW storage:logs:read, storage:spans:read;
@@ -195,9 +197,9 @@ ALLOW settings:objects:read;
 ALLOW environment:roles:viewer;
 ```
 
-```
+```text
 # Boundary
-storage:dt.security_context  IN ("checkout", "payments", "shared");
+storage:dt.security_context MATCH ("checkout", "payments", "shared");
 settings:dt.security_context IN ("checkout", "payments", "shared");
 environment:management-zone  IN ("checkout", "payments", "shared");
 ```
@@ -206,7 +208,7 @@ environment:management-zone  IN ("checkout", "payments", "shared");
 
 For admin groups needing full access, bind without a boundary:
 
-```
+```text
 # Admin: all data + settings + classic roles, no boundary
 ALLOW storage:buckets:read;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read;
@@ -326,7 +328,7 @@ When the scenario does fit, the policy carries the **parameterized scope** and t
 
 **Policy (parameterized — one template, bound per team):**
 
-```
+```text
 // Recommended: parameterized policy template
 // storage:buckets:read is required in addition to each table permission
 ALLOW storage:buckets:read WHERE storage:bucket-name = "${bindParam:log-bucket}";
@@ -337,7 +339,7 @@ ALLOW storage:spans:read WHERE storage:bucket-name = "${bindParam:span-bucket}";
 
 **Resolved when bound to the checkout group with `{"parameters": {"log-bucket": "checkout_logs", "span-bucket": "checkout_spans"}}`:**
 
-```
+```text
 ALLOW storage:buckets:read WHERE storage:bucket-name = "checkout_logs";
 ALLOW storage:buckets:read WHERE storage:bucket-name = "checkout_spans";
 ALLOW storage:logs:read  WHERE storage:bucket-name = "checkout_logs";
@@ -346,11 +348,11 @@ ALLOW storage:spans:read WHERE storage:bucket-name = "checkout_spans";
 
 **Standalone Gen3 boundary (per-team — hardcoded scope is intentional here):**
 
-```
+```text
 # Gen3 boundary — pair with a Gen3 policy (storage:*, settings:*)
 # One boundary per team; standardize on dt.security_context as the universal field.
 storage:bucket-name IN ("checkout_logs", "checkout_spans");
-storage:dt.security_context IN ("checkout");
+storage:dt.security_context MATCH ("checkout");
 settings:dt.security_context IN ("checkout");
 ```
 
@@ -371,7 +373,7 @@ For team-level data access control (when the bucket scenario fits):
 
 **Recommended (parameterized policy + per-team standalone boundary):**
 
-```
+```text
 // One parameterized policy template — bound per team
 Policy: tpl-team-data-access (parameterized)
 ├── ALLOW storage:buckets:read WHERE storage:bucket-name = "${bindParam:log-bucket}";
@@ -384,7 +386,7 @@ Policy: tpl-team-data-access (parameterized)
 // One standalone boundary per team — hardcoded scope (defense-in-depth)
 Boundary: bnd-team-checkout
     storage:bucket-name IN ("checkout_logs", "checkout_spans", "checkout_metrics");
-    storage:dt.security_context IN ("checkout");
+    storage:dt.security_context MATCH ("checkout");
 
 // Group: one policy binding carries both the team's parameters and its boundary
 Group: Checkout-Team
@@ -396,7 +398,7 @@ Group: Checkout-Team
 
 **Resolved view (what the policy evaluates to for the Checkout-Team group):**
 
-```
+```text
 Group: Checkout-Team
 ├── Policy: tpl-team-data-access (resolved for this group)
 │   ├── ALLOW storage:buckets:read WHERE storage:bucket-name IN ("checkout_logs", "checkout_spans", "checkout_metrics");
@@ -405,7 +407,7 @@ Group: Checkout-Team
 │   └── ALLOW storage:metrics:read WHERE storage:bucket-name = "checkout_metrics";
 └── Boundary on the same binding: bnd-team-checkout (unchanged — per-team hardcoded scope)
     storage:bucket-name IN ("checkout_logs", "checkout_spans", "checkout_metrics");
-    storage:dt.security_context IN ("checkout");
+    storage:dt.security_context MATCH ("checkout");
 ```
 
 > <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — *"Policy boundaries can only be assigned to policies"*, *"When a policy binding contains boundaries the effective policy is calculated"*.</sub>
@@ -475,7 +477,7 @@ Set at the source, the context is there before pipeline routing, and once set on
 
 Some data should be visible to multiple teams:
 
-```
+```text
 Security Contexts:
 ├── checkout      (checkout team data)
 ├── payments      (payments team data)
@@ -483,8 +485,8 @@ Security Contexts:
 ```
 
 Teams get their context + `shared` — one boundary, a line per domain (the zone line only while classic pages are in use):
-```
-storage:dt.security_context  IN ("checkout", "shared");
+```text
+storage:dt.security_context MATCH ("checkout", "shared");
 settings:dt.security_context IN ("checkout", "shared");
 environment:management-zone  IN ("checkout", "shared");
 ```
@@ -507,9 +509,9 @@ environment:management-zone  IN ("checkout", "shared");
 
 Restrict to one team's data with **one** boundary that holds a line for every domain. Do not split it into a Grail boundary and a zone boundary on the same binding — each boundary is evaluated separately, so each leaves the other domain unconditional (§3).
 
-```
+```text
 # One boundary — a line per domain the bound policies grant
-storage:dt.security_context  IN ("checkout");
+storage:dt.security_context MATCH ("checkout");
 settings:dt.security_context IN ("checkout");
 environment:management-zone  IN ("checkout");   # transitional — delete at MZ retirement
 ```
@@ -520,9 +522,9 @@ environment:management-zone  IN ("checkout");   # transitional — delete at MZ 
 
 Team data plus shared infrastructure:
 
-```
+```text
 # One boundary — a line per domain the bound policies grant
-storage:dt.security_context  IN ("checkout", "shared", "infrastructure");
+storage:dt.security_context MATCH ("checkout", "shared", "infrastructure");
 settings:dt.security_context IN ("checkout", "shared");
 environment:management-zone  IN ("checkout", "shared", "infrastructure");   # transitional — delete at MZ retirement
 ```
@@ -531,9 +533,9 @@ environment:management-zone  IN ("checkout", "shared", "infrastructure");   # tr
 
 For SRE or platform teams:
 
-```
+```text
 # One boundary — a line per domain the bound policies grant
-storage:dt.security_context  IN ("checkout", "payments", "catalog", "shared");
+storage:dt.security_context MATCH ("checkout", "payments", "catalog", "shared");
 settings:dt.security_context IN ("checkout", "payments", "catalog", "shared");
 environment:management-zone  IN ("checkout", "payments", "catalog", "shared");   # transitional — delete at MZ retirement
 ```
@@ -543,17 +545,17 @@ environment:management-zone  IN ("checkout", "payments", "catalog", "shared");  
 Production vs non-production:
 
 **Production:**
-```
+```text
 # One boundary — a line per domain the bound policies grant
-storage:dt.security_context  IN ("prod-checkout", "prod-payments");
+storage:dt.security_context MATCH ("prod-checkout", "prod-payments");
 settings:dt.security_context IN ("prod-checkout", "prod-payments");
 environment:management-zone  IN ("prod-checkout", "prod-payments");   # transitional — delete at MZ retirement
 ```
 
 **Non-Production:**
-```
+```text
 # One boundary — a line per domain the bound policies grant
-storage:dt.security_context  IN ("dev-checkout", "staging-checkout");
+storage:dt.security_context MATCH ("dev-checkout", "staging-checkout");
 settings:dt.security_context IN ("dev-checkout", "staging-checkout");
 environment:management-zone  IN ("dev-checkout", "staging-checkout");   # transitional — delete at MZ retirement
 ```
@@ -563,7 +565,7 @@ environment:management-zone  IN ("dev-checkout", "staging-checkout");   # transi
 Using two groups for the same user:
 
 **Group 1: All-Viewers (broad read)**
-```
+```text
 Policies: Standard User + All Grail data read access (default policies)
 Boundary: none — a policy bound without a boundary is already environment-wide
 ```
@@ -571,7 +573,7 @@ Boundary: none — a policy bound without a boundary is already environment-wide
 *Standard User* alone is not a read-everything policy: it grants app, document, workflow and settings-read access, but no observability table reads (`storage:logs:read` and the like; its only table read, since 11/19/2026, is AutomationEngine records in `dt.system.events`). Pair it with *All Grail data read access* — or the per-table *Read Logs*, *Read Spans* … policies — for data visibility.
 
 **Group 2: Checkout-Editors (scoped write)**
-```
+```text
 Policy: checkout-write-policy
   ALLOW settings:objects:read, settings:objects:write;
   ALLOW environment:roles:manage-settings;          # transitional
@@ -588,7 +590,7 @@ Scope settings with the `settings:dt.security_context` line: a zone line also ap
 
 When `dt.security_context` follows the `comp:<component>/bu:<bu>/app:<app>` format (see **Structured Security Context Design** in **IAM-04**), app teams can access all component types for their application using a single wildcard boundary:
 
-```
+```text
 // Every line below applies to EVERY storage permission in the bound policy —
 // repeated condition names multiply the statement, one copy per line (an OR).
 
@@ -615,7 +617,7 @@ This grants access to all data tagged with any component prefix for that applica
 
 Infrastructure teams (database, network, OS) that need cross-application access to their component type use a leading `comp:` prefix to enable a single rule:
 
-```
+```text
 // Both lines apply to every storage permission in the bound policy (an OR).
 // MATCH — Grail record tables and storage:smartscape:read
 storage:dt.security_context MATCH('comp:db*');
@@ -639,7 +641,7 @@ This grants access to all data matching:
 
 The single-string model above requires choosing one leading dimension. Storing each dimension as its own array value removes that choice:
 
-```
+```text
 dt.security_context = ["bu:digital", "app:easytrade", "comp:db"]
 ```
 
@@ -669,7 +671,7 @@ Lookup files in Grail (uploaded tables that DQL reads with `load` and joins with
 
 **Policy 1: `lookups-global-read`.** Bind it to every group that queries lookups, with **no boundary**.
 
-```
+```text
 ALLOW storage:files:read WHERE storage:file-path startsWith "/lookups/global/";
 ```
 
@@ -677,14 +679,14 @@ Unlike `storage:logs:write`, which accepts no condition (IAM-10), the file permi
 
 **Policy 2: `lookups-team-rw`.** Write one central policy. Bind it once per team group, and give each binding that team's boundary.
 
-```
+```text
 ALLOW storage:files:read, storage:files:write WHERE storage:file-path startsWith "/lookups/";
 ALLOW storage:files:delete WHERE storage:file-path startsWith "/lookups/";   // only if teams must delete files
 ```
 
 The boundary for one team, for example `team_payments`:
 
-```
+```text
 storage:file-path startsWith "/lookups/team_payments/";
 ```
 
@@ -692,7 +694,7 @@ A boundary is applied *"no matter if the statement already contains the same con
 
 **Policy 3: `lookups-global-write`.** Bind it only to the curator or admin group, with **no boundary**.
 
-```
+```text
 ALLOW storage:files:read, storage:files:write WHERE storage:file-path startsWith "/lookups/global/";
 ```
 
@@ -700,7 +702,7 @@ ALLOW storage:files:read, storage:files:write WHERE storage:file-path startsWith
 
 This series defaults to parameterized policies (IAM-10), and they fit this case too. Write Policy 2 once with a parameter, then bind it per team with that team's folder as the value:
 
-```
+```text
 ALLOW storage:files:read, storage:files:write WHERE storage:file-path startsWith "${bindParam:folder}";
 ```
 
@@ -813,25 +815,25 @@ For organizations serving multiple customers or business units that require stri
 ### Multi-Tenant Boundary Example
 
 **Tenant A Group:**
-```
+```text
 # One boundary — a line per domain the bound policies grant
-storage:dt.security_context  IN ("tenant-a");
+storage:dt.security_context MATCH ("tenant-a");
 settings:dt.security_context IN ("tenant-a");
 environment:management-zone  IN ("tenant-a");   # transitional — delete at MZ retirement
 ```
 
 **Tenant B Group:**
-```
+```text
 # One boundary — a line per domain the bound policies grant
-storage:dt.security_context  IN ("tenant-b");
+storage:dt.security_context MATCH ("tenant-b");
 settings:dt.security_context IN ("tenant-b");
 environment:management-zone  IN ("tenant-b");   # transitional — delete at MZ retirement
 ```
 
 **Platform Team (cross-tenant):**
-```
+```text
 # One boundary — a line per domain the bound policies grant
-storage:dt.security_context  IN ("platform", "shared");
+storage:dt.security_context MATCH ("platform", "shared");
 settings:dt.security_context IN ("platform", "shared");
 environment:management-zone  IN ("platform", "shared");   # transitional — delete at MZ retirement
 ```

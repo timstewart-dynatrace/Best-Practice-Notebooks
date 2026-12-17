@@ -1,6 +1,6 @@
 # S2S-06: Step 6 — Integrate: Cloud, Dashboards, and Workflows
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -69,7 +69,7 @@ Cloud connections are tenant-specific. Credentials, trust relationships and moni
 
 Two generations of cloud monitoring exist, and this section is written **Latest first**:
 
-- **Latest Dynatrace — Cloud Platform Monitoring** (AWS and Azure connections, viewed in the Clouds app). Polling runs inside Dynatrace SaaS: *"no need to deploy ActiveGate compute resources for metric polling"*.
+- **Latest Dynatrace — Cloud Platform Monitoring** (AWS and Azure connections, viewed in the Clouds app; GCP connections). Polling runs inside Dynatrace SaaS: *"no need to deploy ActiveGate compute resources for metric polling"*.
 - **Dynatrace Classic integrations** — the fallback, marked as such below, for a target that cannot use the Latest connection yet.
 
 ### Azure — Azure Cloud Platform Monitoring (Latest)
@@ -150,13 +150,14 @@ Use these only where the target cannot use the Latest connections yet.
 
 ### GCP Integration
 
-Not re-verified in this update — see the CLOUD series for the current connection model.
-
 | Component | Source | Target Action |
 |-----------|--------|---------------|
-| **Service Account** | JSON key for Cloud Monitoring | Generate new key for same service account, or create new SA |
+| **GCP connection** | Service account impersonation, no key | Create a new connection from the target and grant the **target's** Dynatrace principal `roles/iam.serviceAccountTokenCreator` on the monitoring service account (the principal is per environment) |
+| **dynatrace-gcp-monitor on GKE (Classic, maintenance mode)** | No JSON key | Set `dynatraceUrl` and `dynatraceAccessKey` in the monitor's `values.yaml` to the target's URL and API token, then upgrade the Helm release; keep the existing GKE service-account binding (see **CLOUD-06**) |
 | **Pub/Sub** | Log forwarding via Pub/Sub subscription | Create new subscription for target tenant |
 | **Cloud Monitoring** | Project-scoped metrics | Configure same projects in target tenant |
+
+> <sub>**Sources:** [GCP Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform) — *"Dynatrace authenticates with service account impersonation—no credentials are stored or managed."*; *"It is unique to your Dynatrace environment and can't be reused across environments."*; *"Each monitored project needs monitoring.googleapis.com enabled and the service account granted roles/monitoring.viewer, roles/cloudasset.viewer, and roles/browser."*; [dynatrace-gcp-monitor README (Dynatrace GitHub)](https://github.com/dynatrace-oss/dynatrace-gcp-monitor) — *"This integration is in maintenance mode. A new GCP poller is under active development."*; [Deploy dynatrace-gcp-monitor on GKE (DT docs, Dynatrace Classic)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform-classic/gcp-integrations/gcp-guide/deploy-k8) — *"The Helm deployment package contains a values.yaml file with the necessary configuration for this deployment."*</sub>
 
 ### Validate Cloud Integration Data
 
@@ -440,7 +441,7 @@ Before proceeding to Step 7 (Expand), verify all integration tasks are complete:
 |-------------|--------|-------|-------|
 | **AWS connection created from the target** | ☐ | Cloud / Platform | CloudFormation stack deployed per account (classic fallback: IAM role trust policy updated) |
 | **Azure connection created from the target** | ☐ | Cloud / Platform | Dedicated service principal; each subscription removed from the source in the same window (no double monitoring) |
-| **GCP integration configured** | ☐ | Cloud / Platform | Service account key generated, Cloud Monitoring connected |
+| **GCP integration configured** | ☐ | Cloud / Platform | Target's Dynatrace principal granted impersonation on the monitoring service account; connection validated |
 | **Log ingest active** | ☐ | Cloud / Platform | Firehose (AWS) / Event Hubs (Azure) / Pub/Sub (GCP) sending to the target; classic forwarders switched inside the 24-hour window |
 | **Classic dashboards remediated** | ☐ | Platform | Entity IDs remapped, ownership reassigned |
 | **Gen3 dashboards validated** | ☐ | Platform | DQL queries returning data |

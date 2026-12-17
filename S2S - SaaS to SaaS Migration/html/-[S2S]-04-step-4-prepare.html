@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-04: Step 4 — Prepare: Export and Pre-Stage</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With the target tenant architecture designed (Step 3), this step builds the foundation. Preparation is the longest step in any SaaS-to-SaaS migration — it involves exporting configuration from the source tenant, provisioning the target tenant, deploying IAM, installing ActiveGates, preparing Kubernetes operators, and freezing the source tenant to prevent drift during execution.</p>
@@ -615,7 +615,7 @@ grep -r &quot;HOST-\|SERVICE-\|PROCESS_GROUP-&quot; ./export/project/ | wc -l
 <blockquote>
 <p><strong>Important:</strong> Monaco download <strong>cannot export</strong> the following:</p>
 <ul>
-<li>Cloud provider credentials (AWS IAM roles, Azure service principals, GCP service account keys)</li>
+<li>Cloud provider credentials (AWS IAM roles, Azure service principals, GCP connections (per-environment principal))</li>
 <li>Account-level IAM (groups, policies, bindings) — a plain <code>monaco download</code> skips it; use <code>monaco account download</code> (OAuth client) or Terraform</li>
 <li>ActiveGate tokens and connection info</li>
 <li>Synthetic private location credentials</li>
@@ -910,6 +910,8 @@ Contact: [Migration Lead] for exceptions.
 // Covers Settings 2.0 objects (alerting, detection rules, management zones, auto-tags, ...).
 // SLO writes (the freeze table's &quot;SLO changes&quot; row) are provider &quot;SLO&quot; with POST/PUT/DELETE;
 // evaluation calls are excluded (same filter as the Step 7 SLO audit query).
+// Dashboards and notebooks are provider DOCUMENTS; the record does not say which.
+// DOCUMENT_CREATE is included, but no such record was seen on the validation tenant (30 d, 12/15/2026).
 // Token operations are a separate provider (API_TOKEN), so they are already excluded.
 // Review user.id &quot;UNKNOWN&quot; rows before treating them as violations: on the validation
 // tenant they were metric-metadata and extension-definition writes.
@@ -917,6 +919,7 @@ fetch dt.system.events, from:-24h
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter (event.provider == &quot;SETTINGS&quot; and in(event.type, {&quot;CREATE&quot;, &quot;UPDATE&quot;, &quot;DELETE&quot;}))
     or (event.provider == &quot;SLO&quot; and in(event.type, {&quot;POST&quot;, &quot;PUT&quot;, &quot;DELETE&quot;}) and not endsWith(resource, &quot;evaluation:start&quot;))
+    or (event.provider == &quot;DOCUMENTS&quot; and in(event.type, {&quot;DOCUMENT_CREATE&quot;, &quot;DOCUMENT_UPDATE&quot;, &quot;DOCUMENT_DELETE&quot;}))
 | filter user.id != &quot;system&quot;
 | summarize {changes = count(), last_change = takeMax(timestamp)}, by:{user.id, event.provider, details.dt.settings.schema_id}
 | sort changes desc
