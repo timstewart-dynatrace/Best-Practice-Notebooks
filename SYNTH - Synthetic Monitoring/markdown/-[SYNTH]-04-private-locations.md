@@ -1,6 +1,6 @@
 # SYNTH-04: Private Synthetic Locations
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 4 of 6 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 4 of 6 | **Created:** December 2025 | **Last Updated:** 12/17/2026
 
 ## Monitoring Internal Applications from Your Infrastructure
 This notebook covers deploying and managing private synthetic locations (ActiveGates) for monitoring internal applications, APIs, and services not accessible from the public internet.
@@ -148,11 +148,11 @@ Second, the **1.331 floor stated below is a minimum, not a target.** It is the v
 ## 4. Deployment Options
 ### Option 1: Linux/Windows Installer
 
-Install from the **Install ActiveGate** wizard in **Fleet Management** — in **Purpose**, choose **Synthetic engine** (*"You can install a Synthetic-enabled ActiveGate from the Install ActiveGate wizard in Fleet Management"*; *"choose Synthetic engine as the Purpose"*) — run the installer with the command the wizard displays, then check the service:
+Install from the **Install ActiveGate** wizard in **Fleet Management** — in **Purpose**, choose **Synthetic engine** (*"You can install a Synthetic-enabled ActiveGate from the Install ActiveGate wizard in Fleet Management"*; *"choose Synthetic engine as the Purpose"*) — run the installer with the command the wizard displays (*"On Linux, the command includes the --connection-properties and --enable-synthetic parameters."*), then check the service:
 
 ```bash
-sudo /bin/sh Dynatrace-ActiveGate-Linux-x86-*.sh \
-  --enable-synthetic
+# Run the installer command copied from the wizard. On Linux it includes
+# --connection-properties and --enable-synthetic.
 
 sudo systemctl status dynatracegateway
 ```

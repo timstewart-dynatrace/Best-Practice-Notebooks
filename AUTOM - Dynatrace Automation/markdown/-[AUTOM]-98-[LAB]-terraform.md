@@ -1,6 +1,6 @@
 # AUTOM-98 LAB: Terraform for Dynatrace
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 98 — Terraform Hands-On LAB | **Created:** April 2026 | **Last Updated:** 11/21/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 98 — Terraform Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -99,7 +99,7 @@ terraform {
 
 ### Authentication Method 1: Platform Token (default for most new resources)
 
-Best for Settings 2.0 and most Gen3 resources (workflows, documents, segments, Davis anomaly detectors). The OpenPipeline v2 resources also accept it — the provider recommends platform credentials there because they set the settings object's owner — and Grail buckets go through the same platform client as documents. `dynatrace_platform_slo` and IAM need an OAuth client instead (Method 3). Mint it in the Dynatrace UI under **My platform tokens** (`myaccount.dynatrace.com/platformTokens`), choosing the service user the token is for, with the scopes the resource requires ([Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens)).
+Best for Settings 2.0 and most Gen3 resources (workflows, documents, segments, Davis anomaly detectors). The OpenPipeline v2 resources also accept it — the provider recommends platform credentials there because they set the settings object's owner — and Grail buckets go through the same platform client as documents. IAM needs an OAuth client instead (Method 3). `dynatrace_platform_slo` takes either: its resource page documents an OAuth client, while the SLO API accepts a platform token and the provider uses the Platform Token first when both are set, so give the token `slo:slos:read` / `slo:slos:write` (AUTOM-04 § 4). Mint it in the Dynatrace UI under **My platform tokens** (`myaccount.dynatrace.com/platformTokens`), choosing the service user the token is for, with the scopes the resource requires ([Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens)).
 
 ```hcl
 provider "dynatrace" {
@@ -158,11 +158,11 @@ provider "dynatrace" {
 
 With both tokens configured, also set `export DYNATRACE_HTTP_OAUTH_PREFERENCE=true`. The provider docs warn: *"If a resource is created using an API token or without setting `DYNATRACE_HTTP_OAUTH_PREFERENCE=true` (when both are used), the settings object's owner will remain empty."* ([generic_setting (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/generic_setting.md))
 
-> **Important (v1.88.0+):** The OAuth functionality was removed from ~16 provider resources in v1.88.0. Synthetic monitors, the original `dynatrace_slo` resource, and `dynatrace_api_token` no longer accept OAuth — they need a classic API Token. (The modern `dynatrace_platform_slo` is the opposite: OAuth client only.) See AUTOM-04 § 3 for the full list.
+> **Important (v1.88.0+):** The OAuth functionality was removed from ~16 provider resources in v1.88.0. Synthetic monitors, the original `dynatrace_slo` resource, and `dynatrace_api_token` no longer accept OAuth — they need a classic API Token. (The modern `dynatrace_platform_slo` is the opposite: it takes a Platform Token or an OAuth client, not an API Token.) See AUTOM-04 § 3 for the full list.
 
 ### Authentication Method 3: OAuth Client Credentials (IAM, platform SLOs)
 
-Required for `dynatrace_iam_*` resources (groups, policies, bindings) and for `dynatrace_platform_slo`. The provider docs state that *"Platform tokens can't be used for IAM (Account Management) or classic resources"*, and the SLO service is not among the services the [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) page lists as covered. The argument names are `client_id`, `client_secret` and `account_id` — there are no `dt_`-prefixed variants ([provider schema (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md)).
+Required for `dynatrace_iam_*` resources (groups, policies, bindings); an alternative to the Platform Token for `dynatrace_platform_slo`. The provider docs state that *"Platform tokens can't be used for IAM (Account Management) or classic resources"*. For platform SLOs, the SLO API accepts *"a platform token or OAuth access token with slo:slos:write scope"* ([Create a service-level objective (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1/slos-post)). The argument names are `client_id`, `client_secret` and `account_id` — there are no `dt_`-prefixed variants ([provider schema (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md)).
 
 ```hcl
 provider "dynatrace" {
@@ -182,7 +182,7 @@ export DYNATRACE_ENV_URL="https://<env-id>.apps.dynatrace.com"
 export DT_PLATFORM_TOKEN="dt0s16.xxx..."
 export DYNATRACE_API_TOKEN="dt0c01.xxx..."   # classic resources only
 export DYNATRACE_HTTP_OAUTH_PREFERENCE=true    # with both tokens set: settings objects get an owner (Method 2)
-# OAuth client for §5 (IAM) and dynatrace_platform_slo
+# OAuth client for §5 (IAM); dynatrace_platform_slo uses the Platform Token when one is set
 export DT_CLIENT_ID="dt0s02.xxx..."
 export DT_CLIENT_SECRET="dt0s02.xxx.yyy..."
 export DT_ACCOUNT_ID="<account-uuid>"
@@ -210,7 +210,7 @@ terraform init
 
 ---
 
-> **Provider version currency (checked 10/02/2026):** the `~> 1.96` constraint **floats** — `terraform init` will pull the newest 1.x release (v1.105.0, released 09/23/2026, at time of writing), and releases v1.97–v1.105 include stricter validation and breaking changes (`dynatrace_kubernetes_enrichment` field removal in v1.100; stricter OpenPipeline-v2, anomaly, and RUM validation in v1.97; legacy HTTP client and `DYNATRACE_HTTP_RESPONSE` removed in v1.101) plus new resources (`dynatrace_maintenance_windows` in v1.98 — deprecates `dynatrace_maintenance`; OpenPipeline `*_dataforwarding` in v1.99). The HCL blocks in §2–§8 were re-checked with `terraform validate` against v1.105.0 on 10/02/2026, with a resource present so that the provider blocks are checked too. If you need that validated baseline exactly, pin `version = "1.105.0"` (exact); if you float, review the [provider release notes](https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases) for the versions `init` selects before applying.
+> **Provider version currency (checked 10/02/2026):** the `~> 1.96` constraint **floats** — `terraform init` will pull the newest 1.x release (v1.105.0, released 09/23/2026, at time of writing), and releases v1.97–v1.105 include stricter validation and breaking changes (`dynatrace_kubernetes_enrichment` field removal in v1.100; stricter OpenPipeline-v2, anomaly, and RUM validation in v1.97; legacy HTTP client removed in v1.101, whose notes also list `DYNATRACE_HTTP_RESPONSE`, though the v1.109.0 HTTP logger still reads it; see **AUTOM-95** § 15) plus new resources (`dynatrace_maintenance_windows` in v1.98 — deprecates `dynatrace_maintenance`; OpenPipeline `*_dataforwarding` in v1.99). The HCL blocks in §2–§8 were re-checked with `terraform validate` against v1.105.0 on 10/02/2026, with a resource present so that the provider blocks are checked too. If you need that validated baseline exactly, pin `version = "1.105.0"` (exact); if you float, review the [provider release notes](https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases) for the versions `init` selects before applying.
 
 <a id="first-resource"></a>
 ## 3. Create Your First Resource — a Notebook Document
@@ -676,7 +676,7 @@ on:
 env:
   DYNATRACE_ENV_URL: ${{ secrets.DT_ENV_URL }}
   DYNATRACE_PLATFORM_TOKEN: ${{ secrets.DT_PLATFORM_TOKEN }}
-  # OAuth client: IAM resources (§5) and dynatrace_platform_slo
+  # OAuth client: IAM resources (§5); dynatrace_platform_slo also accepts it
   DT_CLIENT_ID: ${{ secrets.DT_CLIENT_ID }}
   DT_CLIENT_SECRET: ${{ secrets.DT_CLIENT_SECRET }}
   DT_ACCOUNT_ID: ${{ secrets.DT_ACCOUNT_ID }}
@@ -828,7 +828,7 @@ jobs:
 | Concept | Key Point |
 |---------|----------|
 | **Provider Setup** | Pin version with `~> 1.96` (or `~> 1.105` for current resources); v1.88.0+ uses a mixed-auth model |
-| **Authentication** | Platform Token (default, incl. OpenPipeline v2 and buckets) + classic API Token (Synthetics, classic SLOs, `dynatrace_api_token`) + OAuth (IAM, `dynatrace_platform_slo`) — see AUTOM-04 § 3 |
+| **Authentication** | Platform Token (default, incl. OpenPipeline v2 and buckets) + classic API Token (Synthetics, classic SLOs, `dynatrace_api_token`) + OAuth (IAM; `dynatrace_platform_slo` takes the Platform Token or OAuth) — see AUTOM-04 § 3 |
 | **Service User** | Production token holder is a Service User; three things must align (perms, creator scope, token scope) |
 | **Plan Before Apply** | Always review `terraform plan` output before applying |
 | **State Management** | Use remote backends with encryption; `dynatrace_api_token` stores its value plain-text in state regardless of `sensitive` |

@@ -1,6 +1,6 @@
 # ADOPT-04: Team Enablement
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 4 of 6 | **Created:** March 2026 | **Last Updated:** 12/05/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 4 of 6 | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -118,7 +118,7 @@ Map roles to notebook series from this repository for structured learning.
 
 | Order | Series | Focus | Duration |
 |-------|--------|-------|----------|
-| 1 | ONBRD (notebooks 1-5) | Dynatrace basics | 1 week |
+| 1 | ONBRD (notebooks 01, 02, 05, 07, 08) | Dynatrace basics | 1 week |
 | 2 | SPANS | Understanding distributed traces | 1 week |
 | 3 | OTEL | OpenTelemetry integration | 1 week |
 | 4 | ORGNZ (notebooks 1-3) | Data organization basics | 3 days |
@@ -141,7 +141,7 @@ Map roles to notebook series from this repository for structured learning.
 | Order | Series | Focus | Duration |
 |-------|--------|-------|----------|
 | 1 | ADOPT (this series) | Strategy and metrics | 1 week |
-| 2 | ONBRD (notebooks 1-3) | Platform overview | 3 days |
+| 2 | ONBRD (notebooks 01, 02, 05) | Platform overview | 3 days |
 | 3 | ORGNZ (notebook 1) | Data organization concepts | 1 day |
 | 4 | ALERT-01, SLO-01 | How alerting and SLOs fit together | 1 day |
 | 5 | FINOPS-01 | What the platform costs and how to read consumption | 1 day |

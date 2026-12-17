@@ -249,7 +249,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>Token Types Reminder</h3>
-<p>As of Dynatrace Terraform provider <strong>v1.88.0</strong>, synthetic monitors and classic SLOs (<code>dynatrace_slo</code>, <code>dynatrace_slo_v2</code>) require a classic <strong>API Token</strong> (<code>dt0c01</code>); the platform SLO resource <code>dynatrace_platform_slo</code> uses OAuth. For classic and platform resources in pipelines, use <strong>Platform Token + API Token</strong> together; IAM resources also need an OAuth client (<code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code> / <code>DT_ACCOUNT_ID</code>). See AUTOM-04: Terraform Provider for details.</p>
+<p>As of Dynatrace Terraform provider <strong>v1.88.0</strong>, synthetic monitors and classic SLOs (<code>dynatrace_slo</code>, <code>dynatrace_slo_v2</code>) require a classic <strong>API Token</strong> (<code>dt0c01</code>); the platform SLO resource <code>dynatrace_platform_slo</code> takes a Platform Token or an OAuth client (AUTOM-04 § 4). For classic and platform resources in pipelines, use <strong>Platform Token + API Token</strong> together; IAM resources also need an OAuth client (<code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code> / <code>DT_ACCOUNT_ID</code>). See AUTOM-04: Terraform Provider for details.</p>
 <hr />
 <h2>Learning Objectives</h2>
 <p>By the end of this notebook, you will:</p>

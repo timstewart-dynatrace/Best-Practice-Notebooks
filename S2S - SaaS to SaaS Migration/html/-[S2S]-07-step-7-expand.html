@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-07: Step 7 — Expand: OpenPipeline, SLOs, and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With agents reporting to the target tenant (Step 5) and cloud integrations reconnected (Step 6), this step expands monitoring coverage to include data processing pipelines, service-level objectives, and alerting. OpenPipeline rules control how data is enriched, routed, and masked. SLOs define reliability targets. Alerting ensures the right people are notified when those targets are at risk. All three must be migrated in a coordinated sequence — buckets first, then pipelines, then SLOs and alerts that consume the processed data.</p>
@@ -192,7 +192,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Target Tenant Access</strong></td>
-<td><code>settings.write</code> (API token) or <code>settings:objects:write</code> (platform token, OAuth); routing writes need <code>settings:objects:write</code> on <code>builtin:openpipeline.&lt;scope&gt;.routing</code>, which covers every route in the scope (routing has no owner-based sharing); for SLOs, an OAuth client with <code>slo:slos:read</code> / <code>slo:slos:write</code> (modern SLO app) — classic <code>slo.write</code> only if the target still runs classic SLOs</td>
+<td><code>settings.write</code> (API token) or <code>settings:objects:write</code> (platform token, OAuth); routing writes need <code>settings:objects:write</code> on <code>builtin:openpipeline.&lt;scope&gt;.routing</code>, which covers every route in the scope (routing has no owner-based sharing); for SLOs, an OAuth client or a Platform Token with <code>slo:slos:read</code> / <code>slo:slos:write</code> (modern SLO app) — classic <code>slo.write</code> only if the target still runs classic SLOs</td>
 </tr>
 <tr>
 <td><strong>Monaco CLI</strong></td>
@@ -208,7 +208,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>Older guides list <code>openpipeline.read</code> / <code>openpipeline.write</code> or <code>openpipeline:configurations:read</code> / <code>:write</code>. The first pair does not exist. The second belonged to the OpenPipeline Configurations API, which reached end of life on June 29, 2026; the Settings permissions above replace it.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control">Owner-based access control in OpenPipeline (DT docs)</a> — <em>&quot;Owner-based control is available for pipelines and ingest sources, and not routing.&quot;</em>, <em>&quot;This policy gives users write permissions to all routes for a configuration scope and should therefore be used with caution.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-342">SaaS 1.342 release notes (DT docs)</a> — <em>&quot;On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control">Owner-based access control in OpenPipeline (DT docs)</a> — <em>&quot;Owner-based control is available for pipelines and ingest sources, and not routing.&quot;</em>, <em>&quot;This policy gives users write permissions to all routes for a configuration scope and should therefore be used with caution.&quot;</em>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-342">SaaS 1.342 release notes (DT docs)</a> — <em>&quot;On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API.&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1">SLO Service Public API (DT docs)</a> — <em>&quot;Platform API endpoints use Platform token and OAuth client authentication.&quot;</em></sub></p>
 </blockquote>
 <p><a id="openpipeline-rule-migration"></a></p>
 <h2>1. OpenPipeline Rule Migration</h2>
@@ -487,7 +487,7 @@ fetch logs, from:-1h
 </tr>
 <tr>
 <td>Terraform</td>
-<td><code>dynatrace_platform_slo</code> (OAuth client)</td>
+<td><code>dynatrace_platform_slo</code> (OAuth client or Platform Token, <code>slo:slos:*</code>)</td>
 <td><code>dynatrace_slo_v2</code> (classic API token)</td>
 </tr>
 </tbody>
@@ -578,7 +578,8 @@ entity_filter = &quot;type(SERVICE),tag(app:checkout),tag(env:production)&quot;
 <p><strong>Important:</strong> SLOs that report 0% or 100% during the transition are expected. Communicate this to stakeholders before enabling SLOs in the target tenant.</p>
 </blockquote>
 <h3>Terraform SLO Resource Pattern</h3>
-<pre><code class="language-hcl"># Modern SLO app — OAuth client (DT_CLIENT_ID / DT_CLIENT_SECRET / DT_ACCOUNT_ID, slo:slos:*)
+<pre><code class="language-hcl"># Modern SLO app — OAuth client (DT_CLIENT_ID / DT_CLIENT_SECRET / DT_ACCOUNT_ID) or Platform Token, slo:slos:*
+# With both configured, the provider uses the Platform Token: give it these scopes.
 resource &quot;dynatrace_platform_slo&quot; &quot;checkout_availability&quot; {
   name        = &quot;Checkout Service Availability&quot;
   description = &quot;Migrated from the source tenant's classic SLO; SLI rewritten as DQL&quot;
@@ -630,6 +631,9 @@ resource &quot;dynatrace_platform_slo&quot; &quot;checkout_availability&quot; {
   }
 }
 </code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md"><code>platform_slo.md</code> (Dynatrace GitHub)</a> — <em>&quot;please define the environment variables <code>DT_CLIENT_ID</code>, <code>DT_CLIENT_SECRET</code>, <code>DT_ACCOUNT_ID</code>&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1/slos-post">Create an SLO (DT docs)</a> — <em>&quot;To execute this request, you need a platform token or OAuth access token with slo:slos:write scope&quot;</em>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Provider configuration reference (Dynatrace GitHub)</a> — <em>&quot;When specified, it is used in preference to <code>client_id</code>, <code>client_secret</code>&quot;</em> (the <code>platform_token</code> attribute).</sub></p>
+</blockquote>
 <h3>Verify SLO Evaluation in Target Tenant</h3>
 <p>After SLOs are deployed and data has accumulated, verify that they are evaluating correctly:</p>
 <pre><code class="language-dql">// Audit log: SLO configuration changes (last 7 days)

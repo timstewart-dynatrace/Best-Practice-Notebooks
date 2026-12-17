@@ -343,13 +343,14 @@ provider "dynatrace" {
   dt_env_url   = var.dt_env_url
   dt_api_token = var.dt_api_token
   # Platform Token is read from the DYNATRACE_PLATFORM_TOKEN (or DT_PLATFORM_TOKEN) env var.
-  # OAuth client for dynatrace_platform_slo (§5) and IAM: DT_CLIENT_ID,
+  # dynatrace_platform_slo (§5) uses the Platform Token (give it slo:slos:read/write)
+  # or, without one, the OAuth client. IAM needs the OAuth client: DT_CLIENT_ID,
   # DT_CLIENT_SECRET and DT_ACCOUNT_ID env vars.
   # Set DYNATRACE_HTTP_OAUTH_PREFERENCE=true in the CI/CD env.
 }
 ```
 
-See **AUTOM-07 §3 *Terraform Workflow with Combined Auth*** for the pipeline pattern. Plan for **three** credentials, not two: a classic API token for classic resources, a Platform Token for most platform resources, **plus an OAuth client** (`DT_CLIENT_ID` / `DT_CLIENT_SECRET` / `DT_ACCOUNT_ID`) for `dynatrace_platform_slo` — the representative module in §5 — and for IAM. The provider docs state that *"Platform tokens can't be used for IAM (Account Management) or classic resources"*, its `dynatrace_platform_slo` page asks for an OAuth client with `slo:slos:read` / `slo:slos:write`, and the SLO service is not among the services the [Platform tokens (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens) page lists as covered. With only the two tokens, the recipe's first module cannot authenticate.
+See **AUTOM-07 §3 *Terraform Workflow with Combined Auth*** for the pipeline pattern. Plan for a classic API token for classic resources and a Platform Token for platform resources, **plus an OAuth client** (`DT_CLIENT_ID` / `DT_CLIENT_SECRET` / `DT_ACCOUNT_ID`) if you manage IAM. The provider docs state that *"Platform tokens can't be used for IAM (Account Management) or classic resources"*. The `dynatrace_platform_slo` module in §5 takes either credential: its resource page asks for an OAuth client with `slo:slos:read` / `slo:slos:write`, while the SLO API accepts *"a platform token or OAuth access token with slo:slos:write scope"* and the provider uses the Platform Token in preference to the OAuth client when both are set. **If you configure both, give the Platform Token `slo:slos:read` / `slo:slos:write`**, and confirm it in a non-production tenant (AUTOM-04 § 4).
 
 ### Upgrade cadence
 
@@ -367,6 +368,7 @@ The Dynatrace provider has been on a steady cadence — v1.88 (November 2025) th
 > - <sub>[dynatrace-oss/terraform-provider-dynatrace releases (GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases) — release cadence reference (v1.105.0, released 09/23/2026, at time of writing).</sub>
 > - <sub>[Provider index (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — `platform_token`: *"Platform tokens can't be used for IAM (Account Management) or classic resources."*; the `DYNATRACE_HTTP_OAUTH_PREFERENCE` variable.</sub>
 > - <sub>[`platform_slo.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — OAuth client with **View SLOs** (`slo:slos:read`) and **Create and edit SLOs** (`slo:slos:write`).</sub>
+> - <sub>[Create a service-level objective (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1/slos-post) — *"To execute this request, you need a platform token or OAuth access token with slo:slos:write scope."*</sub>
 
 <a id="module-strategy"></a>
 ## 5. Module Strategy
@@ -895,7 +897,7 @@ You now have the recipe to stand up a Terraform GitOps shop for Dynatrace. Pract
 
 1. **Pick a state backend** (§3) — usually whichever cloud your team already runs in
 2. **Set up the repo layout** (§2) with `modules/`, `envs/`, `policy/`
-3. **Provision the dev environment first** — backend, providers, a single module (the SLO or problem-routing module from §5 — the SLO module needs the OAuth client from §4), one root config
+3. **Provision the dev environment first** — backend, providers, a single module (the SLO or problem-routing module from §5 — the SLO module takes the Platform Token or the OAuth client from §4), one root config
 4. **Wire up CI/CD for dev** following AUTOM-07 §3 (or §4/§5 for GitLab/Bitbucket)
 5. **Validate the round-trip** — PR, plan, merge, apply, observe in Dynatrace
 6. **Add staging**, repeat steps 3-5

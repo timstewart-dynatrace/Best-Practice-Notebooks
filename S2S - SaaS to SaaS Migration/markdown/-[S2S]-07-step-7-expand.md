@@ -1,6 +1,6 @@
 # S2S-07: Step 7 — Expand: OpenPipeline, SLOs, and Alerting
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -34,13 +34,13 @@ With agents reporting to the target tenant (Step 5) and cloud integrations recon
 | **Step 5 Complete** | OneAgents and DynaKube operators redirected to target tenant and reporting data |
 | **Step 6 Complete** | Cloud integrations (AWS, Azure, GCP) reconnected in target tenant |
 | **Source Tenant Access** | `settings.read` (API token) or `settings:objects:read` (platform token, OAuth) — OpenPipeline pipelines, ingest sources and routing are Settings 2.0 objects. To export pipelines and ingest sources owned by other users, `settings:objects:admin` (see §1) |
-| **Target Tenant Access** | `settings.write` (API token) or `settings:objects:write` (platform token, OAuth); routing writes need `settings:objects:write` on `builtin:openpipeline.<scope>.routing`, which covers every route in the scope (routing has no owner-based sharing); for SLOs, an OAuth client with `slo:slos:read` / `slo:slos:write` (modern SLO app) — classic `slo.write` only if the target still runs classic SLOs |
+| **Target Tenant Access** | `settings.write` (API token) or `settings:objects:write` (platform token, OAuth); routing writes need `settings:objects:write` on `builtin:openpipeline.<scope>.routing`, which covers every route in the scope (routing has no owner-based sharing); for SLOs, an OAuth client or a Platform Token with `slo:slos:read` / `slo:slos:write` (modern SLO app) — classic `slo.write` only if the target still runs classic SLOs |
 | **Monaco CLI** | v2.x installed for bulk export/import of OpenPipeline and SLO configuration |
 | **Terraform** | v1.5+ with Dynatrace provider (classic SLO export with `dynatrace_slo_v2`, modern SLO deploy with `dynatrace_platform_slo`) |
 
 > Older guides list `openpipeline.read` / `openpipeline.write` or `openpipeline:configurations:read` / `:write`. The first pair does not exist. The second belonged to the OpenPipeline Configurations API, which reached end of life on June 29, 2026; the Settings permissions above replace it.
 
-> <sub>**Sources:** [Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control) — *"Owner-based control is available for pipelines and ingest sources, and not routing."*, *"This policy gives users write permissions to all routes for a configuration scope and should therefore be used with caution."*, [SaaS 1.342 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-342) — *"On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API."*</sub>
+> <sub>**Sources:** [Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control) — *"Owner-based control is available for pipelines and ingest sources, and not routing."*, *"This policy gives users write permissions to all routes for a configuration scope and should therefore be used with caution."*, [SaaS 1.342 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-342) — *"On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API."*, [SLO Service Public API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1) — *"Platform API endpoints use Platform token and OAuth client authentication."*</sub>
 
 <a id="openpipeline-rule-migration"></a>
 
@@ -213,7 +213,7 @@ SLOs exist in two generations, and a SaaS-to-SaaS move is the natural point to l
 |---|---|---|
 | SLI | DQL query producing an `sli` field | Metric-selector expression + entity selector |
 | Monaco | `type: slo-v2` (Monaco v2.22+) | classic SLO API / `builtin:monitoring.slo` |
-| Terraform | `dynatrace_platform_slo` (OAuth client) | `dynatrace_slo_v2` (classic API token) |
+| Terraform | `dynatrace_platform_slo` (OAuth client or Platform Token, `slo:slos:*`) | `dynatrace_slo_v2` (classic API token) |
 
 The two names that look alike are not the same thing: Monaco's `slo-v2` type is the **modern** Grail-based SLO, while the Terraform resource `dynatrace_slo_v2` is **classic**. Earlier versions of this step paired them as if they were one path. Classic SLOs in the source tenant should be **rewritten** onto the modern app in the target rather than copied — the readiness scan flags the classic surfaces as blocked at upgrade, and Dynatrace's own upgrade guidance expects a manual review of each SLO (**SLO-05** §2, **SLO-07** §1). Whichever generation you are moving, hard-coded entity IDs inside the SLI are **not portable** and must be audited before migration.
 
@@ -265,7 +265,8 @@ SLOs with rolling evaluation windows (e.g., 30-day) will show incomplete data in
 ### Terraform SLO Resource Pattern
 
 ```hcl
-# Modern SLO app — OAuth client (DT_CLIENT_ID / DT_CLIENT_SECRET / DT_ACCOUNT_ID, slo:slos:*)
+# Modern SLO app — OAuth client (DT_CLIENT_ID / DT_CLIENT_SECRET / DT_ACCOUNT_ID) or Platform Token, slo:slos:*
+# With both configured, the provider uses the Platform Token: give it these scopes.
 resource "dynatrace_platform_slo" "checkout_availability" {
   name        = "Checkout Service Availability"
   description = "Migrated from the source tenant's classic SLO; SLI rewritten as DQL"
@@ -321,6 +322,8 @@ resource "dynatrace_slo_v2" "checkout_availability" {
   }
 }
 ```
+
+> <sub>**Sources:** [`platform_slo.md` (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"please define the environment variables `DT_CLIENT_ID`, `DT_CLIENT_SECRET`, `DT_ACCOUNT_ID`"*, [Create an SLO (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1/slos-post) — *"To execute this request, you need a platform token or OAuth access token with slo:slos:write scope"*, [Provider configuration reference (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"When specified, it is used in preference to `client_id`, `client_secret`"* (the `platform_token` attribute).</sub>
 
 ### Verify SLO Evaluation in Target Tenant
 

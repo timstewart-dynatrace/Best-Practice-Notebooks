@@ -1,6 +1,6 @@
 # AUTOM-01: Automation Landscape
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/16/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/17/2026
 
 Dynatrace provides multiple ways to automate configuration management and operational tasks. This series covers all major automation options, helping you choose the right approach for your needs.
 
@@ -110,13 +110,13 @@ Dynatrace automation tools form a hierarchy from low-level APIs to high-level ab
 ![Automation Tool Comparison](images/01-tool-comparison.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Tool | Best For | Learning Curve | CI/CD Ready | Multi-Tenant |
-|------|----------|----------------|-------------|---------------|
-| Settings API | Custom integrations, scripts | Medium | Manual | Yes |
-| Monaco | Config-as-code, migrations | Low | Yes | Yes |
-| Terraform | IaC environments, full stack | Medium | Yes | Yes |
-| Workflows | Event-driven, auto-remediation | Low | N/A | No |
-| SDKs | Custom apps, complex logic | Medium | Yes | Yes |
+| Tool | Best For | Learning Curve | CI/CD Ready | Multi-Tenant | Use Case |
+|------|----------|----------------|-------------|--------------|----------|
+| Settings API | Custom scripts | Medium | Manual | Yes | One-off ops · custom integrations |
+| Monaco | Config-as-code | Low | Yes | Yes | Tenant migration · GitOps |
+| Terraform | IaC, full-stack | Medium | Yes | Yes | Multi-cloud IaC · state-managed |
+| Workflows | Event-driven | Low | N/A | No | Auto-remediation · incident routing |
+| SDKs | Custom apps | Medium | Yes | Yes | Integration apps · bespoke UIs |
 -->
 
 ### Settings API
@@ -266,12 +266,17 @@ Use this flowchart to choose the right automation approach:
 ![Decision Framework](images/01-decision-tree.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Question | If Yes | If No |
-|----------|--------|-------|
-| Is this a one-time task? | Settings API | Continue... |
-| Is it event-driven? | Workflows | Continue... |
-| Building a custom app? | SDK | Continue... |
-| Do you need state management? | Terraform | Monaco |
+Three decision gates pick the right tool for the job.
+
+| Gate | Answer | Next |
+|------|--------|------|
+| One-time task? | Yes | Settings API |
+| One-time task? | No | Event-driven? |
+| Event-driven? | Yes | Workflows |
+| Event-driven? | Custom app | SDK |
+| Event-driven? | No | Need state management? |
+| Need state management? | Yes | Terraform |
+| Need state management? | No | Monaco |
 -->
 
 ---

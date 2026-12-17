@@ -1,6 +1,6 @@
 # ADOPT-99: Best Practice Summary
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -150,7 +150,7 @@ This notebook consolidates every actionable best practice from the ADOPT series 
 | 8.5 | **Reduce escalation tickets by 50%** | Track escalation tickets to the platform team; target 50% reduction within 3 months of champion program launch | Recommended | ADOPT-04 |
 | 8.6 | **Monthly champion sync** | Hold a monthly meeting for all Dynatrace champions to share learnings and review platform changes | Recommended | ADOPT-04 |
 | 8.7 | **Quarterly skills refresh** | Run a quarterly training session for champions covering new features and advanced patterns | Optional | ADOPT-04 |
-| 8.8 | **Role-based learning paths** | Assign the notebook study sequence per role: SRE (ONBRD, OPLOGS, SPANS, ALERT, WFLOW, SLO, SYNTH, AIOPS), Developer (ONBRD 1-5, SPANS, OTEL, ORGNZ 1-3, FAQ-03/15), Platform (ONBRD, K8S, IAM, AUTOM, ORGNZ, OPMIG, FINOPS), Manager (ADOPT, ONBRD 1-3, ORGNZ 1, ALERT-01/SLO-01, FINOPS-01) | Recommended | ADOPT-04 |
+| 8.8 | **Role-based learning paths** | Assign the notebook study sequence per role: SRE (ONBRD, OPLOGS, SPANS, ALERT, WFLOW, SLO, SYNTH, AIOPS), Developer (ONBRD 01/02/05/07/08, SPANS, OTEL, ORGNZ 1-3, FAQ-03/15), Platform (ONBRD, K8S, IAM, AUTOM, ORGNZ, OPMIG, FINOPS), Manager (ADOPT, ONBRD 01/02/05, ORGNZ 1, ALERT-01/SLO-01, FINOPS-01) | Recommended | ADOPT-04 |
 
 <a id="dashboards-reporting"></a>
 

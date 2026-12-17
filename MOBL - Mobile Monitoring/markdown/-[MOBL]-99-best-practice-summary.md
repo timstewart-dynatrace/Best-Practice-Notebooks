@@ -1,6 +1,6 @@
 # MOBL-99: Best Practice Summary
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -166,7 +166,7 @@ Best practices for GDPR, CCPA, and general data privacy compliance.
 | 6 | Minimize retained personal data | RUM data sits in built-in 35-day buckets that cannot currently be modified; set short retention only on data you route yourself (business events) and minimize what the SDK captures | **Recommended** | MOBL-09 |
 | 7 | Separate crash reporting opt-in from general monitoring | Crash reporting has its own `crashReportingOptedIn` flag independent of data collection level | **Recommended** | MOBL-09 |
 | 8 | Display clear, plain-language consent dialog | Explain what data is collected, why, and how; provide granular options for Performance vs User Behavior levels | **Critical** | MOBL-09 |
-| 9 | Verify custom RUM bucket support before planning per-region RUM buckets | The RUM docs describe custom buckets for RUM data, but the Storage Management page does not yet list RUM tables among custom-bucket types; check both and your tenant before splitting RUM data into EU and non-EU buckets | **Optional** | MOBL-09 |
+| 9 | Plan per-region RUM buckets as custom `user.events` / `user.sessions` buckets | Manage buckets for RUM documents custom RUM buckets (*"choose user.sessions or user.events as the Bucket table type"*); setting their retention needs the *Extended retention for RUM and Synthetic* preview, so check your tenant has it before splitting RUM data into EU and non-EU buckets | **Optional** | MOBL-09 |
 
 <a id="dashboards-alerting"></a>
 

@@ -1,6 +1,6 @@
 # MOBL-09: Session Properties & Data Privacy
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -432,7 +432,7 @@ Dynatrace Grail stores mobile RUM data in built-in buckets by default. Understan
 
 ### RUM Retention Today
 
-Mobile RUM data lands in built-in buckets (`default_user_events`, `default_user_sessions`, `default_mobile_user_replays`) with 35-day retention, and built-in buckets can't be modified ([Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data)). Extending their retention is in preview: *"You can extend the bucket retention period after you join the preview program"*. The [RUM permissions (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/permissions) page also describes user events and sessions stored in custom buckets, and [Manage buckets for RUM (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/manage-rum-buckets) describes how to *"create custom buckets and assign relevant RUM data to them"*; check those pages and your tenant before relying on a custom RUM bucket, because the Storage Management page does not yet list RUM tables among custom-bucket types.
+Mobile RUM data lands in built-in buckets (`default_user_events`, `default_user_sessions`, `default_mobile_user_replays`) with 35-day retention, and built-in buckets can't be modified ([Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data)). Extending their retention is in preview: *"You can extend the bucket retention period after you join the preview program"*. The [RUM permissions (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/permissions) page also describes user events and sessions stored in custom buckets, and [Manage buckets for RUM (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/manage-rum-buckets) describes how to *"create custom buckets and assign relevant RUM data to them"*. That page is the specific one: *"Custom buckets for RUM are configured the same way as for other Grail data"*, and you *"choose user.sessions or user.events as the Bucket table type"*. Setting their retention is the preview part: *"To be able to set Retention period (in days), join the Extended retention for RUM and Synthetic preview"*.
 
 A dedicated bucket applies to data you can route, such as business events your app sends:
 

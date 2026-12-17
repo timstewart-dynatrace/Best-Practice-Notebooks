@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SYNTH-04: Private Synthetic Locations</h1>
 <blockquote>
-<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 4 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> SYNTH — Synthetic Monitoring | <strong>Notebook:</strong> 4 of 6 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Monitoring Internal Applications from Your Infrastructure</h2>
 <p>This notebook covers deploying and managing private synthetic locations (ActiveGates) for monitoring internal applications, APIs, and services not accessible from the public internet.</p>
@@ -413,9 +413,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><a id="deployment-options"></a></p>
 <h2>4. Deployment Options</h2>
 <h3>Option 1: Linux/Windows Installer</h3>
-<p>Install from the <strong>Install ActiveGate</strong> wizard in <strong>Fleet Management</strong> — in <strong>Purpose</strong>, choose <strong>Synthetic engine</strong> (<em>&quot;You can install a Synthetic-enabled ActiveGate from the Install ActiveGate wizard in Fleet Management&quot;</em>; <em>&quot;choose Synthetic engine as the Purpose&quot;</em>) — run the installer with the command the wizard displays, then check the service:</p>
-<pre><code class="language-bash">sudo /bin/sh Dynatrace-ActiveGate-Linux-x86-*.sh \
-  --enable-synthetic
+<p>Install from the <strong>Install ActiveGate</strong> wizard in <strong>Fleet Management</strong> — in <strong>Purpose</strong>, choose <strong>Synthetic engine</strong> (<em>&quot;You can install a Synthetic-enabled ActiveGate from the Install ActiveGate wizard in Fleet Management&quot;</em>; <em>&quot;choose Synthetic engine as the Purpose&quot;</em>) — run the installer with the command the wizard displays (<em>&quot;On Linux, the command includes the --connection-properties and --enable-synthetic parameters.&quot;</em>), then check the service:</p>
+<pre><code class="language-bash"># Run the installer command copied from the wizard. On Linux it includes
+# --connection-properties and --enable-synthetic.
 
 sudo systemctl status dynatracegateway
 </code></pre>
