@@ -1,6 +1,6 @@
 # MOBL-12: Advanced Instrumentation & Optimization
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -103,6 +103,10 @@ fetch bizevents, from:-24h
 
 While the Dynatrace SDK auto-instruments many user actions (taps, screen loads), advanced scenarios require manual control. This section covers nested actions, long-running actions, and action properties.
 
+> **New RUM experience:** the Android API reference marks `enterAction` and `DTXAction` (including action-scoped `reportValue` / `reportEvent` / `reportError`) *"only supported for RUM Classic"*. To start an API-triggered user action on the New RUM experience, use `Dynatrace.createUserAction(UserActionConfiguration)` (Android) or `Dynatrace.createUserAction(configuration:)` (Swift). The samples below are the RUM Classic calls.
+>
+> <sub>**Sources:** [Dynatrace class (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html) — *"Note: This feature is only supported for RUM Classic."*; [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic."*; [User actions — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-10-user-actions) — *"Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking."*; [User actions — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions) — *"Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track."*</sub>
+
 ### Nested Actions
 
 Nested actions let you create parent-child relationships between user actions. This is useful for multi-step flows where you want to measure both the overall flow and individual steps.
@@ -168,6 +172,10 @@ Attach custom properties to user actions for richer analysis:
 ## 3. Error & Event Reporting APIs
 
 Beyond automatic crash detection, the SDK provides APIs to report handled errors, custom error conditions, and diagnostic events. This is critical for capturing errors that your app handles gracefully (try/catch) but that you still want visibility into.
+
+> **New RUM experience:** the Android API reference marks `enterAction` and `DTXAction` (including action-scoped `reportValue` / `reportEvent` / `reportError`) *"only supported for RUM Classic"*. To start an API-triggered user action on the New RUM experience, use `Dynatrace.createUserAction(UserActionConfiguration)` (Android) or `Dynatrace.createUserAction(configuration:)` (Swift). The samples below are the RUM Classic calls.
+>
+> <sub>**Sources:** [Dynatrace class (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html) — *"Note: This feature is only supported for RUM Classic."*; [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic."*; [User actions — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-10-user-actions) — *"Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking."*; [User actions — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions) — *"Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track."*</sub>
 
 ### Reporting Handled Errors
 
@@ -310,6 +318,10 @@ Instrumenting A/B tests and feature flags in Dynatrace lets you correlate experi
 
 Use session properties to tag the user's session with the assigned variant:
 
+> **New RUM experience:** action-scoped `reportValue` is RUM Classic only (Android API reference). Send session properties with `Dynatrace.sendSessionPropertyEvent(...)`. Each key needs the `session_properties.` prefix and must be allowed in Dynatrace first. The samples below are the RUM Classic calls.
+>
+> <sub>**Sources:** [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"Note: This feature is only supported for RUM Classic."*; [User and session — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-09-user-and-session) — *"Before you can send session properties from your application, you must first allow each property key in Dynatrace."*; [User and session — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-09-user-and-session) — *"Keys must be prefixed with session_properties."*</sub>
+
 Values are reported on a user action, then converted into a session property in the app settings:
 
 ```swift
@@ -351,7 +363,7 @@ App version adoption is closely related to feature flag rollouts. Use this query
 ```dql
 // Track app version adoption over time
 fetch user.sessions, from:-7d
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-7d | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | filter isNotNull(app.short_version)
 | makeTimeseries session_count = count(default: 0), by:{app.short_version}, time:start_time, interval:24h
 ```

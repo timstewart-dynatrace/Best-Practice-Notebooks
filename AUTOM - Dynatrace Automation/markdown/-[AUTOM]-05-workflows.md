@@ -1,6 +1,6 @@
 # AUTOM-05: Dynatrace Workflows
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/16/2026
 
 Dynatrace Workflows is a built-in automation engine that enables event-driven actions directly within the platform. Unlike external tools, workflows run inside Dynatrace with full access to observability data.
 
@@ -284,11 +284,15 @@ workflow:
           import { execution } from '@dynatrace-sdk/automation-utils';
           export default async function () {
             const ex = await execution();
-            const rootCause = (ex.event() ?? {})['root_cause.smartscape_entity'] ?? {};
-            if (rootCause.type !== 'PROCESS') {
-              return { skip: true };
+            const ev = ex.event() ?? {};
+            const rc = ev['root_cause.smartscape_entity'] ?? {};
+            const classic = String(ev['root_cause_entity_id'] ?? '');
+            let entityId = rc.type === 'PROCESS' ? rc.id : null;
+            if (!entityId && classic.startsWith('PROCESS_GROUP_INSTANCE-')) {
+              entityId = 'PROCESS-' + classic.split('-')[1];  // same hex as the Smartscape PROCESS ID
             }
-            return { entityId: rootCause.id, skip: false };
+            if (!entityId) { return { skip: true }; }
+            return { entityId, skip: false };
           }
       predecessors: []
     restart_service:
@@ -360,7 +364,7 @@ workflow:
   schemaVersion: 3
 ```
 
-This pattern only fits problems whose root cause is a host. On a validation tenant over seven days (10/02/2026), 16 resource-contention problems had a host as root cause, 45 a process group, and 1,477 no root-cause entity at all; for anything but a host the query returns no records, and `records[0].avg_cpu` would be undefined. The trigger deliberately has no root-cause filter — *"A root-cause condition silently drops those problems."* — so the query does the narrowing: it filters on the root-cause host, returns no records for any other root cause or none, and the `length > 0` guard then skips the scale call. A `PROCESS` root cause in the restart pattern carries a Smartscape ID (`PROCESS-…`), not the classic `PROCESS_GROUP_INSTANCE-…`, so point the runbook at that ID. ([Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification))
+This pattern only fits problems whose root cause is a host. On a validation tenant over seven days (10/02/2026), 16 resource-contention problems had a host as root cause, 45 a process group, and 1,477 no root-cause entity at all; for anything but a host the query returns no records, and `records[0].avg_cpu` would be undefined. The trigger deliberately has no root-cause filter — *"A root-cause condition silently drops those problems."* — so the query does the narrowing: it filters on the root-cause host, returns no records for any other root cause or none, and the `length > 0` guard then skips the scale call. A `PROCESS` root cause in the restart pattern carries a Smartscape ID (`PROCESS-…`), not the classic `PROCESS_GROUP_INSTANCE-…`, so point the runbook at that ID. Problems caused by a process can carry only the deprecated `root_cause_entity_id` (`PROCESS_GROUP_INSTANCE-…`); the guard falls back to it. ([Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification))
 
 > A bare `timeseries avg(dt.host.cpu.usage) | filter dt.entity.host == …` fails with `FIELD_DOES_NOT_EXIST`: without `by:{dt.entity.host}` the series carries no host dimension to filter on. Filter inside `timeseries` (as above) or add the `by:` clause. Compare `dt.smartscape.host` through `toSmartscapeId(…)`: a `smartscape_id` never equals a plain string.
 

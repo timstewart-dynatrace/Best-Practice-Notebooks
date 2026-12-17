@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the MOBL series (notebooks 01 through 12) into a single reference. Each best practice gives a concrete setting or value to start from, its priority level, and which category it belongs to; adjust it to your environment. Use this as a checklist when instrumenting, configuring, and operating Dynatrace native mobile monitoring.</p>
@@ -415,7 +415,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>2</td>
 <td>Rely on Jetpack Compose auto-instrumentation</td>
-<td>On by default from Android Gradle plugin 8.271; add <code>enterAction</code> / <code>leaveAction</code> only for business-level flows</td>
+<td>On by default from Android Gradle plugin 8.271; add <code>enterAction</code> / <code>leaveAction</code> (RUM Classic; New RUM: <code>createUserAction</code>) only for business-level flows</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-03, MOBL-05</td>
 </tr>
@@ -643,7 +643,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>9</td>
 <td>Limit what session replay captures (masking, sampling)</td>
-<td>Replay retention is fixed at 35 days in a built-in bucket that cannot currently be modified</td>
+<td>Replay retention is 35 days by default in a built-in bucket</td>
 <td><strong>Optional</strong></td>
 <td>MOBL-09</td>
 </tr>
@@ -680,7 +680,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>3</td>
 <td>Report session-property values early in the session</td>
-<td>Call <code>action.reportValue()</code> on an early user action (values must be part of a user action)</td>
+<td>RUM Classic: call <code>action.reportValue()</code> on an early user action (values must be part of a user action). New RUM experience: <code>Dynatrace.sendSessionPropertyEvent(...)</code> with allowed <code>session_properties.</code> keys</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-09</td>
 </tr>
@@ -715,7 +715,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>8</td>
 <td>Report A/B test variants as session properties</td>
-<td><code>action.reportValue(&quot;ab_test_checkout_v2&quot;, &quot;variant_b&quot;)</code> on an open action -- enables correlation with performance/crash data</td>
+<td>RUM Classic: <code>action.reportValue(&quot;ab_test_checkout_v2&quot;, &quot;variant_b&quot;)</code> on an open action; New RUM experience: <code>sendSessionPropertyEvent</code> -- enables correlation with performance/crash data</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-12</td>
 </tr>
@@ -793,8 +793,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>9</td>
-<td>Do not plan per-region RUM buckets</td>
-<td>Custom RUM buckets cannot currently be created, so RUM data cannot be split into EU and non-EU buckets with OpenPipeline</td>
+<td>Verify custom RUM bucket support before planning per-region RUM buckets</td>
+<td>The RUM docs describe custom buckets for RUM data, but the Storage Management page does not yet list RUM tables among custom-bucket types; check both and your tenant before splitting RUM data into EU and non-EU buckets</td>
 <td><strong>Optional</strong></td>
 <td>MOBL-09</td>
 </tr>
@@ -1027,7 +1027,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>10</td>
 <td>Attach <code>reportValue()</code> properties to actions for business context</td>
-<td><code>action?.reportValue(withName: &quot;total_price&quot;, doubleValue: 49.99)</code> -- convert to action/session properties in the app settings</td>
+<td>RUM Classic: <code>action?.reportValue(withName: &quot;total_price&quot;, doubleValue: 49.99)</code> -- convert to action/session properties in the app settings; New RUM experience: event or session properties through the RUM APIs</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-12</td>
 </tr>
@@ -1050,7 +1050,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>1</td>
 <td>Query mobile RUM from <code>user.events</code> / <code>user.sessions</code></td>
-<td>On <code>user.events</code>, <code>filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;})</code> separates mobile from web (<code>user.sessions</code>: <code>dt.rum.application.type == &quot;mobile&quot;</code>, after checking it is populated); <code>characteristics.has_*</code> selects the event type. Mobile RUM is <strong>not</strong> in <code>bizevents</code></td>
+<td>On <code>user.events</code>, <code>filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;})</code> separates mobile from web (<code>user.sessions</code>: join on <code>dt.rum.session.id</code> to mobile <code>user.events</code>); <code>characteristics.has_*</code> selects the event type. Mobile RUM is <strong>not</strong> in <code>bizevents</code></td>
 <td><strong>Critical</strong></td>
 <td>MOBL-10</td>
 </tr>
@@ -1078,7 +1078,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>5</td>
 <td>Query mobile app entities for inventory</td>
-<td>Preferred: <code>smartscapeNodes &quot;FRONTEND&quot; | filter frontend.type == &quot;mobile&quot;</code>. Classic fallback (still functional): <code>fetch dt.entity.mobile_application, from:-30d</code>. Give the classic table an explicit window: it returns only entities whose lifetime overlaps the query timeframe (default: last 2 hours). <code>dt.entity.device_application</code> does not exist -- it returns zero rows, not an error</td>
+<td>Preferred: <code>smartscapeNodes &quot;FRONTEND&quot; | filter frontend.type == &quot;mobile&quot;</code>. Classic fallback (not a complete inventory): <code>fetch dt.entity.mobile_application, from:-30d</code>. Give the classic table an explicit window: it returns only entities whose lifetime overlaps the query timeframe (default: last 2 hours). <code>dt.entity.device_application</code> does not exist -- it returns zero rows, not an error</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-10</td>
 </tr>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-07: CI/CD Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 7 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <p>CI/CD integration brings software development practices to Dynatrace configuration management. By storing configs in Git and deploying via pipelines, teams gain version control, review processes, and automated deployments.</p>
 <hr />
@@ -2411,6 +2411,7 @@ kubectl create secret generic dynakube \
 <p><strong>Prerequisite — Platform Tokens cannot be minted by Terraform.</strong> The Dynatrace Terraform provider has no <code>dynatrace_platform_token</code> resource (verified against provider source 2026-05-22 — see AUTOM-04 §3). This section operates at the layer below Terraform: shell or pipeline orchestration that obtains a Platform Token before <code>terraform apply</code> runs, and disposes of it afterward.</p>
 <blockquote>
 <p><strong>Preview — workload identity federation.</strong> Dynatrace's <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation">Workload identity federation (DT docs)</a> page says <em>&quot;Workload identity federation is a preview feature.&quot;</em> Where it is enabled, a workload's own OIDC token is resolved to a Service User, <em>&quot;so you never store a Dynatrace client secret or platform token alongside your workload&quot;</em>, and the page names <em>&quot;a GitHub Actions job&quot;</em> among suitable workloads. That would remove the persistent OAuth client this pattern starts from. Until WIF is available in your account, the OAuth-client bootstrap below remains the working path.</p>
+<p>Terraform provider v1.109.0+ can authenticate platform resources through WIF from a GitHub Actions job (<code>DYNATRACE_WIF_AUDIENCE</code> or <code>wif_audience</code>; the job needs <code>id-token: write</code>). It needs WIF, a preview feature, enabled on your account, and it does not cover IAM or classic resources, which still need OAuth credentials and an API token. Until both apply, the pattern below remains the working path. The <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/v1.109.0/docs/index.md">Terraform provider docs, v1.109.0 (Dynatrace GitHub)</a> say <em>&quot;GitHub Actions is the only supported one&quot;</em> and <em>&quot;IAM (Account Management) resources still require OAuth credentials, and classic resources still require an API token.&quot;</em></p>
 </blockquote>
 <p><a id="eptm-conceptual-model"></a></p>
 <h3>11.1 Conceptual Model — Four-Layer Trust Chain</h3>

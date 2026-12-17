@@ -589,7 +589,7 @@ fetch dt.system.buckets
 <tr>
 <td><code>name</code></td>
 <td><code>action.name</code></td>
-<td><code>interaction.name</code> / <code>ui_element.name</code></td>
+<td><code>user_action.name</code> (<code>experimental</code>) / <code>ui_element.name</code></td>
 </tr>
 <tr>
 <td><code>type</code></td>
@@ -648,13 +648,14 @@ fetch dt.system.buckets
 </tr>
 </tbody>
 </table>
+<p><code>user_action.name</code> is <code>experimental</code> in the semantic dictionary and may not be populated on every tenant yet; check <code>countIf(isNotNull(user_action.name))</code> on your data before migrating TOP-by-name queries.</p>
 <p>Request-shaped actions (USQL <code>type == 'Xhr'</code>) map onto the <code>rum_request</code> model, which exposes <code>http.request.method</code>, <code>http.response.status_code</code>, and <code>http.response.reason_phrase</code> — none of which existed as USQL user-action fields.</p>
 <blockquote>
 <p><strong>Select <code>user.events</code> with the <code>characteristics.has_*</code> flags, not <code>characteristics.classifier</code>.</strong> The User events semantic-dictionary page describes <code>characteristics.classifier</code> as the single characteristic picked by priority when an event has several, and says it is <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em> The same page lists it as <code>experimental</code> (Semantic Dictionary 1.353), and the stable flags (<code>has_page_summary</code>, <code>has_navigation</code>, <code>has_error</code>, <code>has_request</code>, …) are the documented selectors.</p>
 <p>The flags can <strong>overlap</strong> where the classifier picked one winner. A navigation that also carried an error was classified <code>error</code>, so <code>classifier == &quot;navigation&quot;</code> silently dropped it; <code>characteristics.has_navigation == true</code> keeps it. On the validation tenant (24 h, 09/28/2026) that is <strong>7,387</strong> navigations against <strong>6,235</strong> — the 1,152 recovered page loads have full navigation timing. For page summaries the two filters select the same 7,268 events.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/rum/user-session-query-language-table-get">User sessions API – table (DT docs)</a> for the documented user-action fields; live query of <code>dt.semantic_dictionary.models</code> (models <code>rum_user_action</code>, <code>rum_request</code>, <code>rum_exception</code>, <code>rum_crash</code>, Dynatrace tenant, 07/23/2026) for the New RUM column; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em>. <strong>Dictionary:</strong> models <code>rum_page_summary</code> / <code>rum_navigation</code> list <code>characteristics.has_page_summary</code> / <code>characteristics.has_navigation</code>, read 09/28/2026. <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions">User events: user actions (DT docs)</a> — <em>&quot;hard_navigation The user action was triggered by a hard navigation (full page load)&quot;</em>, <em>&quot;same_view The user action was triggered by a user interaction, followed by an XHR or fetch request&quot;</em>; on the validation tenant (24 h, 11/29/2026) user-action events split by <code>user_action.type</code> returned <code>hard_navigation</code> 6,598 and <code>same_view</code> 1,218.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/rum/user-session-query-language-table-get">User sessions API – table (DT docs)</a> for the documented user-action fields; live query of <code>dt.semantic_dictionary.models</code> (models <code>rum_user_action</code>, <code>rum_request</code>, <code>rum_exception</code>, <code>rum_crash</code>, Dynatrace tenant, 07/23/2026) for the New RUM column; <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;Used for internal optimization when storing the data and not intended for query usage.&quot;</em>. <strong>Dictionary:</strong> models <code>rum_page_summary</code> / <code>rum_navigation</code> list <code>characteristics.has_page_summary</code> / <code>characteristics.has_navigation</code>, read 09/28/2026. <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions">User events: user actions (DT docs)</a> — <em>&quot;user_action.name string experimental A human-readable version of user_action.id&quot;</em>, <em>&quot;hard_navigation The user action was triggered by a hard navigation (full page load)&quot;</em>, <em>&quot;same_view The user action was triggered by a user interaction, followed by an XHR or fetch request&quot;</em>; on the validation tenant (24 h, 11/29/2026) user-action events split by <code>user_action.type</code> returned <code>hard_navigation</code> 6,598 and <code>same_view</code> 1,218.</sub></p>
 </blockquote>
 <p><a id="worked-conversions"></a></p>
 <h2>7. Worked Conversions</h2>
@@ -746,7 +747,7 @@ fetch user.events, from:-24h
 // --- New RUM ---
 // fetch user.events, from:-24h
 // | filter characteristics.has_user_action == true
-// | summarize action_count = count(), by:{interaction.name}
+// | summarize action_count = count(), by:{user_action.name}
 // | sort action_count desc
 // | limit 10
 </code></pre>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-10: Metadata Telemetry Enrichment</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 10 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 10 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Enriching All Telemetry with Kubernetes Metadata</h2>
 <p>Kubernetes metadata enrichment automatically adds labels and annotations from your Kubernetes resources to all telemetry signals. This is the <strong>recommended approach</strong> for adding context to your observability data because it enriches everything: metrics, logs, traces, events, and entities.</p>
@@ -608,8 +608,8 @@ fetch logs, from:-1h
 <td><code>dt.security_context</code>, <code>dt.cost.costcenter</code> or <code>dt.cost.product</code></td>
 </tr>
 <tr>
-<td><strong>Enrich telemetry with label/annotation directly</strong></td>
-<td>Adds the value as a field of its own, for example <code>k8s.namespace.label.&lt;key&gt;</code></td>
+<td><strong>Kubernetes tag (central configuration)</strong></td>
+<td>Writes the value as a field of its own, for example <code>k8s.namespace.label.&lt;key&gt;</code>. The &quot;enrich directly&quot; option was removed from the classic enrichment page on 12/10/2026; use a central configuration rule (§ 9) with the Kubernetes tag target</td>
 </tr>
 </tbody>
 </table>
@@ -655,13 +655,13 @@ metadata:
 <td>3</td>
 <td>Label</td>
 <td><code>env</code></td>
-<td>Enrich directly</td>
+<td>Kubernetes tag (central configuration)</td>
 <td><code>k8s.namespace.label.env: production</code></td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-kubernetes-generic-metadata-enrichment">Kubernetes telemetry enrichment schema (DT docs)</a> — <em>&quot;New rules may take up to 45 minutes to take effect. Pod restarts are required after the 45 mins to ensure the changes take effect.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-kubernetes-generic-metadata-enrichment">Kubernetes telemetry enrichment schema (DT docs)</a> — <em>&quot;New rules may take up to 45 minutes to take effect. Pod restarts are required after the 45 mins to ensure the changes take effect.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/k8s-metadata-telemetry-enrichment.md">Kubernetes metadata telemetry enrichment changelog (DT docs)</a> — <em>&quot;Removed the Classic-only Enrich telemetry with label/annotation directly option.&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s">Kubernetes tagging and enrichment (DT docs)</a> — <em>&quot;the corresponding value is written to telemetry as a Kubernetes tag or primary Grail tag, for example, <code>k8s.namespace.label.&lt;key&gt;</code>&quot;</em></sub></p>
 </blockquote>
 <p><a id="namespace-selectors"></a></p>
 <h2>5. Namespace Selectors</h2>

@@ -194,7 +194,7 @@ Operations teams need real-time visibility into errors, performance anomalies, a
 // Error / navigation vocabulary corrected 08/12/2026 (New RUM):
 //   filter type == "Error"  -> filter characteristics.has_error == true  (11,909 events; identical
 //                              population to isNotNull(error.type), whose values are request/csp/exception)
-//   error.message           -> error.reason
+//   error.message           -> exception.message (exceptions); error.reason is a reason code (request/csp)
 //   user_action.type: "Load" -> "hard_navigation", "RouteChange" -> "soft_navigation",
 //                     "Xhr" -> "same_view", "Custom" -> "api" (documented values, corrected 10/05/2026)
 //   connection.type         -> no web RUM equivalent (network.connection.type is OneAgent for Mobile
@@ -218,7 +218,7 @@ fetch user.events, from:-1h
 | filter characteristics.has_error == true
 | summarize {error_count = count(),
     affected_sessions = countDistinct(dt.rum.session.id)},
-    by:{error.reason, error.type, frontend.name}
+    by:{error.type, exception.message, error.reason, frontend.name}
 | sort affected_sessions desc
 | limit 10
 ```
@@ -304,7 +304,7 @@ fetch user.events, from:-7d
 | filter characteristics.has_error == true
 | summarize {first_seen = min(start_time), error_count = count(),
     affected_sessions = countDistinct(dt.rum.session.id)},
-    by:{error.reason, error.type}
+    by:{error.type, exception.message, error.reason}
 | filter first_seen > now() - 1h
 | sort first_seen desc
 | limit 10

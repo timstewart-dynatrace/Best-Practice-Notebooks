@@ -1,6 +1,6 @@
 # MOBL-05: User Action Tracking
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 5 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 5 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -56,7 +56,7 @@ In Grail, mobile interactions are `user.events` records typed by `characteristic
 | **User action** (tap or other interaction plus the requests it triggers) | `characteristics.has_user_action`; control in `ui_element.detected_name`, kind in `interaction.type` | Auto-detected for supported UI components |
 | **User interaction** (standalone tap, click, swipe) | `characteristics.has_user_interaction` | Auto-detected |
 | **App start** (cold, warm, hot) | `characteristics.has_app_start` | Always auto-detected |
-| **Custom action** | `characteristics.has_user_action` with `characteristics.is_api_reported` | Manual instrumentation (`enterAction`) |
+| **Custom action** | `characteristics.has_user_action` with `characteristics.is_api_reported` | Manual instrumentation (`enterAction`, RUM Classic; New RUM: `createUserAction`) |
 | **Rage tap** | no dedicated field in the semantic dictionary (read 09/28/2026) | Detected by OneAgent (Section 4) |
 
 > **Note:** The exact set of auto-detected action types varies by platform and UI framework. See the next section for a detailed compatibility matrix.
@@ -113,7 +113,7 @@ For environments where SVG doesn't render
 
 ### Lifecycle Phases
 
-1. **Action Start** — The SDK detects a user interaction (tap, swipe) or the developer calls `enterAction()`. A timer begins.
+1. **Action Start** — The SDK detects a user interaction (tap, swipe) or the developer calls `enterAction()` (RUM Classic; `createUserAction` on the New RUM experience). A timer begins.
 2. **Child Event Association** — Any network requests, web API calls, or errors that occur while the action is open are automatically linked as child events. This gives you full visibility into what happened *during* the interaction.
 3. **Action End** — The action closes in one of three ways:
    - **Auto-close:** The SDK detects the interaction is complete (e.g., the UI finished loading).
@@ -171,6 +171,10 @@ Rage taps are a leading indicator of poor user experience. Common root causes in
 Custom user actions let you measure business-critical interactions that are not automatically captured by the SDK. Use them to wrap multi-step processes like checkout flows, search operations, or any logic where you want precise timing and child event association.
 
 > <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios), [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android), [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin).</sub>
+
+> **New RUM experience:** the Android API reference marks `enterAction` and `DTXAction` (including action-scoped `reportValue` / `reportEvent` / `reportError`) *"only supported for RUM Classic"*. To start an API-triggered user action on the New RUM experience, use `Dynatrace.createUserAction(UserActionConfiguration)` (Android) or `Dynatrace.createUserAction(configuration:)` (Swift). The samples below are the RUM Classic calls.
+>
+> <sub>**Sources:** [Dynatrace class (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html) — *"Note: This feature is only supported for RUM Classic."*; [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic."*; [User actions — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-10-user-actions) — *"Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking."*; [User actions — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions) — *"Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track."*</sub>
 
 ### iOS (Swift)
 

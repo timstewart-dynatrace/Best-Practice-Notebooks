@@ -1,6 +1,6 @@
 # AUTOM-95 LAB: Terraform IAM Management
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 12/09/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -919,10 +919,11 @@ If the apply.log doesn't include the response body even with `TF_LOG=DEBUG`, als
 ```bash
 export DYNATRACE_DEBUG=true
 export DYNATRACE_LOG_HTTP=terraform-provider-dynatrace.http.log
+export DYNATRACE_HTTP_RESPONSE=true
 TF_LOG=DEBUG terraform apply 2>&1 | tee apply.log
 ```
 
-`DYNATRACE_LOG_HTTP` writes a separate, complete HTTP transcript to a file alongside the run. **Provider ≥ v1.101.0:** the `DYNATRACE_HTTP_RESPONSE` switch that older versions of this LAB also set is gone — the [v1.101.0 release notes (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases/tag/v1.101.0) state *"Removed the legacy HTTP client and the `DYNATRACE_HTTP_LEGACY` and `DYNATRACE_HTTP_RESPONSE` environment variables."* Whether v1.101+ still strips the error body was not re-verified on an apply for this revision — rely on `DYNATRACE_LOG_HTTP` for the full response.
+`DYNATRACE_LOG_HTTP` writes a separate, complete HTTP transcript to a file alongside the run. Also set `DYNATRACE_HTTP_RESPONSE=true`. The [v1.101.0 release notes (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases/tag/v1.101.0) list it as removed, but the provider's [HTTP logger (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/rest/logging/http_listener.go) (v1.109.0) still writes the response body only when it is `true`, and the provider's [troubleshooting docs (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/docs/index.md) still set it. Whether v1.101+ still strips the error body was not re-verified on an apply for this revision — rely on `DYNATRACE_LOG_HTTP` for the full response.
 
 <a id="gotchas"></a>
 ## 16. Common Gotchas
@@ -938,7 +939,7 @@ Consolidated from §§ 4 through 14. Save this section for quick reference.
 | 5 | `bindings_v2` re-assigns **all** policies on each apply | Documented provider behavior (*"re-assigns all policies bound to a group"*), not a bug | Every policy that should remain bound must be in the bindings_v2 config |
 | 6 | UI-added policies get wiped by next Terraform apply | Same as #5 | Make Terraform the single writer of IAM; UI is read-only |
 | 7 | Brief window during apply where group has zero policies | Re-assignment isn't atomic | Schedule applies during low-impact windows for production |
-| 8 | HTTP 400 with no error body | Provider may not surface Dynatrace's error response | `TF_LOG=DEBUG` + `DYNATRACE_LOG_HTTP=<file>` (§15); `DYNATRACE_HTTP_RESPONSE` was removed in provider v1.101.0 |
+| 8 | HTTP 400 with no error body | Provider may not surface Dynatrace's error response | `TF_LOG=DEBUG` + `DYNATRACE_LOG_HTTP=<file>` + `DYNATRACE_HTTP_RESPONSE=true` (§15) |
 | 9 | Export utility excludes IAM by default | *"Account management requires OAuth2 client and is specific to SaaS"* | Name the IAM resource types explicitly: `-export -flat -id dynatrace_iam_group dynatrace_iam_policy dynatrace_iam_policy_boundary dynatrace_iam_policy_bindings_v2` |
 | 10 | `DYNATRACE_ENV_URL` required at startup even for IAM-only export | Provider initialization quirk; URL isn't used for IAM API calls | Set to any valid tenant URL in the account |
 | 11 | Generated HCL is point-in-time | Re-running `-export` produces fresh files, not incremental diffs | Treat export as a discovery tool, not a sync mechanism |

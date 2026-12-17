@@ -283,7 +283,7 @@ Identify the most active sessions in the last 24 hours from `user.sessions`, whi
 ```dql
 // Most active sessions by user-action count -- one user.sessions record per session
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | fields start_time, dt.rum.session.id, user_action_count, request_count, error.count, characteristics.has_replay
 | sort user_action_count desc
 | limit 20
@@ -300,7 +300,7 @@ Track session volume over the past 7 days, and how many sessions carry a replay 
 ```dql
 // Daily session volume trends, and how many carry a replay
 fetch user.sessions, from:-7d
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-7d | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | makeTimeseries {sessions = count(default: 0), replay_sessions = countIf(characteristics.has_replay == true, default: 0)}, time:start_time, interval:24h
 ```
 
@@ -311,7 +311,8 @@ Find recent crash sessions (`user.sessions` with `error.has_crash`) to review th
 ```dql
 // Crash sessions for replay review
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == "mobile" and error.has_crash == true
+| filter error.has_crash == true
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | fields start_time, dt.rum.session.id, os.name, app.short_version, characteristics.has_replay
 | sort start_time desc
 | limit 20

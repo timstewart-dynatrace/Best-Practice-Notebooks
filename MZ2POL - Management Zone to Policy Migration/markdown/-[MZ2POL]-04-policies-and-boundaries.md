@@ -269,7 +269,7 @@ ALLOW storage:logs:read
 
 **OR logic** (multiple statements or lines):
 ```
-// In policies: Multiple statements (= is safe here: log records hold a single string)
+// In policies: Multiple statements (= works only while every log record holds a single value; see §6)
 ALLOW storage:logs:read WHERE storage:dt.security_context = "team-a";
 ALLOW storage:logs:read WHERE storage:dt.security_context = "team-b";
 
@@ -727,7 +727,7 @@ fetch dt.entity.service, from:-7d
 ```
 // Policy Name: Frontend Team Log Access
 // Description: Read-only access to frontend service logs
-// = is safe on logs and spans, which hold a single string. Adding storage:events:read?
+// = works on logs and spans only while each record holds a single value (§6). Adding storage:events:read?
 // Give it its own statement with MATCH ("team-frontend") — event records hold an array (§6).
 
 ALLOW storage:buckets:read

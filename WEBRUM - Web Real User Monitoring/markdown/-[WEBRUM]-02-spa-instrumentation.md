@@ -51,7 +51,7 @@ Dynatrace handles these by:
 - **Monitoring `history.pushState` and `hashchange`** events for route detection
 - **Tracking XHR/fetch calls** triggered by user interactions
 - **Grouping related XHR calls** into a single user action
-- **Detecting framework-specific lifecycle events** for Angular, React, and Vue.js
+- **Using special support for Angular 2–16** (Angular 12+ needs the Angular package name; Angular 17+ needs the documented additional configuration) and generic support for other frameworks
 
 > **Important:** SPA monitoring requires the **Async Web Requests** and **SPA route changes** capture settings to be enabled in your web application configuration.
 
@@ -72,7 +72,7 @@ If your SPA is served by a web server with OneAgent installed in full-stack mode
 
 ### Manual Injection
 
-For SPAs served from CDNs or static hosting (S3, Netlify, Vercel) where no server-side OneAgent exists:
+For pages of an application OneAgent already monitors, when you place the tag yourself:
 
 ```html
 <!-- Add to <head> before other scripts -->
@@ -82,7 +82,7 @@ For SPAs served from CDNs or static hosting (S3, Netlify, Vercel) where no serve
 
 ### Agentless RUM (JavaScript Tag)
 
-For environments where you cannot install OneAgent at all:
+For SPAs served from CDNs or static hosting (S3, Netlify, Vercel), or other environments where you cannot install OneAgent:
 
 1. Go to **Experience Vitals > Overview** and select **Frontend** to start the frontend creation flow
 2. Select the frontend type **Web**, then the instrumentation method **Agentless**, and select **Create**
@@ -124,7 +124,7 @@ Let's query route change actions to validate detection:
 // Error / navigation vocabulary corrected 08/12/2026 (New RUM):
 //   filter type == "Error"  -> filter characteristics.has_error == true  (11,909 events; identical
 //                              population to isNotNull(error.type), whose values are request/csp/exception)
-//   error.message           -> error.reason
+//   error.message           -> exception.message (exceptions); error.reason is a reason code (request/csp)
 //   user_action.type: "Load" -> "hard_navigation", "RouteChange" -> "soft_navigation",
 //                     "Xhr" -> "same_view", "Custom" -> "api" (documented values, corrected 10/05/2026)
 //   connection.type         -> no web RUM equivalent (network.connection.type is OneAgent for Mobile
@@ -170,13 +170,11 @@ fetch user.events, from:-1h
 
 ## 4. Framework-Specific Instrumentation
 
+In New RUM, *"Web frontends use view-based analysis to track soft navigations and virtual page transitions in SPAs."* The framework notes below apply to RUM Classic.
+
 ### Angular
 
-Angular applications use the Angular Router with `history.pushState`. Dynatrace automatically detects:
-
-- Route changes via `NavigationEnd` events
-- Zone.js async tracking for XHR/fetch calls
-- Component lifecycle events
+RUM Classic offers special support for Angular 2–16. For Angular 12+, you must specify your application's Angular package name; *"Otherwise, Real User Monitoring won't work."* Angular 17+ uses esbuild instead of Webpack by default, so the RUM JavaScript can no longer instrument Angular automatically: *"For Angular 17+, additional configuration is required"* — activate generic JavaScript framework support, implement exception capture, and set up page group detection.
 
 **Configuration tips:**
 - Enable **Async Web Requests** capture for Zone.js tracked calls
@@ -185,29 +183,24 @@ Angular applications use the Angular Router with `history.pushState`. Dynatrace 
 
 ### React
 
-React applications typically use React Router or Next.js routing:
-
-- Route changes detected via `history.pushState` (React Router v5+) or `startTransition` (React 18+)
-- Component renders tracked through XHR/fetch activity
-- No Zone.js — relies on standard browser API monitoring
+React applications typically use React Router or Next.js routing. RUM Classic offers special support only for Angular; for other frameworks, *"If another JavaScript framework is used for your application, try activating generic support"*.
 
 **Configuration tips:**
 - For Next.js SSR/SSG, use automatic injection on the Node.js server
-- For client-only React apps, use manual or agentless injection
+- For client-only React apps, use agentless monitoring
 - Set **User action naming** to use URL path segments for clearer action names
 
 ### Vue.js
 
-Vue applications use Vue Router with `history.pushState` or hash mode:
-
-- Route changes detected via `router.afterEach` hook monitoring
-- Vuex/Pinia store actions tracked through associated XHR calls
+Vue applications use Vue Router with `history.pushState` or hash mode. As for React, activate generic support; the RUM Classic docs name no special support for Vue.js.
 
 **Configuration tips:**
 - For Nuxt.js, inject the RUM tag in `nuxt.config.js` head configuration
 - Turn on **Capture fetch() requests** under **Capturing > Async web requests and SPAs > Generic support** — check it rather than assume it is on (see section 6)
 
 > **Note:** Regardless of framework, the key setting is enabling **SPA route changes** in your web application configuration. Without it, Dynatrace only captures the initial page load.
+
+> <sub>**Sources:** [Capture XHR actions, RUM Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/initial-setup/configure-dynatrace-real-user-monitoring-to-capture-xhr-actions) — *"We offer special support for Angular 2–16"*, *"For Angular 17+, additional configuration is required"*, *"As Angular 17 uses esbuild instead of Webpack by default, the RUM JavaScript can no longer automatically instrument Angular"*; [Upgrade Real User Monitoring (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-rum) — *"Web frontends use view-based analysis to track soft navigations and virtual page transitions in SPAs"*.</sub>
 
 ```dql
 // Compare action types across applications — identify SPA vs traditional apps
@@ -518,10 +511,11 @@ fetch user.events, from:-24h
 // Replace the placeholders with your two frontend names (corrected 10/14/2026: dt.rum.application.id
 // is an ID — "an 8-byte HEX string" for web apps — so comparing it with a display name never matched)
 | filter in(frontend.name, {"<your-desktop-frontend>", "<your-mobile-webview-frontend>"})
+| filter characteristics.has_user_action == true
 | summarize
     {actions = count(),
     avg_duration = avg(duration),
-    error_rate = toDouble(countIf(characteristics.has_error == true)) / toDouble(count()) * 100},
+    actions_with_errors = countIf(coalesce(error.exception_count, 0) + coalesce(error.http_4xx_count, 0) + coalesce(error.http_5xx_count, 0) > 0)},
     by:{frontend.name, user_action.type}
 | sort frontend.name asc, actions desc
 ```

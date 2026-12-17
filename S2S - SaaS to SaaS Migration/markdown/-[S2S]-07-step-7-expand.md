@@ -1,6 +1,6 @@
 # S2S-07: Step 7 — Expand: OpenPipeline, SLOs, and Alerting
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -392,7 +392,7 @@ The migration is an opportunity to rationalize data retention across data types.
 | Data Type | Production | Staging | Security/Compliance |
 |-----------|-----------|---------|--------------------|
 | **Logs** | 35–90 days | 7–14 days | 365 days |
-| **Spans** | 35 days | 7 days | 90 days |
+| **Spans** | 35 days | 10 days (the minimum for span buckets) | 90 days |
 | **Metrics** | 15 months included (extend up to 10 years) | 15 months | As compliance requires, up to 10 years |
 | **Events** | 35 days | 14 days | 90 days |
 | **Business events** | 90–365 days | 35 days | 365 days |
@@ -405,6 +405,8 @@ The migration is an opportunity to rationalize data retention across data types.
 | Drop noisy spans | Medium | OpenPipeline filter for health-check spans |
 | Aggregate before store | Medium | Use OpenPipeline extraction to create metrics from logs |
 | Separate compliance data | Low effort, high governance value | Dedicated bucket with extended retention |
+
+> <sub>**Sources:** [data-retention-periods (DT docs)](https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods) — *"For span buckets, the available retention period ranges from 10 days to 10 years, with an additional week."*; [grail-data-model (DT docs)](https://docs.dynatrace.com/docs/platform/grail/data-model) — *"For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week."*</sub>
 
 ### Compare Source vs Target Bucket Sizes
 

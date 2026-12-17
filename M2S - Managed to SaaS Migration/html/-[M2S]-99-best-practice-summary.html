@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <p>An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice names a concrete setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.</p>
 <h2>The 9-Step Migration Framework</h2>
@@ -643,7 +643,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Map Managed roles to SaaS IAM policies</td>
-<td>Cluster admin &gt; Account admin. Environment admin &gt; Environment admin. Monitor user &gt; Viewer + specific policies. Custom roles &gt; Custom IAM policies.</td>
+<td>Cluster admin &gt; Account admin. Environment admin &gt; Admin User (environment-level binding). Monitor user &gt; Standard User + data read policy. Custom roles &gt; Custom IAM policies.</td>
 <td>Critical</td>
 </tr>
 <tr>

@@ -1,6 +1,6 @@
 # MOBL-99: Best Practice Summary
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -85,7 +85,7 @@ Best practices for tracking user interactions accurately and meaningfully.
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
 | 1 | Instrument SwiftUI with the SwiftUI instrumentor | `brew install DTSwiftInstrumentor`, then `DTSwiftInstrumentor install`; add it to CI builds | **Critical** | MOBL-02, MOBL-05 |
-| 2 | Rely on Jetpack Compose auto-instrumentation | On by default from Android Gradle plugin 8.271; add `enterAction` / `leaveAction` only for business-level flows | **Critical** | MOBL-03, MOBL-05 |
+| 2 | Rely on Jetpack Compose auto-instrumentation | On by default from Android Gradle plugin 8.271; add `enterAction` / `leaveAction` (RUM Classic; New RUM: `createUserAction`) only for business-level flows | **Critical** | MOBL-03, MOBL-05 |
 | 3 | Always call `leaveAction()` in a finally block | Forgetting to close an action loses it (a custom action still open after 9 minutes is discarded) and orphans child events | **Critical** | MOBL-03, MOBL-05 |
 | 4 | Use descriptive, stable action names | `"Cart: Add Item"` not `"btn_click"` or `"button_42"` | **Critical** | MOBL-05 |
 | 5 | Never put dynamic values in action names | `"View Product Details"` not `"View Product #48291"` -- dynamic values cause cardinality explosion | **Critical** | MOBL-05 |
@@ -131,7 +131,7 @@ Best practices for configuring mobile session replay with appropriate privacy co
 | 6 | Only use Custom masking when you need to unmask specific elements | Start with Safest or Safe, move to Custom only for targeted debugging; mask views via `MaskingConfiguration` (`addMaskedView` / `addMaskedIds`), `Modifier.dtMask()` in Compose, or the `data-dtrum-mask` tag | **Recommended** | MOBL-08 |
 | 7 | Temporarily increase sample rate during incidents | Raise to 50-100% when actively investigating a reported issue; lower again after resolution | **Recommended** | MOBL-08 |
 | 8 | Monitor Session Replay consumption | Track it in the license overview (DEM units on classic licensing; your DPS rate card otherwise) | **Recommended** | MOBL-08 |
-| 9 | Limit what session replay captures (masking, sampling) | Replay retention is fixed at 35 days in a built-in bucket that cannot currently be modified | **Optional** | MOBL-09 |
+| 9 | Limit what session replay captures (masking, sampling) | Replay retention is 35 days by default in a built-in bucket | **Optional** | MOBL-09 |
 
 <a id="session-properties-user-tagging"></a>
 
@@ -143,12 +143,12 @@ Best practices for enriching sessions with business context and identifying user
 |---|--------------|-----------------|----------|--------|
 | 1 | Tag users with opaque IDs, never PII | `Dynatrace.identifyUser("usr_a1b2c3d4")` -- never email addresses, phone numbers, or full names | **Critical** | MOBL-09 |
 | 2 | Clear user tag on logout | iOS: `Dynatrace.identifyUser(nil)`; Android: `Dynatrace.identifyUser(null)` | **Critical** | MOBL-09 |
-| 3 | Report session-property values early in the session | Call `action.reportValue()` on an early user action (values must be part of a user action) | **Recommended** | MOBL-09 |
+| 3 | Report session-property values early in the session | RUM Classic: call `action.reportValue()` on an early user action (values must be part of a user action). New RUM experience: `Dynatrace.sendSessionPropertyEvent(...)` with allowed `session_properties.` keys | **Recommended** | MOBL-09 |
 | 4 | Keep the property set small and deliberate | Every property is data you send, store and must justify under data minimization | **Recommended** | MOBL-09 |
 | 5 | Use enum-like string values for properties | `"tier" = "free"` not `"tier" = "Free Trial Account"` -- enables clean aggregation | **Recommended** | MOBL-09 |
 | 6 | Use consistent property key names across iOS and Android | Same keys on both platforms so a single DQL query covers both | **Recommended** | MOBL-09 |
 | 7 | Never store PII in session property values | A property is stored as sent — treat it like any field you would have to delete on request | **Critical** | MOBL-09 |
-| 8 | Report A/B test variants as session properties | `action.reportValue("ab_test_checkout_v2", "variant_b")` on an open action -- enables correlation with performance/crash data | **Recommended** | MOBL-12 |
+| 8 | Report A/B test variants as session properties | RUM Classic: `action.reportValue("ab_test_checkout_v2", "variant_b")` on an open action; New RUM experience: `sendSessionPropertyEvent` -- enables correlation with performance/crash data | **Recommended** | MOBL-12 |
 
 <a id="privacy-compliance"></a>
 
@@ -166,7 +166,7 @@ Best practices for GDPR, CCPA, and general data privacy compliance.
 | 6 | Minimize retained personal data | RUM data sits in built-in 35-day buckets that cannot currently be modified; set short retention only on data you route yourself (business events) and minimize what the SDK captures | **Recommended** | MOBL-09 |
 | 7 | Separate crash reporting opt-in from general monitoring | Crash reporting has its own `crashReportingOptedIn` flag independent of data collection level | **Recommended** | MOBL-09 |
 | 8 | Display clear, plain-language consent dialog | Explain what data is collected, why, and how; provide granular options for Performance vs User Behavior levels | **Critical** | MOBL-09 |
-| 9 | Do not plan per-region RUM buckets | Custom RUM buckets cannot currently be created, so RUM data cannot be split into EU and non-EU buckets with OpenPipeline | **Optional** | MOBL-09 |
+| 9 | Verify custom RUM bucket support before planning per-region RUM buckets | The RUM docs describe custom buckets for RUM data, but the Storage Management page does not yet list RUM tables among custom-bucket types; check both and your tenant before splitting RUM data into EU and non-EU buckets | **Optional** | MOBL-09 |
 
 <a id="dashboards-alerting"></a>
 
@@ -221,7 +221,7 @@ Best practices for custom business events, A/B testing, multi-app strategies, an
 | 7 | Never include PII in business event attributes | No email addresses, phone numbers, or personal data in custom event payloads | **Critical** | MOBL-12 |
 | 8 | Use consistent naming prefixes for multi-app organizations | `"MyBrand Customer"`, `"MyBrand Driver"`, `"MyBrand Admin"` for easy DQL filtering | **Recommended** | MOBL-12 |
 | 9 | Budget DEM units per app based on criticality | 100% monitoring for critical apps; use cost and traffic control for high-traffic secondary apps | **Recommended** | MOBL-12 |
-| 10 | Attach `reportValue()` properties to actions for business context | `action?.reportValue(withName: "total_price", doubleValue: 49.99)` -- convert to action/session properties in the app settings | **Recommended** | MOBL-12 |
+| 10 | Attach `reportValue()` properties to actions for business context | RUM Classic: `action?.reportValue(withName: "total_price", doubleValue: 49.99)` -- convert to action/session properties in the app settings; New RUM experience: event or session properties through the RUM APIs | **Recommended** | MOBL-12 |
 
 <a id="dql-query-patterns"></a>
 
@@ -231,11 +231,11 @@ Mandatory patterns and filters for querying mobile data in Grail.
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|-----------------|----------|--------|
-| 1 | Query mobile RUM from `user.events` / `user.sessions` | On `user.events`, `filter in(dt.rum.agent.type, {"android", "ios"})` separates mobile from web (`user.sessions`: `dt.rum.application.type == "mobile"`, after checking it is populated); `characteristics.has_*` selects the event type. Mobile RUM is **not** in `bizevents` | **Critical** | MOBL-10 |
+| 1 | Query mobile RUM from `user.events` / `user.sessions` | On `user.events`, `filter in(dt.rum.agent.type, {"android", "ios"})` separates mobile from web (`user.sessions`: join on `dt.rum.session.id` to mobile `user.events`); `characteristics.has_*` selects the event type. Mobile RUM is **not** in `bizevents` | **Critical** | MOBL-10 |
 | 2 | Count sessions on `user.sessions` | One record per session, so `count()` is a session count there; on `user.events` use `countDistinct(dt.rum.session.id)` | **Critical** | MOBL-10 |
 | 3 | Compute crash rate at session grain | `fetch user.sessions` then `countIf(error.has_crash == true)` over `count()` | **Recommended** | MOBL-10 |
 | 4 | Add `isNotNull()` filters before grouping on optional fields | Fields like `app.short_version`, `device.model.identifier`, `device.manufacturer` may be null; filter first to avoid noise | **Recommended** | MOBL-10 |
-| 5 | Query mobile app entities for inventory | Preferred: `smartscapeNodes "FRONTEND" \| filter frontend.type == "mobile"`. Classic fallback (still functional): `fetch dt.entity.mobile_application, from:-30d`. Give the classic table an explicit window: it returns only entities whose lifetime overlaps the query timeframe (default: last 2 hours). `dt.entity.device_application` does not exist -- it returns zero rows, not an error | **Recommended** | MOBL-10 |
+| 5 | Query mobile app entities for inventory | Preferred: `smartscapeNodes "FRONTEND" \| filter frontend.type == "mobile"`. Classic fallback (not a complete inventory): `fetch dt.entity.mobile_application, from:-30d`. Give the classic table an explicit window: it returns only entities whose lifetime overlaps the query timeframe (default: last 2 hours). `dt.entity.device_application` does not exist -- it returns zero rows, not an error | **Recommended** | MOBL-10 |
 | 6 | Filter crashes with `characteristics.has_crash` | Reported errors are `characteristics.has_error` with `characteristics.is_api_reported` -- distinguish between the two | **Critical** | MOBL-06, MOBL-10 |
 | 7 | Always specify explicit time ranges | `fetch user.events, from:-1h` or `from:-24h` -- never rely on the default 2-hour window | **Critical** | MOBL-10 |
 | 8 | Segment by `app.short_version` for release monitoring | Enables crash rate and performance comparison across releases | **Recommended** | MOBL-10 |

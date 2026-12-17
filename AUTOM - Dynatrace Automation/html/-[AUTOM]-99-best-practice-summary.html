@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <p>This notebook consolidates every actionable best practice from the AUTOM series (notebooks 01-09) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment.</p>
 <p>Use this as a checklist when designing, implementing, or auditing Dynatrace configuration automation.</p>
@@ -480,7 +480,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Validate entity type before remediation</td>
-<td>Check the root-cause type (<code>root_cause.smartscape_entity</code>) in a JavaScript task before executing remediation (e.g., only restart a <code>PROCESS</code>, not a <code>HOST</code>). <code>root_cause.smartscape_entity</code> carries Smartscape types (<code>PROCESS</code>, <code>HOST</code>), not classic ones such as <code>PROCESS_GROUP_INSTANCE</code>; the deprecated <code>root_cause_entity_id</code> still holds classic IDs.</td>
+<td>Check the root-cause type (<code>root_cause.smartscape_entity</code>) in a JavaScript task before executing remediation (e.g., only restart a <code>PROCESS</code>, not a <code>HOST</code>). <code>root_cause.smartscape_entity</code> carries Smartscape types (<code>PROCESS</code>, <code>HOST</code>), not classic ones such as <code>PROCESS_GROUP_INSTANCE</code>; the deprecated <code>root_cause_entity_id</code> still holds classic IDs. Fall back to the classic <code>root_cause_entity_id</code> for process-caused problems, which carry no Smartscape root cause.</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -524,7 +524,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>Use environment variables for credentials</td>
-<td>Set <code>DT_URL</code> and <code>DT_API_TOKEN</code> as environment variables. Never pass tokens as function arguments or config literals.</td>
+<td>Set <code>DT_ENVIRONMENT_URL</code> and <code>DT_PLATFORM_TOKEN</code> as environment variables (the names AUTOM-06 uses). Never pass tokens as function arguments or config literals.</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -799,7 +799,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Repeatable config deployments with GitOps</td>
-<td>Monaco</td>
+<td>Monaco, or Terraform when the team already runs Terraform (AUTOM-01 § 3)</td>
 <td>Critical</td>
 </tr>
 <tr>
@@ -819,7 +819,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Tenant-to-tenant migration</td>
-<td>Monaco (download/deploy pattern)</td>
+<td>Monaco download/deploy, or the Terraform provider's <code>-export</code> when the target is a Terraform repo</td>
 <td>Critical</td>
 </tr>
 <tr>

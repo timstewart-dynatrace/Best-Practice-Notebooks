@@ -1,12 +1,12 @@
 # NRLC-05: Synthetic Monitor Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 5 of 9 | **Created:** April 2026 | **Last Updated:** 12/14/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 5 of 9 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
 New Relic has seven synthetic monitor types: Ping, Simple Browser, Step, Scripted Browser, Scripted API, Certificate Check, and Broken Links. Dynatrace offers HTTP, Browser, and Multi-step HTTP monitors. This deep dive maps the NR types to their DT equivalents, covers locations (the transformer does not map them), and flags the scripted-browser caveat that drives most of the manual migration effort.
 
-**Phase 24 specialized synthetics (post-2026-04-15):** `synthetic_specialized_transformer` now auto-converts **Certificate Check** monitors → DT HTTP Monitor with a certificate-expiry validation rule (the documented rule type is `certificateExpiryDateConstraint`; see §1 — the transformer emits `certificateExpiryDate`), and **Broken Links** monitors → DT Multi-step HTTP Monitor (capped at 50 links). Ping + Simple Browser continue to auto-convert via `synthetic_transformer` (Phase 11). Scripted API and Scripted Browser remain manual: the transformer emits a shell and a warning.
+**What `migrate` does with synthetics:** at tool commit 78cbfce the default (Gen3) import skips synthetic tests (reason: *Gen3 synthetic emission requires per-facet settings objects*). The transformer still writes each monitor to `transformed/dynatrace_config.json`; create the monitors by hand from that output. Ping and Simple Browser are transformed by `synthetic_transformer` (Phase 11). The engine also ships `synthetic_specialized_transformer` (Phase 24: **Certificate Check** → HTTP Monitor with a certificate-expiry rule, **Broken Links** → Multi-step HTTP Monitor), but `migrate.py migrate` does not call it: `migrate` sends Certificate Check and Broken Links monitors through `synthetic_transformer`, which emits a plain HTTP monitor. Scripted API and Scripted Browser remain manual: the transformer emits a shell and a warning.
 
 ---
 
@@ -74,15 +74,15 @@ The transformer does not capture authentication: the request it emits carries no
 
 | NR Type | DT Type | Transformer | Manual Effort |
 |---------|---------|-------------|---------------|
-| Ping | HTTP Monitor | `synthetic_transformer` (Phase 11) | None |
-| Simple Browser | Browser Monitor | `synthetic_transformer` (Phase 11) | None |
+| Ping | HTTP Monitor | `synthetic_transformer` (Phase 11) | Create by hand from the transformed output |
+| Simple Browser | Browser Monitor | `synthetic_transformer` (Phase 11) | Create by hand from the transformed output |
 | Scripted API | Multi-step HTTP Monitor | `synthetic_transformer` (Phase 11): shell + warning | **High — rebuild the script logic by hand (§4)** |
-| **Certificate Check** | HTTP Monitor w/ `certificateExpiryDateConstraint` rule | `synthetic_specialized_transformer` (Phase 24) | Rename the rule type: the transformer emits `certificateExpiryDate` (`main` branch, read 10/14/2026), which is not one of the documented values (`patternConstraint`, `regexConstraint`, `httpStatusesList`, `certificateExpiryDateConstraint`) — [http_monitor resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/http_monitor.md) |
-| **Broken Links** | Multi-step HTTP Monitor (50-link cap) | `synthetic_specialized_transformer` (Phase 24) | Low — verify link list discovery |
+| **Certificate Check** | HTTP Monitor w/ `certificateExpiryDateConstraint` rule | `migrate` sends these through `synthetic_transformer`, which emits a plain HTTP monitor (`synthetic_specialized_transformer` is not called by `migrate`) | Create by hand and add the certificate-expiry rule yourself. If you call `synthetic_specialized_transformer` directly, rename its rule type: it emits `certificateExpiryDate` (`main` branch, read 10/14/2026), which is not one of the documented values (`patternConstraint`, `regexConstraint`, `httpStatusesList`, `certificateExpiryDateConstraint`) — [http_monitor resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/http_monitor.md) |
+| **Broken Links** | Multi-step HTTP Monitor (50-link cap) | `migrate` sends these through `synthetic_transformer`, which emits a plain HTTP monitor (`synthetic_specialized_transformer` is not called by `migrate`) | Create by hand as a Multi-step HTTP Monitor with the link list |
 | Scripted Browser | Browser Monitor (clickpath) | Stub + manual | **High — 30–60 min per script** |
 | Step | No branch in the transformer (`STEP_MONITOR`): it falls through to the HTTP monitor default | None | Review each one: the output is an HTTP monitor, not a browser monitor |
 
-Ping, Simple Browser, Certificate Check and Broken Links auto-convert. For Scripted Browser monitors, the engine emits a navigate event plus a JavaScript TODO event, with a warning; the original NR script is not attached.
+Ping, Simple Browser, Certificate Check and Broken Links are transformed (Certificate Check and Broken Links as plain HTTP monitors), but the default (Gen3) import skips every synthetic test, so create the monitors by hand from `transformed/dynatrace_config.json`. For Scripted Browser monitors, the engine emits a navigate event plus a JavaScript TODO event, with a warning; the original NR script is not attached.
 
 <a id="ping"></a>
 ## 2. Ping → HTTP Monitor
@@ -183,7 +183,7 @@ Document every secret in the migration's secret-rotation runbook so nothing gets
 
 After migration, validate synthetics with this pattern:
 
-1. **Run-level:** confirm the new DT monitor executes successfully on its first scheduled run
+1. **Run-level:** confirm each monitor you created from the transformed output executes successfully on its first scheduled run
 2. **Frequency match:** verify DT runs at the same cadence as NR (no gaps, no double-runs)
 3. **Location coverage:** confirm all remapped locations are reporting
 4. **Failure detection:** intentionally break the target (in a non-prod env) and confirm DT detects the failure within the same window NR would have
@@ -191,7 +191,7 @@ After migration, validate synthetics with this pattern:
 
 ## Summary
 
-Synthetic migration is mostly mechanical for Ping and Simple Browser monitors. Scripted API monitors are rebuilt by hand, and Scripted Browser monitors are the long pole — budget 30–60 min per script. Locations are remapped by hand for every monitor. Plan for credential re-entry as a coordinated event, not as part of the auto-import.
+Ping and Simple Browser monitors are transformed mechanically, but the default (Gen3) import skips synthetic tests, so every monitor is created by hand from the transformed output. Scripted API monitors are rebuilt by hand, and Scripted Browser monitors are the long pole — budget 30–60 min per script. Locations are remapped by hand for every monitor. Plan for credential re-entry as a coordinated event.
 
 Continue to **NRLC-06 SLO & Workload Migration** for service-level migration.
 
@@ -202,11 +202,11 @@ Continue to **NRLC-06 SLO & Workload Migration** for service-level migration.
 # 1. Inventory NR synthetic monitors (Ping, Browser, API, Step)
 python3 migrate.py migrate --export-only --components synthetics --output ./synthetics-run
 
-# 2. Transform (auto-converts Ping/Simple Browser; emits shells for scripted monitors; Step monitors become HTTP monitors) and write a report — nothing is imported
+# 2. Transform (transforms Ping/Simple Browser; emits shells for scripted monitors; Step monitors become HTTP monitors) and write a report — nothing is imported
 python3 migrate.py migrate --dry-run --report --components synthetics --output ./synthetics-run
 
-# 3. Import (export → transform → import); writes ./synthetics-run/rollback-manifest.json
-python3 migrate.py migrate --components synthetics --output ./synthetics-run
+# 3. Create the monitors by hand from ./synthetics-run/transformed/dynatrace_config.json:
+#    the default (Gen3) import marks synthetic tests SKIPPED (tool commit 78cbfce), so a full run creates none
 
 # 4. Re-enter credentials in the DT credentials vault
 # 5. Validate via DT UI: confirm first scheduled run executes successfully

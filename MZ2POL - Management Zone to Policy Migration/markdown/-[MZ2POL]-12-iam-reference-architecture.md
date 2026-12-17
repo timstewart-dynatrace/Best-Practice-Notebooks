@@ -356,7 +356,7 @@ Run it for one pilot user per persona (§7) before and after each state change i
 
 Call it with an OAuth client that holds `iam:effective-permissions:read`. Don't confuse that with `platform-management:effective-permissions:resolve` in the *Standard User* policy, which answers only for the calling user — apps use it to decide which actions to show (**IAM-97** § 2.5).
 
-To check a binding **before** it is applied, the same IAM API has a dry-run form. The 1.332 API changelog lists it, with `boundaries` and `parameters` in the request's bindings:
+To check a binding **before** it is applied: the 1.332 API changelog lists a dry-run form under its Cluster API section; it is not in the public Account Management API specification, so confirm your account accepts it before relying on it. Where it does not, bind the boundary to a pilot group holding one test user and read that user with the `GET` call above. The changelog shows `boundaries` and `parameters` in the request's bindings:
 
 ```text
 POST /iam/resolution/{level-type}/{level-id}/effectivepermissions:dry-run

@@ -1,6 +1,6 @@
 # MOBL-02: iOS SDK Setup (Swift & SwiftUI)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -201,6 +201,10 @@ Simulator builds are not instrumented by default: *"As a workaround, we disabled
 
 Use the manual action API only for **business flows the instrumentor cannot see** -- for example, a checkout that spans several screens:
 
+> **New RUM experience:** the Android API reference marks `enterAction` and `DTXAction` (including action-scoped `reportValue` / `reportEvent` / `reportError`) *"only supported for RUM Classic"*. To start an API-triggered user action on the New RUM experience, use `Dynatrace.createUserAction(UserActionConfiguration)` (Android) or `Dynatrace.createUserAction(configuration:)` (Swift). The samples below are the RUM Classic calls.
+>
+> <sub>**Sources:** [Dynatrace class (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html) — *"Note: This feature is only supported for RUM Classic."*; [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic."*; [User actions — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-10-user-actions) — *"Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking."*; [User actions — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions) — *"Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track."*</sub>
+
 ```swift
 import Dynatrace
 
@@ -314,8 +318,10 @@ smartscapeNodes "FRONTEND"
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == "mobile"
 // (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
-// reached your tenant. The classic table below still works and remains a real fallback.
-// FALLBACK (classic surface -- still functional):
+// reached your tenant.
+// Classic fallback: lists only apps whose entity lifetime overlaps the query window
+// (default 2 h); add a wide from: and expect inactive apps to be missing. Use it to
+// resolve a known app, not as an inventory.
 // fetch dt.entity.mobile_application
 // | filter contains(toString(entity.name), "iOS") or contains(toString(tags), "iOS")
 // | fields entity.name, id, tags
@@ -354,8 +360,10 @@ smartscapeNodes "FRONTEND"
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == "mobile"
 // (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
-// reached your tenant. The classic table below still works and remains a real fallback.
-// FALLBACK (classic surface -- still functional):
+// reached your tenant.
+// Classic fallback: lists only apps whose entity lifetime overlaps the query window
+// (default 2 h); add a wide from: and expect inactive apps to be missing. Use it to
+// resolve a known app, not as an inventory.
 // fetch dt.entity.mobile_application
 // | fields entity.name, id, lifetime, tags
 // | limit 10

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the WEBRUM series (notebooks 01-08) into a single reference of recommended starting settings. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment. Practices are organized by category and prioritized as Critical, Recommended, or Optional.</p>
@@ -222,15 +222,15 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>3</td>
-<td>Use manual injection for CDN/static-hosted apps</td>
-<td>Add RUM <code>&lt;script&gt;</code> tag to <code>&lt;head&gt;</code> before all other scripts when no server-side OneAgent exists</td>
+<td>Use agentless monitoring for CDN/static-hosted apps</td>
+<td>Copy the agentless RUM JavaScript tag into the app's <code>&lt;head&gt;</code> when no server-side OneAgent exists</td>
 <td>Recommended</td>
 <td>WEBRUM-02</td>
 </tr>
 <tr>
 <td>4</td>
-<td>Use agentless RUM only as last resort</td>
-<td>Select agentless monitoring only when OneAgent cannot be deployed at all</td>
+<td>Use manual insertion only for pages of an auto-injected application</td>
+<td>Place the RUM tag yourself only in pages of an application OneAgent already monitors</td>
 <td>Optional</td>
 <td>WEBRUM-02</td>
 </tr>
@@ -626,8 +626,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>49</td>
-<td>Set Session Replay default masking to &quot;Mask user input&quot;</td>
-<td>Application settings → <strong>General settings &gt; Data privacy &gt; Session Replay &gt; Content masking preferences</strong>: <strong>Mask user input</strong></td>
+<td>Use the Allow list masking option</td>
+<td>Application settings → <strong>General settings &gt; Data privacy &gt; Session Replay &gt; Content masking preferences</strong>: <strong>Allow list</strong> (Dynatrace's recommendation for most applications; <em>Mask user input</em> is the default)</td>
 <td>Critical</td>
 <td>WEBRUM-07</td>
 </tr>

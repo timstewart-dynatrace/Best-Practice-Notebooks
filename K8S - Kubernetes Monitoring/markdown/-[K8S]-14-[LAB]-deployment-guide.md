@@ -1,6 +1,6 @@
 # K8S-14: Kubernetes Deployment Guide
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 12/14/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -158,8 +158,8 @@ metadata:
   name: dynakube
   namespace: dynatrace
   annotations:
-    # Fail pod startup if injection fails — surfaces problems immediately
-    feature.dynatrace.com/injection-failure-policy: "fail"
+    # "silent" (the default): if injection fails, pods start without monitoring. Use "fail" in non-production to catch problems early
+    feature.dynatrace.com/injection-failure-policy: "silent"
     # Enable build label propagation for Release Inventory
     feature.dynatrace.com/label-version-detection: "true"
     # Give the CSI driver longer (default 10m) before pods start unmonitored with a dummy volume
@@ -200,7 +200,7 @@ spec:
     capabilities:
       - routing
       - kubernetes-monitoring
-      - metrics-ingest      # in-cluster metrics ingest endpoint (optional)
+      - metrics-ingest      # optional; the docs require a custom certificate (tlsSecretName) for it
     replicas: 2
     resources:
       requests:
@@ -232,7 +232,7 @@ kubectl apply -f dynakube.yaml
 
 | Setting | Value | Why It Matters |
 |---------|-------|----------------|
-| `injection-failure-policy: "fail"` | Fail pod startup on injection error | Surfaces misconfiguration immediately instead of running uninstrumented |
+| `injection-failure-policy: "silent"` | Pods start without monitoring if injection fails (the default) | Keeps applications available in production; set "fail" in non-production to surface misconfiguration (**K8S-99** rules 33–34) |
 | `label-version-detection: "true"` | Propagate `app.kubernetes.io/version` | Populates Release Inventory for deployment tracking |
 | `max-csi-mount-timeout: "15m"` | Longer CSI mount timeout (default 10m) | Gives the CSI driver more time to provide code modules before a pod starts with a dummy volume, unmonitored |
 | `networkZone` | Per-cluster zone | Keeps OneAgent traffic on this cluster's ActiveGates |
@@ -246,11 +246,13 @@ kubectl apply -f dynakube.yaml
 | `topologySpreadConstraints` | Zone-aware scheduling | Distributes ActiveGate pods across availability zones |
 | `capabilities: routing` | ActiveGate routing | Routes OneAgent traffic through ActiveGate |
 | `capabilities: kubernetes-monitoring` | K8s API integration | Enables cluster-level monitoring, events, and workload data |
-| `capabilities: metrics-ingest` | Metrics ingest endpoint | Lets in-cluster sources send metrics to the ActiveGate. Annotation-based Prometheus scraping comes from `kubernetes-monitoring` plus the *Monitor annotated Prometheus exporters* setting (K8S-13 § 3) |
+| `capabilities: metrics-ingest` | Metrics ingest endpoint | Opens the metrics ingest endpoint on the ActiveGate and redirects all pods to it. The DynaKube parameters reference footnotes it: *"A custom certificate is required for this capability."* Set `tlsSecretName`, or leave the capability out. Annotation-based Prometheus scraping comes from `kubernetes-monitoring` plus the *Monitor annotated Prometheus exporters* setting (K8S-13 § 3) |
 | `logMonitoring: {}` | Log collection enabled | Collects container stdout/stderr logs |
 
 
 > **Do not add `feature.dynatrace.com/automatic-injection: "false"` here.** That flag switches injection to per-pod opt-in: *"Pods that should be injected have to be annotated with oneagent.dynatrace.com/inject: "true""*. With it set, labelling namespaces alone injects nothing. Earlier versions of this lab set it; K8S-11 § 2 explains both opt-in levels.
+
+> <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters.md) — `metrics-ingest` *"opens the metrics ingest endpoint on the DynaKube ActiveGate and redirects all pods to it."*; footnote: *"A custom certificate is required for this capability."*, [failure-policy (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/high-availability/failure-policy) — *"By default, the failure policy is set to silent."*</sub>
 
 <a id="label-namespaces"></a>
 ## 5. Label Namespaces for Monitoring
@@ -623,7 +625,7 @@ With the base deployment complete, these additional configurations maximize the 
 | Concept | Recommendation |
 |---------|----------------|
 | Injection model | Opt-in via `namespaceSelector`; leave system namespaces unlabelled |
-| Failure policy | `fail` — surface problems immediately, do not run uninstrumented |
+| Failure policy | `silent` in production (pods start uninstrumented if injection fails); `fail` in non-production |
 | ActiveGate | 2 replicas with zone-aware topology spread |
 | Metadata enrichment | Enable from day one — retrofitting is expensive |
 | Build propagation | `app.kubernetes.io/version` and `part-of` on the pod template |
@@ -637,6 +639,7 @@ With the base deployment complete, these additional configurations maximize the 
 - [Set up Dynatrace on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s)
 - [Quickstart for K8s setup (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/quickstart)
 - [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters)
+- [failure-policy (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/high-availability/failure-policy) — *"By default, the failure policy is set to silent."*
 - [Dynatrace Operator Helm chart (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/main/config/helm/chart/default/values.yaml)
 - [Dynatrace Operator releases (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/releases)
 - [Kubernetes app (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app)

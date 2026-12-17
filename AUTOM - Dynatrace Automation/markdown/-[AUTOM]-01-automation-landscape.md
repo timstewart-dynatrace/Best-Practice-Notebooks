@@ -117,7 +117,6 @@ Dynatrace automation tools form a hierarchy from low-level APIs to high-level ab
 | Terraform | IaC environments, full stack | Medium | Yes | Yes |
 | Workflows | Event-driven, auto-remediation | Low | N/A | No |
 | SDKs | Custom apps, complex logic | Medium | Yes | Yes |
-For environments where SVG doesn't render
 -->
 
 ### Settings API
@@ -272,7 +271,7 @@ Use this flowchart to choose the right automation approach:
 | Is this a one-time task? | Settings API | Continue... |
 | Is it event-driven? | Workflows | Continue... |
 | Building a custom app? | SDK | Continue... |
-| Do you need state management or cross-system orchestration? | Terraform | Monaco |
+| Do you need state management? | Terraform | Monaco |
 -->
 
 ---

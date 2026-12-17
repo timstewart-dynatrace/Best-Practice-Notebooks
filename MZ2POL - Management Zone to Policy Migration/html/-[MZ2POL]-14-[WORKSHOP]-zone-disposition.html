@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-14: Zone Disposition Workshop</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> Bonus Workshop | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> Bonus Workshop | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A management-zone migration stalls on decisions, not on configuration. Somebody has to say which zones die, which job each surviving zone does, what the team and stage values are, who sets them, and what each group may see. This workshop is a structured way to get those decisions made by the people who own them, in one series of working sessions, with every decision written into a table the build work can use.</p>
@@ -468,7 +468,7 @@ For environments where SVG doesn't render
 <li><strong>No unscoped data policy</strong> in any group a team member also belongs to (MZ2POL-12 §3).</li>
 <li><strong><code>MATCH</code></strong> on <code>storage:dt.security_context</code> wherever events are in scope.</li>
 <li><strong>Settings</strong> scoped by edge-set security context or <code>settings:schemaId</code> — not by zones (MZ2POL-12 §5).</li>
-<li><strong>Zone line and settings line together are unverified.</strong> Both apply to <code>settings:objects:read</code> / <code>write</code>, and Dynatrace does not document whether two different condition names on one permission are ANDed. Record the boundary as <em>to be dry-run</em>: resolve a pilot user's settings permissions with <code>effectivepermissions:dry-run</code> before the boundary is bound to a real group, or put the zone line in a separate classic-only binding (MZ2POL-12 §4.2).</li>
+<li><strong>Zone line and settings line together are unverified.</strong> Both apply to <code>settings:objects:read</code> / <code>write</code>, and Dynatrace does not document whether two different condition names on one permission are ANDed. Record the boundary as <em>to be dry-run</em>: resolve a pilot user's settings permissions with <code>effectivepermissions:dry-run</code> (listed in the <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-api/sprint-332">Dynatrace API changelog 1.332 (DT docs)</a> under its Cluster API section) before the boundary is bound to a real group, or put the zone line in a separate classic-only binding (MZ2POL-12 §4.2).</li>
 </ul>
 <p><a id="session-6"></a></p>
 <h2>9. Session 6 — Alerting and Cutover</h2>

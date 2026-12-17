@@ -550,7 +550,7 @@ fetch user.events, from:-24h
 <p>Identify the most active sessions in the last 24 hours from <code>user.sessions</code>, which carries per-session counters (<code>user_action_count</code>, <code>request_count</code>, <code>error.count</code>) and <code>characteristics.has_replay</code>. High action counts may indicate power users, automated testing, or potential abuse.</p>
 <pre><code class="language-dql">// Most active sessions by user-action count -- one user.sessions record per session
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == &quot;mobile&quot;
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | fields start_time, dt.rum.session.id, user_action_count, request_count, error.count, characteristics.has_replay
 | sort user_action_count desc
 | limit 20
@@ -563,14 +563,15 @@ fetch user.sessions, from:-24h
 </blockquote>
 <pre><code class="language-dql">// Daily session volume trends, and how many carry a replay
 fetch user.sessions, from:-7d
-| filter dt.rum.application.type == &quot;mobile&quot;
+| join [fetch user.events, from:-7d | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | makeTimeseries {sessions = count(default: 0), replay_sessions = countIf(characteristics.has_replay == true, default: 0)}, time:start_time, interval:24h
 </code></pre>
 <h3>Crash Sessions for Replay Review</h3>
 <p>Find recent crash sessions (<code>user.sessions</code> with <code>error.has_crash</code>) to review their Session Replay; <code>characteristics.has_replay</code> tells you whether a replay exists. These are the highest-priority sessions for debugging, and crash replay ensures they are captured even at low sampling rates.</p>
 <pre><code class="language-dql">// Crash sessions for replay review
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == &quot;mobile&quot; and error.has_crash == true
+| filter error.has_crash == true
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | fields start_time, dt.rum.session.id, os.name, app.short_version, characteristics.has_replay
 | sort start_time desc
 | limit 20

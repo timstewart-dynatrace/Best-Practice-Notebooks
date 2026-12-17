@@ -148,11 +148,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-04: Alert &amp; Workflow Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>Alerts are the highest-stakes migration artifact — they wake people up. This deep dive covers the structural mismatch between NR alert policies and Gen3 Dynatrace, where alert routing lives in <strong>Workflows</strong> (not the Gen2 Alerting Profile object). It covers how NRQL conditions become anomaly detectors, why APM conditions still merit review even though Phase 17 now auto-converts them, the notification mapping (Workflow tasks instead of standalone Notification Channels), and the dual-alert window pattern that protects on-call during cutover.</p>
-<p><strong>Phase 17 alert coverage (post-2026-04-15):</strong> the engine now auto-converts <strong>NRQL conditions</strong>, <strong>NRQL baseline / outlier conditions</strong> (<code>baseline_alert_transformer</code>), <strong>Infrastructure / Synthetic / Browser / Mobile / External-service / Multi-location-synthetic conditions</strong> (<code>non_nrql_alert_transformer</code>), <strong>mute rules + scheduled + recurring maintenance windows</strong> (<code>maintenance_window_transformer</code>), <strong>lookup-table WHERE-IN subqueries</strong> (<code>lookup_table_transformer</code> → Resource Store JSONL + DQL <code>lookup</code> subquery), and <strong>deployment markers / change events</strong> (<code>change_tracking_transformer</code> → DT events API <code>CUSTOM_DEPLOYMENT</code> / <code>CUSTOM_CONFIGURATION</code>). <strong>Phase 18</strong> adds <code>aiops_transformer</code> for NR AI Workflows / destinations / enrichments (with the NR↔DT &quot;Workflow&quot; name-collision callout). See §7 of the <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md">coverage matrix (migration utilities GitHub)</a> for the full alert-family row-set.</p>
+<p>Alerts are the highest-stakes migration artifact — they wake people up. This deep dive covers the structural mismatch between NR alert policies and Gen3 Dynatrace, where alert routing lives in <strong>Workflows</strong> (not the Gen2 Alerting Profile object). It covers how NRQL conditions become anomaly detectors, which conditions <code>migrate</code> converts and which you rebuild by hand, the notification mapping (Workflow tasks instead of standalone Notification Channels), and the dual-alert window pattern that protects on-call during cutover.</p>
+<p><strong>Alert coverage of <code>migrate</code>:</strong> the engine ships <code>baseline_alert_transformer</code> and <code>non_nrql_alert_transformer</code> as library modules, but <code>migrate.py migrate</code> does not call them. It exports only NRQL conditions and converts each, baseline conditions included, to a static-threshold detector. Re-create baseline conditions as adaptive detectors by hand, and rebuild infrastructure, APM and synthetic conditions and mute rules by hand. The engine also ships <code>maintenance_window_transformer</code> (mute rules + scheduled + recurring maintenance windows) and the transformers for <strong>lookup-table WHERE-IN subqueries</strong> (<code>lookup_table_transformer</code> → Resource Store JSONL + DQL <code>lookup</code> subquery) and <strong>deployment markers / change events</strong> (<code>change_tracking_transformer</code> → DT events API <code>CUSTOM_DEPLOYMENT</code> / <code>CUSTOM_CONFIGURATION</code>), and <strong>Phase 18</strong> <code>aiops_transformer</code> for NR AI Workflows / destinations / enrichments (with the NR↔DT &quot;Workflow&quot; name-collision callout); <code>migrate</code> does not call these either. See §7 of the <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md">coverage matrix (migration utilities GitHub)</a> for the full alert-family row-set.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -376,7 +376,7 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 </tr>
 <tr>
 <td><code>thresholdType: BASELINE</code></td>
-<td>DT auto-adaptive baseline (recommended; configures Dynatrace Intelligence)</td>
+<td><code>migrate</code> emits a static-threshold detector, like every NRQL condition; re-create it by hand as a DT auto-adaptive baseline (recommended; configures Dynatrace Intelligence)</td>
 </tr>
 <tr>
 <td><code>terms.priority: CRITICAL</code></td>
@@ -461,12 +461,12 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 <li>NR sets a <strong>fixed threshold</strong> with a sensitivity dial.</li>
 <li>DT learns the <strong>expected baseline</strong> for each entity and alerts on statistically significant deviation.</li>
 </ul>
-<p><strong>Phase 17 auto-conversion:</strong> <code>non_nrql_alert_transformer</code> now handles Infrastructure / Synthetic / Browser / Mobile / External-service / Multi-location-synthetic conditions, and <code>baseline_alert_transformer</code> handles NR baseline/outlier NRQL conditions. All emit <code>builtin:davis.anomaly-detectors</code> configuration — no manual porting required. Review is still recommended for threshold tuning.</p>
+<p><strong>What <code>migrate</code> does here:</strong> the engine ships <code>baseline_alert_transformer</code> and <code>non_nrql_alert_transformer</code> as library modules, but <code>migrate.py migrate</code> does not call them. It exports only NRQL conditions and converts each, baseline conditions included, to a static-threshold detector. Re-create baseline conditions as adaptive detectors by hand, and rebuild infrastructure, APM and synthetic conditions and mute rules by hand, using the targets below.</p>
 <table>
 <thead>
 <tr>
 <th>NR Condition</th>
-<th>Engine Output</th>
+<th>DT Target (built by hand)</th>
 <th>Recommended DT Refinement</th>
 </tr>
 </thead>
@@ -508,7 +508,7 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 </tr>
 </tbody>
 </table>
-<p><strong>Review pattern:</strong> the engine imports the signal shape (which metric, which entity scope, which direction), but Dynatrace Intelligence's adaptive nature means DT will fire on different events than NR did. The dual-alert window (§7) catches this — expect DT volume to deviate from NR volume in both directions, and tune from there.</p>
+<p><strong>Review pattern:</strong> Dynatrace Intelligence's adaptive nature means DT will fire on different events than NR did. The dual-alert window (§7) catches this — expect DT volume to deviate from NR volume in both directions, and tune from there.</p>
 <p><a id="channels"></a></p>
 <h2>6. Notification → Workflow Task Mapping</h2>
 <p>In Gen3, notifications are not standalone objects — they are <strong>tasks inside a Workflow</strong>. Each NR notification channel maps to a task in the migrated Workflow, as in the table below. Check each migrated Workflow's tasks before cutover; add any notification task the tool did not create.</p>
@@ -588,7 +588,7 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 <p>Count distinct problems, not records. <code>fetch events | filter event.kind == &quot;DAVIS_PROBLEM&quot;</code> returns one record per problem <em>update</em>: over 24 hours on the validation tenant it returned 15,735 records for 465 distinct problems (10/05/2026), so <code>count()</code> there inflates every condition by a factor that depends on how often its problems update. Compare against NR's <code>Issues</code> count for the same period. Investigate any condition with &gt; 25% delta.</p>
 <p><a id="muting"></a></p>
 <h2>8. Mute Rules &amp; Maintenance Windows</h2>
-<p><strong>Phase 17 auto-conversion</strong> via <code>maintenance_window_transformer</code>:</p>
+<p><strong>Not run by <code>migrate</code>:</strong> the engine ships <code>maintenance_window_transformer</code> as a library module, but <code>migrate.py migrate</code> does not call it, so rebuild mute rules and maintenance windows by hand. If you call the module yourself, it emits:</p>
 <table>
 <thead>
 <tr>
@@ -631,12 +631,12 @@ SELECT percentage(count(*), WHERE error) FROM Transaction
 <p><sub><strong>Sources:</strong> <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md">coverage matrix (migration utilities GitHub)</a> — <em>&quot;LOW-confidence DQL-comment translation&quot;</em>.</sub></p>
 </blockquote>
 <h2>Summary</h2>
-<p>Alert migration is the highest-risk phase: errors here wake people up. Post-Phase-17, the pattern is:</p>
+<p>Alert migration is the highest-risk phase: errors here wake people up. The pattern is:</p>
 <ol>
-<li>Auto-convert NRQL + APM + non-NRQL + baseline + outlier conditions (engine handles all via Phase 17 transformers)</li>
+<li>Convert NRQL conditions with <code>migrate</code> (each becomes a static-threshold detector, baseline conditions included); re-create baseline conditions as adaptive detectors, and rebuild infrastructure, APM and synthetic conditions by hand</li>
 <li>Review imported detectors — Dynatrace Intelligence adaptive behavior differs from NR fixed thresholds</li>
 <li>Recreate notification channel secrets manually (never auto-migrated)</li>
-<li>Auto-convert mute rules + maintenance windows (Phase 17), then retarget each envelope to a real maintenance-window schema and add the workflow maintenance filter (§8)</li>
+<li>Rebuild mute rules and maintenance windows by hand in a real maintenance-window schema (<code>migrate</code> does not call <code>maintenance_window_transformer</code>), and add the workflow maintenance filter (§8)</li>
 <li>Run dual-alert for 1–2 weeks before silencing NR — use <code>--canary &lt;pct&gt;</code> for production tenants</li>
 <li>Cut over one policy at a time</li>
 </ol>

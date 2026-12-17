@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-95 LAB: Terraform for Managed-to-SaaS Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Reference:</strong> 95 — Terraform Migration LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Reference:</strong> 95 — Terraform Migration LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <p>An appendix LAB for teams migrating Dynatrace Managed to SaaS with the Terraform provider instead of — or alongside — the SaaS Upgrade Assistant.</p>
 <p>This is <strong>not</strong> a Terraform tutorial. Provider installation, authentication models, state backends, module design, and GitOps promotion are covered in the AUTOM series and are not repeated here. What this LAB adds is the part AUTOM does not cover: the Managed-source-specific mechanics — what a Managed cluster can and cannot hand you as HCL, how to keep entity IDs from breaking your configuration on arrival, and where each Terraform action belongs in the nine-step M2S journey.</p>
@@ -349,7 +349,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p>The same applies if you are consolidating a second Managed cluster into a tenant that already received the first, or if platform defaults and onboarding config were applied during Step 4.</p>
 <h3>Duplicate handling (iterative only)</h3>
-<p>Iterative mode requires an explicit decision about what happens when an exported object collides with one already in the target:</p>
+<p>Iterative mode requires an explicit decision about what happens when an exported object collides with one already in the target. The provider reads these variables when it creates a resource, which is during <code>terraform apply</code> against the target (section 6.1), not during the export:</p>
 <table>
 <thead>
 <tr>
@@ -370,7 +370,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>Neither is a safe default for every case. <code>REJECT</code> preserves whatever the Assistant already created and is the conservative choice when the Assistant's output is authoritative. <code>HIJACK</code> makes Terraform the authority and is correct when you intend Terraform to own the object going forward — which is exactly the handoff described in section 1.</p>
 <blockquote>
-<p><strong>Handoff pattern.</strong> Assistant migrates the bulk config during the cutover window; afterwards, a single iterative export with <code>DYNATRACE_DUPLICATE_HIJACK=ALL</code> brings those objects under Terraform state. From that point Terraform is the only writer. This satisfies the one-writer rule because ownership transfers at a defined moment rather than being contested continuously.</p>
+<p><sub><strong>Sources:</strong> <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/provider/envutils/env_vars.go">env_vars.go (dynatrace-oss GitHub)</a> — <em>&quot;DynatraceDuplicateHijack specifies resource types for which duplicate detection hijacks the existing resource.&quot;</em>; <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/dynatrace/settings/services/settings20/service.go">settings20/service.go (dynatrace-oss GitHub)</a>. <strong>Derived:</strong> the duplicate hook is called only from the service's <code>create()</code> path, which runs on <code>terraform apply</code>; no Dynatrace docs page documents these variables.</sub></p>
+</blockquote>
+<blockquote>
+<p><strong>Handoff pattern.</strong> Assistant migrates the bulk config during the cutover window; afterwards, the iterative export, then <code>terraform apply</code> against the target with <code>DYNATRACE_DUPLICATE_HIJACK=ALL</code> set, adopts same-named objects instead of creating second copies. The provider reads these variables when it creates a resource; only resource types that implement duplicate detection honour them. From that point Terraform is the only writer. This satisfies the one-writer rule because ownership transfers at a defined moment rather than being contested continuously.</p>
 </blockquote>
 <h3>Discovering what is excluded</h3>
 <p>Some resources are excluded from export by default — notably <code>dynatrace_json_dashboard</code>, which is not exported unless the resource is named explicitly. Enumerate the current exclusion set before you plan the migration rather than discovering the gap after cutover:</p>
@@ -599,7 +602,7 @@ export DYNATRACE_TARGET_FOLDER=&quot;./m2s-export&quot;
 ./terraform-provider-dynatrace -export -migrate
 
 # Iterative — target already has configuration (e.g. the Assistant ran first)
-export DYNATRACE_DUPLICATE_HIJACK=ALL
+# Duplicate handling is set at apply (section 6.1), not here
 ./terraform-provider-dynatrace -export -migrate -datasources &lt;resourcename&gt;
 
 # Dashboards are excluded by default — name them explicitly to include them
@@ -711,7 +714,7 @@ export DYNATRACE_DUPLICATE_HIJACK=ALL
 </tr>
 </tbody>
 </table>
-<p>M2S-05 §4 documents the reconfigure method and flags it as the recommended path — that recommendation carries additional weight when Terraform is the migration tool, because the exported HCL has the old IDs baked in.</p>
+<p>M2S-05 §4 documents redirecting agents in place (remote bulk migration, which the Managed guide recommends, or local <code>oneagentctl</code> reconfigure) rather than reinstalling — that choice carries additional weight when Terraform is the migration tool, because the exported HCL has the old IDs baked in.</p>
 <blockquote>
 <p><strong>Practical rule.</strong> If any part of your estate must be migrated by reinstall rather than reconfigure, treat entity-scoped configuration for those hosts as manual-rebuild work. Do not assume the exported HCL covers it.</p>
 </blockquote>
@@ -733,6 +736,10 @@ export DYNATRACE_HTTP_OAUTH_PREFERENCE=true
 
 # Classic resources (for example dynatrace_json_dashboard, synthetics, SLOs) still require a classic API token alongside the platform token
 export DYNATRACE_API_TOKEN=&quot;$SAAS_API_TOKEN&quot;
+
+# Iterative mode only: duplicate handling is read when terraform apply creates a resource
+export DYNATRACE_DUPLICATE_HIJACK=ALL
+# export DYNATRACE_DUPLICATE_REJECT=ALL   # alternative: keep the Assistant's objects
 </code></pre>
 <blockquote>
 <p>Provider version discipline matters more here than in steady-state work, because you are applying config generated by one binary using another. Pin the version explicitly and use the same provider version for export and apply. AUTOM-04 §3 carries the current authentication and version guidance; the corpus last verified provider behavior at <strong>v1.100.0 (07/08/2026)</strong>.</p>

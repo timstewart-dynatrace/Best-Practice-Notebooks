@@ -1,6 +1,6 @@
 # K8S-13: Kafka Monitoring with Kpow
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 13 of 14 | **Created:** February 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -312,7 +312,7 @@ timeseries brokers = avg(broker_count), from:-1h
 
 ```dql
 // Consumer group lag over time
-timeseries lag = avg(group_offset_lag), from:-1h, by:{target}
+timeseries lag = avg(group_offset_lag_sum), from:-1h, by:{target}
 | fieldsAdd avgLag = arrayAvg(lag)
 | sort avgLag desc
 | limit 10
@@ -437,19 +437,19 @@ Kpow does not provide its own alerting — it delegates to external tools. With 
 
 | Alert | Metric | Condition | Severity |
 |-------|--------|-----------|----------|
-| **Consumer lag spike** | `group_offset_lag` | Lag > 10,000 for 5 min | Warning |
-| **Consumer lag critical** | `group_offset_lag` | Lag > 100,000 for 5 min | Critical |
+| **Consumer lag spike** | `group_offset_lag_sum` | Lag > 10,000 for 5 min | Warning |
+| **Consumer lag critical** | `group_offset_lag_sum` | Lag > 100,000 for 5 min | Critical |
 | **Consumer group dead** | `group_state` | State == 4 (DEAD) | Critical |
 | **Under-replicated partitions** | `topic_urp_total` | URP > 0 for 5 min | Critical |
 | **Broker count drop** | `broker_count` | Count < expected | Critical |
 | **Connector task failure** | `connect_connector_task_failed_total` | > 0 | Warning |
 | **Kpow pod unhealthy** | `dt.kubernetes.container.restarts` | > 3 in an hour | Warning |
 
-The lag thresholds are community starting points; set them from your consumers' normal lag.
+The lag thresholds are community starting points; set them from your consumers' normal lag. Dynatrace ingests a Prometheus `_sum` series as a COUNT metric; compare the chart with Kpow's own lag view before setting thresholds.
 
 ### Setting Up Custom Alerts
 
-Build each alert as a custom alert on a DQL `timeseries` query over the Kpow metric — for example `timeseries lag = max(group_offset_lag), by:{target}` with a static threshold of 100,000 for the critical lag alert. From SaaS 1.344 custom alerts are created in **Settings**; on earlier versions, in the Anomaly Detection app (K8S-07 § 7 has the detail and source).
+Build each alert as a custom alert on a DQL `timeseries` query over the Kpow metric — for example `timeseries lag = max(group_offset_lag_sum), by:{target}` with a static threshold of 100,000 for the critical lag alert. From SaaS 1.344 custom alerts are created in **Settings**; on earlier versions, in the Anomaly Detection app (K8S-07 § 7 has the detail and source).
 
 ### Workflow Integration
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-06: Migration Execution</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 7 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 11/24/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 7 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a step-by-step guide for executing your migration from Management Zones to Policies, Boundaries, and Segments. It covers the parallel running period, cutover procedures, and rollback strategies.</p>
@@ -503,7 +503,7 @@ fetch logs, from:-1h
 | lookup [fetch dt.entity.host | fields id, managementZones],
     sourceField: dt.entity.host, lookupField: id, fields: {managementZones}
 | fieldsAdd in_zone = coalesce(in(&quot;Frontend-Team&quot;, managementZones), false),
-            has_context = dt.security_context == &quot;team-frontend&quot;
+            has_context = in(&quot;team-frontend&quot;, dt.security_context)
 | summarize {zone_records = countIf(in_zone),
              context_records = countIf(has_context),
              zone_missing_context = countIf(in_zone and not(coalesce(has_context, false))),
@@ -521,7 +521,7 @@ fetch logs, from:-1h
 | lookup [fetch dt.entity.host | fields id, entity.name, managementZones],
     sourceField: dt.entity.host, lookupField: id, fields: {entity.name, managementZones}
 | filter in(&quot;Frontend-Team&quot;, managementZones)
-| filter not(coalesce(dt.security_context == &quot;team-frontend&quot;, false))
+| filter not(coalesce(in(&quot;team-frontend&quot;, dt.security_context), false))
 | summarize {records = count()}, by:{entity.name, dt.security_context}
 | sort records desc
 | limit 20

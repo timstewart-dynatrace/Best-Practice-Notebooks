@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-05: Step 5 — Execute: Migrate Configuration and Agents</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <p>With your SaaS environment prepared, it is time to execute the migration. This step covers deploying configurations via the SaaS Upgrade Assistant in dependency-ordered waves, redirecting OneAgents from Managed to SaaS, and validating data flow after each wave. By the end of this step, all hosts and services will be reporting to your SaaS tenant.</p>
 <blockquote>
@@ -665,7 +665,7 @@ For environments where SVG doesn't render
 -->
 <p><a id="oneagent-migration"></a></p>
 <h2>4. OneAgent Migration</h2>
-<p>Once configurations are deployed, redirect OneAgents from Managed to SaaS. There are two supported migration methods — choose based on your requirements.</p>
+<p>Once configurations are deployed, redirect OneAgents from Managed to SaaS. The Managed upgrade guide lists four migration methods and marks remote bulk migration as recommended — choose based on your requirements.</p>
 <h3>Migration Methods</h3>
 <table>
 <thead>
@@ -677,9 +677,19 @@ For environments where SVG doesn't render
 </thead>
 <tbody>
 <tr>
-<td><strong>Reconfigure (preferred)</strong></td>
+<td><strong>Remote bulk migration (recommended)</strong></td>
+<td>Remote configuration management, triggered from Deployment Status on the Managed environment</td>
+<td>Many hosts: changes the communication settings centrally; the change still runs on each host</td>
+</tr>
+<tr>
+<td><strong>Local reconfigure</strong></td>
 <td><code>oneagentctl --set-server</code> + <code>--set-tenant</code> + <code>--set-tenant-token</code> + <code>--restart-service</code></td>
-<td>Standard migration — keeps the existing OneAgent install, its host ID source and host tags; minimal downtime</td>
+<td>Single hosts, or where remote configuration management isn't available — keeps the existing OneAgent install, its host ID source and host tags; minimal downtime</td>
+</tr>
+<tr>
+<td><strong>OneAgent deployment orchestration</strong></td>
+<td>Your orchestration tooling</td>
+<td>Where agents are already deployed by orchestration</td>
 </tr>
 <tr>
 <td><strong>Reinstall</strong></td>
@@ -688,12 +698,15 @@ For environments where SVG doesn't render
 </tr>
 </tbody>
 </table>
-<p>There is no third method. <strong>A host cannot report to Managed and SaaS at the same time</strong> — so &quot;run both in parallel until we trust the new tenant&quot; is not an option to weigh. See <a href="#zero-gap-requirements">Zero-Gap Requirements</a> below for what to do instead.</p>
+<p>None of these is dual reporting. <strong>A host cannot report to Managed and SaaS at the same time</strong> — so &quot;run both in parallel until we trust the new tenant&quot; is not an option to weigh. See <a href="#zero-gap-requirements">Zero-Gap Requirements</a> below for what to do instead.</p>
 <blockquote>
 <p><strong>&quot;Keeps the host install&quot; is not &quot;keeps the entity ID.&quot;</strong> Reconfiguring preserves the agent — its installation, host ID source and host tags — so the SaaS tenant recognizes the machine consistently from the first heartbeat. It does <strong>not</strong> carry the classic <code>HOST-…</code> entity ID across. Entity IDs are environment-scoped, and the SaaS tenant mints new ones for every entity it discovers. Anything referencing an entity ID — dashboard tiles, SLO definitions, alerting filters, workflow actions — needs remapping; the SaaS Upgrade Assistant handles this for the configuration types it supports and reports <code>Entity reference not found</code> for the rest (see <a href="#saas-upgrade-assistant-deploy-results">Deploy Results</a>). When you reconcile old and new IDs in DQL, note that <code>id == id_classic</code> on a Smartscape node is always false — compare <code>toString(id) == id_classic</code> instead (FAQ-25 § 4).</p>
 </blockquote>
-<h3>Reconfigure Method (Recommended)</h3>
-<p>The reconfigure method is preferred because it preserves host identity and requires only a brief restart:</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/upgrade/up-execute-upgrade/up-migrate-oa">Migrate OneAgent (DT Managed docs)</a> — <em>&quot;There are several different ways to do this. Choose the method that works best for your situation.&quot;</em>; <em>&quot;You can use remote configuration management to modify the communication settings of OneAgents from the same environment in bulk mode&quot;</em>; <em>&quot;you trigger it and control it centrally from Deployment Status in the Dynatrace web UI.&quot;</em></sub></p>
+</blockquote>
+<h3>Reconfigure Method (oneagentctl)</h3>
+<p>The local reconfigure method preserves host identity and requires only a brief restart. Remote configuration management changes the same communication settings, triggered centrally:</p>
 <pre><code class="language-bash"># Linux — one call: server, environment ID and tenant token change together,
 # then the OneAgent service restarts to apply them
 sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
@@ -897,7 +910,7 @@ sudo /opt/dynatrace/oneagent/agent/tools/oneagentctl \
 <li><strong>Apply lessons</strong> — Adjust procedures for subsequent waves</li>
 </ol>
 <h3>Automation for Bulk Migration</h3>
-<p>For large environments, use automation tools to execute the reconfigure commands across many hosts:</p>
+<p>For large environments, the Managed guide's recommended path is remote configuration management, triggered from Deployment Status on the Managed environment, which changes the communication settings of many OneAgents in bulk. Where you script the change instead, use automation tools to execute the reconfigure commands across many hosts:</p>
 <pre><code class="language-bash"># Ansible example — reconfigure OneAgent on all hosts in a group
 ansible-playbook -i inventory/nonprod migrate_oneagent.yml \
   --extra-vars &quot;tenant_url=https://{tenant-id}.live.dynatrace.com:443/communication \

@@ -67,7 +67,7 @@ The classic names `error.message`, `action.name` and `sessionId` read null on Ne
 // Error / navigation vocabulary corrected 08/12/2026 (New RUM):
 //   filter type == "Error"  -> filter characteristics.has_error == true  (11,909 events; identical
 //                              population to isNotNull(error.type), whose values are request/csp/exception)
-//   error.message           -> error.reason
+//   error.message           -> exception.message (exceptions); error.reason is a reason code (request/csp)
 //   user_action.type: "Load" -> "hard_navigation", "RouteChange" -> "soft_navigation",
 //                     "Xhr" -> "same_view", "Custom" -> "api" (documented values, corrected 10/05/2026)
 //   connection.type         -> no web RUM equivalent (network.connection.type is OneAgent for Mobile
@@ -163,7 +163,7 @@ fetch user.events, from:-24h
 
 Error messages often contain variable data (stack traces, URLs, IDs). Grouping by error message helps identify the most frequent issues.
 
-> **Error grouping changed in SaaS 1.348 (rollout from 10/12/2026, staged).** The grouping logic for RUM errors, pages, views and user actions now follows an updated specification. Existing error groups may be reorganized after the upgrade. `error.display_name` is no longer written for web or mobile, and for mobile events an `error.name` reported through the API now drives grouping. The queries below group by `error.reason` and `error.type`, so they are not affected. Review your own dashboards, alerts and queries that filter on specific error-group names or on `error.display_name`. If the new grouping does not fit, the same release adds OpenPipeline custom grouping processors for the error, page, view and user_action namespaces.
+> **Error grouping changed in SaaS 1.348 (rollout from 10/12/2026, staged).** The grouping logic for RUM errors, pages, views and user actions now follows an updated specification. Existing error groups may be reorganized after the upgrade. `error.display_name` is no longer written for web or mobile, and for mobile events an `error.name` reported through the API now drives grouping. The queries below group by `error.type`, `exception.message` and `error.reason`, so they are not affected. Review your own dashboards, alerts and queries that filter on specific error-group names or on `error.display_name`. If the new grouping does not fit, the same release adds OpenPipeline custom grouping processors for the error, page, view and user_action namespaces.
 >
 > <sub>**Sources:** [What's new in SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Additionally error.display_name won’t be written for web and mobile anymore."*, *"Existing error groups may be reorganized after the upgrade, because volatile or previously restricted name fields are now processed differently."*; re-read 11/11/2026.</sub>
 
@@ -173,7 +173,7 @@ fetch user.events, from:-24h
 | filter characteristics.has_error == true
 | summarize {error_count = count(),
     affected_sessions = countDistinct(dt.rum.session.id)},
-    by:{error.reason, error.type}
+    by:{error.type, exception.message, error.reason}
 | sort error_count desc
 | limit 15
 ```
@@ -202,7 +202,7 @@ fetch user.events, from:-24h
 | filter characteristics.has_error == true
 | summarize {total_occurrences = count(),
     affected_sessions = countDistinct(dt.rum.session.id)},
-    by:{error.reason}
+    by:{error.type, exception.message, error.reason}
 | sort affected_sessions desc
 | limit 10
 ```

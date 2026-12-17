@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-13: Kafka Monitoring with Kpow</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 13 of 14 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 13 of 14 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Kpow (by Factor House) is an all-in-one toolkit for managing, monitoring, and learning about Apache Kafka clusters. When deployed on Kubernetes alongside Dynatrace, you get deep Kafka observability by combining Kpow's calculated telemetry with Dynatrace's infrastructure monitoring and alerting capabilities.</p>
@@ -613,7 +613,7 @@ timeseries brokers = avg(broker_count), from:-1h
 </code></pre>
 <h3>Consumer Group Lag</h3>
 <pre><code class="language-dql">// Consumer group lag over time
-timeseries lag = avg(group_offset_lag), from:-1h, by:{target}
+timeseries lag = avg(group_offset_lag_sum), from:-1h, by:{target}
 | fieldsAdd avgLag = arrayAvg(lag)
 | sort avgLag desc
 | limit 10
@@ -738,13 +738,13 @@ fetch events, from:-24h
 <tbody>
 <tr>
 <td><strong>Consumer lag spike</strong></td>
-<td><code>group_offset_lag</code></td>
+<td><code>group_offset_lag_sum</code></td>
 <td>Lag &gt; 10,000 for 5 min</td>
 <td>Warning</td>
 </tr>
 <tr>
 <td><strong>Consumer lag critical</strong></td>
-<td><code>group_offset_lag</code></td>
+<td><code>group_offset_lag_sum</code></td>
 <td>Lag &gt; 100,000 for 5 min</td>
 <td>Critical</td>
 </tr>
@@ -780,9 +780,9 @@ fetch events, from:-24h
 </tr>
 </tbody>
 </table>
-<p>The lag thresholds are community starting points; set them from your consumers' normal lag.</p>
+<p>The lag thresholds are community starting points; set them from your consumers' normal lag. Dynatrace ingests a Prometheus <code>_sum</code> series as a COUNT metric; compare the chart with Kpow's own lag view before setting thresholds.</p>
 <h3>Setting Up Custom Alerts</h3>
-<p>Build each alert as a custom alert on a DQL <code>timeseries</code> query over the Kpow metric — for example <code>timeseries lag = max(group_offset_lag), by:{target}</code> with a static threshold of 100,000 for the critical lag alert. From SaaS 1.344 custom alerts are created in <strong>Settings</strong>; on earlier versions, in the Anomaly Detection app (K8S-07 § 7 has the detail and source).</p>
+<p>Build each alert as a custom alert on a DQL <code>timeseries</code> query over the Kpow metric — for example <code>timeseries lag = max(group_offset_lag_sum), by:{target}</code> with a static threshold of 100,000 for the critical lag alert. From SaaS 1.344 custom alerts are created in <strong>Settings</strong>; on earlier versions, in the Anomaly Detection app (K8S-07 § 7 has the detail and source).</p>
 <h3>Workflow Integration</h3>
 <p>Connect these custom alerts to Dynatrace Workflows for automated response:</p>
 <table>

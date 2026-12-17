@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-96 LAB: GitHub Actions CI/CD for Dynatrace Terraform</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 96 — GitHub Actions CI/CD LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/12/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 96 — GitHub Actions CI/CD LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab that takes the GitHub Actions material from <strong>AUTOM-07: CI/CD Integration</strong> §3 and the credential-handling pattern from <strong>AUTOM-04: Terraform Provider</strong> §3 and walks through them end-to-end. By the end of this lab you have a working pipeline that:</p>
@@ -453,6 +453,7 @@ vault kv put secret/dynatrace/lab \
 </blockquote>
 <blockquote>
 <p><strong>Preview — skipping the stored Dynatrace token entirely.</strong> Dynatrace now documents <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation">Workload identity federation (DT docs)</a> as a <strong>Preview</strong> feature: <em>&quot;Workload identity federation (WIF) lets an external workload call the Dynatrace API with a token issued by its own identity provider.&quot;</em> The page names a GitHub Actions job as a fitting workload, so the GitHub OIDC token could authenticate to Dynatrace directly, mapped to a service user — no Platform Token in Vault at all. Verify that WIF is available in your account before relying on it; until then, the Vault-held Platform Token in this LAB remains the working path.</p>
+<p>Terraform provider v1.109.0+ can authenticate platform resources through WIF from a GitHub Actions job (<code>DYNATRACE_WIF_AUDIENCE</code> or <code>wif_audience</code>; the job needs <code>id-token: write</code>). It needs WIF, a preview feature, enabled on your account, and it does not cover IAM or classic resources, which still need OAuth credentials and an API token. Until both apply, the Vault-held Platform Token in this LAB remains the working path. The <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/v1.109.0/docs/index.md">Terraform provider docs, v1.109.0 (Dynatrace GitHub)</a> say <em>&quot;GitHub Actions is the only supported one&quot;</em> and <em>&quot;IAM (Account Management) resources still require OAuth credentials, and classic resources still require an API token.&quot;</em></p>
 </blockquote>
 <h3>5.1 — Create the GitHub OIDC identity provider in AWS</h3>
 <p>This is a one-time, account-wide setup. If your AWS account already has the GitHub provider registered, skip this.</p>

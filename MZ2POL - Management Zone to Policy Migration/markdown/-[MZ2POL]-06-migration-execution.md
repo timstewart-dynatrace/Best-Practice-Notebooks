@@ -1,6 +1,6 @@
 # MZ2POL-06: Migration Execution
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 7 of 17 | **Created:** December 2025 | **Last Updated:** 11/24/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 7 of 17 | **Created:** December 2025 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -284,7 +284,7 @@ fetch logs, from:-1h
 | lookup [fetch dt.entity.host | fields id, managementZones],
     sourceField: dt.entity.host, lookupField: id, fields: {managementZones}
 | fieldsAdd in_zone = coalesce(in("Frontend-Team", managementZones), false),
-            has_context = dt.security_context == "team-frontend"
+            has_context = in("team-frontend", dt.security_context)
 | summarize {zone_records = countIf(in_zone),
              context_records = countIf(has_context),
              zone_missing_context = countIf(in_zone and not(coalesce(has_context, false))),
@@ -304,7 +304,7 @@ fetch logs, from:-1h
 | lookup [fetch dt.entity.host | fields id, entity.name, managementZones],
     sourceField: dt.entity.host, lookupField: id, fields: {entity.name, managementZones}
 | filter in("Frontend-Team", managementZones)
-| filter not(coalesce(dt.security_context == "team-frontend", false))
+| filter not(coalesce(in("team-frontend", dt.security_context), false))
 | summarize {records = count()}, by:{entity.name, dt.security_context}
 | sort records desc
 | limit 20
