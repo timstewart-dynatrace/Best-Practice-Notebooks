@@ -1,6 +1,6 @@
 # IAM-06: User Lifecycle and Provisioning
 
-> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
 
 ## Automating User Management at Scale
 Manual user management doesn't scale. This notebook covers user lifecycle automation including SCIM provisioning, JIT access, service accounts, token management, and inviting external users from other domains.
@@ -211,7 +211,7 @@ SAML assertion includes groups, which are mapped to Dynatrace groups:
 
 ### New Employee Checklist
 
-```
+```text
 □ Employee added to corporate directory
 □ Employee assigned to appropriate IdP groups
 □ SCIM sync verified (user appears in Dynatrace)
@@ -261,7 +261,7 @@ Proper offboarding is critical for security.
 
 ### Manual Offboarding Checklist
 
-```
+```text
 □ Remove from all Dynatrace groups
 □ Revoke any API tokens created by user
 □ Deactivate OAuth clients owned by user
@@ -527,7 +527,7 @@ External users can be assigned to any Dynatrace group — the same groups and po
 1. **Create group:** `external-acme-consultants`
 2. **Bind policy:** Read-only access scoped to the relevant environment
 
-```
+```text
 ALLOW environment:roles:viewer;
 ALLOW automation:workflows:read;
 ALLOW settings:objects:read
@@ -570,7 +570,7 @@ The Account Management API supports programmatic user invitation:
 
 ### External User Offboarding Checklist
 
-```
+```text
 □ Remove from all Dynatrace groups
 □ Revoke any API tokens created by the external user
 □ Deactivate any OAuth clients they own

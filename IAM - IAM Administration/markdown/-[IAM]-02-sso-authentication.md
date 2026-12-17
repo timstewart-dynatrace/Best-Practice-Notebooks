@@ -1,6 +1,6 @@
 # IAM-02: SSO and Authentication Configuration
 
-> **Series:** IAM — IAM Administration | **Notebook:** 2 of 12 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 2 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
 
 ## Setting Up Enterprise Authentication
 Single Sign-On (SSO) is the foundation of enterprise IAM. Configure SSO before setting up groups, policies, or user provisioning. This notebook covers SAML configuration, IdP integration, and authentication best practices.
@@ -41,15 +41,12 @@ SSO must be configured before other IAM components because:
 
 ### Authentication Flow
 
-```
-User → IdP Login → SAML Assertion → Dynatrace
-                        ↓
-              Contains: Email, Groups, Attributes
-                        ↓
-              Dynatrace maps to local groups
-                        ↓
-              Policies and boundaries applied
-```
+| Step | What happens |
+|------|--------------|
+| 1 | The user logs in at the IdP |
+| 2 | The IdP sends a SAML assertion to Dynatrace; it contains email, groups and attributes |
+| 3 | Dynatrace maps the assertion's groups to local groups |
+| 4 | Policies and boundaries are applied |
 
 ### Order of Operations
 
@@ -75,7 +72,7 @@ Dynatrace uses SAML 2.0 for SSO authentication.
 
 ### SAML Flow
 
-```
+```text
 1. User accesses Dynatrace
 2. Dynatrace redirects to IdP
 3. User authenticates with IdP
@@ -147,7 +144,7 @@ Dynatrace's SCIM page documents setup procedures for Azure and Okta only. In com
    - Name: "Dynatrace"
 
 2. **SAML Settings**
-   ```
+   ```text
    Single sign-on URL: <ACS URL from the Dynatrace SP metadata>
                        (global federation: https://sso.dynatrace.com:443/saml2/sp/consumer)
    Audience URI (SP Entity ID): <Entity ID from the Dynatrace SP metadata>
@@ -176,7 +173,7 @@ Dynatrace's SCIM page documents setup procedures for Azure and Okta only. In com
    - Name: "Dynatrace"
 
 2. **Single Sign-On → SAML**
-   ```
+   ```text
    Identifier (Entity ID): <Entity ID from the Dynatrace SP metadata>
                            (global federation: https://sso.dynatrace.com:443/saml2/login)
    Reply URL (ACS URL): <ACS URL from the Dynatrace SP metadata>
@@ -254,12 +251,11 @@ Map SAML attributes to Dynatrace user properties.
 
 Group values from SAML assertions map to Dynatrace groups:
 
-```
-IdP Group (in assertion)  →  Dynatrace Group
-IT-DT-Platform-Admins     →  dt-platform-admins
-IT-DT-Checkout-Team       →  dt-checkout-editors
-IT-DT-Security-Audit      →  dt-security-viewers
-```
+| IdP group (in assertion) | Dynatrace group |
+|--------------------------|-----------------|
+| `IT-DT-Platform-Admins` | `dt-platform-admins` |
+| `IT-DT-Checkout-Team` | `dt-checkout-editors` |
+| `IT-DT-Security-Audit` | `dt-security-viewers` |
 
 ### Configuring Group Mapping
 
@@ -287,7 +283,7 @@ Verify SSO works correctly before rolling out.
 
 ### Test Checklist
 
-```
+```text
 □ SP-initiated login works (start from Dynatrace)
 □ IdP-initiated login works (start from IdP portal)
 □ User attributes map correctly (name, email)

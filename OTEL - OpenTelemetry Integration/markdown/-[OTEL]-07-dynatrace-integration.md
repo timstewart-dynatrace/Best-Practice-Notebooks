@@ -1,6 +1,6 @@
 # OTEL-07: Dynatrace OTLP Integration
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 7 of 8 | **Created:** January 2026 | **Last Updated:** 12/17/2026
 
 ## Complete Setup for OpenTelemetry with Dynatrace
 This notebook provides end-to-end configuration for sending OpenTelemetry data to Dynatrace, including authentication, endpoints, and verification.
@@ -531,7 +531,7 @@ These do not conflict on the wire, but they overlap on what telemetry they produ
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Component | Pod placement | Signals it owns |
 |-----------|---------------|-----------------|
-| OneAgent (DaemonSet) | One per node | Host metrics, process group detection, OneAgent-language traces, logs |
+| OneAgent (DaemonSet) | One per node | Host metrics, process group detection, auto-instrumented traces |
 | DynaKube operator | Deployment in dynatrace namespace | Reconciles OneAgent + ActiveGate; injects OTLP env vars (v1.8+) |
 | OTel Collector | Deployment in o11y namespace | Prometheus scrape; OTLP receiver from app SDKs; logs (OTLP); OTLP export to DT |
 For environments where SVG does not render
@@ -545,8 +545,9 @@ In community practice, placement tends to follow the table below — confirm it 
 |-------------|----------------|-----|
 | Host CPU / memory / disk / network | OneAgent (DynaKube) | Auto-discovers; tightly integrated with the Smartscape host entity |
 | Process-level metrics, process group detection | OneAgent where installed; otherwise Collector `hostmetrics` + the OpenTelemetry Host Monitoring extension + its OpenPipeline dynamic route | OneAgent detects process groups automatically; the extension generates host and process entities from Collector data |
-| Application traces (OneAgent-supported language) | OneAgent | Auto-instrumentation, no code change |
-| Application traces (unsupported language or fine-grained custom) | OTel SDK → Collector → OTLP | OTel covers languages OneAgent does not |
+| Application traces, team already on OpenTelemetry | OTel SDK → Collector → OTLP | A complete path; add OneAgent on workloads that need its runtime-access capabilities (Application Security, Live Debugger, RUM injection) |
+| Application traces, no preference, runtime OneAgent supports | OneAgent | Fully managed, automatic instrumentation, no code change |
+| Application traces, runtime OneAgent doesn't cover, or custom business spans | OTel SDK → Collector → OTLP | Instrument with OTel; runs alongside OneAgent on the same host |
 | Prometheus-exposed metrics from third-party / business apps | OTel Collector `prometheus` receiver → OTLP | Scales horizontally with a Target Allocator; a Dynatrace Prometheus extension (run on a OneAgent host or remotely on an ActiveGate) is the alternative when you want host-context enrichment |
 | Custom application metrics | OTel SDK → Collector → OTLP | Same as Prometheus path |
 | Logs from OneAgent-instrumented hosts | OneAgent | Auto-detection from log paths |
@@ -554,7 +555,7 @@ In community practice, placement tends to follow the table below — confirm it 
 
 ### 9.2. Entity Model Joining via `metadata.dynatrace.com/*`
 
-When the OTel Collector scrapes a pod, Dynatrace does not automatically know how to link the resulting metrics to existing entities (the service detected by OneAgent, the K8s deployment in DynaKube's view). The `k8sattributes` processor plus a pod-annotation convention solves this:
+Kubernetes context on Collector data is what lets Dynatrace place it. Dynatrace's Collector enrichment configuration adds pod, deployment and cluster details and *"allows Dynatrace to correctly map the provided telemetry data to the appropriate entities within Dynatrace."* Part of that context is the metadata the Dynatrace Operator writes to pods: *"Dynatrace Operator enriches OpenTelemetry data from Kubernetes pods with metadata.dynatrace.com annotations. When these annotations are present, the k8sattributes processor extracts them."*
 
 ```yaml
 apiVersion: apps/v1
@@ -569,12 +570,32 @@ spec:
         prometheus.io/scrape: "true"
         prometheus.io/port: "8000"
 
-        # Dynatrace entity-metadata hints — picked up by k8sattributes processor
-        metadata.dynatrace.com/k8s.namespace.label.domain: sandbox
-        metadata.dynatrace.com/k8s.namespace.label.otel.service.name: myapp
+        # metadata.dynatrace.com annotations are written by the Dynatrace Operator's
+        # metadata enrichment. Manually added ones "do not provide full enrichment".
 ```
 
-The collector's `k8sattributes` processor pulls these annotations into the resource attributes of every scraped metric. A downstream `transform` processor can then merge the JSON blob into top-level attributes. Result: scraped metrics carry `service.name = "myapp"` matching what OneAgent or the OTel SDK produced for the same workload — and Dynatrace's entity model joins them.
+The Collector extracts them only with explicit `annotations:` rules. The Dynatrace Collector configuration uses these two, plus a `transform` statement that flattens the JSON `metadata.dynatrace.com` annotation:
+
+```yaml
+processors:
+  k8sattributes:
+    extract:
+      annotations:
+        - from: pod
+          key_regex: metadata.dynatrace.com/(.*)
+          tag_name: $$1
+        - from: pod
+          key: metadata.dynatrace.com
+          tag_name: metadata.dynatrace.com
+  transform:
+    metric_statements:
+      - context: resource
+        statements:
+          - merge_maps(attributes, ParseJSON(attributes["metadata.dynatrace.com"]), "upsert") where IsMatch(attributes["metadata.dynatrace.com"], "^\\{")
+          - delete_key(attributes, "metadata.dynatrace.com")
+```
+
+The result is resource attributes such as `k8s.namespace.label.<key>` and `dt.security_context`, which you can filter on and use for access control. The annotations do not set `service.name`: a `metadata.dynatrace.com/<key>` annotation becomes the attribute `<key>`. Manual pod annotations *"will not enrich Kubernetes metrics, Kubernetes events, or entities"*, so rely on the Operator's metadata enrichment rather than hand-written annotations. The Dynatrace configuration also applies the same statements to traces and logs, and extracts further pod metadata. Use the full example on the k8s-enrich page.
 
 ### 9.3. Counter Temporality — `cumulativetodelta`
 
@@ -641,6 +662,9 @@ Practical notes:
 > - <sub>[Cumulative to Delta processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/cumulativetodeltaprocessor) — *"Non-monotonic sums are excluded."*</sub>
 > - <sub>[Configure OTLP Metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics)</sub>
 > - <sub>[Dynatrace Operator (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator)</sub>
+> - <sub>[k8s-enrich (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/k8s-enrich) — *"Dynatrace Operator enriches OpenTelemetry data from Kubernetes pods with metadata.dynatrace.com annotations"*, *"allows Dynatrace to correctly map the provided telemetry data to the appropriate entities within Dynatrace"*; the `annotations:` rules and `merge_maps` statement in §9.2 are from its demo configuration</sub>
+> - <sub>[Kubernetes metadata telemetry enrichment (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/k8s-metadata-telemetry-enrichment) — *"manually added pod annotations do not provide full enrichment"*, *"They will not enrich Kubernetes metrics, Kubernetes events, or entities"*</sub>
+> - <sub>[Metadata enrichment overview (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/enrichment-overview) — the `dt.security_context` annotation</sub>
 > - <sub>[About OTLP metrics ingest (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — *"The Dynatrace backend exclusively works with delta values and requires the respective aggregation temporality."*; *"Cumulative histograms aren't ingested (similarly to cumulative counters)."*</sub>
 > - <sub>[Bindplane (DT docs)](https://docs.dynatrace.com/docs/ingest-from/bindplane) — *"Bindplane is a telemetry pipeline management solution for centralizing collection, transformation, and routing of metrics, logs, and traces into Dynatrace and other destinations."*; *"Collectors can send data to multiple backends simultaneously, including Dynatrace and Splunk."*; *"Bindplane uses the Dynatrace Bindplane OTel Collector by default, or you can bring your own OpAMP-compatible OTel Collector."*</sub>
 > - <sub>[Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
@@ -670,7 +694,7 @@ In this notebook, you learned:
 - Span attributes that enhance Dynatrace analysis
 - OTLP metric dimensions changes and auto-configuration
 - Verification and troubleshooting
-- Coexistence patterns across OneAgent, DynaKube, and the OTel Collector — signal routing, entity-model joining via `metadata.dynatrace.com/*`, counter temporality, and processors that create sums Dynatrace will not ingest
+- Coexistence patterns across OneAgent, DynaKube, and the OTel Collector — signal routing, Kubernetes metadata via `metadata.dynatrace.com` annotations, counter temporality, and processors that create sums Dynatrace will not ingest
 - Managing OTel Collector fleets centrally with Bindplane, and the reserved `dt.bindplane.*` namespace
 
 ---

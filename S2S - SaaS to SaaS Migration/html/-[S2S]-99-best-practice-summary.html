@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates <strong>112 actionable best practices</strong> from the S2S series into a single reference organized around the 9-step migration framework. Each practice gives a concrete setting to start from, with when and why to apply it; adjust it to your environment. Use this as a pre-flight checklist and ongoing reference throughout your SaaS-to-SaaS migration.</p>
@@ -766,8 +766,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>60</td>
-<td>Create new GCP Service Account with <code>Monitoring Viewer</code> and <code>Compute Viewer</code> roles</td>
-<td>Generate new JSON key for the target tenant integration</td>
+<td>Create the GCP connection from the target and grant its Dynatrace principal impersonation on a service account with <code>roles/monitoring.viewer</code>, <code>roles/cloudasset.viewer</code> and <code>roles/browser</code></td>
+<td>No JSON key: the principal is per environment, so the source's grant does not carry over</td>
 <td><strong>Critical</strong></td>
 </tr>
 <tr>
@@ -1031,7 +1031,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>96</td>
 <td>Verify enrichment tags are populating</td>
-<td>Run <code>fetch logs, from:-1h | filter isNotNull(dt.security_context) | summarize count()</code> and confirm count &gt; 0</td>
+<td>Run <code>fetch logs, from:-1h | filter isNotNull(&lt;field your migrated rule sets&gt;) | summarize count()</code> and confirm count &gt; 0 on the field your migrated rule sets — not <code>dt.security_context</code> alone, which host tags or at-source enrichment may already set</td>
 <td><strong>Critical</strong></td>
 </tr>
 <tr>

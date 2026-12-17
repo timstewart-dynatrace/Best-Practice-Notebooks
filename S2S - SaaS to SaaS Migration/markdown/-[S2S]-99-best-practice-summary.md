@@ -1,6 +1,6 @@
 # S2S-99: Best Practice Summary
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -172,7 +172,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 | 57 | Recreate cloud provider connections in the target tenant | `monaco download` cannot export AWS, Azure, or K8s credentials; create new connections from the target (Latest Dynatrace Cloud Platform Monitoring first, classic integrations only as fallback) | **Critical** |
 | 58 | Create the target's AWS connection | *"All AWS connection creation methods are powered by CloudFormation"* — deploy the stack the target generates in each account (classic fallback: IAM role trust policy with the target's external ID) | **Critical** |
 | 59 | Create a new, dedicated service principal for the target's Azure connection | *"Do not share it across Dynatrace environments"*; and never leave a subscription on two connections — switch it per subscription | **Critical** |
-| 60 | Create new GCP Service Account with `Monitoring Viewer` and `Compute Viewer` roles | Generate new JSON key for the target tenant integration | **Critical** |
+| 60 | Create the GCP connection from the target and grant its Dynatrace principal impersonation on a service account with `roles/monitoring.viewer`, `roles/cloudasset.viewer` and `roles/browser` | No JSON key: the principal is per environment, so the source's grant does not carry over | **Critical** |
 | 61 | Move cloud log ingest to the target | AWS: subscribe log groups to the Firehose streams of the target's connection (classic fallback: a new Lambda forwarder). Azure: Event Hubs ingest (classic forwarder: switch within 24 hours — older logs are rejected) | **Critical** |
 | 62 | Update webhook URLs that reference source-tenant-specific endpoints | Verify custom webhooks accept traffic from the target tenant's IP range | **Critical** |
 | 63 | Migrate dashboards via Monaco and audit for hardcoded entity IDs | Search dashboard JSON for `entityId(`, `HOST-`, `SERVICE-`, `PROCESS_GROUP-` patterns and replace with tag-based filters | **Critical** |
@@ -234,7 +234,7 @@ The S2S series follows a **9-step framework** (Discover through Optimize) suppor
 |---|--------------|---------------------------|----------|
 | 94 | Complete go/no-go checklist before cutover | Verify host count, service count, log volume, span volume, SLO evaluation, alerting coverage — all must match success criteria | **Critical** |
 | 95 | Validate all data flows via DQL | Run `fetch logs, from:-1h \| summarize count()`, `fetch spans, from:-1h \| summarize count()`, and entity count queries to confirm parity | **Critical** |
-| 96 | Verify enrichment tags are populating | Run `fetch logs, from:-1h \| filter isNotNull(dt.security_context) \| summarize count()` and confirm count > 0 | **Critical** |
+| 96 | Verify enrichment tags are populating | Run `fetch logs, from:-1h \| filter isNotNull(<field your migrated rule sets>) \| summarize count()` and confirm count > 0 on the field your migrated rule sets — not `dt.security_context` alone, which host tags or at-source enrichment may already set | **Critical** |
 | 97 | Run final `monaco download` → `monaco deploy` sync before cutover | Captures any configuration changes made since initial export | **Critical** |
 | 98 | Get stakeholder sign-off | SRE, dev, security, management, and compliance each validate their domain: alerting, dashboards, IAM, SLO reporting, retention | **Critical** |
 | 99 | Disable alerting in source tenant after cutover | Prevents duplicate alerts during the transition tail | **Critical** |

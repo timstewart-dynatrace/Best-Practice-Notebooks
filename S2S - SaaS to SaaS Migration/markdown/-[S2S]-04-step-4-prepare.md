@@ -1,6 +1,6 @@
 # S2S-04: Step 4 — Prepare: Export and Pre-Stage
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -282,7 +282,7 @@ grep -r "HOST-\|SERVICE-\|PROCESS_GROUP-" ./export/project/ | wc -l
 ```
 
 > **Important:** Monaco download **cannot export** the following:
-> - Cloud provider credentials (AWS IAM roles, Azure service principals, GCP service account keys)
+> - Cloud provider credentials (AWS IAM roles, Azure service principals, GCP connections (per-environment principal))
 > - Account-level IAM (groups, policies, bindings) — a plain `monaco download` skips it; use `monaco account download` (OAuth client) or Terraform
 > - ActiveGate tokens and connection info
 > - Synthetic private location credentials
@@ -466,6 +466,8 @@ Use the audit log to detect any configuration changes made during the freeze win
 // Covers Settings 2.0 objects (alerting, detection rules, management zones, auto-tags, ...).
 // SLO writes (the freeze table's "SLO changes" row) are provider "SLO" with POST/PUT/DELETE;
 // evaluation calls are excluded (same filter as the Step 7 SLO audit query).
+// Dashboards and notebooks are provider DOCUMENTS; the record does not say which.
+// DOCUMENT_CREATE is included, but no such record was seen on the validation tenant (30 d, 12/15/2026).
 // Token operations are a separate provider (API_TOKEN), so they are already excluded.
 // Review user.id "UNKNOWN" rows before treating them as violations: on the validation
 // tenant they were metric-metadata and extension-definition writes.
@@ -473,6 +475,7 @@ fetch dt.system.events, from:-24h
 | filter event.kind == "AUDIT_EVENT"
 | filter (event.provider == "SETTINGS" and in(event.type, {"CREATE", "UPDATE", "DELETE"}))
     or (event.provider == "SLO" and in(event.type, {"POST", "PUT", "DELETE"}) and not endsWith(resource, "evaluation:start"))
+    or (event.provider == "DOCUMENTS" and in(event.type, {"DOCUMENT_CREATE", "DOCUMENT_UPDATE", "DOCUMENT_DELETE"}))
 | filter user.id != "system"
 | summarize {changes = count(), last_change = takeMax(timestamp)}, by:{user.id, event.provider, details.dt.settings.schema_id}
 | sort changes desc

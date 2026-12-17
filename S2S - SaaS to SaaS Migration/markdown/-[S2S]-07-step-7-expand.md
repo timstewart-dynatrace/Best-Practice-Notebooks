@@ -145,8 +145,11 @@ After deploying OpenPipeline rules, verify that data is being processed correctl
 ```dql
 // Verify OpenPipeline enrichment is active in target tenant
 // Check for enriched fields on recent logs
+// Test the field your migrated enrichment rule sets; dt.cost.costcenter is a stand-in, replace it.
+// Not dt.security_context alone: host tags or at-source enrichment may already set it,
+// so it reports "active" before any migrated rule runs.
 fetch logs, from:-1h
-| filter isNotNull(dt.security_context)
+| filter isNotNull(dt.cost.costcenter)
 | summarize enriched_records = count()
 | fieldsAdd status = if(enriched_records > 0, then: "Enrichment rules active", else: "No enriched records — check OpenPipeline config")
 ```

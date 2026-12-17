@@ -1,6 +1,6 @@
 # IAM-09: Troubleshooting Access Issues
 
-> **Series:** IAM — IAM Administration | **Notebook:** 9 of 12 | **Created:** January 2026 | **Last Updated:** 12/13/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 9 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
 
 ## Systematic Diagnosis of IAM Problems
 Access issues are among the most common support requests. This notebook provides a systematic methodology for diagnosing and resolving IAM-related problems including permission denials, policy conflicts, and boundary issues.
@@ -68,7 +68,7 @@ Follow a systematic approach to diagnose access issues.
 
 Before troubleshooting, collect:
 
-```
+```text
 User Information:
 □ User's email address
 □ What action they're trying to perform
@@ -139,14 +139,14 @@ When users receive "Access Denied" or "Forbidden" errors.
 
 ### Permission Evaluation Order
 
-```
-1. User authenticated? → No = Auth failure
-2. User in any groups? → No = No permissions
-3. Any DENY statement matches? → Yes = Access denied (boundaries never apply to DENY)
-4. Any policy grants permission? → No = Access denied
-5. Boundary on the granting binding excludes the data? → Yes = Check boundary scope
-6. Access granted
-```
+| Step | Check | Outcome |
+|------|-------|---------|
+| 1 | User authenticated? | No = auth failure |
+| 2 | User in any groups? | No = no permissions |
+| 3 | Any DENY statement matches? | Yes = access denied (boundaries never apply to DENY) |
+| 4 | Any policy grants permission? | No = access denied |
+| 5 | Boundary on the granting binding excludes the data? | Yes = check boundary scope |
+| 6 | — | Access granted |
 
 ### Common Permission Issues
 
@@ -207,21 +207,15 @@ Boundaries restrict what data users can access within their permissions. A bound
 
 ### Boundary Evaluation
 
-```
-User wants to access data
-  ↓
-A DENY statement matches? → Yes = Access denied (boundaries don't apply to DENY)
-  ↓ No
-Any binding grants the permission? → No = Access denied
-  ↓ Yes
-Is any granting binding unbounded? → Yes = That binding's policy applies without boundary conditions
-  ↓ No (every granting binding has a boundary)
-Does the boundary have conditions for this permission's service? → No = Unconditional for that binding
-  ↓ Yes
-Data within the boundary conditions? → No = Data hidden
-  ↓ Yes
-Data returned
-```
+The user wants to access data. Work down the steps until one ends the evaluation:
+
+| Step | Question | Ends with | Otherwise |
+|------|----------|-----------|-----------|
+| 1 | A DENY statement matches? | Yes = access denied (boundaries don't apply to DENY) | No: go to 2 |
+| 2 | Any binding grants the permission? | No = access denied | Yes: go to 3 |
+| 3 | Is any granting binding unbounded? | Yes = that binding's policy applies without boundary conditions | No (every granting binding has a boundary): go to 4 |
+| 4 | Does the boundary have conditions for this permission's service? | No = unconditional for that binding | Yes: go to 5 |
+| 5 | Data within the boundary conditions? | No = data hidden | Yes = data returned |
 
 Two consequences catch most teams out. A service (domain) left out of a boundary is **unscoped, not blocked**: only conditions added for a service are applied to that service's permissions. And when more than one boundary applies to a policy, effective statements are calculated for each boundary separately, so two narrow boundaries on one binding can each leave the other's domain unconditional.
 
@@ -499,7 +493,7 @@ fetch dt.system.events, from:-1h
 ## Troubleshooting Checklist
 Use this checklist when debugging access issues:
 
-```
+```text
 AUTHENTICATION
 □ User can access IdP login page
 □ User can authenticate with IdP
@@ -544,7 +538,7 @@ When self-service troubleshooting doesn't resolve the issue:
 
 Include in escalation:
 
-```
+```text
 □ User email/identifier
 □ Exact error message
 □ Steps to reproduce

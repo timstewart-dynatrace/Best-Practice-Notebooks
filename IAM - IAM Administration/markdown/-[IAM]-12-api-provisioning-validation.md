@@ -1,6 +1,6 @@
 # IAM-12: API Provisioning & Validation Scripts
 
-> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -705,7 +705,7 @@ echo "Report complete."
 
 ### Example Output
 
-```
+```text
   Policy:     tpl-team-data-reader
   UUID:       a1b2c3d4-...
   Templated:  YES

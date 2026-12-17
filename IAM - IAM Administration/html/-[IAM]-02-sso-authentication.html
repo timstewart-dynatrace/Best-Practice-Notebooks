@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-02: SSO and Authentication Configuration</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Setting Up Enterprise Authentication</h2>
 <p>Single Sign-On (SSO) is the foundation of enterprise IAM. Configure SSO before setting up groups, policies, or user provisioning. This notebook covers SAML configuration, IdP integration, and authentication best practices.</p>
@@ -218,14 +218,32 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>Authentication Flow</h3>
-<pre><code>User → IdP Login → SAML Assertion → Dynatrace
-                        ↓
-              Contains: Email, Groups, Attributes
-                        ↓
-              Dynatrace maps to local groups
-                        ↓
-              Policies and boundaries applied
-</code></pre>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>The user logs in at the IdP</td>
+</tr>
+<tr>
+<td>2</td>
+<td>The IdP sends a SAML assertion to Dynatrace; it contains email, groups and attributes</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Dynatrace maps the assertion's groups to local groups</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Policies and boundaries are applied</td>
+</tr>
+</tbody>
+</table>
 <h3>Order of Operations</h3>
 <ol>
 <li><strong>Configure SSO</strong> (this notebook)</li>
@@ -269,7 +287,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>SAML Flow</h3>
-<pre><code>1. User accesses Dynatrace
+<pre><code class="language-text">1. User accesses Dynatrace
 2. Dynatrace redirects to IdP
 3. User authenticates with IdP
 4. IdP generates SAML assertion
@@ -426,7 +444,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </li>
 <li>
 <p><strong>SAML Settings</strong></p>
-<pre><code>Single sign-on URL: &lt;ACS URL from the Dynatrace SP metadata&gt;
+<pre><code class="language-text">Single sign-on URL: &lt;ACS URL from the Dynatrace SP metadata&gt;
                     (global federation: https://sso.dynatrace.com:443/saml2/sp/consumer)
 Audience URI (SP Entity ID): &lt;Entity ID from the Dynatrace SP metadata&gt;
                     (global federation: https://sso.dynatrace.com:443/saml2/login)
@@ -489,7 +507,7 @@ Application username: Email
 </li>
 <li>
 <p><strong>Single Sign-On → SAML</strong></p>
-<pre><code>Identifier (Entity ID): &lt;Entity ID from the Dynatrace SP metadata&gt;
+<pre><code class="language-text">Identifier (Entity ID): &lt;Entity ID from the Dynatrace SP metadata&gt;
                         (global federation: https://sso.dynatrace.com:443/saml2/login)
 Reply URL (ACS URL): &lt;ACS URL from the Dynatrace SP metadata&gt;
                         (global federation: https://sso.dynatrace.com:443/saml2/sp/consumer)
@@ -654,11 +672,28 @@ Reply URL (ACS URL): &lt;ACS URL from the Dynatrace SP metadata&gt;
 </table>
 <h3>Group Attribute Mapping</h3>
 <p>Group values from SAML assertions map to Dynatrace groups:</p>
-<pre><code>IdP Group (in assertion)  →  Dynatrace Group
-IT-DT-Platform-Admins     →  dt-platform-admins
-IT-DT-Checkout-Team       →  dt-checkout-editors
-IT-DT-Security-Audit      →  dt-security-viewers
-</code></pre>
+<table>
+<thead>
+<tr>
+<th>IdP group (in assertion)</th>
+<th>Dynatrace group</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IT-DT-Platform-Admins</code></td>
+<td><code>dt-platform-admins</code></td>
+</tr>
+<tr>
+<td><code>IT-DT-Checkout-Team</code></td>
+<td><code>dt-checkout-editors</code></td>
+</tr>
+<tr>
+<td><code>IT-DT-Security-Audit</code></td>
+<td><code>dt-security-viewers</code></td>
+</tr>
+</tbody>
+</table>
 <h3>Configuring Group Mapping</h3>
 <p>The groups attribute's <em>name</em> is set once, as <strong>Federated</strong> in the SAML configuration's attribute mapping (§ 4, step 6). The group <em>values</em> are mapped on each Dynatrace group:</p>
 <ol>
@@ -707,7 +742,7 @@ IT-DT-Security-Audit      →  dt-security-viewers
 <h2>6. Testing SSO</h2>
 <p>Verify SSO works correctly before rolling out.</p>
 <h3>Test Checklist</h3>
-<pre><code>□ SP-initiated login works (start from Dynatrace)
+<pre><code class="language-text">□ SP-initiated login works (start from Dynatrace)
 □ IdP-initiated login works (start from IdP portal)
 □ User attributes map correctly (name, email)
 □ Groups sync correctly

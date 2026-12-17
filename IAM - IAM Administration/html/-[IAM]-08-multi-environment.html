@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-08: Multi-Environment IAM</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Scaling IAM Across Multiple Environments</h2>
 <p>Enterprise organizations typically have multiple Dynatrace environments (development, staging, production). This notebook covers strategies for managing IAM consistently across environments while maintaining security boundaries.</p>
@@ -192,7 +192,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>1. Multi-Environment Architecture</h2>
 <p>Understanding the relationship between accounts and environments is foundational.</p>
 <h3>Account and Environment Hierarchy</h3>
-<pre><code>Dynatrace Account (Organization Level)
+<pre><code class="language-text">Dynatrace Account (Organization Level)
 ├── Environment: Production
 │   ├── Entities, Logs, Traces
 │   └── Environment-specific settings
@@ -676,7 +676,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </li>
 </ol>
 <h3>Break-Glass Policy Template</h3>
-<pre><code>BREAK-GLASS ACCESS POLICY
+<pre><code class="language-text">BREAK-GLASS ACCESS POLICY
 
 Authorized Situations:
 □ P1/P2 incident AND normal approvers unavailable
@@ -703,7 +703,7 @@ Usage Steps:
 <p>Keep IAM configuration consistent across environments.</p>
 <h3>Configuration as Code</h3>
 <p>Store IAM configuration in version control:</p>
-<pre><code>iam-config/
+<pre><code class="language-text">iam-config/
 ├── groups/
 │   ├── platform-team.yaml
 │   ├── dev-team.yaml
@@ -831,7 +831,7 @@ Usage Steps:
 </tbody>
 </table>
 <h3>Tenant Isolation Checklist</h3>
-<pre><code>□ Data cannot be accessed across tenants
+<pre><code class="language-text">□ Data cannot be accessed across tenants
 □ Customer users hold no account-level permissions
 □ Configuration cannot impact other tenants
 □ Audit logs are tenant-specific

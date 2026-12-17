@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-05: Step 5 — Execute: Configuration Import and Agent Cutover</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Execute | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With the target tenant provisioned and all prerequisites staged (Step 4), this step performs the actual migration: importing configuration, redirecting agents, and validating data flow. Execution follows a wave-based approach — non-production environments first, production last — with DQL validation gates between each wave.</p>
@@ -950,8 +950,11 @@ timeseries avg_cpu = avg(dt.host.cpu.usage), from:-15m
 | fieldsAdd status = if(avg_cpu_value &gt; 0, then: &quot;Metrics flowing&quot;, else: &quot;No metrics — check host agent&quot;)
 </code></pre>
 <pre><code class="language-dql">// Target tenant: verify enrichment tags are applied to incoming data
+// Test the field your migrated enrichment rule sets; dt.cost.costcenter is a stand-in, replace it.
+// Not dt.security_context alone: host tags or at-source enrichment may already set it,
+// so it reports &quot;active&quot; before any migrated rule runs.
 fetch logs, from:-15m
-| filter isNotNull(dt.security_context)
+| filter isNotNull(dt.cost.costcenter)
 | summarize enriched = count()
 | fieldsAdd status = if(enriched &gt; 0, then: &quot;Enrichment active&quot;, else: &quot;No enriched records — check OpenPipeline rules&quot;)
 </code></pre>

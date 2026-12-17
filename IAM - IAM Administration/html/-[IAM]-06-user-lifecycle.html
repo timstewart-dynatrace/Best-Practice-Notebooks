@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-06: User Lifecycle and Provisioning</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Automating User Management at Scale</h2>
 <p>Manual user management doesn't scale. This notebook covers user lifecycle automation including SCIM provisioning, JIT access, service accounts, token management, and inviting external users from other domains.</p>
@@ -550,7 +550,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>New Employee Checklist</h3>
-<pre><code>□ Employee added to corporate directory
+<pre><code class="language-text">□ Employee added to corporate directory
 □ Employee assigned to appropriate IdP groups
 □ SCIM sync verified (user appears in Dynatrace)
 □ Employee logs in successfully
@@ -632,7 +632,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>In community practice, also confirm that sessions opened before the deactivation have ended — verify the behavior in your own tenant</li>
 </ol>
 <h3>Manual Offboarding Checklist</h3>
-<pre><code>□ Remove from all Dynatrace groups
+<pre><code class="language-text">□ Remove from all Dynatrace groups
 □ Revoke any API tokens created by user
 □ Deactivate OAuth clients owned by user
 □ Transfer ownership of dashboards/notebooks
@@ -1084,7 +1084,7 @@ fetch dt.system.events, from:-7d
 <li><strong>Create group:</strong> <code>external-acme-consultants</code></li>
 <li><strong>Bind policy:</strong> Read-only access scoped to the relevant environment</li>
 </ol>
-<pre><code>ALLOW environment:roles:viewer;
+<pre><code class="language-text">ALLOW environment:roles:viewer;
 ALLOW automation:workflows:read;
 ALLOW settings:objects:read
   WHERE settings:schemaId = &quot;builtin:davis.anomaly-detectors&quot;;
@@ -1171,7 +1171,7 @@ ALLOW storage:logs:read
 </tbody>
 </table>
 <h3>External User Offboarding Checklist</h3>
-<pre><code>□ Remove from all Dynatrace groups
+<pre><code class="language-text">□ Remove from all Dynatrace groups
 □ Revoke any API tokens created by the external user
 □ Deactivate any OAuth clients they own
 □ Transfer ownership of shared dashboards/notebooks

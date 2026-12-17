@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-96 LAB: Python IAM Provisioning from Scratch — Raw Account Management API</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 96 — Python IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/07/2026 | <strong>Verified live:</strong> 07/16/2026 — every sample response below is a real API response</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 96 — Python IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/17/2026 | <strong>Verified live:</strong> 07/16/2026 — every sample response below is a real API response</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab: build the complete IAM chain — <strong>group → parameterized policy → boundary → binding</strong> — from scratch in Python, using nothing but <code>requests</code> and the Account Management REST API. No SDK, no pre-built tool: every call is shown raw, with the <strong>actual response</strong> the API returned, so you can validate your own results against each step.</p>
@@ -180,7 +180,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <p><strong>What you will build</strong> (the BPN pattern from IAM-05 / IAM-10):</p>
-<pre><code>1. GROUP     PYLAB-Checkout Team
+<pre><code class="language-text">1. GROUP     PYLAB-Checkout Team
 2. POLICY    PYLAB-tpl-team-data-access          (parameterized: ${bindParam:team})
 3. BOUNDARY  PYLAB-bnd-team-checkout             (hardcoded scope, defense-in-depth)
 4. BINDING   group ⟶ policy   at ENVIRONMENT level,
@@ -330,8 +330,10 @@ ALLOW environment:roles:viewer;
 ALLOW app-engine:apps:run;
 ALLOW document:documents:read;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
-      storage:events:read, storage:bizevents:read
+      storage:bizevents:read
   WHERE storage:dt.security_context IN (&quot;${bindParam:team}&quot;);
+ALLOW storage:events:read
+  WHERE storage:dt.security_context MATCH (&quot;${bindParam:team}&quot;);
 ALLOW storage:buckets:read;
 ALLOW settings:objects:read WHERE settings:dt.security_context IN (&quot;${bindParam:team}&quot;);
 ALLOW settings:schemas:read;
@@ -366,7 +368,7 @@ POLICY_UUID = resp.json()[&quot;uuid&quot;]
       &quot;effect&quot;: &quot;ALLOW&quot;,
       &quot;permissions&quot;: [
         &quot;storage:logs:read&quot;, &quot;storage:spans:read&quot;, &quot;storage:metrics:read&quot;,
-        &quot;storage:events:read&quot;, &quot;storage:bizevents:read&quot;
+        &quot;storage:bizevents:read&quot;
       ],
       &quot;conditions&quot;: [
         {
@@ -375,10 +377,24 @@ POLICY_UUID = resp.json()[&quot;uuid&quot;]
           &quot;values&quot;: [&quot;${bindParam:team}&quot;]
         }
       ]
+    },
+    {
+      &quot;effect&quot;: &quot;ALLOW&quot;,
+      &quot;permissions&quot;: [&quot;storage:events:read&quot;],
+      &quot;conditions&quot;: [
+        {
+          &quot;name&quot;: &quot;storage:dt.security_context&quot;,
+          &quot;operator&quot;: &quot;MATCH&quot;,
+          &quot;values&quot;: [&quot;${bindParam:team}&quot;]
+        }
+      ]
     }
   ]
 }
 </code></pre>
+<blockquote>
+<p>⚠️ <strong>Events need <code>MATCH</code>, and <code>MATCH</code> with a parameter is not documented — test before rollout.</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a>: <em>&quot;Using <code>=</code>, <code>STARTSWITH</code> or <code>IN</code> when the field holds an array will always return <code>false</code>.&quot;</em> Event records hold <code>dt.security_context</code> as an array, so events get their own <code>MATCH</code> statement. Bind the policy (Step 5) to a test group and confirm a member can <code>fetch events</code> for the bound value before rolling it out. The events statement in the sample response above was added after the 07/16/2026 live run and has not been run live.</p>
+</blockquote>
 <p>✅ <strong>Checkpoint:</strong> HTTP 201; the <code>statements[]</code> array shows your WHERE clause as a structured condition with the <strong>literal</strong> <code>${bindParam:team}</code> value — the placeholder survives until binding time.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>storage:buckets:read</code>: <em>&quot;Required additionally to a table permission.&quot;</em></sub></p>
@@ -391,7 +407,7 @@ POLICY_UUID = resp.json()[&quot;uuid&quot;]
     headers=HEADERS,
     json={
         &quot;name&quot;: &quot;PYLAB-bnd-team-checkout&quot;,
-        &quot;boundaryQuery&quot;: 'storage:dt.security_context IN (&quot;pylab-checkout&quot;);\n'
+        &quot;boundaryQuery&quot;: 'storage:dt.security_context MATCH (&quot;pylab-checkout&quot;);\n'
                          'settings:dt.security_context IN (&quot;pylab-checkout&quot;);\n',
     },
 )
@@ -406,7 +422,7 @@ BOUNDARY_UUID = resp.json()[&quot;uuid&quot;]
   &quot;levelType&quot;: &quot;account&quot;,
   &quot;levelId&quot;: &quot;&lt;account-uuid&gt;&quot;,
   &quot;name&quot;: &quot;PYLAB-bnd-team-checkout&quot;,
-  &quot;boundaryQuery&quot;: &quot;storage:dt.security_context IN (\&quot;pylab-checkout\&quot;);\nsettings:dt.security_context IN (\&quot;pylab-checkout\&quot;);\n&quot;,
+  &quot;boundaryQuery&quot;: &quot;storage:dt.security_context MATCH (\&quot;pylab-checkout\&quot;);\nsettings:dt.security_context IN (\&quot;pylab-checkout\&quot;);\n&quot;,
   &quot;boundaryConditions&quot;: [
     { &quot;name&quot;: &quot;storage:dt.security_context&quot;,  &quot;operator&quot;: &quot;IN&quot;, &quot;values&quot;: [&quot;pylab-checkout&quot;] },
     { &quot;name&quot;: &quot;settings:dt.security_context&quot;, &quot;operator&quot;: &quot;IN&quot;, &quot;values&quot;: [&quot;pylab-checkout&quot;] }
@@ -430,7 +446,7 @@ BOUNDARY_UUID = resp.json()[&quot;uuid&quot;]
 print(resp.status_code, repr(resp.text))
 </code></pre>
 <p><strong>Sample result:</strong></p>
-<pre><code>204 ''
+<pre><code class="language-text">204 ''
 </code></pre>
 <blockquote>
 <p><strong>Success is HTTP 204 with an EMPTY body</strong> — don't call <code>.json()</code> on it. If you want account-wide grants instead, POST to <code>/iam/v1/repo/account/{ACCOUNT}/bindings/{POLICY_UUID}</code>.</p>
@@ -497,7 +513,7 @@ r3 = requests.delete(f&quot;{API}/iam/v1/repo/account/{ACCOUNT}/boundaries/{BOUN
 print(r1.status_code, r2.status_code, r3.status_code)
 </code></pre>
 <p><strong>Sample result:</strong></p>
-<pre><code>200 204 204
+<pre><code class="language-text">200 204 204
 </code></pre>
 <blockquote>
 <p>Quirk: group deletion answers <code>200</code> with body <code>1</code> (count of deleted groups); policy and boundary deletion answer <code>204</code> with empty bodies.</p>

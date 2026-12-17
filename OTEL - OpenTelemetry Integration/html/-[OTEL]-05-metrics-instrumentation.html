@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-05: Metrics Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Creating Custom Metrics with OpenTelemetry</h2>
 <p>OpenTelemetry metrics provide quantitative measurements of your application's behavior over time. This notebook covers metric types, instrumentation patterns, and integration with Dynatrace.</p>
@@ -510,18 +510,18 @@ request_counter.add(1, {
 })
 </code></pre>
 <h3>Advanced OTLP metric dimensions changes which attributes you pay for</h3>
-<p>Everything above assumes Dynatrace keeps only some of your attributes as dimensions. Without the setting below, the <em>Allow list: resource and scope attributes</em> setting decides which resource and scope attributes become dimensions. One setting changes that. With <strong>Advanced OTLP metric dimensions</strong> turned on:</p>
+<p>On metrics powered by Grail, the settings schema says <em>&quot;all attributes (resource, scope, and metric) are accepted by default&quot;</em>, and that settings marked (Metrics Classic), including the resource-and-scope allow list, <em>&quot;have no effect&quot;</em>. <strong>Advanced OTLP metric dimensions</strong> adds further Grail capabilities:</p>
 <blockquote>
 <p><em>&quot;Dynatrace ingests all resource, scope, and data-point attributes as metric dimensions by default, except for attributes on the Deny list: all attributes.&quot;</em></p>
 </blockquote>
 <p>The same page gives the consequence for existing content: <em>&quot;dimension keys that were previously normalized are now ingested as-is. For example, ingested dimension keys will preserve uppercase characters. This can increase the cardinality of some metrics and may affect dashboards, charts, alerts, and saved queries that depend on specific dimension sets.&quot;</em> It also notes that <em>&quot;Relaxed ingestion limits apply when this feature is enabled.&quot;</em></p>
 <p>Two practical consequences:</p>
 <ul>
-<li><strong>The cardinality table above now depends on your code, not on the allow list.</strong> A high-cardinality data-point attribute that used to be dropped at ingest becomes a dimension. Use <strong>Deny list: all attributes</strong> to drop anything you do not want. Attribute names there are case-sensitive and must match the original name.</li>
+<li><strong>Use the deny list to control cardinality.</strong> Any attribute your code sends can become a dimension; use <strong>Deny list: all attributes</strong> to drop the ones you don't want. Attribute names there are case-sensitive and must match the original name.</li>
 <li><strong>Turn it on deliberately, and early, if you are heading to the latest Dynatrace.</strong> The ready-made <em>Check your upgrade readiness</em> dashboard lists this setting as a pre-upgrade opt-in, so that nothing built on today's dimension set changes unnoticed at upgrade time. Enable it, then check the dashboards and alerts that group or filter by OTLP dimensions, and look especially for keys whose case changed.</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics">Configure OTLP metrics ingestion (DT docs)</a> — all quotes above. The pre-upgrade opt-in comes from the ready-made <em>Check your upgrade readiness</em> dashboard (OpenTelemetry metrics section, read 09/29/2026), which has no public URL.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics">Configure OTLP metrics ingestion (DT docs)</a> — the Advanced OTLP metric dimensions quotes, <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-opentelemetry-metrics">OpenTelemetry metrics settings schema (DT docs)</a> — <em>&quot;For metrics powered by Grail, all attributes (resource, scope, and metric) are accepted by default.&quot;</em> and <em>&quot;Settings marked with (Metrics Classic) have no effect in metrics powered by Grail.&quot;</em>; the allow list is the property <em>&quot;Add the resource and scope attributes configured below as dimensions (Metrics Classic)&quot;</em>. The pre-upgrade opt-in comes from the ready-made <em>Check your upgrade readiness</em> dashboard (OpenTelemetry metrics section, read 09/29/2026), which has no public URL.</sub></p>
 </blockquote>
 <p><a id="aggregation-and-views"></a></p>
 <h2>5. Aggregation and Views</h2>

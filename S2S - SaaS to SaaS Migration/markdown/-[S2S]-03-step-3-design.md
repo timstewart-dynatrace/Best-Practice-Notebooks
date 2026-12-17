@@ -1,6 +1,6 @@
 # S2S-03: Step 3 — Design: Target Tenant Architecture
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -71,6 +71,8 @@ IAM is the most politically complex part of a SaaS-to-SaaS migration. Groups, po
 | **Groups** | Collections of users with shared access needs | Account-level | Terraform or `monaco account` |
 | **Policies** | Permission statements with `ALLOW` / `DENY` and `WHERE` clauses | Account, environment, or management zone | Terraform or `monaco account` |
 | **Bindings** | Link policies to groups at a specific scope | Account, environment, or management zone | Terraform or `monaco account` |
+
+> **SaaS 1.349 (staged tenant rollout from 10/27/2026), Group 3 (Enhanced) environments only:** IAM conditions that rely on management zones *"stop matching settings objects"* — *"Because management zones no longer exist, these conditions never match."* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-349)). Check which group your target environment belongs to before designing management-zone-scoped settings policies; on Group 3, use `settings:schemaId` or the string-based host group identifier instead, as the release note's action plan says.
 
 ### IAM Design Template
 
@@ -235,7 +237,7 @@ fetch dt.system.events, from:-30d
 
 Cloud connections are environment-scoped — credentials, IAM roles and monitoring scopes are recreated in the target, never moved. Two generations exist, and the design should pick one per provider explicitly:
 
-- **Latest Dynatrace — Cloud Platform Monitoring** (AWS and Azure connections, Clouds app). Polling runs inside Dynatrace SaaS: *"no need to deploy ActiveGate compute resources for metric polling"*.
+- **Latest Dynatrace — Cloud Platform Monitoring** (AWS and Azure connections, Clouds app; GCP connections). Polling runs inside Dynatrace SaaS: *"no need to deploy ActiveGate compute resources for metric polling"*.
 - **Dynatrace Classic integrations** (classic AWS/Azure integrations, the classic Azure log forwarder). Use these only as the fallback where the target cannot use the Latest connection yet.
 
 > **Monaco download limitation:** Cloud provider credentials **cannot be exported** via `monaco download`. Monaco can deploy credential configurations but not extract existing ones. You must document and recreate credentials manually.
@@ -250,7 +252,7 @@ Document all active cloud integrations from the source tenant, and the target ac
 | AWS | Logs | CloudWatch log groups | Firehose stream | Subscribe log groups to the Firehose streams the target's connection generates |
 | Azure | Metrics + topology | Subscriptions | Service principal | Create an Azure connection **from the target** with a **new, dedicated** service principal |
 | Azure | Logs / events | Resource logs, activity logs / resource events | Event Hubs / Event Grid | SaaS-based ingest via Event Hubs (logs) and Event Grid (events) |
-| GCP | Cloud Monitoring | Projects | Service account | New key or service account for the target (not re-verified in this update — see the CLOUD series) |
+| GCP | Cloud Monitoring | Projects | Service account (impersonated, no key) | New GCP connection from the target; grant the target's Dynatrace principal impersonation on the monitoring service account (the principal is per environment) |
 
 ### Credential Recreation Checklist
 
@@ -259,10 +261,11 @@ Document all active cloud integrations from the source tenant, and the target ac
 | AWS | Connection stack | Document account IDs and regions | Create the target's AWS connection; deploy the CloudFormation template it produces in each account | Cloud team |
 | AWS (classic fallback) | IAM role + external ID | Document role ARN | New role, or updated trust policy, carrying the **target's** external ID | Cloud team |
 | Azure | Service principal | Document subscriptions and the principal in use | Create a **new** principal for the target — the docs say not to share one across environments, even inside the same Entra ID tenant | Cloud team |
-| GCP | Service account key | Document project and SA | Generate a new key for the target | Cloud team |
+| GCP | GCP connection (per-environment principal) | Document project and SA | Grant the target's Dynatrace principal impersonation; no JSON key | Cloud team |
 | K8s | ActiveGate / DynaKube tokens | Not exportable | Generate new tokens in the target | Platform team |
 
 > <sub>**Sources:**</sub>
+> - <sub>[GCP Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform) — *"Dynatrace authenticates with service account impersonation—no credentials are stored or managed."*; *"It is unique to your Dynatrace environment and can't be reused across environments."*</sub>
 > - <sub>[AWS Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-onboarding) — *"All AWS connection creation methods are powered by CloudFormation"*; *"Subscribe CloudWatch log groups to auto-generated Firehose streams for immediate ingestion and analysis."*</sub>
 > - <sub>[Azure Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/docs/shortlink/azure-onboarding) — *"no need to deploy ActiveGate compute resources for metric polling within your Azure environment."*</sub>
 > - <sub>[Create your first Azure connection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/create-your-first-connection/introduction-create-an-azure-connection) — *"Use a dedicated service principal exclusively for Dynatrace. Do not share it across Dynatrace environments or use it for other non-Dynatrace workloads."*</sub>
@@ -352,8 +355,11 @@ fetch dt.system.buckets
 
 ```dql
 // Target tenant: verify enrichment rules are populating tags
+// Test the field your migrated enrichment rule sets; dt.cost.costcenter is a stand-in, replace it.
+// Not dt.security_context alone: host tags or at-source enrichment may already set it,
+// so it reports "active" before any migrated rule runs.
 fetch logs, from:-1h
-| filter isNotNull(dt.security_context)
+| filter isNotNull(dt.cost.costcenter)
 | summarize tagged_records = count()
 | fieldsAdd status = if(tagged_records > 0, then: "Enrichment rules active", else: "No tagged records — check enrichment config")
 ```

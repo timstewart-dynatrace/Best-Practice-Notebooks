@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-09: Step 9 — Optimize: Cutover Validation and Decommission</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 9 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Optimize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/02/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 9 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Optimize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This is the final step of the SaaS-to-SaaS migration. With parallel operation validated (Step 8), Dynatrace Intelligence baselines established, and stakeholders trained, you are ready to execute the cutover. This notebook covers the go/no-go decision, cutover execution steps, post-cutover validation, rollback procedures, source tenant decommission, and a lessons learned framework.</p>
@@ -514,13 +514,17 @@ fetch spans, from:-1h
 </code></pre>
 <h3>Enrichment Validation</h3>
 <pre><code class="language-dql">// Post-cutover: Verify OpenPipeline enrichment is active
+// Test the field your migrated enrichment rule sets; dt.cost.costcenter is a stand-in, replace it.
+// Not dt.security_context alone: host tags or at-source enrichment may already set it,
+// so it reports &quot;active&quot; before any migrated rule runs.
+// enrichment_pct is the share of logs carrying the field; what share to expect depends on your rule's scope.
 fetch logs, from:-1h
-| fieldsAdd has_security_context = isNotNull(dt.security_context)
+| fieldsAdd has_rule_field = isNotNull(dt.cost.costcenter)
 | summarize
     total = count(),
-    enriched = countIf(has_security_context == true)
+    enriched = countIf(has_rule_field == true)
 | fieldsAdd enrichment_pct = round(toDouble(enriched) / toDouble(total) * 100.0, decimals: 1)
-| fieldsAdd status = if(enrichment_pct &gt; 50.0, then: &quot;Enrichment healthy&quot;, else: &quot;Check OpenPipeline config&quot;)
+| fieldsAdd status = if(enriched &gt; 0, then: &quot;Rule output present — compare the share with your rule's scope&quot;, else: &quot;No rule output — check OpenPipeline config&quot;)
 </code></pre>
 <h3>Detected Problem Validation</h3>
 <pre><code class="language-dql">// Post-cutover: Active detected problems (should be normal operational level)

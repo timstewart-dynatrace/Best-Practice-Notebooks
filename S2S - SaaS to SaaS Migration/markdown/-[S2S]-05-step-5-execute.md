@@ -1,6 +1,6 @@
 # S2S-05: Step 5 — Execute: Configuration Import and Agent Cutover
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 5 of 9 | **Phase:** Upgrade | **Step:** Execute | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -455,8 +455,11 @@ timeseries avg_cpu = avg(dt.host.cpu.usage), from:-15m
 
 ```dql
 // Target tenant: verify enrichment tags are applied to incoming data
+// Test the field your migrated enrichment rule sets; dt.cost.costcenter is a stand-in, replace it.
+// Not dt.security_context alone: host tags or at-source enrichment may already set it,
+// so it reports "active" before any migrated rule runs.
 fetch logs, from:-15m
-| filter isNotNull(dt.security_context)
+| filter isNotNull(dt.cost.costcenter)
 | summarize enriched = count()
 | fieldsAdd status = if(enriched > 0, then: "Enrichment active", else: "No enriched records — check OpenPipeline rules")
 ```

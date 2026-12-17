@@ -1,6 +1,6 @@
 # IAM-96 LAB: Python IAM Provisioning from Scratch — Raw Account Management API
 
-> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/07/2026 | **Verified live:** 07/16/2026 — every sample response below is a real API response
+> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/17/2026 | **Verified live:** 07/16/2026 — every sample response below is a real API response
 
 ## Overview
 
@@ -16,7 +16,7 @@ This is one of **three provisioning flavors**:
 
 **What you will build** (the BPN pattern from IAM-05 / IAM-10):
 
-```
+```text
 1. GROUP     PYLAB-Checkout Team
 2. POLICY    PYLAB-tpl-team-data-access          (parameterized: ${bindParam:team})
 3. BOUNDARY  PYLAB-bnd-team-checkout             (hardcoded scope, defense-in-depth)
@@ -172,8 +172,10 @@ ALLOW environment:roles:viewer;
 ALLOW app-engine:apps:run;
 ALLOW document:documents:read;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
-      storage:events:read, storage:bizevents:read
+      storage:bizevents:read
   WHERE storage:dt.security_context IN ("${bindParam:team}");
+ALLOW storage:events:read
+  WHERE storage:dt.security_context MATCH ("${bindParam:team}");
 ALLOW storage:buckets:read;
 ALLOW settings:objects:read WHERE settings:dt.security_context IN ("${bindParam:team}");
 ALLOW settings:schemas:read;
@@ -211,7 +213,7 @@ POLICY_UUID = resp.json()["uuid"]
       "effect": "ALLOW",
       "permissions": [
         "storage:logs:read", "storage:spans:read", "storage:metrics:read",
-        "storage:events:read", "storage:bizevents:read"
+        "storage:bizevents:read"
       ],
       "conditions": [
         {
@@ -220,10 +222,23 @@ POLICY_UUID = resp.json()["uuid"]
           "values": ["${bindParam:team}"]
         }
       ]
+    },
+    {
+      "effect": "ALLOW",
+      "permissions": ["storage:events:read"],
+      "conditions": [
+        {
+          "name": "storage:dt.security_context",
+          "operator": "MATCH",
+          "values": ["${bindParam:team}"]
+        }
+      ]
     }
   ]
 }
 ```
+
+> ⚠️ **Events need `MATCH`, and `MATCH` with a parameter is not documented — test before rollout.** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail): *"Using `=`, `STARTSWITH` or `IN` when the field holds an array will always return `false`."* Event records hold `dt.security_context` as an array, so events get their own `MATCH` statement. Bind the policy (Step 5) to a test group and confirm a member can `fetch events` for the bound value before rolling it out. The events statement in the sample response above was added after the 07/16/2026 live run and has not been run live.
 
 ✅ **Checkpoint:** HTTP 201; the `statements[]` array shows your WHERE clause as a structured condition with the **literal** `${bindParam:team}` value — the placeholder survives until binding time.
 
@@ -240,7 +255,7 @@ resp = requests.post(
     headers=HEADERS,
     json={
         "name": "PYLAB-bnd-team-checkout",
-        "boundaryQuery": 'storage:dt.security_context IN ("pylab-checkout");\n'
+        "boundaryQuery": 'storage:dt.security_context MATCH ("pylab-checkout");\n'
                          'settings:dt.security_context IN ("pylab-checkout");\n',
     },
 )
@@ -258,7 +273,7 @@ BOUNDARY_UUID = resp.json()["uuid"]
   "levelType": "account",
   "levelId": "<account-uuid>",
   "name": "PYLAB-bnd-team-checkout",
-  "boundaryQuery": "storage:dt.security_context IN (\"pylab-checkout\");\nsettings:dt.security_context IN (\"pylab-checkout\");\n",
+  "boundaryQuery": "storage:dt.security_context MATCH (\"pylab-checkout\");\nsettings:dt.security_context IN (\"pylab-checkout\");\n",
   "boundaryConditions": [
     { "name": "storage:dt.security_context",  "operator": "IN", "values": ["pylab-checkout"] },
     { "name": "settings:dt.security_context", "operator": "IN", "values": ["pylab-checkout"] }
@@ -289,7 +304,7 @@ print(resp.status_code, repr(resp.text))
 
 **Sample result:**
 
-```
+```text
 204 ''
 ```
 
@@ -380,7 +395,7 @@ print(r1.status_code, r2.status_code, r3.status_code)
 
 **Sample result:**
 
-```
+```text
 200 204 204
 ```
 

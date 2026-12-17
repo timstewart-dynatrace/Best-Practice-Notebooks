@@ -1,6 +1,6 @@
 # IAM-08: Multi-Environment IAM
 
-> **Series:** IAM — IAM Administration | **Notebook:** 8 of 12 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 8 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
 
 ## Scaling IAM Across Multiple Environments
 Enterprise organizations typically have multiple Dynatrace environments (development, staging, production). This notebook covers strategies for managing IAM consistently across environments while maintaining security boundaries.
@@ -34,7 +34,7 @@ Understanding the relationship between accounts and environments is foundational
 
 ### Account and Environment Hierarchy
 
-```
+```text
 Dynatrace Account (Organization Level)
 ├── Environment: Production
 │   ├── Entities, Logs, Traces
@@ -256,7 +256,7 @@ Emergency access mechanism for critical incidents when:
 
 ### Break-Glass Policy Template
 
-```
+```text
 BREAK-GLASS ACCESS POLICY
 
 Authorized Situations:
@@ -288,7 +288,7 @@ Keep IAM configuration consistent across environments.
 
 Store IAM configuration in version control:
 
-```
+```text
 iam-config/
 ├── groups/
 │   ├── platform-team.yaml
@@ -339,7 +339,7 @@ Special considerations for MSPs and multi-tenant deployments.
 
 ### Tenant Isolation Checklist
 
-```
+```text
 □ Data cannot be accessed across tenants
 □ Customer users hold no account-level permissions
 □ Configuration cannot impact other tenants

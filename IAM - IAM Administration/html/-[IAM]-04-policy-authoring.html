@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-04: Policy Authoring and Management</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Mastering Dynatrace Policy Syntax</h2>
 <p>Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can perform. This notebook provides a comprehensive guide to policy authoring, from basic syntax to advanced patterns.</p>
@@ -195,12 +195,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 ALLOW storage:user.events:read WHERE storage:frontend.name IN (&quot;checkout-web&quot;, &quot;account-web&quot;);
 ALLOW storage:user.sessions:read WHERE storage:frontend.name MATCH (&quot;checkout-web&quot;, &quot;account-web&quot;);
 </code></pre>
-<p>Use <code>MATCH</code> for <code>user.sessions</code>: a session can span several frontends. Check each value in Experience Vitals before binding the policy, because the <code>frontend.name</code> value is not always the display name.</p>
+<p>Use <code>MATCH</code> for <code>user.sessions</code> where a session can carry more than one frontend: <em>&quot;If you expect your record filters might contain an array, use the MATCH operator in your IAM statements.&quot;</em> Check each value before binding the policy: <em>&quot;To find the frontend.name for a frontend, see RUM frontends.&quot;</em></p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-337">SaaS 1.337 (DT docs)</a> — <em>&quot;Statements like ALLOW storage:metrics:read WHERE storage:frontend.name = &quot;mobile_app&quot; let you selectively control access to metrics and Smartscape data at the record- and field level.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-04-observability-data-settings/rum-data-access-controls">RUM data access controls best practices (DT docs)</a> — <em>&quot;Because user sessions may span multiple frontends, use the MATCH operator&quot;</em>; <em>&quot;The frontend.name value may differ from the display name shown in Experience Vitals.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;If you expect your record filters might contain an array, use the MATCH operator in your IAM statements.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/permissions">RUM permissions (DT docs)</a> — <em>&quot;To find the frontend.name for a frontend, see RUM frontends.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy reference (DT docs)</a></sub></li>
 </ul>
 </blockquote>
@@ -238,7 +239,7 @@ ALLOW storage:user.sessions:read WHERE storage:frontend.name MATCH (&quot;checko
 </table>
 <h3>Policy Assignment</h3>
 <p>Policies are assigned to <strong>groups</strong>, not individual users:</p>
-<pre><code>Group: dt-checkout-editors
+<pre><code class="language-text">Group: dt-checkout-editors
 ├── Policy: Pro User (default)
 ├── Policy: log-management (custom)
 └── Boundary: checkout-services-only
@@ -279,7 +280,7 @@ ALLOW storage:user.sessions:read WHERE storage:frontend.name MATCH (&quot;checko
 | Condition | Optional filter | WHERE storage:dt.security_context = "team-a" |
 -->
 <h3>Basic Statement Structure</h3>
-<pre><code>ALLOW &lt;service&gt;:&lt;resource&gt;:&lt;action&gt;;
+<pre><code class="language-text">ALLOW &lt;service&gt;:&lt;resource&gt;:&lt;action&gt;;
 </code></pre>
 <p><strong>Examples:</strong></p>
 <table>
@@ -340,7 +341,7 @@ ALLOW storage:user.sessions:read WHERE storage:frontend.name MATCH (&quot;checko
 </blockquote>
 <h3>Multiple Statements</h3>
 <p>Combine statements to build complete policies:</p>
-<pre><code>ALLOW storage:buckets:read;
+<pre><code class="language-text">ALLOW storage:buckets:read;
 ALLOW storage:logs:read;
 ALLOW storage:spans:read;
 ALLOW storage:metrics:read;
@@ -491,13 +492,13 @@ ALLOW document:documents:read;
 </table>
 <p>Specialized record tables follow the same <code>storage:&lt;table&gt;:read</code> shape — e.g. <code>storage:security.events:read</code>, <code>storage:user.sessions:read</code>, <code>storage:user.replays:read</code>, <code>storage:application.snapshots:read</code>, <code>storage:smartscape:read</code>.</p>
 <p><strong>Storage condition attributes:</strong> scope <code>storage:*</code> reads with <code>storage:bucket-name</code> (e.g. <code>startsWith &quot;default_&quot;</code>), <code>storage:table-name</code> (e.g. <code>= &quot;logs&quot;</code>), and <code>storage:dt.security_context</code> (the Gen3 record-level scoping spine — see IAM-05). Example — default-bucket monitoring read:</p>
-<pre><code>ALLOW storage:buckets:read WHERE storage:bucket-name startsWith &quot;default_&quot;;
+<pre><code class="language-text">ALLOW storage:buckets:read WHERE storage:bucket-name startsWith &quot;default_&quot;;
 ALLOW storage:logs:read, storage:events:read, storage:metrics:read,
       storage:entities:read, storage:bizevents:read, storage:spans:read,
       storage:smartscape:read;
 </code></pre>
 <p>For system/audit data, add <code>storage:system:read</code> (the current <em>Read System Events</em> default policy grants it together with <code>storage:buckets:read WHERE storage:table-name = &quot;dt.system.events&quot;</code>):</p>
-<pre><code>ALLOW storage:buckets:read;
+<pre><code class="language-text">ALLOW storage:buckets:read;
 ALLOW storage:system:read;
 ALLOW storage:logs:read, storage:events:read, storage:metrics:read,
       storage:entities:read, storage:bizevents:read, storage:spans:read;
@@ -646,7 +647,7 @@ ALLOW storage:logs:read, storage:events:read, storage:metrics:read,
 </tbody>
 </table>
 <p><strong>Extension-ownership delegation</strong> — let a team manage <em>their</em> extension on <em>their</em> hosts without granting tenant-wide extension rights:</p>
-<pre><code>ALLOW extensions:definitions:read, extensions:definitions:write
+<pre><code class="language-text">ALLOW extensions:definitions:read, extensions:definitions:write
 WHERE extensions:extension-name = &quot;com.acme.payments&quot;;
 ALLOW extensions:configurations:read, extensions:configurations:write
 WHERE extensions:host-group IN (&quot;payments-prod&quot;, &quot;payments-staging&quot;);
@@ -683,7 +684,7 @@ WHERE extensions:host-group IN (&quot;payments-prod&quot;, &quot;payments-stagin
 </tbody>
 </table>
 <p>App-level scoping uses the <code>shared:app-id</code> attribute (operators <code>=</code>, <code>!=</code>, <code>IN</code>, <code>NOT IN</code>, <code>startsWith</code>, <code>NOT startsWith</code>). Example — let developers install only their own apps, and grant Workflows access:</p>
-<pre><code>ALLOW app-engine:apps:install, app-engine:apps:delete WHERE shared:app-id startsWith &quot;my.&quot;;
+<pre><code class="language-text">ALLOW app-engine:apps:install, app-engine:apps:delete WHERE shared:app-id startsWith &quot;my.&quot;;
 ALLOW app-engine:apps:run WHERE shared:app-id = &quot;dynatrace.automations&quot;;
 </code></pre>
 <p><a id="condition-expressions"></a></p>
@@ -693,7 +694,7 @@ ALLOW app-engine:apps:run WHERE shared:app-id = &quot;dynatrace.automations&quot
 <p><strong>Boundary standardization (canonical pattern).</strong> The examples in this section illustrate condition operators with literal values for clarity. In production, the literal value should be a <code>${bindParam:NAME}</code> placeholder bound at policy-binding time, with the boundary field standardized on <code>dt.security_context</code> (Gen3) or management zone (Classic). See <strong>IAM REFERENCE.md § Policy Parameterization and Boundary Standardization</strong> for the canonical pattern, and <strong>IAM-10: Templated Policy-Group Assignments</strong> for binding mechanics.</p>
 </blockquote>
 <h3>Condition Syntax</h3>
-<pre><code>ALLOW &lt;service&gt;:&lt;resource&gt;:&lt;action&gt; WHERE &lt;condition&gt;;
+<pre><code class="language-text">ALLOW &lt;service&gt;:&lt;resource&gt;:&lt;action&gt; WHERE &lt;condition&gt;;
 </code></pre>
 <h3>Condition Operators</h3>
 <table>
@@ -811,44 +812,44 @@ ALLOW app-engine:apps:run WHERE shared:app-id = &quot;dynatrace.automations&quot
 </blockquote>
 <h3>Condition Examples</h3>
 <p><strong>Scope to security context (exact):</strong></p>
-<pre><code>ALLOW storage:buckets:read;
+<pre><code class="language-text">ALLOW storage:buckets:read;
 ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;checkout&quot;;
 </code></pre>
 <p><strong>Scope to specific bucket:</strong></p>
-<pre><code>ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;checkout_logs&quot;;
+<pre><code class="language-text">ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;checkout_logs&quot;;
 ALLOW storage:logs:read WHERE storage:bucket-name = &quot;checkout_logs&quot;;
 </code></pre>
 <p><strong>Scope to a lookup-file folder (read and upload):</strong></p>
-<pre><code>ALLOW storage:files:read, storage:files:write WHERE storage:file-path startsWith &quot;/lookups/team_payments/&quot;;
+<pre><code class="language-text">ALLOW storage:files:read, storage:files:write WHERE storage:file-path startsWith &quot;/lookups/team_payments/&quot;;
 </code></pre>
 <p>Keep the leading and trailing slashes. Without the trailing slash, the prefix also matches <code>/lookups/team_payments2/</code>.</p>
 <p><strong>Scope to settings schema:</strong></p>
-<pre><code>ALLOW settings:objects:write WHERE settings:schemaId startsWith &quot;builtin:openpipeline.logs.&quot;;
+<pre><code class="language-text">ALLOW settings:objects:write WHERE settings:schemaId startsWith &quot;builtin:openpipeline.logs.&quot;;
 </code></pre>
 <p>Pick schema IDs that exist on your platform generation. Many classic schemas — <code>builtin:alerting.profile</code>, <code>builtin:problem.notifications</code>, most <code>builtin:logmonitoring.*</code> processing rules — are not visible in Latest Dynatrace, so a statement scoped to them grants nothing there (Patterns 4 and 6 below).</p>
 <p><strong>Multiple conditions (AND):</strong></p>
-<pre><code>ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;team-a&quot; AND storage:bucket-name = &quot;team-a-logs&quot;;
+<pre><code class="language-text">ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;team-a&quot; AND storage:bucket-name = &quot;team-a-logs&quot;;
 </code></pre>
 <p><strong>Multiple values (IN):</strong></p>
-<pre><code>ALLOW storage:logs:read WHERE storage:dt.security_context IN (&quot;team-a&quot;, &quot;team-b&quot;, &quot;shared&quot;);
+<pre><code class="language-text">ALLOW storage:logs:read WHERE storage:dt.security_context IN (&quot;team-a&quot;, &quot;team-b&quot;, &quot;shared&quot;);
 </code></pre>
 <p><strong>Multiple buckets (team access):</strong></p>
-<pre><code>ALLOW storage:buckets:read WHERE storage:bucket-name IN (&quot;checkout_logs&quot;, &quot;shared_logs&quot;, &quot;checkout_spans&quot;, &quot;shared_spans&quot;);
+<pre><code class="language-text">ALLOW storage:buckets:read WHERE storage:bucket-name IN (&quot;checkout_logs&quot;, &quot;shared_logs&quot;, &quot;checkout_spans&quot;, &quot;shared_spans&quot;);
 ALLOW storage:logs:read WHERE storage:bucket-name IN (&quot;checkout_logs&quot;, &quot;shared_logs&quot;);
 ALLOW storage:spans:read WHERE storage:bucket-name IN (&quot;checkout_spans&quot;, &quot;shared_spans&quot;);
 </code></pre>
 <p><strong>Parameterizing the boundary (recommended for production):</strong></p>
 <p>The examples above use literal values to illustrate operators. In production, replace each literal with a <code>${bindParam:NAME}</code> placeholder and supply the value at binding time. One policy template, N bindings — instead of N near-identical policies.</p>
 <p><strong>Recommended (parameterized):</strong></p>
-<pre><code>ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;;
+<pre><code class="language-text">ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;;
 </code></pre>
 <p><strong>Resolved when bound with <code>{&quot;parameters&quot;: {&quot;team&quot;: &quot;checkout&quot;}}</code>:</strong></p>
-<pre><code>ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;checkout&quot;;
+<pre><code class="language-text">ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;checkout&quot;;
 </code></pre>
 <p>The same approach applies to bucket-name overlays, MATCH() patterns, and IN lists. See <strong>IAM-10: Templated Policy-Group Assignments</strong> for binding mechanics and <strong>IAM REFERENCE.md § Policy Parameterization and Boundary Standardization</strong> for the full canonical pattern (including the Gen3 = <code>dt.security_context</code> standardization rule and the change-management caveat).</p>
 <h3>Structured Security Context Design</h3>
 <p>For organisations with multiple teams and cross-cutting access requirements, a flat single-value context (e.g. <code>&quot;checkout&quot;</code>) scales poorly. Instead, encode multiple dimensions into a structured key-value string:</p>
-<pre><code>comp:&lt;component&gt;/bu:&lt;business-unit&gt;/app:&lt;application&gt;
+<pre><code class="language-text">comp:&lt;component&gt;/bu:&lt;business-unit&gt;/app:&lt;application&gt;
 </code></pre>
 <p><strong>Examples:</strong></p>
 <table>
@@ -878,13 +879,13 @@ ALLOW storage:spans:read WHERE storage:bucket-name IN (&quot;checkout_spans&quot
 </blockquote>
 <p><strong>Using <code>MATCH()</code> for flexible policy conditions:</strong></p>
 <p>App team — access all components within their application:</p>
-<pre><code>// 3rd Gen signals
+<pre><code class="language-text">// 3rd Gen signals
 ALLOW storage:metrics:read WHERE storage:dt.security_context MATCH('*/app:easytrade');
 ALLOW storage:logs:read    WHERE storage:dt.security_context MATCH('*/app:easytrade');
 ALLOW storage:spans:read   WHERE storage:dt.security_context MATCH('*/app:easytrade');
 </code></pre>
 <p>Transversal database team — access all database components across all applications:</p>
-<pre><code>// 3rd Gen signals
+<pre><code class="language-text">// 3rd Gen signals
 ALLOW storage:metrics:read WHERE storage:dt.security_context MATCH('comp:db*');
 ALLOW storage:logs:read    WHERE storage:dt.security_context MATCH('comp:db*');
 ALLOW storage:spans:read   WHERE storage:dt.security_context MATCH('comp:db*');
@@ -919,7 +920,7 @@ Other common needs (not drawn in the diagram):
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/concepts/segments-concepts-visibility">Segment visibility (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Pattern 1: Read-Only Access</h3>
-<pre><code>// Read all data, no write access (wildcards are not supported — enumerate)
+<pre><code class="language-text">// Read all data, no write access (wildcards are not supported — enumerate)
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
       storage:events:read, storage:bizevents:read, storage:entities:read,
       storage:system:read, storage:buckets:read;
@@ -931,24 +932,31 @@ ALLOW settings:objects:read, settings:schemas:read;
 <blockquote>
 <p><strong>Recommended (parameterized):</strong> One policy bound per team via binding parameters. Boundary field standardized on <code>dt.security_context</code> (Gen3 universal scoping field). See <strong>IAM REFERENCE.md § Policy Parameterization and Boundary Standardization</strong>.</p>
 </blockquote>
-<pre><code>// Parameterized — one policy template, bound per team via binding parameters.
+<pre><code class="language-text">// Parameterized — one policy template, bound per team via binding parameters.
 // Reads are condition-scoped; record writes (logs, metrics, events) cannot take WHERE conditions
 // (live-verified) — grant them separately and unscoped only where justified.
 ALLOW storage:buckets:read;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
-      storage:events:read, storage:bizevents:read
+      storage:bizevents:read
   WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;;
+ALLOW storage:events:read
+  WHERE storage:dt.security_context MATCH (&quot;${bindParam:team}&quot;);
 ALLOW settings:objects:read, settings:objects:write
   WHERE settings:dt.security_context = &quot;${bindParam:team}&quot;;
 </code></pre>
 <p><strong>Resolved when bound with <code>{&quot;parameters&quot;: {&quot;team&quot;: &quot;checkout-team&quot;}}</code>:</strong></p>
-<pre><code>ALLOW storage:buckets:read;
+<pre><code class="language-text">ALLOW storage:buckets:read;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
-      storage:events:read, storage:bizevents:read
+      storage:bizevents:read
   WHERE storage:dt.security_context = &quot;checkout-team&quot;;
+ALLOW storage:events:read
+  WHERE storage:dt.security_context MATCH (&quot;checkout-team&quot;);
 ALLOW settings:objects:read, settings:objects:write
   WHERE settings:dt.security_context = &quot;checkout-team&quot;;
 </code></pre>
+<blockquote>
+<p>⚠️ <strong>Events need <code>MATCH</code>, and <code>MATCH</code> with a parameter is not documented — test before rollout.</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a>: <em>&quot;Using <code>=</code>, <code>STARTSWITH</code> or <code>IN</code> when the field holds an array will always return <code>false</code>.&quot;</em> Event records hold <code>dt.security_context</code> as an array, so events get their own <code>MATCH</code> statement. Bind the template to a test group and confirm a member can <code>fetch events</code> for the bound value before rolling it out.</p>
+</blockquote>
 <p>Bind the same template to each team with a different <code>team</code> value rather than duplicating the policy. See <strong>IAM-10</strong> for binding mechanics.</p>
 <h3>Pattern 3: Bucket-Scoped Team Access (When the Bucket Already Exists)</h3>
 <blockquote>
@@ -958,7 +966,7 @@ ALLOW settings:objects:read, settings:objects:write
 <blockquote>
 <p><strong>When this pattern fits:</strong> bucket boundaries are well-suited to scenarios where the bucket already exists for a specific reason — compliance separation (PCI/HIPAA), retention isolation, or retention-cost allocation. For general team-scoped access without one of those reasons, <strong>Pattern 2 (<code>dt.security_context</code>) is usually the simpler choice</strong>. When the bucket-based scenario does apply, parameterize per-team bucket names via binding parameters (shared bucket statements stay as literals — &quot;shared&quot; is a singleton, not a per-team scope). See <strong>IAM REFERENCE.md § Bucket-Match Overlay</strong> for scenario gating, and <strong>§ Policy Parameterization and Boundary Standardization</strong> for the full pattern.</p>
 </blockquote>
-<pre><code>// Parameterized — per-team data permissions (one policy template, bound per team)
+<pre><code class="language-text">// Parameterized — per-team data permissions (one policy template, bound per team)
 ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:log-bucket}&quot;;
 ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:span-bucket}&quot;;
 ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:metric-bucket}&quot;;
@@ -975,7 +983,7 @@ ALLOW storage:spans:read WHERE storage:bucket-name = &quot;shared_spans&quot;;
 <p><strong>Writes cannot be bucket-scoped (live-verified).</strong> <code>storage:logs:write WHERE storage:bucket-name = ...</code> is rejected by the API, and <code>storage:spans:write</code> does not exist at all — spans are ingest-only. If a team needs log/metric/event write access, grant it unscoped in a separate, deliberately-assigned policy, and control WHERE data lands via OpenPipeline routing — not via IAM conditions.</p>
 </blockquote>
 <p><strong>Resolved when bound with <code>{&quot;parameters&quot;: {&quot;log-bucket&quot;: &quot;checkout_logs&quot;, &quot;span-bucket&quot;: &quot;checkout_spans&quot;, &quot;metric-bucket&quot;: &quot;checkout_metrics&quot;}}</code>:</strong></p>
-<pre><code>ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;checkout_logs&quot;;
+<pre><code class="language-text">ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;checkout_logs&quot;;
 ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;checkout_spans&quot;;
 ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;checkout_metrics&quot;;
 ALLOW storage:buckets:read WHERE storage:bucket-name IN (&quot;shared_logs&quot;, &quot;shared_spans&quot;);
@@ -989,19 +997,19 @@ ALLOW storage:spans:read WHERE storage:bucket-name = &quot;shared_spans&quot;;
 <blockquote>
 <p><strong>Recommended (parameterized):</strong> Both fields parameterized; the bucket-match clause is the Gen3 data overlay on the <code>dt.security_context</code> spine.</p>
 </blockquote>
-<pre><code>// Parameterized defense-in-depth
+<pre><code class="language-text">// Parameterized defense-in-depth
 ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;${bindParam:log-bucket}&quot;;
 ALLOW storage:logs:read WHERE storage:bucket-name = &quot;${bindParam:log-bucket}&quot;
   AND storage:dt.security_context = &quot;${bindParam:team}&quot;;
 </code></pre>
 <p><strong>Resolved when bound with <code>{&quot;parameters&quot;: {&quot;log-bucket&quot;: &quot;checkout_logs&quot;, &quot;team&quot;: &quot;checkout&quot;}}</code>:</strong></p>
-<pre><code>ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;checkout_logs&quot;;
+<pre><code class="language-text">ALLOW storage:buckets:read WHERE storage:bucket-name = &quot;checkout_logs&quot;;
 ALLOW storage:logs:read WHERE storage:bucket-name = &quot;checkout_logs&quot;
   AND storage:dt.security_context = &quot;checkout&quot;;
 </code></pre>
 <h3>Pattern 4: Log Management</h3>
 <p><strong>Latest Dynatrace</strong> — log processing lives in OpenPipeline, whose configuration is stored in Settings 2.0 schemas (<code>builtin:openpipeline.logs.pipelines</code>, <code>.routing</code>, <code>.ingest-sources</code>):</p>
-<pre><code>// Read all logs, manage log pipelines (OpenPipeline)
+<pre><code class="language-text">// Read all logs, manage log pipelines (OpenPipeline)
 ALLOW storage:buckets:read WHERE storage:table-name = &quot;logs&quot;;
 ALLOW storage:logs:read;
 ALLOW settings:objects:read, settings:objects:write
@@ -1009,12 +1017,12 @@ ALLOW settings:objects:read, settings:objects:write
 </code></pre>
 <p>Pipelines and ingest sources also have owners, who can read and write the objects they create; routing has no owner-based control, so a write grant on the routing schema — as in the statement above — covers every route in that scope.</p>
 <p><strong>Dynatrace Classic only</strong> — the classic log-processing schemas are removed in Latest Dynatrace (processing, log metrics and log security context are <em>&quot;Replaced by OpenPipeline&quot;</em>; log buckets by <em>&quot;Grail bucket assignment&quot;</em>). Keep this form only on an environment that has not moved:</p>
-<pre><code>// Classic log monitoring settings
+<pre><code class="language-text">// Classic log monitoring settings
 ALLOW settings:objects:read, settings:objects:write
   WHERE settings:schemaId startsWith &quot;builtin:logmonitoring&quot;;
 </code></pre>
 <h3>Pattern 5: Dashboard Creator</h3>
-<pre><code>// Create and share dashboards (documents:share does not exist — sharing is direct-shares)
+<pre><code class="language-text">// Create and share dashboards (documents:share does not exist — sharing is direct-shares)
 ALLOW document:documents:read, document:documents:write, document:documents:delete;
 ALLOW document:direct-shares:read, document:direct-shares:write;
 ALLOW storage:buckets:read;
@@ -1023,13 +1031,13 @@ ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
 </code></pre>
 <h3>Pattern 6: Alerting Manager</h3>
 <p><strong>Latest Dynatrace</strong> — problem notifications and alerting profiles are <em>&quot;Replaced by Workflows&quot;</em>, and custom alerts are Davis anomaly detectors (<code>builtin:davis.anomaly-detectors</code>):</p>
-<pre><code>// Manage notifications (workflows) and custom alerts (anomaly detectors)
+<pre><code class="language-text">// Manage notifications (workflows) and custom alerts (anomaly detectors)
 ALLOW automation:workflows:read, automation:workflows:write, automation:workflows:run;
 ALLOW settings:objects:read, settings:objects:write
   WHERE settings:schemaId = &quot;builtin:davis.anomaly-detectors&quot;;
 </code></pre>
 <p><strong>Dynatrace Classic only</strong> — <code>builtin:alerting.profile</code>, <code>builtin:alerting.maintenance-window</code> and <code>builtin:problem.notifications</code> are not visible in Latest Dynatrace, so on a Latest environment these two statements grant nothing:</p>
-<pre><code>// Classic alerting profiles, maintenance windows and problem notifications
+<pre><code class="language-text">// Classic alerting profiles, maintenance windows and problem notifications
 ALLOW settings:objects:read, settings:objects:write
   WHERE settings:schemaId startsWith &quot;builtin:alerting&quot;;
 ALLOW settings:objects:read, settings:objects:write
@@ -1039,7 +1047,7 @@ ALLOW settings:objects:read, settings:objects:write
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a> — <em>&quot;None of the schemas on this page are visible in Latest Dynatrace.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/openpipeline/concepts/access-control">Owner-based access control in OpenPipeline (DT docs)</a> — <em>&quot;Owner-based control is available for pipelines and ingest sources, and not routing.&quot;</em>, <em>&quot;This policy gives users write permissions to all routes for a configuration scope and should therefore be used with caution.&quot;</em>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-davis-anomaly-detectors">Anomaly detectors schema table (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Pattern 7: SRE On-Call Access</h3>
-<pre><code>// Broad read access + problem/event visibility
+<pre><code class="language-text">// Broad read access + problem/event visibility
 // (state:problems does not exist — Davis problems are events in Grail)
 ALLOW storage:buckets:read;
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
@@ -1048,7 +1056,7 @@ ALLOW document:documents:read;
 ALLOW settings:objects:read;
 </code></pre>
 <h3>Pattern 8: Security Auditor</h3>
-<pre><code>// Read everything, write nothing (enumerated — wildcards are not supported)
+<pre><code class="language-text">// Read everything, write nothing (enumerated — wildcards are not supported)
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
       storage:events:read, storage:bizevents:read, storage:entities:read,
       storage:system:read, storage:buckets:read;
@@ -1057,7 +1065,7 @@ ALLOW document:documents:read, document:direct-shares:read, document:environment
 ALLOW state:app-states:read, state:user-app-states:read;
 </code></pre>
 <h3>Pattern 9: Compliance-Scoped Access (Bucket-Based)</h3>
-<pre><code>// Access only to PCI-compliant data bucket
+<pre><code class="language-text">// Access only to PCI-compliant data bucket
 ALLOW storage:buckets:read WHERE storage:bucket-name IN (&quot;pci_logs&quot;, &quot;pci_spans&quot;);
 ALLOW storage:logs:read WHERE storage:bucket-name = &quot;pci_logs&quot;;
 ALLOW storage:spans:read WHERE storage:bucket-name = &quot;pci_spans&quot;;
@@ -1065,7 +1073,7 @@ ALLOW storage:spans:read WHERE storage:bucket-name = &quot;pci_spans&quot;;
 </code></pre>
 <h3>Pattern 10: Tiered Environment Access (Management Zones)</h3>
 <p>Grant view and settings access in lower environments and read-only in production — using <code>environment:roles:*</code> permissions scoped by the <code>environment:management-zone</code> attribute (the classic-role surface, complementary to the Grail patterns above):</p>
-<pre><code>// View and change settings in dev and hardening
+<pre><code class="language-text">// View and change settings in dev and hardening
 ALLOW environment:roles:viewer, environment:roles:manage-settings
 WHERE environment:management-zone IN (&quot;dev&quot;, &quot;hardening&quot;);
 
@@ -1233,7 +1241,7 @@ WHERE environment:management-zone IN (&quot;prod&quot;);
 </table>
 <h3>Combining Default and Custom</h3>
 <p>Groups can have both:</p>
-<pre><code>Group: dt-checkout-editors
+<pre><code class="language-text">Group: dt-checkout-editors
 ├── Default Policy: Standard User (environment and app access)
 ├── Default Policy: Read Logs / Read Spans … (data access — Standard User has no observability table reads)
 └── Custom Policy: checkout-write-access (team-specific writes)
@@ -1297,7 +1305,7 @@ WHERE environment:management-zone IN (&quot;prod&quot;);
 <h2>8. GitOps for Policies</h2>
 <p>Version control your policies for audit trail and peer review.</p>
 <h3>Policy as Code Structure</h3>
-<pre><code>iam-config/
+<pre><code class="language-text">iam-config/
 ├── policies/
 │   ├── team-checkout-access.yaml
 │   ├── team-payments-access.yaml
