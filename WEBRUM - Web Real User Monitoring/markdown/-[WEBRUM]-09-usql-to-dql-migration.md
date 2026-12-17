@@ -215,7 +215,7 @@ Under New RUM the event-type models each expose their own fields — `rum_except
 
 | USQL (`useraction`) | Classic RUM on Grail | New RUM |
 |---|---|---|
-| `name` | `action.name` | `interaction.name` / `ui_element.name` |
+| `name` | `action.name` | `user_action.name` (`experimental`) / `ui_element.name` |
 | `type` | `action.type` | `user_action.type` (`hard_navigation` / `soft_navigation` / `same_view` / `api`) on `characteristics.has_user_action == true` events |
 | `duration` | `duration` | `duration` |
 | `application` | `application` | `frontend.name` |
@@ -228,13 +228,15 @@ Under New RUM the event-type models each expose their own fields — `rum_except
 | `requestErrorCount` | `requestErrorCount` | `characteristics.has_failed_request` |
 | `hasCrash` | `hasCrash` | `characteristics.has_crash` |
 
+`user_action.name` is `experimental` in the semantic dictionary and may not be populated on every tenant yet; check `countIf(isNotNull(user_action.name))` on your data before migrating TOP-by-name queries.
+
 Request-shaped actions (USQL `type == 'Xhr'`) map onto the `rum_request` model, which exposes `http.request.method`, `http.response.status_code`, and `http.response.reason_phrase` — none of which existed as USQL user-action fields.
 
 > **Select `user.events` with the `characteristics.has_*` flags, not `characteristics.classifier`.** The User events semantic-dictionary page describes `characteristics.classifier` as the single characteristic picked by priority when an event has several, and says it is *"Used for internal optimization when storing the data and not intended for query usage."* The same page lists it as `experimental` (Semantic Dictionary 1.353), and the stable flags (`has_page_summary`, `has_navigation`, `has_error`, `has_request`, …) are the documented selectors.
 >
 > The flags can **overlap** where the classifier picked one winner. A navigation that also carried an error was classified `error`, so `classifier == "navigation"` silently dropped it; `characteristics.has_navigation == true` keeps it. On the validation tenant (24 h, 09/28/2026) that is **7,387** navigations against **6,235** — the 1,152 recovered page loads have full navigation timing. For page summaries the two filters select the same 7,268 events.
 
-> <sub>**Sources:** [User sessions API – table (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/rum/user-session-query-language-table-get) for the documented user-action fields; live query of `dt.semantic_dictionary.models` (models `rum_user_action`, `rum_request`, `rum_exception`, `rum_crash`, Dynatrace tenant, 07/23/2026) for the New RUM column; [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*. **Dictionary:** models `rum_page_summary` / `rum_navigation` list `characteristics.has_page_summary` / `characteristics.has_navigation`, read 09/28/2026. [User events: user actions (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions) — *"hard_navigation The user action was triggered by a hard navigation (full page load)"*, *"same_view The user action was triggered by a user interaction, followed by an XHR or fetch request"*; on the validation tenant (24 h, 11/29/2026) user-action events split by `user_action.type` returned `hard_navigation` 6,598 and `same_view` 1,218.</sub>
+> <sub>**Sources:** [User sessions API – table (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/rum/user-session-query-language-table-get) for the documented user-action fields; live query of `dt.semantic_dictionary.models` (models `rum_user_action`, `rum_request`, `rum_exception`, `rum_crash`, Dynatrace tenant, 07/23/2026) for the New RUM column; [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*. **Dictionary:** models `rum_page_summary` / `rum_navigation` list `characteristics.has_page_summary` / `characteristics.has_navigation`, read 09/28/2026. [User events: user actions (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions) — *"user_action.name string experimental A human-readable version of user_action.id"*, *"hard_navigation The user action was triggered by a hard navigation (full page load)"*, *"same_view The user action was triggered by a user interaction, followed by an XHR or fetch request"*; on the validation tenant (24 h, 11/29/2026) user-action events split by `user_action.type` returned `hard_navigation` 6,598 and `same_view` 1,218.</sub>
 
 <a id="worked-conversions"></a>
 ## 7. Worked Conversions
@@ -334,7 +336,7 @@ fetch user.events, from:-24h
 // --- New RUM ---
 // fetch user.events, from:-24h
 // | filter characteristics.has_user_action == true
-// | summarize action_count = count(), by:{interaction.name}
+// | summarize action_count = count(), by:{user_action.name}
 // | sort action_count desc
 // | limit 10
 ```

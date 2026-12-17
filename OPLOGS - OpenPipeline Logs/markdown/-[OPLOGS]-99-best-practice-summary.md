@@ -1,6 +1,6 @@
 # OPLOGS-99: Best Practice Summary
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.
 
@@ -54,6 +54,7 @@ Recommended starting settings for OpenPipeline log processing. Each entry gives 
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
+| Mask at capture when data must not leave your environment | Mask with OneAgent, or before Fluent Bit, OpenTelemetry or the log ingest API sends the data, so sensitive values never leave your environment; use OpenPipeline masking at ingest as an additional layer for centralized control across ingest channels | Recommended |
 | Mask in the Processing stage, before anything copies the field | OpenPipeline masking is a DQL processor in the first stage (Processing); records reach Bucket assignment and storage only after it — but a processor placed *before* the masking processor sees the raw value | Critical |
 | Mask email addresses | Pattern: `[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+ '.' [A-Za-z] [A-Za-z0-9.-]*` in a DQL processor (`replacePattern`) → `[EMAIL-MASKED]` | Critical |
 | Mask credit card numbers | Pattern: `!<<[0-9A-Za-z-] CREDITCARD !>>[0-9A-Za-z-]` (bounded — unbounded `CREDITCARD` rewrites digit runs inside UUIDs) in a DQL processor (`replacePattern`) → `[CC-MASKED]` | Critical |
@@ -69,7 +70,11 @@ Recommended starting settings for OpenPipeline log processing. Each entry gives 
 
 Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax doesn't carry over: a bare `\d` or `\b` fails to parse, while `[\d]` matches the letter `d` and `$1` is inserted literally, with no error. Test each statement with `data record` before you save the processor.
 
-> <sub>**Sources:** [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data) — *"You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions."*, [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"each processor output becomes the input for the next one"*, [Processing stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"OpenPipeline automatically disables DQL processors that are too complex."*</sub>
+> <sub>**Sources:**</sub>
+> - <sub>[methods-of-masking-sensitive-data (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-use-cases/methods-of-masking-sensitive-data) — *"masking at capture, for example with OneAgent, so sensitive values never leave your environment"*, *"If you send logs using Fluent Bit, OpenTelemetry, or the log ingest API, apply masking before data is sent and use ingest masking as an additional layer for centralized control across ingest channels."*</sub>
+> - <sub>[OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data) — *"You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions."*</sub>
+> - <sub>[Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"each processor output becomes the input for the next one"*</sub>
+> - <sub>[Processing stage (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"OpenPipeline automatically disables DQL processors that are too complex."*</sub>
 
 <a id="dql-query-patterns"></a>
 ## 4. DQL Query Patterns

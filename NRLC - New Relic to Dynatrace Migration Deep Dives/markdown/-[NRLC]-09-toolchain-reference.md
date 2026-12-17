@@ -1,6 +1,6 @@
 # NRLC-09: Toolchain Reference & End-to-End Runbook
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/15/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 9 of 9 | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -225,17 +225,17 @@ Migrating one entity type at a time is the safe pattern. The `--components` flag
 | Component | Migrates | Transformer |
 |-----------|----------|-------------|
 | `dashboards` | NR Dashboards → DT Documents (one per page), including honeycomb and event-feed tiles; funnel tiles, variable queries and defaults, and saved views arrive empty or unparseable and are rebuilt by hand (**NRLC-03** §4, §6) | `dashboard_transformer` (Phase 11 + Phase 19 widget parity) |
-| `alerts` | NR NRQL conditions → `builtin:davis.anomaly-detectors` + Workflow | `alert_transformer` (Phase 11 + Phase 17 extensions) |
-| `baseline_alerts` | NR baseline / outlier NRQL conditions → Dynatrace Intelligence adaptive detectors | `baseline_alert_transformer` (Phase 17) |
-| `non_nrql_alerts` | Infrastructure / Synthetic / Browser / Mobile / External-service / Multi-location-synthetic conditions | `non_nrql_alert_transformer` (Phase 17) |
+| `alerts` | NR NRQL conditions → `builtin:davis.anomaly-detectors` (static threshold for every condition, baseline conditions included) + Workflow | `alert_transformer` (Phase 11 + Phase 17 extensions) |
+| `baseline_alerts` | NR baseline / outlier NRQL conditions → Dynatrace Intelligence adaptive detectors | `baseline_alert_transformer` (Phase 17) (library only; not called by `migrate`) |
+| `non_nrql_alerts` | Infrastructure / Synthetic / Browser / Mobile / External-service / Multi-location-synthetic conditions | `non_nrql_alert_transformer` (Phase 17) (library only; not called by `migrate`) |
 | `lookup_tables` | NR `WHERE IN` lookups → Resource Store JSONL + DQL `lookup` subquery | `lookup_table_transformer` (Phase 17) |
-| `maintenance_windows` | NR scheduled + recurring maintenance + mute rules → DT maintenance-window envelopes; a mute rule's condition arrives as a LOW-confidence comment in a workflow filter | `maintenance_window_transformer` (Phase 17) |
+| `maintenance_windows` | NR scheduled + recurring maintenance + mute rules → DT maintenance-window envelopes; a mute rule's condition arrives as a LOW-confidence comment in a workflow filter | `maintenance_window_transformer` (Phase 17) (library only; not called by `migrate`) |
 | `change_tracking` | NR deployment markers → DT events API (`CUSTOM_DEPLOYMENT`, `CUSTOM_CONFIGURATION`) | `change_tracking_transformer` (Phase 17) |
 | `custom_event_ingest` | NR custom events → bizevent CloudEvent payloads | `custom_event_ingest_transformer` (Phase 17) |
 | `synthetics` | NR Ping / Browser / Scripted API / Scripted Browser → `dynatrace_http_monitor`/`dynatrace_browser_monitor` (Config-v1, `ExternalSyntheticIntegration` scope) | `synthetic_transformer` (Phase 11) |
-| `synthetics_specialized` | CERT_CHECK + BROKEN_LINKS | `synthetic_specialized_transformer` (Phase 24) |
+| `synthetics_specialized` | CERT_CHECK + BROKEN_LINKS (`migrate` sends them through `synthetic_transformer` as plain HTTP monitors) | `synthetic_specialized_transformer` (Phase 24) (library only; not called by `migrate`) |
 | `slos` | NR SLOs (v1 / v2) → Platform SLOs (SLO Service Public API; `dynatrace_platform_slo`). Classic `builtin:monitoring.slo` is no longer emitted | `slo_transformer` (Phase 11) |
-| `key_transactions` | NR Key Transactions → SLO + OpenPipeline enrichment + Workflow bundle | `key_transaction_transformer` (Phase 23) |
+| `key_transactions` | NR Key Transactions → SLO + OpenPipeline enrichment + Workflow bundle | `key_transaction_transformer` (Phase 23) (library only; not called by `migrate`) |
 | `workloads` | NR Workloads → Grail Filter Segment (`dynatrace_segment`) + bucket-scoped IAM | `workload_transformer` (Phase 11, Gen3 default) |
 | `tags` | NR tag rules → OpenPipeline enrichment (`builtin:openpipeline.*`) | `tag_transformer` (Phase 11, Gen3 default) |
 | `logs` | NR log forwarding configs → DT ingest or OneAgent log collection runbook | `log_parsing_transformer` + runbook (Phase 11) |
@@ -361,12 +361,12 @@ python3 migrate.py migrate --dry-run --diff --report --components workloads --ou
 
 ### Phase 3 — Wave-by-Wave Import (Gen3 default)
 
-**Use `migrate --dry-run --diff` before each wave and `--canary` for production tenants.** Each wave below is a full run (export → transform → import), which is what writes `<output>/rollback-manifest.json`; `--diff` is ignored with `--import-only`.
+**Use `migrate --dry-run --diff` before each wave and `--canary` for production tenants.** Waves 1 and 3 below are full runs (export → transform → import), which is what writes `<output>/rollback-manifest.json`; Wave 4 uses `--import-only`, which writes no rollback manifest, and `--diff` is ignored with `--import-only`.
 
 ```bash
 # Wave 0 (foundations)
 python3 migrate.py migrate --dry-run --diff --components workloads --output ./wave0
-python3 migrate.py migrate --components workloads --canary 10 --canary-auto-proceed --output ./wave0
+# Gen3: segments and IAM policies are SKIPPED by the import — create them by hand (NRLC-06 §4)
 
 # Wave 1 (dashboards — read-only impact)
 # --diff matches dashboards only when DYNATRACE_OAUTH_TOKEN is set; with only an API token every dashboard shows CREATE
@@ -374,14 +374,16 @@ python3 migrate.py migrate --dry-run --diff --components dashboards --output ./w
 python3 migrate.py migrate --components dashboards --output ./wave1
 
 # Wave 2 (synthetics)
-python3 migrate.py migrate --components synthetics --output ./wave2
+# the default (Gen3) import skips synthetic tests (tool commit 78cbfce): transform only, then create the monitors by hand from ./wave2/transformed/dynatrace_config.json (NRLC-05)
+python3 migrate.py migrate --dry-run --components synthetics --output ./wave2
 
 # Wave 3 (alerts + notification channels — dual-alert window!)
 python3 migrate.py migrate --components alerts,notification_channels --output ./wave3
 # ... wait 1–2 weeks dual-alert ...
 
-# Wave 4 (SLOs — also pulls in alerts and notification channels as dependencies)
-python3 migrate.py migrate --components slos --output ./wave4
+# Wave 4 (SLOs)
+python3 migrate.py migrate --dry-run --components slos --output ./wave4   # transform only (alerts re-transformed too)
+python3 migrate.py migrate --import-only --input ./wave4 --components slos  # imports SLOs only; writes NO rollback manifest — record what it creates
 python3 migrate.py audit-slos
 
 # Waves 5–6 (tags, logs, drop and parsing rules, specialized surfaces):

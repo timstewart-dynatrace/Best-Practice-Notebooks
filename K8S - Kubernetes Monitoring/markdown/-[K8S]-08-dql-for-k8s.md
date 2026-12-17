@@ -135,7 +135,7 @@ metrics
 | `dt.kubernetes.container.cpu_throttled` | CPU throttling | Millicores | container |
 | `dt.kubernetes.container.restarts` | Restart count (delta) | Count | container |
 | `dt.kubernetes.container.oom_kills` | OOMKilled count | Count | container |
-| `dt.containers.cpu.throttled_time` | CPU throttle time | ns/min | container |
+| `dt.containers.cpu.throttled_time` | CPU throttle time (OneAgent container monitoring) | Nanoseconds per minute | container |
 | `dt.kubernetes.node.cpu_allocatable` | Node allocatable CPU | Millicores | node |
 | `dt.kubernetes.node.memory_allocatable` | Node allocatable memory | Bytes | node |
 | `dt.kubernetes.node.pods_allocatable` | Node allocatable pod slots | Count | node |
@@ -211,12 +211,15 @@ timeseries {
 
 ```dql
 // CPU throttling detection
-// One series per container instance, so avg() is its own value. A bare sum() would also add the
-// raw points inside each time bucket and read high at wide timeframes.
-timeseries totalThrottle = avg(dt.containers.cpu.throttled_time), from:-1h, by:{dt.entity.container_group_instance}
-| fieldsAdd totalThrottleValue = arrayAvg(totalThrottle)
-| filter totalThrottleValue > 0
-| sort totalThrottleValue desc
+// rollup: avg averages each series inside a time bucket before sum() adds the series that share a
+// cluster/namespace/workload/container key; a bare sum() would also add the raw points inside each
+// time bucket and read high at wide timeframes. Values are throttled CPU in millicores.
+timeseries t = sum(dt.kubernetes.container.cpu_throttled, rollup: avg), from:-1h,
+  by:{k8s.cluster.name, k8s.namespace.name, k8s.workload.name, k8s.container.name}
+| fieldsAdd avgThrottled = arrayAvg(t)
+| filter avgThrottled > 0
+| fields k8s.cluster.name, k8s.namespace.name, k8s.workload.name, k8s.container.name, avgThrottled
+| sort avgThrottled desc
 | limit 15
 ```
 

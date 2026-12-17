@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-07: Step 7 — Expand: OpenPipeline, SLOs, and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Notebook:</strong> 7 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Expand | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>With agents reporting to the target tenant (Step 5) and cloud integrations reconnected (Step 6), this step expands monitoring coverage to include data processing pipelines, service-level objectives, and alerting. OpenPipeline rules control how data is enriched, routed, and masked. SLOs define reliability targets. Alerting ensures the right people are notified when those targets are at risk. All three must be migrated in a coordinated sequence — buckets first, then pipelines, then SLOs and alerts that consume the processed data.</p>
@@ -775,7 +775,7 @@ fetch dt.system.events, from:-7d
 <tr>
 <td><strong>Spans</strong></td>
 <td>35 days</td>
-<td>7 days</td>
+<td>10 days (the minimum for span buckets)</td>
 <td>90 days</td>
 </tr>
 <tr>
@@ -830,6 +830,9 @@ fetch dt.system.events, from:-7d
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods">data-retention-periods (DT docs)</a> — <em>&quot;For span buckets, the available retention period ranges from 10 days to 10 years, with an additional week.&quot;</em>; <a href="https://docs.dynatrace.com/docs/platform/grail/data-model">grail-data-model (DT docs)</a> — <em>&quot;For custom buckets, the possible retention periods range from 1 day to 10 years, with an additional week.&quot;</em></sub></p>
+</blockquote>
 <h3>Compare Source vs Target Bucket Sizes</h3>
 <p>Run this query in both tenants to compare data volumes and confirm parity:</p>
 <pre><code class="language-dql">// Bucket size comparison — run in both source and target tenants

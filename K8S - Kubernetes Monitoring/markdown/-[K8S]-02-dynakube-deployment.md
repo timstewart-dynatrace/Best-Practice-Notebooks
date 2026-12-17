@@ -1,6 +1,6 @@
 # K8S-02: DynaKube Operator Deployment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
 
 ## Installing and Configuring the Dynatrace Operator
 The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and deployment modes for different use cases.
@@ -481,7 +481,7 @@ Control injection at the pod level:
 |------------|--------|
 | `oneagent.dynatrace.com/inject: "false"` | Disable injection for pod |
 | `oneagent.dynatrace.com/inject: "true"` | Opts the pod in when the DynaKube sets `feature.dynatrace.com/automatic-injection: "false"` (*"Pods that should be injected have to be annotated with oneagent.dynatrace.com/inject: "true""*); otherwise inclusion comes from the namespace selector. The *"setting it to true will have no effect"* rule applies to the generic `dynatrace.com/inject` annotation |
-| `oneagent.dynatrace.com/technologies: "java,nodejs"` | Limit the code modules downloaded — *"Ignored if the CSI volume is used."* (the page marks this annotation section *"deprecated with Dynatrace Operator version 1.5.0"*) |
+| `oneagent.dynatrace.com/technologies: "java,nodejs"` | Limit the code modules downloaded — *"Ignored if the CSI volume is used."* (the page marks this annotation section *"deprecated with Dynatrace Operator version 1.5.0"*). The feature-flags reference now says *"Due to a known issue, please refrain from using this feature flag."* |
 
 > <sub>**Sources:** [Annotate pods (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/annotate), [DynaKube feature flags (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-feature-flags).</sub>
 

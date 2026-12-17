@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-14: Kubernetes Deployment Guide</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Step-by-step guide to deploy Dynatrace monitoring on Kubernetes with all recommended production settings. Covers operator installation, DynaKube configuration, metadata enrichment, build propagation, segments, and verification.</p>
@@ -338,8 +338,8 @@ metadata:
   name: dynakube
   namespace: dynatrace
   annotations:
-    # Fail pod startup if injection fails — surfaces problems immediately
-    feature.dynatrace.com/injection-failure-policy: &quot;fail&quot;
+    # &quot;silent&quot; (the default): if injection fails, pods start without monitoring. Use &quot;fail&quot; in non-production to catch problems early
+    feature.dynatrace.com/injection-failure-policy: &quot;silent&quot;
     # Enable build label propagation for Release Inventory
     feature.dynatrace.com/label-version-detection: &quot;true&quot;
     # Give the CSI driver longer (default 10m) before pods start unmonitored with a dummy volume
@@ -380,7 +380,7 @@ spec:
     capabilities:
       - routing
       - kubernetes-monitoring
-      - metrics-ingest      # in-cluster metrics ingest endpoint (optional)
+      - metrics-ingest      # optional; the docs require a custom certificate (tlsSecretName) for it
     replicas: 2
     resources:
       requests:
@@ -415,9 +415,9 @@ kubectl apply -f dynakube.yaml
 </thead>
 <tbody>
 <tr>
-<td><code>injection-failure-policy: &quot;fail&quot;</code></td>
-<td>Fail pod startup on injection error</td>
-<td>Surfaces misconfiguration immediately instead of running uninstrumented</td>
+<td><code>injection-failure-policy: &quot;silent&quot;</code></td>
+<td>Pods start without monitoring if injection fails (the default)</td>
+<td>Keeps applications available in production; set &quot;fail&quot; in non-production to surface misconfiguration (<strong>K8S-99</strong> rules 33–34)</td>
 </tr>
 <tr>
 <td><code>label-version-detection: &quot;true&quot;</code></td>
@@ -487,7 +487,7 @@ kubectl apply -f dynakube.yaml
 <tr>
 <td><code>capabilities: metrics-ingest</code></td>
 <td>Metrics ingest endpoint</td>
-<td>Lets in-cluster sources send metrics to the ActiveGate. Annotation-based Prometheus scraping comes from <code>kubernetes-monitoring</code> plus the <em>Monitor annotated Prometheus exporters</em> setting (K8S-13 § 3)</td>
+<td>Opens the metrics ingest endpoint on the ActiveGate and redirects all pods to it. The DynaKube parameters reference footnotes it: <em>&quot;A custom certificate is required for this capability.&quot;</em> Set <code>tlsSecretName</code>, or leave the capability out. Annotation-based Prometheus scraping comes from <code>kubernetes-monitoring</code> plus the <em>Monitor annotated Prometheus exporters</em> setting (K8S-13 § 3)</td>
 </tr>
 <tr>
 <td><code>logMonitoring: {}</code></td>
@@ -498,6 +498,9 @@ kubectl apply -f dynakube.yaml
 </table>
 <blockquote>
 <p><strong>Do not add <code>feature.dynatrace.com/automatic-injection: &quot;false&quot;</code> here.</strong> That flag switches injection to per-pod opt-in: <em>&quot;Pods that should be injected have to be annotated with oneagent.dynatrace.com/inject: &quot;true&quot;&quot;</em>. With it set, labelling namespaces alone injects nothing. Earlier versions of this lab set it; K8S-11 § 2 explains both opt-in levels.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters.md">DynaKube parameters (DT docs)</a> — <code>metrics-ingest</code> <em>&quot;opens the metrics ingest endpoint on the DynaKube ActiveGate and redirects all pods to it.&quot;</em>; footnote: <em>&quot;A custom certificate is required for this capability.&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/high-availability/failure-policy">failure-policy (DT docs)</a> — <em>&quot;By default, the failure policy is set to silent.&quot;</em></sub></p>
 </blockquote>
 <p><a id="label-namespaces"></a></p>
 <h2>5. Label Namespaces for Monitoring</h2>
@@ -991,7 +994,7 @@ timeseries hostCpu = avg(dt.host.cpu.usage), from:-6h, by:{dt.entity.host}
 </tr>
 <tr>
 <td>Failure policy</td>
-<td><code>fail</code> — surface problems immediately, do not run uninstrumented</td>
+<td><code>silent</code> in production (pods start uninstrumented if injection fails); <code>fail</code> in non-production</td>
 </tr>
 <tr>
 <td>ActiveGate</td>
@@ -1021,6 +1024,7 @@ timeseries hostCpu = avg(dt.host.cpu.usage), from:-6h, by:{dt.entity.host}
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s">Set up Dynatrace on Kubernetes (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/quickstart">Quickstart for K8s setup (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/high-availability/failure-policy">failure-policy (DT docs)</a> — <em>&quot;By default, the failure policy is set to silent.&quot;</em></li>
 <li><a href="https://github.com/Dynatrace/dynatrace-operator/blob/main/config/helm/chart/default/values.yaml">Dynatrace Operator Helm chart (Dynatrace GitHub)</a></li>
 <li><a href="https://github.com/Dynatrace/dynatrace-operator/releases">Dynatrace Operator releases (Dynatrace GitHub)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/kubernetes-app">Kubernetes app (DT docs)</a></li>

@@ -1,6 +1,6 @@
 # K8S-99: Best Practice Summary
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -176,9 +176,11 @@ Starting points from community practice, not Dynatrace-published figures — mea
 | 25 | Apply consistent labels to all namespaces | `team`, `env`, `cost-center` labels | Recommended | Namespace |
 | 26 | Use `matchExpressions` to exclude system namespaces | `{key: kubernetes.io/metadata.name, operator: NotIn, values: [kube-system, newrelic, datadog]}` | Recommended | Injection |
 | 27 | Use pod annotation to disable injection for specific pods | `oneagent.dynatrace.com/inject: "false"` | Optional | Injection |
-| 28 | Limit injected technologies when needed | `oneagent.dynatrace.com/technologies: "java,nodejs"` — *"Ignored if the CSI volume is used."* (annotation section *"deprecated with Dynatrace Operator version 1.5.0"*) | Optional | Injection |
+| 28 | Don't limit injected technologies with `oneagent.dynatrace.com/technologies` | The feature-flags reference: *"Due to a known issue, please refrain from using this feature flag."* (it applies to an application pod or the DynaKube) | Avoid | Injection |
 | 29 | Set ResourceQuotas on every namespace | `requests.cpu`, `requests.memory`, `limits.cpu`, `limits.memory`, `pods` | Recommended | Namespace |
 | 30 | Set LimitRanges for default container limits | `default: {cpu: 500m, memory: 512Mi}`, `defaultRequest: {cpu: 100m, memory: 128Mi}` | Recommended | Namespace |
+
+> <sub>**Sources:** [DynaKube feature flags (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-feature-flags).</sub>
 
 <a id="feature-flags-and-annotations"></a>
 ## 6. Feature Flags and Annotations
@@ -201,7 +203,7 @@ Starting points from community practice, not Dynatrace-published figures — mea
 | 38 | Enable metadata enrichment where OneAgent does not inject | `spec.metadataEnrichment.enabled: true` (`false` by default in `v1beta6`; OneAgent injection enriches injected pods on its own) | **Critical** | Enrichment |
 | 39 | Choose the enrichment method by where the value is maintained | Central rules for existing namespace labels; `metadata.dynatrace.com/<key>` annotations for per-workload or per-pod values; DynaKube `resourceAttributes` for cluster-wide facts (K8S-10 § 2) | **Critical** | Enrichment |
 | 40 | Know the precedence when two methods set the same key | Annotations > DynaKube attributes > central rules; within annotations, pod > workload > namespace | **Critical** | Enrichment |
-| 41 | Create enrichment rules for `team`, `env`, `cost-center` labels | Metadata type `Label`, Source `cost-center`, Target `dt.cost.costcenter` (or "enrich directly" for a `k8s.namespace.label.<key>` field) | Recommended | Enrichment |
+| 41 | Create enrichment rules for `team`, `env`, `cost-center` labels | Metadata type `Label`, Source `cost-center`, Target `dt.cost.costcenter` (or a central configuration rule with the Kubernetes tag target for a `k8s.namespace.label.<key>` field) | Recommended | Enrichment |
 | 42 | Check version floors before relying on a level | Kubernetes enrichment: Operator 1.10+, OneAgent 1.333+, ActiveGate 1.343+; workload-level annotations: Operator 1.11.0+, ActiveGate 1.347+ | Recommended | Enrichment |
 | 43 | Wait, then restart, after rule changes | *"New rules may take up to 45 minutes to take effect. Pod restarts are required after the 45 mins"* | Recommended | Enrichment |
 | 44 | Label namespaces with cost allocation metadata | `cost-center`, `budget-owner` labels on Namespace objects | Recommended | Enrichment |
@@ -314,7 +316,7 @@ Starting points from community practice, not Dynatrace-published figures — mea
 |---|---------------|-----------------|----------|----------|
 | 90 | Alert on container CPU usage > 85% sustained | Monitor `dt.kubernetes.container.cpu_usage` vs limits | Recommended | Workload |
 | 91 | Alert on container memory usage > 90% | Monitor `dt.kubernetes.container.memory_working_set` vs limits | **Critical** | Workload |
-| 92 | Monitor CPU throttling | `dt.containers.cpu.throttled_time > 0` indicates under-provisioned CPU limits | Recommended | Workload |
+| 92 | Monitor CPU throttling | `dt.kubernetes.container.cpu_throttled > 0` (millicores) indicates under-provisioned CPU limits | Recommended | Workload |
 | 93 | Track service P99 latency and error rate | SLO: P99 < 500ms, error rate < 0.1% | Recommended | Workload |
 | 94 | Filter on `isNotNull(field)` before aggregating optional fields | Prevent null group-by keys in DQL | Recommended | Workload |
 | 95 | Use `arrayAvg()` before filtering/sorting timeseries results | `timeseries` returns arrays; convert to scalar first | **Critical** | DQL |

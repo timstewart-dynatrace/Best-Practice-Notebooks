@@ -247,7 +247,7 @@ fetch dt.entity.service, from:-7d
 <p><a id="security-context-and-bucket-planning"></a></p>
 <h2>3. Security Context and Bucket Planning</h2>
 <h3>Design Your Security Context Strategy</h3>
-<p>Security context drives record-level access control. It is <strong>one field</strong>, read by every IAM record condition, so design <strong>one value per owner</strong> and write it onto every record that owner produces — not a different dimension per entity type. If services carried <code>team-*</code> and hosts <code>env-*</code>, a team boundary would miss the host's logs and an environment boundary would miss the service's spans. Where a host or process is genuinely shared by several owners, OneAgent 1.349 (rollout start 11/09/2026) can write several values onto it; the field then holds an array, and its policy conditions must use <code>MATCH</code> (<strong>MZ2POL-04 §4</strong>).</p>
+<p>Security context drives record-level access control. It is <strong>one field</strong>, read by every IAM record condition, so design <strong>one value per owner</strong> and write it onto every record that owner produces — not a different dimension per entity type. If services carried <code>team-*</code> and hosts <code>env-*</code>, a team boundary would miss the host's logs and an environment boundary would miss the service's spans. Where a host or process is genuinely shared by several owners, OneAgent 1.349 (rollout start 11/09/2026) can write several values onto it; the field then holds an array, and its policy conditions must use <code>MATCH</code> (<strong>MZ2POL-04 §4</strong>). Spans carry all the values only from OneAgent 1.351 (rollout start 12/01/2026), which also fixes multi-value log ingest.</p>
 <table>
 <thead>
 <tr>
@@ -271,7 +271,7 @@ fetch dt.entity.service, from:-7d
 </table>
 <p>Write both together so they cannot drift apart — <strong>MZ2POL-10 §4</strong> (<em>One Value, Every Job</em>). Structured values such as <code>prod/payments</code> are covered in <strong>MZ2POL-04 §4</strong>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> — <em>&quot;You can now assign multiple dt.security_context values to a single host or process.&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent">Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;OneAgent sends the values as an array.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349">OneAgent 1.349 release notes (DT docs)</a> — <em>&quot;You can now assign multiple dt.security_context values to a single host or process.&quot;</em>, <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-oneagent">Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;OneAgent sends the values as an array.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/oneagent/sprint-351">OneAgent 1.351 (DT docs)</a> — <em>&quot;OneAgent code modules now send all values on spans as one array&quot;</em>, <em>&quot;Fixed support for multi-value dt.security_context in logs ingest via OneAgent&quot;</em></sub></p>
 </blockquote>
 <h3>Design Your Bucket Strategy</h3>
 <blockquote>

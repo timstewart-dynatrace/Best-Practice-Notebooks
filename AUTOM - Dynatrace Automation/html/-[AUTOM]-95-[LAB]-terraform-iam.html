@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-95 LAB: Terraform IAM Management</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 95 — Terraform IAM Management LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 95 — Terraform IAM Management LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This hands-on LAB walks the full lifecycle of managing Dynatrace <strong>account-level IAM</strong> with the <code>dynatrace-oss/dynatrace</code> Terraform provider: groups, policies, permission boundaries, and policy bindings. It assumes you have read <strong>AUTOM-04</strong> (Terraform Provider) and want to take IAM specifically to production.</p>
@@ -1163,9 +1163,10 @@ done
 <p>If the apply.log doesn't include the response body even with <code>TF_LOG=DEBUG</code>, also set:</p>
 <pre><code class="language-bash">export DYNATRACE_DEBUG=true
 export DYNATRACE_LOG_HTTP=terraform-provider-dynatrace.http.log
+export DYNATRACE_HTTP_RESPONSE=true
 TF_LOG=DEBUG terraform apply 2&gt;&amp;1 | tee apply.log
 </code></pre>
-<p><code>DYNATRACE_LOG_HTTP</code> writes a separate, complete HTTP transcript to a file alongside the run. <strong>Provider ≥ v1.101.0:</strong> the <code>DYNATRACE_HTTP_RESPONSE</code> switch that older versions of this LAB also set is gone — the <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases/tag/v1.101.0">v1.101.0 release notes (Dynatrace GitHub)</a> state <em>&quot;Removed the legacy HTTP client and the <code>DYNATRACE_HTTP_LEGACY</code> and <code>DYNATRACE_HTTP_RESPONSE</code> environment variables.&quot;</em> Whether v1.101+ still strips the error body was not re-verified on an apply for this revision — rely on <code>DYNATRACE_LOG_HTTP</code> for the full response.</p>
+<p><code>DYNATRACE_LOG_HTTP</code> writes a separate, complete HTTP transcript to a file alongside the run. Also set <code>DYNATRACE_HTTP_RESPONSE=true</code>. The <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases/tag/v1.101.0">v1.101.0 release notes (Dynatrace GitHub)</a> list it as removed, but the provider's <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/dynatrace/rest/logging/http_listener.go">HTTP logger (Dynatrace GitHub)</a> (v1.109.0) still writes the response body only when it is <code>true</code>, and the provider's <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/v1.109.0/docs/index.md">troubleshooting docs (Dynatrace GitHub)</a> still set it. Whether v1.101+ still strips the error body was not re-verified on an apply for this revision — rely on <code>DYNATRACE_LOG_HTTP</code> for the full response.</p>
 <p><a id="gotchas"></a></p>
 <h2>16. Common Gotchas</h2>
 <p>Consolidated from §§ 4 through 14. Save this section for quick reference.</p>
@@ -1225,7 +1226,7 @@ TF_LOG=DEBUG terraform apply 2&gt;&amp;1 | tee apply.log
 <td>8</td>
 <td>HTTP 400 with no error body</td>
 <td>Provider may not surface Dynatrace's error response</td>
-<td><code>TF_LOG=DEBUG</code> + <code>DYNATRACE_LOG_HTTP=&lt;file&gt;</code> (§15); <code>DYNATRACE_HTTP_RESPONSE</code> was removed in provider v1.101.0</td>
+<td><code>TF_LOG=DEBUG</code> + <code>DYNATRACE_LOG_HTTP=&lt;file&gt;</code> + <code>DYNATRACE_HTTP_RESPONSE=true</code> (§15)</td>
 </tr>
 <tr>
 <td>9</td>

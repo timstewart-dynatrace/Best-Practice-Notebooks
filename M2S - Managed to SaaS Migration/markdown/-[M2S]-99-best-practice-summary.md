@@ -1,6 +1,6 @@
 # M2S-99: Best Practice Summary
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 An actionable reference of every best practice extracted from the M2S Managed-to-SaaS Migration series (notebooks 01–09). Each practice names a concrete setting or action, its priority, and its step. Treat them as recommended starting settings and adjust them to your environment.
 
@@ -150,7 +150,7 @@ Within the upgrade phase, follow this precise execution order:
 | Deliver persona-based training | Tailor training by role: SREs get DQL and alerting, developers get distributed tracing and code-level visibility, managers get dashboards and reporting. | Recommended |
 | Update all documentation | Replace Managed URLs, procedures, and screenshots with SaaS equivalents in runbooks, architecture diagrams, onboarding guides, and disaster recovery plans. | Critical |
 | Establish support channels | Create dedicated Slack/Teams channels for migration questions. Designate migration champions in each application team. | Recommended |
-| Map Managed roles to SaaS IAM policies | Cluster admin > Account admin. Environment admin > Environment admin. Monitor user > Viewer + specific policies. Custom roles > Custom IAM policies. | Critical |
+| Map Managed roles to SaaS IAM policies | Cluster admin > Account admin. Environment admin > Admin User (environment-level binding). Monitor user > Standard User + data read policy. Custom roles > Custom IAM policies. | Critical |
 | Replace LDAP with SAML | Dynatrace documents SAML 2.0 federation for SaaS sign-in. Migrate LDAP users to SAML 2.0 SSO through your IdP. | Critical |
 | Sign the entire SAML message | Dynatrace rejects assertion-only signatures with `400 Bad Request`. Microsoft Entra signs only the assertion by default — set *Sign SAML response and assertion*. | Critical |
 | Filter SAML group claims to Dynatrace groups only | Azure Entra limit: **150 groups** per user in SAML claim. Filter to Dynatrace-related groups to stay under the limit. | Recommended |

@@ -1,6 +1,6 @@
 # AUTOM-97 LAB: Monaco Configuration as Code
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 97 — Monaco Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/15/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 97 — Monaco Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -118,7 +118,6 @@ Checking the deployed SLO's evaluation in the app is done as *you*, so your own 
 | `Write settings` (`settings.write`) | Settings 2.0 deploys in a manifest **without** a platform token |
 | `Read SLO` (`slo.read`) | *Classic* SLOs only — not needed for `slo-v2` |
 | `Write SLO` (`slo.write`) | *Classic* SLOs only — not needed for `slo-v2` |
-| `Read entities` (`entities.read`) | Entity queries during download |
 | `Create and read synthetic monitors, locations, and nodes` (`ExternalSyntheticIntegration`) | Synthetic config management |
 
 Create the token in the environment under **Access Tokens** with the scopes above.

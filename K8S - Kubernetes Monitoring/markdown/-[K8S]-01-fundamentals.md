@@ -1,6 +1,6 @@
 # K8S-01: Kubernetes Monitoring Fundamentals
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 1 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 1 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
 
 ## Introduction to Kubernetes Observability with Dynatrace
 Kubernetes introduces unique observability challenges: ephemeral workloads, dynamic scaling, complex networking, and multi-layer abstractions. Dynatrace provides comprehensive Kubernetes monitoring through the DynaKube operator, which deploys and manages monitoring components automatically.
@@ -178,7 +178,7 @@ Dynatrace collects multiple signal types from Kubernetes:
 |--------|-------|-------------|
 | `dt.kubernetes.container.cpu_usage` | Container | CPU used (millicores) |
 | `dt.kubernetes.container.memory_working_set` | Container | Working-set memory (bytes) |
-| `dt.kubernetes.container.cpu_throttled` | Container | CPU throttled |
+| `dt.kubernetes.container.cpu_throttled` | Container | CPU throttled (millicores) |
 | `dt.kubernetes.container.requests_cpu` / `.limits_cpu` | Container | CPU requests / limits |
 | `dt.kubernetes.container.requests_memory` / `.limits_memory` | Container | Memory requests / limits |
 | `dt.kubernetes.container.restarts` / `.oom_kills` | Container | Restarts and OOM kills (counts) |

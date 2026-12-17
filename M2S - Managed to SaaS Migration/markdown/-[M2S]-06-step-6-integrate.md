@@ -1,6 +1,6 @@
 # M2S-06: Step 6 — Integrate: Reconnect Integrations
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 6 of 9 | **Phase:** Upgrade | **Step:** Integrate | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 With OneAgents reporting to SaaS and configurations migrated, the next challenge is ensuring every external system that depends on Dynatrace is reconnected. Dashboards need updated links, alerting channels need validation, CI/CD pipelines need new API endpoints, and ITSM integrations need reconfiguration. This notebook provides a systematic approach to reconnecting every integration point.
 
@@ -345,7 +345,9 @@ Cloud platform integrations (AWS, Azure, GCP) require reconfiguration in SaaS be
 |---------------|------------------------|
 | **AWS** | IAM role or access key for CloudWatch metrics and ActiveGate |
 | **Azure** | Service principal credentials for Azure Monitor |
-| **GCP** | Service account key for Google Cloud Monitoring |
+| **GCP** | GCP connection (impersonation of a service account; no key) |
+
+> <sub>**Sources:** [GCP Cloud Platform Monitoring (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform) — *"Dynatrace authenticates with service account impersonation—no credentials are stored or managed."*; *"It is unique to your Dynatrace environment and can't be reused across environments."*</sub>
 
 This table covers classic cloud integrations. Dynatrace also documents an upgrade from classic to new cloud connections in the Clouds app ([Upgrade from classic to latest cloud connections (DT docs)](https://docs.dynatrace.com/docs/observe/infrastructure-observability/cloud-platform-monitoring/clouds-app/upgrade-guide-cloud-connections)): *"New connections add their own authentication and don't reuse the classic credentials"*, and *"Metric keys for cloud resources change"*. The two queries below use the key format that page gives for new connections (`cloud.aws.<service>.<metric>.By.<dimension>` and `cloud.azure.<namespace>.<metric>`). To see which connection feeds them, add `by:{dt.da.source}`: new connections report `aws-metric-poller` or `azure-metric-poller`.
 
@@ -482,9 +484,11 @@ curl -s "https://{tenant}.live.dynatrace.com/api/v2/apiTokens/lookup" \
 
 ## 7. Synthetic Monitor Migration
 
-Synthetic monitors cannot be directly migrated from Managed to SaaS. They must be recreated because synthetic execution depends on ActiveGate infrastructure and location IDs that differ between environments.
+`synthetic-monitor` and `synthetic-location` are supported Configuration as Code types and are not on the upgrade guide's manual-migration list, so check the deploy results for your monitors before recreating any. Monitors on private locations need the new locations below; recreate only monitors the migration did not deploy.
 
-### Migration by Monitor Type
+> <sub>**Sources:** [Migrate configuration (DT Managed docs)](https://docs.dynatrace.com/managed/upgrade/up-execute-upgrade/up-migrate-cfg) — *"To ensure a complete configuration migration, you need to check and manually migrate the additional settings listed below."* (synthetic monitors are not listed); [Monaco supported configuration (DT Managed docs)](https://docs.dynatrace.com/managed/deliver/configuration-as-code/monaco/reference/supported-configuration) — *"Synthetic monitors API - POST a monitor"*, *"Synthetic locations API - POST a location"*. **Derived:** the check-first step combines both.</sub>
+
+### If You Must Recreate a Monitor
 
 | Monitor Type | Migration Approach |
 |-------------|--------------------|
@@ -503,7 +507,7 @@ If you use private synthetic locations (monitoring from inside your network):
 
 ### Public Synthetic Locations
 
-Public locations are available in both Managed and SaaS. Simply recreate the monitors and assign the same geographic locations.
+Public locations are available in both Managed and SaaS. If a monitor did not come across, recreate it and assign the same geographic locations.
 
 ### Verify Synthetic Monitors Are Executing
 
@@ -573,7 +577,7 @@ Do not proceed to Step 7 (Enable) until all items are confirmed.
 | Cloud integrations (AWS, Azure, GCP) reconfigured and metrics flowing | [ ] |
 | All API scripts updated with SaaS URLs and new tokens | [ ] |
 | Meta-monitoring health checks updated for SaaS architecture | [ ] |
-| Synthetic monitors recreated and executing | [ ] |
+| Synthetic monitors present in SaaS (migrated or recreated) and executing | [ ] |
 | Synthetic private locations deployed (if applicable) | [ ] |
 
 ---
@@ -603,7 +607,7 @@ In Step 6, you:
 - Reconfigured ITSM integrations (ServiceNow, Jira, CMDB synchronization)
 - Migrated extensions from EF1 to EF2 and reconfigured cloud integrations
 - Updated all API scripts and meta-monitoring health checks for SaaS
-- Recreated synthetic monitors with appropriate private and public locations
+- Verified or recreated synthetic monitors with appropriate private and public locations
 
 > **Key Takeaway:** Integration is where the migration becomes real for everyone outside the Dynatrace admin team. Developers see deployment events, operations see alerts, and management sees dashboards. Test every channel before declaring Step 6 complete.
 

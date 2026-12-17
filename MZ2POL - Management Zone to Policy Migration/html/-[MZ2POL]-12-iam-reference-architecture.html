@@ -727,7 +727,7 @@ For environments where SVG doesn't render
 </code></pre>
 <p>Run it for one pilot user per persona (§7) before and after each state change in §9. Look for any <code>storage:*:read</code> permission without a condition — that is §3's &quot;one unscoped grant wins&quot;. The guide gives this endpoint as an example request and does not document the response shape, so read what comes back rather than relying on a fixed field.</p>
 <p>Call it with an OAuth client that holds <code>iam:effective-permissions:read</code>. Don't confuse that with <code>platform-management:effective-permissions:resolve</code> in the <em>Standard User</em> policy, which answers only for the calling user — apps use it to decide which actions to show (<strong>IAM-97</strong> § 2.5).</p>
-<p>To check a binding <strong>before</strong> it is applied, the same IAM API has a dry-run form. The 1.332 API changelog lists it, with <code>boundaries</code> and <code>parameters</code> in the request's bindings:</p>
+<p>To check a binding <strong>before</strong> it is applied: the 1.332 API changelog lists a dry-run form under its Cluster API section; it is not in the public Account Management API specification, so confirm your account accepts it before relying on it. Where it does not, bind the boundary to a pilot group holding one test user and read that user with the <code>GET</code> call above. The changelog shows <code>boundaries</code> and <code>parameters</code> in the request's bindings:</p>
 <pre><code class="language-text">POST /iam/resolution/{level-type}/{level-id}/effectivepermissions:dry-run
 </code></pre>
 <p>Use it to settle the §4.2 caveat for your boundary shape before state 1 reaches any real group.</p>

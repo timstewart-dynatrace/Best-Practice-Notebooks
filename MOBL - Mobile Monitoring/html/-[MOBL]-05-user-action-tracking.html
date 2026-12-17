@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-05: User Action Tracking</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>User actions are the foundation of mobile Real User Monitoring (RUM) in Dynatrace. Every tap, swipe, app launch, and custom interaction is captured as a <strong>user action</strong> — a discrete, measurable event that reveals how users interact with your mobile application. This notebook explores how Dynatrace captures these interactions, from auto-detected taps and navigation events to custom actions you instrument yourself. You will also learn about rage tap detection (a key frustration signal) and how to query action data with DQL for performance analysis and optimization.</p>
@@ -265,7 +265,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Custom action</strong></td>
 <td><code>characteristics.has_user_action</code> with <code>characteristics.is_api_reported</code></td>
-<td>Manual instrumentation (<code>enterAction</code>)</td>
+<td>Manual instrumentation (<code>enterAction</code>, RUM Classic; New RUM: <code>createUserAction</code>)</td>
 </tr>
 <tr>
 <td><strong>Rage tap</strong></td>
@@ -364,7 +364,7 @@ For environments where SVG doesn't render
 -->
 <h3>Lifecycle Phases</h3>
 <ol>
-<li><strong>Action Start</strong> — The SDK detects a user interaction (tap, swipe) or the developer calls <code>enterAction()</code>. A timer begins.</li>
+<li><strong>Action Start</strong> — The SDK detects a user interaction (tap, swipe) or the developer calls <code>enterAction()</code> (RUM Classic; <code>createUserAction</code> on the New RUM experience). A timer begins.</li>
 <li><strong>Child Event Association</strong> — Any network requests, web API calls, or errors that occur while the action is open are automatically linked as child events. This gives you full visibility into what happened <em>during</em> the interaction.</li>
 <li><strong>Action End</strong> — The action closes in one of three ways:
 <ul>
@@ -420,6 +420,10 @@ For environments where SVG doesn't render
 <p>Custom user actions let you measure business-critical interactions that are not automatically captured by the SDK. Use them to wrap multi-step processes like checkout flows, search operations, or any logic where you want precise timing and child event association.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-ios-app/customization/oneagent-sdk-for-ios">OneAgent SDK for iOS (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a>, <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a>.</sub></p>
+</blockquote>
+<blockquote>
+<p><strong>New RUM experience:</strong> the Android API reference marks <code>enterAction</code> and <code>DTXAction</code> (including action-scoped <code>reportValue</code> / <code>reportEvent</code> / <code>reportError</code>) <em>&quot;only supported for RUM Classic&quot;</em>. To start an API-triggered user action on the New RUM experience, use <code>Dynatrace.createUserAction(UserActionConfiguration)</code> (Android) or <code>Dynatrace.createUserAction(configuration:)</code> (Swift). The samples below are the RUM Classic calls.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html">Dynatrace class (Android Javadoc)</a> — <em>&quot;Note: This feature is only supported for RUM Classic.&quot;</em>; <a href="https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html">DTXAction (Android Javadoc)</a> — <em>&quot;This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-10-user-actions">User actions — Android (DT docs)</a> — <em>&quot;Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions">User actions — iOS (DT docs)</a> — <em>&quot;Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track.&quot;</em></sub></p>
 </blockquote>
 <h3>iOS (Swift)</h3>
 <pre><code class="language-swift">// iOS (Swift)

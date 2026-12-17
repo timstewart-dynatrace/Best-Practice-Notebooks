@@ -1,6 +1,6 @@
 # K8S-05: Workload Monitoring
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 5 of 14 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 5 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
 
 ## Application-Level Observability in Kubernetes
 Workload monitoring focuses on the application layer: deployments, pods, containers, and the services they provide. This notebook covers monitoring Kubernetes workloads from deployment health to service performance.
@@ -156,7 +156,7 @@ timeseries r = sum(dt.kubernetes.container.restarts), from:-24h,
 |--------|-------------|------------------|
 | **CPU Usage %** | Usage vs. limit | >85% sustained |
 | **Memory Usage %** | Usage vs. limit | >90% |
-| **CPU Throttled** | Time throttled | >10% of time |
+| **CPU Throttled** | Throttled CPU (millicores) | Sustained > 0 |
 | **Memory Working Set** | Active memory | Approaching limit |
 
 ### Pod Lifecycle States
@@ -200,11 +200,13 @@ timeseries {
 ```
 
 ```dql
-// Container CPU throttling - performance impact
-timeseries avgThrottled = avg(dt.containers.cpu.throttled_time), from:-1h, by:{dt.entity.container_group_instance}
-| fieldsAdd avgThrottledValue = arrayAvg(avgThrottled)
-| filter avgThrottledValue > 0
-| sort avgThrottledValue desc
+// Container CPU throttling (millicores) - performance impact
+timeseries t = sum(dt.kubernetes.container.cpu_throttled, rollup: avg), from:-1h,
+  by:{k8s.cluster.name, k8s.namespace.name, k8s.workload.name, k8s.container.name}
+| fieldsAdd avgThrottled = arrayAvg(t)
+| filter avgThrottled > 0
+| fields k8s.cluster.name, k8s.namespace.name, k8s.workload.name, k8s.container.name, avgThrottled
+| sort avgThrottled desc
 | limit 15
 ```
 

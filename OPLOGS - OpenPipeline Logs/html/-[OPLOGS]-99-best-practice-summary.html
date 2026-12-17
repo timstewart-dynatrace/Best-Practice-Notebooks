@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <p>Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.</p>
 <hr />
@@ -288,6 +288,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
+<td>Mask at capture when data must not leave your environment</td>
+<td>Mask with OneAgent, or before Fluent Bit, OpenTelemetry or the log ingest API sends the data, so sensitive values never leave your environment; use OpenPipeline masking at ingest as an additional layer for centralized control across ingest channels</td>
+<td>Recommended</td>
+</tr>
+<tr>
 <td>Mask in the Processing stage, before anything copies the field</td>
 <td>OpenPipeline masking is a DQL processor in the first stage (Processing); records reach Bucket assignment and storage only after it — but a processor placed <em>before</em> the masking processor sees the raw value</td>
 <td>Critical</td>
@@ -351,7 +356,13 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p>Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax doesn't carry over: a bare <code>\d</code> or <code>\b</code> fails to parse, while <code>[\d]</code> matches the letter <code>d</code> and <code>$1</code> is inserted literally, with no error. Test each statement with <code>data record</code> before you save the processor.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data">OpenPipeline processing examples (DT docs)</a> — <em>&quot;You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions.&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;each processor output becomes the input for the next one&quot;</em>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">Processing stage (DT docs)</a> — <em>&quot;OpenPipeline automatically disables DQL processors that are too complex.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/logs/lma-use-cases/methods-of-masking-sensitive-data">methods-of-masking-sensitive-data (DT docs)</a> — <em>&quot;masking at capture, for example with OneAgent, so sensitive values never leave your environment&quot;</em>, <em>&quot;If you send logs using Fluent Bit, OpenTelemetry, or the log ingest API, apply masking before data is sent and use ingest masking as an additional layer for centralized control across ingest channels.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data">OpenPipeline processing examples (DT docs)</a> — <em>&quot;You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;each processor output becomes the input for the next one&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">Processing stage (DT docs)</a> — <em>&quot;OpenPipeline automatically disables DQL processors that are too complex.&quot;</em></sub></li>
+</ul>
 </blockquote>
 <p><a id="dql-query-patterns"></a></p>
 <h2>4. DQL Query Patterns</h2>

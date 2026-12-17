@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-11: Dashboards &amp; Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 11 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Effective mobile monitoring requires more than raw telemetry -- you need dashboards that surface the right KPIs at a glance and alerts that notify the right people when something goes wrong. This notebook covers designing mobile KPI dashboards with tiles for crash-free rate, session volume, and performance trends; setting up crash rate monitoring with timeseries visualizations; tracking app performance metrics across user actions; and configuring alerts using Dynatrace Intelligence anomaly detection and metric events. The goal is to move from reactive troubleshooting to proactive mobile observability.</p>
@@ -277,7 +277,7 @@ For environments where SVG doesn't render
 <p>The following query builds a daily timeseries of mobile sessions and of sessions that contained a crash, read from <code>user.sessions</code> (one record per session, with <code>error.has_crash</code>). Dividing the two gives a session crash rate.</p>
 <pre><code class="language-dql">// Crash rate timeseries (session grain): sessions vs. sessions with a crash
 fetch user.sessions, from:-7d
-| filter dt.rum.application.type == &quot;mobile&quot;
+| join [fetch user.events, from:-7d | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | makeTimeseries {total_sessions = count(default: 0), crash_sessions = countIf(error.has_crash == true, default: 0)}, time:start_time, interval:24h
 </code></pre>
 <h3>Interpreting the Results</h3>
@@ -394,7 +394,7 @@ fetch user.events, from:-24h
 <p>Session volume is the simplest usage signal: how many people are using the app, and when. Sudden drops often point to an outage, a broken release, or a failed store rollout rather than to changing user behaviour.</p>
 <pre><code class="language-dql">// Session volume timeseries (hourly)
 fetch user.sessions, from:-7d
-| filter dt.rum.application.type == &quot;mobile&quot;
+| join [fetch user.events, from:-7d | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | makeTimeseries session_count = count(default: 0), time:start_time, interval:1h
 </code></pre>
 <p>This query counts mobile sessions per hour (one <code>user.sessions</code> record per session) over the past 7 days. Use it as a dashboard tile to spot usage patterns (peak hours, weekday vs weekend) and detect sudden drops that may indicate an outage or broken update.</p>

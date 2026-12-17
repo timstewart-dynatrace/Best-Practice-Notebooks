@@ -1,6 +1,6 @@
 # AUTOM-04: Terraform Provider
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/13/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/16/2026
 
 The Dynatrace Terraform provider enables infrastructure-as-code management of Dynatrace configurations. It integrates with Terraform's ecosystem for state management, planning, and CI/CD integration.
 
@@ -643,7 +643,7 @@ This section is the repo's consolidated Terraform resource catalog, organized by
 
 ### Gen3 Platform Resources — start here
 
-Most Gen3 resources (Workflow, Document, Segment, Davis anomaly detector, Grail bucket, Maintenance below) accept **either** a Platform Token **or** OAuth Client Credentials. **Two categories below are the exception and require OAuth Client Credentials only:** `dynatrace_platform_slo` (`slo` is not a platform-token service) and the IAM resources (the provider states *"Platform tokens can't be used for IAM (Account Management)"*). Grail buckets sit in between — see the note above the examples.
+Most Gen3 resources (Workflow, Document, Segment, Davis anomaly detector, Grail bucket) accept **either** a Platform Token **or** OAuth Client Credentials. Settings 2.0 resources (Maintenance, OpenPipeline) use an API token by default; set `DYNATRACE_HTTP_OAUTH_PREFERENCE=true` to use platform credentials instead. **Two categories below are the exception and require OAuth Client Credentials only:** `dynatrace_platform_slo` (`slo` is not a platform-token service) and the IAM resources (the provider states *"Platform tokens can't be used for IAM (Account Management)"*). Grail buckets sit in between — see the note above the examples.
 
 #### Automation Workflow
 

@@ -1,6 +1,6 @@
 # M2S-04: Step 4 — Prepare: Readiness and Pre-Migration
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 4 of 9 | **Phase:** Upgrade | **Step:** Prepare | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.
 
@@ -264,12 +264,16 @@ Before proceeding, verify SSO works end-to-end:
 
 Create the IAM structure designed in Step 3. At minimum:
 
-| Group | Policy | Purpose |
+| Group | Policy (example: default policies) | Purpose |
 |-------|--------|---------|
-| `migration-admins` | Account admin + Environment admin | Migration team full access |
-| `platform-admins` | Environment admin | Day-to-day administration |
-| `sre-team` | Environment editor | SRE operations access |
-| `viewers` | Environment viewer | Read-only stakeholders |
+| `migration-admins` | Admin User (account level) + account management permissions | Migration team full access |
+| `platform-admins` | Admin User (environment level) | Day-to-day administration |
+| `sre-team` | Pro User | SRE operations access |
+| `viewers` | Standard User | Read-only stakeholders |
+
+Bind a data policy as well — default policies grant feature access; data policies *"control access to data types in Grail"*.
+
+> <sub>**Sources:** [Default policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies) — Admin User: *"Grants administrative access across all Platform Services."*; Pro User: *"Grants advanced permissions to build, deploy, and run fully featured Dynatrace Apps and automated workflows"*; Standard User: *"Grants access to Dynatrace environment and run Dynatrace Apps."*; *"control access to data types in Grail"*.</sub>
 
 > **Note:** These are starting groups. Refine IAM after migration is complete in Step 6 (Integrate). The goal here is to have enough access for migration activities.
 
@@ -621,11 +625,15 @@ The token needs the `auditLogs.read` scope.
 > <sub>**Sources:** [Audit logs API - GET audit log (DT Managed docs)](https://docs.dynatrace.com/managed/dynatrace-api/environment-api/audit-logs/get-log) — *"you need an access token with auditLogs.read scope"*; [Audit logs API (DT Managed docs)](https://docs.dynatrace.com/managed/manage/data-privacy-and-security/configuration/audit-logs-api) — *"Turn on Log all audit-related system events."*; *"Dynatrace retains audit logs for 30 days and automatically deletes them afterwards."*; [Audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail).</sub>
 
 ```dql
-// SaaS target: configuration changes in the last 24 h (Settings audit events)
+// SaaS target: configuration changes in the last 24 h (Settings and document audit events)
 // Do not run this on Managed — Grail and DQL are SaaS-only; use the audit log API shown above there
+// Dashboards and notebooks are provider DOCUMENTS; the record does not say which.
+// DOCUMENT_CREATE is included, but no such record was seen on the validation tenant (30 d, 12/15/2026).
 fetch dt.system.events, from:-24h
-| filter event.kind == "AUDIT_EVENT" and event.provider == "SETTINGS"
-| fields timestamp, event.type, user.id, schema = details.dt.settings.schema_id
+| filter event.kind == "AUDIT_EVENT"
+| filter event.provider == "SETTINGS"
+    or (event.provider == "DOCUMENTS" and in(event.type, {"DOCUMENT_CREATE", "DOCUMENT_UPDATE", "DOCUMENT_DELETE"}))
+| fields timestamp, event.provider, event.type, user.id, schema = details.dt.settings.schema_id
 | sort timestamp desc
 | limit 50
 ```

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice for Dynatrace Kubernetes monitoring and DynaKube configuration extracted from the K8S series (notebooks 01-14). Each practice gives a concrete setting or value to start from, with its priority and category; adjust it to your environment. Use this as a checklist for new deployments and audits of existing environments.</p>
@@ -595,9 +595,9 @@ spec:
 </tr>
 <tr>
 <td>28</td>
-<td>Limit injected technologies when needed</td>
-<td><code>oneagent.dynatrace.com/technologies: &quot;java,nodejs&quot;</code> — <em>&quot;Ignored if the CSI volume is used.&quot;</em> (annotation section <em>&quot;deprecated with Dynatrace Operator version 1.5.0&quot;</em>)</td>
-<td>Optional</td>
+<td>Don't limit injected technologies with <code>oneagent.dynatrace.com/technologies</code></td>
+<td>The feature-flags reference: <em>&quot;Due to a known issue, please refrain from using this feature flag.&quot;</em> (it applies to an application pod or the DynaKube)</td>
+<td>Avoid</td>
 <td>Injection</td>
 </tr>
 <tr>
@@ -616,6 +616,9 @@ spec:
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-feature-flags">DynaKube feature flags (DT docs)</a>.</sub></p>
+</blockquote>
 <p><a id="feature-flags-and-annotations"></a></p>
 <h2>6. Feature Flags and Annotations</h2>
 <table>
@@ -717,7 +720,7 @@ spec:
 <tr>
 <td>41</td>
 <td>Create enrichment rules for <code>team</code>, <code>env</code>, <code>cost-center</code> labels</td>
-<td>Metadata type <code>Label</code>, Source <code>cost-center</code>, Target <code>dt.cost.costcenter</code> (or &quot;enrich directly&quot; for a <code>k8s.namespace.label.&lt;key&gt;</code> field)</td>
+<td>Metadata type <code>Label</code>, Source <code>cost-center</code>, Target <code>dt.cost.costcenter</code> (or a central configuration rule with the Kubernetes tag target for a <code>k8s.namespace.label.&lt;key&gt;</code> field)</td>
 <td>Recommended</td>
 <td>Enrichment</td>
 </tr>
@@ -1237,7 +1240,7 @@ spec:
 <tr>
 <td>92</td>
 <td>Monitor CPU throttling</td>
-<td><code>dt.containers.cpu.throttled_time &gt; 0</code> indicates under-provisioned CPU limits</td>
+<td><code>dt.kubernetes.container.cpu_throttled &gt; 0</code> (millicores) indicates under-provisioned CPU limits</td>
 <td>Recommended</td>
 <td>Workload</td>
 </tr>

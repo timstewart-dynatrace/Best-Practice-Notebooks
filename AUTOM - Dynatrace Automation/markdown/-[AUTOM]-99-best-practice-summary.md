@@ -1,6 +1,6 @@
 # AUTOM-99: Best Practice Summary
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/05/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 This notebook consolidates every actionable best practice from the AUTOM series (notebooks 01-09) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment.
 
@@ -119,7 +119,7 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Scope triggers narrowly | Filter triggers by entity tag (ownership), problem category, severity, and a custom DQL filter — management-zone scoping is classic. Do not trigger on all problems. | Critical |
 | Add retries on external calls | Set the task retry `count` (1–99) and `delay` in **seconds** (1–3600) on HTTP tasks and external integrations — e.g., count 3, delay 30. | Recommended |
 | Route errors to a handler task | Add a handler task whose condition is the upstream task's state (`states: {api_call: ERROR}` / Terraform `conditions { states = { api_call = "ERROR" } }`). Workflows have no `on_error` construct. | Recommended |
-| Validate entity type before remediation | Check the root-cause type (`root_cause.smartscape_entity`) in a JavaScript task before executing remediation (e.g., only restart a `PROCESS`, not a `HOST`). `root_cause.smartscape_entity` carries Smartscape types (`PROCESS`, `HOST`), not classic ones such as `PROCESS_GROUP_INSTANCE`; the deprecated `root_cause_entity_id` still holds classic IDs. | Recommended |
+| Validate entity type before remediation | Check the root-cause type (`root_cause.smartscape_entity`) in a JavaScript task before executing remediation (e.g., only restart a `PROCESS`, not a `HOST`). `root_cause.smartscape_entity` carries Smartscape types (`PROCESS`, `HOST`), not classic ones such as `PROCESS_GROUP_INSTANCE`; the deprecated `root_cause_entity_id` still holds classic IDs. Fall back to the classic `root_cause_entity_id` for process-caused problems, which carry no Smartscape root cause. | Recommended |
 | Debounce flapping alerts | Add delays or deduplication checks for alerts that open/close rapidly. | Recommended |
 | Use manual triggers for testing | Test workflow logic with manual triggers before enabling detected-problem triggers. | Recommended |
 | Log all remediation actions | Ensure every auto-remediation action writes to the Dynatrace audit trail and comments on the originating problem. | Recommended |
@@ -133,7 +133,7 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|----------------|----------|
-| Use environment variables for credentials | Set `DT_URL` and `DT_API_TOKEN` as environment variables. Never pass tokens as function arguments or config literals. | Critical |
+| Use environment variables for credentials | Set `DT_ENVIRONMENT_URL` and `DT_PLATFORM_TOKEN` as environment variables (the names AUTOM-06 uses). Never pass tokens as function arguments or config literals. | Critical |
 | Handle paginated responses | Always iterate through all pages. Check for `nextPageKey` in responses and loop until exhausted. | Critical |
 | Implement rate limiting | Throttle client-side with a rate-limiting decorator/wrapper (AUTOM-06) and back off exponentially on `429`. Dynatrace documents no fixed request rate — the limit depends on load (§2). | Recommended |
 | Use type-safe SDK clients | Use the TypeScript `@dynatrace-sdk/*` clients (e.g., `@dynatrace-sdk/client-query`) in Dynatrace apps and functions. Dynatrace publishes no Python SDK package — Python automation calls the REST APIs directly. | Recommended |
@@ -213,11 +213,11 @@ Use this as a checklist when designing, implementing, or auditing Dynatrace conf
 | Use Case | Use This Tool | Priority |
 |----------|--------------|----------|
 | One-off configuration change | Settings API (direct REST) | Critical |
-| Repeatable config deployments with GitOps | Monaco | Critical |
+| Repeatable config deployments with GitOps | Monaco, or Terraform when the team already runs Terraform (AUTOM-01 § 3) | Critical |
 | Full IaC with state management and drift detection | Terraform | Critical |
 | Event-driven automation and auto-remediation | Dynatrace Workflows | Critical |
 | Custom reporting, complex logic, or integrations | TypeScript `@dynatrace-sdk/*` (apps, functions) or the REST APIs (Python `requests`) — there is no official Python SDK | Critical |
-| Tenant-to-tenant migration | Monaco (download/deploy pattern) | Critical |
+| Tenant-to-tenant migration | Monaco download/deploy, or the Terraform provider's `-export` when the target is a Terraform repo | Critical |
 | Managed-to-SaaS migration | SaaS Upgrade Assistant | Recommended |
 | AI-assisted querying and triage | Dynatrace MCP Server | Optional |
 | Team already uses Terraform for infrastructure | Terraform (extend existing IaC) | Recommended |

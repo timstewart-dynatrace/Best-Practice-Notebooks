@@ -1,6 +1,6 @@
 # M2S-03: Step 3 — Design: Create Target Architecture
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 With discovery and strategy complete, it's time to design the target architecture for your Dynatrace SaaS environment. This step produces the technical blueprints that guide every subsequent migration activity—network connectivity, ActiveGate topology, security controls, and high availability.
 
@@ -447,8 +447,8 @@ Map your existing Managed roles to SaaS IAM policies:
 | Managed Role | SaaS IAM Equivalent | Notes |
 |--------------|---------------------|-------|
 | Cluster administrator | Account administrator | Full account management |
-| Environment administrator | Environment admin policy | Per-environment scope |
-| Monitor user (read-only) | Viewer policy | Read-only access |
+| Environment administrator | Admin User (environment-level binding) | Per-environment scope |
+| Monitor user (read-only) | Standard User + data read policy | Read-only access |
 | Custom roles | Custom IAM policies | Recreate as policy statements |
 
 ### 4.4 TLS and Encryption

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-05: Workload Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 5 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 5 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Application-Level Observability in Kubernetes</h2>
 <p>Workload monitoring focuses on the application layer: deployments, pods, containers, and the services they provide. This notebook covers monitoring Kubernetes workloads from deployment health to service performance.</p>
@@ -403,8 +403,8 @@ timeseries r = sum(dt.kubernetes.container.restarts), from:-24h,
 </tr>
 <tr>
 <td><strong>CPU Throttled</strong></td>
-<td>Time throttled</td>
-<td>&gt;10% of time</td>
+<td>Throttled CPU (millicores)</td>
+<td>Sustained &gt; 0</td>
 </tr>
 <tr>
 <td><strong>Memory Working Set</strong></td>
@@ -476,11 +476,13 @@ timeseries {
 | sort pctOfLimit desc
 | limit 15
 </code></pre>
-<pre><code class="language-dql">// Container CPU throttling - performance impact
-timeseries avgThrottled = avg(dt.containers.cpu.throttled_time), from:-1h, by:{dt.entity.container_group_instance}
-| fieldsAdd avgThrottledValue = arrayAvg(avgThrottled)
-| filter avgThrottledValue &gt; 0
-| sort avgThrottledValue desc
+<pre><code class="language-dql">// Container CPU throttling (millicores) - performance impact
+timeseries t = sum(dt.kubernetes.container.cpu_throttled, rollup: avg), from:-1h,
+  by:{k8s.cluster.name, k8s.namespace.name, k8s.workload.name, k8s.container.name}
+| fieldsAdd avgThrottled = arrayAvg(t)
+| filter avgThrottled &gt; 0
+| fields k8s.cluster.name, k8s.namespace.name, k8s.workload.name, k8s.container.name, avgThrottled
+| sort avgThrottled desc
 | limit 15
 </code></pre>
 <p><a id="service-performance"></a></p>

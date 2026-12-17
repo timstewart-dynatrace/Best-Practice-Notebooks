@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-05: Dynatrace Workflows</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <p>Dynatrace Workflows is a built-in automation engine that enables event-driven actions directly within the platform. Unlike external tools, workflows run inside Dynatrace with full access to observability data.</p>
 <hr />
@@ -550,11 +550,15 @@ export default async function () {
           import { execution } from '@dynatrace-sdk/automation-utils';
           export default async function () {
             const ex = await execution();
-            const rootCause = (ex.event() ?? {})['root_cause.smartscape_entity'] ?? {};
-            if (rootCause.type !== 'PROCESS') {
-              return { skip: true };
+            const ev = ex.event() ?? {};
+            const rc = ev['root_cause.smartscape_entity'] ?? {};
+            const classic = String(ev['root_cause_entity_id'] ?? '');
+            let entityId = rc.type === 'PROCESS' ? rc.id : null;
+            if (!entityId &amp;&amp; classic.startsWith('PROCESS_GROUP_INSTANCE-')) {
+              entityId = 'PROCESS-' + classic.split('-')[1];  // same hex as the Smartscape PROCESS ID
             }
-            return { entityId: rootCause.id, skip: false };
+            if (!entityId) { return { skip: true }; }
+            return { entityId, skip: false };
           }
       predecessors: []
     restart_service:
@@ -622,7 +626,7 @@ export default async function () {
             resource: true
   schemaVersion: 3
 </code></pre>
-<p>This pattern only fits problems whose root cause is a host. On a validation tenant over seven days (10/02/2026), 16 resource-contention problems had a host as root cause, 45 a process group, and 1,477 no root-cause entity at all; for anything but a host the query returns no records, and <code>records[0].avg_cpu</code> would be undefined. The trigger deliberately has no root-cause filter — <em>&quot;A root-cause condition silently drops those problems.&quot;</em> — so the query does the narrowing: it filters on the root-cause host, returns no records for any other root cause or none, and the <code>length &gt; 0</code> guard then skips the scale call. A <code>PROCESS</code> root cause in the restart pattern carries a Smartscape ID (<code>PROCESS-…</code>), not the classic <code>PROCESS_GROUP_INSTANCE-…</code>, so point the runbook at that ID. (<a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide — alerting and notifications (DT docs)</a>)</p>
+<p>This pattern only fits problems whose root cause is a host. On a validation tenant over seven days (10/02/2026), 16 resource-contention problems had a host as root cause, 45 a process group, and 1,477 no root-cause entity at all; for anything but a host the query returns no records, and <code>records[0].avg_cpu</code> would be undefined. The trigger deliberately has no root-cause filter — <em>&quot;A root-cause condition silently drops those problems.&quot;</em> — so the query does the narrowing: it filters on the root-cause host, returns no records for any other root cause or none, and the <code>length &gt; 0</code> guard then skips the scale call. A <code>PROCESS</code> root cause in the restart pattern carries a Smartscape ID (<code>PROCESS-…</code>), not the classic <code>PROCESS_GROUP_INSTANCE-…</code>, so point the runbook at that ID. Problems caused by a process can carry only the deprecated <code>root_cause_entity_id</code> (<code>PROCESS_GROUP_INSTANCE-…</code>); the guard falls back to it. (<a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide — alerting and notifications (DT docs)</a>)</p>
 <blockquote>
 <p>A bare <code>timeseries avg(dt.host.cpu.usage) | filter dt.entity.host == …</code> fails with <code>FIELD_DOES_NOT_EXIST</code>: without <code>by:{dt.entity.host}</code> the series carries no host dimension to filter on. Filter inside <code>timeseries</code> (as above) or add the <code>by:</code> clause. Compare <code>dt.smartscape.host</code> through <code>toSmartscapeId(…)</code>: a <code>smartscape_id</code> never equals a plain string.</p>
 </blockquote>

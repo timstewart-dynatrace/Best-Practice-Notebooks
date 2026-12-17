@@ -1,6 +1,6 @@
 # WEBRUM-99: Best Practice Summary
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/13/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -39,8 +39,8 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 |---|---|---|---|---|
 | 1 | Use automatic injection | Injection method: **Automatic** (OneAgent modifies HTML responses at the web server) | Critical | WEBRUM-01 |
 | 2 | Filter out bots from all RUM queries | Always apply `filter dt.rum.user_type == "real_user"` in every DQL query against `user.sessions` | Critical | WEBRUM-01 |
-| 3 | Use manual injection for CDN/static-hosted apps | Add RUM `<script>` tag to `<head>` before all other scripts when no server-side OneAgent exists | Recommended | WEBRUM-02 |
-| 4 | Use agentless RUM only as last resort | Select agentless monitoring only when OneAgent cannot be deployed at all | Optional | WEBRUM-02 |
+| 3 | Use agentless monitoring for CDN/static-hosted apps | Copy the agentless RUM JavaScript tag into the app's `<head>` when no server-side OneAgent exists | Recommended | WEBRUM-02 |
+| 4 | Use manual insertion only for pages of an auto-injected application | Place the RUM tag yourself only in pages of an application OneAgent already monitors | Optional | WEBRUM-02 |
 | 5 | Set session timeout to 30 minutes | Keep the default 30-minute inactivity timeout for session boundaries | Recommended | WEBRUM-01 |
 | 6 | Enable Fetch API monitoring | Application settings → **Capturing > Async web requests and SPAs > Generic support > Capture fetch() requests**: **Enabled** | Critical | WEBRUM-02 |
 | 7 | Deploy RUM + Synthetic together | Use synthetic for availability SLAs and baselines; use RUM for real user experience | Critical | WEBRUM-01, WEBRUM-08 |
@@ -121,7 +121,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
-| 49 | Set Session Replay default masking to "Mask user input" | Application settings → **General settings > Data privacy > Session Replay > Content masking preferences**: **Mask user input** | Critical | WEBRUM-07 |
+| 49 | Use the Allow list masking option | Application settings → **General settings > Data privacy > Session Replay > Content masking preferences**: **Allow list** (Dynatrace's recommendation for most applications; *Mask user input* is the default) | Critical | WEBRUM-07 |
 | 50 | Mask elements holding sensitive data with `data-dtrum-mask` | Add `data-dtrum-mask` to any element holding sensitive data (SSN, CC, health info) | Critical | WEBRUM-07 |
 | 51 | Add CSS masking rules for all form inputs with sensitive data | Application settings → **General settings > Data privacy > Session Replay > Content masking preferences**, *Allow list* or *Block list*: add selectors like `.credit-card-form input`, `[data-sensitive]` | Critical | WEBRUM-07 |
 | 52 | Set replay sampling rate based on traffic volume | High-traffic production: **1-5%**; internal apps: **10-25%**; pre-prod: **50-100%** | Recommended | WEBRUM-07 |

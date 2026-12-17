@@ -1,6 +1,6 @@
 # MOBL-10: DQL for Mobile Analytics
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -64,11 +64,11 @@ The following table maps each mobile data type to its Grail location and the DQL
 | Network requests | `user.events` | `filter characteristics.has_request` (`url.full`, `http.request.method`, `http.response.status_code`) |
 | Custom business events (`sendBizEvent`) | `bizevents` | `fetch bizevents \| filter event.type == "<your type>"` |
 
-On `user.events`, `in(dt.rum.agent.type, {"android", "ios"})` selects mobile events: `dt.rum.agent.type` names the agent that sent the event (`android` and `ios` for OneAgent for Mobile, `javascript` for RUM JavaScript). The crash, ANR and app-start characteristics are set only by OneAgent for Mobile. The `user.sessions` queries still filter on `dt.rum.application.type == "mobile"`, because the session model documents no agent-type field (note below).
+On `user.events`, `in(dt.rum.agent.type, {"android", "ios"})` selects mobile events: `dt.rum.agent.type` names the agent that sent the event (`android` and `ios` for OneAgent for Mobile, `javascript` for RUM JavaScript). The crash, ANR and app-start characteristics are set only by OneAgent for Mobile. The `user.sessions` queries select mobile sessions with a join on `dt.rum.session.id` to mobile `user.events`, because the session model documents no agent-type field (note below).
 
 > **The mobile filter (updated 11/11/2026).** SaaS 1.344 recommends *"to stop using legacy fields like dt.entity.application , dt.rum.application.entity , dt.rum.application.entities , and dt.rum.application.type in queries, dashboards, segments, and integrations"*. The `user.events` queries in this series therefore filter on `dt.rum.agent.type`, the field the legacy one is derived from: the session model describes `dt.rum.application.type` as *"The application type determined based on dt.rum.agent.type."* The user-event model allows only `android`, `ios` and `javascript` as agent types, so events from Flutter and React Native apps, which add `dt.rum.event.source.type`, also carry `android` or `ios`.
 >
-> `user.sessions` has no replacement yet: its documented model lists `dt.rum.application.type` but no `dt.rum.agent.type` and no `frontend.*` field, so the session-level queries keep the legacy filter. On the validation tenant (11/11/2026) `dt.rum.agent.type` was set on every RUM JavaScript event, while `dt.rum.application.type` was empty on every `user.events` and `user.sessions` record. Before you rely on a session-level query, check that the field is populated in your environment: `fetch user.sessions, from:-24h | summarize n = count(), by:{dt.rum.application.type}`. If it is empty, count sessions from `user.events` with `countDistinct(dt.rum.session.id)` under the agent-type filter.
+> `user.sessions` has no agent-type field: its documented model lists `dt.rum.application.type` but no `dt.rum.agent.type` and no `frontend.*` field. On the validation tenant `dt.rum.application.type` was empty on every `user.sessions` record (11/11/2026 and 12/15/2026). The session-level queries therefore keep the session grain and select mobile sessions with a join on `dt.rum.session.id` (dictionary stability `stable`, read 12/15/2026; set on both session and event records on the validation tenant): `| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}`, with the inner window matching the outer one. A session whose events fall outside the window is missed, and the join adds a `user.events` scan. On the validation tenant the join returned sessions with `javascript` as a control; it has not been run on mobile data, so check the result against your session counts before you rely on it.
 
 > <sub>**Sources:** [What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344), [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"dt.rum.agent.type MUST be one of the following:"* (`android`, `ios`, `javascript`), [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions) — *"The application type determined based on dt.rum.agent.type."*, re-read 11/11/2026. **Dictionary:** `dt.rum.agent.type` (`experimental`), `dt.rum.application.type` (`experimental`, on the `rum.user_session` model only), read 11/11/2026. **Derived:** that Flutter and React Native events carry `android` or `ios` follows from the closed list of agent values.</sub>
 
@@ -104,8 +104,10 @@ smartscapeNodes "FRONTEND"
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == "mobile"
 // (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
-// reached your tenant. The classic table below still works and remains a real fallback.
-// FALLBACK (classic surface -- still functional):
+// reached your tenant.
+// Classic fallback: lists only apps whose entity lifetime overlaps the query window
+// (default 2 h); add a wide from: and expect inactive apps to be missing. Use it to
+// resolve a known app, not as an inventory.
 // fetch dt.entity.mobile_application, from:-30d   // classic tables need a window (default: last 2 h)
 // | fields entity.name, id, lifetime, tags
 // | sort entity.name asc
@@ -211,7 +213,7 @@ Understanding the device and OS landscape of your user base is critical for prio
 ```dql
 // OS version distribution
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | summarize session_count = count(), by:{os.name, os.version}
 | sort session_count desc
 | limit 20
@@ -224,7 +226,7 @@ The next query drills into the physical device landscape:
 ```dql
 // Top device models by session count
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | filter isNotNull(device.model.identifier)
 | summarize session_count = count(), by:{device.manufacturer, device.model.identifier}
 | sort session_count desc
@@ -244,7 +246,7 @@ Geographic distribution of mobile sessions helps you understand where your users
 ```dql
 // Geographic distribution of mobile sessions
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | summarize {session_count = count(), action_count = sum(user_action_count)}, by:{geo.country.iso_code}
 | sort session_count desc
 | limit 20
@@ -267,7 +269,7 @@ This query calculates the **crash rate percentage** for each app version and OS 
 ```dql
 // Crash rate by app version -- useful for release monitoring (session grain)
 fetch user.sessions, from:-7d
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-7d | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | summarize {total_sessions = count(), crash_sessions = countIf(error.has_crash == true)}, by:{app.short_version, os.name}
 | fieldsAdd crash_rate_pct = toDouble(crash_sessions) / toDouble(total_sessions) * 100.0
 | sort crash_rate_pct desc
@@ -306,7 +308,7 @@ This notebook provided 8 production-ready DQL queries covering the full spectrum
 | Reusable Templates | Release monitoring | Crash rate by app version for release gates |
 
 **Key patterns to remember:**
-- Filter `user.events` on `in(dt.rum.agent.type, {"android", "ios"})` (and `user.sessions` on `dt.rum.application.type == "mobile"`, after checking it is populated), and select event types with `characteristics.has_*`
+- Filter `user.events` on `in(dt.rum.agent.type, {"android", "ios"})` (and select mobile `user.sessions` by joining on `dt.rum.session.id` to those events), and select event types with `characteristics.has_*`
 - Count sessions with `count()` on `user.sessions` (one record per session), or `countDistinct(dt.rum.session.id)` on `user.events`
 - Use `countIf(error.has_crash == true)` on `user.sessions` for crashed sessions
 - Add `isNotNull()` filters before grouping on optional fields like `app.short_version` or `device.model.identifier`

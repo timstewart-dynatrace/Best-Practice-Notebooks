@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-04: Step 4 — Prepare: Readiness and Pre-Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Prepare | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <p>With the target architecture designed, it is time to prepare everything needed for migration execution. This step ensures your SaaS tenant is provisioned, identity is configured, ActiveGates are deployed in parallel, and rollback procedures are tested—so that when you flip the switch in Step 5, there are no surprises.</p>
 <blockquote>
@@ -676,33 +676,37 @@ curl -s &quot;https://{tenant-id}.live.dynatrace.com/api/v1/time&quot; \
 <thead>
 <tr>
 <th>Group</th>
-<th>Policy</th>
+<th>Policy (example: default policies)</th>
 <th>Purpose</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>migration-admins</code></td>
-<td>Account admin + Environment admin</td>
+<td>Admin User (account level) + account management permissions</td>
 <td>Migration team full access</td>
 </tr>
 <tr>
 <td><code>platform-admins</code></td>
-<td>Environment admin</td>
+<td>Admin User (environment level)</td>
 <td>Day-to-day administration</td>
 </tr>
 <tr>
 <td><code>sre-team</code></td>
-<td>Environment editor</td>
+<td>Pro User</td>
 <td>SRE operations access</td>
 </tr>
 <tr>
 <td><code>viewers</code></td>
-<td>Environment viewer</td>
+<td>Standard User</td>
 <td>Read-only stakeholders</td>
 </tr>
 </tbody>
 </table>
+<p>Bind a data policy as well — default policies grant feature access; data policies <em>&quot;control access to data types in Grail&quot;</em>.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/default-policies">Default policies (DT docs)</a> — Admin User: <em>&quot;Grants administrative access across all Platform Services.&quot;</em>; Pro User: <em>&quot;Grants advanced permissions to build, deploy, and run fully featured Dynatrace Apps and automated workflows&quot;</em>; Standard User: <em>&quot;Grants access to Dynatrace environment and run Dynatrace Apps.&quot;</em>; <em>&quot;control access to data types in Grail&quot;</em>.</sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Note:</strong> These are starting groups. Refine IAM after migration is complete in Step 6 (Integrate). The goal here is to have enough access for migration activities.</p>
 </blockquote>
@@ -1262,11 +1266,15 @@ curl -s -G &quot;https://{managed}/e/{env-id}/api/v2/auditlogs&quot; \
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/managed/dynatrace-api/environment-api/audit-logs/get-log">Audit logs API - GET audit log (DT Managed docs)</a> — <em>&quot;you need an access token with auditLogs.read scope&quot;</em>; <a href="https://docs.dynatrace.com/managed/manage/data-privacy-and-security/configuration/audit-logs-api">Audit logs API (DT Managed docs)</a> — <em>&quot;Turn on Log all audit-related system events.&quot;</em>; <em>&quot;Dynatrace retains audit logs for 30 days and automatically deletes them afterwards.&quot;</em>; <a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/configuration/audit-logs-grail">Audit logs (DT docs)</a>.</sub></p>
 </blockquote>
-<pre><code class="language-dql">// SaaS target: configuration changes in the last 24 h (Settings audit events)
+<pre><code class="language-dql">// SaaS target: configuration changes in the last 24 h (Settings and document audit events)
 // Do not run this on Managed — Grail and DQL are SaaS-only; use the audit log API shown above there
+// Dashboards and notebooks are provider DOCUMENTS; the record does not say which.
+// DOCUMENT_CREATE is included, but no such record was seen on the validation tenant (30 d, 12/15/2026).
 fetch dt.system.events, from:-24h
-| filter event.kind == &quot;AUDIT_EVENT&quot; and event.provider == &quot;SETTINGS&quot;
-| fields timestamp, event.type, user.id, schema = details.dt.settings.schema_id
+| filter event.kind == &quot;AUDIT_EVENT&quot;
+| filter event.provider == &quot;SETTINGS&quot;
+    or (event.provider == &quot;DOCUMENTS&quot; and in(event.type, {&quot;DOCUMENT_CREATE&quot;, &quot;DOCUMENT_UPDATE&quot;, &quot;DOCUMENT_DELETE&quot;}))
+| fields timestamp, event.provider, event.type, user.id, schema = details.dt.settings.schema_id
 | sort timestamp desc
 | limit 50
 </code></pre>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-02: DynaKube Operator Deployment</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Installing and Configuring the Dynatrace Operator</h2>
 <p>The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and deployment modes for different use cases.</p>
@@ -813,7 +813,7 @@ kubectl -n dynatrace get dynakube -w
 </tr>
 <tr>
 <td><code>oneagent.dynatrace.com/technologies: &quot;java,nodejs&quot;</code></td>
-<td>Limit the code modules downloaded — <em>&quot;Ignored if the CSI volume is used.&quot;</em> (the page marks this annotation section <em>&quot;deprecated with Dynatrace Operator version 1.5.0&quot;</em>)</td>
+<td>Limit the code modules downloaded — <em>&quot;Ignored if the CSI volume is used.&quot;</em> (the page marks this annotation section <em>&quot;deprecated with Dynatrace Operator version 1.5.0&quot;</em>). The feature-flags reference now says <em>&quot;Due to a known issue, please refrain from using this feature flag.&quot;</em></td>
 </tr>
 </tbody>
 </table>

@@ -242,6 +242,10 @@ The Dynatrace Gradle plugin automatically instruments the following interactions
 
 Manual actions are still the right tool when one **business step** spans several interactions or asynchronous work -- a checkout, a search that fans out, a multi-screen form. Use `Dynatrace.enterAction()` and `action.leaveAction()` around the whole step:
 
+> **New RUM experience:** the Android API reference marks `enterAction` and `DTXAction` (including action-scoped `reportValue` / `reportEvent` / `reportError`) *"only supported for RUM Classic"*. To start an API-triggered user action on the New RUM experience, use `Dynatrace.createUserAction(UserActionConfiguration)` (Android) or `Dynatrace.createUserAction(configuration:)` (Swift). The samples below are the RUM Classic calls.
+>
+> <sub>**Sources:** [Dynatrace class (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/Dynatrace.html) — *"Note: This feature is only supported for RUM Classic."*; [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"This interface provides functionality to create (child) actions, report events/values/errors and tracing web requests in RUM Classic."*; [User actions — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-10-user-actions) — *"Pass a UserActionConfiguration with a custom name that describes the workflow you are tracking."*; [User actions — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-10-user-actions) — *"Pass a DTXUserActionConfiguration with a custom name that describes the workflow you track."*</sub>
+
 ```kotlin
 import com.dynatrace.android.agent.Dynatrace
 
@@ -373,8 +377,10 @@ smartscapeNodes "FRONTEND"
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == "mobile"
 // (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
-// reached your tenant. The classic table below still works and remains a real fallback.
-// FALLBACK (classic surface -- still functional):
+// reached your tenant.
+// Classic fallback: lists only apps whose entity lifetime overlaps the query window
+// (default 2 h); add a wide from: and expect inactive apps to be missing. Use it to
+// resolve a known app, not as an inventory.
 // fetch dt.entity.mobile_application
 // | filter contains(toString(entity.name), "Android") or contains(toString(tags), "Android")
 // | fields entity.name, id, tags
@@ -398,7 +404,7 @@ fetch user.events, from:-1h
 This query shows the most frequent user actions reported from Android devices in the last hour. Look for:
 
 - **Load actions** from Activity lifecycle (auto-instrumented)
-- **Tap actions** from button clicks or Compose `enterAction()` calls
+- **Tap actions** from button clicks or Compose `enterAction()` calls (RUM Classic)
 - **Custom actions** from your manual instrumentation
 
 Finally, verify the full range of event types being captured:

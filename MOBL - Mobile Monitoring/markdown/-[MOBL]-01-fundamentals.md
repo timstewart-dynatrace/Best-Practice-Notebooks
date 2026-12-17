@@ -167,7 +167,7 @@ Dynatrace models mobile monitoring data using specific entity types and data obj
 | Network Request | `user.events` with `characteristics.has_request` | HTTP request initiated by the mobile app |
 | Crash | `user.events` with `characteristics.has_crash` (ANR: `characteristics.has_anr`) | Native crash, ANR, or unhandled exception |
 
-> **Note:** Mobile user actions, requests, crashes and ANRs are stored as events in the Grail `user.events` store, and sessions in `user.sessions` -- not as traditional entities, and **not** as business events. On `user.events`, `in(dt.rum.agent.type, {"android", "ios"})` separates mobile from web events; `user.sessions` still needs the legacy `dt.rum.application.type == "mobile"` (MOBL-10 §1 explains why, and what to check first). The mobile application entity represents the configured app itself.
+> **Note:** Mobile user actions, requests, crashes and ANRs are stored as events in the Grail `user.events` store, and sessions in `user.sessions` -- not as traditional entities, and **not** as business events. On `user.events`, `in(dt.rum.agent.type, {"android", "ios"})` separates mobile from web events; `user.sessions` has no agent-type field, so session queries keep the session grain and select mobile sessions by joining on `dt.rum.session.id` to mobile `user.events` (MOBL-10 §1 explains why). The mobile application entity represents the configured app itself.
 
 > **Correction (09/28/2026).** Earlier revisions of this table said actions, sessions and requests are business events (`bizevents`). That data model does not exist; see MOBL-10 §1 for the mapping and the semantic-dictionary evidence.
 
@@ -177,9 +177,9 @@ Dynatrace models mobile monitoring data using specific entity types and data obj
 
 Two surfaces answer this question, and **Smartscape is now the preferred one**. SaaS 1.344 (**staged tenant rollout from 07/29/2026**) migrated the Digital Experience apps — Experience Vitals, Users & Sessions, Error Inspector, Synthetic — so that their queries and filters "primarily use `dt.smartscape.*` entities, instead of `dt.entity.*` and `dt.rum.application.*`". Verify 1.344 has reached your tenant before relying on the UI change; the `FRONTEND` node type itself is queryable via DQL independently of it.
 
-The classic `fetch dt.entity.mobile_application` table **still exists and still returns rows** — unlike some deprecated entity types, this one has not gone hollow. It remains a genuine fallback for tenants awaiting 1.344 and for saved queries still in circulation.
+The classic `fetch dt.entity.mobile_application` table still exists, but returns only apps whose lifetime overlaps the query window (*"The lifetime of an entity needs to overlap with the query timeframe for the entity to be included in the query."* — [Querying monitored entities (DT docs)](https://docs.dynatrace.com/docs/platform/grail/querying-monitored-entities)), so it is not a complete inventory. It remains a genuine fallback for tenants awaiting 1.344 and for saved queries still in circulation.
 
-The following query lists all configured mobile applications in your environment:
+The Smartscape query below lists all configured mobile applications in your environment:
 
 ```dql
 // List all configured mobile applications
@@ -191,7 +191,9 @@ smartscapeNodes "FRONTEND"
 | fields name, id, id_classic, tags
 | sort name asc
 
-// FALLBACK (classic surface — still functional, keep while SaaS 1.344 rolls out):
+// Classic fallback: lists only apps whose entity lifetime overlaps the query window
+// (default 2 h); add a wide from: and expect inactive apps to be missing. Use it to
+// resolve a known app, not as an inventory.
 // fetch dt.entity.mobile_application
 // | fields entity.name, id, tags
 // | sort entity.name asc
@@ -238,7 +240,9 @@ smartscapeNodes "FRONTEND"
 | summarize app_count = count(), by:{name}
 | sort app_count desc
 
-// FALLBACK (classic surface — still functional):
+// Classic fallback: lists only apps whose entity lifetime overlaps the query window
+// (default 2 h); add a wide from: and expect inactive apps to be missing. Use it to
+// resolve a known app, not as an inventory.
 // fetch dt.entity.mobile_application
 // | summarize app_count = count(), by:{entity.name}
 // | sort app_count desc
@@ -327,7 +331,9 @@ smartscapeNodes "FRONTEND"
 | sort name asc
 | limit 20
 
-// FALLBACK (classic surface — still functional):
+// Classic fallback: lists only apps whose entity lifetime overlaps the query window
+// (default 2 h); add a wide from: and expect inactive apps to be missing. Use it to
+// resolve a known app, not as an inventory.
 // fetch dt.entity.mobile_application
 // | fields entity.name, id, lifetime, tags
 // | sort entity.name asc
@@ -343,7 +349,7 @@ In this notebook, you learned:
 - **What mobile RUM is** and the key metrics it captures (app launch time, crash rate, user actions per session, network error rate)
 - **Mobile monitoring architecture** -- how the SDK, beacon endpoint, cluster, and Grail work together
 - **Supported platforms** -- iOS, Android, Flutter, React Native, Cordova, and .NET MAUI (Xamarin is past end of support)
-- **Mobile entity types** -- the `FRONTEND` Smartscape node filtered on `frontend.type == "mobile"` (preferred), or classic `dt.entity.mobile_application` (still functional) -- **never** `dt.entity.device_application`, which does not exist -- plus `user.events` / `user.sessions` for actions, sessions, requests, and crashes
+- **Mobile entity types** -- the `FRONTEND` Smartscape node filtered on `frontend.type == "mobile"` (preferred), or classic `dt.entity.mobile_application` (lists only apps active in the query window, not a complete inventory) -- **never** `dt.entity.device_application`, which does not exist -- plus `user.events` / `user.sessions` for actions, sessions, requests, and crashes
 - **Why mobile and web share one node type** -- Smartscape collapsed both classic application entities into `FRONTEND`, discriminated by `frontend.type`, with `id_classic` bridging back to classic ids
 - **Beacon data flow** -- batching, offline buffering, compression, and session correlation
 - **Mobile vs Web RUM differences** -- entity types, instrumentation methods, offline capability, and platform-specific considerations

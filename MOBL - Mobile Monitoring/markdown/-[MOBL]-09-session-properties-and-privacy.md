@@ -1,6 +1,6 @@
 # MOBL-09: Session Properties & Data Privacy
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -40,7 +40,7 @@ This notebook covers how to enrich mobile sessions with custom session propertie
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Component | Description |
 |-----------|-------------|
-| Mobile SDK | Reports custom key-value pairs via reportValue() API |
+| Mobile SDK | Reports custom key-value pairs via reportValue() (RUM Classic) or sendSessionPropertyEvent() (New RUM experience) |
 | Session Context | Properties are attached to the user session and sent with beacons |
 | Server-Side Rules | Additional properties can be extracted from request attributes |
 | Grail Storage | Properties are stored alongside session data for DQL querying |
@@ -63,6 +63,10 @@ The Android SDK documents `int`, `long`, `double` and `string` values; report a 
 ### Setting Properties from the SDK
 
 > **Latest RUM (Experience Vitals frontends): allow each property first.** *"To prevent unconfigured properties from being dropped during ingest, you must allow each property."* **Experience Vitals > Overview > Mobile** → frontend → **Settings** → **Capture properties** → **Allowed API-reported properties** → **New property**. *"You can allow up to 200 API-reported properties per frontend."*
+
+> **New RUM experience:** action-scoped `reportValue` is RUM Classic only (Android API reference). Send session properties with `Dynatrace.sendSessionPropertyEvent(...)`. Each key needs the `session_properties.` prefix and must be allowed in Dynatrace first. The samples below are the RUM Classic calls.
+>
+> <sub>**Sources:** [DTXAction (Android Javadoc)](https://docs.dynatrace.com/javadoc/oneagent/android/agent/com/dynatrace/android/agent/DTXAction.html) — *"Note: This feature is only supported for RUM Classic."*; [User and session — Android (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-09-user-and-session) — *"Before you can send session properties from your application, you must first allow each property key in Dynatrace."*; [User and session — iOS (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-09-user-and-session) — *"Keys must be prefixed with session_properties."*</sub>
 
 Properties can be reported at any point during a session, and are sent with the next beacon.
 
@@ -369,7 +373,7 @@ Session properties, geolocation, device metadata, and operating system informati
 ```dql
 // Sessions by country (geolocation) -- one user.sessions record per session
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | summarize session_count = count(), by:{geo.country.iso_code}
 | sort session_count desc
 | limit 20
@@ -380,7 +384,7 @@ fetch user.sessions, from:-24h
 ```dql
 // Sessions by device manufacturer
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | filter isNotNull(device.manufacturer)
 | summarize session_count = count(), by:{device.manufacturer}
 | sort session_count desc
@@ -392,7 +396,7 @@ fetch user.sessions, from:-24h
 ```dql
 // Sessions by operating system
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | summarize session_count = count(), by:{os.name, os.version}
 | sort session_count desc
 | limit 20
@@ -403,7 +407,7 @@ fetch user.sessions, from:-24h
 ```dql
 // Sessions by app version
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | filter isNotNull(app.short_version)
 | summarize session_count = count(), by:{app.short_version, os.name}
 | sort session_count desc
@@ -414,23 +418,23 @@ fetch user.sessions, from:-24h
 
 ## 7. Data Retention
 
-Dynatrace Grail stores mobile RUM data in built-in buckets whose retention you cannot currently change. Understanding data retention is critical for both performance analysis and privacy compliance.
+Dynatrace Grail stores mobile RUM data in built-in buckets by default. Understanding data retention is critical for both performance analysis and privacy compliance.
 
 ### Default Retention Periods
 
 | Data Type | Default Retention | Configurable |
 |-----------|-------------------|-------------|
-| User events and sessions (`user.events`, `user.sessions` — actions, crashes, errors, requests) | 35 days | No — built-in RUM buckets |
-| Mobile session replay (`default_mobile_user_replays`) | 35 days | No — built-in RUM bucket |
+| User events and sessions (`user.events`, `user.sessions` — actions, crashes, errors, requests) | 35 days | Built-in bucket: no; preview / custom buckets: see § 7 |
+| Mobile session replay (`default_mobile_user_replays`) | 35 days | Built-in bucket: no; preview / custom buckets: see § 7 |
 | Business events your app sends (`bizevents`) | 35 days | Yes, per bucket |
 | Metrics (aggregated performance data, `default_metrics`) | 15 months | Longer retention depends on your subscription (ORGNZ series) |
 | Entities (mobile app configurations) | Lifetime of entity | N/A |
 
-### RUM Retention Is Not Configurable Today
+### RUM Retention Today
 
-Dynatrace: *"Grail stores RUM data across seven built-in buckets. All buckets have a 35-day retention period by default"*, and *"You cannot currently modify these buckets or create custom RUM buckets."* Extended retention for RUM data is in preview ([RUM data access controls (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-04-observability-data-settings/rum-data-access-controls)). So a bucket cannot shorten or lengthen mobile session, event or replay retention, and RUM data cannot be routed into custom buckets.
+Mobile RUM data lands in built-in buckets (`default_user_events`, `default_user_sessions`, `default_mobile_user_replays`) with 35-day retention, and built-in buckets can't be modified ([Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data)). Extending their retention is in preview: *"You can extend the bucket retention period after you join the preview program"*. The [RUM permissions (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/permissions) page also describes user events and sessions stored in custom buckets, and [Manage buckets for RUM (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/manage-rum-buckets) describes how to *"create custom buckets and assign relevant RUM data to them"*; check those pages and your tenant before relying on a custom RUM bucket, because the Storage Management page does not yet list RUM tables among custom-bucket types.
 
-A dedicated bucket applies only to data you can route, such as business events your app sends:
+A dedicated bucket applies to data you can route, such as business events your app sends:
 
 1. **Create a dedicated bucket** -- Create a Grail bucket for those business events with the desired retention period
 2. **Configure OpenPipeline** -- Route the business events to the dedicated bucket using OpenPipeline processing rules
@@ -443,9 +447,9 @@ A dedicated bucket applies only to data you can route, such as business events y
 | **Right to erasure** | Use Grail record deletion for RUM data (and a Sensitive Data Center deletion request for personal data in logs) for individual user requests; do not rely solely on retention expiry |
 | **Regulatory audit** | Ensure retention periods are documented in your data processing records |
 | **Cross-border data** | Verify that Grail storage regions comply with data residency requirements |
-| **Session replay** | Replay retention is fixed at 35 days today, so limit what is captured instead — masking and replay sampling (MOBL-08) |
+| **Session replay** | Replay retention is 35 days by default in a built-in bucket, so limit what is captured instead — masking and replay sampling (MOBL-08) |
 
-> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — built-in bucket table: `default_metrics` metrics 15 months.</sub>
+> <sub>**Sources:** [Organize data (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data) — built-in bucket table: `default_metrics` metrics 15 months; `default_user_events`, `default_user_sessions`, `default_mobile_user_replays` 35 days; *"You can extend the bucket retention period after you join the preview program"*; *"you can create custom buckets for events, security events, bizevents, logs, spans and metrics"*. [RUM permissions (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/permissions) — *"suppose you want to allow specific users to query user events and sessions stored in custom buckets"*. [Manage buckets for RUM (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/manage-rum-buckets) — *"Create custom buckets and assign relevant RUM data to them."*</sub>
 
 ---
 
@@ -453,13 +457,13 @@ A dedicated bucket applies only to data you can route, such as business events y
 
 In this notebook, you learned:
 
-- **Custom session properties** -- how to enrich mobile sessions with key-value pairs using `reportValue()` on a user action
+- **Custom session properties** -- how to enrich mobile sessions with key-value pairs using `reportValue()` on a user action (RUM Classic) or `sendSessionPropertyEvent` (New RUM experience)
 - **User tagging** -- how `identifyUser()` associates sessions with a user identity, and why opaque IDs are preferred over PII
 - **Data collection levels** -- the three levels (Off, Performance, User Behavior) and what telemetry each controls
 - **Opt-in mode** -- how `DTXUserOptIn` / `userOptIn` keeps OneAgent from collecting until the app applies the user's consent
 - **GDPR and CCPA compliance** -- regulation requirements mapped to Dynatrace features, including Sensitive Data Center deletion requests and Grail record deletion
 - **Querying session properties** -- DQL patterns for segmenting sessions by country, device, OS, and app version
-- **Data retention** -- built-in 35-day RUM buckets (not currently configurable) and their privacy implications
+- **Data retention** -- built-in 35-day RUM buckets (extension in preview) and their privacy implications
 
 ---
 

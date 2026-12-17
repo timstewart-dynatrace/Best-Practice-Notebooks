@@ -50,7 +50,7 @@ Practical impact for WEBRUM authors:
 Dynatrace captures real user experience through a **JavaScript agent** that is automatically injected into web pages by OneAgent. The injection process works as follows:
 
 1. **OneAgent instruments the web server** — When a browser requests a page, OneAgent on the server-side injects a small JavaScript snippet into the HTML response.
-2. **The JavaScript agent loads** — The injected snippet bootstraps the full RUM JavaScript agent from the Dynatrace CDN or your ActiveGate.
+2. **The JavaScript agent loads** — The snippet loads the RUM JavaScript from your web or application server (automatic injection) or from the Dynatrace CDN (agentless).
 3. **Browser events are captured** — The agent hooks into browser APIs (Performance API, Navigation Timing, Resource Timing, PerformanceObserver) to capture timing data, user interactions, and errors.
 4. **Data is sent to Dynatrace** — Captured data is batched and sent as beacons to the Dynatrace cluster via the beacon endpoint.
 5. **Data lands in Grail** — Sessions, actions, and errors are stored as structured records queryable via DQL.
@@ -60,12 +60,12 @@ Dynatrace captures real user experience through a **JavaScript agent** that is a
 | Method | How It Works | Best For |
 |--------|-------------|----------|
 | **Automatic injection** | OneAgent modifies HTML responses at the web server | Traditional server-rendered apps |
-| **Manual injection** | Developer adds the RUM script tag manually | CDN-hosted content, SPAs with no server-side agent |
-| **Agentless RUM** | JavaScript tag added without full OneAgent | Environments where OneAgent cannot be deployed |
+| **Manual insertion** | Developer places the RUM tag in pages of an application OneAgent already monitors | Pages of an auto-injected application where you prefer to place the tag yourself |
+| **Agentless RUM** | JavaScript tag added without full OneAgent | CDN-hosted content, static hosting, SPAs with no server-side OneAgent |
 
-> **Note:** Where the web server runs OneAgent, automatic injection is the default path — OneAgent in full-stack monitoring mode *"by default automatically injects the RUM JavaScript"* into the pages it serves, with no code change. In community practice it is the preferred method for that reason; manual injection and agentless RUM are for serving tiers where OneAgent cannot run.
+> **Note:** Where the web server runs OneAgent, automatic injection is the default path — OneAgent in full-stack monitoring mode *"by default automatically injects the RUM JavaScript"* into the pages it serves, with no code change. In community practice it is the preferred method for that reason. Manual insertion is for pages of an auto-injected application; agentless RUM is for serving tiers where OneAgent cannot run.
 >
-> <sub>**Sources:** [Configure automatic injection in RUM Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/initial-setup/rum-injection).</sub>
+> <sub>**Sources:** [Configure automatic injection in RUM Classic (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/initial-setup/rum-injection) — *"Use manual insertion for pages of an auto-injected application"*; [Set up agentless monitoring (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/initial-setup/set-up-agentless-monitoring) — *"You don't have access to the web server, or your technology doesn't support automatic injection"*; [Configure monitoring code source (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/initial-setup/configure-monitoring-code-source) — *"both RUM and Session Replay monitoring code are requested from your web or application server"*.</sub>
 
 <a id="rum-vs-synthetic"></a>
 
@@ -302,7 +302,7 @@ For load-type actions, Dynatrace captures detailed timing milestones:
 // Error / navigation vocabulary corrected 08/12/2026 (New RUM):
 //   filter type == "Error"  -> filter characteristics.has_error == true  (11,909 events; identical
 //                              population to isNotNull(error.type), whose values are request/csp/exception)
-//   error.message           -> error.reason
+//   error.message           -> exception.message (exceptions); error.reason is a reason code (request/csp)
 //   user_action.type: "Load" -> "hard_navigation", "RouteChange" -> "soft_navigation",
 //                     "Xhr" -> "same_view", "Custom" -> "api" (documented values, corrected 10/05/2026)
 //   connection.type         -> no web RUM equivalent (network.connection.type is OneAgent for Mobile

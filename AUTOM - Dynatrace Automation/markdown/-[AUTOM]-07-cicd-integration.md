@@ -1,6 +1,6 @@
 # AUTOM-07: CI/CD Integration
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/16/2026
 
 CI/CD integration brings software development practices to Dynatrace configuration management. By storing configs in Git and deploying via pipelines, teams gain version control, review processes, and automated deployments.
 
@@ -2052,6 +2052,8 @@ Applies across every CI platform in §§3–§7 — it's an architectural patter
 **Prerequisite — Platform Tokens cannot be minted by Terraform.** The Dynatrace Terraform provider has no `dynatrace_platform_token` resource (verified against provider source 2026-05-22 — see AUTOM-04 §3). This section operates at the layer below Terraform: shell or pipeline orchestration that obtains a Platform Token before `terraform apply` runs, and disposes of it afterward.
 
 > **Preview — workload identity federation.** Dynatrace's [Workload identity federation (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation) page says *"Workload identity federation is a preview feature."* Where it is enabled, a workload's own OIDC token is resolved to a Service User, *"so you never store a Dynatrace client secret or platform token alongside your workload"*, and the page names *"a GitHub Actions job"* among suitable workloads. That would remove the persistent OAuth client this pattern starts from. Until WIF is available in your account, the OAuth-client bootstrap below remains the working path.
+>
+> Terraform provider v1.109.0+ can authenticate platform resources through WIF from a GitHub Actions job (`DYNATRACE_WIF_AUDIENCE` or `wif_audience`; the job needs `id-token: write`). It needs WIF, a preview feature, enabled on your account, and it does not cover IAM or classic resources, which still need OAuth credentials and an API token. Until both apply, the pattern below remains the working path. The [Terraform provider docs, v1.109.0 (Dynatrace GitHub)](https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/v1.109.0/docs/index.md) say *"GitHub Actions is the only supported one"* and *"IAM (Account Management) resources still require OAuth credentials, and classic resources still require an API token."*
 
 <a id="eptm-conceptual-model"></a>
 ### 11.1 Conceptual Model — Four-Layer Trust Chain

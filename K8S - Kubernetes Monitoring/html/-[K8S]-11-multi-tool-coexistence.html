@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-11: Multi-Tool Coexistence &amp; Advanced Configuration</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 11 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 11 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
 </blockquote>
 <h2>Running Dynatrace Alongside Other Monitoring Tools</h2>
 <p>Many organizations run multiple monitoring tools during migrations or for specialized use cases. This notebook covers patterns for running Dynatrace alongside tools like New Relic, Datadog, or Prometheus without conflicts.</p>
@@ -725,8 +725,8 @@ metadata:
     # Enable version detection from K8s labels
     feature.dynatrace.com/label-version-detection: &quot;true&quot;
     
-    # Fail pod if injection fails (use 'silent' for production)
-    feature.dynatrace.com/injection-failure-policy: &quot;fail&quot;
+    # &quot;silent&quot; (the default) in production; use &quot;fail&quot; in non-production clusters
+    feature.dynatrace.com/injection-failure-policy: &quot;silent&quot;
 spec:
   apiUrl: https://your-tenant.live.dynatrace.com/api
   networkZone: production

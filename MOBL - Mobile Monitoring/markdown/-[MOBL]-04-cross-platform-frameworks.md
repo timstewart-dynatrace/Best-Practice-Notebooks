@@ -247,8 +247,10 @@ smartscapeNodes "FRONTEND"
 // Grail Smartscape equivalent. It does -- FRONTEND filtered on frontend.type == "mobile"
 // (dt.smartscape.frontend). SaaS 1.344 (staged tenant rollout from 07/29/2026)
 // makes Smartscape the primary surface for the Digital Experience apps; verify it has
-// reached your tenant. The classic table below still works and remains a real fallback.
-// FALLBACK (classic surface -- still functional):
+// reached your tenant.
+// Classic fallback: lists only apps whose entity lifetime overlaps the query window
+// (default 2 h); add a wide from: and expect inactive apps to be missing. Use it to
+// resolve a known app, not as an inventory.
 // fetch dt.entity.mobile_application
 // | fields entity.name, id, tags
 // | sort entity.name asc
@@ -347,7 +349,7 @@ Understand which operating systems your mobile users are on. `user.sessions` hol
 ```dql
 // Platform distribution across mobile apps -- one user.sessions record per session
 fetch user.sessions, from:-24h
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-24h | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | summarize session_count = count(), by:{os.name}
 | sort session_count desc
 ```

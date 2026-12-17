@@ -1,6 +1,6 @@
 # K8S-10: Metadata Telemetry Enrichment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 10 of 14 | **Created:** January 2026 | **Last Updated:** 12/08/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 10 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
 
 ## Enriching All Telemetry with Kubernetes Metadata
 Kubernetes metadata enrichment automatically adds labels and annotations from your Kubernetes resources to all telemetry signals. This is the **recommended approach** for adding context to your observability data because it enriches everything: metrics, logs, traces, events, and entities.
@@ -304,7 +304,7 @@ Rules live in the **Kubernetes telemetry enrichment** setting (schema `builtin:k
 | **Metadata type** | `LABEL` or `ANNOTATION` — *"Only namespace-level labels or annotations can be used as source."* |
 | **Source** | The label or annotation key on the namespace |
 | **Target** | `dt.security_context`, `dt.cost.costcenter` or `dt.cost.product` |
-| **Enrich telemetry with label/annotation directly** | Adds the value as a field of its own, for example `k8s.namespace.label.<key>` |
+| **Kubernetes tag (central configuration)** | Writes the value as a field of its own, for example `k8s.namespace.label.<key>`. The "enrich directly" option was removed from the classic enrichment page on 12/10/2026; use a central configuration rule (§ 9) with the Kubernetes tag target |
 
 Up to 20 rules. *"New rules may take up to 45 minutes to take effect. Pod restarts are required after the 45 mins to ensure the changes take effect."*
 
@@ -329,9 +329,9 @@ Create enrichment rules:
 |------|---------------|--------|-----------------|--------------------|
 | 1 | Label | `team` | Target `dt.security_context` | `dt.security_context: checkout-team` |
 | 2 | Label | `cost-center` | Target `dt.cost.costcenter` | `dt.cost.costcenter: engineering` |
-| 3 | Label | `env` | Enrich directly | `k8s.namespace.label.env: production` |
+| 3 | Label | `env` | Kubernetes tag (central configuration) | `k8s.namespace.label.env: production` |
 
-> <sub>**Sources:** [Kubernetes telemetry enrichment schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-kubernetes-generic-metadata-enrichment) — *"New rules may take up to 45 minutes to take effect. Pod restarts are required after the 45 mins to ensure the changes take effect."*</sub>
+> <sub>**Sources:** [Kubernetes telemetry enrichment schema (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/schemas/builtin-kubernetes-generic-metadata-enrichment) — *"New rules may take up to 45 minutes to take effect. Pod restarts are required after the 45 mins to ensure the changes take effect."*, [Kubernetes metadata telemetry enrichment changelog (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-guides/metadata-automation/k8s-metadata-telemetry-enrichment.md) — *"Removed the Classic-only Enrich telemetry with label/annotation directly option."*, [Kubernetes tagging and enrichment (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s) — *"the corresponding value is written to telemetry as a Kubernetes tag or primary Grail tag, for example, `k8s.namespace.label.<key>`"*</sub>
 
 <a id="namespace-selectors"></a>
 ## 5. Namespace Selectors

@@ -1,6 +1,6 @@
 # MOBL-11: Dashboards & Alerting
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -86,7 +86,7 @@ The following query builds a daily timeseries of mobile sessions and of sessions
 ```dql
 // Crash rate timeseries (session grain): sessions vs. sessions with a crash
 fetch user.sessions, from:-7d
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-7d | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | makeTimeseries {total_sessions = count(default: 0), crash_sessions = countIf(error.has_crash == true, default: 0)}, time:start_time, interval:24h
 ```
 
@@ -168,7 +168,7 @@ Session volume is the simplest usage signal: how many people are using the app, 
 ```dql
 // Session volume timeseries (hourly)
 fetch user.sessions, from:-7d
-| filter dt.rum.application.type == "mobile"
+| join [fetch user.events, from:-7d | filter in(dt.rum.agent.type, {"android", "ios"}) | summarize n = count(), by:{dt.rum.session.id}], on:{dt.rum.session.id}, fields:{n}
 | makeTimeseries session_count = count(default: 0), time:start_time, interval:1h
 ```
 

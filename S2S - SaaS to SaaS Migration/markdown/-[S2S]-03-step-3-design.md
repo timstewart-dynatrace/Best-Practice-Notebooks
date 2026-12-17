@@ -1,6 +1,6 @@
 # S2S-03: Step 3 — Design: Target Tenant Architecture
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 3 of 9 | **Phase:** Plan | **Step:** Design | **Created:** March 2026 | **Last Updated:** 12/16/2026
 
 ## Overview
 
@@ -451,7 +451,7 @@ Before proceeding to Step 4 (Prepare), verify all design deliverables are comple
 | **Entity ID remapping strategy defined** | ☐ | Platform / App teams | Hardcoded IDs inventoried, tag replacement plan ready |
 | **Stakeholder sign-off** | ☐ | All | Design review completed, no open blockers |
 
-> **Gate check:** Do not proceed to Step 4 until all deliverables are documented and reviewed. Design gaps discovered during execution are 10x more expensive to fix.
+> **Gate check:** Do not proceed to Step 4 until all deliverables are documented and reviewed. Design gaps discovered during execution cost far more to fix than gaps caught here.
 
 ---
 
