@@ -15,7 +15,7 @@ Read only the file(s) matching the question. All paths are under `markdown/`.
 | When the question is about… | Read |
 |---|---|
 | Architecture, entity model, deployment modes, how data flows | `-[K8S]-01-fundamentals.md` |
-| Installing the Operator, tokens/secrets, DynaKube CR configuration; Helm mechanics — the documented OCI chart reference vs the still-served classic repo, what the install creates, pre-upgrade checks, the upgrade process | `-[K8S]-02-dynakube-deployment.md` |
+| Installing the Operator, tokens/secrets, DynaKube CR configuration; which deployment flavor fits (platform monitoring, + application observability, + full-stack, host monitoring, deprecated classicFullStack), what each one deploys and how its data flows, with a diagram per flavor; how code modules reach pods (image volume, CSI, ephemeral); Helm mechanics — the documented OCI chart reference vs the still-served classic repo, what the install creates, pre-upgrade checks, the upgrade process | `-[K8S]-02-dynakube-deployment.md` |
 | Managing DynaKube via ArgoCD/Flux, app-of-apps, repo layout | `-[K8S]-03-gitops-dynakube.md` |
 | Node/cluster health, capacity planning, cluster alerting, and querying Kubernetes events — they land in `events`, not `logs`, with discriminator `event.provider == "KUBERNETES_EVENT"` and reason field `dt.kubernetes.event.reason`; plus which event reasons to watch | `-[K8S]-04-cluster-monitoring.md` |
 | Deployment/rollout health, pod & container metrics | `-[K8S]-05-workload-monitoring.md` |
