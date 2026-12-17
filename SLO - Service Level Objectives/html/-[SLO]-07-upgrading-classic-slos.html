@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-07: Upgrading Classic SLOs</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> November 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> November 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>SLO-01 to SLO-06 build SLOs in the Service-Level Objectives app from scratch. This notebook is for the other starting point: a tenant that already has <strong>SLO Classic</strong> definitions, and the alerts, guardians, dashboards and Terraform that depend on them.</p>
@@ -657,7 +657,7 @@ timeseries total = sum(dt.service.request.count), by: { dt.entity.service, dt.se
 <tr>
 <td>Auth</td>
 <td>Classic API token: <code>slo.read</code>, <code>slo.write</code>, <code>settings.read</code>, <code>settings.write</code></td>
-<td>OAuth client: <code>slo:slos:read</code>, <code>slo:slos:write</code></td>
+<td>OAuth client (resource page) or Platform Token (SLO API): <code>slo:slos:read</code>, <code>slo:slos:write</code></td>
 </tr>
 <tr>
 <td>SLI</td>
@@ -743,6 +743,7 @@ resource &quot;dynatrace_platform_slo&quot; &quot;checkout_availability&quot; {
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md">platform_slo.md (Dynatrace GitHub)</a> — <em>&quot;This resource is excluded by default in the export utility&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1">SLO Service Public API (DT docs)</a> — <em>&quot;Platform API endpoints use Platform token and OAuth client authentication.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md">slo_v2.md (Dynatrace GitHub)</a> — <em>&quot;downloads all existing service-level objectives configuration&quot;</em></sub></li>
 <li><sub><a href="https://developer.hashicorp.com/terraform/language/modules/develop/refactoring">Refactoring (HashiCorp)</a> — <em>&quot;Refer to the provider documentation for details on which resources can move between types.&quot;</em></sub></li>
 <li><sub><a href="https://developer.hashicorp.com/terraform/language/block/removed">removed block reference (HashiCorp)</a> — <em>&quot;Set <code>destroy</code> to <code>false</code> to remove the resource from state without destroying the actual resource.&quot;</em></sub></li>

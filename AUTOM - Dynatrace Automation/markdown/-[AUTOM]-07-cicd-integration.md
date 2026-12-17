@@ -67,7 +67,7 @@ Before starting this notebook, ensure you have:
 
 ### Token Types Reminder
 
-As of Dynatrace Terraform provider **v1.88.0**, synthetic monitors and classic SLOs (`dynatrace_slo`, `dynatrace_slo_v2`) require a classic **API Token** (`dt0c01`); the platform SLO resource `dynatrace_platform_slo` uses OAuth. For classic and platform resources in pipelines, use **Platform Token + API Token** together; IAM resources also need an OAuth client (`DT_CLIENT_ID` / `DT_CLIENT_SECRET` / `DT_ACCOUNT_ID`). See AUTOM-04: Terraform Provider for details.
+As of Dynatrace Terraform provider **v1.88.0**, synthetic monitors and classic SLOs (`dynatrace_slo`, `dynatrace_slo_v2`) require a classic **API Token** (`dt0c01`); the platform SLO resource `dynatrace_platform_slo` takes a Platform Token or an OAuth client (AUTOM-04 § 4). For classic and platform resources in pipelines, use **Platform Token + API Token** together; IAM resources also need an OAuth client (`DT_CLIENT_ID` / `DT_CLIENT_SECRET` / `DT_ACCOUNT_ID`). See AUTOM-04: Terraform Provider for details.
 
 ---
 

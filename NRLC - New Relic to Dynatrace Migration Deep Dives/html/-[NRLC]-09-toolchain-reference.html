@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-09: Toolchain Reference &amp; End-to-End Runbook</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The master reference for the open-source toolchain that powers every preceding notebook in this series. This deep dive covers how <code>Dynatrace-NewRelic</code>, <code>nrql-engine</code>, and <code>nrql-translator</code> fit together, how to operate the orchestrating CLI, the configuration surface, the export formats (Monaco v2 YAML, Terraform HCL), and a complete end-to-end runbook.</p>
@@ -331,7 +331,7 @@ cp .env.example .env
 </tbody>
 </table>
 <blockquote>
-<p><strong>Note:</strong> OAuth clients use the same platform permissions — not the classic <code>&lt;area&gt;.&lt;action&gt;</code> scopes. SLOs are platform-only here: the tool writes them through the SLO Service Public API, so the credential needs <code>slo:slos:read</code> (plus <code>slo:slos:write</code> for migrate runs), not <code>slo.read</code> / <code>slo.write</code>; the Terraform <code>dynatrace_platform_slo</code> resource takes an OAuth client (<code>DT_CLIENT_ID</code>, <code>DT_CLIENT_SECRET</code>, <code>DT_ACCOUNT_ID</code>) with those permissions.</p>
+<p><strong>Note:</strong> OAuth clients use the same platform permissions — not the classic <code>&lt;area&gt;.&lt;action&gt;</code> scopes. SLOs are platform-only here: the tool writes them through the SLO Service Public API, so the credential needs <code>slo:slos:read</code> (plus <code>slo:slos:write</code> for migrate runs), not <code>slo.read</code> / <code>slo.write</code>; the Terraform <code>dynatrace_platform_slo</code> resource takes an OAuth client (<code>DT_CLIENT_ID</code>, <code>DT_CLIENT_SECRET</code>, <code>DT_ACCOUNT_ID</code>, per its resource page) or a Platform Token (per the SLO API) with those permissions. With both configured, the provider uses the Platform Token, so give it the <code>slo:slos:*</code> permissions. Confirm it in a non-production tenant.</p>
 </blockquote>
 <h3>Configuration File (<code>.env</code>)</h3>
 <p>Key names as in the repository's <code>.env.example</code> (<code>main</code> branch, read 10/05/2026):</p>
@@ -352,7 +352,7 @@ LOG_LEVEL=INFO
 <p><code>audit-slos</code> additionally reads <code>DYNATRACE_OAUTH_TOKEN</code> from the environment and exits without it.</p>
 <p>Settings are loaded via Pydantic; missing required values fail fast with descriptive errors.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/">New Relic API keys (New Relic docs)</a> — <em>&quot;A user key is tied to a specific New Relic user and cannot be transferred.&quot;</em>, read 12/10/2026. <strong>Derived:</strong> the page describes user-key access through the user and lists no scopes for user keys.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/">New Relic API keys (New Relic docs)</a> — <em>&quot;A user key is tied to a specific New Relic user and cannot be transferred.&quot;</em>, read 12/10/2026, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1">SLO Service Public API (DT docs)</a> — <em>&quot;Platform API endpoints use Platform token and OAuth client authentication.&quot;</em>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace provider — authentication (Dynatrace GitHub)</a> — <em>&quot;When specified, it is used in preference to <code>client_id</code>, <code>client_secret</code>&quot;</em> (the <code>platform_token</code> attribute). <strong>Derived:</strong> the New Relic page describes user-key access through the user and lists no scopes for user keys.</sub></p>
 </blockquote>
 <p><a id="cli"></a></p>
 <h2>3. <code>migrate.py</code> CLI Reference</h2>
@@ -865,7 +865,7 @@ jobs:
       TF_VAR_dynatrace_oauth_client_id: ${{ secrets.DT_CLIENT_ID }}
       TF_VAR_dynatrace_oauth_client_secret: ${{ secrets.DT_CLIENT_SECRET }}
       TF_VAR_detector_actor: ${{ secrets.DT_DETECTOR_ACTOR }}
-      # dynatrace_platform_slo reads its OAuth client from these
+      # OAuth client for dynatrace_platform_slo (or a Platform Token with slo:slos:*; see §2)
       DT_CLIENT_ID: ${{ secrets.DT_CLIENT_ID }}
       DT_CLIENT_SECRET: ${{ secrets.DT_CLIENT_SECRET }}
       DT_ACCOUNT_ID: ${{ secrets.DT_ACCOUNT_ID }}
@@ -878,7 +878,7 @@ jobs:
 </code></pre>
 <p>The <code>TF_VAR_*</code> names match the variables in the <code>provider.tf</code> that <code>export-terraform</code> writes; if you replace that provider block with your own, use the provider's environment variables instead (<code>DYNATRACE_ENV_URL</code>, <code>DYNATRACE_API_TOKEN</code>, and <code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code> / <code>DT_ACCOUNT_ID</code> or <code>DYNATRACE_PLATFORM_TOKEN</code>). The secret names on the right are placeholders.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace provider — authentication (Dynatrace GitHub)</a> — <em>&quot;Define <code>DYNATRACE_ENV_URL</code> for the Dynatrace environment URL.&quot;</em>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md">dynatrace_platform_slo resource (Dynatrace GitHub)</a> — <em>&quot;please define the environment variables <code>DT_CLIENT_ID</code>, <code>DT_CLIENT_SECRET</code>, <code>DT_ACCOUNT_ID</code>&quot;</em>, <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace provider — authentication (Dynatrace GitHub)</a> — <em>&quot;Define <code>DYNATRACE_ENV_URL</code> for the Dynatrace environment URL.&quot;</em>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md">dynatrace_platform_slo resource (Dynatrace GitHub)</a> — <em>&quot;please define the environment variables <code>DT_CLIENT_ID</code>, <code>DT_CLIENT_SECRET</code>, <code>DT_ACCOUNT_ID</code>&quot;</em>, <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1">SLO Service Public API (DT docs)</a> — <em>&quot;Platform API endpoints use Platform token and OAuth client authentication.&quot;</em>, <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/reference/commands-saas">Monaco commands (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/upgrade/saas-upgrade-assistant">SaaS Upgrade Assistant (DT docs)</a>.</sub></p>
 </blockquote>
 <h3>Drift Detection</h3>
 <p>Schedule a daily drift audit to detect manual DT changes that drifted from the GitOps source of truth — Phase 20 <code>migrate.py audit</code>:</p>

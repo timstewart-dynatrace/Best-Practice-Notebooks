@@ -1,6 +1,6 @@
 # SLO-07: Upgrading Classic SLOs
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 12/13/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -338,7 +338,7 @@ A Classic SLO in Terraform is a `dynatrace_slo_v2` resource. Its successor is a 
 | | `dynatrace_slo_v2` | `dynatrace_platform_slo` |
 |---|---|---|
 | Writes to | `builtin:monitoring.slo` | The SLO Service |
-| Auth | Classic API token: `slo.read`, `slo.write`, `settings.read`, `settings.write` | OAuth client: `slo:slos:read`, `slo:slos:write` |
+| Auth | Classic API token: `slo.read`, `slo.write`, `settings.read`, `settings.write` | OAuth client (resource page) or Platform Token (SLO API): `slo:slos:read`, `slo:slos:write` |
 | SLI | `metric_expression` (metric selector) | `custom_sli.indicator` (DQL) |
 | Zone or segment | `mzName(…)` in `filter` | `custom_sli.filter_segments` |
 | Export | `terraform-provider-dynatrace -export dynatrace_slo_v2` | Excluded by default — name it explicitly |
@@ -416,6 +416,7 @@ If the classic alert is in Terraform too, retire it in the same change, after it
 
 > <sub>**Sources:**</sub>
 > - <sub>[platform_slo.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md) — *"This resource is excluded by default in the export utility"*</sub>
+> - <sub>[SLO Service Public API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1) — *"Platform API endpoints use Platform token and OAuth client authentication."*</sub>
 > - <sub>[slo_v2.md (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/slo_v2.md) — *"downloads all existing service-level objectives configuration"*</sub>
 > - <sub>[Refactoring (HashiCorp)](https://developer.hashicorp.com/terraform/language/modules/develop/refactoring) — *"Refer to the provider documentation for details on which resources can move between types."*</sub>
 > - <sub>[removed block reference (HashiCorp)](https://developer.hashicorp.com/terraform/language/block/removed) — *"Set `destroy` to `false` to remove the resource from state without destroying the actual resource."*</sub>

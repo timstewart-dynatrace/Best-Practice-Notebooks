@@ -1,6 +1,6 @@
 # SYNTH-99: Best Practice Summary
 
-> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** SYNTH — Synthetic Monitoring | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -205,7 +205,7 @@ Set starting thresholds for synthetic response time, then tune them to your own 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
 | Require **2-3 consecutive failures** before triggering an availability alert | Consecutive failures: **3** (recommended) | Critical |
-| Require failures from **2+ locations** to confirm a global outage | Location threshold: **2** | Critical |
+| Require failures from **2+ locations** before raising a local outage problem (a global outage problem needs every configured location to fail) | Local outage: minimum affected locations **2** | Critical |
 | Enable **Automatic retry on error** on browser monitors to absorb single transient failures | Retry: enabled (one extra execution after a failure) | Critical |
 | Expect performance problems to close only after **five clean executions** | No separate auto-resolve or alert-delay setting exists | Recommended |
 | Configure availability alerts for outage detection | Alert type: availability, trigger on consecutive failures | Critical |

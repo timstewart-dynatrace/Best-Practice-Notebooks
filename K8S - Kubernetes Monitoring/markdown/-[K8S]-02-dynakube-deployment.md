@@ -1,6 +1,6 @@
 # K8S-02: DynaKube Operator Deployment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/17/2026
 
 ## Installing and Configuring the Dynatrace Operator
 The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and the deployment flavors — with a diagram of the components and data paths for each one.
@@ -429,7 +429,7 @@ For environments where SVG doesn't render
 
 > **Image volumes (Operator 1.11.0+, released 10/01/2026).** Per the 1.11.0 release notes, image volume-based code-module injection *"replaces the CSI driver as the recommended approach"*: each node pulls the code-modules image once and shares it with every instrumented pod, with no CSI DaemonSet and no per-pod copy. Prerequisites: **Kubernetes 1.35+**, **containerd 2.2+ or CRI-O 1.33+**, and a code-modules image from the public registry or a private mirror of it — *"Image volume injection is not compatible with the Dynatrace built-in tenant registry."* Enable it with the DynaKube annotation `feature.dynatrace.com/mount-code-modules-via-image-volume: "true"` (mutually exclusive with `feature.dynatrace.com/node-image-pull`), test first on single pods with `oneagent.dynatrace.com/volume-type: "image"`, and plan a rolling restart: *"A full migration requires a rolling restart of all injected workloads."* On older clusters or Operators, the CSI driver or ephemeral volumes remain the working path.
 >
-> The full-stack guide installs the Operator for image volumes with the CSI driver off:
+> The full-stack guide installs the Operator for image volumes with the CSI driver off. The guide's command installs the latest chart; the `--version 1.11.1` pin is this notebook's addition (image volumes need Operator 1.11+):
 >
 > ```bash
 > helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
@@ -457,6 +457,8 @@ For environments where SVG doesn't render
 Pods on different modes can coexist during a migration.
 For environments where SVG doesn't render
 -->
+
+The delivery-modes page documents one more mode, ZIP download, which the Operator picks with no CSI driver and no code-modules image: *"Dynatrace Operator uses this mode automatically when no code modules image is set and the CSI driver is not enabled"*. It is *"Deprecated as of Dynatrace Operator version 1.11"* and *"Not supported on Latest Dynatrace environments"*.
 
 > <sub>**Sources:** [Code modules delivery modes (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/code-modules-delivery-modes) — *"Since Dynatrace Operator version 1.10, Node Image Pull via ephemeral volumes is the default when no CSI driver is enabled."*</sub>
 
@@ -549,8 +551,8 @@ For environments where SVG doesn't render
 
 | Pros | Cons |
 |------|------|
-| Minimal footprint | No infrastructure visibility |
-| No node-level access needed | No container metrics |
+| Minimal footprint | No host metrics (no OneAgent DaemonSet) |
+| No node-level access needed | |
 | Good for managed K8s | |
 
 ### hostMonitoring

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the MOBL series (notebooks 01 through 12) into a single reference. Each best practice gives a concrete setting or value to start from, its priority level, and which category it belongs to; adjust it to your environment. Use this as a checklist when instrumenting, configuring, and operating Dynatrace native mobile monitoring.</p>
@@ -793,8 +793,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>9</td>
-<td>Verify custom RUM bucket support before planning per-region RUM buckets</td>
-<td>The RUM docs describe custom buckets for RUM data, but the Storage Management page does not yet list RUM tables among custom-bucket types; check both and your tenant before splitting RUM data into EU and non-EU buckets</td>
+<td>Plan per-region RUM buckets as custom <code>user.events</code> / <code>user.sessions</code> buckets</td>
+<td>Manage buckets for RUM documents custom RUM buckets (<em>&quot;choose user.sessions or user.events as the Bucket table type&quot;</em>); setting their retention needs the <em>Extended retention for RUM and Synthetic</em> preview, so check your tenant has it before splitting RUM data into EU and non-EU buckets</td>
 <td><strong>Optional</strong></td>
 <td>MOBL-09</td>
 </tr>

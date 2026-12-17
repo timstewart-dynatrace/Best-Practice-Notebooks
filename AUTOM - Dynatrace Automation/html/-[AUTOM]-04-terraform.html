@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-04: Terraform Provider</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <p>The Dynatrace Terraform provider enables infrastructure-as-code management of Dynatrace configurations. It integrates with Terraform's ecosystem for state management, planning, and CI/CD integration.</p>
 <hr />
@@ -193,7 +193,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <h3>Authentication Methods — Three Token Types</h3>
-<p>The Dynatrace Terraform provider supports three authentication methods. Each covers a different set of resources:</p>
+<p>The Dynatrace Terraform provider supports three token-based authentication methods, plus Workload Identity Federation for GitHub Actions (provider v1.109.0+), which <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/workload-identity-federation">Workload identity federation (DT docs)</a> marks as preview: <em>&quot;Workload identity federation is a preview feature.&quot;</em> (see <strong>AUTOM-07</strong>). Each token type covers a different set of resources:</p>
 <table>
 <thead>
 <tr>
@@ -339,7 +339,7 @@ sudo apt update &amp;&amp; sudo apt install terraform
 <hr />
 <p><a id="provider-configuration"></a></p>
 <h2>3. Provider Configuration</h2>
-<p>The Dynatrace Terraform provider supports three authentication methods. Which you need depends on the resources you manage.</p>
+<p>The Dynatrace Terraform provider supports three token-based authentication methods, plus Workload Identity Federation for GitHub Actions (provider v1.109.0+, preview; see <strong>AUTOM-07</strong>). Which you need depends on the resources you manage.</p>
 <h3>Method 1: API Token (Classic)</h3>
 <p>Use for <strong>Settings 2.0</strong> resources and resources that require classic API token auth (synthetic monitors, classic SLOs, legacy config APIs).</p>
 <pre><code class="language-hcl">terraform {
@@ -357,7 +357,7 @@ provider &quot;dynatrace&quot; {
 }
 </code></pre>
 <blockquote>
-<p><strong>Provider version — v1.105.0, released 09/23/2026 (at time of writing, 09/2026).</strong> Version-specific claims in this notebook were last re-checked against this release on 09/28/2026; earlier sections were written against v1.100.0 and v1.104.1. Breaking changes since v1.100: <strong>v1.101.0</strong> made breaking changes to <code>dynatrace_activegate_updates</code> (removed <code>auto_update</code>; added required <code>target_version</code> and <code>update_mode</code>) and removed <code>dynatrace_golden_state</code>, the legacy HTTP client and the <code>DYNATRACE_HTTP_LEGACY</code> / <code>DYNATRACE_HTTP_RESPONSE</code> environment variables; <strong>v1.102.0</strong> removed <code>enable_resource_attribute_rules</code>; <strong>v1.104.0</strong> removed the <code>DA</code> / <code>NONE</code> consumers from <code>dynatrace_aws_connection</code> / <code>dynatrace_azure_connection</code>; <strong>v1.105.0</strong> makes <code>match</code> required on a <code>dynatrace_browser_monitor</code> navigate-event <code>validate</code> of type <code>text_match</code> or <code>content_match</code>. Non-breaking but relevant here: <strong>v1.102.0</strong> added <code>trigger_on</code> and <code>problem_open_duration</code> to workflow Davis triggers (used in §4 and §6), deprecating <code>on_problem_close</code>. Unlike a SaaS sprint, a provider release reaches nobody automatically: the version in play is whatever your <code>required_providers</code> block resolves to, and <code>terraform init</code> pins it in <code>.terraform.lock.hcl</code> until you deliberately run <code>terraform init -upgrade</code>. Check your lock file before assuming a resource or attribute described here is available to you, and check the <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest">registry</a> or the <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases">provider releases (Dynatrace GitHub)</a> for releases newer than v1.105.0.</p>
+<p><strong>Provider version — v1.105.0, released 09/23/2026 (at time of writing, 09/2026).</strong> Version-specific claims in this notebook were last re-checked against this release on 09/28/2026; earlier sections were written against v1.100.0 and v1.104.1. Breaking changes since v1.100: <strong>v1.101.0</strong> made breaking changes to <code>dynatrace_activegate_updates</code> (removed <code>auto_update</code>; added required <code>target_version</code> and <code>update_mode</code>) and removed <code>dynatrace_golden_state</code>, the legacy HTTP client and the <code>DYNATRACE_HTTP_LEGACY</code> environment variable (the notes also list <code>DYNATRACE_HTTP_RESPONSE</code>, but the v1.109.0 HTTP logger still reads it; see <strong>AUTOM-95</strong> § 15); <strong>v1.102.0</strong> removed <code>enable_resource_attribute_rules</code>; <strong>v1.104.0</strong> removed the <code>DA</code> / <code>NONE</code> consumers from <code>dynatrace_aws_connection</code> / <code>dynatrace_azure_connection</code>; <strong>v1.105.0</strong> makes <code>match</code> required on a <code>dynatrace_browser_monitor</code> navigate-event <code>validate</code> of type <code>text_match</code> or <code>content_match</code>. Non-breaking but relevant here: <strong>v1.102.0</strong> added <code>trigger_on</code> and <code>problem_open_duration</code> to workflow Davis triggers (used in §4 and §6), deprecating <code>on_problem_close</code>. Unlike a SaaS sprint, a provider release reaches nobody automatically: the version in play is whatever your <code>required_providers</code> block resolves to, and <code>terraform init</code> pins it in <code>.terraform.lock.hcl</code> until you deliberately run <code>terraform init -upgrade</code>. Check your lock file before assuming a resource or attribute described here is available to you, and check the <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest">registry</a> or the <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/releases">provider releases (Dynatrace GitHub)</a> for releases newer than v1.105.0.</p>
 </blockquote>
 <blockquote>
 <p><strong>Important:</strong> Synthetic monitors and classic SLO definitions (<code>dynatrace_slo</code>, <code>dynatrace_slo_v2</code>) require a classic API Token (<code>dt0c01.*</code>). OAuth/Platform Token authentication does not support these resource types as of provider v1.88.0.</p>
@@ -495,7 +495,7 @@ provider &quot;dynatrace&quot; {
 <p><strong>Settings object ownership:</strong> When a settings object is created using Platform Token or OAuth credentials, the owner is set to the credential owner. By default, the object is <strong>private</strong> — only the owner can read/modify it. Use the <code>dynatrace_settings_permissions</code> resource to manage access modifiers.</p>
 </blockquote>
 <h3>Method 3: OAuth Client Credentials</h3>
-<p><strong>Required</strong> for Account Management (IAM) resources and <code>dynatrace_platform_slo</code>; an alternative to a Platform Token for Automation (Workflows), Document, Segment and Grail-bucket resources (the bucket resource page documents only the OAuth client — see the note in §4). The provider exchanges your client ID and secret for short-lived OAuth access tokens automatically.</p>
+<p><strong>Required</strong> for Account Management (IAM) resources; an alternative to a Platform Token for Automation (Workflows), Document, Segment, Grail-bucket and platform SLO (<code>dynatrace_platform_slo</code>) resources (the bucket and SLO resource pages document only the OAuth client — see the notes in §4). The provider exchanges your client ID and secret for short-lived OAuth access tokens automatically.</p>
 <blockquote>
 <p><strong>IAM is OAuth-only in the provider.</strong> Unlike Workflows and Documents (which accept a Platform Token), the provider's IAM resources take only an OAuth client. Its <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">configuration reference (Dynatrace GitHub)</a> states <em>&quot;Platform tokens can't be used for IAM (Account Management)&quot;</em>, and the <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_group"><code>dynatrace_iam_group</code> resource (Dynatrace provider docs)</a> explicitly requires <em>&quot;the environment variables <code>DT_CLIENT_ID</code>, <code>DT_CLIENT_SECRET</code>, <code>DT_ACCOUNT_ID</code> with an OAuth client.&quot;</em> The minimum-viable OAuth client for IAM needs four scopes: <code>account-idm-read</code>, <code>account-idm-write</code>, <code>iam-policies-management</code>, <code>account-env-read</code>. For the full IAM lifecycle (groups + policies + boundaries + bindings + bulk export + DSL discovery), see <strong>AUTOM-95 LAB: Terraform IAM Management</strong>.</p>
 </blockquote>
@@ -550,7 +550,7 @@ export DYNATRACE_API_TOKEN=&quot;dt0c01.xxxx.yyyy&quot;
 </tr>
 <tr>
 <td>SLO definitions — Latest Dynatrace (<code>dynatrace_platform_slo</code>)</td>
-<td><strong>OAuth client</strong> (<code>slo:slos:read</code>/<code>slo:slos:write</code>, per the <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md"><code>platform_slo</code> resource docs (Dynatrace GitHub)</a>) — see SLO-05</td>
+<td><strong>OAuth client</strong> (<code>slo:slos:read</code>/<code>slo:slos:write</code>, per the <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md"><code>platform_slo</code> resource docs (Dynatrace GitHub)</a>), or a <strong>Platform Token</strong> with the same scopes per the SLO API and the provider's code path (see the §4 note) — see SLO-05</td>
 </tr>
 <tr>
 <td>Synthetic monitors (<code>dynatrace_http_monitor</code>)</td>
@@ -617,8 +617,8 @@ export DYNATRACE_API_TOKEN=&quot;dt0c01.xxxx.yyyy&quot;
 <tr>
 <td>SLO — Latest Dynatrace (<code>dynatrace_platform_slo</code>)</td>
 <td>No</td>
-<td>No</td>
-<td><strong>Yes (required)</strong></td>
+<td>Yes (SLO API and code path — see §4 note)</td>
+<td><strong>Yes</strong></td>
 </tr>
 <tr>
 <td>Gen3: Davis anomaly detectors (<code>dynatrace_davis_anomaly_detectors</code>)</td>
@@ -960,8 +960,8 @@ export DYNATRACE_API_TOKEN=&quot;dt0c01.xxxx.yyyy&quot;
 </tr>
 <tr>
 <td>SLOs on the modern SLO app (<code>dynatrace_platform_slo</code>)</td>
-<td>OAuth Client (+ <code>DT_ACCOUNT_ID</code>)</td>
-<td>The resource docs require <code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code>, and <code>slo</code> is not among the services the platform-tokens page lists.</td>
+<td>Platform Token (<code>dt0s16</code>) or OAuth Client (+ <code>DT_ACCOUNT_ID</code>)</td>
+<td>The resource docs list <code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code>; the SLO API also accepts a platform token, and the provider sends this resource through its platform client — see the §4 note. Give whichever credential the provider uses <code>slo:slos:read</code> / <code>slo:slos:write</code>.</td>
 </tr>
 <tr>
 <td><strong>Access Tokens (the <code>dynatrace_api_token</code> resource itself)</strong></td>
@@ -1308,7 +1308,7 @@ terraform fmt
 <tr>
 <td>SLO</td>
 <td><code>dynatrace_platform_slo</code> (modern SLO app, provider v1.78.0+)</td>
-<td><strong>OAuth client only</strong></td>
+<td>OAuth client (<code>slo:slos:*</code>) per the resource page; Platform Token per the SLO API and the provider's code path — see the note below</td>
 <td>Carries forward</td>
 <td>Below — DQL SLI in <code>custom_sli.indicator</code>; full treatment in SLO-05</td>
 </tr>
@@ -1322,7 +1322,7 @@ terraform fmt
 <tr>
 <td>Maintenance</td>
 <td><code>dynatrace_maintenance_windows</code> (v1.98+) · <code>dynatrace_maintenance</code> (provider ≤ v1.97, deprecated)</td>
-<td>Classic API token (<code>settings.read</code>/<code>settings.write</code>)</td>
+<td>Classic API token (<code>settings.read</code>/<code>settings.write</code>) by default</td>
 <td>Carries forward / <strong>Blocked</strong></td>
 <td>Below. The provider-deprecation fix and the upgrade fix are the same move: <code>dynatrace_maintenance</code> → <code>builtin:alerting.maintenance-window</code> is blocked, <code>dynatrace_maintenance_windows</code> → <code>builtin:maintenance-windows</code> survives</td>
 </tr>
@@ -1381,15 +1381,16 @@ terraform fmt
 <p><strong>Reading the Upgrade status column.</strong> <code>Blocked</code> means the resource's underlying Settings 2.0 schema stops answering once your tenant upgrades to the latest Dynatrace — the Terraform resource goes with it, because the provider writes through that schema. Statuses are read from the ready-made <em>Check your upgrade readiness</em> dashboard, observed <strong>07/31/2026</strong>, cross-checked <strong>09/18/2026</strong> against Dynatrace's published <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/removed-schemas">Settings 2.0 schemas that are removed in Latest Dynatrace (DT docs)</a>, and each resource-to-schema mapping was confirmed against the provider's own resource documentation. The provider registry does not flag these resources, so a resource can read as entirely current there and still be <code>Blocked</code> here. See AUTOM-02 for the full schema catalog and the deprecated-versus-blocked distinction.</p>
 </blockquote>
 <blockquote>
-<p><strong>Auth requirement is a strong predictor here, but not a rule.</strong> Every blocked row is a <strong>Classic API token</strong> row, and every Platform-Token-or-OAuth row carries forward — which makes sense, since the Gen3-native resources were built on the surfaces that survive. The exception worth remembering is <strong>Synthetic</strong>: it authenticates with a classic token and still carries forward. Do not infer status from the auth column alone.</p>
+<p><strong>Auth requirement is a strong predictor here, but not a rule.</strong> Every blocked row is a <strong>Classic API token</strong> row, and every Platform-Token-or-OAuth row carries forward — which makes sense, since the Gen3-native resources were built on the surfaces that survive. The exceptions worth remembering are <strong>Synthetic</strong>, which authenticates with a classic token only, and <code>dynatrace_maintenance_windows</code>, which uses one by default; both still carry forward. Do not infer status from the auth column alone.</p>
 </blockquote>
 <blockquote>
-<p><strong>The OAuth-client-only resources above are a distinct category, not a version nuance.</strong> Unlike most Gen3 resources (which accept either a Platform Token or an OAuth client), IAM objects and <code>dynatrace_platform_slo</code> only work with <code>DT_CLIENT_ID</code>/<code>DT_CLIENT_SECRET</code>/<code>DT_ACCOUNT_ID</code> OAuth client credentials. The provider's configuration reference states <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em>, and <code>slo</code> is not among the services the platform-tokens page lists as covered.</p>
+<p><strong>The OAuth-client-only resources above are a distinct category, not a version nuance.</strong> Unlike most Gen3 resources (which accept either a Platform Token or an OAuth client), IAM objects only work with <code>DT_CLIENT_ID</code>/<code>DT_CLIENT_SECRET</code>/<code>DT_ACCOUNT_ID</code> OAuth client credentials. The provider's configuration reference states <em>&quot;Platform tokens can't be used for IAM (Account Management) or classic resources.&quot;</em></p>
 <p><strong>Grail buckets are not in that category.</strong> The <code>platform_bucket</code> resource page asks for an OAuth client in the same words the <code>document</code> page uses, and the provider builds both on the same platform client — which uses a Platform Token in preference to the OAuth client when one is configured. <code>storage</code> is a platform-token service. A Platform Token for buckets is therefore supported by the provider's code path rather than stated on the resource page: confirm it in a non-production tenant before relying on it.</p>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Provider configuration reference (Dynatrace GitHub)</a> — <em>&quot;When specified, it is used in preference to <code>client_id</code>, <code>client_secret</code>&quot;</em> (the <code>platform_token</code> attribute); <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;The following services are covered by platform tokens&quot;</em> (lists <code>storage</code>, not <code>slo</code>); <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_bucket.md"><code>platform_bucket</code> (Dynatrace GitHub)</a>; <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/dynatrace/api/platform/buckets/service.go"><code>buckets/service.go</code> (Dynatrace GitHub)</a> — <code>clientSet.PlatformClient()</code>, read 10/02/2026 at v1.105.0; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/external-synthetic-tests">External synthetic tests (DT docs)</a> — <em>&quot;A dedicated ingest endpoint ( /platform/ingest/custom/events/external.tests ) that accepts JSON events from external runners.&quot;</em></sub></p>
+<p><strong>Platform SLOs are not in that category either.</strong> The <code>platform_slo</code> resource page asks for an OAuth client. The SLO API accepts <em>&quot;a platform token or OAuth access token with slo:slos:write scope&quot;</em>, and the provider builds this resource on the same platform client as documents and buckets, which uses a Platform Token in preference to the OAuth client when one is configured. <strong>If you configure both, give the Platform Token <code>slo:slos:read</code> / <code>slo:slos:write</code>.</strong> Confirm it in a non-production tenant.</p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Provider configuration reference (Dynatrace GitHub)</a> — <em>&quot;When specified, it is used in preference to <code>client_id</code>, <code>client_secret</code>&quot;</em> (the <code>platform_token</code> attribute); <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;The following services are covered by platform tokens&quot;</em> (lists <code>storage</code>, not <code>slo</code>); <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_bucket.md"><code>platform_bucket</code> (Dynatrace GitHub)</a>; <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/dynatrace/api/platform/buckets/service.go"><code>buckets/service.go</code> (Dynatrace GitHub)</a> — <code>clientSet.PlatformClient()</code>, read 10/02/2026 at v1.105.0; <a href="https://docs.dynatrace.com/docs/dynatrace-api/platform-api/platform-slo-v1/slos-post">Create a service-level objective (DT docs)</a> — <em>&quot;To execute this request, you need a platform token or OAuth access token with slo:slos:write scope.&quot;</em>; <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md"><code>platform_slo</code> (Dynatrace GitHub)</a>; <a href="https://raw.githubusercontent.com/dynatrace-oss/terraform-provider-dynatrace/main/dynatrace/api/slo/service.go"><code>slo/service.go</code> (Dynatrace GitHub)</a> — <code>clientSet.PlatformClient()</code>, read 12/15/2026; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/synthetic/external-synthetic-tests">External synthetic tests (DT docs)</a> — <em>&quot;A dedicated ingest endpoint ( /platform/ingest/custom/events/external.tests ) that accepts JSON events from external runners.&quot;</em></sub></p>
 </blockquote>
 <h3>Gen3 Platform Resources — start here</h3>
-<p>Most Gen3 resources (Workflow, Document, Segment, Davis anomaly detector, Grail bucket) accept <strong>either</strong> a Platform Token <strong>or</strong> OAuth Client Credentials. Settings 2.0 resources (Maintenance, OpenPipeline) use an API token by default; set <code>DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code> to use platform credentials instead. <strong>Two categories below are the exception and require OAuth Client Credentials only:</strong> <code>dynatrace_platform_slo</code> (<code>slo</code> is not a platform-token service) and the IAM resources (the provider states <em>&quot;Platform tokens can't be used for IAM (Account Management)&quot;</em>). Grail buckets sit in between — see the note above the examples.</p>
+<p>Most Gen3 resources (Workflow, Document, Segment, Davis anomaly detector, Grail bucket) accept <strong>either</strong> a Platform Token <strong>or</strong> OAuth Client Credentials. Settings 2.0 resources (Maintenance, OpenPipeline) use an API token by default; set <code>DYNATRACE_HTTP_OAUTH_PREFERENCE=true</code> to use platform credentials instead. <strong>One category below is the exception and requires OAuth Client Credentials only:</strong> the IAM resources (the provider states <em>&quot;Platform tokens can't be used for IAM (Account Management)&quot;</em>). Grail buckets and <code>dynatrace_platform_slo</code> sit in between — see the notes above the examples.</p>
 <h4>Automation Workflow</h4>
 <pre><code class="language-hcl">resource &quot;dynatrace_automation_workflow&quot; &quot;problem_email&quot; {
   title       = &quot;Problem Email Notification&quot;
@@ -1438,7 +1439,7 @@ terraform fmt
 }
 </code></pre>
 <p><strong>The email task's action ID and input keys are not checked by Terraform.</strong> <code>action</code> is a free string and <code>input</code> is opaque JSON, so a wrong action ID or input key applies cleanly and then fails, or sends nothing, at run time. The email action is <code>dynatrace.email:send-email</code>, and the message body goes in <code>content</code>; the field set above follows Dynatrace's published <a href="https://github.com/Dynatrace/Dynatrace-workflow-samples/blob/main/samples/Messaging%20and%20Incident%20Management/wftpl_send_email.yaml">Send Email workflow sample (Dynatrace GitHub)</a>. Build the task in the Workflows app and export it when in doubt.</p>
-<h4>Service-Level Objective — OAuth client only</h4>
+<h4>Service-Level Objective — Platform Token or OAuth client</h4>
 <pre><code class="language-hcl">resource &quot;dynatrace_platform_slo&quot; &quot;service_availability&quot; {
   name        = &quot;Service Availability - 30d&quot;
   description = &quot;Request success ratio, rolling 30 days&quot;
@@ -1465,7 +1466,7 @@ terraform fmt
   }
 }
 </code></pre>
-<p>The modern SLO app's resource — the replacement for <code>dynatrace_slo_v2</code>. <strong>SaaS only; OAuth client only</strong> (<code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code> / <code>DT_ACCOUNT_ID</code> with <code>slo:slos:read</code> / <code>slo:slos:write</code>). The SLI is the DQL query you validated in a notebook, minus <code>from:</code> / <code>interval:</code> (the SLI above is SLO-02's availability query). It is <strong>excluded from a default export</strong> — name it explicitly: <code>terraform-provider-dynatrace -export dynatrace_platform_slo</code>. Scoping (<code>filter_segments</code>), <code>sli_reference</code> and the classic-to-modern move are in <strong>SLO-05</strong>.</p>
+<p>The modern SLO app's resource — the replacement for <code>dynatrace_slo_v2</code>. <strong>SaaS only.</strong> The resource page documents an OAuth client (<code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code> / <code>DT_ACCOUNT_ID</code> with <code>slo:slos:read</code> / <code>slo:slos:write</code>); a Platform Token with the same scopes also drives it, per the SLO API and the provider's code path (see the note in §4). The SLI is the DQL query you validated in a notebook, minus <code>from:</code> / <code>interval:</code> (the SLI above is SLO-02's availability query). It is <strong>excluded from a default export</strong> — name it explicitly: <code>terraform-provider-dynatrace -export dynatrace_platform_slo</code>. Scoping (<code>filter_segments</code>), <code>sli_reference</code> and the classic-to-modern move are in <strong>SLO-05</strong>.</p>
 <h4>Davis Anomaly Detector</h4>
 <pre><code class="language-hcl">resource &quot;dynatrace_davis_anomaly_detectors&quot; &quot;disk_usage_high&quot; {
   title       = &quot;Disk usage critical&quot;
@@ -2121,8 +2122,8 @@ module &quot;checkout&quot; {
 <p><strong>Classic equivalent.</strong> Estates built before the upgrade often have the same module shape wrapped around <code>dynatrace_management_zone_v2</code> (one zone per environment) plus <code>dynatrace_alerting</code> (one profile per zone). That pairing is exactly what this module replaces: ownership tags do the scoping the zone used to do, and the workflow trigger does the filtering the profile used to do. See the <em>Classic Resources</em> block in §4 for the resource shapes and MZ2POL-09 for the migration.</p>
 </blockquote>
 <hr />
-<h3>Workspaces for Environments</h3>
-<p>Use workspaces to manage multiple environments:</p>
+<h3>Workspaces for Environments in One Tenant</h3>
+<p>Use workspaces only when the environments share one tenant and one set of credentials, for example entity groups separated by an <code>environment</code> tag, as in the trigger below. HashiCorp: <em>&quot;Workspaces are not appropriate for system decomposition or deployments requiring separate credentials and access controls.&quot;</em> For one tenant per environment, use the directory-per-environment layout in <strong>AUTOM-09</strong> § 2/§ 6.</p>
 <pre><code class="language-bash"># Create workspaces
 terraform workspace new development
 terraform workspace new staging
@@ -2202,6 +2203,9 @@ resource &quot;dynatrace_automation_workflow&quot; &quot;problem_alerts&quot; {
 }
 </code></pre>
 <p><code>problem_open_duration</code> is where the classic alerting profile's <code>delay_in_minutes</code> went — the upgrade guide places delay on the workflow trigger, and the provider exposes it there as a minimum problem duration with a fixed set of allowed values — added in <strong>provider v1.102.0</strong> (08/06/2026) together with <code>trigger_on</code>, which replaces the now-deprecated <code>on_problem_close</code> (per the <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md"><code>automation_workflow</code> resource docs (Dynatrace GitHub)</a>, read 09/28/2026).</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://developer.hashicorp.com/terraform/language/state/workspaces">Workspaces (HashiCorp)</a> — <em>&quot;Workspaces are not appropriate for system decomposition or deployments requiring separate credentials and access controls.&quot;</em></sub></p>
+</blockquote>
 <hr />
 <h3>Modules with Governance Inputs</h3>
 <p>For multi-team environments, modules can enforce governance through input validation, mandatory tags, and scoping:</p>
@@ -2620,7 +2624,7 @@ terraform-provider-dynatrace.exe -export [options] [resourcename[=id]]
 <h2>Summary</h2>
 <p>In this notebook, you learned:</p>
 <ul>
-<li>How to configure the Dynatrace Terraform provider with three authentication methods</li>
+<li>How to configure the Dynatrace Terraform provider with three token-based authentication methods</li>
 <li>Creating resources like management zones, auto-tags, SLOs, and Gen3 platform resources</li>
 <li>State management and drift detection</li>
 <li>Advanced patterns with modules, workspaces, and governance inputs</li>
