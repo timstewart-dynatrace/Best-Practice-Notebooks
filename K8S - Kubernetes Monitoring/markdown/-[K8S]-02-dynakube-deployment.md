@@ -3,7 +3,7 @@
 > **Series:** K8S — Kubernetes Monitoring | **Notebook:** 2 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
 
 ## Installing and Configuring the Dynatrace Operator
-The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and deployment modes for different use cases.
+The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and the deployment flavors — with a diagram of the components and data paths for each one.
 
 ---
 
@@ -317,6 +317,85 @@ kubectl -n dynatrace get dynakube -w
 
 <a id="deployment-modes-explained"></a>
 ## 5. Deployment Modes Explained
+
+Dynatrace documents three ways to observe a cluster, each one adding to the last: *"Kubernetes platform monitoring only"*, *"Kubernetes platform monitoring + Application observability, without host monitoring"* and *"Kubernetes platform monitoring + Full-Stack monitoring, including host and VM observability."* The DynaKube also has a `hostMonitoring` mode, and the deprecated `classicFullStack`. The map shows how the five relate and which components each one deploys. Each flavor below has its own diagram of what runs where and which way the data flows.
+
+![Kubernetes deployment flavors and how they relate](images/02-deployment-flavors-map.png)
+
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Component / data | Platform monitoring | + Application observability | + Full-Stack (cloudNativeFullStack) | hostMonitoring | classicFullStack (deprecated) |
+|---|---|---|---|---|---|
+| DynaKube | `activeGate` with `kubernetes-monitoring`, no `oneAgent` | `oneAgent.applicationMonitoring` | `oneAgent.cloudNativeFullStack` | `oneAgent.hostMonitoring` | `oneAgent.classicFullStack` |
+| Operator + webhook | yes | yes | yes | yes | yes |
+| CSI driver | no | optional | optional | yes | no |
+| ActiveGate | yes | yes | yes | yes | yes |
+| OneAgent DaemonSet | no | no | yes | yes | yes |
+| Code modules in app pods | no | by the webhook | by the webhook | no | by the OneAgent pod |
+| Host and process metrics | no | no | yes | yes | yes |
+| Kubernetes API monitoring | yes | yes | yes | add the `kubernetes-monitoring` capability | yes |
+| Path | start here | add code modules | add the OneAgent DaemonSet | separate mode | migrate to cloudNativeFullStack |
+For environments where SVG doesn't render
+-->
+
+| Flavor | Secret keys | DPS licensing |
+|--------|-------------|---------------|
+| Platform monitoring | `apiToken` | Pod-hours |
+| + Application observability | `apiToken`, `dataIngestToken` | Pod-hours, plus container-hours (Container Application Monitoring). Existing customers can stay on application-only Full-Stack GiB-hours |
+| + Full-Stack | `apiToken`, `dataIngestToken` | Sum of host memory (GiB-hours) |
+
+Choose per cluster, and mix flavors across clusters. The application-observability guide warns against one combination: *"Don't combine `hostMonitoring` and `applicationMonitoring` in the same cluster."* Its containers would be licensed twice.
+
+> <sub>**Sources:**</sub>
+> - <sub>[Deploy Dynatrace Operator on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment) — *"There are three ways to observe your Kubernetes deployments"*</sub>
+> - <sub>[Kubernetes platform monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/platform-observability)</sub>
+> - <sub>[Platform monitoring + Application observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/application-observability) — *"Don't combine hostMonitoring and applicationMonitoring in the same cluster."*</sub>
+> - <sub>[Platform monitoring + Full-Stack monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability)</sub>
+> - <sub>[How it works (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/how-it-works) and its per-mode pages, for the components each flavor deploys</sub>
+> - <sub>**Derived:** the map combines the component lists of the how-it-works pages.</sub>
+
+### Kubernetes platform monitoring (ActiveGate only)
+
+```yaml
+apiVersion: dynatrace.com/v1beta6
+kind: DynaKube
+metadata:
+  name: dynakube
+  namespace: dynatrace
+spec:
+  apiUrl: https://ENVIRONMENT_ID.live.dynatrace.com/api
+  metadataEnrichment:
+    enabled: true
+  # No oneAgent section: no OneAgent DaemonSet and no code modules
+  activeGate:
+    capabilities:
+      - kubernetes-monitoring
+```
+
+The guide installs the Operator with `--set "csidriver.enabled=false"`, and the `dynakube` secret holds only `apiToken`. Expect four pods in `dynatrace`: the ActiveGate, the Operator and two webhook replicas. The ActiveGate *"collects metrics from the Kubernetes API server and telemetry from the Kubelets"*. *"This setup does not include OneAgent or application-level monitoring by default, but it can be combined with other monitoring and injection approaches."*
+
+![Flavor 1 — Kubernetes platform monitoring](images/02-flavor-platform-monitoring.png)
+
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Component | Where | Role in this flavor |
+|---|---|---|
+| Dynatrace Operator | dynatrace namespace | Reconciles the DynaKube |
+| Webhook | dynatrace namespace | Validates DynaKube definitions; metadata enrichment |
+| CSI driver | — | Not deployed (`csidriver.enabled=false`) |
+| ActiveGate | dynatrace namespace | `kubernetes-monitoring`: queries the API server and Kubelets, sends data to the tenant |
+| OneAgent / code modules | — | Not deployed |
+| Data path | | Kubelet and API server → ActiveGate → Dynatrace tenant |
+For environments where SVG doesn't render
+-->
+
+| Pros | Cons |
+|------|------|
+| Smallest footprint, no privileged workload | No traces, services or code-level data |
+| Cluster health, topology, events in the Kubernetes app | No host or process detail |
+
+Adding application monitoring later? The platform guide installs without the CSI driver. That guide says the CSI driver *"becomes mandatory"* if you expand to cloud-native full-stack, but the newer full-stack guide also offers image volumes with `csidriver.enabled=false` on Kubernetes 1.35+ and Operator 1.11+. Follow the full-stack guide.
+
+> <sub>**Sources:** [Kubernetes platform monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/platform-observability) — *"If you plan to expand towards cloud-native full-stack mode, installation of the CSI driver becomes mandatory."*, [How Kubernetes platform monitoring works (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/how-it-works), [Full-Stack monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability) — *"Image volumes: Requires Kubernetes 1.35+ and Dynatrace Operator version 1.11+."*</sub>
+
 ### cloudNativeFullStack (Recommended)
 
 ```yaml
@@ -331,9 +410,55 @@ oneAgent:
 | Best for multi-tenant clusters | Slightly more complex |
 | Independent app/infra monitoring | |
 
+![Flavor 3 — Platform monitoring + Full-Stack (cloudNativeFullStack)](images/02-flavor-cloud-native-full-stack.png)
+
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Component | Where | Role in this flavor |
+|---|---|---|
+| Dynatrace Operator | dynatrace namespace | Reconciles the DynaKube, deploys the OneAgent DaemonSet |
+| Webhook | dynatrace namespace | Injects code modules into application pods |
+| CSI driver | dynatrace namespace | Optional: serves code modules from a node cache; not needed with image volumes |
+| ActiveGate | dynatrace namespace | `kubernetes-monitoring` + `routing`: API server and Kubelets; routes OneAgent data |
+| OneAgent pod (DaemonSet) | every node | Host module: host, process, network and disk |
+| Code module | application pod | Traces, services, code-level data |
+| Data path | | OneAgent pod, code modules and Kubelet → ActiveGate → Dynatrace tenant |
+For environments where SVG doesn't render
+-->
+
+> <sub>**Sources:** [How cloud-native full-stack works (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/how-it-works/cloud-native-fullstack) — *"Uses mutating webhooks to inject code modules into application Pods."*</sub>
+
 > **Image volumes (Operator 1.11.0+, released 10/01/2026).** Per the 1.11.0 release notes, image volume-based code-module injection *"replaces the CSI driver as the recommended approach"*: each node pulls the code-modules image once and shares it with every instrumented pod, with no CSI DaemonSet and no per-pod copy. Prerequisites: **Kubernetes 1.35+**, **containerd 2.2+ or CRI-O 1.33+**, and a code-modules image from the public registry or a private mirror of it — *"Image volume injection is not compatible with the Dynatrace built-in tenant registry."* Enable it with the DynaKube annotation `feature.dynatrace.com/mount-code-modules-via-image-volume: "true"` (mutually exclusive with `feature.dynatrace.com/node-image-pull`), test first on single pods with `oneagent.dynatrace.com/volume-type: "image"`, and plan a rolling restart: *"A full migration requires a rolling restart of all injected workloads."* On older clusters or Operators, the CSI driver or ephemeral volumes remain the working path.
 >
-> <sub>**Sources:** [Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0), [Use image volumes for code modules injection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/use-image-volumes), [Migrate to image volumes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-to-image-volume).</sub>
+> The full-stack guide installs the Operator for image volumes with the CSI driver off:
+>
+> ```bash
+> helm install dynatrace-operator oci://public.ecr.aws/dynatrace/dynatrace-operator \
+>   --version 1.11.1 \
+>   --set "csidriver.enabled=false" \
+>   --create-namespace \
+>   --namespace dynatrace \
+>   --atomic
+> ```
+>
+> <sub>**Sources:** [Operator 1.11.0 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-11-0), [Use image volumes for code modules injection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/use-image-volumes), [Migrate to image volumes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/migration/migrate-to-image-volume), [Full-Stack monitoring (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/full-stack-observability).</sub>
+
+#### How code modules reach the pod
+
+`cloudNativeFullStack` and `applicationMonitoring` share three delivery modes. The webhook picks one per pod from the DynaKube and the Operator install.
+
+![How code modules reach application pods](images/02-code-module-delivery-paths.png)
+
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Delivery mode | When it applies | Storage | Private-registry credentials |
+|---|---|---|---|
+| Image volume (recommended) | `feature.dynatrace.com/mount-code-modules-via-image-volume: "true"`; Kubernetes 1.35+, Operator 1.11+, containerd 2.2+ or CRI-O 1.33+ | Node-level cache in the container runtime; no CSI driver | Node credentials or pod `imagePullSecrets` |
+| CSI volume | CSI driver installed (Helm default) | Node-level cache in the CSI DaemonSet | `customPullSecret` (or node credentials with `node-image-pull`) |
+| Ephemeral volume | No CSI driver (default since Operator 1.10) | One copy per pod | Node credentials or pod `imagePullSecrets` |
+Pods on different modes can coexist during a migration.
+For environments where SVG doesn't render
+-->
+
+> <sub>**Sources:** [Code modules delivery modes (DT docs)](https://docs.dynatrace.com/latest/ingest/k8s-reference/code-modules-delivery-modes) — *"Since Dynatrace Operator version 1.10, Node Image Pull via ephemeral volumes is the default when no CSI driver is enabled."*</sub>
 
 ### classicFullStack (Legacy — Migrate Existing Clusters, Not Just New Ones)
 
@@ -359,14 +484,64 @@ oneAgent:
 >
 > <sub>**Sources:** [DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters), [End-of-life announcements (DT docs)](https://docs.dynatrace.com/latest/news/end-of-life-announcements).</sub>
 
+![Flavor 5 — classicFullStack (deprecated)](images/02-flavor-classic-full-stack.png)
+
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Component | Where | Role in this flavor |
+|---|---|---|
+| Dynatrace Operator | dynatrace namespace | Reconciles the DynaKube, deploys the OneAgent DaemonSet |
+| Webhook | dynatrace namespace | Validates DynaKube definitions |
+| CSI driver | — | Not used |
+| ActiveGate | dynatrace namespace | API server and Kubelets; routes OneAgent data |
+| OneAgent pod (DaemonSet) | every node | Injects into new containers through the node file system (needs write access) |
+| Code module | application pod | Injected by the OneAgent pod, not by the webhook |
+| Status | | Deprecated; built-in registry EoL July 1, 2028; not with platform tokens; migrate to cloudNativeFullStack |
+For environments where SVG doesn't render
+-->
+
+> <sub>**Sources:** [How classic full-stack works (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/how-it-works/classic-fullstack) — *"Classic full-stack injection requires write access from the OneAgent Pod to the Kubernetes node file system to detect and inject into newly deployed containers."*</sub>
+
 ### applicationMonitoring
 
 ```yaml
-oneAgent:
-  applicationMonitoring: {}
-  # Only application-level monitoring, no infrastructure.
-  # Whether the CSI driver is used is set when installing the Operator (§3), not here.
+spec:
+  # Opt in to Container Application Monitoring (container-hour) billing.
+  # Omit if the tenant-wide setting builtin:billing.container-application-monitoring.optin
+  # is already on, or to stay on application-only GiB-hour licensing.
+  resourceAttributes:
+    dt.has_container_application_monitoring: "true"
+  oneAgent:
+    applicationMonitoring:
+      namespaceSelector:
+        matchLabels:
+          container_application_monitoring-oneagent: "true"   # adjust to your namespaces
+  activeGate:
+    capabilities:
+      - routing
+      - kubernetes-monitoring   # the platform-monitoring half of this flavor
+# Whether the CSI driver is used is set when installing the Operator (§3), not here.
 ```
+
+> **Licensing decides the DynaKube here (guide updated 12/10/2026).** Application observability is licensed as Container Application Monitoring, by container-hours, which is *"The default for new customers."* For OneAgent workloads, *"you need the resource attribute only if the tenant-wide setting builtin:billing.container-application-monitoring.optin isn't enabled."* Existing customers on GiB-hours can stay: *"remove the resourceAttributes block from the OneAgent samples, because the attribute opts workloads in to container-hour billing."* Container Application Monitoring does not include profiling.
+>
+> <sub>**Sources:** [Platform monitoring + Application observability (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/application-observability), [Deploy Dynatrace Operator on Kubernetes (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment) — *"Container Application Monitoring doesn’t include Profiling."*</sub>
+
+![Flavor 2 — Platform monitoring + Application observability](images/02-flavor-application-observability.png)
+
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Component | Where | Role in this flavor |
+|---|---|---|
+| Dynatrace Operator | dynatrace namespace | Reconciles the DynaKube |
+| Webhook | dynatrace namespace | Injects code modules into application pods |
+| CSI driver | dynatrace namespace | Optional; not needed with image volumes |
+| ActiveGate | dynatrace namespace | `kubernetes-monitoring` + `routing`: API server and Kubelets; routes code-module data |
+| OneAgent pod (DaemonSet) | — | Not deployed: no host metrics |
+| Code module | application pod | Traces, services, code-level data |
+| Data path | | Code modules and Kubelet → ActiveGate → Dynatrace tenant |
+For environments where SVG doesn't render
+-->
+
+> <sub>**Sources:** [How application observability works (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/how-it-works/application-monitoring) — *"Host metrics are not monitored. Without Kubernetes Platform Monitoring, topology is limited to Pods and containers."*</sub>
 
 > **`useCSIDriver` is not a field on current DynaKube API versions.** The parameters reference lists it under `applicationMonitoring` only for `v1beta2` and `v1beta1`, and `v1beta2` is gone from Operator 1.7.0 onward. On `v1beta3` and later, whether code modules come from the CSI driver is decided when the Operator is installed: the install guide has a CSI variant and a *Without CSI driver* variant, and the Helm values in §3 carry a `csidriver` block.
 >
@@ -389,6 +564,25 @@ oneAgent:
 |------|------|
 | Infrastructure only | No application tracing |
 | Lightweight | No code-level insight |
+
+![Flavor 4 — Host monitoring](images/02-flavor-host-monitoring.png)
+
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Component | Where | Role in this flavor |
+|---|---|---|
+| Dynatrace Operator | dynatrace namespace | Reconciles the DynaKube, deploys the OneAgent DaemonSet |
+| Webhook | dynatrace namespace | Validates DynaKube definitions |
+| CSI driver | dynatrace namespace | Writable storage for OneAgent binaries |
+| ActiveGate | dynatrace namespace | Routes OneAgent data; add `kubernetes-monitoring` for the platform view |
+| OneAgent pod (DaemonSet) | every node | Host metrics and process data |
+| Code module | — | None: no application-level monitoring |
+| Data path | | OneAgent pod → ActiveGate → Dynatrace tenant |
+For environments where SVG doesn't render
+-->
+
+Host monitoring is not one of the three documented options, and it does not mix with `applicationMonitoring` in one cluster (see the top of this section).
+
+> <sub>**Sources:** [How host monitoring works (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s/how-it-works/host-monitoring) — *"This mode does not include application-level monitoring."*</sub>
 
 <a id="configuration-options"></a>
 ## 6. Configuration Options
