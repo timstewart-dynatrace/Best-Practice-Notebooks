@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2S-94 LAB: Retiring AWS for Azure — Moving the Environment and the Workloads</h1>
 <blockquote>
-<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Reference:</strong> 94 — AWS-to-Azure Cloud Retirement LAB | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> S2S — SaaS to SaaS Migration | <strong>Reference:</strong> 94 — AWS-to-Azure Cloud Retirement LAB | <strong>Created:</strong> September 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An appendix LAB for an organization that is <strong>completely retiring AWS in favor of Azure</strong>. Two moves happen at once, and they are easy to conflate:</p>
@@ -205,6 +205,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Tooling</strong></td>
 <td>Monaco v2.x, Terraform (IAM), <code>oneagentctl</code> on hosts, <code>kubectl</code> for DynaKube</td>
+</tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td>To run the DQL cells: <code>storage:smartscape:read</code>, <code>storage:logs:read</code>, <code>storage:metrics:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>

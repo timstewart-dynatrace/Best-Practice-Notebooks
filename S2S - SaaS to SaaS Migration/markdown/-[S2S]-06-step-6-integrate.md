@@ -44,6 +44,7 @@ This step completes the Upgrade phase. After this step, the target tenant is ful
 | **Notification Channel Access** | Admin access to Slack, PagerDuty, ServiceNow, Teams, or email systems |
 | **Synthetic Private Locations** | Network access from private location hosts to target tenant |
 | **Extension Host** | ActiveGate group for remote extensions; SQL extensions may alternatively run in Kubernetes via Dynatrace Operator — verify per extension |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 ### Order of Operations
 

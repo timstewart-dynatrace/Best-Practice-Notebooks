@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-04: Policies and Boundaries</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 5 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 5 of 17 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a comprehensive guide to <strong>IAM Policies</strong> and <strong>Policy Boundaries</strong> - the two components that together replace Management Zone access control. Policies define <strong>WHAT</strong> users can do, while boundaries define <strong>WHERE</strong> those permissions apply.</p>
@@ -892,7 +892,10 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <h3>Bucket Strategy for Migration</h3>
-<p><strong>Buckets</strong> partition Grail data and integrate with policies and boundaries for team-level access control.</p>
+<p><strong>Buckets</strong> partition Grail data by retention, cost allocation and query performance. They are <em>&quot;not intended as the primary mechanism for securing or segmenting data access&quot;</em>: team access is a boundary on <code>dt.security_context</code>. Add a bucket to a boundary when a team's data already has its own bucket, or to isolate highly sensitive data, where Dynatrace gives buckets <em>&quot;a supporting role&quot;</em>.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/partition-data">Partition data (DT docs)</a> — <em>&quot;Buckets are best used for organizing data by retention time, cost allocation, or query optimization.&quot;</em>, <em>&quot;They are not intended as the primary mechanism for securing or segmenting data access.&quot;</em>, <em>&quot;use buckets to play a supporting role for very high-level separation (such as isolating highly sensitive data)&quot;</em></sub></p>
+</blockquote>
 <h3>Bucket Limitations</h3>
 <blockquote>
 <p><strong>⚠️ Critical:</strong> Plan buckets carefully during migration - these constraints cannot be changed later.</p>
@@ -999,8 +1002,8 @@ For environments where SVG doesn't render
 </tr>
 </tbody>
 </table>
-<h3>Using Buckets for Team Isolation (MZ Replacement)</h3>
-<p>When replacing team-based MZs, use buckets in <strong>both policies AND boundaries</strong>:</p>
+<h3>Adding Buckets to a Team Boundary (Optional)</h3>
+<p>The access control is the security-context condition. Add <code>storage:bucket-name</code> only when the team's data already sits in its own buckets for retention or cost reasons.</p>
 <p><strong>Either one boundary covering every domain (§6), or two bindings whose policies stay inside their boundary's domain.</strong> The two-binding form, with buckets added:</p>
 <pre><code>// Gen3 policy — bucket and table permissions, one statement per service
 ALLOW storage:buckets:read;
@@ -1024,26 +1027,26 @@ environment:management-zone IN (&quot;Frontend-Team&quot;);
 <blockquote>
 <p><strong><code>MATCH</code> is not Gen3-only.</strong> The IAM policy reference lists it for <code>environment:management-zone</code> on the classic <code>environment:roles:*</code> permissions as well as for the Grail record fields. What matters is the pattern: <code>MATCH(&quot;*&quot;)</code> matches everything on any attribute. Note too that <code>storage:entities:read</code> is a Grail permission — it accepts only <code>storage:dt.security_context</code> and <code>storage:entity.type</code>.</p>
 </blockquote>
-<h3>Migration Mapping: MZ to Buckets</h3>
+<h3>Migration Mapping: MZ to Access and Buckets</h3>
 <table>
 <thead>
 <tr>
 <th>MZ Pattern</th>
-<th>Bucket Strategy</th>
+<th>Access and Bucket Strategy</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><strong>Team MZ</strong> (e.g., &quot;Frontend-Team&quot;)</td>
-<td>Team-specific buckets: <code>frontend_logs</code>, <code>frontend_spans</code></td>
+<td>Boundary on <code>dt.security_context</code> (<code>team-frontend</code>); own buckets only if retention or cost differ</td>
 </tr>
 <tr>
 <td><strong>Environment MZ</strong> (e.g., &quot;Production&quot;)</td>
-<td>Environment buckets: <code>prod_logs</code>, <code>prod_metrics</code></td>
+<td>Boundary on <code>dt.security_context</code>; separate buckets only for different retention</td>
 </tr>
 <tr>
 <td><strong>Regional MZ</strong> (e.g., &quot;US-East&quot;)</td>
-<td>Region buckets: <code>useast_logs</code>, <code>useast_spans</code></td>
+<td>Boundary on <code>dt.security_context</code> or a record field IAM accepts (<code>k8s.cluster.name</code>, <code>aws.account.id</code>, MZ2POL-12 §1); separate buckets only for data residency or retention</td>
 </tr>
 <tr>
 <td><strong>Compliance MZ</strong> (e.g., &quot;PCI&quot;)</td>
@@ -1060,13 +1063,12 @@ environment:management-zone IN (&quot;Frontend-Team&quot;);
 <p><strong>After (Policy + Bucket + Boundary):</strong></p>
 <p>Group <code>Checkout-Team</code> (SAML from AD) binds one policy, <em>Checkout Data Access</em>, with one boundary.</p>
 <p>Policy <em>Checkout Data Access</em>:</p>
-<pre><code class="language-text">ALLOW storage:buckets:read WHERE storage:bucket-name IN (&quot;checkout_logs&quot;, &quot;checkout_spans&quot;, &quot;checkout_metrics&quot;);
-ALLOW storage:logs:read WHERE storage:bucket-name = &quot;checkout_logs&quot;;
-ALLOW storage:spans:read WHERE storage:bucket-name = &quot;checkout_spans&quot;;
-ALLOW storage:metrics:read WHERE storage:bucket-name = &quot;checkout_metrics&quot;;
+<pre><code class="language-text">ALLOW storage:buckets:read;
+ALLOW storage:logs:read, storage:spans:read, storage:metrics:read;
 </code></pre>
 <p>Boundary:</p>
-<pre><code class="language-text">storage:bucket-name IN (&quot;checkout_logs&quot;, &quot;checkout_spans&quot;, &quot;checkout_metrics&quot;);
+<pre><code class="language-text">// optional: narrows scans; the security context is the access control
+storage:bucket-name IN (&quot;checkout_logs&quot;, &quot;checkout_spans&quot;, &quot;checkout_metrics&quot;);
 storage:dt.security_context MATCH (&quot;checkout&quot;);
 environment:management-zone IN (&quot;Checkout-Team&quot;);
 </code></pre>

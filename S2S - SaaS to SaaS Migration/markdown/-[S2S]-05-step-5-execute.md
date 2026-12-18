@@ -46,6 +46,7 @@ This is the highest-risk step in the migration. Every action in this notebook ch
 | **Monaco CLI** | `monaco v2.x` pointed at target tenant |
 | **Terraform** | `terraform >= 1.0` with Dynatrace provider `~> 1.91` |
 | **Communication Plan** | Stakeholders notified of execution window |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read`, `storage:logs:read`, `storage:spans:read`, `storage:metrics:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 ### Order of Operations
 

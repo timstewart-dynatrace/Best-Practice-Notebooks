@@ -49,6 +49,7 @@ Within the 9-step framework, Step 9 maps to three operational actions:
 | **Maintenance Window** | Scheduled and communicated to all stakeholders |
 | **Rollback Plan** | Documented and tested — source tenant still active and receiving data |
 | **Communication Ready** | Cutover announcement drafted for all stakeholder audiences |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read`, `storage:logs:read`, `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="go-no-go-checklist"></a>
 
