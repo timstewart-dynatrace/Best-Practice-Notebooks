@@ -1,6 +1,6 @@
 # S2S-01: Step 1 — Discover: Migration Scenarios and Inventory
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 1 of 9 | **Phase:** Plan | **Step:** Discover | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 The first step in any SaaS-to-SaaS migration is understanding *why* you are migrating between tenants, inventorying what you have, and confirming what migrates automatically versus what requires manual effort. This notebook guides you through discovery, scenario identification, and tool selection.
 
@@ -44,6 +44,7 @@ The first step in any SaaS-to-SaaS migration is understanding *why* you are migr
 | **API Tokens** | Tokens with `entities.read`, `settings.read` scopes on source tenant |
 | **CLI Tools** | Monaco CLI v2.x, Terraform v1.5+ (for IAM only) |
 | **Stakeholder Access** | Ability to document and share findings with decision-makers |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read`, `storage:system:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 ![S2S Migration Overview](images/01-migration-overview.png)
 

@@ -42,6 +42,7 @@ This notebook produces five deliverables: an IAM architecture, a Grail bucket an
 | **Target Tenant** | Provisioned Dynatrace SaaS environment |
 | **OAuth Client** | `account-idm-read`, `account-idm-write`, `iam-policies-management`, `account-env-read` scopes (for IAM design validation) |
 | **Stakeholder Alignment** | IAM owners, platform team, and security team available for design review |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:system:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 > The Terraform resources used below (`dynatrace_iam_group`, `dynatrace_iam_policy`, and for SLOs `dynatrace_platform_slo` — the classic `dynatrace_slo_v2` only where a tenant is still on classic SLOs) are documented with full worked examples in **AUTOM-04**'s consolidated resource catalog — this notebook shows the migration-specific design pattern, not the general resource shape.
 

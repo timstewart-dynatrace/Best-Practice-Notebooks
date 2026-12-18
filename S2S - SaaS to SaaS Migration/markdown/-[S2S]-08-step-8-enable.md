@@ -1,6 +1,6 @@
 # S2S-08: Step 8 — Enable: Parallel Operation and Stakeholder Handover
 
-> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -37,6 +37,7 @@ With data pipelines, SLOs, and alerting configured in the target tenant (Step 7)
 | **Both Tenants Active** | Source and target tenants both receiving data for validation |
 | **Stakeholder List** | Identified audiences for migration communication |
 | **Training Environment** | Target tenant accessible for user training and exploration |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:events:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="parallel-operation-strategy"></a>
 

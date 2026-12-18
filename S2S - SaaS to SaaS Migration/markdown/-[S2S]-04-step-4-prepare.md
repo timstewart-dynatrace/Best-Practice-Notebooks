@@ -44,6 +44,7 @@ Every task in this notebook must be completed and validated before Step 5 (Execu
 | **Terraform** | `terraform >= 1.0` with Dynatrace provider `~> 1.91` |
 | **Helm** | `helm >= 3.x` for Kubernetes operator deployment |
 | **Change Window** | Approved change window for configuration freeze |
+| **Permissions** | To run the DQL cells: `storage:entities:read`, `storage:smartscape:read`, `storage:system:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 ### Order of Operations
 

@@ -1,6 +1,6 @@
 # S2S-94 LAB: Retiring AWS for Azure — Moving the Environment and the Workloads
 
-> **Series:** S2S — SaaS to SaaS Migration | **Reference:** 94 — AWS-to-Azure Cloud Retirement LAB | **Created:** September 2026 | **Last Updated:** 12/09/2026
+> **Series:** S2S — SaaS to SaaS Migration | **Reference:** 94 — AWS-to-Azure Cloud Retirement LAB | **Created:** September 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -40,6 +40,7 @@ This LAB is the ordered runbook for that case. It does not repeat the nine steps
 | **AWS access** | Rights to deploy CloudFormation stacks in every monitored AWS account |
 | **Azure access** | Rights to create a service principal and assign it on each monitored subscription |
 | **Tooling** | Monaco v2.x, Terraform (IAM), `oneagentctl` on hosts, `kubectl` for DynaKube |
+| **Permissions** | To run the DQL cells: `storage:smartscape:read`, `storage:logs:read`, `storage:metrics:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="the-scenario"></a>
 ## 1. The Scenario in One Table

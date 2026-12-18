@@ -233,6 +233,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><strong>Extension Host</strong></td>
 <td>ActiveGate group for remote extensions; SQL extensions may alternatively run in Kubernetes via Dynatrace Operator — verify per extension</td>
 </tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td>To run the DQL cells: <code>storage:entities:read</code>, <code>storage:smartscape:read</code>, <code>storage:events:read</code> and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
+</tr>
 </tbody>
 </table>
 <h3>Order of Operations</h3>
