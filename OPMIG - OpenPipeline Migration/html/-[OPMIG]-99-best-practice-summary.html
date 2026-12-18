@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
 </blockquote>
 <p>Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.</p>
 <hr />
@@ -727,7 +727,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h2>11. DQL Cookbook</h2>
 <p>Reference queries consolidated from across the OPMIG series — copy / paste into your tenant for ad-hoc validation, monitoring, or troubleshooting. These were previously scattered through OPMIG-09 (Troubleshooting &amp; Validation); they live here as a cookbook so the main notebook stays focused on teaching content.</p>
 <h3>11.1 Parsing Validation</h3>
-<p>Diagnostic queries to check whether your DQL/DPL parsers are working correctly. Run these after configuring or modifying parse processors.</p>
+<p>Diagnostic queries for level detection and unparsed sources. Level detection happens at ingest, so to confirm a parse processor works, count its output field (<strong>OPMIG-04</strong> § Verifying Pipeline Processing).</p>
 <pre><code class="language-dql">// Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check
 fetch logs, from: now() - 24h
 | summarize {

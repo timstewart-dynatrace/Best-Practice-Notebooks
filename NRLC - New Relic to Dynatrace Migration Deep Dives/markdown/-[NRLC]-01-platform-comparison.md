@@ -1,6 +1,6 @@
 # NRLC-01: New Relic vs. Dynatrace — Platform Comparison
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/18/2026
 
 ## Overview
 
@@ -221,7 +221,7 @@ Plus: services, web and mobile applications, custom devices, and Kubernetes enti
 
 > <sub>**Sources:**</sub>
 > - <sub>[Full-Stack Monitoring (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/app-infra-observability/full-stack-monitoring) — *"Consumption is based on host memory"*</sub>
-> - <sub>[Log query (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-query) — *"It is calculated per gibibyte scanned"*</sub>
+> - <sub>[Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Query: GiB scanned during DQL query execution"*</sub>
 > - <sub>[Browser monitor (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/real-user-synthetic-monitoring/browser-monitor-clickpath) — *"usage based on the number of synthetic actions executed"*</sub>
 > - <sub>[HTTP monitor (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/real-user-synthetic-monitoring/http-monitor) — *"HTTP Monitor consumption is measured in synthetic requests"*</sub>
 > - <sub>[Pricing and billing (New Relic docs)](https://docs.newrelic.com/docs/accounts/accounts-billing/new-relic-one-pricing-billing/new-relic-one-pricing-billing/) — *"Your bill is based on Core Compute Capacity Units (Core CCUs) consumed to successfully run actions such as queries, alerts, API calls, and page loads."*</sub>

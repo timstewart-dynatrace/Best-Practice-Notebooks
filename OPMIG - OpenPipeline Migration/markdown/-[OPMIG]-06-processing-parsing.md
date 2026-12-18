@@ -1,6 +1,6 @@
 # OPMIG-06: Processing, Parsing & Transformation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/18/2026
 
 ---
 
@@ -32,7 +32,7 @@ By completing this notebook, you will:
 4. ⭐ **NEW:** Migrate from ELK/Logstash (Grok to DPL conversion)
 5. ⭐ **NEW:** Use the complete Parsing Pattern Library (timestamps, stack traces, HTTP)
 6. Implement drop processors for cost optimization
-7. Validate parsing success rates and troubleshoot failures
+7. Validate parse output and troubleshoot failures
 
 ---
 

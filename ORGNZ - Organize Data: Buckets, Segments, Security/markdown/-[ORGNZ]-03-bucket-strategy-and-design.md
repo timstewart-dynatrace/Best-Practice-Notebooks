@@ -1,6 +1,6 @@
 # ORGNZ-03: Bucket Strategy and Design
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/09/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/18/2026
 
 ## Overview
 
@@ -298,7 +298,7 @@ Custom **log** buckets offer two query billing models:
 | **Usage-based** | Charged per GiB scanned at query time | Buckets queried infrequently or unpredictably |
 | **Retain with Included Queries** | Queries over data inside the bucket's Included Queries period (10–35 days) are not charged separately; data older than that is queried usage-based | Buckets queried frequently or heavily by dashboards/alerts |
 
-*"Customers can split a log bucket's retention period into two parts"* — an Included Queries period of 10–35 days, inside an overall retention of up to 10 years. The choice is not permanent: *"Alternatively, if the Retain with Included Query option does not meet your use case and requirements, you can reconfigure a bucket at any time to use individually billed on-demand queries without losing data."*
+*"You can split a log bucket's retention period into two parts"* — an Included Queries period of 10–35 days, inside an overall retention of up to 10 years. The choice is not permanent: *"Alternatively, if Retain with Included Queries doesn't meet your use case and requirements, you can reconfigure a bucket at any time to use individually billed queries, without losing data."*
 
 > For compliance and audit buckets queried daily by security dashboards, **Retain with Included Queries** typically lowers total cost. For debug or ephemeral buckets queried only during incidents, **Usage-based** avoids paying for query capacity you rarely use.
 
@@ -308,7 +308,7 @@ When you extract metrics from logs via OpenPipeline (e.g., parsing error rates i
 
 > Use with caution: once records are dropped they cannot be recovered. Only use No Storage Assignment when metrics extraction fully captures the required signal.
 
-> <sub>**Sources:** [Log Analytics (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics).</sub>
+> <sub>**Sources:** [Log Analytics (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics), [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption).</sub>
 
 ## Next Steps
 
@@ -321,7 +321,7 @@ Continue with the ORGNZ series:
 - [Data Retention](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods)
 - [OpenPipeline Routing](https://docs.dynatrace.com/docs/platform/openpipeline)
 - [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines)
-- [Log Analytics (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics)
+- [Log Analytics (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics)
 - [Best practices for data partitioning (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/data-partitioning)
 - [Best practices for a logs bucket strategy (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/best-practices/stage-05-partition-data/logs-bucket-strategy)
 - [Set up Cost Allocation (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/allocate/plan-and-set-up)

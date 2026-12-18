@@ -1,6 +1,6 @@
 # BIZEV-02: Instrumentation
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/09/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/18/2026
 
 ## Overview
 
@@ -138,7 +138,7 @@ fetch bizevents, from:-1h
 
 ## 3. Code-Level Capture: RUM, Mobile and Workflows
 
-The *Business event capture* page lists five capture methods — OneAgent capture rules, web and mobile RUM, external sources (the API), logs and spans (OpenPipeline), and Workflows. A OneAgent SDK is not among them, so there is no server-side SDK call to add to application code. Code-level capture is available on the client side, through the RUM JavaScript API and the mobile agents, and from automation, through Workflows. Backend code that has no capture rule sends events through the Business Events API (Section 2).
+The *Business Observability overview* page lists five capture paths — OneAgent capture rules, web and mobile RUM, external sources (the API), logs and spans (OpenPipeline), and Workflows. A OneAgent SDK is not among them, so there is no server-side SDK call to add to application code. Code-level capture is available on the client side, through the RUM JavaScript API and the mobile agents, and from automation, through Workflows. Backend code that has no capture rule sends events through the Business Events API (Section 2).
 
 ### Browser (RUM JavaScript API)
 
@@ -162,6 +162,8 @@ The mobile agents (Android, iOS, Cordova, Flutter, React Native, .NET MAUI, Xama
 To generate business events from automated tasks, add an **Ingest business event** action to a workflow.
 
 > **Tip:** For backend services, prefer a OneAgent capture rule (Section 1) when the data is already in the request, or the Business Events API (Section 2) when it is not. Both avoid adding telemetry code to the application.
+
+> <sub>**Sources:** [business-observability (DT docs)](https://docs.dynatrace.com/latest/observe/business-observability) — *"Get business events from OneAgent, web and mobile RUM, logs and spans, Workflows, or external sources through the API"*</sub>
 
 <a id="opentelemetry-span-to-bizevent-mapping"></a>
 

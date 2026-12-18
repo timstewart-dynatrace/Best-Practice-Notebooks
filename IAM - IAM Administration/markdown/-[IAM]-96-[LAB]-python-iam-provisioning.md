@@ -1,6 +1,6 @@
 # IAM-96 LAB: Python IAM Provisioning from Scratch — Raw Account Management API
 
-> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/17/2026 | **Verified live:** 07/16/2026 — every sample response below is a real API response
+> **Series:** IAM — IAM Administration | **Reference:** 96 — Python IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/18/2026 | **Verified live:** 07/16/2026 — sample responses below are real API responses, except where a ⚠️ note in Steps 3 and 4 says a line was changed after the live run
 
 ## Overview
 
@@ -275,12 +275,14 @@ BOUNDARY_UUID = resp.json()["uuid"]
   "name": "PYLAB-bnd-team-checkout",
   "boundaryQuery": "storage:dt.security_context MATCH (\"pylab-checkout\");\nsettings:dt.security_context IN (\"pylab-checkout\");\n",
   "boundaryConditions": [
-    { "name": "storage:dt.security_context",  "operator": "IN", "values": ["pylab-checkout"] },
+    { "name": "storage:dt.security_context",  "operator": "MATCH", "values": ["pylab-checkout"] },
     { "name": "settings:dt.security_context", "operator": "IN", "values": ["pylab-checkout"] }
   ],
   "metadata": {}
 }
 ```
+
+> ⚠️ The storage line in this sample was changed from `IN` to `MATCH` after the 07/16/2026 live run and has not been run live. Compare it with your own response.
 
 ✅ **Checkpoint:** `levelType: "account"` — boundaries are always account-level objects; they take effect only when attached to a binding (next step). Add an `environment:management-zone IN ("...")` line only while the team still has a classic MZ (MZ2POL transitional).
 

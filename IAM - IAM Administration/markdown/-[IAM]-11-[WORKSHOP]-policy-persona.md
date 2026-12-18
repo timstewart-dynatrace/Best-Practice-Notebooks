@@ -1,6 +1,6 @@
 # IAM-11: Policy Persona Workshop
 
-> **Series:** IAM — IAM Administration | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/17/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/18/2026
 
 ## Overview
 
@@ -456,7 +456,7 @@ For environments where SVG doesn't render
 | Persona | Read | Write |
 |---------|------|-------|
 | Standard User | All settings (settings:objects:read, settings:schemas:read) | None (implicit deny) |
-| Power User | All settings | settings:schemaId builtin:davis.anomaly-detectors; settings:schemaGroup group:preferences; automation:workflows:* |
+| Power User | All settings | settings:schemaId builtin:davis.anomaly-detectors; settings:schemaGroup group:preferences; automation:workflows:read, automation:workflows:write, automation:workflows:run |
 | SRE (per org) | All settings | settings:schemaGroup group:host-monitoring, group:anomaly-detection, group:failure-detection, group:processes-and-containers |
 | Rule | Schema IDs (builtin:, app:) match settings:schemaId; group: values match settings:schemaGroup (= and IN only) | Config bindings carry no boundary in this design |
 For environments where SVG doesn't render

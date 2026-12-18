@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-05: Dynamic Routing &amp; Bucket Management</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/18/2026</p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -221,7 +221,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 | Route 1 | k8s.namespace.name == "production" | prod-logs |
 | Route 2 | log.source == "nginx" | nginx-logs |
 | Route 3 | matchesPhrase(content, "payment") | payment-logs |
-| Default route | (no match) | classic pipeline (logs, business events; environments created before September 2026) / default pipeline |
+| Default route | (no match) | classic pipeline (logs, business events; some environments created before September 2026) / default pipeline |
 -->
 <h3>Key Routing Concepts</h3>
 <table>
@@ -246,7 +246,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Default route</strong></td>
-<td>Catches all records not matching any route — for logs and business events, the classic pipeline, which applies your classic processing rules (environments created before September 2026)</td>
+<td>Catches all records not matching any route — for logs and business events, the classic pipeline, which applies your classic processing rules (some environments created before September 2026)</td>
 </tr>
 <tr>
 <td><strong>More than one pipeline</strong></td>
@@ -666,7 +666,7 @@ Tier 2 (WARN/INFO): 60,000 MB/day → default_logs (35 days)
 Tier 3 (DEBUG):     35,000 MB/day → DROPPED (0 days)
 </code></pre>
 <p><strong>Optimized Monthly Cost:</strong></p>
-<pre><code class="language-text">Ingestion (all ingested volume — on DPS, &quot;filtering generates usage for Ingest &amp; Process, but not for Retain&quot;):
+<pre><code class="language-text">Ingestion (all ingested volume — on DPS, &quot;logs you filter out or drop during processing still count&quot; for Ingest &amp; Process, and are not retained):
   100,000 MB/day × 30 days × 0.001 × $0.08 = $240/month
 
 Storage:
@@ -736,7 +736,7 @@ TOTAL:     $1,080/month (but non-compliant!)
 </code></pre>
 <p><strong>Key Insight:</strong> Sometimes optimization increases cost but ensures compliance. The cost of non-compliance (fines, audits) far exceeds storage costs.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail">Record deletion in Grail via API (DT docs)</a> — <em>&quot;To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS).&quot;</em>; <a href="https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units">Davis data units (DT docs)</a> — <em>&quot;Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform.&quot;</em>; <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics">Log Analytics (DT docs)</a> — <em>&quot;Filter and exclude incoming logs based on content, topology, or metadata (filtering generates usage for Ingest &amp; Process, but not for Retain).&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail">Record deletion in Grail via API (DT docs)</a> — <em>&quot;To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS).&quot;</em>; <a href="https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units">Davis data units (DT docs)</a> — <em>&quot;Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform.&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Management &amp; Analytics consumption (DT docs)</a> — <em>&quot;logs you filter out or drop during processing still count&quot;</em>; <em>&quot;Dropped logs are not stored, so they don't generate Retain or Retain with Included Queries consumption.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <hr />

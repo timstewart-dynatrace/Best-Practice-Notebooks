@@ -1,6 +1,6 @@
 # OPMIG-05: Dynamic Routing & Bucket Management
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 5 of 10 | **Created:** December 2025 | **Last Updated:** 12/18/2026
 
 ---
 
@@ -62,7 +62,7 @@ Dynamic routing is the mechanism that directs incoming data to specific pipeline
 | Route 1 | k8s.namespace.name == "production" | prod-logs |
 | Route 2 | log.source == "nginx" | nginx-logs |
 | Route 3 | matchesPhrase(content, "payment") | payment-logs |
-| Default route | (no match) | classic pipeline (logs, business events; environments created before September 2026) / default pipeline |
+| Default route | (no match) | classic pipeline (logs, business events; some environments created before September 2026) / default pipeline |
 -->
 
 ### Key Routing Concepts
@@ -72,7 +72,7 @@ Dynamic routing is the mechanism that directs incoming data to specific pipeline
 | **Matching Condition** | DQL expression that evaluates to true/false |
 | **Route Priority** | Routes are evaluated in order (top to bottom) — the **first matching route wins** |
 | **One route per record** | A record that matches several routes still goes to only the first one |
-| **Default route** | Catches all records not matching any route — for logs and business events, the classic pipeline, which applies your classic processing rules (environments created before September 2026) |
+| **Default route** | Catches all records not matching any route — for logs and business events, the classic pipeline, which applies your classic processing rules (some environments created before September 2026) |
 | **More than one pipeline** | Route to a member pipeline of a **pipeline group**; the group's base pipelines run with it |
 
 > <sub>**Sources:** [Routing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/routing) — *"The route order is relevant—the position in the list establishes the order of execution."*; [Pipeline groups — multi-cloud ingest governance (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/pipeline-groups-multicloud) — *"Each record is routed to and processed by only one member pipeline, according to the first matching route."*</sub>
@@ -324,7 +324,7 @@ Tier 3 (DEBUG):     35,000 MB/day → DROPPED (0 days)
 
 **Optimized Monthly Cost:**
 ```text
-Ingestion (all ingested volume — on DPS, "filtering generates usage for Ingest & Process, but not for Retain"):
+Ingestion (all ingested volume — on DPS, "logs you filter out or drop during processing still count" for Ingest & Process, and are not retained):
   100,000 MB/day × 30 days × 0.001 × $0.08 = $240/month
 
 Storage:
@@ -411,7 +411,7 @@ TOTAL:     $1,080/month (but non-compliant!)
 
 **Key Insight:** Sometimes optimization increases cost but ensures compliance. The cost of non-compliance (fines, audits) far exceeds storage costs.
 
-> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."*; [Davis data units (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units) — *"Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform."*; [Log Analytics (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics) — *"Filter and exclude incoming logs based on content, topology, or metadata (filtering generates usage for Ingest & Process, but not for Retain)."*</sub>
+> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/record-deletion-in-grail) — *"To delete spans, you need a “trace query entitlement” to be able to execute a fetch spans query. This must be enabled as a capability in your Dynatrace Platform Subscription (DPS)."*; [Davis data units (DT docs)](https://docs.dynatrace.com/docs/license/classic-licensing/davis-data-units) — *"Davis data units (DDU) provide a simple means of licensing certain capabilities (custom metrics, log monitoring, and custom events) on the Dynatrace platform."*; [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"logs you filter out or drop during processing still count"*; *"Dropped logs are not stored, so they don't generate Retain or Retain with Included Queries consumption."*</sub>
 
 ---
 

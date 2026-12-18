@@ -1,6 +1,6 @@
 # OPLOGS-04: Buckets & Data Governance
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/18/2026
 
 ## Strategic Storage Management for OpenPipeline Logs
 This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.
@@ -172,7 +172,7 @@ Example (DEBUG logs):
 - Ingest & Process is billed per GiB ingested, so it does not change
 ```
 
-> <sub>**Sources:** [Log Analytics overview (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics) — *"In the usage-based model, Log - Retain and Log - Query are charged separately"*, [Log Management & Analytics - Retain (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-retain) — *"consumption per day = (volume of uncompressed logs stored in GiB) x (GiB-day price for Retain on your rate card)"*, [Log Management & Analytics - Ingest & Process (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-ingest) — *"It is calculated per gibibyte (GiB)."*</sub>
+> <sub>**Sources:** [Log Analytics overview (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics) — *"Retain and Query are billed separately, and each query is billed on the volume of data it scans."*, [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Retain: GiB-days for data stored in Grail, after processing but before compression"*, [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"The unit of measure for Log Management & Analytics - Ingest & Process is GiB (gibibytes)."*</sub>
 
 ```dql
 // Content length by log level
@@ -519,8 +519,8 @@ Continue to **OPLOGS-05: Querying & Parsing** to learn advanced DQL techniques f
 - [Data retention periods (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods)
 - [Working with policies (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies)
 - [Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail)
-- [Log Management & Analytics - Retain (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-retain)
-- [Log Management & Analytics - Ingest & Process (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-ingest)
+- [Log Analytics overview (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics)
+- [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption)
 
 ---
 
