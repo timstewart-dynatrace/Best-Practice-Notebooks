@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-07: Gen2 vs Gen3 — Business Events Without (or Before) the Full Move</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The rest of this series assumes a Dynatrace SaaS tenant with Grail — the Gen3 platform. Many organizations aren't there yet: they run Dynatrace Managed, or they run a SaaS tenant that <em>has</em> Grail but is still operated day-to-day through the classic (Gen2) experience — classic dashboards, Data Explorer, management zones. This notebook answers the question those teams ask first: <strong>what business-event capability can we get today, without the full move — and what does a <em>minimal</em> move (new Dashboards only, for business-event reporting) unlock?</strong></p>
@@ -395,7 +395,7 @@ fetch bizevents, from:-7d
 <ul>
 <li><strong>Business event metric extraction (classic pipeline)</strong> — configured at Settings &gt; Business Observability &gt; Metric extraction. Each rule matches events and emits a metric keyed with the <strong><code>bizevents.</code> prefix</strong> (for example <code>bizevents.easytrade.TradingVolume</code>), either counting matching events or aggregating a numeric attribute value, with up to 50 dimensions.</li>
 <li>The resulting metrics are usable <strong>in Data Explorer, classic dashboards, Notebooks (<code>timeseries</code>), and metric events for anomaly detection/alerting</strong> — i.e., your existing classic executive dashboard can chart business-event KPIs without itself being migrated.</li>
-<li><strong>The classic pipeline is closing to new environments</strong> (docs updated 09/15/2026): <em>&quot;For new accounts created from September 2026, classic pipeline is not available. Use OpenPipeline to process your data.&quot;</em> Environments created before September 2026 keep it for now, but the stated end state is removal, not just deprecation: <em>&quot;Processing with the classic pipeline will be deactivated in a future release.&quot;</em> (no date published, checked 09/24/2026). So build <strong>new</strong> <code>bizevents.*</code> extraction in OpenPipeline (BIZEV-05 §5) — either way the output is a plain metric that classic dashboards can chart — and plan to migrate existing classic rules rather than extend them, since they stop processing once deactivation reaches your environment.</li>
+<li><strong>The classic pipeline is closing to new environments</strong> (docs updated 09/15/2026): <em>&quot;For new accounts created from September 2026, classic pipeline is not available. Use OpenPipeline to process your data.&quot;</em> Some environments created before September 2026 still have it (<em>&quot;the classic processing pipeline is still available for some environments created before September 2026&quot;</em>), but the stated end state is removal, not just deprecation: <em>&quot;Processing with the classic pipeline will be deactivated in a future release.&quot;</em> (no date published, checked 09/24/2026). So build <strong>new</strong> <code>bizevents.*</code> extraction in OpenPipeline (BIZEV-05 §5) — either way the output is a plain metric that classic dashboards can chart — and plan to migrate existing classic rules rather than extend them, since they stop processing once deactivation reaches your environment.</li>
 </ul>
 <p>This is what makes the &quot;new dashboards only&quot; move even softer than it sounds: deep analysis (funnels, segmentation, revenue joins) happens in Notebooks/Dashboards on raw events, while steady-state KPI tiles — the things executives actually look at — can keep living on classic dashboards fed by <code>bizevents.*</code> metrics.</p>
 <pre><code class="language-dql">// Extracted business-event metrics are ordinary metrics — chartable in Data Explorer,
@@ -766,13 +766,13 @@ timeseries order_count = sum(bizevents.myapp.OrderCount, default: 0), from:-7d
 </tr>
 <tr>
 <td><strong>Payload limits on the ingest API</strong></td>
-<td>Documented request-size limits differ between sections of the API page</td>
-<td>Batch conservatively and verify the current limit on the external-sources capture page for your tenant</td>
+<td><em>&quot;The Business events API limits payload size to 5 MB per request.&quot;</em> (The 1 MB figure on the same page sits under <em>How to query BizEvents via API</em> and applies to the DQL query API.)</td>
+<td>Keep each ingest request under 5 MB; split larger batches across requests</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/web-and-mobile-rum">Capture with web and mobile RUM (DT docs)</a> — monitored-sessions quote, <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-oneagent">Capture with OneAgent (DT docs)</a> — Full-Stack requirement, Java-only outgoing capture, capture-rule limit, <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-event-processing/bo-metric-extraction">Business event metric extraction via classic pipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources">Capture from external sources (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/web-and-mobile-rum">Capture with web and mobile RUM (DT docs)</a> — monitored-sessions quote, <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-oneagent">Capture with OneAgent (DT docs)</a> — Full-Stack requirement, Java-only outgoing capture, capture-rule limit, <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-event-processing/bo-metric-extraction">Business event metric extraction via classic pipeline (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/business-observability/bo-events-capturing/bo-events-capturing-external-sources">Capture from external sources (DT docs)</a> — 5 MB ingest payload quote.</sub></p>
 </blockquote>
 <p><a id="summary-and-next-steps"></a></p>
 <h2>12. Summary and Next Steps</h2>

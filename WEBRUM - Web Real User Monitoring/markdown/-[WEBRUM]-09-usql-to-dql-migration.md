@@ -1,6 +1,6 @@
 # WEBRUM-09: Migrating USQL to DQL
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 9 of 10 | **Created:** July 2026 | **Last Updated:** 12/16/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 9 of 10 | **Created:** July 2026 | **Last Updated:** 12/18/2026
 
 ## Overview
 
@@ -223,7 +223,7 @@ Under New RUM the event-type models each expose their own fields — `rum_except
 | `firstInputDelay` | `firstInputDelay` | `web_vitals.first_input_delay` |
 | `cumulativeLayoutShift` | `cumulativeLayoutShift` | `web_vitals.cumulative_layout_shift` |
 | *(no equivalent)* | *(no equivalent)* | `web_vitals.interaction_to_next_paint` |
-| *(no equivalent)* | *(no equivalent)* | `web_vitals.time_to_first_byte` (on `rum_request`) |
+| *(no equivalent)* | *(no equivalent)* | `web_vitals.time_to_first_byte` (on requests, page summaries and view summaries) |
 | `javascriptErrorCount` | `javascriptErrorCount` | count `rum_exception` events |
 | `requestErrorCount` | `requestErrorCount` | `characteristics.has_failed_request` |
 | `hasCrash` | `hasCrash` | `characteristics.has_crash` |
@@ -236,7 +236,7 @@ Request-shaped actions (USQL `type == 'Xhr'`) map onto the `rum_request` model, 
 >
 > The flags can **overlap** where the classifier picked one winner. A navigation that also carried an error was classified `error`, so `classifier == "navigation"` silently dropped it; `characteristics.has_navigation == true` keeps it. On the validation tenant (24 h, 09/28/2026) that is **7,387** navigations against **6,235** — the 1,152 recovered page loads have full navigation timing. For page summaries the two filters select the same 7,268 events.
 
-> <sub>**Sources:** [User sessions API – table (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/rum/user-session-query-language-table-get) for the documented user-action fields; live query of `dt.semantic_dictionary.models` (models `rum_user_action`, `rum_request`, `rum_exception`, `rum_crash`, Dynatrace tenant, 07/23/2026) for the New RUM column; [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*. **Dictionary:** models `rum_page_summary` / `rum_navigation` list `characteristics.has_page_summary` / `characteristics.has_navigation`, read 09/28/2026. [User events: user actions (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions) — *"user_action.name string experimental A human-readable version of user_action.id"*, *"hard_navigation The user action was triggered by a hard navigation (full page load)"*, *"same_view The user action was triggered by a user interaction, followed by an XHR or fetch request"*; on the validation tenant (24 h, 11/29/2026) user-action events split by `user_action.type` returned `hard_navigation` 6,598 and `same_view` 1,218.</sub>
+> <sub>**Sources:** [User sessions API – table (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/rum/user-session-query-language-table-get) for the documented user-action fields; live query of `dt.semantic_dictionary.models` (models `rum_user_action`, `rum_request`, `rum_exception`, `rum_crash`, Dynatrace tenant, 07/23/2026) for the New RUM column; [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"Used for internal optimization when storing the data and not intended for query usage."*. **Dictionary:** models `rum_page_summary` / `rum_navigation` list `characteristics.has_page_summary` / `characteristics.has_navigation`, read 09/28/2026. [User events: user actions (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions) — *"user_action.name string experimental A human-readable version of user_action.id"*, *"hard_navigation The user action was triggered by a hard navigation (full page load)"*, *"same_view The user action was triggered by a user interaction, followed by an XHR or fetch request"*; on the validation tenant (24 h, 11/29/2026) user-action events split by `user_action.type` returned `hard_navigation` 6,598 and `same_view` 1,218. [User events: navigation-related (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related) and [User events: requests (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/requests) both list *"web_vitals.time_to_first_byte duration Stable The Time to First Byte value"*, under the page summary, view summary and request web vitals fields (read 12/18/2026).</sub>
 
 <a id="worked-conversions"></a>
 ## 7. Worked Conversions

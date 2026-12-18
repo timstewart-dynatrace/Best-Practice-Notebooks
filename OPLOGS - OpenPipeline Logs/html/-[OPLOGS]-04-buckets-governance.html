@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-04: Buckets &amp; Data Governance</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/18/2026</p>
 </blockquote>
 <h2>Strategic Storage Management for OpenPipeline Logs</h2>
 <p>This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.</p>
@@ -383,7 +383,7 @@ Example (DEBUG logs):
 - Ingest &amp; Process is billed per GiB ingested, so it does not change
 </code></pre>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics">Log Analytics overview (DT docs)</a> — <em>&quot;In the usage-based model, Log - Retain and Log - Query are charged separately&quot;</em>, <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-retain">Log Management &amp; Analytics - Retain (DT docs)</a> — <em>&quot;consumption per day = (volume of uncompressed logs stored in GiB) x (GiB-day price for Retain on your rate card)&quot;</em>, <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-ingest">Log Management &amp; Analytics - Ingest &amp; Process (DT docs)</a> — <em>&quot;It is calculated per gibibyte (GiB).&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics">Log Analytics overview (DT docs)</a> — <em>&quot;Retain and Query are billed separately, and each query is billed on the volume of data it scans.&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Management &amp; Analytics consumption (DT docs)</a> — <em>&quot;Retain: GiB-days for data stored in Grail, after processing but before compression&quot;</em>, <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Management &amp; Analytics consumption (DT docs)</a> — <em>&quot;The unit of measure for Log Management &amp; Analytics - Ingest &amp; Process is GiB (gibibytes).&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Content length by log level
 // Content length (stringLength), not billed or stored volume: on a test tenant about a third of billed Ingest &amp; Process. Scale by your own ratio (billing query in § 6)
@@ -748,8 +748,8 @@ fetch logs, from: now() - 24h
 <li><a href="https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/data-retention-periods">Data retention periods (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies">Working with policies (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-retain">Log Management &amp; Analytics - Retain (DT docs)</a></li>
-<li><a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-ingest">Log Management &amp; Analytics - Ingest &amp; Process (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/license/log-analytics">Log Analytics overview (DT docs)</a></li>
+<li><a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Management &amp; Analytics consumption (DT docs)</a></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

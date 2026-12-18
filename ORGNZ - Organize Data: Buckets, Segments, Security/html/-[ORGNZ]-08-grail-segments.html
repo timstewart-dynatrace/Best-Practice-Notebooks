@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-08: Grail Segments</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Grail segments</strong> are logical groupings of data that enable real-time filtering across massive datasets without creating thousands of individual rules. Segments bring business context to observability data and are consistently available across the Dynatrace platform.</p>
@@ -693,7 +693,7 @@ fetch dt.system.buckets
 <p>This lets users pick a bucket from a dropdown in Dashboards or Notebooks without changing the underlying DQL query — useful for security reviews (pick the <code>audit_logs</code> bucket) or cost analysis (pick a specific team bucket).</p>
 <blockquote>
 <p><strong>Performance benefit:</strong> a bucket segment skips the other buckets, so it scans what <code>bucket:{...}</code> scans. That is less than an unscoped query, and Log query consumption is billed per GiB scanned. It is no cheaper than writing the same bucket filter into the query yourself.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-logs-by-bucket">Segment logs by bucket (DT docs)</a> — <em>&quot;Configure a segment to function as a convenient filter for logs by Grail buckets to optimize query performance and license consumption.&quot;</em> <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-query">Log Management &amp; Analytics - Query (DT docs)</a> — <em>&quot;It is calculated per gibibyte scanned (GiB scanned).&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-logs-by-bucket">Segment logs by bucket (DT docs)</a> — <em>&quot;Configure a segment to function as a convenient filter for logs by Grail buckets to optimize query performance and license consumption.&quot;</em> <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Management &amp; Analytics consumption (DT docs)</a> — <em>&quot;Query: GiB scanned during DQL query execution&quot;</em></sub></p>
 </blockquote>
 <h2>Next Steps</h2>
 <p>Continue with the ORGNZ series:</p>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-96 LAB: Python IAM Provisioning from Scratch — Raw Account Management API</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 96 — Python IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/17/2026 | <strong>Verified live:</strong> 07/16/2026 — every sample response below is a real API response</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 96 — Python IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/18/2026 | <strong>Verified live:</strong> 07/16/2026 — sample responses below are real API responses, except where a ⚠️ note in Steps 3 and 4 says a line was changed after the live run</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab: build the complete IAM chain — <strong>group → parameterized policy → boundary → binding</strong> — from scratch in Python, using nothing but <code>requests</code> and the Account Management REST API. No SDK, no pre-built tool: every call is shown raw, with the <strong>actual response</strong> the API returned, so you can validate your own results against each step.</p>
@@ -424,12 +424,15 @@ BOUNDARY_UUID = resp.json()[&quot;uuid&quot;]
   &quot;name&quot;: &quot;PYLAB-bnd-team-checkout&quot;,
   &quot;boundaryQuery&quot;: &quot;storage:dt.security_context MATCH (\&quot;pylab-checkout\&quot;);\nsettings:dt.security_context IN (\&quot;pylab-checkout\&quot;);\n&quot;,
   &quot;boundaryConditions&quot;: [
-    { &quot;name&quot;: &quot;storage:dt.security_context&quot;,  &quot;operator&quot;: &quot;IN&quot;, &quot;values&quot;: [&quot;pylab-checkout&quot;] },
+    { &quot;name&quot;: &quot;storage:dt.security_context&quot;,  &quot;operator&quot;: &quot;MATCH&quot;, &quot;values&quot;: [&quot;pylab-checkout&quot;] },
     { &quot;name&quot;: &quot;settings:dt.security_context&quot;, &quot;operator&quot;: &quot;IN&quot;, &quot;values&quot;: [&quot;pylab-checkout&quot;] }
   ],
   &quot;metadata&quot;: {}
 }
 </code></pre>
+<blockquote>
+<p>⚠️ The storage line in this sample was changed from <code>IN</code> to <code>MATCH</code> after the 07/16/2026 live run and has not been run live. Compare it with your own response.</p>
+</blockquote>
 <p>✅ <strong>Checkpoint:</strong> <code>levelType: &quot;account&quot;</code> — boundaries are always account-level objects; they take effect only when attached to a binding (next step). Add an <code>environment:management-zone IN (&quot;...&quot;)</code> line only while the team still has a classic MZ (MZ2POL transitional).</p>
 <p><a id="step-5-bind-policy-to-group"></a></p>
 <h2>Step 5 — Bind policy to group</h2>

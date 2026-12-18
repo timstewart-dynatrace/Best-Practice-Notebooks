@@ -1,6 +1,6 @@
 # OPMIG-09: Troubleshooting & Validation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/18/2026
 > **Level:** Intermediate  
 > **Prerequisites:** OPMIG-01 through OPMIG-08  
 > **Estimated Time:** 45 minutes  
@@ -1032,7 +1032,7 @@ fetch logs, from: now() - 1h
 <a id="parsing-validation"></a>
 ## Parsing Validation
 
-> 🔍 **Reference queries moved to OPMIG-99.** See **OPMIG-99 § 11.1 Parsing Validation** for diagnostic queries that check parsing success rates, log-level distribution, and unparsed-source identification. Run them after configuring or modifying parse processors.
+> 🔍 **Reference queries moved to OPMIG-99.** See **OPMIG-99 § 11.1 Parsing Validation** for diagnostic queries that check level-detection rates, log-level distribution, and unparsed-source identification. Run them after configuring or modifying parse processors.
 
 ---
 
@@ -1127,7 +1127,7 @@ After migration, establish these maintenance practices.
 
 ### Weekly Checks
 
-- [ ] Parsing success rates stable
+- [ ] Level-detection rates stable, and each parse processor's output field non-null
 - [ ] Bucket distribution as expected
 - [ ] New log sources properly routed
 

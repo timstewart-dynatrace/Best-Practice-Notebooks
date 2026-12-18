@@ -1,6 +1,6 @@
 # OPMIG-99: Best Practice Summary
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/18/2026
 
 Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -185,7 +185,7 @@ Reference queries consolidated from across the OPMIG series — copy / paste int
 
 ### 11.1 Parsing Validation
 
-Diagnostic queries to check whether your DQL/DPL parsers are working correctly. Run these after configuring or modifying parse processors.
+Diagnostic queries for level detection and unparsed sources. Level detection happens at ingest, so to confirm a parse processor works, count its output field (**OPMIG-04** § Verifying Pipeline Processing).
 
 ```dql
 // Level detection rate: loglevel is set from status/severity/level keys at ingest, before your processors run — it is not a parse-success check

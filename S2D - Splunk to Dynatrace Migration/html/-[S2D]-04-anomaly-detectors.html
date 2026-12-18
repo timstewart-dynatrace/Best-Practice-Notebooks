@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-04: Alert Migration - Anomaly Detectors</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 4 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook explains how to translate Splunk alert conditions into Dynatrace Anomaly Detectors. Understanding the fundamental differences between scheduled queries and continuous monitoring is essential for successful alert migration.</p>
@@ -362,7 +362,7 @@ fetch logs
 timeseries count = sum(dt.log.status_per_entity_count), filter:{status == &quot;ERROR&quot; and k8s.cluster.name == &quot;production&quot; and k8s.workload.name == &quot;checkout-service&quot;}, by:{dt.entity.cloud_application}, interval:1m
 </code></pre>
 <p><strong>Compare the metric with your logs for each target before you rely on a workload filter.</strong> On that tenant on 11/02/2026, the <code>hipstershop</code> namespace had 133,369 metric records in an hour with no <code>k8s.workload.name</code> and 33 with one, while its logs carried no <code>k8s.workload.name</code> at all. An alert on a filter that matches nothing never fires, and nothing warns you. Confirm the metric exists on your tenant first (<code>metrics | filter metric.key == &quot;dt.log.status_per_entity_count&quot;</code>). For a condition it cannot express, extract your own metric at ingest (FAQ-09, OPIPE), and keep the log query only where no metric fits. The thresholds below apply to either form.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/alerting-on-logs">Log alerts (DT docs)</a> — <em>&quot;Keep in mind that these queries are executed every minute, which can increase license consumption.&quot;</em>; <em>&quot;This method is not typically recommended as the primary alerting strategy.&quot;</em> <a href="https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-query">Log Management &amp; Analytics - Query (DT docs)</a> — <em>&quot;It is calculated per gibibyte scanned (GiB scanned).&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/logs/alerting-on-logs">Log alerts (DT docs)</a> — <em>&quot;Keep in mind that these queries are executed every minute, which can increase license consumption.&quot;</em>; <em>&quot;This method is not typically recommended as the primary alerting strategy.&quot;</em> <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Management &amp; Analytics consumption (DT docs)</a> — <em>&quot;Query: GiB scanned during DQL query execution&quot;</em></sub></p>
 </blockquote>
 <p>The cell below is the same log query with <code>from:-24h</code>, so you can preview it in a notebook.</p>
 <pre><code class="language-dql">// Option 1: Alert Reimagined - notebook PREVIEW of the custom-alert query above

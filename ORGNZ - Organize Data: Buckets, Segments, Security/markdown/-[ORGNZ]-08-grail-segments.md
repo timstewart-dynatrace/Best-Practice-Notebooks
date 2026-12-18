@@ -1,6 +1,6 @@
 # ORGNZ-08: Grail Segments
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/18/2026
 
 ## Overview
 
@@ -340,7 +340,7 @@ This lets users pick a bucket from a dropdown in Dashboards or Notebooks without
 
 > **Performance benefit:** a bucket segment skips the other buckets, so it scans what `bucket:{...}` scans. That is less than an unscoped query, and Log query consumption is billed per GiB scanned. It is no cheaper than writing the same bucket filter into the query yourself.
 >
-> <sub>**Sources:** [Segment logs by bucket (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-logs-by-bucket) — *"Configure a segment to function as a convenient filter for logs by Grail buckets to optimize query performance and license consumption."* [Log Management & Analytics - Query (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/log-analytics/dps-log-query) — *"It is calculated per gibibyte scanned (GiB scanned)."*</sub>
+> <sub>**Sources:** [Segment logs by bucket (DT docs)](https://docs.dynatrace.com/docs/manage/segments/use-cases/segments-use-cases-logs-by-bucket) — *"Configure a segment to function as a convenient filter for logs by Grail buckets to optimize query performance and license consumption."* [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Query: GiB scanned during DQL query execution"*</sub>
 
 ## Next Steps
 

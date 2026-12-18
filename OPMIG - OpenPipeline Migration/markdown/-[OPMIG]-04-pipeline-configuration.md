@@ -1,6 +1,6 @@
 # OPMIG-04: OpenPipeline Migration Guide: Part 4
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/18/2026
 
 ## Pipeline Configuration Fundamentals
 ---
@@ -741,7 +741,7 @@ Everything else — Smartscape, permission, cost allocation, bucket assignment, 
 | No masking | Sensitive data stored | Add masking before processing |
 | Complex conditions | Hard to maintain | Break into multiple pipelines |
 | Untested patterns | Parsing fails on real data | Always test with samples |
-| Assuming unmatched data is lost | It is not — the default route still stores it: through the classic pipeline with your classic processing rules applied (logs and business events, environments created before September 2026), otherwise through the default pipeline | Watch default-route volume with the query below and add routes for what lands there |
+| Assuming unmatched data is lost | It is not — the default route still stores it: through the classic pipeline with your classic processing rules applied (logs and business events, some environments created before September 2026), otherwise through the default pipeline | Watch default-route volume with the query below and add routes for what lands there |
 
 ---
 
