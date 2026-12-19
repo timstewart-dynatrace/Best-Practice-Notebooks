@@ -1,6 +1,6 @@
 # DASH-02: Dashboard Hierarchy
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -92,7 +92,7 @@ Executive dashboards answer: **"Is the business healthy?"**
 // problem's last update, which counts old problems again on the day they were touched.
 fetch dt.davis.problems, from:-7d
 | filter dt.davis.is_duplicate == false
-| makeTimeseries problem_count = count(), interval:24h, time:event.start
+| makeTimeseries problem_count = count(default: 0), interval:24h, time:event.start
 ```
 
 ### Example: Active Problem Count (Single Value)
@@ -149,7 +149,7 @@ fetch spans, from:-1h
 // Log volume trend by severity — operations stacked area chart
 fetch logs, from:-2h
 | filterOut loglevel == "NONE"
-| makeTimeseries log_count = count(), interval:5m, by:{loglevel}
+| makeTimeseries log_count = count(default: 0), interval:5m, by:{loglevel}
 ```
 
 <a id="engineering-tier"></a>

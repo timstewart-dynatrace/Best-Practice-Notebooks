@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-05: Business &amp; Security Event Pipelines</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Processing Business Transactions and Security Events at Ingestion</h2>
 <p>Business events and security events are two OpenPipeline scopes with distinct governance requirements. Business events drive revenue analytics, conversion tracking, and SLO calculations. Security events drive compliance reporting, threat detection, and audit trails. Both benefit from ingestion-time processing — enrichment, routing, and metric extraction — but the rules are different.</p>
@@ -253,7 +253,7 @@ fetch bizevents, from:-24h
 </code></pre>
 <pre><code class="language-dql">// Business event trend by type over 24h
 fetch bizevents, from:-24h
-| makeTimeseries event_count = count(), by:{event.type}, interval:1h
+| makeTimeseries event_count = count(default: 0), by:{event.type}, interval:1h
 </code></pre>
 <p><a id="business-event-enrichment"></a></p>
 <h2>2. Business Event Enrichment</h2>

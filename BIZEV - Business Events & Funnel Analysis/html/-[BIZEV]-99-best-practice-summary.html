@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the BIZEV series (notebooks 01 through 07) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment. Use this as a checklist when instrumenting business events, building conversion funnels, and creating executive reports in Dynatrace.</p>
@@ -329,7 +329,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>16</td>
 <td>Verify ingestion health with a 15-minute interval timeseries</td>
-<td>Run <code>makeTimeseries event_count = count(), interval:15m</code> daily to detect ingestion gaps</td>
+<td>Run <code>makeTimeseries event_count = count(default: 0), interval:15m</code> daily to detect ingestion gaps</td>
 <td>Recommended</td>
 <td>Monitoring</td>
 </tr>
@@ -535,7 +535,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>39</td>
 <td>Use <code>spread:</code> for concurrent problem timelines</td>
-<td><code>filter dt.davis.is_duplicate == false | makeTimeseries count = count(), spread: timeframe(from: event.start, to: coalesce(event.end, now()))</code></td>
+<td><code>filter dt.davis.is_duplicate == false | makeTimeseries count = count(default: 0), spread: timeframe(from: event.start, to: coalesce(event.end, now()))</code></td>
 <td>Recommended</td>
 <td>DQL Pattern</td>
 </tr>

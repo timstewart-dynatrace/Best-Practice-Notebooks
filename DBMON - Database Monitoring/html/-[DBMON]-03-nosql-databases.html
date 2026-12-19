@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-03: NoSQL Database Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers monitoring NoSQL databases with Dynatrace, including document stores (MongoDB, Cosmos DB), key-value stores (DynamoDB), and wide-column stores (Cassandra). You will learn how to analyze operation performance, read/write ratios, and collection-level metrics using distributed trace spans.</p>
@@ -346,7 +346,7 @@ fetch spans, from:-6h
 | filter db.system == &quot;mongodb&quot;
 | fieldsAdd operation = coalesce(db.operation.name, code.function)
 | filter isNotNull(operation)
-| makeTimeseries ops = count(), by:{operation}, interval:5m
+| makeTimeseries ops = count(default: 0), by:{operation}, interval:5m
 </code></pre>
 <p><a id="dynamodb-monitoring"></a></p>
 <h2>3. DynamoDB Monitoring</h2>
@@ -449,7 +449,7 @@ fetch spans, from:-6h
       in(operation, {&quot;insert&quot;, &quot;update&quot;, &quot;delete&quot;, &quot;findAndModify&quot;, &quot;bulkWrite&quot;, &quot;PutItem&quot;, &quot;UpdateItem&quot;, &quot;DeleteItem&quot;, &quot;BatchWriteItem&quot;, &quot;INSERT&quot;, &quot;UPDATE&quot;, &quot;DELETE&quot;, &quot;CreateItem&quot;, &quot;ReplaceItem&quot;, &quot;UpsertItem&quot;, &quot;upsert&quot;, &quot;replace&quot;, &quot;remove&quot;}),
       then:&quot;WRITE&quot;,
       else:&quot;OTHER&quot;))
-| makeTimeseries op_count = count(), by:{rw_type}, interval:15m
+| makeTimeseries op_count = count(default: 0), by:{rw_type}, interval:15m
 </code></pre>
 <p><a id="cross-database-comparison"></a></p>
 <h2>7. Cross-Database Comparison</h2>

@@ -1,6 +1,6 @@
 # ADOPT-02: Platform Health Assessment
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 2 of 6 | **Created:** March 2026 | **Last Updated:** 12/07/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 2 of 6 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -176,7 +176,7 @@ Understanding how much data flows into Dynatrace helps with capacity planning, c
 // Log ingestion trend over the last 24 hours by hour
 // Whole hours only — a relative from:-24h gives a partial first and last hour.
 fetch logs, from:now()@h - 24h, to:now()@h
-| makeTimeseries log_count = count(), interval:1h
+| makeTimeseries log_count = count(default: 0), interval:1h
 ```
 
 ### 4.2 Log Ingestion by Source
@@ -195,7 +195,7 @@ fetch logs, from:-24h
 // Span ingestion trend over the last 24 hours
 // Whole hours only — a relative from:-24h gives a partial first and last hour.
 fetch spans, from:now()@h - 24h, to:now()@h
-| makeTimeseries span_count = count(), interval:1h
+| makeTimeseries span_count = count(default: 0), interval:1h
 ```
 
 <a id="activegate-health"></a>

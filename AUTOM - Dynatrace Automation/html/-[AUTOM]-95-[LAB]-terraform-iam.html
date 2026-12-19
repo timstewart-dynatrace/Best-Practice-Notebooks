@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-95 LAB: Terraform IAM Management</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 95 — Terraform IAM Management LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 95 — Terraform IAM Management LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This hands-on LAB walks the full lifecycle of managing Dynatrace <strong>account-level IAM</strong> with the <code>dynatrace-oss/dynatrace</code> Terraform provider: groups, policies, permission boundaries, and policy bindings. It assumes you have read <strong>AUTOM-04</strong> (Terraform Provider) and want to take IAM specifically to production.</p>
@@ -283,7 +283,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ol>
 <li>Open <code>https://account.dynatrace.com</code> in your browser</li>
 <li><strong>Identity &amp; Access Management</strong> → <strong>OAuth clients</strong> → <strong>Create client</strong></li>
-<li>Under <strong>Grant type</strong>, select <strong>Client credentials</strong>, and provide the <strong>Subject user email</strong>. Per the OAuth clients page, it <em>&quot;needs to be an active user, and either a service user or any user with account-user-management permission.&quot;</em></li>
+<li>Under <strong>Grant type</strong>, select <strong>Client credentials</strong>, and provide the <strong>Subject user email</strong>. Per the OAuth clients page, it <em>&quot;needs to be an active user, and either a service user or any user with the View and manage users and groups permission.&quot;</em></li>
 <li>Description: e.g. <code>terraform-iam-management</code></li>
 <li>Grant the four scopes from the table above</li>
 <li>Click <strong>Create</strong></li>

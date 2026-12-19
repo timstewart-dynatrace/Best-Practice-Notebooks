@@ -1,6 +1,6 @@
 # OPLOGS-99: Best Practice Summary
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.
 
@@ -33,7 +33,7 @@ Recommended starting settings for OpenPipeline log processing. Each entry gives 
 | Parse NONE-level logs | DQL processor with matcher `loglevel == "NONE"`: `fieldsAdd parsed_levels = parseAll(content, "'[' LD:l ']'")`, then set `loglevel` to the first element whose `upper()` is a supported level (EMERGENCY, ALERT, CRITICAL, SEVERE, ERROR, FATAL, WARN, NOTICE, INFO, DEBUG, TRACE) — a leading `[timestamp][thread]` does not hide the level, and anything else leaves the record unchanged. Not `DATA? '[' LD ']'`, which captures a later bracket | Recommended |
 | Add computed environment attribute | `fieldsAdd environment = if(contains(k8s.namespace.name, "prod"), "production", else: "development")` | Recommended |
 | Confirm nothing is left on the classic pipeline | `countIf(in(dt.openpipeline.pipelines, "logs:default"))` must be 0 — `isNotNull(dt.openpipeline.pipelines)` is true for classic records too, so it proves nothing | Critical |
-| Compare hourly volume before/after migration | `makeTimeseries count(), by:{dt.openpipeline.source}, interval:1h` — volume must be consistent | Critical |
+| Compare hourly volume before/after migration | `makeTimeseries count(default: 0), by:{dt.openpipeline.source}, interval:1h` — volume must be consistent | Critical |
 
 <a id="bucket-design-retention"></a>
 ## 2. Bucket Design & Retention
@@ -132,7 +132,7 @@ Masking patterns are DPL, not regex (FAQ-15 §3) — regex syntax doesn't carry 
 | Error rate alert threshold | >5% per entity over 15-minute window, minimum 100 records | Recommended |
 | Error count threshold | >10 per namespace per 15 minutes | Recommended |
 | Pod crash loop detection | `dt.kubernetes.container.restarts` summed per pod, alert when >3 in 1 hour — log lines saying "started" do not count restarts | Recommended |
-| Security error trends | `makeTimeseries count(), interval:30m` filtered on unauthorized/forbidden/denied | Recommended |
+| Security error trends | `makeTimeseries count(default: 0), interval:30m` filtered on unauthorized/forbidden/denied | Recommended |
 | Weekly bucket health check | Total logs, unique sources, debug %, error % per bucket over 7 days | Recommended |
 
 ---

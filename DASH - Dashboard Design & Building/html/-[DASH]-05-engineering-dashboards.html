@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-05: Engineering Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Engineering dashboards are the deepest tier in the dashboard hierarchy. They serve developers, DBAs, and performance engineers who need to answer specific questions: Which endpoint is slow? Which database query is causing timeouts? Did the last deployment improve or degrade latency? This notebook covers trace analysis, database performance, endpoint-level metrics, deployment impact analysis, and effective use of filters and variables for drill-down workflows.</p>
@@ -275,7 +275,7 @@ fetch spans, from:-2h
 | filter span.kind == &quot;client&quot; and isNotNull(db.system)
 // Connection opens, commits and driver phases are DB spans but not queries
 | filter not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;}))
-| makeTimeseries {avg_dur = avg(duration), query_count = count()}, interval:5m, by:{db.system}
+| makeTimeseries {avg_dur = avg(duration), query_count = count(default: 0)}, interval:5m, by:{db.system}
 | fieldsAdd avg_ms = avg_dur[] / 1000000.0
 | fieldsRemove avg_dur
 </code></pre>

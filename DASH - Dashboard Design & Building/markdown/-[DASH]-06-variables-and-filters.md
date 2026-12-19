@@ -1,6 +1,6 @@
 # DASH-06: Variables and Filters
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -197,7 +197,7 @@ fetch spans, from:-1h
 fetch logs, from:-1h
 | filter isNotNull(k8s.namespace.name)
 | filterOut loglevel == "NONE"
-| makeTimeseries log_count = count(), interval:5m, by:{k8s.namespace.name, loglevel}
+| makeTimeseries log_count = count(default: 0), interval:5m, by:{k8s.namespace.name, loglevel}
 ```
 
 ### Example: Metrics with Host Variable
@@ -235,9 +235,9 @@ Filter propagation ensures that when a user selects a variable value, all releva
 2. All tiles that reference `$service` in their query re-execute with the new filter
 3. Tiles that do not reference the variable remain unchanged
 
-**Data-point filters.** The Dashboard variables page describes filtering a dashboard from a chart: *"In a DQL tile chart, select a data point."* Then, *"In the menu that opens, in the Filter dashboard by section, select the field you want to filter by."* *"Filters don't rerun queries: Filtering happens in your browser, on results that are already loaded"*, and *"Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records."* If your tenant does not show **Filter dashboard by**, variables remain the way to filter tiles.
+**Data-point filters.** The Dashboard variables page describes filtering a dashboard from a chart: *"In a DQL tile chart, select a data point."* Then, *"In the menu that opens, in the Filter dashboard by section, select the field you want to filter by."* *"By default, filtering happens in your browser, on query results that are already loaded"*, and *"Aggregated values, for example from count() or avg(), aren't recalculated for the filtered records."* SaaS 1.353 (rollout started 12/14/2026) adds **Server-side filtering** in the variables bar menu: *"To rerun queries with the filters added, turn on server-side filtering."* It is *"turned off each time you open the dashboard."* Verify that it has reached your tenant before you rely on it. If your tenant does not show **Filter dashboard by**, variables remain the way to filter tiles.
 
-> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable).</sub>
+> <sub>**Sources:** [Dashboard variables (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new/components/dashboard-component-variable), [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353).</sub>
 
 ### Best Practices for Filter Propagation
 

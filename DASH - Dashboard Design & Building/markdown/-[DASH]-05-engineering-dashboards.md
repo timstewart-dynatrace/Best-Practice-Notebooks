@@ -1,6 +1,6 @@
 # DASH-05: Engineering Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/18/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -140,7 +140,7 @@ fetch spans, from:-2h
 | filter span.kind == "client" and isNotNull(db.system)
 // Connection opens, commits and driver phases are DB spans but not queries
 | filter not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"}))
-| makeTimeseries {avg_dur = avg(duration), query_count = count()}, interval:5m, by:{db.system}
+| makeTimeseries {avg_dur = avg(duration), query_count = count(default: 0)}, interval:5m, by:{db.system}
 | fieldsAdd avg_ms = avg_dur[] / 1000000.0
 | fieldsRemove avg_dur
 ```

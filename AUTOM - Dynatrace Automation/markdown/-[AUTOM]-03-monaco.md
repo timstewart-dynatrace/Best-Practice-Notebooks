@@ -1,6 +1,6 @@
 # AUTOM-03: Monaco Configuration-as-Code
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/12/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 Monaco (Monitoring as Code) is Dynatrace's official CLI tool for configuration management. It uses YAML files to define configurations and supports version control, CI/CD integration, and multi-environment deployments.
 
@@ -493,6 +493,8 @@ Every non-classic entry needs **`project` and `id` together** (the Monaco config
 | **Account resources** | Users, service users, groups and policies are a separate command; *"existing commands like `monaco deploy` ignore any account configuration"* | Run `monaco account download` alongside the environment download. Boundaries are included from Monaco 2.26.0 (*"Account management: deploy, download, and delete boundaries"*) |
 | **Things with no Monaco type** | The type-fields page (read 09/29/2026) lists no type for lookup tables, installed Hub or custom apps, access tokens, platform tokens or OAuth clients | Record them in the runbook; reinstall apps and re-mint tokens and clients on restore |
 | **Anything that is not configuration** | Grail data (a `bucket` config is the bucket's definition, not its contents), Davis baselines and problem history | Not recoverable from any configuration export — see FAQ-25 on accumulated state |
+
+> **Monaco 2.33.0:** the classic `credential-vault` type is deprecated — the [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling) page now reads *"Deprecated since Dynatrace Monaco CLI version 2.33.0. Use `credential-vault-v2` instead."* `credential-vault-v2` is a platform type (`/platform/credential-vault/v1/entries`, permissions `credential-vault:entries:read` and `credential-vault:entries:write`, Monaco 2.33.0+). On older Monaco versions, `credential-vault` remains the working type.
 
 A backup run that closes the gaps Monaco can close:
 

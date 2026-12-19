@@ -1,6 +1,6 @@
 # DASH-01: Dashboard Fundamentals
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -261,7 +261,7 @@ A line chart showing error frequency — ideal for spotting spikes and correlati
 fetch logs, from:-6h
 // status == "ERROR" also counts SEVERE, CRITICAL and FATAL logs; loglevel == "ERROR" misses them
 | filter status == "ERROR"
-| makeTimeseries error_count = count(), interval:10m
+| makeTimeseries error_count = count(default: 0), interval:10m
 ```
 
 ### Host CPU Overview

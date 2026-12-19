@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-02: Anomaly Detection</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Anomaly detection in Dynatrace is <strong>Predictive AI in action</strong> — the platform learns what normal looks like and surfaces deviations. Five mechanisms cover the practical detection landscape: static thresholds, auto-adaptive thresholds, seasonal baselines, multi-dimensional baselines, and novelty / forecasting.</p>
@@ -577,13 +577,13 @@ fetch dt.davis.events, from:-24h
 | summarize count = count(), by:{event.category}
 | sort count desc
 </code></pre>
-<pre><code class="language-dql">// Custom-alert problems by status (detector- and Events API-raised alike)
+<pre><code class="language-dql">// Custom-alert problems by status (detector-, Events API- and OpenPipeline-raised alike)
 fetch dt.davis.problems, from:-7d
 | filter event.category == &quot;CUSTOM_ALERT&quot;
 | summarize count = count(), by:{event.status}
 | sort count desc
 </code></pre>
-<p><strong>Reading the result:</strong> A high <code>CUSTOM_ALERT</code> count means custom alerts are firing, either from your anomaly detectors (<code>event.provider == &quot;METRIC_EVENTS&quot;</code>, <code>dt.settings.schema_id == &quot;builtin:davis.anomaly-detectors&quot;</code>) or from events posted with type <code>CUSTOM_ALERT</code> through the Events API (<code>event.provider == &quot;EVENTS_REST_API_INGEST&quot;</code>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event">post-event (DT docs)</a>). Split <code>dt.davis.events</code> by <code>event.provider</code> to tell them apart before you review a detector for noise. A high <code>RESOURCE_CONTENTION</code> or <code>ERROR</code> count means out-of-the-box auto-adaptive / seasonal detection is doing real work.</p>
+<p><strong>Reading the result:</strong> A high <code>CUSTOM_ALERT</code> count means custom alerts are firing: from your anomaly detectors (<code>event.provider == &quot;METRIC_EVENTS&quot;</code>, <code>dt.settings.schema_id == &quot;builtin:davis.anomaly-detectors&quot;</code>), from events posted with type <code>CUSTOM_ALERT</code> through the Events API (<code>event.provider == &quot;EVENTS_REST_API_INGEST&quot;</code>; <a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event">post-event (DT docs)</a>), or from Davis events extracted in OpenPipeline (<code>event.provider == &quot;OPENPIPELINE_DATA_EXTRACTION&quot;</code>). Split <code>dt.davis.events</code> by <code>event.provider</code> to tell them apart before you review a detector for noise. A high <code>RESOURCE_CONTENTION</code> or <code>ERROR</code> count means out-of-the-box auto-adaptive / seasonal detection is doing real work.</p>
 <h3>Finding your noisiest detectors</h3>
 <p>The category breakdown tells you what <em>kinds</em> of anomaly fire. This tells you which specific detectors, and — the part that matters most — whether each one is attributable and navigable:</p>
 <pre><code class="language-dql">// Noisiest non-informational detectors over 7 days.

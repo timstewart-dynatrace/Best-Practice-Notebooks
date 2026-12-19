@@ -1,6 +1,6 @@
 # OPLOGS-07: Analytics & Dashboards
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/18/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 7 of 8 | **Created:** December 2025 | **Last Updated:** 12/19/2026
 
 ## Aggregation, Time Series, and Visualization Queries
 This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.
@@ -138,7 +138,7 @@ The `makeTimeseries` command creates time-bucketed data for trend visualization.
 ```dql
 // Log volume over time (5-minute buckets)
 fetch logs, from: now() - 6h
-| makeTimeseries {log_count = count()}, interval: 5m
+| makeTimeseries {log_count = count(default: 0)}, interval: 5m
 ```
 
 ```dql
@@ -156,7 +156,7 @@ fetch logs, from: now() - 6h
 fetch logs, from: now() - 6h
 | filter isNotNull(k8s.namespace.name)
 | makeTimeseries {
-    log_count = count()
+    log_count = count(default: 0)
   }, by: {k8s.namespace.name}, interval: 10m
 ```
 

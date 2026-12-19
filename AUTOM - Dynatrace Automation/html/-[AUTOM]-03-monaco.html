@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-03: Monaco Configuration-as-Code</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/12/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <p>Monaco (Monitoring as Code) is Dynatrace's official CLI tool for configuration management. It uses YAML files to define configurations and supports version control, CI/CD integration, and multi-environment deployments.</p>
 <hr />
@@ -689,6 +689,9 @@ environmentGroups:
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Monaco 2.33.0:</strong> the classic <code>credential-vault</code> type is deprecated — the <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> page now reads <em>&quot;Deprecated since Dynatrace Monaco CLI version 2.33.0. Use <code>credential-vault-v2</code> instead.&quot;</em> <code>credential-vault-v2</code> is a platform type (<code>/platform/credential-vault/v1/entries</code>, permissions <code>credential-vault:entries:read</code> and <code>credential-vault:entries:write</code>, Monaco 2.33.0+). On older Monaco versions, <code>credential-vault</code> remains the working type.</p>
+</blockquote>
 <p>A backup run that closes the gaps Monaco can close:</p>
 <pre><code class="language-bash">export MONACO_FEAT_DOWNLOAD_FILTER_SETTINGS_UNMODIFIABLE=false   # optional: include read-only settings
 

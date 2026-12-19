@@ -1,6 +1,6 @@
 # OPIPE-02: Span Processing & Enrichment
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Filtering, Enriching, and Routing Distributed Traces at Ingestion
 
@@ -230,13 +230,13 @@ After configuring span processing rules, monitor their effectiveness over time.
 // A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch spans, from:-24h
-| makeTimeseries span_count = count(), by:{dt.openpipeline.pipelines}, interval:1h
+| makeTimeseries span_count = count(default: 0), by:{dt.openpipeline.pipelines}, interval:1h
 ```
 
 ```dql
 // Span volume by service over 24h (spot unexpected spikes)
 fetch spans, from:-24h
-| makeTimeseries span_count = count(), by:{dt.service.name}, interval:1h
+| makeTimeseries span_count = count(default: 0), by:{dt.service.name}, interval:1h
 ```
 
 ### Seeing What Was Dropped: Self-Monitoring Metrics

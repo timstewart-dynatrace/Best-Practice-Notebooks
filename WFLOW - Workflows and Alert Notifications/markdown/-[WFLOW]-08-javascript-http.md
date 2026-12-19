@@ -1,6 +1,6 @@
 # WFLOW-08: JavaScript & HTTP Actions
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 8 of 10 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 ## Custom Code and API Integration
 When built-in actions aren't enough, use JavaScript and HTTP requests for custom integrations. This notebook covers the JavaScript SDK, HTTP request patterns, and common integration scenarios.
@@ -90,7 +90,7 @@ input:
 | Client | Purpose | Import |
 |--------|---------|--------|
 | `queryExecutionClient` | Execute DQL queries | `@dynatrace-sdk/client-query` |
-| `monitoredEntitiesClient` | Read monitored entities | `@dynatrace-sdk/client-classic-environment-v2` |
+| `monitoredEntitiesClient` | Read monitored entities through the classic Monitored entities API, which is *"Deprecated in SaaS, use DQL (Smartscape on Grail) and OpenPipeline instead"* ([Monitored entities API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities)). For new code, run `smartscapeNodes` through `queryExecutionClient` | `@dynatrace-sdk/client-classic-environment-v2` |
 | `problemsClient` | Problem management | `@dynatrace-sdk/client-classic-environment-v2` |
 | `eventsClient` | Event ingestion | `@dynatrace-sdk/client-classic-environment-v2` |
 | `settingsObjectsClient` | Settings 2.0 objects | `@dynatrace-sdk/client-classic-environment-v2` |
@@ -162,6 +162,8 @@ export default async function () {
   };
 }
 ```
+
+> **Classic API, deprecated in SaaS.** *"Classic entity queries and the classic Monitored entities API should no longer be used."* ([Monitored entities API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities)). The example shows the classic client for code that still uses it; for new code, read the entity with a DQL query such as `smartscapeNodes` through `queryExecutionClient`.
 
 > **Most problems name no root cause.** On the validation tenant over seven days (10/06/2026), 3,348 of 4,241 problems carried neither `root_cause_entity_id` nor its replacement `root_cause.smartscape_entity` (7,454 of 8,102 on 12/06/2026), so check the field before you use it. The upgrade guide states that *"root_cause_entity_id and root_cause_entity_name are deprecated in favor of root_cause.smartscape_entity, and affected_entity_ids in favor of smartscape.affected_entities."* `getEntity` takes a classic entity ID; WFLOW-07 §1 has a helper that reads the Smartscape field first and falls back to the classic one.
 

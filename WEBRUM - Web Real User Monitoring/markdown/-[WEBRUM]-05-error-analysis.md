@@ -1,6 +1,6 @@
 # WEBRUM-05: Error Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 5 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 5 of 10 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -143,7 +143,7 @@ fetch user.events, from:-24h
 // Error trend over 24 hours — hourly bucketed by error type
 fetch user.events, from:-24h
 | filter characteristics.has_error == true
-| makeTimeseries error_count = count(), interval:1h, by:{error.type}
+| makeTimeseries error_count = count(default: 0), interval:1h, by:{error.type}
 ```
 
 ```dql
@@ -249,7 +249,7 @@ fetch user.events, from:-24h
 | filter characteristics.has_error == true
 | filter error.type == "request"
 | filter in(performance.initiator_type, {"fetch", "xmlhttprequest"})   // XHR and fetch only (corrected 11/22/2026)
-| makeTimeseries error_count = count(), interval:1h
+| makeTimeseries error_count = count(default: 0), interval:1h
 ```
 
 <a id="rage-clicks"></a>

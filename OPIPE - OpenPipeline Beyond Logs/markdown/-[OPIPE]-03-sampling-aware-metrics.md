@@ -1,6 +1,6 @@
 # OPIPE-03: Sampling-Aware Metrics
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Extracting Accurate Metrics from Sampled Trace Data
 
@@ -186,7 +186,7 @@ Measures how long requests take to complete.
 // RED: Request rate by service (from stored spans)
 fetch spans, from:-1h
 | filter span.kind == "server" and isNotNull(endpoint.name)
-| makeTimeseries request_count = count(), by:{dt.service.name}, interval:5m
+| makeTimeseries request_count = count(default: 0), by:{dt.service.name}, interval:5m
 ```
 
 ```dql

@@ -1,6 +1,6 @@
 # DBMON-02: SQL Database Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -110,7 +110,7 @@ fetch spans, from:-1h
 fetch spans, from:-6h
 | filter in(db.system, {"postgresql", "mysql", "mariadb", "mssql", "oracle", "db2"})
 | filter not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"}))  // statements only (DBMON-01 § 4)
-| makeTimeseries queries_per_min = count(), by:{db.system}, interval:1m
+| makeTimeseries queries_per_min = count(default: 0), by:{db.system}, interval:1m
 ```
 
 <a id="slow-query-detection"></a>
@@ -270,7 +270,7 @@ fetch spans, from:-6h
 | makeTimeseries {
     avg_ms = avg(duration / 1ms),
     p95_ms = percentile(duration / 1ms, 95),
-    call_count = count()
+    call_count = count(default: 0)
   }, interval:10m
 ```
 

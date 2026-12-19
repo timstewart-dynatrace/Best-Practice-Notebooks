@@ -1,6 +1,6 @@
 # OPLOGS-08: Security & Data Protection
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/19/2026
 
 ## Sensitive Data Discovery, Masking, and Compliance
 This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.
@@ -295,7 +295,7 @@ fetch logs, from: now() - 24h
         OR contains(content, "unauthorized", caseSensitive: false)
         OR contains(content, "forbidden", caseSensitive: false)
         OR contains(content, "denied", caseSensitive: false)
-| makeTimeseries {security_errors = count()}, interval: 30m
+| makeTimeseries {security_errors = count(default: 0)}, interval: 30m
 ```
 
 ```dql

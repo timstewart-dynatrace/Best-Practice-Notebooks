@@ -1,6 +1,6 @@
 # WEBRUM-01: Web RUM Fundamentals
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -336,7 +336,7 @@ Tracking session and action volume over time reveals traffic patterns, peak hour
 // Session count over the last 24 hours, bucketed by hour
 fetch user.sessions, from:-24h
 | filter dt.rum.user_type == "real_user"
-| makeTimeseries session_count = count(), interval:1h
+| makeTimeseries session_count = count(default: 0), interval:1h
 ```
 
 ```dql
@@ -344,7 +344,7 @@ fetch user.sessions, from:-24h
 // requests and other events dominate as a null user_action.type series
 fetch user.events, from:-24h
 | filter characteristics.has_user_action == true
-| makeTimeseries action_count = count(), interval:1h, by:{user_action.type}
+| makeTimeseries action_count = count(default: 0), interval:1h, by:{user_action.type}
 ```
 
 ```dql

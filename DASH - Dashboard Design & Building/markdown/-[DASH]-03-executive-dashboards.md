@@ -1,6 +1,6 @@
 # DASH-03: Executive Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -177,7 +177,7 @@ Problem trends reveal whether operational health is improving or declining over 
 // time:event.start bins each problem on the day it opened, not the day it was last updated
 fetch dt.davis.problems, from:-7d
 | filter dt.davis.is_duplicate == false
-| makeTimeseries problem_count = count(), interval:24h, by:{event.category}, time:event.start
+| makeTimeseries problem_count = count(default: 0), interval:24h, by:{event.category}, time:event.start
 ```
 
 ### Problems by Category — Executive Summary Table

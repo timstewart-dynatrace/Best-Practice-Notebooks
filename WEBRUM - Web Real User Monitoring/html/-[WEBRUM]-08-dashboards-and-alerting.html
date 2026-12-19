@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-08: Dashboards and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An effective RUM monitoring strategy requires both visibility (dashboards) and proactive detection (alerting). Dashboards provide at-a-glance health views for different audiences — executives care about business impact and Apdex trends, while operations teams need real-time error rates and performance breakdowns.</p>
@@ -275,7 +275,7 @@ fetch user.sessions, from:-24h
 fetch user.sessions, from:-7d
 | filter dt.rum.user_type == &quot;real_user&quot;
 | expand frontend.name   // array on sessions: a multi-frontend session counts once per frontend
-| makeTimeseries session_count = count(), interval:24h, by:{frontend.name}
+| makeTimeseries session_count = count(default: 0), interval:24h, by:{frontend.name}
 </code></pre>
 <p><a id="apdex"></a></p>
 <h2>2. Apdex Score Calculation</h2>
@@ -442,7 +442,7 @@ fetch user.events, from:-24h
 // Real-time error rate — errors per 15 minutes over the last 6 hours
 fetch user.events, from:-6h
 | filter characteristics.has_error == true
-| makeTimeseries error_count = count(), interval:15m, by:{error.type}
+| makeTimeseries error_count = count(default: 0), interval:15m, by:{error.type}
 </code></pre>
 <pre><code class="language-dql">// Active error summary — current top errors in the last hour
 fetch user.events, from:-1h

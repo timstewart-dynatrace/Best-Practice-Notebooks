@@ -1,6 +1,6 @@
 # SL2DT-05: Monitor & Alert Conversion
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 5 of 11 | **Created:** April 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -475,7 +475,7 @@ Learned baselines need history before they settle: an auto-adaptive threshold is
 // dt.davis.problems holds one record per problem; `fetch events | filter event.kind == "DAVIS_PROBLEM"`
 // returns every update of every problem and over-counts many times over.
 fetch dt.davis.problems, from:-7d
-| makeTimeseries problems = count(), interval:24h, time:event.start
+| makeTimeseries problems = count(default: 0), interval:24h, time:event.start
 
 ```
 

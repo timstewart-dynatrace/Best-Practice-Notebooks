@@ -1,6 +1,6 @@
 # WFLOW-09: Security, Governance & Monitoring
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/07/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 9 of 10 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 ## Production Best Practices
 This last core notebook covers workflow security, governance, observability, and operational best practices for running workflows in production.
@@ -470,7 +470,7 @@ fetch dt.system.events, from:-7d
 | filter event.kind == "WORKFLOW_EVENT"
 | filter event.type == "WORKFLOW_EXECUTION"
 | filter dt.automation_engine.state.is_final == true
-| makeTimeseries executions = count(), interval:1h, by:{dt.automation_engine.state}
+| makeTimeseries executions = count(default: 0), interval:1h, by:{dt.automation_engine.state}
 ```
 
 ```dql

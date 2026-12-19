@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-08: Security &amp; Data Protection</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 8 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Sensitive Data Discovery, Masking, and Compliance</h2>
 <p>This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.</p>
@@ -453,7 +453,7 @@ fetch logs, from: now() - 24h
         OR contains(content, &quot;unauthorized&quot;, caseSensitive: false)
         OR contains(content, &quot;forbidden&quot;, caseSensitive: false)
         OR contains(content, &quot;denied&quot;, caseSensitive: false)
-| makeTimeseries {security_errors = count()}, interval: 30m
+| makeTimeseries {security_errors = count(default: 0)}, interval: 30m
 </code></pre>
 <pre><code class="language-dql">// Access pattern anomalies - hourly access distribution
 // Whole hours only: a rolling now() - 24h window gives a partial first hour and a partial current hour

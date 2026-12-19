@@ -1,6 +1,6 @@
 # SL2DT-04: SumoQL → DQL Translation
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 4 of 11 | **Created:** April 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -102,7 +102,7 @@ A bare Sumo keyword (`_sourceCategory=prod/api ERROR`) matches `error`, `Error` 
 fetch logs, from:-1h                                               // Rule 1: explicit from
 | filter sumo.source_category == "prod/api"
 | parse content, "LD? 'status=' INT:status_code"                   // Rule 4: DPL matcher (status_code, not status: status is the log severity field)
-| makeTimeseries c = count(), interval:1m, by:{status_code}        // Rule 2: aliased to c
+| makeTimeseries c = count(default: 0), interval:1m, by:{status_code}        // Rule 2: aliased to c
 | fieldsAdd c_max = arrayMax(c)                                    // Rule 3: reduce array
 | filter status_code >= 500
 | sort c_max desc

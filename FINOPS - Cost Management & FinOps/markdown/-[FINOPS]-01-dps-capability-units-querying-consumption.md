@@ -1,6 +1,6 @@
 # FINOPS-01: DPS Capability Units and Querying Consumption with DQL
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 01 — DPS Capability Units and Querying Consumption with DQL | **Created:** May 2026 | **Last Updated:** 12/18/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 01 — DPS Capability Units and Querying Consumption with DQL | **Created:** May 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -71,7 +71,7 @@
 |----------|-------------|------|
 | Host Monitoring | Full-Stack · Infrastructure · Foundation · Code · Kubernetes | GiB-hours · host-hours · pod-hours |
 | Application Security | RVA · RAP | GiB-hours |
-| Security Posture Management | Kubernetes-scoped audit | Record count |
+| Security Posture Management | Kubernetes-scoped audit | Host-hours |
 | Logs powered by Grail | Ingest · Retain · Retain w/ Included Queries · Query | Bytes |
 | Events powered by Grail | Ingest · Retain · Query | Bytes |
 | Metrics powered by Grail | Ingest (with included-quota math) · Retain | data_points · Bytes |
@@ -89,7 +89,7 @@ DPS bills along **capabilities** — discrete units of platform functionality, e
 |----------|-------------|------|
 | **Host Monitoring** | Full-Stack Monitoring, Infrastructure Monitoring, Foundation & Discovery, Code Monitoring, Kubernetes Platform Monitoring | GiB-hours / host-hours / container-hours / pod-hours |
 | **Application Security** | Runtime Vulnerability Analytics (RVA), Runtime Application Protection (RAP) | GiB-hours |
-| **Security Posture Management** | Security Posture Management (Kubernetes-scoped) | Record count |
+| **Security Posture Management** | Security Posture Management (Kubernetes-scoped) | Host-hours (one record per scanned node per hour) |
 | **Logs powered by Grail** | Ingest & Process, Retain, Retain with Included Queries, Query | Bytes |
 | **Events powered by Grail** | Ingest & Process, Retain, Query | Bytes |
 | **Metrics powered by Grail** | Ingest & Process (with included-quota subtraction), Retain | Data points / Bytes |
@@ -107,7 +107,7 @@ A common analysis mistake is summing across capabilities — e.g., `total = sum(
 
 The conversion factors (units → subscription currency) are in the rate card attached to the customer's DPS agreement and are also surfaced in the Account Management portal's Cost Overview. The billing records you query with DQL carry raw consumption, not currency. If your account activates estimated costs (an account-wide setting), *"Dynatrace copies your rate card to your environments, so users can see cost estimates alongside usage data without leaving Dynatrace or needing access to Account Management."* Those estimates *"aren't financial-grade figures. For billed costs, always refer to Account Management, which is the source of truth for billing."*
 
-> <sub>**Sources:** [Dynatrace Platform Subscription (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-platform-subscription), [Estimated costs (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/view/estimated-costs), [DPS Hosts (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-hosts), [DPS Application Security (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appsec), [DPS Log Management (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-log-management), [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics), [DPS Traces (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-traces), [DPS Automation (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-automation), [DPS AppEngine Functions (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appfunctions). The per-capability category taxonomy follows the layout of the DPS Usage Details DEMO dashboard, which the docs no longer link (§13).</sub>
+> <sub>**Sources:** [Dynatrace Platform Subscription (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-platform-subscription), [Estimated costs (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/view/estimated-costs), [DPS Hosts (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-hosts), [DPS Application Security (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appsec), [Security Posture Management (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/security-posture-management) — *"The unit of measure for Kubernetes Security Posture Management is a host-hour."*, [DPS Log Management (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-log-management), [Metrics consumption (DPS) (DT docs)](https://docs.dynatrace.com/docs/license/capabilities/telemetry/dps-metrics), [DPS Traces (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-traces), [DPS Automation (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-automation), [DPS AppEngine Functions (DT docs)](https://docs.dynatrace.com/docs/shortlink/dps-appfunctions). The per-capability category taxonomy follows the layout of the DPS Usage Details DEMO dashboard, which the docs no longer link (§13).</sub>
 
 <a id="data-surfaces"></a>
 ## 3. Two Data Surfaces — `dt.system.events` and `dt.billing.*`
@@ -622,9 +622,9 @@ If your DQL total still deviates materially from the portal for the same period 
 <a id="bootstrap"></a>
 ## 13. Bootstrap from the Ready-Made Usage Dashboards
 
-Dynatrace ships ready-made **usage dashboards** built on the same billing events this notebook queries: **Usage - Overview** (every rate-card capability, trend, and cost-center breakdown) plus drill-downs — **Usage - Traces**, **Usage - Logs**, **Usage - Metrics**, and **Usage - Full-Stack**; category drill-downs **Usage - Real User Monitoring**, **Usage - Synthetic Monitoring** and **Usage - Application Security**; and a dashboard for agentic AI consumption. They are the fastest way to get started:
+Dynatrace ships ready-made **usage dashboards** built on the same billing events this notebook queries: **Usage Overview** (every rate-card capability, trend, and cost-center breakdown) plus drill-downs — **Usage - Traces**, **Usage - Logs**, **Usage - Metrics**, and **Usage - Full-Stack**; category drill-downs **Usage - Real User Monitoring**, **Usage - Synthetic Monitoring** and **Usage - Application Security**; and a dashboard for agentic AI consumption. They are the fastest way to get started:
 
-1. In Dynatrace, go to **Dashboards → Ready-made** and search for **Usage - Overview**. Viewing them needs `storage:system:read`.
+1. In Dynatrace, go to **Dashboards → Ready-made** and search for **Usage Overview**. Viewing them needs `storage:system:read`.
 2. Ready-made dashboards are read-only — save a copy to get an editable version in your tenant.
 3. Customize the cost-center / product groupings to match your bucket-naming or `dt.cost.*` labels.
 4. Set the timeframe to align with your billing period (see §12).

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-03: Funnel Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Conversion funnel analysis is one of the most powerful applications of business events. By tracking users through a sequence of steps — browse, add to cart, checkout, purchase — you can identify where customers drop off, measure conversion rates, and quantify the business impact of friction points. This notebook demonstrates how to build multi-step funnels from business events using DQL, calculate step-by-step conversion rates, and analyze the time users spend between funnel stages.</p>
@@ -371,7 +371,7 @@ fetch bizevents, from:-24h
 <pre><code class="language-dql">// Funnel step volumes over time
 fetch bizevents, from:-7d
 | filter in(event.type, {&quot;com.myapp.product.viewed&quot;, &quot;com.myapp.cart.updated&quot;, &quot;com.myapp.checkout.started&quot;, &quot;com.myapp.order.completed&quot;})
-| makeTimeseries event_count = count(), by:{event.type}, interval:6h
+| makeTimeseries event_count = count(default: 0), by:{event.type}, interval:6h
 </code></pre>
 <pre><code class="language-dql">// Daily overall conversion rate trend over the past week
 fetch bizevents, from:-7d

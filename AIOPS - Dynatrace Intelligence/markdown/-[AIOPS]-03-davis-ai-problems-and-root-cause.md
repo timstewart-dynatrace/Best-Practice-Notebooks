@@ -1,6 +1,6 @@
 # AIOPS-03: Davis AI — Problems and Root Cause Analysis
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 3 of 8 | **Created:** May 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -242,7 +242,7 @@ fetch dt.davis.problems, from:-7d
 ```dql
 // Last 30 days — daily problem volume
 fetch dt.davis.problems, from:-30d
-| makeTimeseries problems_per_day = count(), interval:24h, by:{event.category}
+| makeTimeseries problems_per_day = count(default: 0), interval:24h, by:{event.category}
 ```
 
 <a id="mttr"></a>

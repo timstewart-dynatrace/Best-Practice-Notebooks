@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-07: Analytics &amp; Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Aggregation, Time Series, and Visualization Queries</h2>
 <p>This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.</p>
@@ -316,7 +316,7 @@ fetch logs, from: now() - 1h
 <p>The <code>makeTimeseries</code> command creates time-bucketed data for trend visualization.</p>
 <pre><code class="language-dql">// Log volume over time (5-minute buckets)
 fetch logs, from: now() - 6h
-| makeTimeseries {log_count = count()}, interval: 5m
+| makeTimeseries {log_count = count(default: 0)}, interval: 5m
 </code></pre>
 <pre><code class="language-dql">// Error trend over time
 fetch logs, from: now() - 6h
@@ -330,7 +330,7 @@ fetch logs, from: now() - 6h
 fetch logs, from: now() - 6h
 | filter isNotNull(k8s.namespace.name)
 | makeTimeseries {
-    log_count = count()
+    log_count = count(default: 0)
   }, by: {k8s.namespace.name}, interval: 10m
 </code></pre>
 <pre><code class="language-dql">// Error rate time series by host

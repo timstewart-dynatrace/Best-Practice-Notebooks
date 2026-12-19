@@ -1,6 +1,6 @@
 # FINOPS-02: Forecasting and Anomaly Detection on DPS Consumption
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 02 — Forecasting and Anomaly Detection on DPS Consumption | **Created:** May 2026 | **Last Updated:** 12/11/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 02 — Forecasting and Anomaly Detection on DPS Consumption | **Created:** May 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -125,7 +125,7 @@ Cost Monitors operate at the capability-and-environment level — they catch "Lo
 
 Where Cost Monitors are anomaly-detection ("is this period unusual"), **Budget Alerts** are threshold-based ("are we on track to hit the commit"). Both surfaces live in Account Management, often configured by the same person, but they answer different questions.
 
-> Neither Cost Monitors nor Budget Alerts have a Settings 2.0 schema or Terraform resource — both are configured in Account Management (**Subscription → Cost management**), and the repo's schema catalog in **AUTOM-02** has no row for them. The Dynatrace Platform Subscription API reads cost, usage and the cost forecast; its endpoint list has no budget or cost-monitor configuration endpoint. Don't go looking for a `builtin:` schema for cost config; it isn't there.
+> Neither Cost Monitors nor Budget Alerts have a Settings 2.0 schema or Terraform resource — both are configured in Account Management (**Subscription → Cost management**), and the repo's schema catalog in **AUTOM-02** has no row for them. Budgets can also be managed programmatically: the Account Management **Cost Management API** (`/dps/config/v1/budgets`) creates, reads, updates and deletes budgets, their thresholds and notification channels — *"The API covers the same budgets you manage on the Budgets tab of Account Management."* The Dynatrace Platform Subscription API reads cost, usage and the cost forecast. Neither API lists a cost-monitor configuration endpoint. Don't go looking for a `builtin:` schema for cost config; it isn't there.
 
 ### What they do
 
@@ -145,7 +145,7 @@ Where Cost Monitors are anomaly-detection ("is this period unusual"), **Budget A
 
 Budget Alerts are coarse — account-, environment-, or capability-level, evaluated daily. They don't decompose to per-team / per-bucket attribution at all. Pair them with Cost Monitors (capability-level anomalies) and DIY DQL queries (team-level attribution).
 
-> <sub>**Sources:** [Budget alerts (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/budgets) — *"A Dynatrace Platform Subscription automatically enables three initial budget thresholds that notify license administrators when total account level consumption reaches 75%, 90%, and 100% of the annual commitment."*; *"You can get notifications in the Notification Center and via email."*; *"To access Budgets, go to Account Management > Subscription > Cost management and select the Budgets tab."* [Forecast costs with run-rate projections (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/predict/project-run-rate) — *"There is no intra-day alerting."* [Cost monitors (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/cost-monitors) — *"To configure cost monitor notifications, go to Account Management > Subscription > Cost management > Cost monitors."* [Dynatrace Platform Subscription API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/dynatrace-platform-subscription-api) — *"Gets a forecast of the subscription usage by the end of the annual commitment period"* **Derived:** "no budget or cost-monitor configuration endpoint" is read from that page's full endpoint list.</sub>
+> <sub>**Sources:** [Budget alerts (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/budgets) — *"A Dynatrace Platform Subscription automatically enables three initial budget thresholds that notify license administrators when total account level consumption reaches 75%, 90%, and 100% of the annual commitment."*; *"You can get notifications in the Notification Center and via email."*; *"To access Budgets, go to Account Management > Subscription > Cost management and select the Budgets tab."* [Forecast costs with run-rate projections (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/predict/project-run-rate) — *"There is no intra-day alerting."* [Cost monitors (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/control/cost-monitors) — *"To configure cost monitor notifications, go to Account Management > Subscription > Cost management > Cost monitors."* [Dynatrace Platform Subscription API (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/dynatrace-platform-subscription-api) — *"Gets a forecast of the subscription usage by the end of the annual commitment period"* [Cost Management API (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/cost-management) — *"Use the Cost Management API to manage budgets of your Dynatrace Platform Subscription (DPS) at scale."*; *"The API covers the same budgets you manage on the Budgets tab of Account Management"* (read 12/19/2026). **Derived:** "no cost-monitor configuration endpoint" is read from both pages' full endpoint lists.</sub>
 
 <a id="dql-trends"></a>
 ## 5. DIY — DQL Trend Queries with `makeTimeseries`
@@ -403,7 +403,7 @@ Forecasting and anomaly detection on DPS consumption operate at three layers —
 - Read the **WFLOW** topic series for Workflow construction patterns — scheduled triggers, DQL tasks, notification actions.
 - Read the **ORGNZ** topic series for bucket and cost-center labeling — the upstream lever for meaningful per-team forecasts.
 - Review the default Budgets and Cost Monitor recipients in Account Management today — both are already on, and a few minutes adding the right recipients covers most of the strategic layer.
-- Open the ready-made **Usage - Overview** dashboard ([Ready-made usage dashboards (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/view/usage-dashboards)) and use the trends visible there as the starting input for your first Davis-forecast notebook.
+- Open the ready-made **Usage Overview** dashboard ([Ready-made usage dashboards (DT docs)](https://docs.dynatrace.com/docs/manage-your-costs/view/usage-dashboards)) and use the trends visible there as the starting input for your first Davis-forecast notebook.
 
 ---
 

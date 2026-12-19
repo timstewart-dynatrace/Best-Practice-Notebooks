@@ -1,6 +1,6 @@
 # WFLOW-05: PagerDuty & ServiceNow Integration
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 ## Incident Management Automation
 Integrate Dynatrace workflows with enterprise incident management platforms. This notebook covers PagerDuty and ServiceNow integration patterns, bi-directional sync, and incident lifecycle management.
@@ -643,7 +643,7 @@ fetch dt.system.events, from:-30d
 | filter event.type == "ACTION_EXECUTION"
 | filter dt.automation_engine.state.is_final == true
 | filter contains(dt.automation_engine.action.app, "servicenow") or contains(dt.automation_engine.action.app, "pagerduty")
-| makeTimeseries executions = count(), interval:24h
+| makeTimeseries executions = count(default: 0), interval:24h
 ```
 
 ## Next Steps

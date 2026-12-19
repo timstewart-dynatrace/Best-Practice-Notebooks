@@ -1,6 +1,6 @@
 # IAM-07: Audit Logging and Compliance
 
-> **Series:** IAM — IAM Administration | **Notebook:** 7 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 7 of 12 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 ## Meeting Regulatory and Security Requirements
 Audit logging is essential for compliance (SOC2, SOX, HIPAA, PCI-DSS) and security operations. This notebook covers querying audit logs, building compliance reports, and conducting access reviews.
@@ -147,7 +147,7 @@ fetch dt.system.events, from:-7d
 fetch dt.system.events, from:-7d
 | filter event.kind == "AUDIT_EVENT"
 | filter event.type == "LOGIN"
-| makeTimeseries logins = count(), by:{event.outcome, event.provider}, interval:1h
+| makeTimeseries logins = count(default: 0), by:{event.outcome, event.provider}, interval:1h
 ```
 
 ### Authentication Patterns to Monitor
@@ -677,7 +677,7 @@ fetch dt.system.events, from:-30d
 | filter event.kind == "AUDIT_EVENT"
 | filter event.type == "LOGIN" and event.outcome == "success"
 | filter event.provider == "API_GATEWAY"
-| makeTimeseries logins = count(), interval:24h
+| makeTimeseries logins = count(default: 0), interval:24h
 ```
 
 ```dql
@@ -698,7 +698,7 @@ fetch dt.system.events, from:-30d
 | filter event.kind == "AUDIT_EVENT"
 | filter in(event.outcome, {"401", "403"}) or (event.type == "LOGIN" and event.outcome == "failure")
 | fieldsAdd failure_kind = if(event.type == "LOGIN", "failed sign-in", else: event.outcome)
-| makeTimeseries failures = count(), by:{failure_kind}, interval:24h
+| makeTimeseries failures = count(default: 0), by:{failure_kind}, interval:24h
 ```
 
 ```dql

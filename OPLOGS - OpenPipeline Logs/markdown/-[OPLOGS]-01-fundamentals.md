@@ -1,6 +1,6 @@
 # OPLOGS-01: OpenPipeline Fundamentals
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/16/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/19/2026
 
 ## Understanding the Unified Data Ingestion Framework
 This notebook introduces OpenPipeline, Dynatrace's unified data processing framework for logs, traces, metrics, and events.
@@ -196,7 +196,7 @@ fetch logs, from: now() - 24h
 ```dql
 // Logs per hour by source (trend analysis)
 fetch logs, from: now() - 24h
-| makeTimeseries {log_count = count()}, by: {dt.openpipeline.source}, interval: 1h
+| makeTimeseries {log_count = count(default: 0)}, by: {dt.openpipeline.source}, interval: 1h
 ```
 
 <a id="pipeline-stages-overview"></a>

@@ -1,6 +1,6 @@
 # AUTOM-95 LAB: Terraform IAM Management
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 12/16/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 95 — Terraform IAM Management LAB | **Created:** May 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -82,7 +82,7 @@ Verify scope names in the OAuth client creation UI — Dynatrace has occasionall
 
 1. Open `https://account.dynatrace.com` in your browser
 2. **Identity & Access Management** → **OAuth clients** → **Create client**
-3. Under **Grant type**, select **Client credentials**, and provide the **Subject user email**. Per the OAuth clients page, it *"needs to be an active user, and either a service user or any user with account-user-management permission."*
+3. Under **Grant type**, select **Client credentials**, and provide the **Subject user email**. Per the OAuth clients page, it *"needs to be an active user, and either a service user or any user with the View and manage users and groups permission."*
 4. Description: e.g. `terraform-iam-management`
 5. Grant the four scopes from the table above
 6. Click **Create**

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-05: Error Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>JavaScript errors are among the most impactful issues affecting web application user experience. A single unhandled exception can break page functionality, prevent form submissions, or cause entire features to stop working. Dynatrace RUM captures JavaScript errors, XHR/fetch errors, and custom errors in real-time, enabling you to quantify error impact on real users.</p>
@@ -346,7 +346,7 @@ fetch user.events, from:-24h
 <pre><code class="language-dql">// Error trend over 24 hours — hourly bucketed by error type
 fetch user.events, from:-24h
 | filter characteristics.has_error == true
-| makeTimeseries error_count = count(), interval:1h, by:{error.type}
+| makeTimeseries error_count = count(default: 0), interval:1h, by:{error.type}
 </code></pre>
 <pre><code class="language-dql">// Error volume by application — which apps have the most errors?
 fetch user.events, from:-24h
@@ -430,7 +430,7 @@ fetch user.events, from:-24h
 | filter characteristics.has_error == true
 | filter error.type == &quot;request&quot;
 | filter in(performance.initiator_type, {&quot;fetch&quot;, &quot;xmlhttprequest&quot;})   // XHR and fetch only (corrected 11/22/2026)
-| makeTimeseries error_count = count(), interval:1h
+| makeTimeseries error_count = count(default: 0), interval:1h
 </code></pre>
 <p><a id="rage-clicks"></a></p>
 <h2>6. Rage Click Detection</h2>

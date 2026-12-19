@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-11: How Do Metrics Work in Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 11 — How Metrics Work in Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 11 — How Metrics Work in Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> The Grail sections need Grail; the Metrics Classic sections cover the classic surfaces.</p>
@@ -643,7 +643,7 @@ timeseries {
 <h3>8.3 <code>makeTimeseries</code> — the record-side contrast</h3>
 <p><code>makeTimeseries</code> builds series <strong>from records at query time</strong> (<code>fetch logs/events/spans | makeTimeseries …</code>). Functionally similar output; economically opposite input. In our live validation, metric <code>timeseries</code> queries scanned <strong>0 billable bytes</strong>, while this equivalent-shaped event aggregation scanned 110,350 records (0.23 GB) — the record scan bills the Query capability of its data type; the metric read bills nothing:</p>
 <pre><code class="language-dql">fetch events, from:-2h
-| makeTimeseries events = count(), interval: 15m
+| makeTimeseries events = count(default: 0), interval: 15m
 </code></pre>
 <p>That asymmetry is the entire argument of FAQ-09: recurring aggregations belong in metrics; <code>makeTimeseries</code> is for ad-hoc analysis of records you are already scanning.</p>
 <h3>8.4 Metric selectors — the Classic query path</h3>

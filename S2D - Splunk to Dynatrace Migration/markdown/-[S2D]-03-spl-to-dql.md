@@ -1,6 +1,6 @@
 # S2D-03: SPL to DQL Translation
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/06/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 3 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -133,7 +133,7 @@ index=application | timechart span=5m count by level
 ```dql
 // Time-series count by log level
 fetch logs, from:-24h
-| makeTimeseries count = count(), by:{loglevel}, interval:5m
+| makeTimeseries count = count(default: 0), by:{loglevel}, interval:5m
 ```
 
 <a id="filtering-patterns"></a>
@@ -318,7 +318,7 @@ index=application level=ERROR | timechart span=1m count by host
 // Time-series error count by host
 fetch logs, from:-24h
 | filter status == "ERROR"
-| makeTimeseries count = count(), by:{host.name}, interval:1m
+| makeTimeseries count = count(default: 0), by:{host.name}, interval:1m
 ```
 
 <a id="key-syntax-differences"></a>

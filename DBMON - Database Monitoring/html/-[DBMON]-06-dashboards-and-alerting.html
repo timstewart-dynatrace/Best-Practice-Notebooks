@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-06: Dashboards and Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers building database monitoring dashboards and configuring alerting for database health. You will learn dashboard design patterns for database KPIs, how to create alert-ready queries for slow query detection, connection pool thresholds, error rate monitoring, and database-specific SLO definitions. These queries are designed to be directly usable in <strong>Dashboards (new)</strong> tiles and in DQL-based <strong>custom alerts (Davis anomaly detectors)</strong> routed through Workflows.</p>
@@ -347,7 +347,7 @@ fetch spans, from:-6h
 fetch spans, from:-1h
 | filter isNotNull(db.system)
 | makeTimeseries {
-    total = count(),
+    total = count(default: 0),
     errors = countIf(span.status_code == &quot;error&quot;, default:0)
   }, by:{db.system}, interval:1m
 </code></pre>
@@ -368,7 +368,7 @@ fetch spans, from:-1h
 fetch spans, from:-24h
 | filter isNotNull(db.system)
 | makeTimeseries {
-    total = count(),
+    total = count(default: 0),
     errors = countIf(span.status_code == &quot;error&quot;, default:0)
   }, interval:30m
 </code></pre>
@@ -470,7 +470,7 @@ fetch logs, from:-24h
 fetch spans, from:-6h
 | filter isNotNull(db.system)
 | filter not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;}))  // statements only (DBMON-01 § 4)
-| makeTimeseries qpm = count(), by:{db.system}, interval:1m
+| makeTimeseries qpm = count(default: 0), by:{db.system}, interval:1m
 </code></pre>
 <pre><code class="language-dql">// Field names corrected 08/12/2026 — pre-1.0 OpenTelemetry database semconv names had been
 // used throughout, and none of them has a row in the semantic dictionary (older OTel
@@ -494,7 +494,7 @@ fetch spans, from:-6h
 | fieldsAdd op_type = if(startsWith(q, &quot;SELECT&quot;) or startsWith(q, &quot;WITH&quot;), then:&quot;READ&quot;,
     else:if(contains(q, &quot;INSERT &quot;) or contains(q, &quot;UPDATE &quot;) or contains(q, &quot;DELETE &quot;) or contains(q, &quot;MERGE &quot;), then:&quot;WRITE&quot;,
     else:&quot;OTHER&quot;))
-| makeTimeseries op_count = count(), by:{op_type}, interval:5m
+| makeTimeseries op_count = count(default: 0), by:{op_type}, interval:5m
 </code></pre>
 <pre><code class="language-dql">// Dashboard tile: Query volume — the last 24 hours vs the 24 hours before
 // Rolling windows, not calendar days. Scans 48 h of spans: run it on demand rather than as an
@@ -527,7 +527,7 @@ fetch spans, from:-1h
 | filter isNotNull(db.system)
 | filter not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;}))  // statements only (DBMON-01 § 4)
 | filter duration &gt; 500ms
-| makeTimeseries slow_count = count(), by:{db.system}, interval:1m
+| makeTimeseries slow_count = count(default: 0), by:{db.system}, interval:1m
 </code></pre>
 <pre><code class="language-dql">// dt.service.name: dt.entity.service is deprecated in the semantic dictionary (dt.service.name is stable).
 // Alert query: Current slow query detail — for investigation
@@ -648,7 +648,7 @@ fetch spans, from:-24h
 fetch spans, from:-24h
 | filter isNotNull(db.system)
 | makeTimeseries {
-    total = count(),
+    total = count(default: 0),
     errors = countIf(span.status_code == &quot;error&quot;, default:0)
   }, by:{db.system}, interval:1h
 </code></pre>

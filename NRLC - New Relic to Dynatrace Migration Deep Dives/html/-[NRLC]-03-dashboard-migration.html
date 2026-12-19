@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-03: Dashboard Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dashboards are the highest-volume migration artifact and the most user-visible. This deep dive covers the structural differences between NR dashboards and DT documents, the conversion behavior of the <code>DashboardTransformer</code>, the widget-level translation pipeline, the gaps you should plan for (variables, dynamic content), and the validation pattern.</p>
@@ -212,7 +212,7 @@ SELECT count(*) FROM Transaction TIMESERIES 5 minutes
 </code></pre>
 <pre><code class="language-dql">fetch spans, from:-1h
 | filter isNotNull(endpoint.name)
-| makeTimeseries count = count(), interval:5m
+| makeTimeseries count = count(default: 0), interval:5m
 </code></pre>
 <h3>Percentage widget</h3>
 <pre><code class="language-sql">-- NRQL

@@ -1,6 +1,6 @@
 # AIOPS-99: Series Summary
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 8 of 8 | **Created:** May 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -120,10 +120,10 @@ events never open a problem, and PROBLEM_UPDATE records are lifecycle updates, n
 // Run both, compare:
 fetch dt.davis.events, from:-7d
 | filter in(event.category, {"AVAILABILITY","ERROR","RESOURCE_CONTENTION","SLOWDOWN","CUSTOM_ALERT"})
-| makeTimeseries signals = count(), interval:24h
+| makeTimeseries signals = count(default: 0), interval:24h
 
 fetch dt.davis.problems, from:-7d
-| makeTimeseries problems = count(), interval:24h
+| makeTimeseries problems = count(default: 0), interval:24h
 ```
 
 Each query above is adapted from one executed in AIOPS-01, AIOPS-03 or AIOPS-07, and may differ from it. Where they differ, the executed cell in that notebook is the version to use.

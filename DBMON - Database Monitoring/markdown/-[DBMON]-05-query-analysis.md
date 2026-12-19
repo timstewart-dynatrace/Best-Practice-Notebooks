@@ -1,6 +1,6 @@
 # DBMON-05: Query Analysis
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/06/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -130,8 +130,8 @@ fetch spans, from:-6h
 | filter isNotNull(db.system)
 | filter not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"}))  // statements only (DBMON-01 § 4)
 | makeTimeseries {
-    total_queries = count(),
-    unique_patterns = countDistinct(db.query.text)
+    total_queries = count(default: 0),
+    unique_patterns = countDistinct(db.query.text, default: 0)
   }, interval:15m
 ```
 
@@ -237,7 +237,7 @@ fetch spans, from:-24h
 | filter isNotNull(db.operation.name) and db.operation.name == "SELECT"
 | makeTimeseries {
     avg_ms = avg(duration / 1ms),
-    call_count = count()
+    call_count = count(default: 0)
   }, by:{db.system}, interval:1h
 ```
 
@@ -287,7 +287,7 @@ fetch spans, from:-6h
 fetch spans, from:-6h
 | filter isNotNull(db.system)
 | makeTimeseries {
-    total = count(),
+    total = count(default: 0),
     errors = countIf(span.status_code == "error", default:0)
   }, interval:5m
 ```

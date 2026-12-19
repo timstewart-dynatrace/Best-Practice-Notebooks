@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-02: Span Processing &amp; Enrichment</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Filtering, Enriching, and Routing Distributed Traces at Ingestion</h2>
 <p>Span data from distributed tracing can be high-volume and noisy. Health check probes, readiness endpoints, and internal synthetic calls generate spans that consume storage but rarely provide troubleshooting value. OpenPipeline's <strong>Spans scope</strong> lets you filter, enrich, and route trace data before it reaches Grail — reducing cost and improving signal-to-noise ratio.</p>
@@ -536,11 +536,11 @@ fetch spans, from:-1h
 // A row is one pipeline path: dt.openpipeline.pipelines is an array of every pipeline the record passed through.
 // For per-pipeline counts, add | expand dt.openpipeline.pipelines before makeTimeseries (a record then counts once per pipeline).
 fetch spans, from:-24h
-| makeTimeseries span_count = count(), by:{dt.openpipeline.pipelines}, interval:1h
+| makeTimeseries span_count = count(default: 0), by:{dt.openpipeline.pipelines}, interval:1h
 </code></pre>
 <pre><code class="language-dql">// Span volume by service over 24h (spot unexpected spikes)
 fetch spans, from:-24h
-| makeTimeseries span_count = count(), by:{dt.service.name}, interval:1h
+| makeTimeseries span_count = count(default: 0), by:{dt.service.name}, interval:1h
 </code></pre>
 <h3>Seeing What Was Dropped: Self-Monitoring Metrics</h3>
 <p>Counting stored spans by <code>dt.openpipeline.pipelines</code> cannot, by construction, see records that a drop rule removed or that were never stored — which is exactly what a drop rule produces. OpenPipeline publishes <strong>self-monitoring metrics</strong> for that: <code>dt.sfm.openpipeline.pipelines_out.records</code> counts records leaving each pipeline, split by <code>pipeline_id</code> and <code>bucket_name</code>, and <code>dt.sfm.openpipeline.not_stored.records</code> counts records that were not stored, split by <code>configuration</code> (scope), <code>pipeline_id</code>, and <code>reason</code>.</p>

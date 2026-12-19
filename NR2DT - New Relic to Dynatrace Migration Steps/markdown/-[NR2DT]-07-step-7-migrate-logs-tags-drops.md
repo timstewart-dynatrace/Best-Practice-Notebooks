@@ -1,6 +1,6 @@
 # NR2DT-07: Step 7 — Migrate Logs, Tags & Drop Rules
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/11/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -61,7 +61,7 @@ Reconfigure each log shipper to point at DT instead of (or in addition to) NR:
 | Lambda log forwarder | DT Lambda extension or CloudWatch → Firehose → OpenPipeline |
 | K8s log integration | DynaKube + log monitoring |
 | Syslog | Environment ActiveGate syslog receiver (UDP 514 / TCP 601 by default) → OpenPipeline processing |
-| HTTP/JSON | DT Generic Log Ingest API |
+| HTTP/JSON | DT Log ingestion API |
 
 Syslog is not received by OpenPipeline directly: *"Syslog ingestion is performed by an ActiveGate"*, and *"Multi-environment ActiveGates do not support syslog ingestion"* — plan an Environment ActiveGate with syslog enabled for each receiving environment.
 

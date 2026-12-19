@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-03: SPL to DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 3 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides a comprehensive guide for translating Splunk SPL (Search Processing Language) queries to Dynatrace DQL (Dynatrace Query Language). While both languages share similar concepts, their syntax and capabilities differ significantly.</p>
@@ -348,7 +348,7 @@ fetch logs, from:-1h
 <p><strong>DQL:</strong></p>
 <pre><code class="language-dql">// Time-series count by log level
 fetch logs, from:-24h
-| makeTimeseries count = count(), by:{loglevel}, interval:5m
+| makeTimeseries count = count(default: 0), by:{loglevel}, interval:5m
 </code></pre>
 <p><a id="filtering-patterns"></a></p>
 <h2>Filtering Patterns</h2>
@@ -490,7 +490,7 @@ fetch logs, from:-1h
 <pre><code class="language-dql">// Time-series error count by host
 fetch logs, from:-24h
 | filter status == &quot;ERROR&quot;
-| makeTimeseries count = count(), by:{host.name}, interval:1m
+| makeTimeseries count = count(default: 0), by:{host.name}, interval:1m
 </code></pre>
 <p><a id="key-syntax-differences"></a></p>
 <h2>Key Syntax Differences</h2>

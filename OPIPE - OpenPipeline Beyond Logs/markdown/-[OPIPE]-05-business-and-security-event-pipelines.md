@@ -1,6 +1,6 @@
 # OPIPE-05: Business & Security Event Pipelines
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Processing Business Transactions and Security Events at Ingestion
 
@@ -69,7 +69,7 @@ fetch bizevents, from:-24h
 ```dql
 // Business event trend by type over 24h
 fetch bizevents, from:-24h
-| makeTimeseries event_count = count(), by:{event.type}, interval:1h
+| makeTimeseries event_count = count(default: 0), by:{event.type}, interval:1h
 ```
 
 <a id="business-event-enrichment"></a>
