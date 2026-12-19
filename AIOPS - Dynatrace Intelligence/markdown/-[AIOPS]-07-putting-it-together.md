@@ -1,6 +1,6 @@
 # AIOPS-07: Putting It Together — Detect, Investigate, Remediate
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 7 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 7 of 8 | **Created:** May 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -45,7 +45,7 @@ For environments where SVG doesn't render
 | **Dynatrace Environment** | SaaS Gen3 |
 | **Apps** | Problems, Anomaly Detection (custom alerts are created in **Settings** from SaaS 1.344 — see Overview), Notebooks, Workflows |
 | **Series Background** | AIOPS-01 through AIOPS-06; this notebook composes those building blocks |
-| **Permissions** | All read permissions and `davis:analyzers:execute`, `automation:workflows:run` |
+| **Permissions** | All read permissions (for the DQL cells: `storage:metrics:read`, `storage:events:read` and `storage:buckets:read`) and `davis:analyzers:execute`, `automation:workflows:run` |
 
 <a id="loop"></a>
 ## 1. The Three-Phase Loop

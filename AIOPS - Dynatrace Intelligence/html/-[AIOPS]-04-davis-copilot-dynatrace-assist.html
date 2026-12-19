@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-04: Davis CoPilot — Dynatrace Assist for Investigation</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Davis CoPilot</strong> (the older brand) and <strong>Dynatrace Assist</strong> (the current UI surface) are the same Generative AI capability — the chat interface that translates natural language to DQL, explains existing queries, summarizes problems, and suggests next steps. Once the agentic AI prerequisites are met, <em>&quot;both Dynatrace Assist and embedded conversation starters run in agentic AI mode&quot;</em> by default, working over tools and your live environment data; <em>&quot;Otherwise, generative AI mode is used.&quot;</em> Generative AI mode is narrower: <em>&quot;generative AI mode is limited to help and support questions only and doesn't include tool access or data insights.&quot;</em> SaaS 1.351 (staged rollout from 11/11/2026) turns agentic AI on by default for new environments; existing environments are unchanged. Verify the release has reached your tenant (§1).</p>
@@ -202,7 +202,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td>Generative AI mode: <code>document:documents:write</code>, <code>document:documents:read</code>, <code>document:documents:delete</code>, <code>davis-copilot:conversations:execute</code>, <code>hub:catalog:read</code>. Agentic AI mode, at least: <code>ai:operator:execute</code>, <code>mcp-gateway:servers:read</code>, <code>mcp-gateway:servers:invoke</code>, <code>davis-copilot:conversations:execute</code>. Explain query (§2, §4): <code>davis-copilot:dql2nl:execute</code>. Plus read permissions for the data being queried.</td>
+<td>Generative AI mode: <code>document:documents:write</code>, <code>document:documents:read</code>, <code>document:documents:delete</code>, <code>davis-copilot:conversations:execute</code>, <code>hub:catalog:read</code>. Agentic AI mode, at least: <code>ai:operator:execute</code>, <code>mcp-gateway:servers:read</code>, <code>mcp-gateway:servers:invoke</code>, <code>davis-copilot:conversations:execute</code>. Explain query (§2, §4): <code>davis-copilot:dql2nl:execute</code>. To run the DQL cell: <code>storage:logs:read</code> and <code>storage:buckets:read</code>.</td>
 </tr>
 <tr>
 <td><strong>Network</strong></td>

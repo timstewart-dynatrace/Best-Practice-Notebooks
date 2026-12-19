@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-05: AI Models — Causal, Predictive, and Generative</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Behind every Dynatrace Intelligence surface there's a specific model doing specific work. This notebook names the models, explains what each one is responsible for, and answers the questions admins ask about them: where do they live, what do they cost, and what is (or is not) bring-your-own.</p>
@@ -194,7 +194,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>davis:analyzers:execute</code> for analyzer queries; standard read permissions otherwise</td>
+<td><code>davis:analyzers:execute</code> for analyzer queries; <code>storage:metrics:read</code> and <code>storage:buckets:read</code> to run the DQL cell; standard read permissions otherwise</td>
 </tr>
 <tr>
 <td><strong>Background</strong></td>
