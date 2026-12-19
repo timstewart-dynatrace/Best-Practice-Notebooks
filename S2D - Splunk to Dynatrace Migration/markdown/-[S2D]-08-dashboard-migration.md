@@ -1,6 +1,6 @@
 # S2D-08: Dashboard Migration Best Practices
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/11/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -106,7 +106,7 @@ fetch logs, from:-1h
 // Splunk: index=app level=ERROR | timechart count
 fetch logs, from:-24h
 | filter status == "ERROR"
-| makeTimeseries error_count = count(), interval:5m
+| makeTimeseries error_count = count(default: 0), interval:5m
 ```
 
 ### Categorical Chart by Category

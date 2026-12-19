@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-06: Dynatrace SDKs</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/12/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <p>Dynatrace publishes official TypeScript SDK clients (<code>@dynatrace-sdk/*</code>) for programmatic access to the platform, auto-generated from OpenAPI specifications. There is no official Python SDK package — Python automation calls the REST APIs directly.</p>
 <hr />
@@ -280,7 +280,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong><code>monitoredEntitiesClient</code></strong> (<code>client-classic-environment-v2</code>)</td>
-<td>Query entity topology</td>
+<td>Query entity topology through the classic Monitored entities API, which is <em>&quot;Deprecated in SaaS, use DQL (Smartscape on Grail) and OpenPipeline instead&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities">Monitored entities API (DT docs)</a>). For new code, run <code>smartscapeNodes</code> through <code>queryExecutionClient</code></td>
 </tr>
 <tr>
 <td><strong><code>metricsClient</code></strong> (<code>client-classic-environment-v2</code>)</td>
@@ -369,6 +369,9 @@ async function createSetting(schemaId: string, scope: string, value: Record&lt;s
 }
 </code></pre>
 <h3>Entity Queries</h3>
+<blockquote>
+<p><strong>Classic API, deprecated in SaaS.</strong> <em>&quot;Classic entity queries and the classic Monitored entities API should no longer be used.&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities">Monitored entities API (DT docs)</a>). The example below shows the classic client for code that still uses it; for new code, run a DQL query such as <code>smartscapeNodes &quot;SERVICE&quot;, from:-7d | fields id, name</code> through <code>queryExecutionClient</code> (§ 3 runs the same shape from Python).</p>
+</blockquote>
 <pre><code class="language-typescript">import { monitoredEntitiesClient } from '@dynatrace-sdk/client-classic-environment-v2';
 
 async function getServices() {
@@ -384,7 +387,7 @@ async function getServices() {
 <hr />
 <p><a id="python-rest-api"></a></p>
 <h2>3. Python: Calling the REST APIs</h2>
-<p>Dynatrace does not publish a Python SDK: <code>pip install dt-sdk</code> fails because no such package exists on PyPI. Python automation calls the documented REST APIs directly. The examples below authenticate with a <strong>platform token</strong> in the <code>Authorization: Bearer</code> header: <em>&quot;Platform tokens are directly usable with the APIs offered by the Dynatrace platform services.&quot;</em> They call two platform endpoints on <code>https://{environment-id}.apps.dynatrace.com</code>:</p>
+<p>Dynatrace does not publish an official Python SDK: <code>pip install dt-sdk</code> fails because no such package exists on PyPI. Python automation calls the documented REST APIs directly. The examples below authenticate with a <strong>platform token</strong> in the <code>Authorization: Bearer</code> header: <em>&quot;Platform tokens are directly usable with the APIs offered by the Dynatrace platform services.&quot;</em> They call two platform endpoints on <code>https://{environment-id}.apps.dynatrace.com</code>:</p>
 <table>
 <thead>
 <tr>

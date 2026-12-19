@@ -1,6 +1,6 @@
 # BIZEV-99: Best Practice Summary
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -61,7 +61,7 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | 13 | Use the RUM and mobile APIs for client-side capture | `dynatrace.sendBizEvent(type, fields)` (RUM JavaScript API) or the mobile agents' equivalent; backend code without a capture rule uses the ingest API — there is no OneAgent SDK method for business events | Recommended | Ingestion |
 | 14 | Use OpenPipeline for span-to-bizevent mapping | A **Business event** processor in the OpenPipeline **Data extraction** stage emits a new bizevent per matching span — no second instrumentation | Recommended | Ingestion |
 | 15 | Never double-instrument | If spans already carry business data, extract it with a Business event processor (Data extraction stage) — do not add a second telemetry call in code | Critical | Ingestion |
-| 16 | Verify ingestion health with a 15-minute interval timeseries | Run `makeTimeseries event_count = count(), interval:15m` daily to detect ingestion gaps | Recommended | Monitoring |
+| 16 | Verify ingestion health with a 15-minute interval timeseries | Run `makeTimeseries event_count = count(default: 0), interval:15m` daily to detect ingestion gaps | Recommended | Monitoring |
 | 17 | Validate required field completeness after instrumentation | Query `countIf(isNotNull(event.type))` / `total` to confirm >99% field population | Critical | Monitoring |
 
 <a id="event-naming-and-payload-design"></a>
@@ -105,7 +105,7 @@ This notebook consolidates every actionable best practice from the BIZEV series 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|-----------------|----------|----------|
 | 38 | Correlate detected problems with business event volume | Overlay `fetch dt.davis.problems` timelines with `fetch bizevents` volume to visualize impact | Critical | Incident Impact |
-| 39 | Use `spread:` for concurrent problem timelines | `filter dt.davis.is_duplicate == false \| makeTimeseries count = count(), spread: timeframe(from: event.start, to: coalesce(event.end, now()))` | Recommended | DQL Pattern |
+| 39 | Use `spread:` for concurrent problem timelines | `filter dt.davis.is_duplicate == false \| makeTimeseries count = count(default: 0), spread: timeframe(from: event.start, to: coalesce(event.end, now()))` | Recommended | DQL Pattern |
 | 40 | Compare incident periods against baselines | Compare same hour yesterday or same day last week using `bin(now(), 24h)` offsets | Critical | Incident Impact |
 | 41 | Filter to business hours for impact assessment | Pass your timezone, or 9–5 follows the query timezone (UTC via API or workflows): `getDayOfWeek(timestamp, timezone: "<tz>") <= 5 AND getHour(timestamp, timezone: "<tz>") >= 9 AND getHour(timestamp, timezone: "<tz>") < 17` (ISO days: 1 = Monday) | Recommended | Context |
 | 42 | Convert Dynatrace Intelligence `resolved_problem_duration` from nanoseconds to hours | `resolved_problem_duration / 1h` — the field is in nanoseconds, not milliseconds | Critical | Data Conversion |

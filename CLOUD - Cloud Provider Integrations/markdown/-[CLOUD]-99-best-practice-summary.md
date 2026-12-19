@@ -1,6 +1,6 @@
 # CLOUD-99: Best Practice Summary
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -150,7 +150,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 59 | Disable individual metrics you do not need | Per-service metric selection in Clouds app or Settings UI | Recommended | CLOUD-02 |
 | 60 | Consider CloudWatch Metric Streams at scale (classic AWS connections only) | New AWS connections do not support it yet (CLOUD-02 §7). On a classic connection, consider it alongside polling for high-volume namespaces where `GetMetricData` cost dominates | Optional | CLOUD-02 |
 | 61 | Set bucket-level retention policies in Grail | For example, low-value logs: 7–14 days; standard logs: 35 days (the `default_logs` bucket's default; [lma-bucket-assignment (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-bucket-assignment): *"By default, log data is stored for 35 days in the default logs bucket"*); compliance logs: 365+ days. These are planning examples; set each bucket from your own retention requirements | Critical | CLOUD-07 |
-| 62 | Monitor log volume weekly | Query: `fetch logs, from:-7d \| filter cloud.provider == "aws" \| makeTimeseries log_count = count(), interval:1h` — investigate spikes immediately | Recommended | CLOUD-07 |
+| 62 | Monitor log volume weekly | Query: `fetch logs, from:-7d \| filter cloud.provider == "aws" \| makeTimeseries log_count = count(default: 0), interval:1h` — investigate spikes immediately | Recommended | CLOUD-07 |
 | 63 | Rightsize overprovisioned instances | Alert threshold: CPU < 10% sustained over 24h. Action: downsize or terminate | Recommended | CLOUD-08 |
 | 64 | Identify zero-traffic services for decommission | Query services with no spans/requests over 7 days; flag as decommission candidates | Optional | CLOUD-08 |
 | 65 | Enforce K8s resource requests/limits | Pods without requests/limits cause uncontrolled resource usage and inaccurate cost allocation | Recommended | CLOUD-03, CLOUD-08 |

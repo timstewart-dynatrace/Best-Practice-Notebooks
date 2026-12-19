@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-08: Dashboard Migration Best Practices</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides guidance for migrating Splunk dashboards to Dynatrace. While there's no automated conversion tool, understanding the mapping between Splunk and Dynatrace visualization concepts enables efficient manual migration.</p>
@@ -357,7 +357,7 @@ fetch logs, from:-1h
 // Splunk: index=app level=ERROR | timechart count
 fetch logs, from:-24h
 | filter status == &quot;ERROR&quot;
-| makeTimeseries error_count = count(), interval:5m
+| makeTimeseries error_count = count(default: 0), interval:5m
 </code></pre>
 <h3>Categorical Chart by Category</h3>
 <pre><code class="language-dql">// Categorical chart: Errors by service

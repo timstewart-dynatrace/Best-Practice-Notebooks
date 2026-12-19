@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-02: Platform Health Assessment</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/07/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 2 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A healthy observability platform is the foundation for everything else — alerting, troubleshooting, capacity planning, and automation all depend on complete and accurate data. This notebook provides a structured approach to assessing Dynatrace platform health: OneAgent deployment coverage, data ingestion rates, entity monitoring completeness, ActiveGate status, and license consumption. The result is a platform health scorecard you can review regularly.</p>
@@ -301,7 +301,7 @@ fetch dt.entity.process_group, from:-24h
 <pre><code class="language-dql">// Log ingestion trend over the last 24 hours by hour
 // Whole hours only — a relative from:-24h gives a partial first and last hour.
 fetch logs, from:now()@h - 24h, to:now()@h
-| makeTimeseries log_count = count(), interval:1h
+| makeTimeseries log_count = count(default: 0), interval:1h
 </code></pre>
 <h3>4.2 Log Ingestion by Source</h3>
 <pre><code class="language-dql">// Top 10 log sources by record count in the last 24 hours (records, not billed GiB; see 6.2)
@@ -314,7 +314,7 @@ fetch logs, from:-24h
 <pre><code class="language-dql">// Span ingestion trend over the last 24 hours
 // Whole hours only — a relative from:-24h gives a partial first and last hour.
 fetch spans, from:now()@h - 24h, to:now()@h
-| makeTimeseries span_count = count(), interval:1h
+| makeTimeseries span_count = count(default: 0), interval:1h
 </code></pre>
 <p><a id="activegate-health"></a></p>
 <h2>5. ActiveGate Health</h2>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-04: Cache and Messaging Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers monitoring caches and message brokers with Dynatrace. Caches (Redis, Memcached) and message brokers (Kafka, RabbitMQ) are critical infrastructure components that behave differently from traditional databases. You will learn how to analyze Redis operation performance, Kafka consumer throughput, message broker queue health, and Elasticsearch query patterns using span data.</p>
@@ -321,7 +321,7 @@ fetch spans, from:-6h
 | makeTimeseries {
     avg_us = avg(duration / 1us),
     p95_us = percentile(duration / 1us, 95),
-    call_count = count()
+    call_count = count(default: 0)
   }, interval:5m
 </code></pre>
 <pre><code class="language-dql">// dt.service.name: dt.entity.service is deprecated in the semantic dictionary (dt.service.name is stable).
@@ -397,7 +397,7 @@ fetch spans, from:-6h
 | filter messaging.system == &quot;kafka&quot; and messaging.operation.type == &quot;process&quot;
 | filter isNotNull(messaging.destination.name)
 | makeTimeseries {
-    msg_count = count(),
+    msg_count = count(default: 0),
     avg_process_ms = avg(duration / 1ms)
   }, by:{messaging.destination.name}, interval:5m
 </code></pre>
@@ -478,7 +478,7 @@ fetch spans, from:-1h
 fetch spans, from:-6h
 | filter messaging.system == &quot;rabbitmq&quot;
 | filter isNotNull(messaging.destination.name)
-| makeTimeseries msg_count = count(), by:{messaging.operation.type}, interval:5m
+| makeTimeseries msg_count = count(default: 0), by:{messaging.operation.type}, interval:5m
 </code></pre>
 <p><a id="elasticsearch-monitoring"></a></p>
 <h2>5. Elasticsearch Query Performance</h2>

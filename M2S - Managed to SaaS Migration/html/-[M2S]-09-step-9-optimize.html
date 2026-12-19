@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-09: Step 9 — Optimize: Validate, Optimize, and Decommission</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 9 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Optimize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/09/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 9 of 9 | <strong>Phase:</strong> Run | <strong>Step:</strong> Optimize | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <p>The migration is functionally complete. Agents are reporting, configurations are applied, integrations are reconnected, SaaS-exclusive features are adopted, and users are trained. This final step closes the loop: validate that every success criterion is met, optimize the SaaS environment for long-term performance, obtain stakeholder sign-off, and decommission the Managed cluster.</p>
 <blockquote>
@@ -504,7 +504,7 @@ timeseries c = count(dt.host.cpu.usage), from:-6h, to:-5m, interval:5m, by:{dt.e
 <pre><code class="language-dql">// Service request volume over time — look for unexpected drops
 fetch spans, from:-6h
 | filter span.kind == &quot;server&quot;
-| makeTimeseries requestCount = count(), interval: 5m
+| makeTimeseries requestCount = count(default: 0), interval: 5m
 </code></pre>
 <blockquote>
 <p><strong>Tip:</strong> Run these gap-detection queries across a 6-hour or 24-hour window. A single 5-minute bucket with zero data is acceptable during a maintenance window, but multiple consecutive empty buckets indicate a connectivity problem that must be resolved.</p>

@@ -1,6 +1,6 @@
 # AUTOM-97 LAB: Monaco Configuration as Code
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 97 — Monaco Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 97 — Monaco Hands-On LAB | **Created:** April 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -250,6 +250,8 @@ The type names are the `type:` fields from the [Monaco type-fields reference (DT
 > **Platform types need platform auth.** `slo-v2`, `document`, `automation`, `bucket` and `segment` configs come through the Platform APIs, so they appear only when the manifest environment has `auth.platformToken` or `auth.oAuth` (see §3).
 
 > **Note:** Some classic API types (`aws-credentials`, `azure-credentials`, `kubernetes-credentials`, `credential-vault`, `extension`) support deploy but **not** download — the [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling) page marks each *"It can't be downloaded."*
+
+> **Monaco 2.33.0:** the classic `credential-vault` type is deprecated — the [Monaco API support and access handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling) page now reads *"Deprecated since Dynatrace Monaco CLI version 2.33.0. Use `credential-vault-v2` instead."* `credential-vault-v2` is a platform type (`/platform/credential-vault/v1/entries`, permissions `credential-vault:entries:read` and `credential-vault:entries:write`, Monaco 2.33.0+). On older Monaco versions, `credential-vault` remains the working type.
 
 ---
 

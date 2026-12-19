@@ -1,6 +1,6 @@
 # K8S-08: DQL Queries for Kubernetes
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 8 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 8 of 14 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 ## Advanced Query Patterns for Kubernetes Data
 This notebook provides a comprehensive reference of DQL queries for Kubernetes monitoring. From basic entity queries to complex performance analysis, these patterns help you extract insights from your Kubernetes data.
@@ -317,7 +317,7 @@ timeseries oom = sum(dt.kubernetes.container.oom_kills), from:-24h,
 // `sort time_bucket asc | limit 200` cut the newest hours first once namespaces x hours passed 200.
 fetch logs, from: now() - 24h
 | filter isNotNull(k8s.namespace.name)
-| makeTimeseries log_count = count(), by:{k8s.namespace.name}, interval:1h
+| makeTimeseries log_count = count(default: 0), by:{k8s.namespace.name}, interval:1h
 ```
 
 <a id="trace-queries"></a>

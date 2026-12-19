@@ -1,6 +1,6 @@
 # WEBRUM-08: Dashboards and Alerting
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 8 of 10 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -87,7 +87,7 @@ fetch user.sessions, from:-24h
 fetch user.sessions, from:-7d
 | filter dt.rum.user_type == "real_user"
 | expand frontend.name   // array on sessions: a multi-frontend session counts once per frontend
-| makeTimeseries session_count = count(), interval:24h, by:{frontend.name}
+| makeTimeseries session_count = count(default: 0), interval:24h, by:{frontend.name}
 ```
 
 <a id="apdex"></a>
@@ -209,7 +209,7 @@ Operations teams need real-time visibility into errors, performance anomalies, a
 // Real-time error rate — errors per 15 minutes over the last 6 hours
 fetch user.events, from:-6h
 | filter characteristics.has_error == true
-| makeTimeseries error_count = count(), interval:15m, by:{error.type}
+| makeTimeseries error_count = count(default: 0), interval:15m, by:{error.type}
 ```
 
 ```dql

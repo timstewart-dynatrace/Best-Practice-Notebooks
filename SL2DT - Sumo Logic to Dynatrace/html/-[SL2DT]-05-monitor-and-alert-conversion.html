@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-05: Monitor &amp; Alert Conversion</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 5 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 5 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> rebuild Sumo Monitors in Dynatrace, choosing the right target for each (a custom alert, a Workflow with a DQL threshold, or — on the classic surface — a metric event). This is the notebook where the biggest fidelity-vs-better-approach decisions happen.</p>
@@ -693,7 +693,7 @@ timeseries c = sum(log.sumo.api_error_count), from:-1h, by:{dt.entity.host}
 // dt.davis.problems holds one record per problem; `fetch events | filter event.kind == &quot;DAVIS_PROBLEM&quot;`
 // returns every update of every problem and over-counts many times over.
 fetch dt.davis.problems, from:-7d
-| makeTimeseries problems = count(), interval:24h, time:event.start
+| makeTimeseries problems = count(default: 0), interval:24h, time:event.start
 
 </code></pre>
 <h3>Silence during load tests</h3>

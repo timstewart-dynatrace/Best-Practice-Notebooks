@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-01: Database Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces how Dynatrace monitors databases across your environment. You will learn how OneAgent automatically detects database calls through distributed tracing, how database spans capture query-level detail, and how the Dynatrace entity model represents database services. We also cover ActiveGate extensions for remote database monitoring and the full range of supported database technologies.</p>
@@ -368,7 +368,7 @@ fetch spans, from:-1h
 <pre><code class="language-dql">// Database call volume over time — identify traffic patterns
 fetch spans, from:-6h
 | filter isNotNull(db.system)
-| makeTimeseries call_count = count(), by:{db.system}, interval:5m
+| makeTimeseries call_count = count(default: 0), by:{db.system}, interval:5m
 </code></pre>
 <pre><code class="language-dql">// Distribution of database operations (SELECT vs INSERT vs UPDATE vs DELETE)
 fetch spans, from:-1h
@@ -611,7 +611,7 @@ fetch spans, from:-24h
 fetch spans, from:-24h
 | filter isNotNull(db.system)
 | makeTimeseries {
-    total = count(),
+    total = count(default: 0),
     errors = countIf(span.status_code == &quot;error&quot;, default:0)
   }, interval:1h
 | fieldsAdd error_rate_pct = round(arraySum(errors) / arraySum(total) * 100, decimals:2)

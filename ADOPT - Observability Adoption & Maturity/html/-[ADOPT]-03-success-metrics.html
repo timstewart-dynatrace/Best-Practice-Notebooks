@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ADOPT-03: Success Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/05/2026</p>
+<p><strong>Series:</strong> ADOPT — Observability Adoption &amp; Maturity | <strong>Notebook:</strong> 3 of 6 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>What gets measured gets improved. This notebook defines the key success metrics for an observability practice: Mean Time to Detect (MTTD), Mean Time to Resolve (MTTR), change failure rate, problem count trends, and alert-quality signals (short-lived and in-maintenance problem shares). For each metric, we provide a baseline DQL query, explain how to interpret results, and describe how to track improvement over time. These metrics translate observability investment into language that leadership understands.</p>
@@ -330,7 +330,7 @@ fetch dt.davis.problems, from:-30d
 <pre><code class="language-dql">// Problem trend by category over the last 7 days, by problem start
 fetch dt.davis.problems, from:-7d
 | filter dt.davis.is_duplicate == false
-| makeTimeseries problem_count = count(), time:event.start, interval:24h, by:{event.category}
+| makeTimeseries problem_count = count(default: 0), time:event.start, interval:24h, by:{event.category}
 </code></pre>
 <h3>4.3 Top Recurring Problem Types</h3>
 <p>Identifying the most frequent problem types helps prioritize remediation efforts.</p>

@@ -1,6 +1,6 @@
 # DASH-04: Operations Dashboards
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/18/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -110,7 +110,7 @@ Sudden log volume changes often indicate problems before Dynatrace Intelligence 
 // Log volume by severity — stacked area chart
 fetch logs, from:-2h
 | filterOut loglevel == "NONE"
-| makeTimeseries log_count = count(), interval:5m, by:{loglevel}
+| makeTimeseries log_count = count(default: 0), interval:5m, by:{loglevel}
 ```
 
 ### Top Log Sources by Error Volume
@@ -165,7 +165,7 @@ fetch dt.davis.problems, from:-24h
 // Concurrently open problems over time — area chart
 fetch dt.davis.problems, from:-24h
 | filter dt.davis.is_duplicate == false
-| makeTimeseries concurrent = count(), spread:timeframe(from:event.start, to:coalesce(event.end, now()))
+| makeTimeseries concurrent = count(default: 0), spread:timeframe(from:event.start, to:coalesce(event.end, now()))
 ```
 
 <a id="infrastructure-health"></a>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-07: Audit Logging and Compliance</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Meeting Regulatory and Security Requirements</h2>
 <p>Audit logging is essential for compliance (SOC2, SOX, HIPAA, PCI-DSS) and security operations. This notebook covers querying audit logs, building compliance reports, and conducting access reviews.</p>
@@ -400,7 +400,7 @@ fetch dt.system.events, from:-7d
 fetch dt.system.events, from:-7d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter event.type == &quot;LOGIN&quot;
-| makeTimeseries logins = count(), by:{event.outcome, event.provider}, interval:1h
+| makeTimeseries logins = count(default: 0), by:{event.outcome, event.provider}, interval:1h
 </code></pre>
 <h3>Authentication Patterns to Monitor</h3>
 <table>
@@ -1064,7 +1064,7 @@ fetch dt.system.events, from:-30d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter event.type == &quot;LOGIN&quot; and event.outcome == &quot;success&quot;
 | filter event.provider == &quot;API_GATEWAY&quot;
-| makeTimeseries logins = count(), interval:24h
+| makeTimeseries logins = count(default: 0), interval:24h
 </code></pre>
 <pre><code class="language-dql">// Dashboard: Failed access by day (for bar chart) — 401, 403 and failed sign-ins
 // Corrected 10/13/2026: &quot;any status &gt;= 400&quot; was mostly 404s and server errors, not access failures.
@@ -1083,7 +1083,7 @@ fetch dt.system.events, from:-30d
 | filter event.kind == &quot;AUDIT_EVENT&quot;
 | filter in(event.outcome, {&quot;401&quot;, &quot;403&quot;}) or (event.type == &quot;LOGIN&quot; and event.outcome == &quot;failure&quot;)
 | fieldsAdd failure_kind = if(event.type == &quot;LOGIN&quot;, &quot;failed sign-in&quot;, else: event.outcome)
-| makeTimeseries failures = count(), by:{failure_kind}, interval:24h
+| makeTimeseries failures = count(default: 0), by:{failure_kind}, interval:24h
 </code></pre>
 <pre><code class="language-dql">// Dashboard: Recent administrative actions (for table)
 // Data object corrected 08/12/2026. The Dynatrace audit trail is NOT in `logs`: this cell used

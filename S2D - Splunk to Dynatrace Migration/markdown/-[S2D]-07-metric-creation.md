@@ -1,6 +1,6 @@
 # S2D-07: Metric Creation from Logs
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -86,7 +86,7 @@ Count the number of log records matching certain criteria.
 fetch logs, from:-24h
 | filter status == "ERROR"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")
-| makeTimeseries count = count(), by:{k8s.deployment.name}, interval:1m
+| makeTimeseries count = count(default: 0), by:{k8s.deployment.name}, interval:1m
 ```
 
 ### Value Metrics
@@ -148,7 +148,7 @@ fetch logs, from:-24h
 | filter status == "ERROR"
 | filter k8s.cluster.name == "production"
 | filter k8s.namespace.name == "ecommerce"
-| makeTimeseries error_count = count(), by:{k8s.deployment.name, k8s.namespace.name}, interval:1m
+| makeTimeseries error_count = count(default: 0), by:{k8s.deployment.name, k8s.namespace.name}, interval:1m
 ```
 
 ### Metric Request Details

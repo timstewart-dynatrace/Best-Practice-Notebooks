@@ -1,6 +1,6 @@
 # BIZEV-04: Revenue Impact Analysis
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -60,7 +60,7 @@ fetch dt.davis.problems, from:-7d
 // Business event volume per hour over the past 7 days
 // Overlay with the concurrent-open-problems query in Section 7 to line up dips with incidents
 fetch bizevents, from:-7d
-| makeTimeseries biz_events = count(), interval:1h
+| makeTimeseries biz_events = count(default: 0), interval:1h
 ```
 
 <a id="revenue-during-incidents-vs-baseline"></a>
@@ -263,14 +263,14 @@ An impact timeline overlays business event volume with detected problems to visu
 // Overlay with problem occurrences to see impact
 fetch bizevents, from:-7d
 | filter event.type == "com.myapp.order.completed"
-| makeTimeseries orders = count(), interval:1h
+| makeTimeseries orders = count(default: 0), interval:1h
 ```
 
 ```dql
 // Concurrent open problems over time — overlay with order volume chart
 fetch dt.davis.problems, from:-7d
 | filter dt.davis.is_duplicate == false
-| makeTimeseries open_problems = count(),
+| makeTimeseries open_problems = count(default: 0),
     spread: timeframe(from: event.start, to: coalesce(event.end, now()))
 ```
 

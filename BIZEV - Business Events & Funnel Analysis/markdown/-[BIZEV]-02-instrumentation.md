@@ -1,6 +1,6 @@
 # BIZEV-02: Instrumentation
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/18/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -293,7 +293,7 @@ After setting up instrumentation, validate that events are arriving correctly an
 // Check for gaps in business event ingestion over the last 24 hours
 // A healthy pipeline should show consistent event flow
 fetch bizevents, from:-24h
-| makeTimeseries event_count = count(), interval:15m
+| makeTimeseries event_count = count(default: 0), interval:15m
 ```
 
 ```dql

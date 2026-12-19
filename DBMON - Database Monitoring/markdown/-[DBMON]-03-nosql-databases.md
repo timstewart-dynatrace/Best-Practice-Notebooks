@@ -1,6 +1,6 @@
 # DBMON-03: NoSQL Database Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -129,7 +129,7 @@ fetch spans, from:-6h
 | filter db.system == "mongodb"
 | fieldsAdd operation = coalesce(db.operation.name, code.function)
 | filter isNotNull(operation)
-| makeTimeseries ops = count(), by:{operation}, interval:5m
+| makeTimeseries ops = count(default: 0), by:{operation}, interval:5m
 ```
 
 <a id="dynamodb-monitoring"></a>
@@ -257,7 +257,7 @@ fetch spans, from:-6h
       in(operation, {"insert", "update", "delete", "findAndModify", "bulkWrite", "PutItem", "UpdateItem", "DeleteItem", "BatchWriteItem", "INSERT", "UPDATE", "DELETE", "CreateItem", "ReplaceItem", "UpsertItem", "upsert", "replace", "remove"}),
       then:"WRITE",
       else:"OTHER"))
-| makeTimeseries op_count = count(), by:{rw_type}, interval:15m
+| makeTimeseries op_count = count(default: 0), by:{rw_type}, interval:15m
 ```
 
 <a id="cross-database-comparison"></a>

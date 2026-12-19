@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-01: Web RUM Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Real User Monitoring (RUM) captures the actual experience of users interacting with your web applications. Unlike synthetic monitoring, which simulates user interactions from controlled locations, RUM measures real browser performance, user behavior, and errors as they happen. Dynatrace RUM uses a lightweight JavaScript agent (OneAgent RUM injection) to automatically capture page loads, user actions, XHR/fetch calls, JavaScript errors, and Core Web Vitals — all flowing into Grail for DQL analysis.</p>
@@ -576,13 +576,13 @@ fetch user.events, from:-1h
 <pre><code class="language-dql">// Session count over the last 24 hours, bucketed by hour
 fetch user.sessions, from:-24h
 | filter dt.rum.user_type == &quot;real_user&quot;
-| makeTimeseries session_count = count(), interval:1h
+| makeTimeseries session_count = count(default: 0), interval:1h
 </code></pre>
 <pre><code class="language-dql">// Action volume by type over the last 24 hours — user actions only; without the filter,
 // requests and other events dominate as a null user_action.type series
 fetch user.events, from:-24h
 | filter characteristics.has_user_action == true
-| makeTimeseries action_count = count(), interval:1h, by:{user_action.type}
+| makeTimeseries action_count = count(default: 0), interval:1h, by:{user_action.type}
 </code></pre>
 <pre><code class="language-dql">// Sessions and actions per application — high-level overview
 fetch user.sessions, from:-24h

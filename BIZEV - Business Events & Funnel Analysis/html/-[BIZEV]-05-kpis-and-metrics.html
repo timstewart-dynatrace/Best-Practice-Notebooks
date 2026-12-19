@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-05: KPIs and Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Business events contain the raw signals needed to compute meaningful Key Performance Indicators (KPIs) — transaction volume, average order value, error rates by business process, and more. This notebook shows how to define and compute business KPIs from event data using DQL, extract metrics from business events via OpenPipeline for long-term retention, build composite business health scores, and perform trend analysis to detect shifts in business performance.</p>
@@ -274,7 +274,7 @@ fetch bizevents, from:-24h
 </code></pre>
 <pre><code class="language-dql">// Hourly business event volume trend — spot peak and off-peak hours
 fetch bizevents, from:-24h
-| makeTimeseries event_volume = count(), interval:1h
+| makeTimeseries event_volume = count(default: 0), interval:1h
 </code></pre>
 <pre><code class="language-dql">// Daily business event volume for the past 7 days by event type
 fetch bizevents, from:-7d
@@ -507,7 +507,7 @@ fetch bizevents, from:-14d
 </code></pre>
 <pre><code class="language-dql">// Timeseries trend of business events by type — 7 days, 6h intervals
 fetch bizevents, from:-7d
-| makeTimeseries event_count = count(), by:{event.type}, interval:6h
+| makeTimeseries event_count = count(default: 0), by:{event.type}, interval:6h
 </code></pre>
 <p><a id="summary-and-next-steps"></a></p>
 <h2>8. Summary and Next Steps</h2>

@@ -1,6 +1,6 @@
 # NRLC-07: Logs, Tags & Drop Rules
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -113,7 +113,7 @@ NR's primary log ingest paths:
 | Lambda log forwarder | NR Lambda extension | Dynatrace Lambda extension or CloudWatch → Firehose → OpenPipeline |
 | K8s log integration | NR Kubernetes integration | DynaKube + log monitoring |
 | Syslog | NR Syslog forwarder | Syslog ingestion on an Environment ActiveGate (Linux) — [Ingest syslog (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-log-ingestion/lma-log-ingestion-syslog) |
-| HTTP/JSON | NR Log API | DT Generic Log Ingest API |
+| HTTP/JSON | NR Log API | DT Log ingestion API |
 
 **Migration:** reconfigure each forwarder to point at DT. Run dual-shipping (both NR and DT receive) for the dual-run period; cut NR after volume confirmation.
 

@@ -1,6 +1,6 @@
 # CLOUD-07: CloudWatch Log Ingestion
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 7 of 8 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 7 of 8 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -298,7 +298,7 @@ fetch logs, from:-24h
 | filter cloud.provider == "aws"
 // status == "ERROR" also counts SEVERE, CRITICAL and FATAL logs; loglevel == "ERROR" misses them
 | filter status == "ERROR"
-| makeTimeseries error_count = count(), interval:1h
+| makeTimeseries error_count = count(default: 0), interval:1h
 ```
 
 ### Top Error Messages
@@ -365,7 +365,7 @@ The split needs a parsed `loglevel`: *"Your AWS logs are ingested by default wit
 // For a trend you look at every day, extract a metric in OpenPipeline instead (FAQ-09).
 fetch logs, from:-7d
 | filter cloud.provider == "aws"
-| makeTimeseries log_count = count(), interval:1h
+| makeTimeseries log_count = count(default: 0), interval:1h
 ```
 
 ```dql

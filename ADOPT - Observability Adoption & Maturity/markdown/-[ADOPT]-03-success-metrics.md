@@ -1,6 +1,6 @@
 # ADOPT-03: Success Metrics
 
-> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 3 of 6 | **Created:** March 2026 | **Last Updated:** 12/05/2026
+> **Series:** ADOPT — Observability Adoption & Maturity | **Notebook:** 3 of 6 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -178,7 +178,7 @@ fetch dt.davis.problems, from:-30d
 // Problem trend by category over the last 7 days, by problem start
 fetch dt.davis.problems, from:-7d
 | filter dt.davis.is_duplicate == false
-| makeTimeseries problem_count = count(), time:event.start, interval:24h, by:{event.category}
+| makeTimeseries problem_count = count(default: 0), time:event.start, interval:24h, by:{event.category}
 ```
 
 ### 4.3 Top Recurring Problem Types

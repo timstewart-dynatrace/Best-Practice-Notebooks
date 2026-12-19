@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPIPE-03: Sampling-Aware Metrics</h1>
 <blockquote>
-<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> OPIPE — OpenPipeline Beyond Logs | <strong>Notebook:</strong> 3 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Extracting Accurate Metrics from Sampled Trace Data</h2>
 <p>When distributed tracing uses sampling (head sampling, tail sampling, or adaptive sampling), only a fraction of spans are stored. Extracting metrics from these sampled spans requires special handling — a naive <code>count()</code> on sampled data gives you a fraction of reality, not the truth.</p>
@@ -423,7 +423,7 @@ fetch spans, from:-1h
 <pre><code class="language-dql">// RED: Request rate by service (from stored spans)
 fetch spans, from:-1h
 | filter span.kind == &quot;server&quot; and isNotNull(endpoint.name)
-| makeTimeseries request_count = count(), by:{dt.service.name}, interval:5m
+| makeTimeseries request_count = count(default: 0), by:{dt.service.name}, interval:5m
 </code></pre>
 <pre><code class="language-dql">// RED: Error rate by service
 // Counts both HTTP 5xx and spans the instrumentation marked failed.

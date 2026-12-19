@@ -1,6 +1,6 @@
 # BIZEV-06: Executive Reporting
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -235,7 +235,7 @@ fetch bizevents, from:-15m
 ```dql
 // Dashboard tile: business event trend (last 6 hours, 15-min intervals)
 fetch bizevents, from:-6h
-| makeTimeseries event_count = count(), interval:15m
+| makeTimeseries event_count = count(default: 0), interval:15m
 ```
 
 ### Tile 3: Event Distribution by Provider

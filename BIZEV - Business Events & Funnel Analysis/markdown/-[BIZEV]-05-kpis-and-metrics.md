@@ -1,6 +1,6 @@
 # BIZEV-05: KPIs and Metrics
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/18/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -71,7 +71,7 @@ fetch bizevents, from:-24h
 ```dql
 // Hourly business event volume trend — spot peak and off-peak hours
 fetch bizevents, from:-24h
-| makeTimeseries event_volume = count(), interval:1h
+| makeTimeseries event_volume = count(default: 0), interval:1h
 ```
 
 ```dql
@@ -267,7 +267,7 @@ fetch bizevents, from:-14d
 ```dql
 // Timeseries trend of business events by type — 7 days, 6h intervals
 fetch bizevents, from:-7d
-| makeTimeseries event_count = count(), by:{event.type}, interval:6h
+| makeTimeseries event_count = count(default: 0), by:{event.type}, interval:6h
 ```
 
 <a id="summary-and-next-steps"></a>

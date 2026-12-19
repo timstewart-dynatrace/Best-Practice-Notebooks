@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-97 LAB: Monaco Configuration as Code</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 97 — Monaco Hands-On LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 97 — Monaco Hands-On LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab for installing Monaco CLI, downloading existing Dynatrace configuration, modifying it, validating, and deploying to a target environment. Includes CI/CD pipeline integration with GitHub Actions. Complete the lecture notebook <strong>AUTOM-03: Monaco Configuration-as-Code</strong> first, then work through these exercises step by step.</p>
@@ -502,6 +502,9 @@ monaco download --manifest manifest.yaml --environment dev --output-folder downl
 </blockquote>
 <blockquote>
 <p><strong>Note:</strong> Some classic API types (<code>aws-credentials</code>, <code>azure-credentials</code>, <code>kubernetes-credentials</code>, <code>credential-vault</code>, <code>extension</code>) support deploy but <strong>not</strong> download — the <a href="https://docs.dynatrace.com/docs/deliver/configuration-as-code/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> page marks each <em>&quot;It can't be downloaded.&quot;</em></p>
+</blockquote>
+<blockquote>
+<p><strong>Monaco 2.33.0:</strong> the classic <code>credential-vault</code> type is deprecated — the <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a> page now reads <em>&quot;Deprecated since Dynatrace Monaco CLI version 2.33.0. Use <code>credential-vault-v2</code> instead.&quot;</em> <code>credential-vault-v2</code> is a platform type (<code>/platform/credential-vault/v1/entries</code>, permissions <code>credential-vault:entries:read</code> and <code>credential-vault:entries:write</code>, Monaco 2.33.0+). On older Monaco versions, <code>credential-vault</code> remains the working type.</p>
 </blockquote>
 <hr />
 <p><a id="explore-downloaded-configuration"></a></p>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <p>Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.</p>
 <hr />
@@ -218,7 +218,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Compare hourly volume before/after migration</td>
-<td><code>makeTimeseries count(), by:{dt.openpipeline.source}, interval:1h</code> — volume must be consistent</td>
+<td><code>makeTimeseries count(default: 0), by:{dt.openpipeline.source}, interval:1h</code> — volume must be consistent</td>
 <td>Critical</td>
 </tr>
 </tbody>
@@ -564,7 +564,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Security error trends</td>
-<td><code>makeTimeseries count(), interval:30m</code> filtered on unauthorized/forbidden/denied</td>
+<td><code>makeTimeseries count(default: 0), interval:30m</code> filtered on unauthorized/forbidden/denied</td>
 <td>Recommended</td>
 </tr>
 <tr>

@@ -1,6 +1,6 @@
 # NRLC-03: Dashboard Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/09/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -61,7 +61,7 @@ SELECT count(*) FROM Transaction TIMESERIES 5 minutes
 ```dql
 fetch spans, from:-1h
 | filter isNotNull(endpoint.name)
-| makeTimeseries count = count(), interval:5m
+| makeTimeseries count = count(default: 0), interval:5m
 ```
 
 ### Percentage widget

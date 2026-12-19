@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-02: Dashboard Hierarchy</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/03/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Not every stakeholder needs the same view. A well-designed dashboard strategy uses a three-tier hierarchy — Executive, Operations, and Engineering — where each tier serves a different audience with appropriate information density. This notebook defines each tier, explains how to select metrics and refresh cadence for each, and provides sample DQL queries representative of each level.</p>
@@ -291,7 +291,7 @@ For environments where SVG doesn't render
 // problem's last update, which counts old problems again on the day they were touched.
 fetch dt.davis.problems, from:-7d
 | filter dt.davis.is_duplicate == false
-| makeTimeseries problem_count = count(), interval:24h, time:event.start
+| makeTimeseries problem_count = count(default: 0), interval:24h, time:event.start
 </code></pre>
 <h3>Example: Active Problem Count (Single Value)</h3>
 <pre><code class="language-dql">// Active problems — single value tile for executive dashboard
@@ -364,7 +364,7 @@ fetch spans, from:-1h
 <pre><code class="language-dql">// Log volume trend by severity — operations stacked area chart
 fetch logs, from:-2h
 | filterOut loglevel == &quot;NONE&quot;
-| makeTimeseries log_count = count(), interval:5m, by:{loglevel}
+| makeTimeseries log_count = count(default: 0), interval:5m, by:{loglevel}
 </code></pre>
 <p><a id="engineering-tier"></a></p>
 <h2>4. Engineering Tier</h2>

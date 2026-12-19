@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-01: Dashboard Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 1 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dashboards are the primary visualization layer in Dynatrace, turning raw observability data into actionable insights. This notebook covers the distinction between dashboards and notebooks, when to use each, the architecture of Dynatrace dashboards (tiles, rows — Markdown header tiles before SaaS 1.350 — and variables), and core design principles that make dashboards effective. Whether you are building your first dashboard or refining an existing library, these fundamentals provide the foundation for every notebook in this series.</p>
@@ -496,7 +496,7 @@ fetch dt.davis.problems, from:-24h
 fetch logs, from:-6h
 // status == &quot;ERROR&quot; also counts SEVERE, CRITICAL and FATAL logs; loglevel == &quot;ERROR&quot; misses them
 | filter status == &quot;ERROR&quot;
-| makeTimeseries error_count = count(), interval:10m
+| makeTimeseries error_count = count(default: 0), interval:10m
 </code></pre>
 <h3>Host CPU Overview</h3>
 <p>A timeseries query for a line chart showing CPU usage across hosts.</p>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-05: Query Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 5 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook provides deep query analysis techniques for identifying database performance problems. You will learn how to detect N+1 query anti-patterns, analyze query frequency and duration distributions, identify queries that may lack proper indexes, detect connection pool exhaustion, and use query normalization for effective grouping. These techniques apply across all database technologies.</p>
@@ -279,8 +279,8 @@ fetch spans, from:-6h
 | filter isNotNull(db.system)
 | filter not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;}))  // statements only (DBMON-01 § 4)
 | makeTimeseries {
-    total_queries = count(),
-    unique_patterns = countDistinct(db.query.text)
+    total_queries = count(default: 0),
+    unique_patterns = countDistinct(db.query.text, default: 0)
   }, interval:15m
 </code></pre>
 <pre><code class="language-dql">// dt.service.name: dt.entity.service is deprecated in the semantic dictionary (dt.service.name is stable).
@@ -387,7 +387,7 @@ fetch spans, from:-24h
 | filter isNotNull(db.operation.name) and db.operation.name == &quot;SELECT&quot;
 | makeTimeseries {
     avg_ms = avg(duration / 1ms),
-    call_count = count()
+    call_count = count(default: 0)
   }, by:{db.system}, interval:1h
 </code></pre>
 <p><a id="connection-pool-analysis"></a></p>
@@ -430,7 +430,7 @@ fetch spans, from:-6h
 fetch spans, from:-6h
 | filter isNotNull(db.system)
 | makeTimeseries {
-    total = count(),
+    total = count(default: 0),
     errors = countIf(span.status_code == &quot;error&quot;, default:0)
   }, interval:5m
 </code></pre>

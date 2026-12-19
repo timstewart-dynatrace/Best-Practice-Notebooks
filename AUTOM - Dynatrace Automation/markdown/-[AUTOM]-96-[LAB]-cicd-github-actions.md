@@ -1,6 +1,6 @@
 # AUTOM-96 LAB: GitHub Actions CI/CD for Dynatrace Terraform
 
-> **Series:** AUTOM — Dynatrace Automation | **Reference:** 96 — GitHub Actions CI/CD LAB | **Created:** May 2026 | **Last Updated:** 12/16/2026
+> **Series:** AUTOM — Dynatrace Automation | **Reference:** 96 — GitHub Actions CI/CD LAB | **Created:** May 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -247,7 +247,7 @@ Two trust relationships need to exist before the workflow can run. Both rest on 
 1. **GitHub -> AWS** — the workflow assumes an AWS IAM role to reach S3 (state) without a static AWS access key. AWS is used for nothing else.
 2. **GitHub -> Vault** — Vault's `jwt` auth method trusts GitHub's OIDC issuer directly, so the workflow pulls the Dynatrace Platform Token without a static Vault token. No AWS credential is involved.
 
-The [GitHub OIDC docs (GitHub docs)](https://docs.github.com/en/actions/concepts/security/openid-connect) name both kinds of target: *"access a cloud provider (such as AWS, Azure, GCP, HashiCorp Vault, and others)"*.
+The [GitHub OIDC docs (GitHub docs)](https://docs.github.com/en/actions/concepts/security/openid-connect) name both kinds of target: *"deploy software on an external cloud provider like AWS, Azure, GCP, or HashiCorp Vault"*.
 
 ### The `sub` claim — check its format first
 

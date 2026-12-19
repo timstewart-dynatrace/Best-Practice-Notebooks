@@ -1,6 +1,6 @@
 # DBMON-04: Cache and Messaging Monitoring
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 4 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -131,7 +131,7 @@ fetch spans, from:-6h
 | makeTimeseries {
     avg_us = avg(duration / 1us),
     p95_us = percentile(duration / 1us, 95),
-    call_count = count()
+    call_count = count(default: 0)
   }, interval:5m
 ```
 
@@ -188,7 +188,7 @@ fetch spans, from:-6h
 | filter messaging.system == "kafka" and messaging.operation.type == "process"
 | filter isNotNull(messaging.destination.name)
 | makeTimeseries {
-    msg_count = count(),
+    msg_count = count(default: 0),
     avg_process_ms = avg(duration / 1ms)
   }, by:{messaging.destination.name}, interval:5m
 ```
@@ -263,7 +263,7 @@ fetch spans, from:-1h
 fetch spans, from:-6h
 | filter messaging.system == "rabbitmq"
 | filter isNotNull(messaging.destination.name)
-| makeTimeseries msg_count = count(), by:{messaging.operation.type}, interval:5m
+| makeTimeseries msg_count = count(default: 0), by:{messaging.operation.type}, interval:5m
 ```
 
 <a id="elasticsearch-monitoring"></a>

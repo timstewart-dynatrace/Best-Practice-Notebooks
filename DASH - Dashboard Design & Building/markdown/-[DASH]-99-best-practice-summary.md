@@ -1,6 +1,6 @@
 # DASH-99: Best Practice Summary
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/18/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -101,7 +101,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 | 32 | Use 1h-2h time windows for real-time tiles | Short windows surface real-time spikes; 24h hides them | Critical | DASH-02, DASH-04 |
 | 33 | Show p50, p90, p95 response time lines | Three percentile lines on a single timeseries chart at 5-minute intervals | Recommended | DASH-04 |
 | 34 | Include active problems table | Show display_id, event.name, event.category, duration_min. Sort by duration descending | Critical | DASH-04 |
-| 35 | Track log volume by severity level | Stacked area chart: `makeTimeseries count(), interval:5m, by:{loglevel}`. Filter out loglevel == "NONE" | Recommended | DASH-04 |
+| 35 | Track log volume by severity level | Stacked area chart: `makeTimeseries count(default: 0), interval:5m, by:{loglevel}`. Filter out loglevel == "NONE" | Recommended | DASH-04 |
 | 36 | Detect log volume spikes | Compare current hour log count to same hour yesterday using `append` | Recommended | DASH-04 |
 | 37 | Include deployment event table | Filter `event.type == "CUSTOM_DEPLOYMENT" or (event.kind == "SDLC_EVENT" and event.category == "task" and event.type == "deployment")` — classic and SDLC deployment events. Show last 6h | Critical | DASH-04 |
 | 38 | Add infrastructure tiles for CPU and memory | `timeseries avg(dt.host.cpu.usage)` and `timeseries avg(dt.host.memory.usage)` by host | Recommended | DASH-04 |

@@ -1,6 +1,6 @@
 # NRLC-01: New Relic vs. Dynatrace — Platform Comparison
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/18/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -133,7 +133,7 @@ FACET host.hostname TIMESERIES 5 minutes
 ```dql
 fetch spans, from:-1h
 | filter dt.service.name == "checkout-service" and isNotNull(endpoint.name)
-| makeTimeseries {count = count(), avg_dur = avg(duration)}, interval:5m, by:{host.name}
+| makeTimeseries {count = count(default: 0), avg_dur = avg(duration)}, interval:5m, by:{host.name}
 ```
 
 Key conceptual differences:

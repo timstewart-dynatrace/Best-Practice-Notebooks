@@ -1,6 +1,6 @@
 # WFLOW-06: Custom Notification Templates
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 6 of 10 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 ## Rich Message Formatting
 Create professional, informative notifications with dynamic content, formatting, and data enrichment. This notebook covers Jinja templating, Slack Block Kit, Teams Adaptive Cards, and data enrichment patterns.
@@ -356,6 +356,8 @@ export default async function () {
   };
 }
 ```
+
+> **Classic API, deprecated in SaaS.** *"Classic entity queries and the classic Monitored entities API should no longer be used."* ([Monitored entities API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities)). The example shows the classic client for code that still uses it; for new code, read the entity with a DQL query such as `smartscapeNodes` through `queryExecutionClient` (`@dynatrace-sdk/client-query`).
 
 <a id="template-library"></a>
 ## 6. Template Library

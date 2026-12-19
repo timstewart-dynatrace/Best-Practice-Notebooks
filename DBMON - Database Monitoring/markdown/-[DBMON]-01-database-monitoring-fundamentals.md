@@ -1,6 +1,6 @@
 # DBMON-01: Database Monitoring Fundamentals
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -181,7 +181,7 @@ fetch spans, from:-1h
 // Database call volume over time — identify traffic patterns
 fetch spans, from:-6h
 | filter isNotNull(db.system)
-| makeTimeseries call_count = count(), by:{db.system}, interval:5m
+| makeTimeseries call_count = count(default: 0), by:{db.system}, interval:5m
 ```
 
 ```dql
@@ -343,7 +343,7 @@ fetch spans, from:-24h
 fetch spans, from:-24h
 | filter isNotNull(db.system)
 | makeTimeseries {
-    total = count(),
+    total = count(default: 0),
     errors = countIf(span.status_code == "error", default:0)
   }, interval:1h
 | fieldsAdd error_rate_pct = round(arraySum(errors) / arraySum(total) * 100, decimals:2)

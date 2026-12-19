@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-07: CloudWatch Log Ingestion</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers strategies for forwarding cloud provider logs into Dynatrace. While the focus is on AWS CloudWatch log forwarding (the most common pattern), the principles apply to Azure (Event Hub) and GCP (Pub/Sub) as well. You will learn about Amazon Data Firehose (the recommended approach), alternative methods, filtering strategies, OpenPipeline processing, and cost optimization.</p>
@@ -676,7 +676,7 @@ fetch logs, from:-24h
 | filter cloud.provider == &quot;aws&quot;
 // status == &quot;ERROR&quot; also counts SEVERE, CRITICAL and FATAL logs; loglevel == &quot;ERROR&quot; misses them
 | filter status == &quot;ERROR&quot;
-| makeTimeseries error_count = count(), interval:1h
+| makeTimeseries error_count = count(default: 0), interval:1h
 </code></pre>
 <h3>Top Error Messages</h3>
 <pre><code class="language-dql">// Most frequent AWS error log messages in the last 6 hours
@@ -780,7 +780,7 @@ fetch logs, from:-6h
 // For a trend you look at every day, extract a metric in OpenPipeline instead (FAQ-09).
 fetch logs, from:-7d
 | filter cloud.provider == &quot;aws&quot;
-| makeTimeseries log_count = count(), interval:1h
+| makeTimeseries log_count = count(default: 0), interval:1h
 </code></pre>
 <pre><code class="language-dql">// Top 10 CloudWatch log groups by volume over the last 24 hours
 fetch logs, from:-24h

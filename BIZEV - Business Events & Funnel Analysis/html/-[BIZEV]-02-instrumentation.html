@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-02: Instrumentation</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Capturing meaningful business events requires deliberate instrumentation. This notebook covers the practical techniques for generating business events — from OneAgent capture rules on web request data, to custom API ingestion, the RUM and mobile <code>sendBizEvent</code> APIs, and OpenPipeline span-to-bizevent extraction. You will also learn best practices for event naming conventions, payload design, and cardinality management to keep your business analytics clean and performant.</p>
@@ -543,7 +543,7 @@ fetch bizevents, from:-24h
 <pre><code class="language-dql">// Check for gaps in business event ingestion over the last 24 hours
 // A healthy pipeline should show consistent event flow
 fetch bizevents, from:-24h
-| makeTimeseries event_count = count(), interval:15m
+| makeTimeseries event_count = count(default: 0), interval:15m
 </code></pre>
 <pre><code class="language-dql">// Validate that required fields are populated (not null)
 fetch bizevents, from:-1h

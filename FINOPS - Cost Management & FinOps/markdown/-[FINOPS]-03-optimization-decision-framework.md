@@ -1,6 +1,6 @@
 # FINOPS-03: DPS Consumption Optimization — When to Cut, Tune, or Filter
 
-> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | **Created:** May 2026 | **Last Updated:** 12/18/2026
+> **Series:** FINOPS — Cost Management & FinOps | **Reference:** 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | **Created:** May 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -195,6 +195,8 @@ Three dials, in the order worth pulling them:
 
 > **Rolling out (SaaS 1.350): tiles in a collapsed row skip their queries.** Staged tenant rollout from 11/04/2026 — verify whether it has reached your tenant. The release note says this *"reduces load time and query cost"*, so a tile nobody reads by default can sit in a collapsed row. Until the release reaches your tenant, cadence and tile scope remain the controls.
 
+> **Preview (SaaS 1.352): DQL query guardrails.** *"Account admins can now cap the maximum amount of data a single DQL query can scan"*, per user or group, with an environment-wide default. *"When a query hits the cap, Grail returns partial results and attaches a warning to the response."* SaaS 1.352 rollout started 12/01/2026 and the feature is a preview — verify it is available to your account before relying on it. Until then, cadence and tile scope remain the controls.
+
 Query-side tuning has one property that makes it unusually easy to sell: unlike retention or sampling, it is **fully reversible and costs no fidelity**. If a team discovers that 5 minutes is too slow for their incident workflow, put it back. Nothing was discarded.
 
 ### When NOT to Tune
@@ -208,6 +210,7 @@ Query-side tuning has one property that makes it unusually easy to sell: unlike 
 > - <sub>[Best practices for Log Management and Analytics (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-best-practices) — per-bucket retention periods</sub>
 > - <sub>[What's new in SaaS 1.344 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-344) — *"Dashboard queries now stop automatically when you close the tab or navigate away."*; the page shows *"Rollout start: July 29, 2026"*</sub>
 > - <sub>[What's new in SaaS 1.350 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Tiles in a collapsed row skip their queries, which reduces load time and query cost."*; the page shows *"Rollout start: November 4, 2026"*</sub>
+> - <sub>[What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Account admins can now cap the maximum amount of data a single DQL query can scan"*; *"When a query hits the cap, Grail returns partial results and attaches a warning to the response."*; the page shows *"Rollout start: December 1, 2026"*</sub>
 > - <sub>[Probabilistic Sampling Processor (OpenTelemetry Collector Contrib GitHub)](https://github.com/open-telemetry/opentelemetry-collector-contrib/tree/main/processor/probabilisticsamplerprocessor) — *"To achieve consistency, sampling randomness is taken from a deterministic aspect of the input data."*; *"For traces pipelines, the source of randomness is always the TraceID."*</sub>
 > - <sub>[Dynatrace OTel Collector manifest (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-otel-collector/blob/main/manifest.yaml) — lists `probabilisticsamplerprocessor` and `tailsamplingprocessor`, read 10/29/2026; [Dynatrace OTel Collector (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector) — *"This support covers only the components and their versions that are included in the Dynatrace OTel Collector."*</sub>
 > - <sub>**Derived:** a sampler that decides span by span, rather than by trace ID, keeps partial traces — the contrast with the probabilistic-sampler quote above.</sub>

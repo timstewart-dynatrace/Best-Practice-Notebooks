@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-06: Custom Notification Templates</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Rich Message Formatting</h2>
 <p>Create professional, informative notifications with dynamic content, formatting, and data enrichment. This notebook covers Jinja templating, Slack Block Kit, Teams Adaptive Cards, and data enrichment patterns.</p>
@@ -543,6 +543,9 @@ export default async function () {
   };
 }
 </code></pre>
+<blockquote>
+<p><strong>Classic API, deprecated in SaaS.</strong> <em>&quot;Classic entity queries and the classic Monitored entities API should no longer be used.&quot;</em> (<a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities">Monitored entities API (DT docs)</a>). The example shows the classic client for code that still uses it; for new code, read the entity with a DQL query such as <code>smartscapeNodes</code> through <code>queryExecutionClient</code> (<code>@dynatrace-sdk/client-query</code>).</p>
+</blockquote>
 <p><a id="template-library"></a></p>
 <h2>6. Template Library</h2>
 <h3>Compact Alert (Slack)</h3>

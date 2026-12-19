@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-04: Buckets &amp; Data Governance</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 4 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Strategic Storage Management for OpenPipeline Logs</h2>
 <p>This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.</p>
@@ -184,7 +184,7 @@ fetch logs, from: now() - 24h
 </code></pre>
 <pre><code class="language-dql">// Bucket volume analysis over time
 fetch logs, from: now() - 7d
-| makeTimeseries {count = count()}, by: {dt.system.bucket}, interval: 24h
+| makeTimeseries {count = count(default: 0)}, by: {dt.system.bucket}, interval: 24h
 | limit 100
 </code></pre>
 <pre><code class="language-dql">// Bucket composition by log level

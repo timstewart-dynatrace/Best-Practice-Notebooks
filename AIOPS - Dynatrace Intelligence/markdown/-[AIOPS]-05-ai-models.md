@@ -1,6 +1,6 @@
 # AIOPS-05: AI Models — Causal, Predictive, and Generative
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/17/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -55,7 +55,9 @@ For environments where SVG doesn't render
 
 Three different model families. Three different architectural approaches. Treat them differently.
 
-> <sub>**Sources:** [AI models (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-intelligence-ai-models) — *"Dynatrace Intelligence uses specialized AI models to analyze your environment and provide actionable insights."* It lists causal correlation, predictive AI and seasonal baseline under anomaly detection models, and DQL generation under generative AI models. [Auto-adaptive thresholds (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold) — *"Another important parameter for dynamic thresholds is the sliding window that is used to compare current measurements against the calculated threshold."* [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Define correlation rules to control how alert events group into problems"*</sub>
+> **Rolling out (SaaS 1.353): per-event overrides for the Causal model.** *"You can now set `dt.davis.is_rootcause_relevant`, `dt.davis.is_merging_allowed`, `dt.davis.analysis_time_budget`, and `dt.davis.analysis_trigger_delay` in OpenPipeline processing of Davis events. Davis problem detection uses the modified values, for example to exclude an event from root-cause analysis or from merging into existing problems."* Staged tenant rollout from 12/14/2026 — verify it has reached your tenant before relying on it.
+
+> <sub>**Sources:** [AI models (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-intelligence-ai-models) — *"Dynatrace Intelligence uses specialized AI models to analyze your environment and provide actionable insights."* It lists causal correlation, predictive AI and seasonal baseline under anomaly detection models, and DQL generation under generative AI models. [Auto-adaptive thresholds (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/auto-adaptive-threshold) — *"Another important parameter for dynamic thresholds is the sliding window that is used to compare current measurements against the calculated threshold."* [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Define correlation rules to control how alert events group into problems"* [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"Davis problem detection uses the modified values, for example to exclude an event from root-cause analysis or from merging into existing problems."*; the page shows *"Rollout start: December 14, 2026"*</sub>
 
 <a id="causal"></a>
 ## 2. Causal AI Root Cause Analysis

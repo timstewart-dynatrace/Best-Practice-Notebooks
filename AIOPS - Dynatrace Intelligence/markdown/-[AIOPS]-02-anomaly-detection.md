@@ -1,6 +1,6 @@
 # AIOPS-02: Anomaly Detection
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/16/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 2 of 8 | **Created:** May 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -346,14 +346,14 @@ fetch dt.davis.events, from:-24h
 ```
 
 ```dql
-// Custom-alert problems by status (detector- and Events API-raised alike)
+// Custom-alert problems by status (detector-, Events API- and OpenPipeline-raised alike)
 fetch dt.davis.problems, from:-7d
 | filter event.category == "CUSTOM_ALERT"
 | summarize count = count(), by:{event.status}
 | sort count desc
 ```
 
-**Reading the result:** A high `CUSTOM_ALERT` count means custom alerts are firing, either from your anomaly detectors (`event.provider == "METRIC_EVENTS"`, `dt.settings.schema_id == "builtin:davis.anomaly-detectors"`) or from events posted with type `CUSTOM_ALERT` through the Events API (`event.provider == "EVENTS_REST_API_INGEST"`; [post-event (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event)). Split `dt.davis.events` by `event.provider` to tell them apart before you review a detector for noise. A high `RESOURCE_CONTENTION` or `ERROR` count means out-of-the-box auto-adaptive / seasonal detection is doing real work.
+**Reading the result:** A high `CUSTOM_ALERT` count means custom alerts are firing: from your anomaly detectors (`event.provider == "METRIC_EVENTS"`, `dt.settings.schema_id == "builtin:davis.anomaly-detectors"`), from events posted with type `CUSTOM_ALERT` through the Events API (`event.provider == "EVENTS_REST_API_INGEST"`; [post-event (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/events-v2/post-event)), or from Davis events extracted in OpenPipeline (`event.provider == "OPENPIPELINE_DATA_EXTRACTION"`). Split `dt.davis.events` by `event.provider` to tell them apart before you review a detector for noise. A high `RESOURCE_CONTENTION` or `ERROR` count means out-of-the-box auto-adaptive / seasonal detection is doing real work.
 
 ### Finding your noisiest detectors
 

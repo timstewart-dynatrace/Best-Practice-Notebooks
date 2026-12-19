@@ -1,6 +1,6 @@
 # OPIPE-99: Best Practice Summary
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 Recommended starting settings for OpenPipeline beyond logs — spans, metrics, events, and cross-scope patterns. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -168,7 +168,7 @@ Recommended starting settings for OpenPipeline beyond logs — spans, metrics, e
 |----------|---------|----------|
 | No overlapping routing conditions | Audit conditions for overlap — first match wins, order-dependent behavior is a bug | Critical |
 | Drop rules before extraction rules | Filter noise before creating metrics — otherwise you extract from noise | Critical |
-| Volume monitoring on every pipeline | `makeTimeseries count(), by:{dt.openpipeline.pipelines}, interval:1h` — alert on spikes/drops | Critical |
+| Volume monitoring on every pipeline | `makeTimeseries count(default: 0), by:{dt.openpipeline.pipelines}, interval:1h` — alert on spikes/drops | Critical |
 | Monitor what was not stored | Self-monitoring metrics `dt.sfm.openpipeline.pipelines_out.records` (by `pipeline_id`, `bucket_name`) and `dt.sfm.openpipeline.not_stored.records` (by `configuration`, `reason`) — stored-record counts cannot see dropped records | Recommended |
 | Document rollback plan before changes | Record previous config — OpenPipeline cannot reprocess historical data | Critical |
 | Metric naming convention | `scope.metric_name` (e.g., `span.request_count`, `log.error_count`) | Recommended |

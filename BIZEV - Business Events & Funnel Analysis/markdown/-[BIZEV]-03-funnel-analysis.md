@@ -1,6 +1,6 @@
 # BIZEV-03: Funnel Analysis
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/03/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 3 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -196,7 +196,7 @@ Track how conversion rates change over time to measure the impact of feature rel
 // Funnel step volumes over time
 fetch bizevents, from:-7d
 | filter in(event.type, {"com.myapp.product.viewed", "com.myapp.cart.updated", "com.myapp.checkout.started", "com.myapp.order.completed"})
-| makeTimeseries event_count = count(), by:{event.type}, interval:6h
+| makeTimeseries event_count = count(default: 0), by:{event.type}, interval:6h
 ```
 
 ```dql

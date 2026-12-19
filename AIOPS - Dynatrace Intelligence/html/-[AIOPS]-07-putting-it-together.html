@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-07: Putting It Together — Detect, Investigate, Remediate</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The previous six notebooks each focused on one slice of Dynatrace Intelligence. This one composes them into the operational pattern most teams want from AIOps: <strong>Detect → Investigate → Remediate</strong>, with each phase backed by the right AI category.</p>
@@ -292,11 +292,11 @@ timeseries {
 // (Run side-by-side with the problem volume query below.)
 fetch dt.davis.events, from:-7d
 | filter in(event.category, {&quot;AVAILABILITY&quot;,&quot;ERROR&quot;,&quot;RESOURCE_CONTENTION&quot;,&quot;SLOWDOWN&quot;,&quot;CUSTOM_ALERT&quot;})
-| makeTimeseries signals = count(), interval:24h
+| makeTimeseries signals = count(default: 0), interval:24h
 </code></pre>
 <pre><code class="language-dql">// Problem volume — last 7 days (compare against signals above)
 fetch dt.davis.problems, from:-7d
-| makeTimeseries problems = count(), interval:24h
+| makeTimeseries problems = count(default: 0), interval:24h
 </code></pre>
 <p>Higher signals-per-problem ratio = better Causal AI compression. Track this number monthly; if it drops, audit topology completeness.</p>
 <p><a id="maturity"></a></p>

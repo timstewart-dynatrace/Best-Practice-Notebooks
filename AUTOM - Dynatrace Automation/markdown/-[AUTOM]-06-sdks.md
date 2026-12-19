@@ -1,6 +1,6 @@
 # AUTOM-06: Dynatrace SDKs
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/12/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 Dynatrace publishes official TypeScript SDK clients (`@dynatrace-sdk/*`) for programmatic access to the platform, auto-generated from OpenAPI specifications. There is no official Python SDK package — Python automation calls the REST APIs directly.
 
@@ -66,7 +66,7 @@ By the end of this notebook, you will:
 |--------|----------|
 | **`queryExecutionClient`** (`client-query`) | Execute DQL queries (`queryExecute`, then `queryPoll`) |
 | **`settingsObjectsClient`** (`client-classic-environment-v2`) | Manage Settings 2.0 objects |
-| **`monitoredEntitiesClient`** (`client-classic-environment-v2`) | Query entity topology |
+| **`monitoredEntitiesClient`** (`client-classic-environment-v2`) | Query entity topology through the classic Monitored entities API, which is *"Deprecated in SaaS, use DQL (Smartscape on Grail) and OpenPipeline instead"* ([Monitored entities API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities)). For new code, run `smartscapeNodes` through `queryExecutionClient` |
 | **`metricsClient`** (`client-classic-environment-v2`) | Query and ingest metrics |
 | **`eventsClient`** (`client-classic-environment-v2`) | Create (ingest) events. To query events, run DQL (`fetch events`) through `queryExecutionClient`: `getEvents` calls `GET /events`, deprecated in Dynatrace API 1.349 |
 | **`logsClient`** (`client-classic-environment-v2`) | Ingest logs (`storeLog`). To query logs, run DQL (`fetch logs`) through `queryExecutionClient`: the Logs v2 `search`, `export` and `aggregate` endpoints *"are deprecated and will be removed by the end of 2027"* ([Logs API v2 (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/logs)) |
@@ -162,6 +162,8 @@ async function createSetting(schemaId: string, scope: string, value: Record<stri
 
 ### Entity Queries
 
+> **Classic API, deprecated in SaaS.** *"Classic entity queries and the classic Monitored entities API should no longer be used."* ([Monitored entities API (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/monitored-entities)). The example below shows the classic client for code that still uses it; for new code, run a DQL query such as `smartscapeNodes "SERVICE", from:-7d | fields id, name` through `queryExecutionClient` (§ 3 runs the same shape from Python).
+
 ```typescript
 import { monitoredEntitiesClient } from '@dynatrace-sdk/client-classic-environment-v2';
 
@@ -181,7 +183,7 @@ async function getServices() {
 <a id="python-rest-api"></a>
 ## 3. Python: Calling the REST APIs
 
-Dynatrace does not publish a Python SDK: `pip install dt-sdk` fails because no such package exists on PyPI. Python automation calls the documented REST APIs directly. The examples below authenticate with a **platform token** in the `Authorization: Bearer` header: *"Platform tokens are directly usable with the APIs offered by the Dynatrace platform services."* They call two platform endpoints on `https://{environment-id}.apps.dynatrace.com`:
+Dynatrace does not publish an official Python SDK: `pip install dt-sdk` fails because no such package exists on PyPI. Python automation calls the documented REST APIs directly. The examples below authenticate with a **platform token** in the `Authorization: Bearer` header: *"Platform tokens are directly usable with the APIs offered by the Dynatrace platform services."* They call two platform endpoints on `https://{environment-id}.apps.dynatrace.com`:
 
 | Task | Endpoint | Token scope |
 |------|----------|-------------|

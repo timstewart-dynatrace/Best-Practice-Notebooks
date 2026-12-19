@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-02: SQL Database Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook focuses on monitoring relational SQL databases with Dynatrace. You will learn how to analyze query performance for PostgreSQL, MySQL, Microsoft SQL Server, and Oracle databases. We cover slow query detection, operation-level breakdowns, connection monitoring, and response time analysis using distributed trace spans.</p>
@@ -304,7 +304,7 @@ fetch spans, from:-1h
 fetch spans, from:-6h
 | filter in(db.system, {&quot;postgresql&quot;, &quot;mysql&quot;, &quot;mariadb&quot;, &quot;mssql&quot;, &quot;oracle&quot;, &quot;db2&quot;})
 | filter not(in(coalesce(db.operation.name, &quot;&quot;), {&quot;CONNECT&quot;, &quot;COMMIT&quot;, &quot;PREPARE&quot;, &quot;RESULTSET&quot;}))  // statements only (DBMON-01 § 4)
-| makeTimeseries queries_per_min = count(), by:{db.system}, interval:1m
+| makeTimeseries queries_per_min = count(default: 0), by:{db.system}, interval:1m
 </code></pre>
 <p><a id="slow-query-detection"></a></p>
 <h2>3. Slow Query Detection</h2>
@@ -430,7 +430,7 @@ fetch spans, from:-6h
 | makeTimeseries {
     avg_ms = avg(duration / 1ms),
     p95_ms = percentile(duration / 1ms, 95),
-    call_count = count()
+    call_count = count(default: 0)
   }, interval:10m
 </code></pre>
 <h3>Microsoft SQL Server — Server-Side View via the ActiveGate Extension</h3>

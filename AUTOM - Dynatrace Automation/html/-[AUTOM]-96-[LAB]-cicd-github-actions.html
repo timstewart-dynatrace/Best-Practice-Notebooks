@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-96 LAB: GitHub Actions CI/CD for Dynatrace Terraform</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 96 — GitHub Actions CI/CD LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Reference:</strong> 96 — GitHub Actions CI/CD LAB | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab that takes the GitHub Actions material from <strong>AUTOM-07: CI/CD Integration</strong> §3 and the credential-handling pattern from <strong>AUTOM-04: Terraform Provider</strong> §3 and walks through them end-to-end. By the end of this lab you have a working pipeline that:</p>
@@ -422,7 +422,7 @@ vault kv put secret/dynatrace/lab \
 <li><strong>GitHub -&gt; AWS</strong> — the workflow assumes an AWS IAM role to reach S3 (state) without a static AWS access key. AWS is used for nothing else.</li>
 <li><strong>GitHub -&gt; Vault</strong> — Vault's <code>jwt</code> auth method trusts GitHub's OIDC issuer directly, so the workflow pulls the Dynatrace Platform Token without a static Vault token. No AWS credential is involved.</li>
 </ol>
-<p>The <a href="https://docs.github.com/en/actions/concepts/security/openid-connect">GitHub OIDC docs (GitHub docs)</a> name both kinds of target: <em>&quot;access a cloud provider (such as AWS, Azure, GCP, HashiCorp Vault, and others)&quot;</em>.</p>
+<p>The <a href="https://docs.github.com/en/actions/concepts/security/openid-connect">GitHub OIDC docs (GitHub docs)</a> name both kinds of target: <em>&quot;deploy software on an external cloud provider like AWS, Azure, GCP, or HashiCorp Vault&quot;</em>.</p>
 <h3>The <code>sub</code> claim — check its format first</h3>
 <p>Both trusts match on the token's <code>sub</code> claim, and its format depends on the repository and the job:</p>
 <table>

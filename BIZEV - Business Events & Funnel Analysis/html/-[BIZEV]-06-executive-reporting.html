@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>BIZEV-06: Executive Reporting</h1>
 <blockquote>
-<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> BIZEV — Business Events &amp; Funnel Analysis | <strong>Notebook:</strong> 6 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Executive stakeholders need a clear, business-focused view of platform health — not infrastructure metrics and log counts. This notebook demonstrates how to build executive-ready queries that combine technical and business signals, create SLA/SLO tracking from a business perspective, design queries suitable for scheduled report workflows, and present data in formats that non-technical audiences can immediately understand. The queries here are designed to populate dashboards and automated reports.</p>
@@ -375,7 +375,7 @@ fetch bizevents, from:-15m
 <h3>Tile 2: Transaction Trend</h3>
 <pre><code class="language-dql">// Dashboard tile: business event trend (last 6 hours, 15-min intervals)
 fetch bizevents, from:-6h
-| makeTimeseries event_count = count(), interval:15m
+| makeTimeseries event_count = count(default: 0), interval:15m
 </code></pre>
 <h3>Tile 3: Event Distribution by Provider</h3>
 <pre><code class="language-dql">// Dashboard tile: event distribution by provider (pie chart)

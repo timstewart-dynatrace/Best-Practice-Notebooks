@@ -1,6 +1,6 @@
 # AIOPS-07: Putting It Together — Detect, Investigate, Remediate
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 7 of 8 | **Created:** May 2026 | **Last Updated:** 12/17/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 7 of 8 | **Created:** May 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -158,13 +158,13 @@ The first two are obvious. The third is interesting — a high compression ratio
 // (Run side-by-side with the problem volume query below.)
 fetch dt.davis.events, from:-7d
 | filter in(event.category, {"AVAILABILITY","ERROR","RESOURCE_CONTENTION","SLOWDOWN","CUSTOM_ALERT"})
-| makeTimeseries signals = count(), interval:24h
+| makeTimeseries signals = count(default: 0), interval:24h
 ```
 
 ```dql
 // Problem volume — last 7 days (compare against signals above)
 fetch dt.davis.problems, from:-7d
-| makeTimeseries problems = count(), interval:24h
+| makeTimeseries problems = count(default: 0), interval:24h
 ```
 
 Higher signals-per-problem ratio = better Causal AI compression. Track this number monthly; if it drops, audit topology completeness.

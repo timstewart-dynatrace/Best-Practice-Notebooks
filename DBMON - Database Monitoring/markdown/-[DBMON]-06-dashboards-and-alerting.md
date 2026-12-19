@@ -1,6 +1,6 @@
 # DBMON-06: Dashboards and Alerting
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -174,7 +174,7 @@ Database errors (connection timeouts, deadlocks, constraint violations) should t
 fetch spans, from:-1h
 | filter isNotNull(db.system)
 | makeTimeseries {
-    total = count(),
+    total = count(default: 0),
     errors = countIf(span.status_code == "error", default:0)
   }, by:{db.system}, interval:1m
 ```
@@ -199,7 +199,7 @@ fetch spans, from:-1h
 fetch spans, from:-24h
 | filter isNotNull(db.system)
 | makeTimeseries {
-    total = count(),
+    total = count(default: 0),
     errors = countIf(span.status_code == "error", default:0)
   }, interval:30m
 ```
@@ -267,7 +267,7 @@ Monitoring query throughput helps detect traffic anomalies and plan for capacity
 fetch spans, from:-6h
 | filter isNotNull(db.system)
 | filter not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"}))  // statements only (DBMON-01 § 4)
-| makeTimeseries qpm = count(), by:{db.system}, interval:1m
+| makeTimeseries qpm = count(default: 0), by:{db.system}, interval:1m
 ```
 
 ```dql
@@ -293,7 +293,7 @@ fetch spans, from:-6h
 | fieldsAdd op_type = if(startsWith(q, "SELECT") or startsWith(q, "WITH"), then:"READ",
     else:if(contains(q, "INSERT ") or contains(q, "UPDATE ") or contains(q, "DELETE ") or contains(q, "MERGE "), then:"WRITE",
     else:"OTHER"))
-| makeTimeseries op_count = count(), by:{op_type}, interval:5m
+| makeTimeseries op_count = count(default: 0), by:{op_type}, interval:5m
 ```
 
 ```dql
@@ -334,7 +334,7 @@ fetch spans, from:-1h
 | filter isNotNull(db.system)
 | filter not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"}))  // statements only (DBMON-01 § 4)
 | filter duration > 500ms
-| makeTimeseries slow_count = count(), by:{db.system}, interval:1m
+| makeTimeseries slow_count = count(default: 0), by:{db.system}, interval:1m
 ```
 
 ```dql
@@ -422,7 +422,7 @@ fetch spans, from:-24h
 fetch spans, from:-24h
 | filter isNotNull(db.system)
 | makeTimeseries {
-    total = count(),
+    total = count(default: 0),
     errors = countIf(span.status_code == "error", default:0)
   }, by:{db.system}, interval:1h
 ```

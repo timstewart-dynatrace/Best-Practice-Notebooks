@@ -1,6 +1,6 @@
 # BIZEV-01: Business Events Fundamentals
 
-> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** BIZEV — Business Events & Funnel Analysis | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
 
 ## Overview
 
@@ -245,13 +245,13 @@ Visualize how business event volume changes throughout the day. This helps ident
 ```dql
 // Business event volume over time, grouped by event type
 fetch bizevents, from:-24h
-| makeTimeseries event_count = count(), by:{event.type}, interval:1h
+| makeTimeseries event_count = count(default: 0), by:{event.type}, interval:1h
 ```
 
 ```dql
 // Total business event volume per hour (all types combined)
 fetch bizevents, from:-24h
-| makeTimeseries total_events = count(), interval:1h
+| makeTimeseries total_events = count(default: 0), interval:1h
 ```
 
 <a id="event-providers-and-categories"></a>
@@ -271,7 +271,7 @@ fetch bizevents, from:-24h
 ```dql
 // Business events over time, grouped by provider
 fetch bizevents, from:-24h
-| makeTimeseries event_count = count(), by:{event.provider}, interval:1h
+| makeTimeseries event_count = count(default: 0), by:{event.provider}, interval:1h
 ```
 
 <a id="summary-and-next-steps"></a>

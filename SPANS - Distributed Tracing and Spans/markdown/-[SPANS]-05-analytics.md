@@ -1,6 +1,6 @@
 # SPANS-05: Advanced Span Analytics
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 5 of 8 | **Created:** December 2025 | **Last Updated:** 12/19/2026
 
 ## Time-Series Analysis and Complex Aggregations
 This notebook covers advanced analytical techniques for span data, including time-series analysis, trend detection, and complex aggregations for building dashboards and reports.
@@ -69,7 +69,7 @@ fetch spans, from:-24h
 fetch spans, from:-24h
 | filter span.kind == "server"
 | makeTimeseries {
-    request_count = count(),
+    request_count = count(default: 0),
     avg_duration_ns = avg(duration)
   }, interval: 5m
 ```
