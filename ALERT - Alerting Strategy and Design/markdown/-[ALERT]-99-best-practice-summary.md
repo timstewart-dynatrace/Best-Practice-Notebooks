@@ -1,6 +1,6 @@
 # ALERT-99: Best-Practice Summary and Setup Checklist
 
-> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 99 | **Created:** June 2026 | **Last Updated:** 12/15/2026
+> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 99 | **Created:** June 2026 | **Last Updated:** 12/18/2026
 
 ## Overview
 
@@ -23,6 +23,7 @@ The series on one page: the principles, a complete end-to-end setup checklist, a
 |-------------|---------|
 | **Prior reading** | ALERT-01 through ALERT-04 |
 | **Companion series** | AIOPS, SLO, WFLOW, OPIPE |
+| **Permissions** | To run the DQL cells: `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="principles"></a>
 ## 1. Principles

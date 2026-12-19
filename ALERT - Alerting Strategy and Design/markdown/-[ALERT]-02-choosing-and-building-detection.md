@@ -1,6 +1,6 @@
 # ALERT-02: Choosing and Building Detection
 
-> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 02 of 05 | **Created:** June 2026 | **Last Updated:** 12/11/2026
+> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 02 of 05 | **Created:** June 2026 | **Last Updated:** 12/18/2026
 
 ## Overview
 
@@ -26,6 +26,7 @@ Detection is a choice between four mechanisms, and picking the wrong one is the 
 | **Dynatrace Environment** | SaaS Gen3. Custom alerts are created in **Settings** from SaaS 1.344, and in the Anomaly Detection app before that (§ 2) |
 | **Prior reading** | ALERT-01 (the end-to-end picture) |
 | **Build mechanics** | AIOPS-02 (anomaly detector setup), SLO-02/04 (SLIs and burn-rate) |
+| **Permissions** | To run the DQL cell: `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="mechanisms"></a>
 ## 1. The Four Mechanisms

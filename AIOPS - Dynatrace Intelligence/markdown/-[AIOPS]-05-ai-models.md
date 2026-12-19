@@ -1,6 +1,6 @@
 # AIOPS-05: AI Models — Causal, Predictive, and Generative
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 5 of 8 | **Created:** May 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -41,7 +41,7 @@ For environments where SVG doesn't render
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 |
 | **Apps** | Notebooks app for the analyzer demos in this notebook |
-| **Permissions** | `davis:analyzers:execute` for analyzer queries; standard read permissions otherwise |
+| **Permissions** | `davis:analyzers:execute` for analyzer queries; `storage:metrics:read` and `storage:buckets:read` to run the DQL cell; standard read permissions otherwise |
 | **Background** | AIOPS-01 for the umbrella; AIOPS-02 for anomaly detection mechanisms (this notebook is the *model* perspective on the same material) |
 
 <a id="categories"></a>

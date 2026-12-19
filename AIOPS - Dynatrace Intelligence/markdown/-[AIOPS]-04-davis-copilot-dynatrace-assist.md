@@ -1,6 +1,6 @@
 # AIOPS-04: Davis CoPilot — Dynatrace Assist for Investigation
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 4 of 8 | **Created:** May 2026 | **Last Updated:** 12/15/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 4 of 8 | **Created:** May 2026 | **Last Updated:** 12/17/2026
 
 ## Overview
 
@@ -49,7 +49,7 @@ For environments where SVG doesn't render
 |-------------|---------|
 | **Dynatrace Environment** | SaaS Gen3 with Dynatrace Assist enabled |
 | **Apps** | Notebooks app (chat panel); Problems / K8s / Databases apps for in-context surfaces |
-| **Permissions** | Generative AI mode: `document:documents:write`, `document:documents:read`, `document:documents:delete`, `davis-copilot:conversations:execute`, `hub:catalog:read`. Agentic AI mode, at least: `ai:operator:execute`, `mcp-gateway:servers:read`, `mcp-gateway:servers:invoke`, `davis-copilot:conversations:execute`. Explain query (§2, §4): `davis-copilot:dql2nl:execute`. Plus read permissions for the data being queried. |
+| **Permissions** | Generative AI mode: `document:documents:write`, `document:documents:read`, `document:documents:delete`, `davis-copilot:conversations:execute`, `hub:catalog:read`. Agentic AI mode, at least: `ai:operator:execute`, `mcp-gateway:servers:read`, `mcp-gateway:servers:invoke`, `davis-copilot:conversations:execute`. Explain query (§2, §4): `davis-copilot:dql2nl:execute`. To run the DQL cell: `storage:logs:read` and `storage:buckets:read`. |
 | **Network** | From SaaS 1.348 (rollout start 10/12/2026), Dynatrace Assist talks to the server over WebSocket. Browsers, proxies and firewalls must allow WebSocket connections to `wss://*.apps.dynatrace.com`, or Assist fails. A stricter rule can allow only the `/platform-reserved/ai/v0.1/operator:chat` path on that host. |
 | **Optional** | MCP server installed in your IDE for `ask-dynatrace-docs` and `find-troubleshooting-guides` (covered in AIOPS-06) |
 

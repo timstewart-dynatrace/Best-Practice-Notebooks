@@ -1,6 +1,6 @@
 # ALERT-04: ITSM Integration: ServiceNow
 
-> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 04 of 05 | **Created:** June 2026 | **Last Updated:** 12/13/2026
+> **Series:** ALERT — Alerting Strategy and Design | **Notebook:** 04 of 05 | **Created:** June 2026 | **Last Updated:** 12/18/2026
 
 ## Overview
 
@@ -26,6 +26,7 @@ For many enterprises, an alert is not "done" until it is an incident in ServiceN
 | **ServiceNow** | An instance + a service account with rights to create incidents (Table API) or the Dynatrace-side connector configured. The connector's ITSM user needs more than incident creation: *"Search, create, and update incidents (table incident)"*, read categories, subcategories and resolution codes (`sys_choice`), and *"Read assignment groups (table sys_user_group)"* |
 | **Outbound access** | The ServiceNow instance host added under **Settings** → **General** → **External requests**. Rungs 1 and 2 call it from a workflow, and *"All HTTP calls are validated against the global allowlist."* |
 | **Prior reading** | ALERT-01 (enrichment), ALERT-03 (routing) |
+| **Permissions** | To run the DQL cell: `storage:events:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 > <sub>**Sources:** [Set up ServiceNow Connector (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/set-up-servicenow-connector) — *"You need to add a host pattern to allow Workflows to reach the ServiceNow APIs."*; [HTTP request action for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action) — *"All HTTP calls are validated against the global allowlist."*</sub>
 
