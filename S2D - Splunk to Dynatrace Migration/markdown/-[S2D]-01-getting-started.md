@@ -1,6 +1,6 @@
 # S2D-01: Splunk to Dynatrace Migration - Getting Started
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/11/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -144,11 +144,12 @@ Plan for history instead:
 
 The `splunksearchapireceiver` Collector component, which ships in the Dynatrace Bindplane OTel Collector distribution, exports Splunk search results with each event's original `_time` as the record timestamp, so it is bound by the same age limit and cannot backfill history either.
 
-**If your archive is text files in Amazon S3, a Preview can query it in place.** SaaS 1.348 (staged tenant rollout from 10/12/2026) introduces *Query external cloud data with DQL (Preview)*. Grail reads files you reference through an External Data Store and parses them at read time with DPL, while the files stay in your bucket. Access is by request. The preview covers Amazon S3 only and text formats only (JSON, NDJSON, CSV, XML and plain text), so check your archive's format against that list before counting on it. The same preview also covers importing archived S3 logs into Grail once, with their original timestamps, so they become normal Grail records. Until you have preview access, the plan above stands: keep history readable where it is.
+**If your archive is text files in Amazon S3, a Preview can query it in place.** SaaS 1.348 (staged tenant rollout from 10/12/2026) introduces *Query external cloud data with DQL (Preview)*. Grail reads files you reference through an External Data Store and parses them at read time with DPL, while the files stay in your bucket. Access is by request. The preview covers Amazon S3 only and text formats only (JSON, NDJSON, CSV, XML and plain text), so check your archive's format against that list before counting on it. The same preview also covers importing archived S3 logs into Grail once, with their original timestamps, so they become normal Grail records. SaaS 1.352 announces the import as a preview for NDJSON archives, imported into a dedicated bucket: *"Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps."* Check your Splunk export format against that before planning a backfill. Until you have preview access, the plan above stands: keep history readable where it is.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Log Management and Analytics default limits (DT docs)](https://docs.dynatrace.com/docs/shortlink/lma-limits)</sub>
 > - <sub>[SaaS 1.348 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-348) — *"Rollout start: October 12, 2026"*; *"You can now read and analyze data stored in the cloud directly with DQL, providing access to historical data and archives in common formats such as JSON, NDJSON, CSV, XML, or plain text."*</sub>
+> - <sub>[SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps."*; *"Log archive import is available as a preview."*</sub>
 > - <sub>[Query and import archived data with DQL preview (DT docs)](https://docs.dynatrace.com/latest/news/preview-releases/query-archived-data-with-dql) — *"The computation runs in Grail while the data stays in S3, with no re-ingest and no rehydration."*; *"The preview covers Amazon S3 only, with text-based data formats."*; *"Import archived logs from S3 into Grail once, with their original timestamps, so they become normal Grail records."*; *"To join, request access to the archived data preview"*</sub>
 > - <sub>[splunksearchapireceiver at v1.2.0 (Dynatrace GitHub)](https://github.com/dynatrace/dynatrace-bindplane-otel-contrib/tree/v1.2.0/receiver/splunksearchapireceiver). **Code read (10/29/2026):** `model.go` maps the search result's `_time` to `Time`; `receiver.go` parses it and passes it to `log.SetTimestamp`; `metadata.yaml` lists `distributions: [Dynatrace-Bindplane]`.</sub>
 

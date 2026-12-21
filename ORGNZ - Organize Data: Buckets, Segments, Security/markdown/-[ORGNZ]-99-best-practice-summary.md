@@ -1,6 +1,6 @@
 # ORGNZ-99: Best Practice Summary & DQL Reference
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -131,7 +131,7 @@ fetch logs, from:-24h
 | 27 | Use MATCH operator for array fields | When `dt.security_context` holds an array, use `MATCH` (not `=`, `STARTSWITH`, or `IN` — those always return false for arrays) | Critical | Security |
 | 28 | Start with least privilege | Grant minimum required access; expand only when justified | Critical | Security |
 | 29 | Use policy boundaries for reusable conditions | Define regional/environmental restrictions once as a boundary; apply to multiple policies | Recommended | Governance |
-| 30 | Limit policy boundaries to 10 restrictions per boundary | Maximum 10 conditions per boundary; create additional boundaries if more are needed | Recommended | Architecture |
+| 30 | Limit policy boundaries to 10 restrictions per boundary | Maximum 10 conditions per boundary; create additional boundaries if more are needed, but each boundary is evaluated separately and can leave a permission unconditional (ORGNZ-07) | Recommended | Architecture |
 | 31 | Use fieldsets for sensitive fields | Grant `storage:fieldsets:read` on specific fieldsets (e.g. `builtin-sensitive-spans`, or a custom fieldset for log fields) only where needed — users without it don't see those fields. There is no per-field `DENY` permission | Recommended | Security |
 | 32 | Test policies with sample users before deployment | Create a test user in the target group and verify query results before rolling out to the team | Critical | Operations |
 | 33 | Document every IAM policy | Include name, description, tags, target group, and purpose in a policy registry | Recommended | Governance |

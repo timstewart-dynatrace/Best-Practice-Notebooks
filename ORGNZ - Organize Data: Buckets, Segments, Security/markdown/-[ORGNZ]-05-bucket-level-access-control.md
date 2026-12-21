@@ -1,6 +1,6 @@
 # ORGNZ-05: Bucket-Level Access Control
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/06/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 5 of 10 | **Created:** January 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -158,7 +158,7 @@ In the log pipeline's **Storage** stage, add one **Bucket assignment** processor
 | `matchesValue(dt.host_group.id, "platform-*")` | `team_platform_logs` |
 | `k8s.namespace.name == "checkout"` | `team_checkout_logs` |
 
-Match on a field your logs actually carry. `service.name` is an OpenTelemetry resource attribute: on the validation tenant (10/12/2026) it was set on 7,521 of 784,813 logs in an hour (about 1%), against 765,062 (97%) for `k8s.namespace.name`. A matcher on `service.name` would leave most checkout logs in the default bucket, and nothing would error. Run the field-coverage check in **ORGNZ-10 § 3** before choosing.
+Match on a field your logs actually carry. `service.name` is an OpenTelemetry resource attribute: on the validation tenant (10/12/2026) it was set on 7,521 of 784,813 logs in an hour (about 1%), against 765,062 (97%) for `k8s.namespace.name`. A matcher on `service.name` would leave most checkout logs in the default bucket, and nothing would error. Run the field-coverage check in **ORGNZ-10 § 9** (*Enrichment Coverage Audit*) before choosing.
 
 See **ORGNZ-03 § Routing Data to Buckets** for how the Storage stage works and which matcher functions to use.
 
@@ -178,7 +178,7 @@ ALLOW storage:logs:read;
 ## Default Buckets Policy
 ### Standard Default Access
 
-For users who need access to all default buckets:
+This policy gives users the core observability tables in the default buckets. Buckets that hold other tables, such as `security.events`, `user.events` and `user.sessions`, also need that table's own read permission:
 
 ```
 ALLOW storage:buckets:read WHERE storage:bucket-name STARTSWITH "default_";

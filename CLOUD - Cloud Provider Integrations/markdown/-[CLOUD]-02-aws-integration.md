@@ -1,6 +1,6 @@
 # CLOUD-02: AWS Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 2 of 8 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 2 of 8 | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -69,7 +69,7 @@ The Dynatrace monitoring role uses a **scoped read-only policy** authored as par
 > **Practical note:** the role does not need write permissions for monitoring. If your security team requires a custom least-privilege policy in place of the Dynatrace-generated one, derive it from the nested template and pin it via your IaC pipeline. Re-verify after each Dynatrace release that adds new monitored services — additional services usually need new `Describe*` / `List*` permissions.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Monitor AWS with CloudWatch metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics) — *"Under Your Amazon account ID, select Copy to copy the token (External ID)"*, *"Only role-based access can be used. Key-based authorization is no longer available for new credentials. For existing key-based credentials, you can keep using keys indefinitely."* and *"Key-based authentication is allowed only for AWS GovCloud and China partitions."*</sub>
+> - <sub>[Monitor AWS with CloudWatch metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics) — *"Under Token, select Copy to copy the token (External ID)"*, *"Only role-based access can be used. Key-based authorization is no longer available for new credentials. For existing key-based credentials, you can keep using keys indefinitely."* and *"Key-based authentication is allowed only for AWS GovCloud and China partitions."*</sub>
 > - <sub>[Create AWS connection via Settings (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-settings-app) — *"GovCloud and China partitions are not supported"*, *"store Dynatrace platform tokens in Secret Manager"* and *"Dynatrace monitoring role with trust relationship to Dynatrace account"*</sub>
 > - <sub>[Manage your AWS connections (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/manage-connections/manage-aws-connections)</sub>
 > - <sub>[Set up AWS Connector for Workflows (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/aws/aws-workflows-setup) — March 31 2026 legacy-schema deprecation</sub>

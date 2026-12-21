@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-03: Group Architecture and Design</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Designing Scalable Group Structures</h2>
 <p>Groups are the foundation of access management. A well-designed group architecture simplifies administration, improves security, and scales with your organization.</p>
@@ -615,8 +615,8 @@ Value: Member Of (filtered)
 <p><a id="separation-of-duties"></a></p>
 <h2>6. Separation of Duties</h2>
 <blockquote>
-<p><strong>No read-only IAM role yet.</strong> Account Management has three account-level permissions, and none is documented as read-only IAM access: the Account Management permissions table marks IAM and IAM OAuth clients <em>Not applicable</em> under <strong>View account</strong> and under <strong>View and manage account and billing information</strong>, and <em>Applicable</em> only under <strong>View and manage users and groups</strong>, which also manages them. Route IAM change review through the account audit log (IAM-07), which needs the <code>account-company-info</code> role.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/account-management-permissions">Account Management permissions (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Audit logs (DT docs)</a> — <em>&quot;To view the Audit logs page, you need the account-company-info role.&quot;</em></sub></p>
+<p><strong>No read-only IAM role yet.</strong> Account Management has three account-level permissions, and none is documented as read-only IAM access: the Account Management permissions table grants the <strong>Identity &amp; access management</strong> and <strong>OAuth clients</strong> rows only under <strong>View and manage users and groups</strong> (<code>account-user-management</code>), not under <strong>View account</strong> or <strong>View and manage account and billing information</strong>, and that permission also manages them. Route IAM change review through the account audit log (IAM-07), which needs the <strong>View and manage account and billing information</strong> permission (<code>account-company-info</code>).</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/account-management-permissions">Account Management permissions (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Audit logs (DT docs)</a> — <em>&quot;To view the Audit logs page, you need the View and manage account and billing information permission (account-company-info).&quot;</em></sub></p>
 </blockquote>
 <p>Design your group structure to enforce separation of duties and reduce risk.</p>
 <h3>Key Separations</h3>

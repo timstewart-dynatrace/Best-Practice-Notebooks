@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-06: User Lifecycle and Provisioning</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Automating User Management at Scale</h2>
 <p>Manual user management doesn't scale. This notebook covers user lifecycle automation including SCIM provisioning, JIT access, service accounts, token management, and inviting external users from other domains.</p>
@@ -689,17 +689,20 @@ Then revoke each returned token on the Access Tokens page (or <code>DELETE /api/
 </table>
 <h3>Creating OAuth Clients</h3>
 <ol>
-<li>Account Management → OAuth clients</li>
-<li>Create new client</li>
+<li>Account Management → <strong>Identity &amp; access management</strong> → <strong>OAuth clients</strong> → <strong>Create client</strong></li>
 <li>Configure:
 <ul>
 <li>Name and description</li>
 <li>Grant type (client credentials)</li>
+<li><strong>Subject user email</strong>: an active service user, or a user with the <strong>View and manage users and groups</strong> permission</li>
 <li>Scopes (permissions)</li>
 </ul>
 </li>
 <li>Save client ID and secret securely</li>
 </ol>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients">OAuth clients (DT docs)</a> — <em>&quot;For Client credentials only: provide the Subject user email&quot;</em>; <em>&quot;This needs to be an active user, and either a service user or any user with the View and manage users and groups permission.&quot;</em></sub></p>
+</blockquote>
 <h3>OAuth Client Best Practices</h3>
 <table>
 <thead>
@@ -1166,7 +1169,7 @@ ALLOW storage:logs:read
 </tr>
 <tr>
 <td><strong>Fallback admin</strong></td>
-<td>Keep a non-federated user (an email address on a domain that is not federated to your IdP) with Account manager permissions as the break-glass account, so an IdP or federation problem cannot lock you out</td>
+<td>Keep a non-federated user (an email address on a domain that is not federated to your IdP) with the <strong>View and manage users and groups</strong> permission as the break-glass account, so an IdP or federation problem cannot lock you out</td>
 </tr>
 </tbody>
 </table>
@@ -1223,7 +1226,7 @@ ALLOW storage:logs:read
 <li><a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/user-management-api/post-user-groups">Add a user to groups (DT docs)</a> — <em>&quot;Adds a user to groups. Any existing group membership remains unaffected.&quot;</em></li>
 <li><a href="https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/user-management-api/delete-user-groups">Remove a user from groups (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/token-concepts">Token concepts (DT docs)</a> — the IAM token types table lists <em>&quot;Expiry configurable?&quot;</em> as <em>&quot;No&quot;</em> for OAuth tokens</li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Configuring multi-factor authentication (MFA) is not supported by Dynatrace.&quot;</em>; break-glass: <em>&quot;we recommend that you invite a non-federated user to the environment with Account manager permissions&quot;</em>; <em>&quot;enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Configuring multi-factor authentication (MFA) is not supported by Dynatrace.&quot;</em>; break-glass: <em>&quot;we recommend that you invite a non-federated user to the environment with the View and manage users and groups permission and use that as your Break Glass account&quot;</em>; <em>&quot;enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)&quot;</em></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

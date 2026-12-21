@@ -1,6 +1,6 @@
 # IAM-04: Policy Authoring and Management
 
-> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 4 of 12 | **Created:** January 2026 | **Last Updated:** 12/21/2026
 
 ## Mastering Dynatrace Policy Syntax
 Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can perform. This notebook provides a comprehensive guide to policy authoring, from basic syntax to advanced patterns.
@@ -120,7 +120,7 @@ Enumerate permissions explicitly — comma-separated lists keep statements compa
 
 | Instead of (invalid) | Write (valid) |
 |-----------|----------|
-| `ALLOW storage:*:read` | `ALLOW storage:logs:read, storage:spans:read, storage:metrics:read, storage:events:read, storage:bizevents:read, storage:entities:read, storage:system:read, storage:buckets:read;` |
+| `ALLOW storage:*:read` | `ALLOW storage:logs:read, storage:spans:read, storage:metrics:read, storage:events:read, storage:bizevents:read, storage:entities:read, storage:system:read, storage:security.events:read, storage:smartscape:read, storage:buckets:read;` |
 | `ALLOW storage:logs:*` | `ALLOW storage:logs:read, storage:logs:write;` |
 | `ALLOW settings:objects:*` | `ALLOW settings:objects:read, settings:objects:write;` |
 
@@ -465,7 +465,8 @@ The diagram's second question is about record fields such as `dt.security_contex
 // Read all data, no write access (wildcards are not supported — enumerate)
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
       storage:events:read, storage:bizevents:read, storage:entities:read,
-      storage:system:read, storage:buckets:read;
+      storage:system:read, storage:security.events:read, storage:smartscape:read,
+      storage:buckets:read;
 ALLOW document:documents:read;
 ALLOW state:app-states:read, state:user-app-states:read;
 ALLOW settings:objects:read, settings:schemas:read;
@@ -638,7 +639,8 @@ ALLOW settings:objects:read;
 // Read everything, write nothing (enumerated — wildcards are not supported)
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
       storage:events:read, storage:bizevents:read, storage:entities:read,
-      storage:system:read, storage:buckets:read;
+      storage:system:read, storage:security.events:read, storage:smartscape:read,
+      storage:buckets:read;
 ALLOW settings:objects:read, settings:schemas:read;
 ALLOW document:documents:read, document:direct-shares:read, document:environment-shares:read;
 ALLOW state:app-states:read, state:user-app-states:read;

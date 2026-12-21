@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <p>Recommended starting settings for OpenPipeline log processing. Each entry gives a concrete configuration to start from; adjust thresholds and retention to your estate.</p>
 <hr />
@@ -359,7 +359,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/logs/lma-use-cases/methods-of-masking-sensitive-data">methods-of-masking-sensitive-data (DT docs)</a> — <em>&quot;masking at capture, for example with OneAgent, so sensitive values never leave your environment&quot;</em>, <em>&quot;If you send logs using Fluent Bit, OpenTelemetry, or the log ingest API, apply masking before data is sent and use ingest masking as an additional layer for centralized control across ingest channels.&quot;</em></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data">OpenPipeline processing examples (DT docs)</a> — <em>&quot;You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples#mask-data">OpenPipeline processing examples (DT docs)</a> — <em>&quot;You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines">Pipelines in OpenPipeline (DT docs)</a> — <em>&quot;each processor output becomes the input for the next one&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">Processing stage (DT docs)</a> — <em>&quot;OpenPipeline automatically disables DQL processors that are too complex.&quot;</em></sub></li>
 </ul>

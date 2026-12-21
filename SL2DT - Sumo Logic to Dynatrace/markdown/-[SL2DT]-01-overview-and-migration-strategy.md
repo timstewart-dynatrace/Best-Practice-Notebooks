@@ -1,6 +1,6 @@
 # SL2DT-01: Overview & Migration Strategy
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 1 of 11 | **Created:** April 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -217,7 +217,7 @@ Neither path builds an index — *"Grail doesn't need any index, removing the co
 
 ### 6.4 Dashboard Sprawl
 
-Cutting 8,000 dashboards to 2,000 is still too many. Target is under 500 for most organizations, with clear ownership per dashboard.
+Cutting 8,000 dashboards to 2,000 is still a lot to own. Set a target from your own usage data, with clear ownership per dashboard.
 
 **Fix:** SL2DT-02 cut scope + SL2DT-06 dashboard consolidation.
 

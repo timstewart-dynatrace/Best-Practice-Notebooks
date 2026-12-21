@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-07: Analytics &amp; Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Aggregation, Time Series, and Visualization Queries</h2>
 <p>This notebook covers aggregation functions, time series analysis, statistical patterns, and dashboard-ready queries for log analytics.</p>
@@ -410,10 +410,10 @@ fetch logs, from: now() - 2h
 // (a 1-hour window would call any pattern &quot;new&quot; that simply had not occurred in that hour)
 fetch logs, from: now() - 24h
 | filter status == &quot;ERROR&quot;
-// Collapse UUIDs, then digits: a raw prefix makes every timestamped line unique, and replacing digits alone
-// leaves a UUID's hex letters, so every request ID becomes its own &quot;new&quot; pattern
-// (validation tenant, 24h of errors: 30,852 digit-only signatures vs 223 with UUIDs collapsed, 10/12/2026)
-| fieldsAdd error_sig = substring(replacePattern(replacePattern(content, &quot;[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}&quot;, replacement: &quot;&lt;id&gt;&quot;), &quot;[0-9]+&quot;, replacement: &quot;#&quot;), from: 0, to: 80)
+// Collapse UUIDs, then IP addresses, then digits: a raw prefix makes every timestamped line unique, and replacing digits alone
+// leaves the hex letters of a UUID or an IPv6 address, so every request ID or client address becomes its own &quot;new&quot; pattern
+// (validation tenant, 24h of errors: 31,290 digit-only signatures, 353 with UUIDs collapsed, 297 with UUIDs and IPs collapsed, 12/21/2026)
+| fieldsAdd error_sig = substring(replacePattern(replacePattern(replacePattern(content, &quot;[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}&quot;, replacement: &quot;&lt;id&gt;&quot;), &quot;IPADDR&quot;, replacement: &quot;&lt;ip&gt;&quot;), &quot;[0-9]+&quot;, replacement: &quot;#&quot;), from: 0, to: 80)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {
     count = count(),
@@ -445,8 +445,8 @@ fetch logs, from: bin(now(), 15m) - 6h, to: bin(now(), 15m)
 </blockquote>
 <pre><code class="language-dql">// Top log patterns (by content prefix)
 fetch logs, from: now() - 1h
-// UUIDs → &quot;&lt;id&gt;&quot;, then digits → &quot;#&quot;, so timestamps and IDs do not make every line its own pattern
-| fieldsAdd pattern = substring(replacePattern(replacePattern(content, &quot;[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}&quot;, replacement: &quot;&lt;id&gt;&quot;), &quot;[0-9]+&quot;, replacement: &quot;#&quot;), from: 0, to: 60)
+// UUIDs → &quot;&lt;id&gt;&quot;, then IP addresses → &quot;&lt;ip&gt;&quot;, then digits → &quot;#&quot;, so timestamps, IDs and addresses do not make every line its own pattern
+| fieldsAdd pattern = substring(replacePattern(replacePattern(replacePattern(content, &quot;[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}&quot;, replacement: &quot;&lt;id&gt;&quot;), &quot;IPADDR&quot;, replacement: &quot;&lt;ip&gt;&quot;), &quot;[0-9]+&quot;, replacement: &quot;#&quot;), from: 0, to: 60)
 | summarize {count = count()}, by: {pattern}
 | sort count desc
 | limit 25
@@ -461,7 +461,7 @@ fetch logs, from: now() - 1h
 </code></pre>
 <pre><code class="language-dql">// Log diversity score (unique patterns per namespace)
 fetch logs, from: now() - 1h
-| fieldsAdd pattern = substring(replacePattern(replacePattern(content, &quot;[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}&quot;, replacement: &quot;&lt;id&gt;&quot;), &quot;[0-9]+&quot;, replacement: &quot;#&quot;), from: 0, to: 50)
+| fieldsAdd pattern = substring(replacePattern(replacePattern(replacePattern(content, &quot;[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}&quot;, replacement: &quot;&lt;id&gt;&quot;), &quot;IPADDR&quot;, replacement: &quot;&lt;ip&gt;&quot;), &quot;[0-9]+&quot;, replacement: &quot;#&quot;), from: 0, to: 50)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, &quot;(no namespace)&quot;)
 | summarize {
     total_logs = count(),

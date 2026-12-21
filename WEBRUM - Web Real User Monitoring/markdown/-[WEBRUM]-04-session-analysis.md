@@ -1,6 +1,6 @@
 # WEBRUM-04: Session Analysis
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 4 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -101,9 +101,9 @@ fetch user.sessions, from:-1h
 
 Segmenting sessions helps identify patterns across different user groups. Common segmentation dimensions include engagement level, error impact, and return frequency.
 
-For return frequency, SaaS 1.352 (staged rollout from 12/01/2026) classifies each user session as coming from a new or a returning user, queryable as `user.recurrence`. Verify it has reached your tenant before relying on it.
+For return frequency, SaaS 1.352 (staged rollout from 12/01/2026) classifies each user session as coming from a new or a returning user, queryable as `user.recurrence`. Verify it has reached your tenant before relying on it. On web frontends, returning users are recognized only when **Use persistent cookies for user tracking** is on: *"The setting is turned off by default, so turn it on to identify returning users in your web frontends."* Until it is on, *"every web session counts as new."*
 
-> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"You can now see whether each user session comes from a new or a returning user."* and *"Query user.recurrence with Dynatrace Query Language (DQL) to segment your analytics and build dashboards."*</sub>
+> <sub>**Sources:** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"You can now see whether each user session comes from a new or a returning user."* and *"Query user.recurrence with Dynatrace Query Language (DQL) to segment your analytics and build dashboards."*; [built-in-enrichments (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/concepts/built-in-enrichments) — *"If Use persistent cookies for user tracking is turned off, or if end users decline consent, browse in private mode, or block cookies, every web session counts as new."*, *"The setting is turned off by default, so turn it on to identify returning users in your web frontends."*</sub>
 
 ```dql
 // Engagement segmentation — bucket sessions by number of actions. Sessions with zero user actions
@@ -150,16 +150,17 @@ Understanding the sequence of actions within sessions reveals common navigation 
 //   action.name                        -> page.detected_name
 //   LCP / CLS                          -> web_vitals.largest_contentful_paint / web_vitals.cumulative_layout_shift
 //                                        (stable — the fields Dynatrace's own DQL examples use), falling back to
-//                                        the experimental lcp.start_time / cls.value (corrected 10/14/2026)
+//                                        lcp.start_time / cls.value (corrected 10/14/2026)
 //   app.name                           -> frontend.name (stable; an array on user.sessions)
 // UNITS DIFFER BETWEEN THE TWO FAMILIES. web_vitals.largest_contentful_paint is a DURATION, so
 // `/ 1ms` turns it into milliseconds; lcp.start_time is a PLAIN NUMBER already in milliseconds,
 // and dividing it by 1ms yields null. The CWV cells therefore read
 // coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time) and
 // coalesce(web_vitals.cumulative_layout_shift, cls.value), against the 2500/4000 ms and 0.1/0.25 thresholds.
-// Why both: on the validation tenant every user event comes from the synthetic engine, which fills
-// lcp.* / cls.* but not web_vitals.* (0 of 243,494 page summaries in 30 days, 10/14/2026). That
-// is a property of synthetic-monitor data, not a sign that web_vitals.* is rarely populated.
+// Why both: on the validation tenant every user event comes from the synthetic engine, which filled
+// lcp.* / cls.* but not web_vitals.* until early 12/2026 (0 of 243,494 page summaries in 30 days,
+// 10/14/2026). Since SaaS 1.352, browser monitors that use the new JS agent write Core Web Vitals to
+// Grail: web_vitals.* is populated there from 12/03/2026, and the fallback covers the older records.
 // Top entry pages — where do users start their journey?
 fetch user.events, from:-24h
 | filter characteristics.has_page_summary == true
@@ -229,9 +230,9 @@ A "bounce" is a session with only one user action — the user loaded one page a
 
 Dynatrace's own definition: *"A session with only one user action or navigation is tagged as bounced."* The queries in this series count a bounce as `user_action_count == 1`, the same rule in WEBRUM-04, -05, -08 and -09. Sessions with zero user actions are kept out of the bounce count and shown separately in the engagement query above. Dynatrace's definition also counts a session whose only activity is a single navigation, so compare the result with the **Bounced Sessions** filter in Users & Sessions on your tenant before treating the two as identical.
 
-The public Semantic Dictionary (1.353) has a session field for Dynatrace's rule, `characteristics.is_bounce` (`experimental`): when true, *"the user session contains exactly one user action or standalone navigation"*. It is *"Not available for live sessions"*. On the validation tenant on 12/03/2026 no session carried it (0 of 22,931 sessions over 7 days). Check that it is populated on your tenant before switching to it; until then, `user_action_count == 1` remains the working rule in this series.
+The public Semantic Dictionary (1.353) has a session field for Dynatrace's rule, `characteristics.is_bounce` (`experimental`): when true, *"the user session contains exactly one user action or standalone navigation"*. It is *"Not available for live sessions"*. On the validation tenant on 12/03/2026 no session carried it (0 of 22,931 sessions over 7 days). Check that it is populated on your tenant before switching to it; until then, `user_action_count == 1` remains the working rule in this series. The same dictionary entry adds that *"Bounce sessions may be dropped before storage if the tenant is configured to do so."* If your tenant is configured that way, those sessions are missing from `user.sessions` and the bounce rate below reads low.
 
-> <sub>**Sources:** [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-sessions-web) — *"A session with only one user action or navigation is tagged as bounced."*, [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions) — *"the user session contains exactly one user action or standalone navigation"*, *"Not available for live sessions"*. **Tenant:** `fetch user.sessions, from:-7d`, `countIf(isNotNull(characteristics.is_bounce))` = 0 of 22,931, run 12/03/2026.</sub>
+> <sub>**Sources:** [User sessions in web frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-sessions-web) — *"A session with only one user action or navigation is tagged as bounced."*, [User sessions — semantic dictionary (DT docs)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions) — *"the user session contains exactly one user action or standalone navigation"*, *"Not available for live sessions"*, *"Bounce sessions may be dropped before storage if the tenant is configured to do so."* **Tenant:** `fetch user.sessions, from:-7d`, `countIf(isNotNull(characteristics.is_bounce))` = 0 of 22,931, run 12/03/2026.</sub>
 
 ```dql
 // Bounce rate by application

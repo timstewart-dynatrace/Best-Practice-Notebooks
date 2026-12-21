@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-06: Performance Analysis</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Web performance directly impacts user experience, conversion rates, and SEO rankings. While Core Web Vitals (covered in WEBRUM-03) provide high-level scoring, a deeper performance analysis requires understanding the full page load waterfall — from DNS lookup to load complete — and how performance varies across geographies, network conditions, and device types.</p>
@@ -292,12 +292,12 @@ fetch user.events, from:-24h
 <li><strong>CDN performance</strong> — Cache hit/miss at the edge</li>
 </ul>
 <p>Google recommends a TTFB of <strong>≤ 800ms</strong> for a good user experience.</p>
-<p>In New RUM the TTFB value is <code>web_vitals.time_to_first_byte</code> (stable, a duration). Where it is not populated, <code>ttfb.value</code> (experimental, in milliseconds) carries <em>&quot;The responseStart value of the navigation timing&quot;</em> — the same measurement. The queries below read the stable field and fall back to the experimental one. They do <strong>not</strong> use <code>ttfb.waiting_duration</code>: that field is <em>&quot;The total time from when the user initiates loading to when the navigation request is handled&quot;</em> — the wait before the request, usually redirects — and reading it as TTFB under-reports by an order of magnitude.</p>
+<p>In New RUM the TTFB value is <code>web_vitals.time_to_first_byte</code> (stable, a duration). Where it is not populated, <code>ttfb.value</code> (stable, in milliseconds) carries <em>&quot;The responseStart value of the navigation timing&quot;</em> — the same measurement. The queries below read <code>web_vitals.time_to_first_byte</code> and fall back to <code>ttfb.value</code>. They do <strong>not</strong> use <code>ttfb.waiting_duration</code>: that field is <em>&quot;The total time from when the user initiates loading to when the navigation request is handled&quot;</em> — the wait before the request, usually redirects — and reading it as TTFB under-reports by an order of magnitude.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/navigation-related">Navigation-related events — semantic dictionary (DT docs)</a> — <em>&quot;The responseStart value of the navigation timing.&quot;</em>, <em>&quot;Long waiting durations are usually caused by HTTP redirects.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/analyze-and-alert/rum-dql-web-performance">Monitor web performance with DQL (DT docs)</a> (computes TTFB from <code>web_vitals.time_to_first_byte</code>); <a href="https://web.dev/articles/ttfb">TTFB (web.dev)</a> — <em>&quot;TTFB is a metric that measures the time between starting navigating to a page and when the first byte of a response begins to arrive.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// TTFB corrected 10/05/2026: coalesce(web_vitals.time_to_first_byte / 1ms, ttfb.value) — the
-// stable duration field where populated, else the experimental responseStart value (already ms).
+// stable duration field where populated, else ttfb.value, the responseStart value (already ms).
 // ttfb.waiting_duration is the pre-request wait/redirect phase, not TTFB.
 // TTFB analysis by page — identify pages with slow server response
 fetch user.events, from:-24h
@@ -312,7 +312,7 @@ fetch user.events, from:-24h
 | limit 10
 </code></pre>
 <pre><code class="language-dql">// TTFB corrected 10/05/2026: coalesce(web_vitals.time_to_first_byte / 1ms, ttfb.value) — the
-// stable duration field where populated, else the experimental responseStart value (already ms).
+// stable duration field where populated, else ttfb.value, the responseStart value (already ms).
 // ttfb.waiting_duration is the pre-request wait/redirect phase, not TTFB.
 // TTFB distribution — classify into Good / Needs Improvement / Poor
 fetch user.events, from:-24h
@@ -365,7 +365,7 @@ fetch user.events, from:-24h
 | limit 15
 </code></pre>
 <pre><code class="language-dql">// TTFB corrected 10/05/2026: coalesce(web_vitals.time_to_first_byte / 1ms, ttfb.value) — the
-// stable duration field where populated, else the experimental responseStart value (already ms).
+// stable duration field where populated, else ttfb.value, the responseStart value (already ms).
 // ttfb.waiting_duration is the pre-request wait/redirect phase, not TTFB.
 // Compare TTFB across regions — CDN effectiveness indicator
 fetch user.events, from:-24h
@@ -459,7 +459,7 @@ fetch user.events, from:-7d
 | makeTimeseries p75_load_ms = percentile(load_ms, 75), interval:24h
 </code></pre>
 <pre><code class="language-dql">// TTFB corrected 10/05/2026: coalesce(web_vitals.time_to_first_byte / 1ms, ttfb.value) — the
-// stable duration field where populated, else the experimental responseStart value (already ms).
+// stable duration field where populated, else ttfb.value, the responseStart value (already ms).
 // ttfb.waiting_duration is the pre-request wait/redirect phase, not TTFB.
 // TTFB trend — hourly p75 over the last 24 hours
 fetch user.events, from:-24h

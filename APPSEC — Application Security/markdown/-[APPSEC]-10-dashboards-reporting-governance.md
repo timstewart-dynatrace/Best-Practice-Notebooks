@@ -1,6 +1,6 @@
 # APPSEC-10: Dashboards, Reporting and Governance
 
-> **Series:** APPSEC — Application Security | **Notebook:** 10 of 10 | **Created:** June 2026 | **Last Updated:** 12/09/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 10 of 10 | **Created:** June 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -54,7 +54,7 @@ DSS is a per-vulnerability score (APPSEC-01 § 4), so there is no single tenant-
 
 Do **not** compare these counts across tenants or business units without normalizing for estate size and monitoring-mode coverage (per APPSEC-01 § 3–4) — Infrastructure-mode hosts keep DSS at the CVSS base score, which shifts the level mix. Use within-tenant deltas.
 
-> **Retention change announced for Dynatrace 1.353 (not yet released; it will reach tenants in a staged rollout).** From that version, *"one bucket named default_security replaces both previous default buckets, and the default retention period becomes 35 days."* The vulnerability state reports this trend is built from *"remain in the default_security bucket"*, and *"Adjusting the retention period of default_security still applies to them."* To rebuild a 90-day trend from stored events after the change, extend that bucket's retention; *"Retention beyond 35 days is billable as Events powered by Grail - Retain"*. Until 1.353 reaches your tenant, the current bucket retention applies.
+> **Retention change in Dynatrace 1.353 (staged rollout from 12/14/2026, per [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353)).** From that version, *"one bucket named default_security replaces both previous default buckets, and the default retention period becomes 35 days."* The vulnerability state reports this trend is built from *"remain in the default_security bucket"*, and *"Adjusting the retention period of default_security still applies to them."* To rebuild a 90-day trend from stored events after the change, extend that bucket's retention; *"Retention beyond 35 days is billable as Events powered by Grail - Retain"*. Until 1.353 reaches your tenant, the current bucket retention applies.
 
 > <sub>**Sources:** [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/docs/secure/vulnerabilities/concepts) — *"This scoring system forms the foundation for the Dynatrace Security Score (DSS), which adds environmental context to help prioritize remediation."*; [Application Security (DT docs)](https://docs.dynatrace.com/docs/secure/application-security) — *"the DSS will be the same as the CVSS base score"* in Infrastructure Monitoring deployments (both re-read 09/18/2026); [Migrate to the new security.events bucket setup (DT docs)](https://docs.dynatrace.com/docs/secure/threat-observability/migrate-security-events-storage) for the 1.353 retention change (read 12/01/2026). **Derived:** the cross-tenant caution follows from DSS falling back to the CVSS base score in Infrastructure Monitoring.</sub>
 

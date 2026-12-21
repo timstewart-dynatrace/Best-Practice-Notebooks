@@ -1,6 +1,6 @@
 # OPLOGS-02: Migration to OpenPipeline
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/19/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/21/2026
 
 ## Planning and Executing Your Log Migration
 This notebook guides you through assessing your current log environment and planning migration to OpenPipeline.
@@ -53,7 +53,8 @@ fetch logs, from: now() - 24h
 
 ```dql
 // Assessment Query 2: Log volume by hour (capacity planning)
-fetch logs, from: now() - 24h
+// Whole hours only: a rolling now() - 24h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 24h, to: bin(now(), 1h)
 | makeTimeseries {log_count = count(default: 0)}, interval: 1h
 ```
 
@@ -211,7 +212,8 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Validation Query 2: Check log volume consistency (compare hours)
-fetch logs, from: now() - 4h
+// Whole hours only: a rolling now() - 4h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 4h, to: bin(now(), 1h)
 | makeTimeseries {log_count = count(default: 0)}, by: {dt.openpipeline.source}, interval: 1h
 ```
 

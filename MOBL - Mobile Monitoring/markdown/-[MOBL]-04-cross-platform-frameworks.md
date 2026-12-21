@@ -1,6 +1,6 @@
 # MOBL-04: Cross-Platform Frameworks
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 4 of 12 | **Created:** February 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -121,11 +121,11 @@ MaterialApp(
 
 `Dynatrace().startWithoutWidget(); runApp(MyApp());` is the documented alternative when you cannot wrap the root widget.
 
-> **User opt-in is on by default.** *"By default, the user opt-in mode is activated in the configuration. This means that OneAgent only sends a limited number of actions until you change the privacy mode."* Set the privacy mode from your consent flow (**MOBL-09**) before you expect full data.
+> **User opt-in is off by default.** *"User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent."* If your app needs consent before it collects data, turn on user opt-in mode (*"Enabling user opt-in mode requires two steps"*: the tenant's data privacy setting and the opt-in flag in `dynatrace.config.yaml`: `userOptIn true` for Android, `DTXUserOptIn` for iOS), then apply the user's choice from your consent flow (**MOBL-09**).
 
 > **Correction (09/28/2026).** Earlier revisions kept a plain `runApp()` ("SDK auto-starts based on dynatrace.config file") and showed a `dynatrace: configurations: android: applicationId:` YAML layout. Neither matches the plugin: the app must call `Dynatrace().start(...)`, and the config file holds per-platform `config:` strings.
 
-> <sub>**Sources:** [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin) — *"void main() => Dynatrace().start(MyApp());"*, *"The Flutter plugin starts only when you directly call it via start() or startWithoutWidget()."*, *"By default, the user opt-in mode is activated in the configuration."*</sub>
+> <sub>**Sources:** [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin) — *"void main() => Dynatrace().start(MyApp());"*, *"The Flutter plugin starts only when you directly call it via start() or startWithoutWidget()."*; [04-privacy-and-data-collection (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/flutter/04-privacy-and-data-collection) — *"User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent."*, *"Enabling user opt-in mode requires two steps"*</sub>
 
 > **Tip:** The instrumentation wizard of your frontend shows the Application ID and Beacon URL for each platform. Use exactly what it gives you for the Android and iOS sections.
 

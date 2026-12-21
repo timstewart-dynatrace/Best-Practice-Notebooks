@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-04: Cloud &amp; SaaS Integrations</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Extending Visibility Beyond OneAgent</h2>
 <p>While OneAgent provides deep application and infrastructure monitoring, many organizations need visibility into cloud services and SaaS platforms that can't run an agent. This notebook covers how to integrate AWS, Azure, GCP, and third-party SaaS tools into Dynatrace.</p>
@@ -800,7 +800,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><strong>The Snowflake extension is deprecated.</strong> Its documentation page says: <em>&quot;The Snowflake extension is deprecated and has been replaced with the new Snowflake integration.&quot;</em> The replacement is the Data Observability app, which <em>&quot;connects your Snowflake account with Dynatrace through a guided setup wizard.&quot;</em> Start new Snowflake monitoring there. Keep existing extension-based Snowflake configurations running until the integration is in place rather than tearing them down first. (A separate DSOA installation wizard in Business Observability arrived with SaaS 1.345.)</p>
+<p><strong>The Snowflake extension is deprecated.</strong> Its documentation page says: <em>&quot;The Snowflake extension is deprecated and has been replaced with the new Snowflake integration.&quot;</em> The replacement is the Data Observability app, which is <em>&quot;the starting point for connecting your data platforms to Dynatrace&quot;</em> (<em>&quot;You add connections to Snowflake and Databricks&quot;</em>). Start new Snowflake monitoring there. Keep existing extension-based Snowflake configurations running until the integration is in place rather than tearing them down first. (A separate DSOA installation wizard in Business Observability arrived with SaaS 1.345.)</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/infrastructure-observability/databases/extensions/snowflake">Snowflake extension (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/data-observability/data-observability-app">Data Observability app (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-345">SaaS 1.345 (DT docs)</a> — <em>&quot;Introduced a Dynatrace Snowflake Observability Agent (DSOA) installation wizard that streamlines the setup process within Business Observability.&quot;</em></sub></p>
 <p><strong>Do not confuse this with the Snowflake <em>data connector</em>.</strong> The connector installed from the Hub and configured under <strong>Settings &gt; Connections</strong> powers Snowflake <em>workflow actions</em> (Execute Statement, Store Statement Result) — see the WFLOW series for that path. It is a different surface, serves a different purpose, and is unaffected by this change.</p>
 </blockquote>

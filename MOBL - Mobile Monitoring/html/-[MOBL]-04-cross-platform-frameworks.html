@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-04: Cross-Platform Frameworks</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Cross-platform frameworks like Flutter and React Native let teams ship to iOS and Android from a single codebase. Dynatrace provides dedicated plugins for these frameworks that bridge into the native mobile SDKs, giving you auto-instrumentation, crash reporting, and custom action tracking without writing platform-specific monitoring code. (Session Replay for Flutter and React Native is available as a preview on Latest Dynatrace with DPS licensing; it is not available for Cordova, Xamarin or .NET MAUI -- see MOBL-08.)</p>
@@ -313,13 +313,13 @@ MaterialApp(
 </code></pre>
 <p><code>Dynatrace().startWithoutWidget(); runApp(MyApp());</code> is the documented alternative when you cannot wrap the root widget.</p>
 <blockquote>
-<p><strong>User opt-in is on by default.</strong> <em>&quot;By default, the user opt-in mode is activated in the configuration. This means that OneAgent only sends a limited number of actions until you change the privacy mode.&quot;</em> Set the privacy mode from your consent flow (<strong>MOBL-09</strong>) before you expect full data.</p>
+<p><strong>User opt-in is off by default.</strong> <em>&quot;User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent.&quot;</em> If your app needs consent before it collects data, turn on user opt-in mode (<em>&quot;Enabling user opt-in mode requires two steps&quot;</em>: the tenant's data privacy setting and the opt-in flag in <code>dynatrace.config.yaml</code>: <code>userOptIn true</code> for Android, <code>DTXUserOptIn</code> for iOS), then apply the user's choice from your consent flow (<strong>MOBL-09</strong>).</p>
 </blockquote>
 <blockquote>
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions kept a plain <code>runApp()</code> (&quot;SDK auto-starts based on dynatrace.config file&quot;) and showed a <code>dynatrace: configurations: android: applicationId:</code> YAML layout. Neither matches the plugin: the app must call <code>Dynatrace().start(...)</code>, and the config file holds per-platform <code>config:</code> strings.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a> — <em>&quot;void main() =&gt; Dynatrace().start(MyApp());&quot;</em>, <em>&quot;The Flutter plugin starts only when you directly call it via start() or startWithoutWidget().&quot;</em>, <em>&quot;By default, the user opt-in mode is activated in the configuration.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a> — <em>&quot;void main() =&gt; Dynatrace().start(MyApp());&quot;</em>, <em>&quot;The Flutter plugin starts only when you directly call it via start() or startWithoutWidget().&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/flutter/04-privacy-and-data-collection">04-privacy-and-data-collection (DT docs)</a> — <em>&quot;User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent.&quot;</em>, <em>&quot;Enabling user opt-in mode requires two steps&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Tip:</strong> The instrumentation wizard of your frontend shows the Application ID and Beacon URL for each platform. Use exactly what it gives you for the Android and iOS sections.</p>

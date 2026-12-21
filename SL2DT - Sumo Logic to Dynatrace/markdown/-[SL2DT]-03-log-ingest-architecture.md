@@ -1,6 +1,6 @@
 # SL2DT-03: Log Ingest Architecture
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 3 of 11 | **Created:** April 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -207,12 +207,14 @@ with target bucket `custom_logs_prod`. §7 shows where this sits in the current 
 Carry the Sumo `_sourceCategory` value in a **customer-owned attribute outside the `dt.*` namespace** — this series uses `sumo.source_category` — so translated queries can still group by it. Set it with a **DQL processor** (§7):
 
 ```dql
-fieldsAdd sumo.source_category = concat("prod/api/", k8s.deployment.name)
+fieldsAdd sumo.source_category = concat("prod/api/", replaceString(k8s.deployment.name, "-*", ""))
 ```
+
+On OneAgent-collected Kubernetes logs, `k8s.deployment.name` can carry a `-*` suffix (the log-ingestion page's example shows `"k8s.deployment.name": "frontend-*"`), so the processor strips it; without that, the category is stored as `prod/api/payments-*` and the §7 validation filter `== "prod/api/payments"` matches nothing.
 
 Do **not** reuse `dt.source_entity`. It is a Dynatrace-owned field holding the **entity ID** of the log's source (the semantic dictionary describes it as *"The ID of the entity considered the source of the signal"*), it is already populated on most OneAgent logs, and OpenPipeline adds it only after processing: *"The following fields are added after the Processing stage when Dynatrace runs its entity detection. You can use them only in stages after the Processing stage"* — `dt.source_entity` is on that list. A processor that writes a category into it does not produce the field the queries expect.
 
-> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits). **Dictionary:** `dt.source_entity` (`deprecated`), read 10/05/2026.</sub>
+> <sub>**Sources:** [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits), [Log ingestion via OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-log-ingestion-via-oa). **Dictionary:** `dt.source_entity` (`deprecated`), read 10/05/2026.</sub>
 
 Most customers do both: bucket for isolation, attribute for query-time grouping.
 
@@ -405,7 +407,7 @@ For each bucket, define a pipeline that:
           "description": "Derive sumo.source_category from k8s.deployment.name",
           "matcher": "true",
           "dql": {
-            "script": "fieldsAdd sumo.source_category = concat(\"prod/api/\", k8s.deployment.name)"
+            "script": "fieldsAdd sumo.source_category = concat(\"prod/api/\", replaceString(k8s.deployment.name, \"-*\", \"\"))"
           },
           "enabled": true
         }
@@ -439,7 +441,7 @@ resource "dynatrace_openpipeline_v2_logs_pipelines" "pipeline_prod_api" {
         description = "Derive sumo.source_category from k8s.deployment.name"
         matcher     = "true"
         dql {
-          script = "fieldsAdd sumo.source_category = concat(\"prod/api/\", k8s.deployment.name)"
+          script = "fieldsAdd sumo.source_category = concat(\"prod/api/\", replaceString(k8s.deployment.name, \"-*\", \"\"))"
         }
         enabled = true
       }

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-01: Overview &amp; Migration Strategy</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 1 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 1 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this notebook:</strong> establish the strategy, mental model, and vocabulary for migrating from Sumo Logic to Dynatrace. Every decision in the following ten notebooks ladders up to a choice made here.</p>
@@ -526,7 +526,7 @@ For environments where SVG doesn't render
 </blockquote>
 <p><strong>Fix:</strong> SL2DT-03 + SL2DT-04 — FER equivalents go into OpenPipeline.</p>
 <h3>6.4 Dashboard Sprawl</h3>
-<p>Cutting 8,000 dashboards to 2,000 is still too many. Target is under 500 for most organizations, with clear ownership per dashboard.</p>
+<p>Cutting 8,000 dashboards to 2,000 is still a lot to own. Set a target from your own usage data, with clear ownership per dashboard.</p>
 <p><strong>Fix:</strong> SL2DT-02 cut scope + SL2DT-06 dashboard consolidation.</p>
 <h3>6.5 &quot;We'll Figure Out IAM at the End&quot;</h3>
 <p>Bucket and policy decisions made late force re-ingest. IAM is Wave 1, not Wave 5.</p>

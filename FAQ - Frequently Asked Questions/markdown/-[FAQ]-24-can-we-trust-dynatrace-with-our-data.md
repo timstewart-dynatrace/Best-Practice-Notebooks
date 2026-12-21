@@ -1,6 +1,6 @@
 # FAQ-24: Can We Trust Dynatrace With Our Data?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 24 — Trusting the Platform With Your Data | **Created:** September 2026 | **Last Updated:** 12/16/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 24 — Trusting the Platform With Your Data | **Created:** September 2026 | **Last Updated:** 12/21/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -48,7 +48,7 @@ This entry routes rather than restates. The mechanics live in the ORGNZ, IAM, OP
 | **Applies to** | Any Dynatrace SaaS environment on Grail |
 | **Audience** | Platform owners, security and compliance reviewers, and anyone answering a customer's or an auditor's "can we trust it" questionnaire |
 | **Format** | Decision support and routing — the mechanics live in the topic series listed below |
-| **Permissions** | `storage:buckets:read` and `storage:logs:read` for the checks in section 6. For section 7: `storage:system:read` scoped to `event.kind = "AUDIT_EVENT"` with `storage:buckets:read` on the `dt_system_events` bucket (environment audit events), and the Account Management `account-company-info` role (account audit log) |
+| **Permissions** | `storage:buckets:read` and `storage:logs:read` for the checks in section 6. For section 7: `storage:system:read` scoped to `event.kind = "AUDIT_EVENT"` with `storage:buckets:read` on the `dt_system_events` bucket (environment audit events), and the Account Management **View and manage account and billing information** permission (`account-company-info`) (account audit log) |
 | **Related topic series** | ORGNZ (buckets, security context, permissions, segments) · IAM (governance, policies, boundaries, audit) · OPLOGS / OPMIG (masking and processing) · MZ2POL (migrating from management zones) · MOBL / WEBRUM (end-user privacy) |
 | **Related FAQs** | **FAQ-06** (can we trust Davis AI) · **FAQ-15** (how DPL works — the pattern language OpenPipeline masking uses) · **FAQ-21** (the right alerts to the right people — the same access model, seen from the alerting side) |
 
@@ -256,11 +256,11 @@ Controls that held are only half of trust. The other half is being able to show 
 
 **Changes to access are audited at the account level.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — group permissions and memberships, policies and boundaries among them — and *"Audit log data is stored for up to 10 years (3650 days)."* It is where to look first for who changed who can see what, and when — but not a complete record: *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded. Don't treat it as a complete record of account activity."*
 
-**Activity inside the environment is a separate record.** *"In Latest Dynatrace, audit events are stored in Grail as dt.system.events, queryable with Dynatrace Query Language (DQL)"*. Every audit query filters to `event.kind == "AUDIT_EVENT"`, because the same object also holds non-audit system events — and an audit query against `logs` finds nothing. *"Audit events are retained for one year in Grail, compared to 30 days in the classic API."* The two records do not overlap: *"The Account Management audit log (IAM changes, SSO configuration, budget changes) stays a separate system in both models. Neither v2/auditlogs nor dt.system.events captures it."* Reading environment audit events needs `storage:system:read` scoped to `AUDIT_EVENT` plus `storage:buckets:read` on `dt_system_events`; reading the account audit log needs the `account-company-info` role. **IAM-07** has the queries, and the SOC 2, SOX and HIPAA report patterns built on them; **IAM-09** covers turning a failed-access record into a diagnosis.
+**Activity inside the environment is a separate record.** *"In Latest Dynatrace, audit events are stored in Grail as dt.system.events, queryable with Dynatrace Query Language (DQL)"*. Every audit query filters to `event.kind == "AUDIT_EVENT"`, because the same object also holds non-audit system events — and an audit query against `logs` finds nothing. *"Audit events are retained for one year in Grail, compared to 30 days in the classic API."* The two records do not overlap: *"The Account Management audit log (IAM changes, SSO configuration, budget changes) stays a separate system in both models. Neither v2/auditlogs nor dt.system.events captures it."* Reading environment audit events needs `storage:system:read` scoped to `AUDIT_EVENT` plus `storage:buckets:read` on `dt_system_events`; reading the account audit log needs the **View and manage account and billing information** permission (`account-company-info`). **IAM-07** has the queries, and the SOC 2, SOX and HIPAA report patterns built on them; **IAM-09** covers turning a failed-access record into a diagnosis.
 
 **Governance is who owns each control.** An audit trail shows what happened; it does not say whose job it was to prevent it. **IAM-01** sets out the governance model — centralized or federated ownership, and who administers which layer — and **IAM-06** covers the user lifecycle, where most access drift starts.
 
-> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"To view the Audit logs page, you need the account-company-info role."*, [Upgrade from classic audit logs (DT docs)](https://docs.dynatrace.com/classic/best-practices/set-up-your-environment/upgrade-from-audit-logs-classic).</sub>
+> <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs) — *"To view the Audit logs page, you need the View and manage account and billing information permission (account-company-info)."*, [Upgrade from classic audit logs (DT docs)](https://docs.dynatrace.com/classic/best-practices/set-up-your-environment/upgrade-from-audit-logs-classic).</sub>
 
 <a id="three-ways-this-goes-wrong"></a>
 ## 8. Three Ways This Goes Wrong

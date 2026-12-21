@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-07: Advanced Permission Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers advanced permission patterns including record-level permissions, field-based access, and combining multiple access control mechanisms for enterprise-scale data governance.</p>
@@ -523,6 +523,7 @@ Boundary: storage:k8s.namespace.name = &quot;production&quot;
 </tr>
 </tbody>
 </table>
+<p><strong>A second boundary is not a stricter filter.</strong> <em>&quot;When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately&quot;</em>, and <em>&quot;In certain configurations this may cause unintended unconditional access.&quot;</em> In the page's own example, a host-name boundary and a security-context boundary on one policy leave <code>storage:entities:read</code> unconditional, because the host-name boundary has no condition that applies to it. Check the effective access on a test group after you add a boundary.</p>
 <h3>Creating Boundaries</h3>
 <ol>
 <li>Go to <strong>Account Management</strong> &gt; <strong>Identity &amp; access management</strong> &gt; <strong>Policy management</strong></li>
@@ -538,7 +539,7 @@ storage:azure.subscription = &quot;eu-subscription-id&quot;
 </code></pre>
 <p>This boundary can then be applied alongside any policy (logs access, metrics access, etc.). Each line restricts only the permissions it applies to, so confirm the effective access on a test group.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — all quotes in this section, read 10/14/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries">Policy boundaries (DT docs)</a> — all quotes in this section, read 10/14/2026; the two multi-boundary quotes re-read 12/21/2026.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Tip:</strong> Use boundaries when you have the same set of conditions (e.g., &quot;production only&quot; or &quot;EU region only&quot;) that need to apply to multiple policies. This avoids duplicating conditions across every policy definition.</p>

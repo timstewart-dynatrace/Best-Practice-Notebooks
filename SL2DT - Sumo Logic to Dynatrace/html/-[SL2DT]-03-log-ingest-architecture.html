@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SL2DT-03: Log Ingest Architecture</h1>
 <blockquote>
-<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> SL2DT — Sumo Logic to Dynatrace | <strong>Notebook:</strong> 3 of 11 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> stand up Dynatrace ingest that produces parity with (or improvement over) the Sumo collector footprint. Design Grail buckets, deploy OneAgent + OTel + OpenPipeline pipelines, convert every Field Extraction Rule into an OpenPipeline processor.</p>
@@ -350,11 +350,12 @@ fetch dt.system.buckets
 <p>with target bucket <code>custom_logs_prod</code>. §7 shows where this sits in the current Settings shape.</p>
 <h3>Pattern B — Attribute preservation</h3>
 <p>Carry the Sumo <code>_sourceCategory</code> value in a <strong>customer-owned attribute outside the <code>dt.*</code> namespace</strong> — this series uses <code>sumo.source_category</code> — so translated queries can still group by it. Set it with a <strong>DQL processor</strong> (§7):</p>
-<pre><code class="language-dql">fieldsAdd sumo.source_category = concat(&quot;prod/api/&quot;, k8s.deployment.name)
+<pre><code class="language-dql">fieldsAdd sumo.source_category = concat(&quot;prod/api/&quot;, replaceString(k8s.deployment.name, &quot;-*&quot;, &quot;&quot;))
 </code></pre>
+<p>On OneAgent-collected Kubernetes logs, <code>k8s.deployment.name</code> can carry a <code>-*</code> suffix (the log-ingestion page's example shows <code>&quot;k8s.deployment.name&quot;: &quot;frontend-*&quot;</code>), so the processor strips it; without that, the category is stored as <code>prod/api/payments-*</code> and the §7 validation filter <code>== &quot;prod/api/payments&quot;</code> matches nothing.</p>
 <p>Do <strong>not</strong> reuse <code>dt.source_entity</code>. It is a Dynatrace-owned field holding the <strong>entity ID</strong> of the log's source (the semantic dictionary describes it as <em>&quot;The ID of the entity considered the source of the signal&quot;</em>), it is already populated on most OneAgent logs, and OpenPipeline adds it only after processing: <em>&quot;The following fields are added after the Processing stage when Dynatrace runs its entity detection. You can use them only in stages after the Processing stage&quot;</em> — <code>dt.source_entity</code> is on that list. A processor that writes a category into it does not produce the field the queries expect.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a>. <strong>Dictionary:</strong> <code>dt.source_entity</code> (<code>deprecated</code>), read 10/05/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/openpipeline/reference/limits">OpenPipeline limits (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/logs/lma-log-ingestion-via-oa">Log ingestion via OneAgent (DT docs)</a>. <strong>Dictionary:</strong> <code>dt.source_entity</code> (<code>deprecated</code>), read 10/05/2026.</sub></p>
 </blockquote>
 <p>Most customers do both: bucket for isolation, attribute for query-time grouping.</p>
 <h3>Query what you get</h3>
@@ -511,7 +512,7 @@ service:
           &quot;description&quot;: &quot;Derive sumo.source_category from k8s.deployment.name&quot;,
           &quot;matcher&quot;: &quot;true&quot;,
           &quot;dql&quot;: {
-            &quot;script&quot;: &quot;fieldsAdd sumo.source_category = concat(\&quot;prod/api/\&quot;, k8s.deployment.name)&quot;
+            &quot;script&quot;: &quot;fieldsAdd sumo.source_category = concat(\&quot;prod/api/\&quot;, replaceString(k8s.deployment.name, \&quot;-*\&quot;, \&quot;\&quot;))&quot;
           },
           &quot;enabled&quot;: true
         }
@@ -542,7 +543,7 @@ service:
         description = &quot;Derive sumo.source_category from k8s.deployment.name&quot;
         matcher     = &quot;true&quot;
         dql {
-          script = &quot;fieldsAdd sumo.source_category = concat(\&quot;prod/api/\&quot;, k8s.deployment.name)&quot;
+          script = &quot;fieldsAdd sumo.source_category = concat(\&quot;prod/api/\&quot;, replaceString(k8s.deployment.name, \&quot;-*\&quot;, \&quot;\&quot;))&quot;
         }
         enabled = true
       }

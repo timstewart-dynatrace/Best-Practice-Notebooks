@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-10: Advanced Segment Definitions</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook is a deep-dive into the mechanics of creating effective segment definitions in Dynatrace Grail. While <strong>ORGNZ-08</strong> introduced segments, their structure, and design patterns, this notebook focuses on the practical details: filter condition syntax, data type include rules, metadata enrichment for segments, advanced variable patterns, and troubleshooting techniques.</p>
@@ -1098,7 +1098,7 @@ Entities:          type = &quot;SERVICE&quot; AND id in ($dt.smartscape.service)
 <tr>
 <td>Segment shows no data</td>
 <td>Filter field not enriched on signal data</td>
-<td>Verify enrichment with audit queries from Section 3</td>
+<td>Verify enrichment with the <em>Enrichment Coverage Audit</em> below</td>
 </tr>
 <tr>
 <td>Segment filters entities but not logs</td>
