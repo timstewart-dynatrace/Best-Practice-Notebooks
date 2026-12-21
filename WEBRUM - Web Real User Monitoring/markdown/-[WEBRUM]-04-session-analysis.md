@@ -163,6 +163,7 @@ Understanding the sequence of actions within sessions reveals common navigation 
 // Grail: web_vitals.* is populated there from 12/03/2026, and the fallback covers the older records.
 // Top entry pages — where do users start their journey?
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | sort start_time asc   // takeFirst follows record order, and summarize does not sort (11/22/2026)
 | summarize first_action = takeFirst(page.detected_name), by:{dt.rum.session.id}
@@ -174,6 +175,7 @@ fetch user.events, from:-24h
 ```dql
 // Top exit pages — where do users leave?
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | sort start_time asc   // takeLast follows record order, and summarize does not sort (11/22/2026)
 | summarize last_action = takeLast(page.detected_name), by:{dt.rum.session.id}

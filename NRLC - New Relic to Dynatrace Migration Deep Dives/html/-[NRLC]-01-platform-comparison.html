@@ -385,7 +385,7 @@ FACET host.hostname TIMESERIES 5 minutes
 <tr>
 <td>APM Application</td>
 <td>Service</td>
-<td>Auto-detected by OneAgent code instrumentation</td>
+<td>Detected automatically from span data, whether OneAgent or OpenTelemetry sent it (OpenTelemetry spans always use Service Detection v2)</td>
 </tr>
 <tr>
 <td>Host</td>
@@ -425,6 +425,9 @@ FACET host.hostname TIMESERIES 5 minutes
 </tbody>
 </table>
 <p><strong>Migration implication:</strong> NR's GUID references in dashboards and alert conditions don't map 1:1 to DT entity IDs. Use <strong>entity selectors</strong> (<code>type(SERVICE),entityName.equals(&quot;checkout&quot;)</code>; plain <code>entityName(&quot;…&quot;)</code> matches any name containing the text) for portability.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/services/choose-service-detection">choose-service-detection (DT docs)</a> — <em>&quot;SDv2 treats OpenTelemetry and OneAgent data the same way.&quot;</em>, <em>&quot;OpenTelemetry data always uses SDv2.&quot;</em></sub></p>
+</blockquote>
 <p><a id="iam"></a></p>
 <h2>5. Identity, Access &amp; Multi-Tenancy</h2>
 <h3>New Relic</h3>

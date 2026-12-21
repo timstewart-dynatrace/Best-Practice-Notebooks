@@ -214,9 +214,9 @@ Starting points from community practice, not Dynatrace-published figures — mea
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|-----------------|----------|----------|
 | 45 | Enable log monitoring | `spec.logMonitoring: {}`, optionally with `ingestRuleMatchers` (immutable once set) | Recommended | Logs |
-| 46 | Configure log monitoring resources under `templates` | `spec.templates.logMonitoring.resources: {limits: {cpu: 500m, memory: 512Mi}}` | **Critical** | Logs |
-| 47 | Keep pod settings out of `spec.logMonitoring` | Its only field is `ingestRuleMatchers`; resources and tolerations go under `spec.templates.logMonitoring` | **Critical** | Logs |
-| 48 | Add control-plane tolerations to log monitoring | `spec.templates.logMonitoring.tolerations: [{effect: NoSchedule, key: node-role.kubernetes.io/control-plane, operator: Exists}]` | Recommended | Logs |
+| 46 | Configure log monitoring resources under `templates` | `spec.templates.logMonitoring.resources: {limits: {cpu: 500m, memory: 512Mi}}`. This template configures the standalone Kubernetes Log module (platform monitoring or `applicationMonitoring`); with `cloudNativeFullStack` the OneAgent Log module on the node collects logs and `spec.logMonitoring: {}` is all you add | **Critical** | Logs |
+| 47 | Keep pod settings out of `spec.logMonitoring` | Its only field is `ingestRuleMatchers`; resources and tolerations go under `spec.templates.logMonitoring` (Kubernetes Log module only, see 46) | **Critical** | Logs |
+| 48 | Add control-plane tolerations to log monitoring | `spec.templates.logMonitoring.tolerations: [{effect: NoSchedule, key: node-role.kubernetes.io/control-plane, operator: Exists}]` (Kubernetes Log module only, see 46) | Recommended | Logs |
 | 49 | Use OpenPipeline to filter debug logs before storage | Drop `loglevel == "DEBUG"` in processing pipeline | Recommended | Logs |
 | 50 | Store logs in separate Grail buckets by environment | OpenPipeline Bucket assignment processors matching an enriched field such as `k8s.namespace.label.env` | Optional | Logs |
 

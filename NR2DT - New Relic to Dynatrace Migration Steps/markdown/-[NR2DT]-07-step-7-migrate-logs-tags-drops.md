@@ -28,6 +28,7 @@ Procedural — see **NRLC-07** (Logs, Tags & Drop Rules) for component depth.
 | **Completed** | NR2DT-06 — Migrate Synthetics, SLOs, Workloads |
 | **Format** | Procedural step — use as a runbook; defer to NRLC for depth |
 | **NRLC deep dives** | NRLC-07 (Logs, Tags & Drops) |
+| **Permissions** | To run the § 3 and § 4 queries: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="openpipeline"></a>
 ## 1. Apply OpenPipeline Configuration

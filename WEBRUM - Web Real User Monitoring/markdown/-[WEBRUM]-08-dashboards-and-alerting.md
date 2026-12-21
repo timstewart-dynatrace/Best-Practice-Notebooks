@@ -129,6 +129,7 @@ The threshold T is configurable per application. Common defaults:
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Apdex calculation with T = 3 seconds for page loads
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | fieldsAdd load_sec = performance.load_event_end / 1s
 | summarize {total = count(),
@@ -145,6 +146,7 @@ fetch user.events, from:-24h
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Apdex trend over 7 days — daily Apdex score (tolerating is pre-halved in is_tolerating)
 fetch user.events, from:-7d
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | fieldsAdd load_sec = performance.load_event_end / 1s
 | fieldsAdd is_satisfied = if(load_sec <= 3, 1.0, else: 0.0),
@@ -162,6 +164,7 @@ fetch user.events, from:-7d
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Apdex by page — which pages have the worst user satisfaction?
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | fieldsAdd load_sec = performance.load_event_end / 1s
 | summarize {total = count(),
@@ -189,6 +192,10 @@ fetch user.events, from:-24h
 ## 3. Operational RUM Dashboard
 
 Operations teams need real-time visibility into errors, performance anomalies, and traffic patterns.
+
+> **Synthetic and bot traffic.** The two error queries below count every user event, including synthetic monitors and bots (`dt.rum.user_type` = `synthetic` / `robot`). To limit them to real users, add `| filter dt.rum.user_type == "real_user"` after the `fetch`. The performance SLA query already keeps real users only.
+>
+> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"The user event was produced by a bot user."*, *"The user event was produced by a synthetic test."*</sub>
 
 ```dql
 // Error / navigation vocabulary corrected 08/12/2026 (New RUM):
@@ -228,6 +235,7 @@ fetch user.events, from:-1h
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Performance SLA — percentage of page loads under 3 seconds
 fetch user.events, from:-1h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | fieldsAdd load_sec = performance.load_event_end / 1s
 | summarize {total = count(),
@@ -321,6 +329,7 @@ Detect when page load performance degrades beyond acceptable thresholds.
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // p75 page load time per 15-minute window — performance alert data
 fetch user.events, from:-6h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | fieldsAdd load_ms = performance.load_event_end / 1ms
 | makeTimeseries p75_load_ms = percentile(load_ms, 75), interval:15m, by:{frontend.name}
@@ -331,6 +340,7 @@ fetch user.events, from:-6h
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Apdex per 15-minute window — satisfaction alert data
 fetch user.events, from:-6h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | fieldsAdd load_sec = performance.load_event_end / 1s
 | fieldsAdd apdex_score = if(load_sec <= 3, 1.0,

@@ -161,7 +161,7 @@ Plus: services, web and mobile applications, custom devices, and Kubernetes enti
 
 | New Relic Entity | Dynatrace Equivalent | Notes |
 |------------------|----------------------|-------|
-| APM Application | Service | Auto-detected by OneAgent code instrumentation |
+| APM Application | Service | Detected automatically from span data, whether OneAgent or OpenTelemetry sent it (OpenTelemetry spans always use Service Detection v2) |
 | Host | Host | Auto-discovered; assigned to host groups |
 | Container | Container Group | K8s container / pod-aware |
 | Workload | OpenPipeline enrichment + IAM policy bucket or `dt.security_context` condition | Manual definition; rules-based selectors |
@@ -171,6 +171,8 @@ Plus: services, web and mobile applications, custom devices, and Kubernetes enti
 | Lambda Function | AWS Lambda | Cloud integration |
 
 **Migration implication:** NR's GUID references in dashboards and alert conditions don't map 1:1 to DT entity IDs. Use **entity selectors** (`type(SERVICE),entityName.equals("checkout")`; plain `entityName("…")` matches any name containing the text) for portability.
+
+> <sub>**Sources:** [choose-service-detection (DT docs)](https://docs.dynatrace.com/latest/observe/services/choose-service-detection) — *"SDv2 treats OpenTelemetry and OneAgent data the same way."*, *"OpenTelemetry data always uses SDv2."*</sub>
 
 <a id="iam"></a>
 ## 5. Identity, Access & Multi-Tenancy

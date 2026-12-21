@@ -1,6 +1,6 @@
 # S2D-09: Naming Standards & Organization
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 9 of 9 | **Created:** January 2026 | **Last Updated:** 12/04/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 9 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -243,7 +243,7 @@ This completes the S2D (Splunk to Dynatrace) migration series. You should now be
 2. ✅ Translate SPL queries to DQL (S2D-03)
 3. ✅ Migrate alerts to Anomaly Detectors (S2D-04)
 4. ✅ Use workflows for specialized alerting (S2D-05)
-5. ✅ Handle extended timeframes with ArrayMovingSum (S2D-06)
+5. ✅ Build rolling sums with ArrayMovingSum, within the 60-minute detector window or longer on dashboards (S2D-06)
 6. ✅ Request metric extraction for performance (S2D-07)
 7. ✅ Convert dashboards effectively (S2D-08)
 8. ✅ Apply consistent naming standards (S2D-09)

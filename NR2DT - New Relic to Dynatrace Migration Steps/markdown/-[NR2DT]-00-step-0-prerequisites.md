@@ -31,6 +31,7 @@ If a row in the readiness checklist (§5) cannot be ticked, stop and resolve it 
 | **Format** | Readiness gate — items only; deeper *how* lives in the linked series |
 | **Output** | A signed-off readiness checklist; no migration artifacts produced here |
 | **Outcome** | NR2DT-01 can begin |
+| **Permissions** | To run the § 5 verification queries: `storage:metrics:read`, `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="foundation"></a>
 ## 1. Tenant Foundation (Mandatory)

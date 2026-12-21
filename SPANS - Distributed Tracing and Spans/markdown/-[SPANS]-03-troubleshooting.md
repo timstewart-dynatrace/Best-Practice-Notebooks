@@ -1,6 +1,6 @@
 # SPANS-03: Trace Analysis & Troubleshooting
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Root Cause Analysis with Distributed Traces
 This notebook teaches systematic approaches to troubleshoot issues using span data. You'll learn to identify error patterns, analyze latency, and trace problems to their root cause.
@@ -28,6 +28,7 @@ Before starting this notebook, ensure you have:
 
 - ✅ Completed **SPANS-01** and **SPANS-02**
 - ✅ Access to a Dynatrace environment with span data
+- ✅ Permission to read spans (`storage:spans:read`, plus `storage:buckets:read`)
 - ✅ Understanding of DQL filtering and aggregation
 
 ## 1. RCA Workflow Overview <a id="rca-workflow"></a>

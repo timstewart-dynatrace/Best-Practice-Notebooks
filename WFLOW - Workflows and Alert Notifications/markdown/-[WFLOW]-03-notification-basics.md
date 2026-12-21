@@ -1,6 +1,6 @@
 # WFLOW-03: Alert Notification Basics
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/08/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 ## Sending Notifications with Workflows
 The most common workflow use case is sending alert notifications to Slack, Microsoft Teams, and email. This notebook covers setting up connections, configuring notification tasks, and best practices for effective alerting.
@@ -24,7 +24,7 @@ The most common workflow use case is sending alert notifications to Slack, Micro
 | Requirement | Details |
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Platform subscription |
-| **Permissions** | `automation:workflows:write`, `automation:workflows:run` (WFLOW-01 §4) |
+| **Permissions** | `automation:workflows:write`, `automation:workflows:run` (WFLOW-01 §4); to run the DQL cells, `storage:system:read` and `storage:buckets:read` |
 | **Workflows authorization settings** | `app-settings:objects:read` and `app-settings:objects:write` for connector actions; `email:emails:send` for email. Each connector's setup page lists its full set (Workflows > Settings > Authorization settings) |
 | **External requests** | A host pattern for every outbound destination (Settings > General > External requests) |
 | **Prior Knowledge** | **WFLOW-01** and **WFLOW-02** |

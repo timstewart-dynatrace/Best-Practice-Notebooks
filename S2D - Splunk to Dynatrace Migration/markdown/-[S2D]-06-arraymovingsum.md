@@ -1,12 +1,12 @@
 # S2D-06: ArrayMovingSum for Extended Timeframes
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 11/02/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 6 of 9 | **Created:** January 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
-Anomaly Detectors have a maximum sliding window of 60 minutes. For alerts that need to evaluate longer timeframes while still using continuous monitoring, the `arrayMovingSum` function provides a solution.
+Anomaly Detectors have a maximum sliding window of 60 minutes. The `arrayMovingSum` function gives a rolling sum *within* that window for an anomaly detector, and over longer windows on dashboards and reports. It does not extend a detector past 60 minutes: for an alert over a longer lookback, use a records-based custom alert (S2D-04) or Workflows (S2D-05).
 
-This notebook explains how to use `arrayMovingSum` to create rolling aggregations that can be used with Anomaly Detectors.
+This notebook explains how to use `arrayMovingSum` to create rolling aggregations for Anomaly Detectors (up to 60 minutes) and for dashboards (longer).
 
 ---
 
@@ -36,7 +36,7 @@ This notebook explains how to use `arrayMovingSum` to create rolling aggregation
 By the end of this notebook, you will be able to:
 
 1. Understand the `arrayMovingSum` function
-2. Create rolling sum queries for extended timeframes
+2. Create rolling sum queries: up to 60 minutes for an Anomaly Detector, longer for dashboards and reports
 3. Apply this pattern to Anomaly Detectors
 4. Recognize limitations and alternatives
 
@@ -51,7 +51,7 @@ Anomaly Detectors have a **maximum sliding window of 60 minutes**.
 
 ### The Solution: ArrayMovingSum
 
-The `arrayMovingSum` function calculates a rolling sum across timeseries data points, allowing you to aggregate values over longer periods while maintaining 1-minute granularity.
+The `arrayMovingSum` function calculates a rolling sum across timeseries data points at 1-minute granularity. In an anomaly detector the sum stays inside the detector's 60-minute window; on dashboards and reports it can cover longer periods. For an alert over a longer lookback, see *When ArrayMovingSum Isn't Enough* below.
 
 <a id="how-arraymovingsum-works"></a>
 ## How ArrayMovingSum Works
@@ -167,7 +167,7 @@ When creating the Anomaly Detector:
 >
 > **The first 59 points are partial sums.** In any query window, point *n* of `arrayMovingSum(…, 60)` adds up only the points up to it. Measured on a validation tenant on 10/14/2026: over `from:-60m` the series had 61 points, the first was 1,868 (one minute of errors) and the last 116,116 (the 60-minute sum); over `from:-1m` the "rolling sum" was 966, a single minute. Preview the query above with `from:-60m` to see what one evaluation receives.
 >
-> **Not tested on a live custom alert.** These settings are derived from the two quoted pages and the measurements, not from a configured detector. Confirm them on a non-production custom alert before relying on them. A 60-minute sliding window is also the most a detector can evaluate, so this recipe cannot cover a longer lookback; for that, see S2D-05.
+> **Not tested on a live custom alert.** These settings are derived from the two quoted pages and the measurements, not from a configured detector. Confirm them on a non-production custom alert before relying on them. A 60-minute sliding window is also the most a detector can evaluate, so this recipe cannot cover a longer lookback; for that, use a records-based custom alert (S2D-04) or Workflows (S2D-05).
 
 > <sub>**Sources:** [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration), [Anomaly Detection DQL writing guide (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice). **Derived:** the 60-minute sliding window combines the sliding-window definition and the data-retrieval sentence with the measured partial sums.</sub>
 
@@ -209,10 +209,11 @@ fetch logs, from:-24h
 
 <a id="when-arraymovingsum-isnt-enough"></a>
 ## When ArrayMovingSum Isn't Enough
-If you need timeframes exceeding 60 minutes with Anomaly Detectors, you have these options:
+If you need to alert over more than 60 minutes, you have these options:
 
 | Approach | Use Case | Trade-offs |
 |----------|----------|------------|
+| **Records-based custom alert** (S2D-04) | Count or sum over a fixed lookback, set in `from:` (default `from: -2h`), with the threshold as a final `filter` (S2D-04 Step 1) | Each run queries the whole lookback (log queries are billed per GiB scanned) |
 | **Workflow-based alerting** | Any timeframe | No Dynatrace Intelligence, consumes workflow hours |
 | **Metric extraction** | High-volume queries | Requires OpenPipeline config |
 | **Reduce threshold** | Proportional reduction | May increase false positives |
@@ -233,13 +234,13 @@ Convert to 1-hour equivalent:
 |----------|----------|
 | Alert over ≤60 minutes | Standard Anomaly Detector |
 | Alert over exactly 60 minutes | ArrayMovingSum with window:60 |
-| Alert over >60 minutes | Use Workflows (see S2D-05) |
+| Alert over >60 minutes | Records-based custom alert with the lookback in `from:` and the threshold as a final `filter` (S2D-04), or Workflows (S2D-05) |
 | Dashboard visualization >60 minutes | ArrayMovingSum with larger interval |
 
 ## Next Steps
 
 - **S2D-07: Metric Creation** - For performance-critical alerting queries
-- **S2D-05: Workflow Alerts** - For timeframes exceeding 60 minutes
+- **S2D-05: Workflow Alerts** - For report-style alerts over 60 minutes (or a records-based custom alert, S2D-04)
 
 ## References
 

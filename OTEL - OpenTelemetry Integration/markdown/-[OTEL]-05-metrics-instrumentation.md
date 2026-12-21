@@ -25,6 +25,7 @@ OpenTelemetry metrics provide quantitative measurements of your application's be
 |-------------|----------|
 | **Knowledge** | OTEL-01 and OTEL-03 |
 | **Environment** | Collector with metrics pipeline |
+| **Grail read permissions** | To run the DQL cells: `storage:metrics:read` (`timeseries`), `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="metric-types"></a>
 ## 1. Metric Types

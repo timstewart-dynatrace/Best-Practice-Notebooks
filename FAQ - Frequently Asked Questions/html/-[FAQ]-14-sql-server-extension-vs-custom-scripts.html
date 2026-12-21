@@ -201,8 +201,15 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><strong>Related series</strong></td>
 <td>DBMON (database monitoring mechanics, dashboards, alerting), FAQ-09 (metric vs log query economics), AUTOM (extension deployment at scale)</td>
 </tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td>To run the § 9 DQL cells: <code>storage:metrics:read</code> (blocked processes), <code>storage:logs:read</code> (failed jobs) and <code>storage:buckets:read</code></td>
+</tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;Grants permission to read records from Grail buckets. Required additionally to a table permission.&quot;</em></sub></p>
+</blockquote>
 <p><a id="short-answer"></a></p>
 <h2>1. Short Answer</h2>
 <p><strong>Yes, for almost all of a typical script estate.</strong> Deploy the Microsoft SQL Server extension (Hub, ActiveGate-based). In community practice, the monitor set most homegrown script estates carry is blocked sessions, database status, job outcomes, log space utilization, Always On sync health and failover posture, instance status, and file space — and each of those maps onto a documented <code>sql-server.*</code> metric or job-outcome log stream (§ 4). Run that mapping against your own script list before treating the verdict as yours. Keep custom collection only for the checks the extension genuinely doesn't make (in practice: tempdb version-store pressure, and filegroup-level rollups if that exact granularity drives an alert), and implement those as a small Extensions 2.0 SQL extension on the same ActiveGate.</p>

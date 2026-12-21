@@ -37,7 +37,7 @@ The worked example is the **Snowflake for Workflows** connector against a Snowfl
 |-------------|---------|
 | **Dynatrace Environment** | SaaS (Gen3) with the Workflows app; permission to create EdgeConnect configurations (`Settings` > `General` > `External Requests` > `EdgeConnect`): `app-engine:edge-connects:write` plus `oauth2:clients:manage WHERE oauth2:scopes = "app-engine:edge-connects:connect"` |
 | **Snowflake for Workflows** | Installed from Dynatrace Hub (`app-engine:apps:install`); connection settings need `settings:objects:read`, `settings:objects:write`, `settings:schemas:read` WHERE `settings:schemaId = "app:dynatrace.snowflake.connector:connection"` |
-| **Workflow actor** | For *Store Statement Result* (§9): `storage:buckets:read` + `storage:events:write` to store bizevents, or `storage:files:write` to store a lookup table |
+| **Workflow actor** | For *Store Statement Result* (§9): `storage:buckets:read` + `storage:events:write` to store bizevents, or `storage:files:write` to store a lookup table. To run the § 10 check query yourself: `storage:bizevents:read` and `storage:buckets:read` |
 | **AWS Account** | Ability to create a VPC, NAT Gateway + Elastic IP, ECS Fargate cluster/service, Secrets Manager secrets, CloudWatch log group |
 | **Snowflake Account** | `SECURITYADMIN`/`ACCOUNTADMIN` (or delegated roles) to create a service user, network rule, and network policy |
 | **Tooling** | Terraform ≥ 1.5 for the AWS samples; SnowSQL (or a worksheet) for the Snowflake SQL |

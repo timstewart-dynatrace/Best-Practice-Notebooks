@@ -356,7 +356,7 @@ For environments where SVG doesn't render
 <li><strong><code>frontend.type</code> is listed in the model's own <code>fields</code> array</strong> (Semantic Dictionary, read 11/30/2026), so a dictionary lookup confirms the discriminator before you filter on it.</li>
 </ul>
 <blockquote>
-<p><strong>This is orthogonal to the vocabulary question in WEBRUM-09 — read them as answering different questions.</strong> WEBRUM-09 asks which <strong>session-field</strong> vocabulary your tenant serves: classic RUM on Grail (<code>userActionCount</code>, <code>totalErrorCount</code>, <code>browserFamily</code>) or New RUM (<code>user_action_count</code>, <code>error.count</code>, <code>browser.name</code>). That answer governs every session and action query in the rest of this series. <code>FRONTEND</code> is a change to the <strong>entity</strong> vocabulary and is independent of it — it is how you enumerate and identify applications whichever session model your tenant serves. Answer WEBRUM-09's question for your session queries; use <code>FRONTEND</code> for your entity queries. Neither decision constrains the other.</p>
+<p><strong>WEBRUM-09 maps USQL session fields to the New RUM vocabulary; <code>FRONTEND</code> is the entity vocabulary and is independent of it.</strong></p>
 </blockquote>
 <h3>Frontend-to-Backend Topology (SaaS 1.344)</h3>
 <p>Two 1.344 changes connect this RUM data to the backend side of the platform:</p>
@@ -510,6 +510,10 @@ fetch user.sessions, from:-24h
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/tags/primary-tags/tags-domain-rum">Enrich RUM telemetry with primary Grail fields and tags (DT docs)</a> — <em>&quot;This primary field is present on every user event and user session; its value comes from the frontend nodes defined in Dynatrace.&quot;</em> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events">User events — semantic dictionary (DT docs)</a> — <code>dt.rum.application.id</code> <em>&quot;deprecated Replaced with dt.rum.instrumentation.id&quot;</em>. <strong>Dictionary:</strong> <code>frontend.name</code> (<code>stable</code>), <code>dt.rum.application.id</code> (<code>deprecated</code>), <code>dt.rum.instrumentation.id</code> (<code>experimental</code>), read 11/22/2026.</sub></p>
+</blockquote>
+<blockquote>
+<p><strong>Synthetic and bot traffic.</strong> These queries count every user event, including synthetic monitors and bots (<code>dt.rum.user_type</code> = <code>synthetic</code> / <code>robot</code>). To limit them to real users, add <code>| filter dt.rum.user_type == &quot;real_user&quot;</code> after the <code>fetch</code>.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;The user event was produced by a bot user.&quot;</em>, <em>&quot;The user event was produced by a synthetic test.&quot;</em></sub></p>
 </blockquote>
 <pre><code class="language-dql">// Field vocabulary corrected 08/12/2026 — this series targets **New RUM**, but was written
 // against names that are null on New RUM data, so these cells returned nothing while erroring

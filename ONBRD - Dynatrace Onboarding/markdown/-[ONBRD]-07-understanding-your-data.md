@@ -94,7 +94,7 @@ The topology view shows the visual representation of your environment.
 | Layer | What It Is | Modern Query |
 |-------|------------|--------------|
 | Application / Frontend | RUM web and mobile frontends; user-facing entry point | smartscapeNodes "FRONTEND" (frontend.type == "web" / "mobile") |
-| Service | Auto-detected by OneAgent code instrumentation; `dt.service.name` on every span | smartscapeNodes "SERVICE" |
+| Service | Detected automatically from span data, whether OneAgent or OpenTelemetry sent it (OpenTelemetry spans always use Service Detection v2); `dt.service.name` on every span | smartscapeNodes "SERVICE" |
 | Process Group / Process | Detected processes, grouped by technology-specific process properties (e.g. JAR or main class, CATALINA_HOME) | smartscapeNodes "PROCESS" (process instances — there is no process-group node) |
 | Host | OneAgent-monitored; grouped by host group; primary tags + properties at source | smartscapeNodes "HOST" |
 | Container / K8s Pod | k8s.namespace · k8s.deployment · pod labels | smartscapeNodes for K8s entity types |
@@ -123,7 +123,7 @@ The topology view shows the visual representation of your environment.
 - Hover over connections to see traffic metrics
 - Use the Services app for service-to-service dependencies
 
-> <sub>**Sources:** [Process groups (DT docs)](https://docs.dynatrace.com/classic/observe/infrastructure-observability/process-groups) — *"To create process groups, Dynatrace uses specific process properties."*, *"For generic Java processes, Dynatrace uses the JAR file or the main class used to start the process."*</sub>
+> <sub>**Sources:** [choose-service-detection (DT docs)](https://docs.dynatrace.com/latest/observe/services/choose-service-detection) — *"SDv2 treats OpenTelemetry and OneAgent data the same way."*, *"OpenTelemetry data always uses SDv2."*; [Process groups (DT docs)](https://docs.dynatrace.com/classic/observe/infrastructure-observability/process-groups) — *"To create process groups, Dynatrace uses specific process properties."*, *"For generic Java processes, Dynatrace uses the JAR file or the main class used to start the process."*</sub>
 
 <a id="data-types-in-grail"></a>
 ## 4. Data Types in Grail

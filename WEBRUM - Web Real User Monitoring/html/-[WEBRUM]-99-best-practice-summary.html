@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the WEBRUM series (notebooks 01-08) into a single reference of recommended starting settings. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment. Practices are organized by category and prioritized as Critical, Recommended, or Optional.</p>
@@ -215,8 +215,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>2</td>
-<td>Filter out bots from all RUM queries</td>
-<td>Always apply <code>filter dt.rum.user_type == &quot;real_user&quot;</code> in every DQL query against <code>user.sessions</code></td>
+<td>Filter out bots and synthetic traffic from session and user-experience queries</td>
+<td>Always apply <code>filter dt.rum.user_type == &quot;real_user&quot;</code> in every DQL query against <code>user.sessions</code>, and in <code>user.events</code> queries that report user experience (Apdex, Core Web Vitals, page-load and TTFB figures)</td>
 <td>Critical</td>
 <td>WEBRUM-01</td>
 </tr>
@@ -647,22 +647,22 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>52</td>
-<td>Set replay sampling rate based on traffic volume</td>
-<td>High-traffic production: <strong>1-5%</strong>; internal apps: <strong>10-25%</strong>; pre-prod: <strong>50-100%</strong></td>
+<td>Set Session Replay cost and traffic control for your use case</td>
+<td>Error drill-down: a partial share is enough (20% can catch a not-too-sporadic error); complaint resolution: all sessions</td>
 <td>Recommended</td>
 <td>WEBRUM-07</td>
 </tr>
 <tr>
 <td>53</td>
-<td>Enable error-triggered replay capture</td>
-<td>Configure conditional capture: automatically record sessions when JavaScript errors occur</td>
+<td>Use opt-in mode to record chosen sessions</td>
+<td>Start recording with <code>dtrum.enableSessionReplay()</code> after login, for chosen customers or on chosen pages</td>
 <td>Recommended</td>
 <td>WEBRUM-07</td>
 </tr>
 <tr>
 <td>54</td>
-<td>Enable frustration-triggered replay capture</td>
-<td>Configure conditional capture for sessions with rage clicks or exit intent</td>
+<td>Exclude pages you don't need</td>
+<td>Session Replay URL exclusion</td>
 <td>Recommended</td>
 <td>WEBRUM-07</td>
 </tr>
@@ -901,7 +901,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>81</td>
-<td>Always filter <code>dt.rum.user_type == &quot;real_user&quot;</code> on session queries</td>
+<td>Always filter <code>dt.rum.user_type == &quot;real_user&quot;</code> on session queries, and on <code>user.events</code> queries that report user experience (Apdex, Core Web Vitals, page-load and TTFB figures)</td>
 <td>Excludes bots (<code>robot</code>) and synthetic monitors (<code>synthetic</code>) from real-user analysis</td>
 <td>Critical</td>
 <td>WEBRUM-01</td>

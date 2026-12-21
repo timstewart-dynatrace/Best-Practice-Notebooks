@@ -1,6 +1,6 @@
 # WEBRUM-99: Best Practice Summary
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -38,7 +38,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
 | 1 | Use automatic injection | Injection method: **Automatic** (OneAgent modifies HTML responses at the web server) | Critical | WEBRUM-01 |
-| 2 | Filter out bots from all RUM queries | Always apply `filter dt.rum.user_type == "real_user"` in every DQL query against `user.sessions` | Critical | WEBRUM-01 |
+| 2 | Filter out bots and synthetic traffic from session and user-experience queries | Always apply `filter dt.rum.user_type == "real_user"` in every DQL query against `user.sessions`, and in `user.events` queries that report user experience (Apdex, Core Web Vitals, page-load and TTFB figures) | Critical | WEBRUM-01 |
 | 3 | Use agentless monitoring for CDN/static-hosted apps | Copy the agentless RUM JavaScript tag into the app's `<head>` when no server-side OneAgent exists | Recommended | WEBRUM-02 |
 | 4 | Use manual insertion only for pages of an auto-injected application | Place the RUM tag yourself only in pages of an application OneAgent already monitors | Optional | WEBRUM-02 |
 | 5 | Set session timeout to 30 minutes | Keep the default 30-minute inactivity timeout for session boundaries | Recommended | WEBRUM-01 |
@@ -124,9 +124,9 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 | 49 | Use the Allow list masking option | Application settings → **General settings > Data privacy > Session Replay > Content masking preferences**: **Allow list** (Dynatrace's recommendation for most applications; *Mask user input* is the default) | Critical | WEBRUM-07 |
 | 50 | Mask elements holding sensitive data with `data-dtrum-mask` | Add `data-dtrum-mask` to any element holding sensitive data (SSN, CC, health info) | Critical | WEBRUM-07 |
 | 51 | Add CSS masking rules for all form inputs with sensitive data | Application settings → **General settings > Data privacy > Session Replay > Content masking preferences**, *Allow list* or *Block list*: add selectors like `.credit-card-form input`, `[data-sensitive]` | Critical | WEBRUM-07 |
-| 52 | Set replay sampling rate based on traffic volume | High-traffic production: **1-5%**; internal apps: **10-25%**; pre-prod: **50-100%** | Recommended | WEBRUM-07 |
-| 53 | Enable error-triggered replay capture | Configure conditional capture: automatically record sessions when JavaScript errors occur | Recommended | WEBRUM-07 |
-| 54 | Enable frustration-triggered replay capture | Configure conditional capture for sessions with rage clicks or exit intent | Recommended | WEBRUM-07 |
+| 52 | Set Session Replay cost and traffic control for your use case | Error drill-down: a partial share is enough (20% can catch a not-too-sporadic error); complaint resolution: all sessions | Recommended | WEBRUM-07 |
+| 53 | Use opt-in mode to record chosen sessions | Start recording with `dtrum.enableSessionReplay()` after login, for chosen customers or on chosen pages | Recommended | WEBRUM-07 |
+| 54 | Exclude pages you don't need | Session Replay URL exclusion | Recommended | WEBRUM-07 |
 | 55 | Err on over-masking, not under-masking | It is better to mask non-sensitive content than to accidentally capture PII | Critical | WEBRUM-07 |
 | 56 | Conduct a privacy review before enabling Session Replay in production | Review all captured content against GDPR, CCPA, and HIPAA requirements before go-live | Critical | WEBRUM-07 |
 | 57 | Use Dynatrace native replay over third-party tools | Native replay integrates with performance waterfall, backend traces, and Dynatrace Intelligence; third-party tools lack this correlation | Recommended | WEBRUM-07 |
@@ -178,7 +178,7 @@ This notebook consolidates every actionable best practice from the WEBRUM series
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|---|---|---|---|
 | 80 | Always include `from:` time range on RUM queries | Use `from:-1h` for real-time, `from:-24h` for daily, `from:-7d` for trends | Critical | WEBRUM-01 |
-| 81 | Always filter `dt.rum.user_type == "real_user"` on session queries | Excludes bots (`robot`) and synthetic monitors (`synthetic`) from real-user analysis | Critical | WEBRUM-01 |
+| 81 | Always filter `dt.rum.user_type == "real_user"` on session queries, and on `user.events` queries that report user experience (Apdex, Core Web Vitals, page-load and TTFB figures) | Excludes bots (`robot`) and synthetic monitors (`synthetic`) from real-user analysis | Critical | WEBRUM-01 |
 | 82 | Use `isNotNull()` before aggregating optional fields | Apply `filter isNotNull(lcp_ms)` on `lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)` (or the metric you aggregate) before CWV aggregations | Critical | WEBRUM-03 |
 | 83 | Use `countDistinct(dt.rum.session.id)` for error impact measurement | Never use `count()` alone — it inflates impact from retry loops in single sessions | Critical | WEBRUM-05 |
 | 84 | Require minimum sample size before drawing conclusions | Use `filter page_views > 20` (or similar) to avoid misleading statistics from low-volume pages | Recommended | WEBRUM-03, WEBRUM-06 |

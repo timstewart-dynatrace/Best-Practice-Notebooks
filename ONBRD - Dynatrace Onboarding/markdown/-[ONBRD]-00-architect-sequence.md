@@ -1,6 +1,6 @@
 # ONBRD-00: Architect's Sequence & Dependency Runbook
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 00 — Architect's Sequence & Dependency Runbook | **Created:** May 2026 | **Last Updated:** 12/16/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 00 — Architect's Sequence & Dependency Runbook | **Created:** May 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -183,7 +183,7 @@ ONBRD ends. The next checkpoint is *"do you need a deeper series for the domains
 |---|---|
 | Default — Standard new tenant | All 10 steps in order |
 | Existing SSO from another DT tenant | Skip IDP-config part of Step 02; configure groups + parameterized policies |
-| Pure SaaS-only, no on-prem | Step 03 (ActiveGate) optional; defer until cloud-API polling demands it |
+| Pure SaaS-only, no on-prem | Step 03 (ActiveGate) optional; defer until remote extensions, private synthetic locations, or classic Azure / AWS polling where the Clouds app is not used (on SaaS hosted on AWS, Dynatrace provides one for built-in AWS services up to 2,000 resources; ONBRD-03 § 2 lists the superseded modules) need one |
 | Cloud-only / Serverless | Step 05 narrows: OneAgent via the AWS Lambda layer and supported Azure Functions plans (OneAgent 1.343+); OTel where OneAgent does not run (e.g. GCP Cloud Functions); focus on Step 04; see FAQ-03 |
 | Kubernetes-first | Step 05 collapses into K8S series (Operator + DynaKube + Cloud Native FullStack) |
 | Migrating from another tool | Run ONBRD foundation in parallel with NR2DT / S2D / SL2DT / M2S / S2S |
@@ -193,7 +193,7 @@ For environments where SVG doesn't render
 | Variant | When | What to do |
 |---|---|---|
 | Existing SSO already configured | New tenant for an org with SAML (optionally + SCIM) live on another Dynatrace tenant | Skip the IDP-config part of Step 02; reuse the existing IDP. Still configure groups + parameterized policies in the new tenant. |
-| Pure SaaS-only, no on-prem | All workloads in cloud; no private/on-prem footprint | Step 03 (ActiveGate) is optional — defer until cloud-API polling demands it. |
+| Pure SaaS-only, no on-prem | All workloads in cloud; no private/on-prem footprint | Step 03 (ActiveGate) is optional — defer until remote extensions, private synthetic locations, or classic Azure / AWS polling where the Clouds app is not used (on SaaS hosted on AWS, Dynatrace provides one for built-in AWS services up to 2,000 resources; ONBRD-03 § 2 lists the superseded modules) need one. |
 | Cloud-only, no hosts | Serverless / managed services only; no VMs or containers under your control | Step 05 narrows rather than disappears: OneAgent reaches AWS Lambda through the Dynatrace Lambda layer (Python, Node.js, Java, .NET) and supported Azure Functions plans from OneAgent 1.343. Use OpenTelemetry for application code where OneAgent does not run (for example GCP Cloud Functions) or where OTel is already your strategy. Focus on Step 04 (cloud integrations) either way. See **FAQ-03: OneAgent and OpenTelemetry — Choosing Per Workload**. |
 | Kubernetes-first | Workloads run primarily on K8s | Step 05 collapses into K8S series — Operator + DynaKube replaces per-host install. |
 | Migrating from another tool | Replacing New Relic / Splunk / Sumo Logic / managed Dynatrace | Run ONBRD foundation in parallel with the migration series (NR2DT, S2D, SL2DT, M2S, S2S). |

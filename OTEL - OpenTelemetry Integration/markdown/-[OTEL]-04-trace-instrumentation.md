@@ -27,6 +27,7 @@ Traces provide visibility into request flows across services. This notebook cove
 | **Knowledge** | OTEL-01 and OTEL-03 |
 | **Environment** | Collector deployed and accessible |
 | **Language** | Examples in Python, Java, Go, Node.js |
+| **Grail read permissions** | To run the DQL cells: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="instrumentation-types"></a>
 ## 1. Instrumentation Types

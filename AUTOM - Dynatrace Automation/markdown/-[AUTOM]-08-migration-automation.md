@@ -1,6 +1,6 @@
 # AUTOM-08: Migration Automation
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/05/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 8 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
 
 Configuration migration is the process of transferring Dynatrace settings from one environment to another. This is common in tenant consolidation, Managed-to-SaaS migration, and disaster recovery scenarios.
 
@@ -28,6 +28,7 @@ Before starting this notebook, ensure you have:
 | Target tenant access | Admin access to target environment |
 | Credentials | On both source and target: an access token **and** a platform token (or OAuth client) — platform types (SLOs, workflows, documents, segments) need the latter |
 | Monaco or Terraform | Migration tool installed |
+| Permissions | To run the § 6 DQL cell: `storage:smartscape:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 ---
 

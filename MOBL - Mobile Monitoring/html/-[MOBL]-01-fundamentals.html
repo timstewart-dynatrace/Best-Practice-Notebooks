@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-01: Mobile Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces Dynatrace mobile Real User Monitoring (RUM) -- the architecture, supported platforms, mobile entity types, and how beacon data flows from device to Grail. Whether you're a mobile developer instrumenting an app or an SRE analyzing mobile performance, this is your starting point.</p>
@@ -261,9 +261,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Builds that still set it fail to compile (MOBL-03 Prerequisites)</td>
 </tr>
 <tr>
-<td><strong>8.349.2</strong></td>
+<td><strong>8.349</strong> (fix)</td>
 <td>Fix for apps built with <strong>R8 full mode</strong>, which AGP 9.0+ turns on automatically: the Room library prevented OneAgent for Android from recording events</td>
-<td>If an AGP 9 app sends no events, move to 8.349.2 or later (MOBL-03 §6)</td>
+<td>If an AGP 9 app sends no events, move to the newest 8.349 build or later (MOBL-03 §6)</td>
 </tr>
 <tr>
 <td><strong>8.351</strong> (rollout from 11/18/2026)</td>

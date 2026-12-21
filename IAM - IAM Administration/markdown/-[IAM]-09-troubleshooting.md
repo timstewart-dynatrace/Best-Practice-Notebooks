@@ -30,6 +30,7 @@ Access issues are among the most common support requests. This notebook provides
 | **Dynatrace Environment** | SaaS with Gen3 IAM |
 | **Permissions** | `account-user-management` for full diagnosis |
 | **Knowledge** | IAM-01 through 08 completed |
+| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="troubleshooting-methodology"></a>
 ## 1. Troubleshooting Methodology

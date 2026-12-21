@@ -1,6 +1,6 @@
 # ONBRD-99: Best Practice Summary
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 99 — Best Practice Summary | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 99 — Best Practice Summary | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -62,7 +62,7 @@ Decisions an architect makes during onboarding, with default and when to deviate
 
 | Decision | Default | When to deviate |
 |---|---|---|
-| ActiveGate yes/no | Recommended if >500 hosts (ONBRD-03); needed for hybrid/on-prem or cloud-API polling at scale | Pure SaaS-only with no on-prem footprint can defer until cloud-API polling demands it |
+| ActiveGate yes/no | Recommended if >500 hosts (ONBRD-03); needed for hybrid/on-prem, remote extensions, private synthetic locations, or classic Azure / AWS polling where the Clouds app is not used (on SaaS hosted on AWS, Dynatrace provides one for built-in AWS services up to 2,000 resources; ONBRD-03 § 2 lists the superseded modules) | Pure SaaS-only with no on-prem footprint can defer until one of those applies |
 | ActiveGate sizing | At least 8 GB **disk** per ActiveGate, about 12.5 GB with extensions (ONBRD-03); CPU and memory per FAQ-10; at least 2 AGs per network zone for failover (2–3 in community practice) | Larger only when load testing shows it is needed |
 | Per-cloud integration | **Clouds app** for AWS (GA) and Azure (SaaS 1.337+, no AG for metric polling); GCP Clouds-app connection generally available (10/29/2026; SaaS only) for new onboarding once it has reached your tenant; existing classic GCP integrations (`dynatrace-gcp-monitor` on GKE, no ActiveGate on SaaS) keep working while you move, and the classic integration is the path on Managed | If existing CloudWatch / Azure Monitor pipelines exist, evaluate migration effort vs leaving in place |
 | OneAgent rollout sequence | Pilot 2–5 non-critical hosts (ONBRD-05) → expand by host group → full | Skip pilot if you have onboarded the same workload class on another tenant |

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-07: Sharing and Reporting</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A dashboard only delivers value when the right people can access it. This final notebook in the DASH series covers the full lifecycle of dashboard distribution — permission models, sharing with teams and stakeholders, scheduled reports via Dynatrace Workflows, exporting dashboard snapshots, managing dashboards as code through the Documents API, and version control patterns that keep your dashboard library maintainable.</p>
@@ -375,24 +375,44 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Regular cleanup</strong></td>
-<td>Archive dashboards that ran no tile queries in 90 days (query below)</td>
+<td>Archive dashboards nobody opened and that ran no tile queries in 90 days (queries below)</td>
 </tr>
 </tbody>
 </table>
 <h3>Querying Dashboard Usage</h3>
-<p>There is no per-dashboard view log to query. The document audit trail — <code>event.kind == &quot;AUDIT_EVENT&quot;</code> with <code>event.provider == &quot;DOCUMENTS&quot;</code> in <code>dt.system.events</code> — records list reads and sharing changes, not reads of a dashboard: on a validation tenant (09/28/2026) its only event types over 30 days were <code>DIRECT_SHARES_LIST_READ</code>, <code>DIRECT_SHARE_RECIPIENTS_LIST_READ</code>, <code>DOCUMENTS_LIST_READ</code> and <code>ENV_SHARE_CREATE</code>. Use it to answer <em>who changed sharing</em>, not <em>who looked</em>.</p>
-<p>The usable signal is query execution, so treat it as a <strong>proxy</strong>. Every query Dynatrace executes is stored as a <code>QUERY_EXECUTION_EVENT</code> in <code>dt.system.events</code>; for tile queries run by the Dashboards app, <code>client.application_context</code> is <code>dynatrace.dashboards</code> and <code>client.source</code> carries the dashboard URL. The query below counts those per dashboard. A dashboard that never appears ran no tile queries in the window — the cleanup candidate. A count is queries, not views: a dashboard with many tiles produces many records per opening.</p>
+<p>Two kinds of record in <code>dt.system.events</code> show which dashboards people use. Neither is a view count.</p>
+<p><strong>Dashboard opens by user: API gateway audit events.</strong> Grail audit events <em>&quot;cover changes to the settings of your environment and requests that reach the Dynatrace API gateway&quot;</em>, and the docs filter those requests with <code>event.provider == &quot;API_GATEWAY&quot;</code>. On a validation tenant (12/21/2026, 90 days), opening a dashboard in the Dashboards app left <code>GET</code> requests on <code>/platform/document/v1/documents/&lt;id&gt;</code> from the browser, with the user in <code>user.id</code>. The first query below keeps the request for the document itself (no <code>/metadata</code>, <code>/content</code> or <code>/snapshots</code> suffix) and counts it per dashboard, with the number of distinct users who opened it. These are <strong>gateway requests, not views</strong>: one open can issue more than one request, so compare dashboards with each other rather than reading <code>opens</code> as an exact number. A dashboard that never appears was not opened in the Dashboards app in the window.</p>
 <blockquote>
-<p><strong>Corrected 09/28/2026.</strong> An earlier version of this cell filtered <code>fetch events</code> on <code>event.kind == &quot;AUDIT_LOG&quot;</code>. No such kind exists, so it returned zero rows on every tenant — which the cleanup advice above would read as &quot;no dashboard has been viewed&quot;.</p>
+<p><strong>Filter on <code>dt.app.id</code>, not <code>app.id</code>.</strong> The docs' Notebooks example filters <code>app.id == &quot;dynatrace.notebooks&quot;</code>. In the semantic dictionary the <code>audit_event</code> model has <code>dt.app.id</code> (<em>&quot;The unique ID of the Dynatrace application associated with the audit event&quot;</em>) and no <code>app.id</code>. On the validation tenant <code>app.id</code> was empty on every API gateway audit event in 90 days, and <code>dt.app.id</code> carried the app ID, so the queries below use <code>dt.app.id</code>. Check which field your tenant fills before relying on either.</p>
+</blockquote>
+<p><strong>Tile queries by dashboard: query execution events.</strong> Every query Dynatrace executes is stored as a <code>QUERY_EXECUTION_EVENT</code> in <code>dt.system.events</code>; for tile queries run by the Dashboards app, <code>client.application_context</code> is <code>dynatrace.dashboards</code> and <code>client.source</code> carries the dashboard URL. The second query below counts those per dashboard. A count is queries, not views: a dashboard with many tiles produces many records per opening. Dashboards with the oldest <code>last_opened</code> and <code>last_used</code>, or that appear in neither result, are the cleanup candidates.</p>
+<p><strong>Not the <code>DOCUMENTS</code> provider.</strong> The document audit trail — <code>event.kind == &quot;AUDIT_EVENT&quot;</code> with <code>event.provider == &quot;DOCUMENTS&quot;</code> — is described in the docs as covering <em>&quot;administrator actions made in the Document Management settings widget&quot;</em>. On a validation tenant (12/18/2026, 90 days) it held 17 event types. Its reads (<code>DOCUMENT_CONTENT_READ</code>, <code>DOCUMENT_METADATA_READ</code>) all carried the ADMIN role. It also held sharing changes made by document owners, deletes and owner transfers. It held no read by an ordinary user, although the Dashboards app ran tile queries for 20 users after the first audited read (10/26/2026). Use it to answer <em>who changed sharing</em> or <em>who read a document as an administrator</em>; use the API gateway events for <em>who opened a dashboard</em>.</p>
+<blockquote>
+<p><strong>Corrected 09/28/2026.</strong> An earlier version of the tile-query cell filtered <code>fetch events</code> on <code>event.kind == &quot;AUDIT_LOG&quot;</code>. No such kind exists, so it returned zero rows on every tenant — which the cleanup advice above would read as &quot;no dashboard has been viewed&quot;.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Dictionary:</strong> model <code>query_execution_event</code> (<code>data_object</code> <code>dt.system.events</code>), whose fields include <code>client.application_context</code> and <code>client.source</code>; model <code>audit_event</code> (<code>dt.system.events</code>), read 09/28/2026.</sub></p>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail">Audit logs in Grail (DT docs)</a> — <em>&quot;Audit events cover changes to the settings of your environment and requests that reach the Dynatrace API gateway, including logins and logouts.&quot;</em>; <em>&quot;To filter for requests that reached the Dynatrace API gateway, use the following query&quot;</em>; <em>&quot;administrator actions made in the Document Management settings widget&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new">Dashboards (DT docs)</a> — labels: <em>&quot;Labels let you organize and filter your dashboards.&quot;</em></sub></li>
+<li><sub><strong>Dictionary:</strong> model <code>audit_event</code> (<code>dt.system.events</code>): fields <code>dt.app.id</code> (<code>stable</code>), <code>resource</code> (<code>stable</code>), <code>user.id</code> (<code>stable</code>); <code>app.id</code> is not in its field list (<code>fetch dt.semantic_dictionary.models | filter name == &quot;audit_event&quot;</code>), read 12/21/2026. Model <code>query_execution_event</code> (<code>dt.system.events</code>): fields <code>client.application_context</code> and <code>client.source</code>, read 09/28/2026.</sub></li>
+<li><sub><strong>Derived:</strong> the per-dashboard opens query combines the API gateway filter with the Document API's <code>/documents/&lt;id&gt;</code> path, checked on a validation tenant 12/21/2026.</sub></li>
+</ul>
 </blockquote>
-<blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/analyze-explore-automate/dashboards-and-notebooks/dashboards-new">Dashboards (DT docs)</a> — labels: <em>&quot;Labels let you organize and filter your dashboards.&quot;</em></sub></p>
-</blockquote>
+<pre><code class="language-dql">// Dashboard opens per dashboard, last 90 days: API gateway audit events from the Dashboards app.
+// GET .../documents/&lt;id&gt; with no suffix is the document itself. These are gateway requests,
+// not views: one open can issue more than one, so compare dashboards rather than read exact counts.
+// The docs' example filters app.id; dt.app.id is the field the audit_event model defines.
+fetch dt.system.events, from:-90d
+| filter event.kind == &quot;AUDIT_EVENT&quot; and event.provider == &quot;API_GATEWAY&quot;
+| filter event.type == &quot;GET&quot; and event.outcome == &quot;200&quot; and dt.app.id == &quot;dynatrace.dashboards&quot;
+| parse resource, &quot;'/platform/document/v1/documents/' LD:dashboard_id EOS&quot;
+| filter isNotNull(dashboard_id) and not(contains(dashboard_id, &quot;/&quot;))
+| summarize {opens = count(), users = countDistinct(user.id), last_opened = max(timestamp)}, by:{dashboard_id}
+| sort last_opened asc
+</code></pre>
 <pre><code class="language-dql">// Dashboard usage proxy: tile queries run by the Dashboards app, per dashboard, last 90 days.
-// Document reads are not audited, so this counts query executions, not views.
+// Complements the opens query above: this counts query executions, not views or opens.
 // Dashboards with the oldest last_used — or that never appear — are cleanup candidates.
 fetch dt.system.events, from:-90d
 | filter event.kind == &quot;QUERY_EXECUTION_EVENT&quot;
@@ -539,9 +559,9 @@ fetch logs, from:-24h
 curl -X GET &quot;https://&lt;environment&gt;.apps.dynatrace.com/platform/document/v1/documents/&lt;dashboard-id&gt;&quot; \
   -H &quot;Authorization: Bearer &lt;platform-token&gt;&quot; &gt; dashboard-backup.multipart
 </code></pre>
-<p>This endpoint returns <strong>metadata and content together as a <code>multipart/form-data</code> response</strong> — not a bare dashboard JSON file. The dashboard definition is the content part; the other part is the document's metadata. A Monaco <code>template:</code> or a restore needs the content part only. The Document service's content-only operation is <code>downloadDocumentContent</code> (<em>&quot;Download latest document content.&quot;</em>); use it through the Document SDK or look up its REST path in your environment's API reference — this notebook has not verified that path.</p>
+<p>This endpoint returns <strong>metadata and content together as a <code>multipart/form-data</code> response</strong> — not a bare dashboard JSON file. The dashboard definition is the content part; the other part is the document's metadata. A Monaco <code>template:</code> or a restore needs the content part only. The Document service's content-only operation is <code>downloadDocumentContent</code> (<em>&quot;Download latest document content.&quot;</em>); use it through the Document SDK or call <code>GET /platform/document/v1/documents/&lt;id&gt;/content</code> (scope <code>document:documents:read</code>): <em>&quot;The response returns the document content, and the Content-Type header matches the value used during upload&quot;</em>.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/sdks/client-document/">Document SDK (Dynatrace Developer)</a> — <code>getDocument</code>: <em>&quot;Return metadata and content in one multipart response.&quot;</em> The multipart response was observed on a validation tenant, 09/28/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://developer.dynatrace.com/develop/sdks/client-document/">Document SDK (Dynatrace Developer)</a> — <code>getDocument</code>: <em>&quot;Return metadata and content in one multipart response.&quot;</em> The multipart response was observed on a validation tenant, 09/28/2026. <a href="https://docs.dynatrace.com/latest/reference/platform-document-v1/document-id-content-get">document-id-content-get (DT docs)</a> — the <code>/content</code> path and scope.</sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Note:</strong> Dashboard export captures the definition (tiles, queries, variables) but not the current data. Re-importing will re-execute queries against the live environment.</p>

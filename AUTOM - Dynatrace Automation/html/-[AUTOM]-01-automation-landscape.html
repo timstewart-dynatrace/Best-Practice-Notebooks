@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AUTOM-01: Automation Landscape</h1>
 <blockquote>
-<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> AUTOM — Dynatrace Automation | <strong>Notebook:</strong> 1 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
 </blockquote>
 <p>Dynatrace provides multiple ways to automate configuration management and operational tasks. This series covers all major automation options, helping you choose the right approach for your needs.</p>
 <hr />
@@ -550,7 +550,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Access</strong></td>
-<td>OAuth browser login, or a platform token where OAuth isn't possible (headless runs); credentials can also come from <code>DTCTL_ENVIRONMENT</code> / <code>DTCTL_TOKEN</code></td>
+<td>OAuth browser login, or a platform token where OAuth isn't possible (headless runs); a platform token can also come from <code>DTCTL_TOKEN</code>; the environment URL always comes from a configured context (select one with <code>DTCTL_CONTEXT</code>)</td>
 </tr>
 <tr>
 <td><strong>Features</strong></td>
@@ -576,7 +576,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object">Settings API - POST an object (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: settings:objects:write&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from classic access tokens to platform tokens (DT docs)</a> — (latest environment) <em>&quot;Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available.&quot;</em></sub></li>
 <li><sub><a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace Terraform provider (Dynatrace GitHub)</a> — <em>&quot;The Dynatrace Terraform provider is officially supported by Dynatrace.&quot;</em>; Partner tier per the <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest">Terraform Registry entry</a>, checked 10/02/2026.</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/platform/dtctl">dtctl CLI (DT docs)</a> — <em>&quot;dtctl is compatible with Dynatrace SaaS environments only.&quot;</em>, <em>&quot;In cases where OAuth isn't possible, such as in headless environments, you can also use platform tokens.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/platform/dtctl">dtctl CLI (DT docs)</a> — <em>&quot;dtctl is compatible with Dynatrace SaaS environments only.&quot;</em>, <em>&quot;In cases where OAuth isn't possible, such as in headless environments, you can also use platform tokens.&quot;</em>, <em>&quot;You can also select a configured context with <code>DTCTL_CONTEXT</code> and pass a token with <code>DTCTL_TOKEN</code>. The environment URL always comes from the context.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <hr />

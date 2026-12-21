@@ -1,6 +1,6 @@
 # SLO-07: Upgrading Classic SLOs
 
-> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 12/17/2026
+> **Series:** SLO — Service Level Objectives | **Notebook:** 7 of 7 | **Created:** November 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -44,7 +44,7 @@ Dynatrace publishes an upgrade guide, and it is the procedure this notebook foll
 <a id="what-changes"></a>
 ## 1. What Changes
 
-The upgrade guide sums up the difference in one table. The rows that change the work:
+The upgrade guide sums up the difference in one table; the API row comes from its API-integration table, and the settings schema and Terraform rows from the references cited below. The rows that change the work:
 
 | | SLO Classic | Service-Level Objectives |
 |---|---|---|

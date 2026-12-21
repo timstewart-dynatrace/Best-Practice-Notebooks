@@ -1,6 +1,6 @@
 # AUTOM-01: Automation Landscape
 
-> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/17/2026
+> **Series:** AUTOM — Dynatrace Automation | **Notebook:** 1 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
 
 Dynatrace provides multiple ways to automate configuration management and operational tasks. This series covers all major automation options, helping you choose the right approach for your needs.
 
@@ -186,7 +186,7 @@ The Dynatrace command-line tool, developed in the open at [dynatrace-oss/dtctl](
 | Aspect | Details |
 |--------|----------|
 | **Type** | CLI tool with kubectl-style verb-noun commands |
-| **Access** | OAuth browser login, or a platform token where OAuth isn't possible (headless runs); credentials can also come from `DTCTL_ENVIRONMENT` / `DTCTL_TOKEN` |
+| **Access** | OAuth browser login, or a platform token where OAuth isn't possible (headless runs); a platform token can also come from `DTCTL_TOKEN`; the environment URL always comes from a configured context (select one with `DTCTL_CONTEXT`) |
 | **Features** | Workflows, DQL queries, dashboards and notebooks, SLOs, Settings objects, buckets, segments and more; `--dry-run`; JSON/YAML output and an agent output mode (`--agent`) |
 | **Use Case** | Terminal and scripted operations, CI/CD steps, AI coding assistants |
 | **Scope** | Latest Dynatrace on SaaS only; Managed has a separate tool, `dtmgd` |
@@ -196,7 +196,7 @@ The Dynatrace command-line tool, developed in the open at [dynatrace-oss/dtctl](
 > - <sub>[Settings API - POST an object (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/environment-api/settings/objects/post-object) — *"Platform Token / OAuth: Required scope: settings:objects:write"*</sub>
 > - <sub>[Upgrade from classic access tokens to platform tokens (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/set-up-your-environment/upgrade-from-access-tokens-classic) — (latest environment) *"Platform tokens only. Classic access tokens don't exist, and v2/apiTokens isn't available."*</sub>
 > - <sub>[Dynatrace Terraform provider (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md) — *"The Dynatrace Terraform provider is officially supported by Dynatrace."*; Partner tier per the [Terraform Registry entry](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest), checked 10/02/2026.</sub>
-> - <sub>[dtctl CLI (DT docs)](https://docs.dynatrace.com/docs/platform/dtctl) — *"dtctl is compatible with Dynatrace SaaS environments only."*, *"In cases where OAuth isn't possible, such as in headless environments, you can also use platform tokens."*</sub>
+> - <sub>[dtctl CLI (DT docs)](https://docs.dynatrace.com/docs/platform/dtctl) — *"dtctl is compatible with Dynatrace SaaS environments only."*, *"In cases where OAuth isn't possible, such as in headless environments, you can also use platform tokens."*, *"You can also select a configured context with `DTCTL_CONTEXT` and pass a token with `DTCTL_TOKEN`. The environment URL always comes from the context."*</sub>
 
 ---
 

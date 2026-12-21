@@ -1,6 +1,6 @@
 # SPANS-04: Service Dependencies & Flow Analysis
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/14/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/15/2026
 
 ## Mapping Your Distributed System
 This notebook teaches you how to use span data to understand service relationships, analyze request flows, and identify critical dependencies in your system.
@@ -27,6 +27,7 @@ Before starting this notebook, ensure you have:
 
 - ✅ Completed **SPANS-01** through **SPANS-03**
 - ✅ Access to a Dynatrace environment with distributed trace data
+- ✅ Permission to read spans (`storage:spans:read`, plus `storage:buckets:read`)
 - ✅ Understanding of span kinds (server, client, producer, consumer)
 
 ### SaaS 1.337: OpenTelemetry `service.name` in SDv1 Service Names

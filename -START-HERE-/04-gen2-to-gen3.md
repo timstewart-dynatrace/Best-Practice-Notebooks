@@ -1,7 +1,7 @@
 # Doorway 4 — Classic → Gen3 Platform
 
 > **Purpose:** Reading order for existing Dynatrace SaaS customers moving off classic surfaces onto platform equivalents — management zones used as permissions, metric events, alerting profiles, classic dashboards, Classic Logs, USQL. Same tenant, same deployment model; what changes is which surface you operate.
-> **Last Updated:** 09/29/2026
+> **Last Updated:** 12/21/2026
 
 ![Classic to Gen3 Migration Phases](images/04-gen2-to-gen3-phases.svg)
 
@@ -230,7 +230,7 @@ Every classic query language and selector has a DQL equivalent. This phase is mo
 | 1. DQL grounding | [ORGNZ](../ORGNZ%20-%20Organize%20Data:%20Buckets,%20Segments,%20Security/) — notebook 99 (DQL reference); [SPANS](../SPANS%20-%20Distributed%20Tracing%20and%20Spans/) — query reference | Official Dynatrace DQL documentation is authoritative |
 | 2. Metric selectors → `timeseries` | [FAQ](../FAQ%20-%20Frequently%20Asked%20Questions/) — entry 11 (how metrics work) | Covers selector → DQL conversion and the `builtin:` ↔ `dt.*` mapping |
 | 3. Entity selectors → Smartscape | [FAQ](../FAQ%20-%20Frequently%20Asked%20Questions/) — entry 16 (migrating classic entity selectors to Smartscape) | `dt.entity.*` is deprecated in favour of `dt.smartscape.*` and `smartscapeNodes`; legacy form still runs |
-| 4. USQL → DQL for RUM | [WEBRUM](../WEBRUM%20-%20Web%20Real%20User%20Monitoring/) — notebook 09 (migrating USQL to DQL) | Grammar and field mapping, plus the classic-RUM-on-Grail vs New RUM split that decides which field names apply |
+| 4. USQL → DQL for RUM | [WEBRUM](../WEBRUM%20-%20Web%20Real%20User%20Monitoring/) — notebook 09 (migrating USQL to DQL) | Grammar and field mapping from USQL to the New RUM field names in the Semantic Dictionary |
 | 5. Classic Logs → OpenPipeline | [OPMIG](../OPMIG%20-%20OpenPipeline%20Migration/) — full series; [OPLOGS](../OPLOGS%20-%20OpenPipeline%20Logs/) — full series | The one genuinely structural workstream here; treat as its own project. OPMIG notebook 09 measures what is still on the classic pipeline, which is how you know it is finished |
 | 6. Log metric extraction | [OPMIG](../OPMIG%20-%20OpenPipeline%20Migration/) — notebook 07 (metric event extraction) | Classic log metrics map onto OpenPipeline extraction |
 | 7. Pipelines beyond logs | [OPIPE](../OPIPE%20-%20OpenPipeline%20Beyond%20Logs/) — full series; [BIZEV](../BIZEV%20-%20Business%20Events%20&%20Funnel%20Analysis/) — notebook 07 (Gen2 vs Gen3 adoption paths) | Business events, spans, metrics and events have their own classic processing surfaces, on the same removal path as the log ones |

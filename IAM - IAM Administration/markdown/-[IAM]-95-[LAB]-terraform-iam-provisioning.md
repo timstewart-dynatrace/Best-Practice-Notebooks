@@ -158,6 +158,8 @@ locals {
     ALLOW storage:bizevents:read;
     ALLOW storage:entities:read;
     ALLOW storage:system:read;
+    ALLOW storage:security.events:read;
+    ALLOW storage:smartscape:read;
     ALLOW storage:buckets:read;
     ALLOW automation:workflows:read, automation:workflows:write, automation:workflows:run;
     ALLOW settings:objects:read, settings:schemas:read;
@@ -181,6 +183,8 @@ locals {
     ALLOW storage:bizevents:read;
     ALLOW storage:entities:read;
     ALLOW storage:system:read;
+    ALLOW storage:security.events:read;
+    ALLOW storage:smartscape:read;
     ALLOW storage:buckets:read;
     ALLOW automation:workflows:read, automation:workflows:write, automation:workflows:run;
     ALLOW settings:objects:read, settings:objects:write, settings:schemas:read;

@@ -204,6 +204,10 @@ fetch spans, from:-1h
 
 Connection pool exhaustion is a common source of application errors. While Dynatrace does not directly expose connection pool counters through spans, you can infer connection pressure by analyzing database call volume per service and error patterns (call counts are not concurrency — pool counters come from runtime metrics, see DBMON-05 § 5).
 
+Services also record this call volume as a metric, kept for the full metric retention period rather than your span retention: the docs say to *"Use the dt.service.database.query.count metric to analyze the query volume of your services"*. **DBMON-06** § 2 charts it and explains what it counts.
+
+> <sub>**Sources:** [Database query monitoring in Services (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-database-monitoring) — *"Use the dt.service.database.query.count metric to analyze the query volume of your services"* and *"They are stored in Grail and queryable with DQL over the full retention period."*</sub>
+
 ```dql
 // dt.service.name: dt.entity.service is deprecated in the semantic dictionary (dt.service.name is stable).
 // Database calls per service — identify which services make the most DB calls

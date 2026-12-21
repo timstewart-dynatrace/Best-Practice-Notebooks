@@ -27,6 +27,7 @@ This notebook covers OpenPipeline processing stages: parsing, enrichment, metric
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with log data
+- ✅ Permissions to run the DQL cells: `storage:logs:read`, `storage:bizevents:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
 - ✅ OpenPipeline configuration permissions
 - ✅ Completed OPLOGS-01 and OPLOGS-02
 

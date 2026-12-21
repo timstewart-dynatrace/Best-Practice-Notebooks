@@ -4,24 +4,26 @@
 
 ## Overview
 
-User Sessions Query Language (USQL) is Dynatrace's own Gen2 query language for RUM data. On Gen3 it is replaced by DQL — but unlike the competitor translations elsewhere in this corpus (SPL, NRQL, SumoQL), this one has **two possible targets**, and which one you need depends on the RUM generation your tenant serves.
+User Sessions Query Language (USQL) is Dynatrace's own Gen2 query language for RUM data. On Gen3, RUM data lives in Grail and is queried with DQL from `user.sessions` and `user.events`, so both the query grammar and the field names change.
 
-That distinction is the whole notebook. Get it wrong and every query returns zero rows with no error to explain why.
+Get the field names wrong and every query returns zero rows with no error to explain why.
 
-| | Classic RUM on Grail | New RUM |
-|---|---|---|
-| Session fields | `userActionCount`, `totalErrorCount`, `browserFamily` | `user_action_count`, `error.count`, `browser.name` |
-| Event typing | `action.type == "Load"` | `characteristics.has_user_action == true` |
-| What changes from USQL | **Grammar only** — field names carry over | Grammar **and** every field name |
+| | New RUM |
+|---|---|
+| Session fields | `user_action_count`, `error.count`, `browser.name` |
+| Event typing | `characteristics.has_user_action == true` |
+| What changes from USQL | Grammar **and** field names |
 
-The useful surprise is on the left: classic RUM on Grail preserves the USQL field names almost verbatim, so that migration is a grammar exercise. Migrating to New RUM is a genuine field-by-field translation.
+Dynatrace's USQL-to-DQL mapping translates to the RUM field names in the Semantic Dictionary — for example `country` → `geo.country.iso_code`, `browser` → `browser.name`.
+
+> <sub>**Sources:** [Recreate measurements, analysis, and operations (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-rum/measurements-analysis-and-operations) — *"Classic session analysis uses USQL (User Sessions Query Language), a SQL-like syntax"*; *"Update field name references to RUM field names."*; *"For the exact field names, see User sessions and User events in the Semantic Dictionary."*</sub>
 
 ---
 
 ## Table of Contents
 
-1. [Why This Is Two Migrations](#why-this-is-two-migrations)
-2. [Determining Which Model Your Tenant Serves](#determining-which-model-your-tenant-serves)
+1. [Why Field Names Change](#why-field-names-change)
+2. [Confirming the New RUM Model and Your Data](#determining-which-model-your-tenant-serves)
 3. [Grammar Mapping](#grammar-mapping)
 4. [Table Mapping](#table-mapping)
 5. [Field Mapping — Sessions](#field-mapping--sessions)
@@ -42,42 +44,40 @@ The useful surprise is on the left: classic RUM on Grail preserves the USQL fiel
 | **Permissions** | `storage:user.sessions:read`, `storage:user.events:read` and `storage:buckets:read` |
 | **Prior reading** | WEBRUM-01 (fundamentals), WEBRUM-04 (session analysis) |
 
-> **On the validation status of the queries in this notebook.** The field names on both sides are sourced from primary references — the USQL/classic column from the Dynatrace **User sessions API** documentation, the New RUM column from a live query against `dt.semantic_dictionary.models` on a Dynatrace tenant (07/23/2026). Both are authoritative for *what the fields are called*.
+> **On the validation status of the queries in this notebook.** The field names on both sides are sourced from primary references — the USQL column from the USQL documentation (the Dynatrace **User sessions API** page), the DQL column from the Semantic Dictionary — a live query against `dt.semantic_dictionary.models` on a Dynatrace tenant (07/23/2026). Both are authoritative for *what the fields are called*.
 >
-> The two discovery queries in [section 2](#determining-which-model-your-tenant-serves) were executed against a live tenant and returned the results described. The conversion examples in [section 7](#worked-conversions) were **not** executed — the validation tenant holds zero records in `default_user_sessions` and `default_user_events`, so there was no real-user RUM data to run them against. They are schema-verified, not execution-verified. Run section 2 first, then confirm each conversion against your own data before relying on it.
+> The discovery queries in [section 2](#determining-which-model-your-tenant-serves) were executed against a live tenant and returned the results described. The conversion examples in [section 7](#worked-conversions) were executed too, but **not against real-user data**: the validation tenant holds zero records in `default_user_sessions` and `default_user_events` (its RUM traffic is synthetic only), so the real-user filters return no rows there and the other conversions ran on synthetic sessions. They are schema-verified, not verified against real-user results. Run section 2 first, then confirm each conversion against your own data before relying on it.
 
-<a id="why-this-is-two-migrations"></a>
-## 1. Why This Is Two Migrations
+<a id="why-field-names-change"></a>
+## 1. Why Field Names Change
 
-![USQL migration has two possible targets](images/09-usql-two-targets.png)
+![USQL to DQL: grammar and field names change](images/09-usql-two-targets.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Source | Target | Nature of the change |
 |--------|--------|----------------------|
-| USQL on Gen2 | Classic RUM on Grail | Grammar only — SELECT/FROM/WHERE become fetch/filter/summarize; field names carry over |
-| USQL on Gen2 | New RUM | Grammar plus a full field-name translation; user.events splits into a set of event-type models (20 on 10/31/2026) |
+| USQL on Gen2 | New RUM | Grammar plus a field-name translation (most names change, a few such as `duration` keep theirs); user.events splits into a set of event-type models (20 on 10/31/2026) |
 For environments where SVG doesn't render
 -->
 
-USQL ran against a purpose-built session store. Gen3 moved RUM into Grail, and it did so in two stages:
+USQL ran against a purpose-built session store. Gen3 moved RUM into Grail, and Dynatrace documents the move as a change of query language *and* field names:
 
-- **Classic RUM on Grail** lifted the existing session model into Grail largely intact. In practice the USQL column names came along — `duration`, `userActionCount`, `totalErrorCount`, `userType` read as the same identifiers in both, which is how the classic queries in this series use them — so what changes is mainly the query grammar. That mapping is inferred rather than documented; confirm it with section 2's query before relying on it.
 - **New RUM** is a redesign around the Dynatrace Semantic Dictionary. Fields are renamed to the platform's snake_case dotted conventions, and `user.events` is no longer one flat table of typed actions — it is a set of event-type models distinguished by `characteristics.has_*` flags.
 
-The rest of the WEBRUM series is written against the New RUM vocabulary. On a classic-RUM-on-Grail tenant, use the second column of the tables below to translate it back.
+The rest of the WEBRUM series is written against the same New RUM vocabulary.
 
-> <sub>**Sources:** [User sessions API – table (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/rum/user-session-query-language-table-get), [Custom queries, segmentation, and aggregation of session data (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data).</sub>
+> <sub>**Sources:** [Recreate measurements, analysis, and operations (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-rum/measurements-analysis-and-operations) — *"The endpoint, query language, and field names all differ from Classic."*, [User sessions API – table (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v1/rum/user-session-query-language-table-get), [Custom queries, segmentation, and aggregation of session data (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data).</sub>
 
 <a id="determining-which-model-your-tenant-serves"></a>
-## 2. Determining Which Model Your Tenant Serves
+## 2. Confirming the New RUM Model and Your Data
 
-Run this first. It decides which column of every table below applies to you.
+Run this first. It confirms that your tenant has the New RUM model and RUM data in Grail before you translate anything.
 
 The Semantic Dictionary is the authoritative description of the New RUM model. If it returns the `rum.user_session` model with snake_case dotted fields, your tenant knows about New RUM.
 
 ```dql
-// Which RUM session model does this tenant describe?
-// Snake_case dotted fields (browser.name, user_action_count) => New RUM.
+// Does this tenant describe the New RUM session model?
+// Expect rum.user_session with snake_case dotted fields (browser.name, user_action_count).
 fetch dt.semantic_dictionary.models
 | filter data_object == "user.sessions"
 | fields name, title, fields
@@ -94,7 +94,7 @@ fetch dt.semantic_dictionary.models
 | sort name asc
 ```
 
-Then confirm where the data actually is. A tenant can describe New RUM while its populated buckets still hold classic-shaped data, so check record counts rather than assuming.
+Then confirm where the data actually is. The model can be present while the real-user buckets are empty or unreadable, so check record counts and access rather than assuming.
 
 ```dql
 // Which RUM buckets hold data, and can you read them?
@@ -110,7 +110,7 @@ fetch dt.system.buckets
 <a id="grammar-mapping"></a>
 ## 3. Grammar Mapping
 
-The grammar change is identical for both targets — only the field names in the third column differ.
+The grammar change below applies to every query; sections 5 and 6 cover the field names, which change as well.
 
 | USQL | DQL | Notes |
 |---|---|---|
@@ -146,12 +146,12 @@ The grammar change is identical for both targets — only the field names in the
 
 USQL had four tables. DQL has two, and the distinction USQL encoded in the table name moves into a filter.
 
-| USQL table | Classic RUM on Grail | New RUM |
-|---|---|---|
-| `usersession` | `fetch user.sessions` | `fetch user.sessions` |
-| `useraction` | `fetch user.events` + `filter action.type == "Load"` (or `"Xhr"`, `"Click"`, …) | `fetch user.events` + `filter characteristics.has_user_action == true` |
-| `userevent` | `fetch user.events` | `fetch user.events` + the relevant `characteristics.has_*` flag |
-| `usererror` | `fetch user.events` + error-type filter | `fetch user.events` + `filter characteristics.has_error == true` |
+| USQL table | New RUM |
+|---|---|
+| `usersession` | `fetch user.sessions` |
+| `useraction` | `fetch user.events` + `filter characteristics.has_user_action == true` |
+| `userevent` | `fetch user.events` + the relevant `characteristics.has_*` flag |
+| `usererror` | `fetch user.events` + `filter characteristics.has_error == true` |
 
 Under New RUM the event-type models each expose their own fields — `rum_exception` carries `error.name` / `error.type` / `error.is_fatal`, `rum_crash` adds `exception.stack_trace` and `exception.crash_signal_name`, `rum_request` carries `http.request.method` and `http.response.status_code`. Filter to the event type first, then reference its fields.
 
@@ -160,33 +160,33 @@ Under New RUM the event-type models each expose their own fields — `rum_except
 <a id="field-mapping--sessions"></a>
 ## 5. Field Mapping — Sessions
 
-`usersession` → `user.sessions`. The classic column is **inferred, not documented**: it assumes the USQL name carries over unchanged, as the classic queries elsewhere in this series use them. Verify it against your own tenant per section 2 before relying on it.
+`usersession` → `user.sessions`.
 
-| USQL (`usersession`) | Classic RUM on Grail | New RUM |
-|---|---|---|
-| `duration` | `duration` | `duration` |
-| `startTime` / `endTime` | `startTime` / `endTime` | `start_time` / `end_time` |
-| `endReason` | `endReason` | `end_reason` |
-| `userActionCount` | `userActionCount` | `user_action_count` |
-| `totalErrorCount` | `totalErrorCount` | `error.count` |
-| `hasError` | `totalErrorCount > 0` | `error.count > 0` |
-| `hasCrash` | `hasCrash` | `error.has_crash` |
-| `userType` | `userType` | `dt.rum.user_type` |
-| `userSessionId` | `sessionId` | `dt.rum.session.id` |
-| `browserFamily` | `browserFamily` | `browser.name` |
-| `browserMajorVersion` | `browserMajorVersion` | `browser.version` |
-| `osFamily` / `osVersion` | `osFamily` / `osVersion` | `os.name` / `os.version` |
-| `country` | `country` | `geo.country.iso_code` |
-| `ip` | `ip` | `client.ip` |
-| `isp` | `isp` | `client.isp` |
-| `device` | `device` | `device.type` — **being removed; see note below** |
-| `manufacturer` | `manufacturer` | `device.manufacturer` |
-| `screenWidth` / `screenHeight` | `screenWidth` / `screenHeight` | `device.screen.width` / `device.screen.height` |
-| `appVersion` | `appVersion` | `app.version` |
-| `hasSessionReplay` | `hasSessionReplay` | `characteristics.has_replay` |
-| `rootedOrJailbroken` | `rootedOrJailbroken` | `device.is_rooted` |
-| `stringProperties.<key>` | `stringProperties.<key>` | `session_properties.<key>` |
-| `bounce` | `userActionCount == 1` | `user_action_count == 1` — see note below |
+| USQL (`usersession`) | New RUM |
+|---|---|
+| `duration` | `duration` |
+| `startTime` / `endTime` | `start_time` / `end_time` |
+| `endReason` | `end_reason` |
+| `userActionCount` | `user_action_count` |
+| `totalErrorCount` | `error.count` |
+| `hasError` | `error.count > 0` |
+| `hasCrash` | `error.has_crash` |
+| `userType` | `dt.rum.user_type` |
+| `userSessionId` | `dt.rum.session.id` |
+| `browserFamily` | `browser.name` |
+| `browserMajorVersion` | `browser.version` |
+| `osFamily` / `osVersion` | `os.name` / `os.version` |
+| `country` | `geo.country.iso_code` |
+| `ip` | `client.ip` |
+| `isp` | `client.isp` |
+| `device` | `device.type` — **being removed; see note below** |
+| `manufacturer` | `device.manufacturer` |
+| `screenWidth` / `screenHeight` | `device.screen.width` / `device.screen.height` |
+| `appVersion` | `app.version` |
+| `hasSessionReplay` | `characteristics.has_replay` |
+| `rootedOrJailbroken` | `device.is_rooted` |
+| `stringProperties.<key>` | `session_properties.<key>` |
+| `bounce` | `user_action_count == 1` — see note below |
 
 **Added in SaaS 1.348 (rollout from 10/12/2026, staged — verify on your tenant):** `userExperienceScore` maps to `experience.score` (`experimental`). `city` / `continent` / `region` map to `geo.city.name` / `geo.continent.name` / `geo.region.name` on `user.events`; on `user.sessions`, verify on your tenant. Until these reach you, section 8's working paths apply.
 
@@ -211,22 +211,22 @@ Under New RUM the event-type models each expose their own fields — `rum_except
 <a id="field-mapping--user-actions"></a>
 ## 6. Field Mapping — User Actions
 
-`useraction` → `user.events`. This is where the two targets diverge most.
+`useraction` → `user.events`.
 
-| USQL (`useraction`) | Classic RUM on Grail | New RUM |
-|---|---|---|
-| `name` | `action.name` | `user_action.name` (`stable`) / `ui_element.name` |
-| `type` | `action.type` | `user_action.type` (`hard_navigation` / `soft_navigation` / `same_view` / `api`) on `characteristics.has_user_action == true` events |
-| `duration` | `duration` | `duration` |
-| `application` | `application` | `frontend.name` |
-| `largestContentfulPaint` | `largestContentfulPaint` | `web_vitals.largest_contentful_paint` |
-| `firstInputDelay` | `firstInputDelay` | `web_vitals.first_input_delay` |
-| `cumulativeLayoutShift` | `cumulativeLayoutShift` | `web_vitals.cumulative_layout_shift` |
-| *(no equivalent)* | *(no equivalent)* | `web_vitals.interaction_to_next_paint` |
-| *(no equivalent)* | *(no equivalent)* | `web_vitals.time_to_first_byte` (on requests, page summaries and view summaries) |
-| `javascriptErrorCount` | `javascriptErrorCount` | count `rum_exception` events |
-| `requestErrorCount` | `requestErrorCount` | `characteristics.has_failed_request` |
-| `hasCrash` | `hasCrash` | `characteristics.has_crash` |
+| USQL (`useraction`) | New RUM |
+|---|---|
+| `name` | `user_action.name` (`stable`) / `ui_element.name` |
+| `type` | `user_action.type` (`hard_navigation` / `soft_navigation` / `same_view` / `api`) on `characteristics.has_user_action == true` events |
+| `duration` | `duration` |
+| `application` | `frontend.name` |
+| `largestContentfulPaint` | `web_vitals.largest_contentful_paint` |
+| `firstInputDelay` | `web_vitals.first_input_delay` |
+| `cumulativeLayoutShift` | `web_vitals.cumulative_layout_shift` |
+| *(no equivalent)* | `web_vitals.interaction_to_next_paint` |
+| *(no equivalent)* | `web_vitals.time_to_first_byte` (on requests, page summaries and view summaries) |
+| `javascriptErrorCount` | count `rum_exception` events |
+| `requestErrorCount` | `characteristics.has_failed_request` |
+| `hasCrash` | `characteristics.has_crash` |
 
 `user_action.name` is `stable` in the public Semantic Dictionary (read 12/21/2026), but check it is populated on your tenant; check `countIf(isNotNull(user_action.name))` on your data before migrating TOP-by-name queries.
 
@@ -241,26 +241,18 @@ Request-shaped actions (USQL `type == 'Xhr'`) map onto the `rum_request` model, 
 <a id="worked-conversions"></a>
 ## 7. Worked Conversions
 
-Each cell shows the original USQL as a comment, then the DQL for both targets. Uncomment the one matching your tenant.
+Each cell shows the original USQL as a comment, then the DQL on New RUM.
 
 > These were not executed against real-user data — see the note in [Prerequisites](#prerequisites). Verify against your own tenant.
 
 ```dql
 // USQL: SELECT browserFamily, COUNT(*) FROM usersession GROUP BY browserFamily
 
-// --- Classic RUM on Grail ---
 fetch user.sessions, from:-24h
-| filter userType == "REAL_USER"
-| summarize session_count = count(), by:{browserFamily}
+| filter dt.rum.user_type == "real_user"   // documented values: real_user / robot / synthetic
+| summarize session_count = count(), by:{browser.name}
 | sort session_count desc
 | limit 10
-
-// --- New RUM ---
-// fetch user.sessions, from:-24h
-// | filter dt.rum.user_type == "real_user"   // documented values: real_user / robot / synthetic
-// | summarize session_count = count(), by:{browser.name}
-// | sort session_count desc
-// | limit 10
 ```
 
 ```dql
@@ -286,85 +278,50 @@ fetch user.sessions, from:-24h
 // USQL: SELECT AVG(duration) FROM usersession WHERE browserFamily = 'Chrome'
 // Note the two changes: = becomes ==, and the aggregation gets an alias.
 
-// --- Classic RUM on Grail ---
 fetch user.sessions, from:-24h
-| filter browserFamily == "Chrome"
+| filter browser.name == "Chrome"
 | summarize avg_duration = avg(duration)
-
-// --- New RUM ---
-// fetch user.sessions, from:-24h
-// | filter browser.name == "Chrome"
-// | summarize avg_duration = avg(duration)
 ```
 
 ```dql
 // USQL: SELECT country, COUNT(*) FROM usersession WHERE hasError IS TRUE GROUP BY country
 // hasError has no DQL equivalent — it becomes a count comparison.
 
-// --- Classic RUM on Grail ---
 fetch user.sessions, from:-24h
-| filter userType == "REAL_USER"
+| filter dt.rum.user_type == "real_user"
 | summarize {total = count(),
-    with_errors = countIf(totalErrorCount > 0)},
-    by:{country}
+    with_errors = countIf(error.count > 0)},
+    by:{geo.country.iso_code}
 | fieldsAdd error_pct = round(toDouble(with_errors) / toDouble(total) * 100.0, decimals: 1)
 | sort error_pct desc
 | limit 20
-
-// --- New RUM ---
-// fetch user.sessions, from:-24h
-// | filter dt.rum.user_type == "real_user"
-// | summarize {total = count(),
-//     with_errors = countIf(error.count > 0)},
-//     by:{geo.country.iso_code}
-// | fieldsAdd error_pct = round(toDouble(with_errors) / toDouble(total) * 100.0, decimals: 1)
-// | sort error_pct desc
-// | limit 20
 ```
 
 ```dql
 // USQL: SELECT TOP(name, 10), COUNT(*) FROM useraction GROUP BY name
 // TOP() decomposes into summarize + sort + limit.
 
-// --- Classic RUM on Grail ---
 fetch user.events, from:-24h
-| filter action.type == "Load"
-| summarize action_count = count(), by:{action.name}
+| filter characteristics.has_user_action == true
+| summarize action_count = count(), by:{user_action.name}
 | sort action_count desc
 | limit 10
-
-// --- New RUM ---
-// fetch user.events, from:-24h
-// | filter characteristics.has_user_action == true
-// | summarize action_count = count(), by:{user_action.name}
-// | sort action_count desc
-// | limit 10
 ```
 
 ```dql
 // USQL: SELECT AVG(largestContentfulPaint) FROM useraction WHERE type = 'Load' GROUP BY application
 // Web Vitals move into the web_vitals.* namespace under New RUM.
 
-// --- Classic RUM on Grail ---
-fetch user.events, from:-24h
-| filter action.type == "Load"
-| filter isNotNull(largestContentfulPaint)
-| summarize {avg_lcp = avg(largestContentfulPaint),
-    p90_lcp = percentile(largestContentfulPaint, 90)},
-    by:{application}
-| sort p90_lcp desc
-
-// --- New RUM ---
 // A Load action maps to a page summary (WEBRUM-01), and the docs' web-vitals queries read page
 // summaries. web_vitals.* is a duration; the lcp.start_time fallback is already in milliseconds.
-// fetch user.events, from:-24h
-// | filter characteristics.has_page_summary == true
-// | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
-// | filter isNotNull(lcp_ms)
-// | summarize {avg_lcp_ms = avg(lcp_ms),
-//     p90_lcp_ms = percentile(lcp_ms, 90)},
-//     by:{frontend.name}
-// | sort p90_lcp_ms desc
+fetch user.events, from:-24h
+| filter characteristics.has_page_summary == true
+| fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
+| filter isNotNull(lcp_ms)
+| summarize {avg_lcp_ms = avg(lcp_ms),
+    p90_lcp_ms = percentile(lcp_ms, 90)},
+    by:{frontend.name}
+| sort p90_lcp_ms desc
 ```
 
 <a id="what-does-not-translate"></a>
@@ -393,11 +350,10 @@ fetch user.events, from:-24h
 <a id="summary-and-next-steps"></a>
 ## 9. Summary and Next Steps
 
-**The three things to carry away:**
+**The two things to carry away:**
 
-1. **Establish your target before translating anything.** Section 2 takes a minute and determines which column of every table applies. Skipping it produces queries that parse cleanly and return nothing.
-2. **On classic RUM, this is a grammar migration.** The USQL field names carry over. Fix the time range, alias the aggregations, swap `=` for `==`, and most queries work.
-3. **On New RUM, budget for a rewrite.** Field names change, and the `useraction` / `userevent` / `usererror` split becomes `characteristics.has_*` filters over event-type models with their own field sets.
+1. **Confirm the model and your data before translating anything.** Section 2 takes a minute and confirms the New RUM model and where your RUM data is. Skipping it produces queries that parse cleanly and return nothing.
+2. **Budget for a rewrite.** Field names change, and the `useraction` / `userevent` / `usererror` split becomes `characteristics.has_*` filters over event-type models with their own field sets.
 
 **Where to go next:**
 

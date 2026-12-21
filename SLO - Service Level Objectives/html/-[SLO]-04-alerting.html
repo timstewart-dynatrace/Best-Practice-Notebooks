@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-04: SLO Alerting</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 4 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>The highest-value alert a platform can send is &quot;you are about to breach an SLO.&quot; This notebook covers <strong>burn-rate alerting</strong> — why it beats thresholding the raw SLI, how fast-burn and slow-burn multiwindow alerts work, how Dynatrace surfaces SLO alerts, and how to route them through Workflows without drowning the team in noise.</p>
@@ -177,7 +177,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Permissions</strong></td>
-<td><code>settings:objects:read/write</code>, workflow authoring permissions</td>
+<td><code>settings:objects:read/write</code>, workflow authoring permissions; to run the DQL cell, <code>storage:metrics:read</code> and <code>storage:buckets:read</code></td>
 </tr>
 <tr>
 <td><strong>Prior reading</strong></td>

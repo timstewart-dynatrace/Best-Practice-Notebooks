@@ -148,11 +148,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-06: ArrayMovingSum for Extended Timeframes</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 11/02/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>Anomaly Detectors have a maximum sliding window of 60 minutes. For alerts that need to evaluate longer timeframes while still using continuous monitoring, the <code>arrayMovingSum</code> function provides a solution.</p>
-<p>This notebook explains how to use <code>arrayMovingSum</code> to create rolling aggregations that can be used with Anomaly Detectors.</p>
+<p>Anomaly Detectors have a maximum sliding window of 60 minutes. The <code>arrayMovingSum</code> function gives a rolling sum <em>within</em> that window for an anomaly detector, and over longer windows on dashboards and reports. It does not extend a detector past 60 minutes: for an alert over a longer lookback, use a records-based custom alert (S2D-04) or Workflows (S2D-05).</p>
+<p>This notebook explains how to use <code>arrayMovingSum</code> to create rolling aggregations for Anomaly Detectors (up to 60 minutes) and for dashboards (longer).</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -193,7 +193,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p>By the end of this notebook, you will be able to:</p>
 <ol>
 <li>Understand the <code>arrayMovingSum</code> function</li>
-<li>Create rolling sum queries for extended timeframes</li>
+<li>Create rolling sum queries: up to 60 minutes for an Anomaly Detector, longer for dashboards and reports</li>
 <li>Apply this pattern to Anomaly Detectors</li>
 <li>Recognize limitations and alternatives</li>
 </ol>
@@ -206,7 +206,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p>Anomaly Detectors have a <strong>maximum sliding window of 60 minutes</strong>.</p>
 <h3>The Solution: ArrayMovingSum</h3>
-<p>The <code>arrayMovingSum</code> function calculates a rolling sum across timeseries data points, allowing you to aggregate values over longer periods while maintaining 1-minute granularity.</p>
+<p>The <code>arrayMovingSum</code> function calculates a rolling sum across timeseries data points at 1-minute granularity. In an anomaly detector the sum stays inside the detector's 60-minute window; on dashboards and reports it can cover longer periods. For an alert over a longer lookback, see <em>When ArrayMovingSum Isn't Enough</em> below.</p>
 <p><a id="how-arraymovingsum-works"></a></p>
 <h2>How ArrayMovingSum Works</h2>
 <pre><code>arrayMovingSum(array, window)
@@ -369,7 +369,7 @@ fetch logs, from:-24h
 <blockquote>
 <p><strong>Why not a 1-minute sliding window.</strong> The configuration page says the sliding window <em>&quot;defines how many one-minute samples must violate the threshold&quot;</em>, and the DQL writing guide says <em>&quot;The custom alert retrieves data from Grail based on predefined sliding windows.&quot;</em> <code>arrayMovingSum</code> can only add up the points the query returns. With a 1-minute window the query gets about one minute of data, so each &quot;60-minute&quot; sample is really a 1-minute count compared against a 60-minute threshold, and the alert would rarely fire.</p>
 <p><strong>The first 59 points are partial sums.</strong> In any query window, point <em>n</em> of <code>arrayMovingSum(…, 60)</code> adds up only the points up to it. Measured on a validation tenant on 10/14/2026: over <code>from:-60m</code> the series had 61 points, the first was 1,868 (one minute of errors) and the last 116,116 (the 60-minute sum); over <code>from:-1m</code> the &quot;rolling sum&quot; was 966, a single minute. Preview the query above with <code>from:-60m</code> to see what one evaluation receives.</p>
-<p><strong>Not tested on a live custom alert.</strong> These settings are derived from the two quoted pages and the measurements, not from a configured detector. Confirm them on a non-production custom alert before relying on them. A 60-minute sliding window is also the most a detector can evaluate, so this recipe cannot cover a longer lookback; for that, see S2D-05.</p>
+<p><strong>Not tested on a live custom alert.</strong> These settings are derived from the two quoted pages and the measurements, not from a configured detector. Confirm them on a non-production custom alert before relying on them. A 60-minute sliding window is also the most a detector can evaluate, so this recipe cannot cover a longer lookback; for that, use a records-based custom alert (S2D-04) or Workflows (S2D-05).</p>
 </blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration">Anomaly detection configuration (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice">Anomaly Detection DQL writing guide (DT docs)</a>. <strong>Derived:</strong> the 60-minute sliding window combines the sliding-window definition and the data-retrieval sentence with the measured partial sums.</sub></p>
@@ -425,7 +425,7 @@ fetch logs, from:-24h
 </code></pre>
 <p><a id="when-arraymovingsum-isnt-enough"></a></p>
 <h2>When ArrayMovingSum Isn't Enough</h2>
-<p>If you need timeframes exceeding 60 minutes with Anomaly Detectors, you have these options:</p>
+<p>If you need to alert over more than 60 minutes, you have these options:</p>
 <table>
 <thead>
 <tr>
@@ -435,6 +435,11 @@ fetch logs, from:-24h
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>Records-based custom alert</strong> (S2D-04)</td>
+<td>Count or sum over a fixed lookback, set in <code>from:</code> (default <code>from: -2h</code>), with the threshold as a final <code>filter</code> (S2D-04 Step 1)</td>
+<td>Each run queries the whole lookback (log queries are billed per GiB scanned)</td>
+</tr>
 <tr>
 <td><strong>Workflow-based alerting</strong></td>
 <td>Any timeframe</td>
@@ -479,7 +484,7 @@ fetch logs, from:-24h
 </tr>
 <tr>
 <td>Alert over &gt;60 minutes</td>
-<td>Use Workflows (see S2D-05)</td>
+<td>Records-based custom alert with the lookback in <code>from:</code> and the threshold as a final <code>filter</code> (S2D-04), or Workflows (S2D-05)</td>
 </tr>
 <tr>
 <td>Dashboard visualization &gt;60 minutes</td>
@@ -490,7 +495,7 @@ fetch logs, from:-24h
 <h2>Next Steps</h2>
 <ul>
 <li><strong>S2D-07: Metric Creation</strong> - For performance-critical alerting queries</li>
-<li><strong>S2D-05: Workflow Alerts</strong> - For timeframes exceeding 60 minutes</li>
+<li><strong>S2D-05: Workflow Alerts</strong> - For report-style alerts over 60 minutes (or a records-based custom alert, S2D-04)</li>
 </ul>
 <h2>References</h2>
 <ul>

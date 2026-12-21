@@ -310,6 +310,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 // Grail: web_vitals.* is populated there from 12/03/2026, and the fallback covers the older records.
 // Average LCP across all applications in the last 24 hours
 fetch user.events, from:-24h
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
 | filter isNotNull(lcp_ms)
@@ -327,6 +328,7 @@ fetch user.events, from:-24h
 // grand total on every row, which means collapsing to one row, keeping the per-category rows in an
 // array, and expanding back out.
 fetch user.events, from:-24h
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
 | filter isNotNull(lcp_ms)
@@ -402,6 +404,7 @@ fetch user.events, from:-24h
 // inp_measured counts every page there and p75_inp_ms reads 0: no interaction was measured.
 // INP by application — measured coverage, p75 and poor share
 fetch user.events, from:-24h
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_page_summary == true
 | summarize {
     page_views     = count(),
@@ -424,6 +427,7 @@ fetch user.events, from:-24h
 // inp_measured counts every page there and p75_inp_ms reads 0: no interaction was measured.
 // INP by page — worst p75 first
 fetch user.events, from:-24h
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_page_summary == true
 | summarize {
     page_views     = count(),
@@ -474,6 +478,7 @@ fetch user.events, from:-24h
 </table>
 <pre><code class="language-dql">// CLS distribution — classify into Good / Needs Improvement / Poor
 fetch user.events, from:-24h
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_page_summary == true
 | fieldsAdd cls_score = coalesce(web_vitals.cumulative_layout_shift, cls.value)
 | filter isNotNull(cls_score)
@@ -484,6 +489,7 @@ fetch user.events, from:-24h
 </code></pre>
 <pre><code class="language-dql">// Worst CLS pages — pages with the most layout shifting
 fetch user.events, from:-24h
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_page_summary == true
 | fieldsAdd cls_score = coalesce(web_vitals.cumulative_layout_shift, cls.value)
 | filter isNotNull(cls_score)
@@ -503,6 +509,7 @@ fetch user.events, from:-24h
 // A page with no measured value is &quot;No data&quot;, not &quot;Poor&quot;: a null p75 used to fall through the
 // if-chain into the worst bucket (corrected 10/05/2026).
 fetch user.events, from:-24h
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time),
     cls_score = coalesce(web_vitals.cumulative_layout_shift, cls.value)
@@ -524,6 +531,7 @@ fetch user.events, from:-24h
 <p>Tracking CWV over time helps identify regressions after deployments, seasonal patterns, and the impact of optimizations.</p>
 <pre><code class="language-dql">// LCP trend over the last 7 days — hourly p75
 fetch user.events, from:-7d
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
 | filter isNotNull(lcp_ms)
@@ -531,6 +539,7 @@ fetch user.events, from:-7d
 </code></pre>
 <pre><code class="language-dql">// CLS trend over the last 7 days — daily p75
 fetch user.events, from:-7d
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_page_summary == true
 | fieldsAdd cls_score = coalesce(web_vitals.cumulative_layout_shift, cls.value)
 | filter isNotNull(cls_score)
@@ -544,6 +553,7 @@ fetch user.events, from:-7d
 // rates with pages that never reported the value. INP is scored on the numeric
 // `web_vitals.interaction_to_next_paint` (≤ 200 ms good, &gt; 500 ms poor), not on inp.status.
 fetch user.events, from:-24h
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time),
     cls_score = coalesce(web_vitals.cumulative_layout_shift, cls.value)

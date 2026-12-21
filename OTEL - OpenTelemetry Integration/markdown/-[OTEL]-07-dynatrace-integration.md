@@ -28,6 +28,7 @@ This notebook provides end-to-end configuration for sending OpenTelemetry data t
 | **Dynatrace Environment** | SaaS or Managed with OTLP enabled |
 | **Permissions** | Token creation access |
 | **Knowledge** | OTEL-01 through OTEL-06 |
+| **Grail read permissions** | To run the DQL cells: `storage:spans:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 ### SaaS 1.337: OpenTelemetry-relevant changes
 
