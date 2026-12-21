@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-04: Permissions in Grail Overview</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/13/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dynatrace provides a comprehensive permission model for Grail that applies to all telemetry data including metrics, logs, spans, and events. Permissions can be assigned at the <strong>bucket</strong>, <strong>table</strong>, <strong>record</strong>, and <strong>field</strong> level. Without permissions, users cannot query data from Grail.</p>
@@ -409,7 +409,7 @@ For environments where SVG doesn't render
 <p><a id="basic-policy-examples"></a></p>
 <h2>Basic Policy Examples</h2>
 <h3>Example 1: Default Bucket Access</h3>
-<p>Grant read access to all default buckets:</p>
+<p>Grant read access to the core observability tables in the default buckets. This does not cover every <code>default_</code> bucket: buckets that hold other tables, such as <code>security.events</code>, <code>user.events</code> and <code>user.sessions</code>, also need that table's own read permission (for example <code>storage:security.events:read</code>).</p>
 <pre><code>ALLOW storage:buckets:read WHERE storage:bucket-name STARTSWITH &quot;default_&quot;;
 ALLOW storage:events:read, storage:logs:read, storage:metrics:read, 
       storage:entities:read, storage:bizevents:read, storage:spans:read,

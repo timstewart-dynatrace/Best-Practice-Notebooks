@@ -1,6 +1,6 @@
 # IAM-11: Policy Persona Workshop
 
-> **Series:** IAM — IAM Administration | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/18/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -603,7 +603,7 @@ The following diagram shows the end-to-end flow from persona identification thro
 | 1. Identify | Map enterprise roles to Dynatrace personas | This workshop (Goals 1-2) |
 | 2. Audit | Catalog schemas and data requirements | This workshop (Goals 3-5) |
 | 3. Design | Write UI + Data + Config policies per persona | This workshop (Goal 6) |
-| 4. Bind | Assign policies to AD/SCIM groups | Dynatrace UI or IAM API |
+| 4. Bind | Assign policies to AD/SCIM groups | Dynatrace UI or IAM API (parameterized policies: IAM API or Terraform only) |
 | 5. Validate | Run DQL audit queries to verify assignments | IAM-07 queries |
 | 6. Automate | Manage policies as code with Monaco | IAM-10 Monaco YAML |
 | Step 4 bindings (scoped persona) | UI: no boundary; Data (Gen3): Gen3 boundary, storage MATCH and settings IN; Data-Shared: no boundary; Data-Classic (Gen2): Gen2 boundary on environment:management-zone; Config: no boundary | Never two boundaries on one binding |
@@ -688,7 +688,7 @@ Dynatrace ships three predefined fieldsets — two for spans and one for `user.e
 | Fieldset | Contents |
 |----------|----------|
 | `builtin-request-attributes-spans` | Dynamically generated from Request Attributes |
-| `builtin-sensitive-spans` | `client.ip`, `db.connection_string`, `db.query.parameters`, `graphql.document`, every `http.request.header.*`, `request_attribute.*`, `url.full`, `url.query` |
+| `builtin-sensitive-spans` | `client.ip`, `db.connection_string`, `db.query.parameters`, `graphql.document`, every `http.request.header.*`, `request_attribute.*`, `url.full`, `url.query`, and each of these with the prefix `supportability.span_start.` (for example `supportability.span_start.client.ip`) |
 | `builtin-sensitive-user-events-and-sessions` | Sensitive fields in `user.events` and `user.sessions`: `client.ip`, `geo.location.latitude`, `geo.location.longitude`, `user.identifier`, and the deprecated `dt.rum.user_tag` |
 
 The RUM fieldset hides its fields *"from query results unless explicitly allowed"* — grant it explicitly: `ALLOW storage:fieldsets:read WHERE storage:fieldset-name = "builtin-sensitive-user-events-and-sessions";`

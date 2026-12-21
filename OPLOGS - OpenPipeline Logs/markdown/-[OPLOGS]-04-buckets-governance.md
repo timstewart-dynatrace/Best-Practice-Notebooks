@@ -1,6 +1,6 @@
 # OPLOGS-04: Buckets & Data Governance
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/19/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 4 of 8 | **Created:** December 2025 | **Last Updated:** 12/21/2026
 
 ## Strategic Storage Management for OpenPipeline Logs
 This notebook covers Grail bucket architecture, retention policies, routing configuration, access control, and cost optimization strategies.
@@ -44,7 +44,8 @@ fetch logs, from: now() - 24h
 
 ```dql
 // Bucket volume analysis over time
-fetch logs, from: now() - 7d
+// Whole days only: a rolling now() - 7d window gives a partial first day and a partial current day
+fetch logs, from: bin(now(), 24h) - 7d, to: bin(now(), 24h)
 | makeTimeseries {count = count(default: 0)}, by: {dt.system.bucket}, interval: 24h
 | limit 100
 ```

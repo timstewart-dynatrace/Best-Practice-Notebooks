@@ -1,6 +1,6 @@
 # IAM-95 LAB: Terraform IAM Provisioning — Groups, Policies, Boundaries, Bindings
 
-> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/17/2026
+> **Series:** IAM — IAM Administration | **Reference:** 95 — Terraform IAM Provisioning LAB | **Created:** July 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -451,8 +451,8 @@ cat > modules/policy_boundaries/main.tf <<'EOF'
 # ("this may cause unintended unconditional access"; Policy boundaries,
 # docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries).
 #
-# Pair Gen2 boundaries with Gen2 policies and Gen3 boundaries with Gen3
-# policies — conditions from the wrong generation are silently ignored.
+# A boundary may mix Gen2 and Gen3 lines, as this lab's team boundary does;
+# each line applies only to permissions whose service defines that condition.
 # Best practice: one boundary per team with hardcoded scope (the policy stays
 # parameterized; the boundary is the defense-in-depth layer). Max 10 conditions
 # per boundary — create multiple boundaries if you need more.

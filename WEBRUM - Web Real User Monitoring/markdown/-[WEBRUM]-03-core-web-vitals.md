@@ -1,6 +1,6 @@
 # WEBRUM-03: Core Web Vitals
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 3 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 3 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -89,16 +89,17 @@ LCP measures the time from when the user initiates navigation to when the larges
 //   action.name                        -> page.detected_name
 //   LCP / CLS                          -> web_vitals.largest_contentful_paint / web_vitals.cumulative_layout_shift
 //                                        (stable — the fields Dynatrace's own DQL examples use), falling back to
-//                                        the experimental lcp.start_time / cls.value (corrected 10/14/2026)
+//                                        lcp.start_time / cls.value (corrected 10/14/2026)
 //   app.name                           -> frontend.name (stable; an array on user.sessions)
 // UNITS DIFFER BETWEEN THE TWO FAMILIES. web_vitals.largest_contentful_paint is a DURATION, so
 // `/ 1ms` turns it into milliseconds; lcp.start_time is a PLAIN NUMBER already in milliseconds,
 // and dividing it by 1ms yields null. The CWV cells therefore read
 // coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time) and
 // coalesce(web_vitals.cumulative_layout_shift, cls.value), against the 2500/4000 ms and 0.1/0.25 thresholds.
-// Why both: on the validation tenant every user event comes from the synthetic engine, which fills
-// lcp.* / cls.* but not web_vitals.* (0 of 243,494 page summaries in 30 days, 10/14/2026). That
-// is a property of synthetic-monitor data, not a sign that web_vitals.* is rarely populated.
+// Why both: on the validation tenant every user event comes from the synthetic engine, which filled
+// lcp.* / cls.* but not web_vitals.* until early 12/2026 (0 of 243,494 page summaries in 30 days,
+// 10/14/2026). Since SaaS 1.352, browser monitors that use the new JS agent write Core Web Vitals to
+// Grail: web_vitals.* is populated there from 12/03/2026, and the fallback covers the older records.
 // Average LCP across all applications in the last 24 hours
 fetch user.events, from:-24h
 | filter characteristics.has_page_summary == true
@@ -163,7 +164,7 @@ INP measures the time from when a user interacts (click, tap, keypress) to when 
 
 INP lives on page summary events as two fields:
 
-- **`web_vitals.interaction_to_next_paint`** — the INP value itself, a duration (*"The Interaction to Next Paint (INP) value"*). Compare its p75 against Google's 200 ms / 500 ms thresholds.
+- **`web_vitals.interaction_to_next_paint`** — the INP value itself, a duration (*"The responsiveness of the page, measured as the time from an interaction (click, tap or key press) to the next frame painted on screen, reported for the longest interaction observed"*). Compare its p75 against Google's 200 ms / 500 ms thresholds.
 - **`inp.status`** — why a value is or is not present. `below_threshold` means *"INP is not reported because the value is below the threshold of 40 milliseconds"*; `not_reported` means *"INP is not reported because no relevant user interaction happened"*; `reported` means a value was captured.
 
 `reported` therefore does **not** mean "slow": a 60 ms interaction is reported and is Good against Google's 200 ms threshold. Score INP on the numeric value, and count `inp.status` on page summaries only — the field also appears on view summaries and user actions, so counting it across all events counts each page several times.
@@ -177,8 +178,9 @@ INP lives on page summary events as two fields:
 // interaction, `reported` = a value was captured — NOT "slow". Score INP against Google's
 // 200 / 500 ms on the value, and count page summaries only (inp.status also sits on view summaries
 // and user actions, which counted each page about three times).
-// Schema-verified, not execution-verified: on the validation tenant (synthetic-monitor data only)
-// every page summary carries inp.status == "below_threshold", so the numeric INP columns read null there.
+// On the validation tenant (synthetic-monitor data only) every page summary carries
+// inp.status == "below_threshold" with web_vitals.interaction_to_next_paint == 0 (12/21/2026), so
+// inp_measured counts every page there and p75_inp_ms reads 0: no interaction was measured.
 // INP by application — measured coverage, p75 and poor share
 fetch user.events, from:-24h
 | filter characteristics.has_page_summary == true
@@ -200,8 +202,9 @@ fetch user.events, from:-24h
 // interaction, `reported` = a value was captured — NOT "slow". Score INP against Google's
 // 200 / 500 ms on the value, and count page summaries only (inp.status also sits on view summaries
 // and user actions, which counted each page about three times).
-// Schema-verified, not execution-verified: on the validation tenant (synthetic-monitor data only)
-// every page summary carries inp.status == "below_threshold", so the numeric INP columns read null there.
+// On the validation tenant (synthetic-monitor data only) every page summary carries
+// inp.status == "below_threshold" with web_vitals.interaction_to_next_paint == 0 (12/21/2026), so
+// inp_measured counts every page there and p75_inp_ms reads 0: no interaction was measured.
 // INP by page — worst p75 first
 fetch user.events, from:-24h
 | filter characteristics.has_page_summary == true

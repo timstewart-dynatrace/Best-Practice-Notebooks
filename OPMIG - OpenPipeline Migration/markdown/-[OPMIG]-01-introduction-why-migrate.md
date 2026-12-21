@@ -1,6 +1,6 @@
 # OPMIG-01: OpenPipeline Migration Guide: Part 1
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/15/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/21/2026
 
 ## Introduction & Why Migrate from Classic to OpenPipeline
 
@@ -29,7 +29,7 @@
 
 By the end of this notebook, you will:
 
-- ✅ Understand what OpenPipeline is and why it replaces Classic log ingestion
+- ✅ Understand what OpenPipeline is and why it replaces the Classic log pipeline
 - ✅ Learn the key architectural differences between Classic and OpenPipeline
 - ✅ **Understand API endpoint compatibility and migration requirements**
 - ✅ **Know OpenPipeline limits and constraints**

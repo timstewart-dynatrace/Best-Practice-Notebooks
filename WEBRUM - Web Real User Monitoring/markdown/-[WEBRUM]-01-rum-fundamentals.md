@@ -1,6 +1,6 @@
 # WEBRUM-01: Web RUM Fundamentals
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 1 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -271,16 +271,17 @@ Let's explore the most common user actions:
 //   action.name                        -> page.detected_name
 //   LCP / CLS                          -> web_vitals.largest_contentful_paint / web_vitals.cumulative_layout_shift
 //                                        (stable — the fields Dynatrace's own DQL examples use), falling back to
-//                                        the experimental lcp.start_time / cls.value (corrected 10/14/2026)
+//                                        lcp.start_time / cls.value (corrected 10/14/2026)
 //   app.name                           -> frontend.name (stable; an array on user.sessions)
 // UNITS DIFFER BETWEEN THE TWO FAMILIES. web_vitals.largest_contentful_paint is a DURATION, so
 // `/ 1ms` turns it into milliseconds; lcp.start_time is a PLAIN NUMBER already in milliseconds,
 // and dividing it by 1ms yields null. The CWV cells therefore read
 // coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time) and
 // coalesce(web_vitals.cumulative_layout_shift, cls.value), against the 2500/4000 ms and 0.1/0.25 thresholds.
-// Why both: on the validation tenant every user event comes from the synthetic engine, which fills
-// lcp.* / cls.* but not web_vitals.* (0 of 243,494 page summaries in 30 days, 10/14/2026). That
-// is a property of synthetic-monitor data, not a sign that web_vitals.* is rarely populated.
+// Why both: on the validation tenant every user event comes from the synthetic engine, which filled
+// lcp.* / cls.* but not web_vitals.* until early 12/2026 (0 of 243,494 page summaries in 30 days,
+// 10/14/2026). Since SaaS 1.352, browser monitors that use the new JS agent write Core Web Vitals to
+// Grail: web_vitals.* is populated there from 12/03/2026, and the fallback covers the older records.
 // Top 20 user actions by count in the last hour (user-action events only — most user.events
 // records are requests, which carry no user_action.type)
 fetch user.events, from:-1h

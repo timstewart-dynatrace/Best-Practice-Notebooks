@@ -1,6 +1,6 @@
 # IAM-12: API Provisioning & Validation Scripts
 
-> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/17/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 12 of 12 | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -43,7 +43,7 @@ The IAM Account Management API requires an **OAuth2 bearer token** — raw API t
 ### Creating an OAuth Client
 
 1. Go to **Account Management → Identity & Access Management → OAuth clients**
-2. Click **Create client**
+2. Click **Create client**, choose **Client credentials**, and enter a **Subject user email**: an active service user, or a user with the **View and manage users and groups** permission
 3. Grant these scopes:
    - `account-idm-read` — Read groups and users
    - `account-idm-write` — Create/delete groups
@@ -246,9 +246,9 @@ TPL_DATA_NAME="tpl-team-data-reader"
 TPL_DATA_DESC="Parameterized: team-scoped logs and spans; metrics and events environment-wide"
 TPL_DATA_STATEMENT='ALLOW storage:buckets:read; ALLOW storage:logs:read WHERE storage:dt.security_context = "${bindParam:team}"; ALLOW storage:spans:read WHERE storage:dt.security_context = "${bindParam:team}"; ALLOW storage:metrics:read; ALLOW storage:events:read;'
 
-# Admin data policy: unrestricted (no security context filter)
+# Admin data policy: no security context filter (logs, spans, metrics, events)
 ADMIN_DATA_NAME="GLOBAL-Admin-Data"
-ADMIN_DATA_DESC="Admins: unrestricted data access across all buckets and security contexts"
+ADMIN_DATA_DESC="Admins: logs, spans, metrics, events and sensitive fieldsets in every bucket and security context"
 ADMIN_DATA_STATEMENT="ALLOW storage:buckets:read; ALLOW storage:logs:read; ALLOW storage:spans:read; ALLOW storage:metrics:read; ALLOW storage:events:read; ALLOW storage:fieldsets:read;"
 
 # --- Team Bindings -----------------------------------------------------------
@@ -407,7 +407,7 @@ done
 # Templated data policy
 TPL_DATA_UUID=$(ensure_policy "${TPL_DATA_NAME}" "${TPL_DATA_DESC}" "${TPL_DATA_STATEMENT}") || note_failure
 
-# Admin data policy (unrestricted)
+# Admin data policy (no security context filter)
 ADMIN_DATA_UUID=$(ensure_policy "${ADMIN_DATA_NAME}" "${ADMIN_DATA_DESC}" "${ADMIN_DATA_STATEMENT}") || note_failure
 
 echo ""
@@ -439,7 +439,7 @@ for i in $(seq 0 $((PERSONA_COUNT - 1))); do
     "${LABEL}-Config → ${GROUP_NAMES[$i]}" || note_failure
 done
 
-# Bind Admin data policy (unrestricted — last persona is Admin)
+# Bind Admin data policy (no security context filter — last persona is Admin)
 ADMIN_IDX=$((PERSONA_COUNT - 1))
 api_post "/iam/v1/repo/environment/${ENVIRONMENT_ID}/bindings/${ADMIN_DATA_UUID}" \
   "{\"groups\":[\"${GROUP_UUIDS[$ADMIN_IDX]}\"]}" \
@@ -542,7 +542,7 @@ All customizable values live in the **CONFIGURATION** block at the top of the sc
 | `POWER_SCHEMAS` / `SRE_SCHEMAS` | Schema prefixes each persona can write | `("builtin:alerting.profile" ...)` |
 | `CONFIG_POLICIES` | Auto-built from schema arrays (or override directly) | One entry per persona |
 | `TPL_DATA_STATEMENT` | Templated data policy with `${bindParam:team}`. Only the logs and spans lines carry the condition: `storage:metrics:read` and `storage:events:read` are unconditioned, so every bound team reads all metrics and events | `ALLOW storage:logs:read WHERE ...` |
-| `ADMIN_DATA_STATEMENT` | Unrestricted admin data policy | `ALLOW storage:logs:read; ...` |
+| `ADMIN_DATA_STATEMENT` | Admin data policy with no security-context filter (logs, spans, metrics, events) | `ALLOW storage:logs:read; ...` |
 | `TEAMS` | Team names for SRE templated bindings | `("checkout" "payments" "catalog")` |
 | `STANDARD_DEFAULT_TEAM` | Default team for Standard User data binding | `"checkout"` |
 | `POWER_DEFAULT_TEAM` | Default team for Power User data binding | `"checkout"` |
@@ -551,7 +551,7 @@ All customizable values live in the **CONFIGURATION** block at the top of the sc
 
 **Why no DENY statements?** Every policy uses implicit deny — permissions not ALLOWed are denied by default. This keeps the model composable: a user in both StandardUsers and PowerUsers inherits the union of all ALLOWs from both groups without any DENY conflicts. See the Tips and Key Principles section in **IAM-11** for details.
 
-**Why one templated data policy?** Rather than creating separate data policies for Standard, Power, and SRE personas, they all share `tpl-team-data-reader`. The difference is in the **binding** — each group is bound with a different `team` parameter value. Admin uses a separate unrestricted policy because it needs access to all security contexts.
+**Why one templated data policy?** Rather than creating separate data policies for Standard, Power, and SRE personas, they all share `tpl-team-data-reader`. The difference is in the **binding** — each group is bound with a different `team` parameter value. Admin uses a separate policy with no security-context filter, so it reads logs, spans, metrics and events in every security context. It does not grant the other Grail table permissions; add them (for example `storage:bizevents:read`, `storage:system:read`, `storage:user.sessions:read`) if the Admins group must read those tables too.
 
 **Why `storage:buckets:read` in both data policies?** It is *"Required additionally to a table permission"* — without it, `storage:logs:read` and the rest return no records. It takes no `dt.security_context` condition, so it is granted unconditionally and the table permissions carry the team scope.
 
@@ -914,7 +914,7 @@ echo -e "${GREEN}Cleanup complete.${NC}"
 
 These DQL queries let you audit your IAM configuration directly from a Dynatrace Notebook — no shell scripts needed.
 
-> **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* *"To view the **Audit logs** page, you need the `account-company-info` role"*; API access needs an OAuth client with the `account-audit-logs-read` scope as well. The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads and read-only user and group list calls (POST to `…/organizational-levels/…`, which the IAM API documents as *"Get active users from organizational level Required scope: iam:users:read"*) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
+> **Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.** *"Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings"* — *"Administrators can view these logs in Account Management > Settings > Audit log"*, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says *"The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded."* *"To view the **Audit logs** page, you need the **View and manage account and billing information** permission (`account-company-info`)."*; API access needs an OAuth client with the `account-audit-logs-read` scope as well. The query below shows IAM API calls made **through this environment** — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled `/lookups/iam_*` file uploads and read-only user and group list calls (POST to `…/organizational-levels/…`, which the IAM API documents as *"Get active users from organizational level Required scope: iam:users:read"*) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.
 >
 > <sub>**Sources:** [Account Management audit logs (DT docs)](https://docs.dynatrace.com/docs/manage/account-management/audit-logs), [client-iam SDK (Dynatrace Developer)](https://developer.dynatrace.com/develop/sdks/client-iam/).</sub>
 
@@ -946,7 +946,7 @@ fetch dt.system.events, from:-7d
 
 ### Audit: Who Changed Policies Recently?
 
-Policy, group and binding changes are account-level: answer this question from the account audit log (Account Management > Settings > Audit log — requires the `account-company-info` role), which records each change with its previous and current state. The query above complements it by showing which users and automation called the IAM API **through this environment** — look for:
+Policy, group and binding changes are account-level: answer this question from the account audit log (Account Management > Settings > Audit log — requires the **View and manage account and billing information** permission (`account-company-info`)), which records each change with its previous and current state. The query above complements it by showing which users and automation called the IAM API **through this environment** — look for:
 - **POST / PUT / DELETE** calls against `/platform/iam/…` paths from users or clients you do not expect
 - Calls with a non-2xx `event.outcome`, which point at failing provisioning scripts
 

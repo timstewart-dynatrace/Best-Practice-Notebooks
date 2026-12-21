@@ -1,6 +1,6 @@
 # S2D-07: Metric Creation from Logs
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/19/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 7 of 9 | **Created:** January 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -82,7 +82,7 @@ Count the number of log records matching certain criteria.
 
 ```dql
 // Counter metric candidate: Error log count
-// matchesPhrase matches the phrase anywhere in the value: "checkout-service" also matches "legacy-checkout-service"; use == when deployment names overlap
+// matchesPhrase matches the phrase anywhere in the value: "checkout-service" also matches "legacy-checkout-service"; when names overlap use in(k8s.deployment.name, {"checkout-service", "checkout-service-*"}) - OneAgent log values can carry a -* suffix, so a bare == can match nothing
 fetch logs, from:-24h
 | filter status == "ERROR"
 | filter matchesPhrase(k8s.deployment.name, "checkout-service")

@@ -1,6 +1,6 @@
 # WEBRUM-02: SPA Instrumentation
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 2 of 10 | **Created:** March 2026 | **Last Updated:** 12/16/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 2 of 10 | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -145,16 +145,17 @@ Let's query route change actions to validate detection:
 //   action.name                        -> page.detected_name
 //   LCP / CLS                          -> web_vitals.largest_contentful_paint / web_vitals.cumulative_layout_shift
 //                                        (stable — the fields Dynatrace's own DQL examples use), falling back to
-//                                        the experimental lcp.start_time / cls.value (corrected 10/14/2026)
+//                                        lcp.start_time / cls.value (corrected 10/14/2026)
 //   app.name                           -> frontend.name (stable; an array on user.sessions)
 // UNITS DIFFER BETWEEN THE TWO FAMILIES. web_vitals.largest_contentful_paint is a DURATION, so
 // `/ 1ms` turns it into milliseconds; lcp.start_time is a PLAIN NUMBER already in milliseconds,
 // and dividing it by 1ms yields null. The CWV cells therefore read
 // coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time) and
 // coalesce(web_vitals.cumulative_layout_shift, cls.value), against the 2500/4000 ms and 0.1/0.25 thresholds.
-// Why both: on the validation tenant every user event comes from the synthetic engine, which fills
-// lcp.* / cls.* but not web_vitals.* (0 of 243,494 page summaries in 30 days, 10/14/2026). That
-// is a property of synthetic-monitor data, not a sign that web_vitals.* is rarely populated.
+// Why both: on the validation tenant every user event comes from the synthetic engine, which filled
+// lcp.* / cls.* but not web_vitals.* until early 12/2026 (0 of 243,494 page summaries in 30 days,
+// 10/14/2026). Since SaaS 1.352, browser monitors that use the new JS agent write Core Web Vitals to
+// Grail: web_vitals.* is populated there from 12/03/2026, and the fallback covers the older records.
 // Route change actions in the last hour — verify SPA detection is working.
 // Route changes are "soft_navigation" (corrected 10/05/2026); "same_view" is an interaction
 // followed by an XHR or fetch request, the New RUM form of a classic Xhr action.
@@ -476,6 +477,10 @@ When hybrid monitoring is enabled, the Mobile OneAgent SDK sets a **`dtAdk` cook
 > **RUM JavaScript joins mobile-controlled sessions (OneAgent 1.349, published 11/05/2026, staged rollout from 11/09/2026).** RUM JavaScript can now take part in a session that the mobile agent controls, so a WebView's web events and the app's native events can be correlated into one session on the latest Dynatrace. Check that 1.349 has reached both your tenant and the RUM JavaScript your WebView pages load. Until it has, the `dtAdk` correlation described above is the working path.
 >
 > <sub>**Sources:** [What's new in OneAgent 1.349 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-349) — *"The RUM JavaScript now supports sessions controlled by the mobile agent, allowing you to correlate user sessions between your mobile and web app."*; re-read 11/11/2026.</sub>
+>
+> **RUM on Grail for hybrid and WebView apps (Mobile Agent 8.353 with RUM JavaScript 1.353.2, rollout from 12/15/2026).** *"Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView."* Verify both versions have reached your apps before relying on it. Until then, the hybrid setup above remains the working path.
+>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.353 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353) — *"Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView."*; re-read 12/21/2026.</sub>
 
 ### Step 5: Validate the Setup
 

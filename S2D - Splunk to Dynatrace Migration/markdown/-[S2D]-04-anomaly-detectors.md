@@ -1,6 +1,6 @@
 # S2D-04: Alert Migration - Anomaly Detectors
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/18/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 4 of 9 | **Created:** January 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -152,7 +152,7 @@ fetch logs
 | makeTimeseries count = count(), by:{dt.entity.cloud_application}, interval:1m
 ```
 
-`matchesPhrase` matches the phrase as a token anywhere in the value, so `"checkout-service"` also matches `legacy-checkout-service`. Use `==` when deployment names overlap. Cluster and namespace filters use `==` for that reason.
+`matchesPhrase` matches the phrase as a token anywhere in the value, so `"checkout-service"` also matches `legacy-checkout-service`. When deployment names overlap, match the exact value instead, and include the `-*` form. On OneAgent-collected Kubernetes logs, `k8s.deployment.name` can carry a `-*` suffix (the log-ingestion page's example shows `"k8s.deployment.name": "frontend-*"`), so a bare `k8s.deployment.name == "checkout-service"` can match nothing. Use `in(k8s.deployment.name, {"checkout-service", "checkout-service-*"})`. Cluster and namespace filters use `==` because those values carry no suffix.
 
 > **Query cost.** A DQL custom alert runs its query every minute, and a log query is billed per GiB scanned on every run. Dynatrace's log-alerting guidance calls this method *"not typically recommended as the primary alerting strategy"* and marks metrics based on logs as recommended. On a validation tenant (10/23/2026), one hour of `filter status == "ERROR" | makeTimeseries count = count(), interval:1m` over all logs scanned 348 MB. The same per-minute counts from the built-in `dt.log.status_per_entity_count` metric scanned 0 bytes and matched the log query exactly.
 >
@@ -165,7 +165,7 @@ fetch logs
 >
 > **Compare the metric with your logs for each target before you rely on a workload filter.** On that tenant on 11/02/2026, the `hipstershop` namespace had 133,369 metric records in an hour with no `k8s.workload.name` and 33 with one, while its logs carried no `k8s.workload.name` at all. An alert on a filter that matches nothing never fires, and nothing warns you. Confirm the metric exists on your tenant first (`metrics | filter metric.key == "dt.log.status_per_entity_count"`). For a condition it cannot express, extract your own metric at ingest (FAQ-09, OPIPE), and keep the log query only where no metric fits. The thresholds below apply to either form.
 >
-> <sub>**Sources:** [Log alerts (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/alerting-on-logs) — *"Keep in mind that these queries are executed every minute, which can increase license consumption."*; *"This method is not typically recommended as the primary alerting strategy."* [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Query: GiB scanned during DQL query execution"*</sub>
+> <sub>**Sources:** [Log alerts (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/alerting-on-logs) — *"Keep in mind that these queries are executed every minute, which can increase license consumption."*; *"This method is not typically recommended as the primary alerting strategy."* [Log Management & Analytics consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Query: GiB scanned during DQL query execution"* [Log ingestion via OneAgent (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-log-ingestion-via-oa) — *"Find below an example of ingested logs attributes."*</sub>
 
 The cell below is the same log query with `from:-24h`, so you can preview it in a notebook.
 

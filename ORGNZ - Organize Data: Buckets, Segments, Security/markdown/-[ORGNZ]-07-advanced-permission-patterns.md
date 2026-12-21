@@ -1,6 +1,6 @@
 # ORGNZ-07: Advanced Permission Patterns
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/06/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 7 of 10 | **Created:** January 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -259,6 +259,8 @@ When assigned together, the boundary's conditions are added to the permissions t
 | Reusable | Same boundary can be applied to multiple policies |
 | Max 10 restrictions | Create additional boundaries if more are needed |
 
+**A second boundary is not a stricter filter.** *"When more than one boundary applies to a policy, then effective statements are calculated for each boundary separately"*, and *"In certain configurations this may cause unintended unconditional access."* In the page's own example, a host-name boundary and a security-context boundary on one policy leave `storage:entities:read` unconditional, because the host-name boundary has no condition that applies to it. Check the effective access on a test group after you add a boundary.
+
 ### Creating Boundaries
 
 1. Go to **Account Management** > **Identity & access management** > **Policy management**
@@ -277,7 +279,7 @@ storage:azure.subscription = "eu-subscription-id"
 
 This boundary can then be applied alongside any policy (logs access, metrics access, etc.). Each line restricts only the permissions it applies to, so confirm the effective access on a test group.
 
-> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — all quotes in this section, read 10/14/2026.</sub>
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries) — all quotes in this section, read 10/14/2026; the two multi-boundary quotes re-read 12/21/2026.</sub>
 
 > **Tip:** Use boundaries when you have the same set of conditions (e.g., "production only" or "EU region only") that need to apply to multiple policies. This avoids duplicating conditions across every policy definition.
 

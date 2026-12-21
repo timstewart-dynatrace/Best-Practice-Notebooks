@@ -1,6 +1,6 @@
 # ORGNZ-04: Permissions in Grail Overview
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/13/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -127,7 +127,7 @@ IAM policies support several operators for conditions:
 ## Basic Policy Examples
 ### Example 1: Default Bucket Access
 
-Grant read access to all default buckets:
+Grant read access to the core observability tables in the default buckets. This does not cover every `default_` bucket: buckets that hold other tables, such as `security.events`, `user.events` and `user.sessions`, also need that table's own read permission (for example `storage:security.events:read`).
 
 ```
 ALLOW storage:buckets:read WHERE storage:bucket-name STARTSWITH "default_";

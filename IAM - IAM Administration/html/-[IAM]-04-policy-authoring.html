@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-04: Policy Authoring and Management</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Mastering Dynatrace Policy Syntax</h2>
 <p>Policies are the heart of Dynatrace Gen3 IAM. They define what actions users can perform. This notebook provides a comprehensive guide to policy authoring, from basic syntax to advanced patterns.</p>
@@ -324,7 +324,7 @@ ALLOW storage:user.sessions:read WHERE storage:frontend.name MATCH (&quot;checko
 <tbody>
 <tr>
 <td><code>ALLOW storage:*:read</code></td>
-<td><code>ALLOW storage:logs:read, storage:spans:read, storage:metrics:read, storage:events:read, storage:bizevents:read, storage:entities:read, storage:system:read, storage:buckets:read;</code></td>
+<td><code>ALLOW storage:logs:read, storage:spans:read, storage:metrics:read, storage:events:read, storage:bizevents:read, storage:entities:read, storage:system:read, storage:security.events:read, storage:smartscape:read, storage:buckets:read;</code></td>
 </tr>
 <tr>
 <td><code>ALLOW storage:logs:*</code></td>
@@ -923,7 +923,8 @@ Other common needs (not drawn in the diagram):
 <pre><code class="language-text">// Read all data, no write access (wildcards are not supported — enumerate)
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
       storage:events:read, storage:bizevents:read, storage:entities:read,
-      storage:system:read, storage:buckets:read;
+      storage:system:read, storage:security.events:read, storage:smartscape:read,
+      storage:buckets:read;
 ALLOW document:documents:read;
 ALLOW state:app-states:read, state:user-app-states:read;
 ALLOW settings:objects:read, settings:schemas:read;
@@ -1059,7 +1060,8 @@ ALLOW settings:objects:read;
 <pre><code class="language-text">// Read everything, write nothing (enumerated — wildcards are not supported)
 ALLOW storage:logs:read, storage:spans:read, storage:metrics:read,
       storage:events:read, storage:bizevents:read, storage:entities:read,
-      storage:system:read, storage:buckets:read;
+      storage:system:read, storage:security.events:read, storage:smartscape:read,
+      storage:buckets:read;
 ALLOW settings:objects:read, settings:schemas:read;
 ALLOW document:documents:read, document:direct-shares:read, document:environment-shares:read;
 ALLOW state:app-states:read, state:user-app-states:read;

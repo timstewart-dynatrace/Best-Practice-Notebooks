@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-95 LAB: Terraform IAM Provisioning — Groups, Policies, Boundaries, Bindings</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 95 — Terraform IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 95 — Terraform IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab: provision a complete persona + team IAM model with <strong>Terraform</strong>. The lab is <strong>self-contained</strong> — Step 1 gives you every module and the composition that wires them, so there is nothing to clone. Commands and outputs were verified live against the Account Management API on 07/16/2026. The current revision (10/14/2026) was checked with <code>terraform validate</code> and <code>terraform plan -refresh=false</code> only, so its apply and destroy counts are expected, not observed. The HCL is schema-verified against <code>dynatrace-oss/dynatrace</code> v1.100.0.</p>
@@ -641,8 +641,8 @@ EOF
 # (&quot;this may cause unintended unconditional access&quot;; Policy boundaries,
 # docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-boundaries).
 #
-# Pair Gen2 boundaries with Gen2 policies and Gen3 boundaries with Gen3
-# policies — conditions from the wrong generation are silently ignored.
+# A boundary may mix Gen2 and Gen3 lines, as this lab's team boundary does;
+# each line applies only to permissions whose service defines that condition.
 # Best practice: one boundary per team with hardcoded scope (the policy stays
 # parameterized; the boundary is the defense-in-depth layer). Max 10 conditions
 # per boundary — create multiple boundaries if you need more.

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the MOBL series (notebooks 01 through 12) into a single reference. Each best practice gives a concrete setting or value to start from, its priority level, and which category it belongs to; adjust it to your environment. Use this as a checklist when instrumenting, configuring, and operating Dynatrace native mobile monitoring.</p>
@@ -275,7 +275,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>9</td>
 <td>For Flutter: use the downloaded <code>dynatrace.config.yaml</code> at project root</td>
-<td>Apply it with <code>dart run dynatrace_flutter_plugin</code>, and start with <code>Dynatrace().start(MyApp())</code>; user opt-in mode is on by default — apply privacy options from your consent flow (MOBL-04, MOBL-09)</td>
+<td>Apply it with <code>dart run dynatrace_flutter_plugin</code>, and start with <code>Dynatrace().start(MyApp())</code>; user opt-in mode is off by default — if your app needs consent, turn it on and apply privacy options from your consent flow (MOBL-04, MOBL-09)</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-04</td>
 </tr>
@@ -296,7 +296,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends">enable-rum-for-android-frontends (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends">enable-rum-for-ios-frontends (DT docs)</a> (row 0) — <em>&quot;Under Enablement and cost control , turn on RUM .&quot;</em>, <em>&quot;user actions require OneAgent for iOS version 8.343+&quot;</em>; <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a> (row 9) — <em>&quot;By default, the user opt-in mode is activated in the configuration.&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/dynatrace-auto-instrumentation-for-ios">dynatrace-auto-instrumentation-for-ios (DT docs)</a> (row 3) — <em>&quot;CocoaPods is deprecated. The CocoaPods Specs repository is read-only as of December 2026, so Dynatrace no longer publishes new versions of OneAgent for iOS to CocoaPods, including hotfixes and critical updates.&quot;</em>, <em>&quot;If your app still uses CocoaPods, migrate to Swift Package Manager&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/android/id-01-initial-setup/enable-rum-for-android-frontends">enable-rum-for-android-frontends (DT docs)</a> and <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup/enable-rum-for-ios-frontends">enable-rum-for-ios-frontends (DT docs)</a> (row 0) — <em>&quot;Under Enablement and cost control , turn on RUM .&quot;</em>, <em>&quot;user actions require OneAgent for iOS version 8.343+&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/flutter/04-privacy-and-data-collection">04-privacy-and-data-collection (DT docs)</a> (row 9) — <em>&quot;User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent.&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/dynatrace-auto-instrumentation-for-ios">dynatrace-auto-instrumentation-for-ios (DT docs)</a> (row 3) — <em>&quot;CocoaPods is deprecated. The CocoaPods Specs repository is read-only as of December 2026, so Dynatrace no longer publishes new versions of OneAgent for iOS to CocoaPods, including hotfixes and critical updates.&quot;</em>, <em>&quot;If your app still uses CocoaPods, migrate to Swift Package Manager&quot;</em></sub></p>
 </blockquote>
 <p><a id="crash-reporting-symbolication"></a></p>
 <h2>2. Crash Reporting &amp; Symbolication</h2>

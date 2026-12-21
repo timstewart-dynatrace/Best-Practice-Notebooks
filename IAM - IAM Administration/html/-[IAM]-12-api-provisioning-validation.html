@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-12: API Provisioning &amp; Validation Scripts</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook collects the shell scripts and DQL queries needed to <strong>provision</strong>, <strong>validate</strong>, and <strong>troubleshoot</strong> a persona-based IAM model via the Dynatrace Account Management API.</p>
@@ -205,7 +205,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <h3>Creating an OAuth Client</h3>
 <ol>
 <li>Go to <strong>Account Management → Identity &amp; Access Management → OAuth clients</strong></li>
-<li>Click <strong>Create client</strong></li>
+<li>Click <strong>Create client</strong>, choose <strong>Client credentials</strong>, and enter a <strong>Subject user email</strong>: an active service user, or a user with the <strong>View and manage users and groups</strong> permission</li>
 <li>Grant these scopes:
 <ul>
 <li><code>account-idm-read</code> — Read groups and users</li>
@@ -464,9 +464,9 @@ TPL_DATA_NAME=&quot;tpl-team-data-reader&quot;
 TPL_DATA_DESC=&quot;Parameterized: team-scoped logs and spans; metrics and events environment-wide&quot;
 TPL_DATA_STATEMENT='ALLOW storage:buckets:read; ALLOW storage:logs:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;; ALLOW storage:spans:read WHERE storage:dt.security_context = &quot;${bindParam:team}&quot;; ALLOW storage:metrics:read; ALLOW storage:events:read;'
 
-# Admin data policy: unrestricted (no security context filter)
+# Admin data policy: no security context filter (logs, spans, metrics, events)
 ADMIN_DATA_NAME=&quot;GLOBAL-Admin-Data&quot;
-ADMIN_DATA_DESC=&quot;Admins: unrestricted data access across all buckets and security contexts&quot;
+ADMIN_DATA_DESC=&quot;Admins: logs, spans, metrics, events and sensitive fieldsets in every bucket and security context&quot;
 ADMIN_DATA_STATEMENT=&quot;ALLOW storage:buckets:read; ALLOW storage:logs:read; ALLOW storage:spans:read; ALLOW storage:metrics:read; ALLOW storage:events:read; ALLOW storage:fieldsets:read;&quot;
 
 # --- Team Bindings -----------------------------------------------------------
@@ -625,7 +625,7 @@ done
 # Templated data policy
 TPL_DATA_UUID=$(ensure_policy &quot;${TPL_DATA_NAME}&quot; &quot;${TPL_DATA_DESC}&quot; &quot;${TPL_DATA_STATEMENT}&quot;) || note_failure
 
-# Admin data policy (unrestricted)
+# Admin data policy (no security context filter)
 ADMIN_DATA_UUID=$(ensure_policy &quot;${ADMIN_DATA_NAME}&quot; &quot;${ADMIN_DATA_DESC}&quot; &quot;${ADMIN_DATA_STATEMENT}&quot;) || note_failure
 
 echo &quot;&quot;
@@ -657,7 +657,7 @@ for i in $(seq 0 $((PERSONA_COUNT - 1))); do
     &quot;${LABEL}-Config → ${GROUP_NAMES[$i]}&quot; || note_failure
 done
 
-# Bind Admin data policy (unrestricted — last persona is Admin)
+# Bind Admin data policy (no security context filter — last persona is Admin)
 ADMIN_IDX=$((PERSONA_COUNT - 1))
 api_post &quot;/iam/v1/repo/environment/${ENVIRONMENT_ID}/bindings/${ADMIN_DATA_UUID}&quot; \
   &quot;{\&quot;groups\&quot;:[\&quot;${GROUP_UUIDS[$ADMIN_IDX]}\&quot;]}&quot; \
@@ -817,7 +817,7 @@ echo &quot;&quot;
 </tr>
 <tr>
 <td><code>ADMIN_DATA_STATEMENT</code></td>
-<td>Unrestricted admin data policy</td>
+<td>Admin data policy with no security-context filter (logs, spans, metrics, events)</td>
 <td><code>ALLOW storage:logs:read; ...</code></td>
 </tr>
 <tr>
@@ -839,7 +839,7 @@ echo &quot;&quot;
 </table>
 <h3>Script Design Notes</h3>
 <p><strong>Why no DENY statements?</strong> Every policy uses implicit deny — permissions not ALLOWed are denied by default. This keeps the model composable: a user in both StandardUsers and PowerUsers inherits the union of all ALLOWs from both groups without any DENY conflicts. See the Tips and Key Principles section in <strong>IAM-11</strong> for details.</p>
-<p><strong>Why one templated data policy?</strong> Rather than creating separate data policies for Standard, Power, and SRE personas, they all share <code>tpl-team-data-reader</code>. The difference is in the <strong>binding</strong> — each group is bound with a different <code>team</code> parameter value. Admin uses a separate unrestricted policy because it needs access to all security contexts.</p>
+<p><strong>Why one templated data policy?</strong> Rather than creating separate data policies for Standard, Power, and SRE personas, they all share <code>tpl-team-data-reader</code>. The difference is in the <strong>binding</strong> — each group is bound with a different <code>team</code> parameter value. Admin uses a separate policy with no security-context filter, so it reads logs, spans, metrics and events in every security context. It does not grant the other Grail table permissions; add them (for example <code>storage:bizevents:read</code>, <code>storage:system:read</code>, <code>storage:user.sessions:read</code>) if the Admins group must read those tables too.</p>
 <p><strong>Why <code>storage:buckets:read</code> in both data policies?</strong> It is <em>&quot;Required additionally to a table permission&quot;</em> — without it, <code>storage:logs:read</code> and the rest return no records. It takes no <code>dt.security_context</code> condition, so it is granted unconditionally and the table permissions carry the team scope.</p>
 <p><strong>Why the viewer role is unbounded here.</strong> Every UI policy grants <code>environment:roles:viewer</code> with no boundary, so classic entity views are environment-wide for all four personas — the script scopes Grail data only. For a persona that must also be management-zone scoped, follow <strong>IAM-11</strong> <em>Writing Policies</em>: take the viewer role out of that persona's <code>UI_POLICIES</code> entry and grant it only in a separate policy bound with a management-zone boundary. Leaving it in the UI policy as well would give the role environment-wide and undo the boundary.</p>
 <p><strong>Re-running is safe.</strong> The script looks up groups and policies by name before creating them and reuses any that exist, so a second run does not fail on <em>&quot;Duplicate entry&quot;</em>. A binding that already exists returns HTTP 400 <em>&quot;Policy binding cannot be created, such binding already exists&quot;</em>, which the script reports as converged. Real failures are counted and the script exits 1 at the end. A reused policy keeps its existing statement — edit it in place (or delete it) when you change a statement here.</p>
@@ -1190,7 +1190,7 @@ echo -e &quot;${GREEN}Cleanup complete.${NC}&quot;
 <h2>5. DQL Validation Queries</h2>
 <p>These DQL queries let you audit your IAM configuration directly from a Dynatrace Notebook — no shell scripts needed.</p>
 <blockquote>
-<p><strong>Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.</strong> <em>&quot;Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings&quot;</em> — <em>&quot;Administrators can view these logs in Account Management &gt; Settings &gt; Audit log&quot;</em>, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says <em>&quot;The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded.&quot;</em> <em>&quot;To view the <strong>Audit logs</strong> page, you need the <code>account-company-info</code> role&quot;</em>; API access needs an OAuth client with the <code>account-audit-logs-read</code> scope as well. The query below shows IAM API calls made <strong>through this environment</strong> — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled <code>/lookups/iam_*</code> file uploads and read-only user and group list calls (POST to <code>…/organizational-levels/…</code>, which the IAM API documents as <em>&quot;Get active users from organizational level Required scope: iam:users:read&quot;</em>) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.</p>
+<p><strong>Group, policy, boundary and binding changes are account-level, and this environment's audit events are not their change log.</strong> <em>&quot;Dynatrace provides audit logs of changes to your account-level identity and access (IAM) management settings&quot;</em> — <em>&quot;Administrators can view these logs in Account Management &gt; Settings &gt; Audit log&quot;</em>, where they are kept for up to ten years (also queryable through the Account Audits API). The same page says <em>&quot;The Account Management audit log doesn't yet cover every account-level change. Some IAM configuration and login events aren't recorded.&quot;</em> <em>&quot;To view the <strong>Audit logs</strong> page, you need the <strong>View and manage account and billing information</strong> permission (<code>account-company-info</code>).&quot;</em>; API access needs an OAuth client with the <code>account-audit-logs-read</code> scope as well. The query below shows IAM API calls made <strong>through this environment</strong> — useful for spotting automation, not a change log. These events show IAM API calls made through this environment, including environment-level policy-binding changes; scheduled <code>/lookups/iam_*</code> file uploads and read-only user and group list calls (POST to <code>…/organizational-levels/…</code>, which the IAM API documents as <em>&quot;Get active users from organizational level Required scope: iam:users:read&quot;</em>) are excluded by the query. Account-level group and policy changes are recorded in the account audit log.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/account-management/audit-logs">Account Management audit logs (DT docs)</a>, <a href="https://developer.dynatrace.com/develop/sdks/client-iam/">client-iam SDK (Dynatrace Developer)</a>.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// IAM API activity in this environment (last 7 days)
@@ -1218,7 +1218,7 @@ fetch dt.system.events, from:-7d
 | limit 25
 </code></pre>
 <h3>Audit: Who Changed Policies Recently?</h3>
-<p>Policy, group and binding changes are account-level: answer this question from the account audit log (Account Management &gt; Settings &gt; Audit log — requires the <code>account-company-info</code> role), which records each change with its previous and current state. The query above complements it by showing which users and automation called the IAM API <strong>through this environment</strong> — look for:</p>
+<p>Policy, group and binding changes are account-level: answer this question from the account audit log (Account Management &gt; Settings &gt; Audit log — requires the <strong>View and manage account and billing information</strong> permission (<code>account-company-info</code>)), which records each change with its previous and current state. The query above complements it by showing which users and automation called the IAM API <strong>through this environment</strong> — look for:</p>
 <ul>
 <li><strong>POST / PUT / DELETE</strong> calls against <code>/platform/iam/…</code> paths from users or clients you do not expect</li>
 <li>Calls with a non-2xx <code>event.outcome</code>, which point at failing provisioning scripts</li>

@@ -1,6 +1,6 @@
 # IAM-06: User Lifecycle and Provisioning
 
-> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 6 of 12 | **Created:** January 2026 | **Last Updated:** 12/21/2026
 
 ## Automating User Management at Scale
 Manual user management doesn't scale. This notebook covers user lifecycle automation including SCIM provisioning, JIT access, service accounts, token management, and inviting external users from other domains.
@@ -311,13 +311,15 @@ Non-human identities require special handling.
 
 ### Creating OAuth Clients
 
-1. Account Management → OAuth clients
-2. Create new client
-3. Configure:
+1. Account Management → **Identity & access management** → **OAuth clients** → **Create client**
+2. Configure:
    - Name and description
    - Grant type (client credentials)
+   - **Subject user email**: an active service user, or a user with the **View and manage users and groups** permission
    - Scopes (permissions)
-4. Save client ID and secret securely
+3. Save client ID and secret securely
+
+> <sub>**Sources:** [OAuth clients (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/oauth-clients) — *"For Client credentials only: provide the Subject user email"*; *"This needs to be an active user, and either a service user or any user with the View and manage users and groups permission."*</sub>
 
 ### OAuth Client Best Practices
 
@@ -566,7 +568,7 @@ The Account Management API supports programmatic user invitation:
 | **Token creation** | External users with appropriate permissions can create API tokens — monitor via audit logs |
 | **Offboarding** | External users must be explicitly removed; they are not deactivated by your corporate IdP offboarding flow |
 | **Regular access reviews** | Review external user access quarterly (or more frequently for privileged access) |
-| **Fallback admin** | Keep a non-federated user (an email address on a domain that is not federated to your IdP) with Account manager permissions as the break-glass account, so an IdP or federation problem cannot lock you out |
+| **Fallback admin** | Keep a non-federated user (an email address on a domain that is not federated to your IdP) with the **View and manage users and groups** permission as the break-glass account, so an IdP or federation problem cannot lock you out |
 
 ### External User Offboarding Checklist
 
@@ -630,7 +632,7 @@ In this notebook, you learned:
 - [Add a user to groups (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/user-management-api/post-user-groups) — *"Adds a user to groups. Any existing group membership remains unaffected."*
 - [Remove a user from groups (DT docs)](https://docs.dynatrace.com/docs/dynatrace-api/account-management-api/user-management-api/delete-user-groups)
 - [Token concepts (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/access-tokens-and-oauth-clients/token-concepts) — the IAM token types table lists *"Expiry configurable?"* as *"No"* for OAuth tokens
-- [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*; break-glass: *"we recommend that you invite a non-federated user to the environment with Account manager permissions"*; *"enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)"*
+- [SAML (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml) — *"Configuring multi-factor authentication (MFA) is not supported by Dynatrace."*; break-glass: *"we recommend that you invite a non-federated user to the environment with the View and manage users and groups permission and use that as your Break Glass account"*; *"enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)"*
 
 ---
 

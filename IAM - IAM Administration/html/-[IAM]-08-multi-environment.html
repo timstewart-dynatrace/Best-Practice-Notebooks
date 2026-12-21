@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-08: Multi-Environment IAM</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Scaling IAM Across Multiple Environments</h2>
 <p>Enterprise organizations typically have multiple Dynatrace environments (development, staging, production). This notebook covers strategies for managing IAM consistently across environments while maintaining security boundaries.</p>
@@ -646,7 +646,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li>
 <p><strong>Assign minimal necessary permissions</strong></p>
 <ul>
-<li>Dynatrace recommends Account manager permissions for this account, so it can repair federation and group settings while the IdP is unavailable</li>
+<li>Dynatrace recommends the <strong>View and manage users and groups</strong> permission for this account, so it can repair federation and group settings while the IdP is unavailable</li>
 <li>Add environment access (for example the Admin User default policy) only if your emergency procedures need it</li>
 </ul>
 </li>
@@ -975,7 +975,7 @@ fetch dt.system.events, from:-90d
 <li><a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs">Dynatrace Terraform Provider</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/iam-policy-mgt">Manage IAM policies (DT docs)</a></li>
 <li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <code>storage:buckets:read</code>: <em>&quot;Required additionally to a table permission.&quot;</em></li>
-<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Configuring multi-factor authentication (MFA) is not supported by Dynatrace.&quot;</em>; for emergency access, <em>&quot;we recommend that you invite a non-federated user to the environment with Account manager permissions&quot;</em>; <em>&quot;enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)&quot;</em></li>
+<li><a href="https://docs.dynatrace.com/docs/manage/identity-access-management/user-and-group-management/access-saml">SAML (DT docs)</a> — <em>&quot;Configuring multi-factor authentication (MFA) is not supported by Dynatrace.&quot;</em>; for emergency access, <em>&quot;we recommend that you invite a non-federated user to the environment with the View and manage users and groups permission and use that as your Break Glass account&quot;</em>; <em>&quot;enter a non-federated email address (an email address with a different domain from the one for which you are setting up SAML)&quot;</em></li>
 </ul>
 <hr />
 <p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>

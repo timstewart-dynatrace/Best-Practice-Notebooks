@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-01: OpenPipeline Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 1 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Understanding the Unified Data Ingestion Framework</h2>
 <p>This notebook introduces OpenPipeline, Dynatrace's unified data processing framework for logs, traces, metrics, and events.</p>
@@ -183,7 +183,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p><a id="what-is-openpipeline"></a></p>
 <h2>1. What is OpenPipeline?</h2>
-<p><strong>OpenPipeline</strong> is Dynatrace's unified data ingestion and processing framework that replaces classic log ingestion. It provides:</p>
+<p><strong>OpenPipeline</strong> is Dynatrace's unified data ingestion and processing framework that replaces the classic log processing pipeline. It provides:</p>
 <ul>
 <li><strong>Unified Processing</strong>: Single framework for logs, metrics, traces, and business events</li>
 <li><strong>Real-time Transformation</strong>: Parse, enrich, mask, and route data at ingestion</li>
@@ -406,7 +406,8 @@ fetch logs, from: now() - 24h
 | sort log_count desc
 </code></pre>
 <pre><code class="language-dql">// Logs per hour by source (trend analysis)
-fetch logs, from: now() - 24h
+// Whole hours only: a rolling now() - 24h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 24h, to: bin(now(), 1h)
 | makeTimeseries {log_count = count(default: 0)}, by: {dt.openpipeline.source}, interval: 1h
 </code></pre>
 <p><a id="pipeline-stages-overview"></a></p>
@@ -533,7 +534,7 @@ fetch logs, from: now() - 1h
 <hr />
 <p><a id="next-steps"></a></p>
 <h2>➡️ Next Steps</h2>
-<p>Continue to <strong>OPLOGS-02: Migration to OpenPipeline</strong> to learn how to migrate from classic log ingestion to OpenPipeline.</p>
+<p>Continue to <strong>OPLOGS-02: Migration to OpenPipeline</strong> to learn how to migrate from the classic log pipeline to OpenPipeline.</p>
 <hr />
 <p><a id="references"></a></p>
 <h2>📚 References</h2>

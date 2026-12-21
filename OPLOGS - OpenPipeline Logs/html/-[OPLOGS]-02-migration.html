@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-02: Migration to OpenPipeline</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Planning and Executing Your Log Migration</h2>
 <p>This notebook guides you through assessing your current log environment and planning migration to OpenPipeline.</p>
@@ -193,7 +193,8 @@ fetch logs, from: now() - 24h
 | limit 20
 </code></pre>
 <pre><code class="language-dql">// Assessment Query 2: Log volume by hour (capacity planning)
-fetch logs, from: now() - 24h
+// Whole hours only: a rolling now() - 24h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 24h, to: bin(now(), 1h)
 | makeTimeseries {log_count = count(default: 0)}, interval: 1h
 </code></pre>
 <pre><code class="language-dql">// Assessment Query 3: Log level distribution
@@ -378,7 +379,8 @@ fetch logs, from: now() - 1h
 | fieldsAdd openpipeline_pct = round((toDouble(total - classic) / toDouble(total)) * 100, decimals: 1)
 </code></pre>
 <pre><code class="language-dql">// Validation Query 2: Check log volume consistency (compare hours)
-fetch logs, from: now() - 4h
+// Whole hours only: a rolling now() - 4h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 4h, to: bin(now(), 1h)
 | makeTimeseries {log_count = count(default: 0)}, by: {dt.openpipeline.source}, interval: 1h
 </code></pre>
 <pre><code class="language-dql">// Validation Query 3: Verify entity context is preserved

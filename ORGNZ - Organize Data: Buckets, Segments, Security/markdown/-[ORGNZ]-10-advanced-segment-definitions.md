@@ -1,6 +1,6 @@
 # ORGNZ-10: Advanced Segment Definitions
 
-> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 10 of 10 | **Created:** February 2026 | **Last Updated:** 12/15/2026
+> **Series:** ORGNZ — Organize Data: Buckets, Segments, Security | **Notebook:** 10 of 10 | **Created:** February 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -541,7 +541,7 @@ The segment docs say segments filter data *"across apps"*. Dynatrace documents c
 | Symptom | Likely Cause | Fix |
 |---------|-------------|-----|
 | Empty variable dropdown | Most likely a custom policy missing `app-engine:apps:run` on `dynatrace.segments.management` (§4); otherwise, missing read permissions for the data the variable DQL queries | Grant `app-engine:apps:run` on `dynatrace.segments.management` (the default policies include it), and `storage:entities:read` (and `storage:<table>:read` for any other data object the variable DQL reads) |
-| Segment shows no data | Filter field not enriched on signal data | Verify enrichment with audit queries from Section 3 |
+| Segment shows no data | Filter field not enriched on signal data | Verify enrichment with the *Enrichment Coverage Audit* below |
 | Segment filters entities but not logs | An `Entities` include doesn't apply to signals | Use a `Data (all types)` include, which applies to signals and nodes |
 | Unexpected data included | OR logic combining values | Review filter condition logic within the include |
 | Segment missing in app | Segment set to unlisted and not shared | Share segment or set visibility to public |

@@ -1,6 +1,6 @@
 # OPLOGS-08: Security & Data Protection
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/19/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 8 of 8 | **Created:** December 2025 | **Last Updated:** 12/21/2026
 
 ## Sensitive Data Discovery, Masking, and Compliance
 This notebook covers sensitive data discovery, OpenPipeline masking configuration, security event monitoring, and compliance reporting.
@@ -158,7 +158,7 @@ Place masking processors first, so sensitive data is redacted before parsing, ex
 | ssn: 123-45-6789 | SSN pattern → [SSN-MASKED] | ssn: [SSN-MASKED] |
 | ip: 192.168.1.100 | bounded IPADDR → xxx.xxx.xxx.xxx | ip: xxx.xxx.xxx.xxx |
 
-Key benefits: masked at ingest · before any copy · before storage · never stored unmasked.
+Key benefits: masked at ingest · before any copy · before storage · while the masking processor stays active (verify with the leak check below).
 -->
 
 ### Masking Options
@@ -193,7 +193,7 @@ fieldsAdd content = replacePattern(content, "[A-Za-z0-9._%+-]+ '@' [A-Za-z0-9-]+
 >
 > Bound `IPADDR` too: unbounded, it rewrites part of an ARN at ingest (`arn:aws:lambda:us-east-1::runtime` → `us-east-xxx.xxx.xxx.xxxruntime`, `arn:aws:iam::123456789012` → `iamxxx.xxx.xxx.xxx56789012`). The bound leaves `:` out of the lookbehind so `ip:10.1.2.3` is still masked. IPv4-shaped versions such as `rv:1.9.2.20` and `Chrome/133.0.0.0` are still masked, the safe direction (verified with `data record`, 12/15/2026).
 >
-> <sub>**Sources:** [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data) — *"You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions."*, [ENUM (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-enum) — *"Matches string values case-insensitively, so `error`, `Error`, and `ERROR` all match the same enum key."*</sub>
+> <sub>**Sources:** [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples#mask-data) — *"You can mask parts of an attribute by leveraging replacePattern in combination with other DQL functions."*, [ENUM (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-enum) — *"Matches string values case-insensitively, so `error`, `Error`, and `ERROR` all match the same enum key."*</sub>
 
 **Check that the processor stays active.** *"OpenPipeline automatically disables DQL processors that are too complex,"* and the docs advise: *"Avoid lookahead, lookbehind, optional markers (`?`), and large alternative groups."* The statements above use lookbehind (`replacePattern` has no back-references, so a lookbehind keeps the key name), lookahead bounds and, for the key list, a large alternative group. After you deploy the processor, run the leak check below on newly ingested data. A non-zero count means records are reaching storage unmasked, whatever the cause.
 
@@ -265,8 +265,8 @@ fetch logs, from: now() - 1h
         OR contains(content, "auth", caseSensitive: false)
         OR contains(content, "signin", caseSensitive: false)
         OR contains(content, "logout", caseSensitive: false)
-// Group on a normalized signature (UUIDs, then digits collapsed); the raw prefix starts with a timestamp
-| fieldsAdd msg_sig = substring(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "[0-9]+", replacement: "#"), from: 0, to: 100)
+// Group on a normalized signature (UUIDs, IP addresses, then digits collapsed); the raw prefix starts with a timestamp
+| fieldsAdd msg_sig = substring(replacePattern(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "IPADDR", replacement: "<ip>"), "[0-9]+", replacement: "#"), from: 0, to: 100)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count(), sample = takeAny(substring(content, from: 0, to: 100))}, by: {msg_sig, k8s.namespace.name}
 | sort count desc
@@ -323,8 +323,8 @@ fetch logs, from: now() - 24h
 | filter contains(content, "user") 
         OR contains(content, "admin")
         OR contains(content, "config")
-// Group on a normalized signature (UUIDs, then digits collapsed); the raw prefix starts with a timestamp
-| fieldsAdd msg_sig = substring(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "[0-9]+", replacement: "#"), from: 0, to: 100)
+// Group on a normalized signature (UUIDs, IP addresses, then digits collapsed); the raw prefix starts with a timestamp
+| fieldsAdd msg_sig = substring(replacePattern(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "IPADDR", replacement: "<ip>"), "[0-9]+", replacement: "#"), from: 0, to: 100)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {
     count = count(),
@@ -345,8 +345,8 @@ fetch logs, from: now() - 24h
 | filter contains(content, "change")
         OR contains(content, "update")
         OR contains(content, "reload")
-// Group on a normalized signature (UUIDs, then digits collapsed); the raw prefix starts with a timestamp
-| fieldsAdd msg_sig = substring(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "[0-9]+", replacement: "#"), from: 0, to: 120)
+// Group on a normalized signature (UUIDs, IP addresses, then digits collapsed); the raw prefix starts with a timestamp
+| fieldsAdd msg_sig = substring(replacePattern(replacePattern(replacePattern(content, "[0-9a-fA-F]{8} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{4} '-' [0-9a-fA-F]{12}", replacement: "<id>"), "IPADDR", replacement: "<ip>"), "[0-9]+", replacement: "#"), from: 0, to: 120)
 | fieldsAdd k8s.namespace.name = coalesce(k8s.namespace.name, "(no namespace)")
 | summarize {count = count(), sample = takeAny(substring(content, from: 0, to: 120))}, by: {msg_sig, k8s.namespace.name}
 | sort count desc
@@ -475,7 +475,7 @@ OpenPipeline processes more than logs. To extend these concepts to spans, metric
 
 <a id="references"></a>
 ## 📚 References
-- [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/use-cases/processing-examples#op-mask-data)
+- [OpenPipeline processing examples (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/processing-examples#mask-data)
 - [Set up Grail permissions for logs (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/logs/lma-security-context)
 - [Data privacy and security (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security)
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-05: Bucket-Level Access Control</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/06/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Bucket-level access control provides a straightforward way to isolate data by team, application, or business unit. By granting permissions to specific buckets, you can ensure teams only access data relevant to their responsibilities.</p>
@@ -318,7 +318,7 @@ team_payments_logs
 </tr>
 </tbody>
 </table>
-<p>Match on a field your logs actually carry. <code>service.name</code> is an OpenTelemetry resource attribute: on the validation tenant (10/12/2026) it was set on 7,521 of 784,813 logs in an hour (about 1%), against 765,062 (97%) for <code>k8s.namespace.name</code>. A matcher on <code>service.name</code> would leave most checkout logs in the default bucket, and nothing would error. Run the field-coverage check in <strong>ORGNZ-10 § 3</strong> before choosing.</p>
+<p>Match on a field your logs actually carry. <code>service.name</code> is an OpenTelemetry resource attribute: on the validation tenant (10/12/2026) it was set on 7,521 of 784,813 logs in an hour (about 1%), against 765,062 (97%) for <code>k8s.namespace.name</code>. A matcher on <code>service.name</code> would leave most checkout logs in the default bucket, and nothing would error. Run the field-coverage check in <strong>ORGNZ-10 § 9</strong> (<em>Enrichment Coverage Audit</em>) before choosing.</p>
 <p>See <strong>ORGNZ-03 § Routing Data to Buckets</strong> for how the Storage stage works and which matcher functions to use.</p>
 <p><strong>Step 3: Create IAM policies per team</strong></p>
 <pre><code>// Platform team policy
@@ -332,7 +332,7 @@ ALLOW storage:logs:read;
 <p><a id="default-buckets-policy"></a></p>
 <h2>Default Buckets Policy</h2>
 <h3>Standard Default Access</h3>
-<p>For users who need access to all default buckets:</p>
+<p>This policy gives users the core observability tables in the default buckets. Buckets that hold other tables, such as <code>security.events</code>, <code>user.events</code> and <code>user.sessions</code>, also need that table's own read permission:</p>
 <pre><code>ALLOW storage:buckets:read WHERE storage:bucket-name STARTSWITH &quot;default_&quot;;
 ALLOW storage:events:read, storage:logs:read, storage:metrics:read, 
       storage:entities:read, storage:bizevents:read, storage:spans:read,

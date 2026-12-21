@@ -1,6 +1,6 @@
 # OPLOGS-01: OpenPipeline Fundamentals
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/19/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/21/2026
 
 ## Understanding the Unified Data Ingestion Framework
 This notebook introduces OpenPipeline, Dynatrace's unified data processing framework for logs, traces, metrics, and events.
@@ -36,7 +36,7 @@ This notebook introduces OpenPipeline, Dynatrace's unified data processing frame
 
 <a id="what-is-openpipeline"></a>
 ## 1. What is OpenPipeline?
-**OpenPipeline** is Dynatrace's unified data ingestion and processing framework that replaces classic log ingestion. It provides:
+**OpenPipeline** is Dynatrace's unified data ingestion and processing framework that replaces the classic log processing pipeline. It provides:
 
 - **Unified Processing**: Single framework for logs, metrics, traces, and business events
 - **Real-time Transformation**: Parse, enrich, mask, and route data at ingestion
@@ -195,7 +195,8 @@ fetch logs, from: now() - 24h
 
 ```dql
 // Logs per hour by source (trend analysis)
-fetch logs, from: now() - 24h
+// Whole hours only: a rolling now() - 24h window gives a partial first hour and a partial current hour
+fetch logs, from: bin(now(), 1h) - 24h, to: bin(now(), 1h)
 | makeTimeseries {log_count = count(default: 0)}, by: {dt.openpipeline.source}, interval: 1h
 ```
 
@@ -265,7 +266,7 @@ In this notebook, you learned:
 
 <a id="next-steps"></a>
 ## ➡️ Next Steps
-Continue to **OPLOGS-02: Migration to OpenPipeline** to learn how to migrate from classic log ingestion to OpenPipeline.
+Continue to **OPLOGS-02: Migration to OpenPipeline** to learn how to migrate from the classic log pipeline to OpenPipeline.
 
 ---
 
