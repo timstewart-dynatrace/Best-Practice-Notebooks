@@ -30,6 +30,7 @@ Before starting this notebook, ensure you have:
 
 - ✅ Completed previous SPANS notebooks (01-06)
 - ✅ Understanding of Dynatrace Grail architecture
+- ✅ Permission to read spans (`storage:spans:read`, plus `storage:buckets:read`); the § 9 `timeseries` query also needs `storage:metrics:read`
 - ✅ Admin access for bucket/pipeline configuration (optional)
 
 ### OneAgent Attribute Enrichment (OneAgent 1.333+)

@@ -151,40 +151,39 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>User Sessions Query Language (USQL) is Dynatrace's own Gen2 query language for RUM data. On Gen3 it is replaced by DQL — but unlike the competitor translations elsewhere in this corpus (SPL, NRQL, SumoQL), this one has <strong>two possible targets</strong>, and which one you need depends on the RUM generation your tenant serves.</p>
-<p>That distinction is the whole notebook. Get it wrong and every query returns zero rows with no error to explain why.</p>
+<p>User Sessions Query Language (USQL) is Dynatrace's own Gen2 query language for RUM data. On Gen3, RUM data lives in Grail and is queried with DQL from <code>user.sessions</code> and <code>user.events</code>, so both the query grammar and the field names change.</p>
+<p>Get the field names wrong and every query returns zero rows with no error to explain why.</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>Classic RUM on Grail</th>
 <th>New RUM</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Session fields</td>
-<td><code>userActionCount</code>, <code>totalErrorCount</code>, <code>browserFamily</code></td>
 <td><code>user_action_count</code>, <code>error.count</code>, <code>browser.name</code></td>
 </tr>
 <tr>
 <td>Event typing</td>
-<td><code>action.type == &quot;Load&quot;</code></td>
 <td><code>characteristics.has_user_action == true</code></td>
 </tr>
 <tr>
 <td>What changes from USQL</td>
-<td><strong>Grammar only</strong> — field names carry over</td>
-<td>Grammar <strong>and</strong> every field name</td>
+<td>Grammar <strong>and</strong> field names</td>
 </tr>
 </tbody>
 </table>
-<p>The useful surprise is on the left: classic RUM on Grail preserves the USQL field names almost verbatim, so that migration is a grammar exercise. Migrating to New RUM is a genuine field-by-field translation.</p>
+<p>Dynatrace's USQL-to-DQL mapping translates to the RUM field names in the Semantic Dictionary — for example <code>country</code> → <code>geo.country.iso_code</code>, <code>browser</code> → <code>browser.name</code>.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-rum/measurements-analysis-and-operations">Recreate measurements, analysis, and operations (DT docs)</a> — <em>&quot;Classic session analysis uses USQL (User Sessions Query Language), a SQL-like syntax&quot;</em>; <em>&quot;Update field name references to RUM field names.&quot;</em>; <em>&quot;For the exact field names, see User sessions and User events in the Semantic Dictionary.&quot;</em></sub></p>
+</blockquote>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
-<li><a href="#why-this-is-two-migrations">Why This Is Two Migrations</a></li>
-<li><a href="#determining-which-model-your-tenant-serves">Determining Which Model Your Tenant Serves</a></li>
+<li><a href="#why-field-names-change">Why Field Names Change</a></li>
+<li><a href="#determining-which-model-your-tenant-serves">Confirming the New RUM Model and Your Data</a></li>
 <li><a href="#grammar-mapping">Grammar Mapping</a></li>
 <li><a href="#table-mapping">Table Mapping</a></li>
 <li><a href="#field-mapping--sessions">Field Mapping — Sessions</a></li>
@@ -223,34 +222,32 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><strong>On the validation status of the queries in this notebook.</strong> The field names on both sides are sourced from primary references — the USQL/classic column from the Dynatrace <strong>User sessions API</strong> documentation, the New RUM column from a live query against <code>dt.semantic_dictionary.models</code> on a Dynatrace tenant (07/23/2026). Both are authoritative for <em>what the fields are called</em>.</p>
-<p>The two discovery queries in <a href="#determining-which-model-your-tenant-serves">section 2</a> were executed against a live tenant and returned the results described. The conversion examples in <a href="#worked-conversions">section 7</a> were <strong>not</strong> executed — the validation tenant holds zero records in <code>default_user_sessions</code> and <code>default_user_events</code>, so there was no real-user RUM data to run them against. They are schema-verified, not execution-verified. Run section 2 first, then confirm each conversion against your own data before relying on it.</p>
+<p><strong>On the validation status of the queries in this notebook.</strong> The field names on both sides are sourced from primary references — the USQL column from the USQL documentation (the Dynatrace <strong>User sessions API</strong> page), the DQL column from the Semantic Dictionary — a live query against <code>dt.semantic_dictionary.models</code> on a Dynatrace tenant (07/23/2026). Both are authoritative for <em>what the fields are called</em>.</p>
+<p>The discovery queries in <a href="#determining-which-model-your-tenant-serves">section 2</a> were executed against a live tenant and returned the results described. The conversion examples in <a href="#worked-conversions">section 7</a> were executed too, but <strong>not against real-user data</strong>: the validation tenant holds zero records in <code>default_user_sessions</code> and <code>default_user_events</code> (its RUM traffic is synthetic only), so the real-user filters return no rows there and the other conversions ran on synthetic sessions. They are schema-verified, not verified against real-user results. Run section 2 first, then confirm each conversion against your own data before relying on it.</p>
 </blockquote>
-<p><a id="why-this-is-two-migrations"></a></p>
-<h2>1. Why This Is Two Migrations</h2>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5VU1FMIE1pZ3JhdGlvbiBIYXMgVHdvIFRhcmdldHM8L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSI2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMyI+V2hpY2ggb25lIGFwcGxpZXMgZGVwZW5kcyBvbiB0aGUgUlVNIGdlbmVyYXRpb24geW91ciB0ZW5hbnQgc2VydmVzPC90ZXh0PgogIDxkZWZzPgogICAgPG1hcmtlciBpZD0iYSIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSIxMCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjYiIG1hcmtlckhlaWdodD0iNiIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPgogICAgICA8cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM2NDc0OEIiLz4KICAgIDwvbWFya2VyPgogIDwvZGVmcz4KCiAgPHJlY3QgeD0iNDAiIHk9IjE4MCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIxNDAiIGZpbGw9IiNGRkI4MDAiIG9wYWNpdHk9IjAuMDgiIHN0cm9rZT0iI0ZGQjgwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI4Ii8+CiAgPHRleHQgeD0iMTQwIiB5PSIyMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiPlVTUUwgKEdlbjIpPC90ZXh0PgogIDx0ZXh0IHg9IjE0MCIgeT0iMjQwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj51c2Vyc2Vzc2lvbjwvdGV4dD4KICA8dGV4dCB4PSIxNDAiIHk9IjI1OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+dXNlcmFjdGlvbjwvdGV4dD4KICA8dGV4dCB4PSIxNDAiIHk9IjI3NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+dXNlcmV2ZW50PC90ZXh0PgogIDx0ZXh0IHg9IjE0MCIgeT0iMjk0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj51c2VyZXJyb3I8L3RleHQ+CgogIDxsaW5lIHgxPSIyNDAiIHkxPSIyMzAiIHgyPSIzMzAiIHkyPSIxNjAiIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjYSkiLz4KICA8bGluZSB4MT0iMjQwIiB5MT0iMjcwIiB4Mj0iMzMwIiB5Mj0iMzQ1IiBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CgogIDxyZWN0IHg9IjM0MCIgeT0iOTUiIHdpZHRoPSI1NTAiIGhlaWdodD0iMTQ1IiBmaWxsPSIjNzNCRTI4IiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjM2NSIgeT0iMTI0IiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIj5DbGFzc2ljIFJVTSBvbiBHcmFpbCDigJQgZ3JhbW1hciBvbmx5PC90ZXh0PgogIDx0ZXh0IHg9IjM2NSIgeT0iMTUwIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5GaWVsZCBuYW1lcyBjYXJyeSBvdmVyIGZyb20gVVNRTCB1bmNoYW5nZWQ6PC90ZXh0PgogIDx0ZXh0IHg9IjM2NSIgeT0iMTcyIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEyIj5kdXJhdGlvbiDCtyB1c2VyQWN0aW9uQ291bnQgwrcgdG90YWxFcnJvckNvdW50IMK3IGJyb3dzZXJGYW1pbHk8L3RleHQ+CiAgPHRleHQgeD0iMzY1IiB5PSIxOTYiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPldoYXQgY2hhbmdlczogYWRkIGEgdGltZSByYW5nZSwgYWxpYXMgYWdncmVnYXRpb25zLDwvdGV4dD4KICA8dGV4dCB4PSIzNjUiIHk9IjIxMyIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+PSBiZWNvbWVzID09LCBHUk9VUCBCWSBiZWNvbWVzIHN1bW1hcml6ZSBieTp7fTwvdGV4dD4KCiAgPHJlY3QgeD0iMzQwIiB5PSIyNzgiIHdpZHRoPSI1NTAiIGhlaWdodD0iMTYwIiBmaWxsPSIjMTQ5NkZGIiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiMxNDk2RkYiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjM2NSIgeT0iMzA3IiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIj5OZXcgUlVNIOKAlCBncmFtbWFyIHBsdXMgZXZlcnkgZmllbGQgbmFtZTwvdGV4dD4KICA8dGV4dCB4PSIzNjUiIHk9IjMzMyIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+U2VtYW50aWMgRGljdGlvbmFyeSBuYW1pbmc6PC90ZXh0PgogIDx0ZXh0IHg9IjM2NSIgeT0iMzU1IiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjEyIj5kdXJhdGlvbiDCtyB1c2VyX2FjdGlvbl9jb3VudCDCtyBlcnJvci5jb3VudCDCtyBicm93c2VyLm5hbWU8L3RleHQ+CiAgPHRleHQgeD0iMzY1IiB5PSIzNzkiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPnVzZXIuZXZlbnRzIHNwbGl0cyBpbnRvIGV2ZW50LXR5cGUgbW9kZWxzICgyMCBvbiAxMC8zMS8yMDI2KSBzZWxlY3RlZCBieTwvdGV4dD4KICA8dGV4dCB4PSIzNjUiIHk9IjM5NiIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMiI+Y2hhcmFjdGVyaXN0aWNzLmhhc191c2VyX2FjdGlvbiDCtyBoYXNfZXJyb3IgwrcgaGFzX3JlcXVlc3Q8L3RleHQ+CiAgPHRleHQgeD0iMzY1IiB5PSI0MjAiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPkFkZHMgd2ViX3ZpdGFscy4qIGFuZCBhIGJyb2tlbi1vdXQgZXJyb3IuKiBjb3VudGVyIGZhbWlseTwvdGV4dD4KCiAgPGxpbmUgeDE9IjQwIiB5MT0iNDYyIiB4Mj0iODkwIiB5Mj0iNDYyIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMSIvPgogIDx0ZXh0IHg9IjQwIiB5PSI0ODYiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPlJ1biB0aGUgU2VtYW50aWMgRGljdGlvbmFyeSBxdWVyeSBpbiBzZWN0aW9uIDIgZmlyc3Qg4oCUIGEgd3JvbmcgdGFyZ2V0IHJldHVybnMgemVybyByb3dzIHdpdGggbm8gZXJyb3IgdG8gZXhwbGFpbiB3aHkuPC90ZXh0Pgo8L3N2Zz4K" alt="USQL migration has two possible targets" /></p>
+<p><a id="why-field-names-change"></a></p>
+<h2>1. Why Field Names Change</h2>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5VU1FMIHRvIERRTDogR3JhbW1hciBhbmQgRmllbGQgTmFtZXMgQ2hhbmdlPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTMiPkR5bmF0cmFjZSBtYXBzIFVTUUwgdG8gdGhlIFJVTSBmaWVsZCBuYW1lcyBpbiB0aGUgU2VtYW50aWMgRGljdGlvbmFyeTwvdGV4dD4KICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9ImEiIHZpZXdCb3g9IjAgMCAxMCAxMCIgcmVmWD0iMTAiIHJlZlk9IjUiIG1hcmtlcldpZHRoPSI2IiBtYXJrZXJIZWlnaHQ9IjYiIG9yaWVudD0iYXV0by1zdGFydC1yZXZlcnNlIj4KICAgICAgPHBhdGggZD0iTSAwIDAgTCAxMCA1IEwgMCAxMCB6IiBmaWxsPSIjNjQ3NDhCIi8+CiAgICA8L21hcmtlcj4KICA8L2RlZnM+CgogIDxyZWN0IHg9IjQwIiB5PSIxODAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTQwIiBmaWxsPSIjRkZCODAwIiBvcGFjaXR5PSIwLjA4IiBzdHJva2U9IiNGRkI4MDAiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iOCIvPgogIDx0ZXh0IHg9IjE0MCIgeT0iMjEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIj5VU1FMIChHZW4yKTwvdGV4dD4KICA8dGV4dCB4PSIxNDAiIHk9IjI0MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+dXNlcnNlc3Npb248L3RleHQ+CiAgPHRleHQgeD0iMTQwIiB5PSIyNTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPnVzZXJhY3Rpb248L3RleHQ+CiAgPHRleHQgeD0iMTQwIiB5PSIyNzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPnVzZXJldmVudDwvdGV4dD4KICA8dGV4dCB4PSIxNDAiIHk9IjI5NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+dXNlcmVycm9yPC90ZXh0PgoKICA8bGluZSB4MT0iMjQwIiB5MT0iMjUwIiB4Mj0iMzMwIiB5Mj0iMjUwIiBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI2EpIi8+CgogIDxyZWN0IHg9IjM0MCIgeT0iMTIwIiB3aWR0aD0iNTUwIiBoZWlnaHQ9IjI2MCIgZmlsbD0iIzE0OTZGRiIgb3BhY2l0eT0iMC4wOCIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjgiLz4KICA8dGV4dCB4PSIzNjUiIHk9IjE1MCIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxNSIgZm9udC13ZWlnaHQ9IjcwMCI+TmV3IFJVTSBpbiBHcmFpbCDigJQgZ3JhbW1hciBwbHVzIG1vc3QgZmllbGQgbmFtZXM8L3RleHQ+CiAgPHRleHQgeD0iMzY1IiB5PSIxNzgiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPkdyYW1tYXI6IGFkZCBhIHRpbWUgcmFuZ2UsIGFsaWFzIGFnZ3JlZ2F0aW9ucyw8L3RleHQ+CiAgPHRleHQgeD0iMzY1IiB5PSIxOTUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPj0gYmVjb21lcyA9PSwgR1JPVVAgQlkgYmVjb21lcyBzdW1tYXJpemUgYnk6e308L3RleHQ+CiAgPHRleHQgeD0iMzY1IiB5PSIyMjUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPkZpZWxkIG5hbWVzOiBTZW1hbnRpYyBEaWN0aW9uYXJ5IG5hbWluZzwvdGV4dD4KICA8dGV4dCB4PSIzNjUiIHk9IjI0NyIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMiI+ZHVyYXRpb24gwrcgdXNlcl9hY3Rpb25fY291bnQgwrcgZXJyb3IuY291bnQgwrcgYnJvd3Nlci5uYW1lPC90ZXh0PgogIDx0ZXh0IHg9IjM2NSIgeT0iMjY1IiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjEyIj5jb3VudHJ5IOKGkiBnZW8uY291bnRyeS5pc29fY29kZSDCtyBicm93c2VyIOKGkiBicm93c2VyLm5hbWU8L3RleHQ+CiAgPHRleHQgeD0iMzY1IiB5PSIyOTUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPnVzZXIuZXZlbnRzIHNwbGl0cyBpbnRvIGV2ZW50LXR5cGUgbW9kZWxzICgyMCBvbiAxMC8zMS8yMDI2KSBzZWxlY3RlZCBieTwvdGV4dD4KICA8dGV4dCB4PSIzNjUiIHk9IjMxMiIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMiI+Y2hhcmFjdGVyaXN0aWNzLmhhc191c2VyX2FjdGlvbiDCtyBoYXNfZXJyb3IgwrcgaGFzX3JlcXVlc3Q8L3RleHQ+CiAgPHRleHQgeD0iMzY1IiB5PSIzNDAiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPkFkZHMgd2ViX3ZpdGFscy4qIGFuZCBhIGJyb2tlbi1vdXQgZXJyb3IuKiBjb3VudGVyIGZhbWlseTwvdGV4dD4KCiAgPGxpbmUgeDE9IjQwIiB5MT0iNDYyIiB4Mj0iODkwIiB5Mj0iNDYyIiBzdHJva2U9IiMzMzQxNTUiIHN0cm9rZS13aWR0aD0iMSIvPgogIDx0ZXh0IHg9IjQwIiB5PSI0ODYiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPlJ1biB0aGUgcXVlcmllcyBpbiBzZWN0aW9uIDIgZmlyc3Qg4oCUIGEgd3JvbmcgZmllbGQgbmFtZSBvciBhbiBlbXB0eSBidWNrZXQgcmV0dXJucyB6ZXJvIHJvd3Mgd2l0aCBubyBlcnJvciB0byBleHBsYWluIHdoeS48L3RleHQ+Cjwvc3ZnPgo=" alt="USQL to DQL: grammar and field names change" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Source | Target | Nature of the change |
 |--------|--------|----------------------|
-| USQL on Gen2 | Classic RUM on Grail | Grammar only — SELECT/FROM/WHERE become fetch/filter/summarize; field names carry over |
-| USQL on Gen2 | New RUM | Grammar plus a full field-name translation; user.events splits into a set of event-type models (20 on 10/31/2026) |
+| USQL on Gen2 | New RUM | Grammar plus a field-name translation (most names change, a few such as `duration` keep theirs); user.events splits into a set of event-type models (20 on 10/31/2026) |
 For environments where SVG doesn't render
 -->
-<p>USQL ran against a purpose-built session store. Gen3 moved RUM into Grail, and it did so in two stages:</p>
+<p>USQL ran against a purpose-built session store. Gen3 moved RUM into Grail, and Dynatrace documents the move as a change of query language <em>and</em> field names:</p>
 <ul>
-<li><strong>Classic RUM on Grail</strong> lifted the existing session model into Grail largely intact. In practice the USQL column names came along — <code>duration</code>, <code>userActionCount</code>, <code>totalErrorCount</code>, <code>userType</code> read as the same identifiers in both, which is how the classic queries in this series use them — so what changes is mainly the query grammar. That mapping is inferred rather than documented; confirm it with section 2's query before relying on it.</li>
 <li><strong>New RUM</strong> is a redesign around the Dynatrace Semantic Dictionary. Fields are renamed to the platform's snake_case dotted conventions, and <code>user.events</code> is no longer one flat table of typed actions — it is a set of event-type models distinguished by <code>characteristics.has_*</code> flags.</li>
 </ul>
-<p>The rest of the WEBRUM series is written against the New RUM vocabulary. On a classic-RUM-on-Grail tenant, use the second column of the tables below to translate it back.</p>
+<p>The rest of the WEBRUM series is written against the same New RUM vocabulary.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/rum/user-session-query-language-table-get">User sessions API – table (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data">Custom queries, segmentation, and aggregation of session data (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-rum/measurements-analysis-and-operations">Recreate measurements, analysis, and operations (DT docs)</a> — <em>&quot;The endpoint, query language, and field names all differ from Classic.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/rum/user-session-query-language-table-get">User sessions API – table (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/session-segmentation/custom-queries-segmentation-and-aggregation-of-session-data">Custom queries, segmentation, and aggregation of session data (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="determining-which-model-your-tenant-serves"></a></p>
-<h2>2. Determining Which Model Your Tenant Serves</h2>
-<p>Run this first. It decides which column of every table below applies to you.</p>
+<h2>2. Confirming the New RUM Model and Your Data</h2>
+<p>Run this first. It confirms that your tenant has the New RUM model and RUM data in Grail before you translate anything.</p>
 <p>The Semantic Dictionary is the authoritative description of the New RUM model. If it returns the <code>rum.user_session</code> model with snake_case dotted fields, your tenant knows about New RUM.</p>
-<pre><code class="language-dql">// Which RUM session model does this tenant describe?
-// Snake_case dotted fields (browser.name, user_action_count) =&gt; New RUM.
+<pre><code class="language-dql">// Does this tenant describe the New RUM session model?
+// Expect rum.user_session with snake_case dotted fields (browser.name, user_action_count).
 fetch dt.semantic_dictionary.models
 | filter data_object == &quot;user.sessions&quot;
 | fields name, title, fields
@@ -263,7 +260,7 @@ fetch dt.semantic_dictionary.models
 | fields name, title
 | sort name asc
 </code></pre>
-<p>Then confirm where the data actually is. A tenant can describe New RUM while its populated buckets still hold classic-shaped data, so check record counts rather than assuming.</p>
+<p>Then confirm where the data actually is. The model can be present while the real-user buckets are empty or unreadable, so check record counts and access rather than assuming.</p>
 <pre><code class="language-dql">// Which RUM buckets hold data, and can you read them?
 // has_access == false means your permissions, not the data, are the problem.
 fetch dt.system.buckets
@@ -276,7 +273,7 @@ fetch dt.system.buckets
 </blockquote>
 <p><a id="grammar-mapping"></a></p>
 <h2>3. Grammar Mapping</h2>
-<p>The grammar change is identical for both targets — only the field names in the third column differ.</p>
+<p>The grammar change below applies to every query; sections 5 and 6 cover the field names, which change as well.</p>
 <table>
 <thead>
 <tr>
@@ -398,7 +395,6 @@ fetch dt.system.buckets
 <thead>
 <tr>
 <th>USQL table</th>
-<th>Classic RUM on Grail</th>
 <th>New RUM</th>
 </tr>
 </thead>
@@ -406,21 +402,17 @@ fetch dt.system.buckets
 <tr>
 <td><code>usersession</code></td>
 <td><code>fetch user.sessions</code></td>
-<td><code>fetch user.sessions</code></td>
 </tr>
 <tr>
 <td><code>useraction</code></td>
-<td><code>fetch user.events</code> + <code>filter action.type == &quot;Load&quot;</code> (or <code>&quot;Xhr&quot;</code>, <code>&quot;Click&quot;</code>, …)</td>
 <td><code>fetch user.events</code> + <code>filter characteristics.has_user_action == true</code></td>
 </tr>
 <tr>
 <td><code>userevent</code></td>
-<td><code>fetch user.events</code></td>
 <td><code>fetch user.events</code> + the relevant <code>characteristics.has_*</code> flag</td>
 </tr>
 <tr>
 <td><code>usererror</code></td>
-<td><code>fetch user.events</code> + error-type filter</td>
 <td><code>fetch user.events</code> + <code>filter characteristics.has_error == true</code></td>
 </tr>
 </tbody>
@@ -431,12 +423,11 @@ fetch dt.system.buckets
 </blockquote>
 <p><a id="field-mapping--sessions"></a></p>
 <h2>5. Field Mapping — Sessions</h2>
-<p><code>usersession</code> → <code>user.sessions</code>. The classic column is <strong>inferred, not documented</strong>: it assumes the USQL name carries over unchanged, as the classic queries elsewhere in this series use them. Verify it against your own tenant per section 2 before relying on it.</p>
+<p><code>usersession</code> → <code>user.sessions</code>.</p>
 <table>
 <thead>
 <tr>
 <th>USQL (<code>usersession</code>)</th>
-<th>Classic RUM on Grail</th>
 <th>New RUM</th>
 </tr>
 </thead>
@@ -444,116 +435,93 @@ fetch dt.system.buckets
 <tr>
 <td><code>duration</code></td>
 <td><code>duration</code></td>
-<td><code>duration</code></td>
 </tr>
 <tr>
-<td><code>startTime</code> / <code>endTime</code></td>
 <td><code>startTime</code> / <code>endTime</code></td>
 <td><code>start_time</code> / <code>end_time</code></td>
 </tr>
 <tr>
 <td><code>endReason</code></td>
-<td><code>endReason</code></td>
 <td><code>end_reason</code></td>
 </tr>
 <tr>
-<td><code>userActionCount</code></td>
 <td><code>userActionCount</code></td>
 <td><code>user_action_count</code></td>
 </tr>
 <tr>
 <td><code>totalErrorCount</code></td>
-<td><code>totalErrorCount</code></td>
 <td><code>error.count</code></td>
 </tr>
 <tr>
 <td><code>hasError</code></td>
-<td><code>totalErrorCount &gt; 0</code></td>
 <td><code>error.count &gt; 0</code></td>
 </tr>
 <tr>
-<td><code>hasCrash</code></td>
 <td><code>hasCrash</code></td>
 <td><code>error.has_crash</code></td>
 </tr>
 <tr>
 <td><code>userType</code></td>
-<td><code>userType</code></td>
 <td><code>dt.rum.user_type</code></td>
 </tr>
 <tr>
 <td><code>userSessionId</code></td>
-<td><code>sessionId</code></td>
 <td><code>dt.rum.session.id</code></td>
 </tr>
 <tr>
-<td><code>browserFamily</code></td>
 <td><code>browserFamily</code></td>
 <td><code>browser.name</code></td>
 </tr>
 <tr>
 <td><code>browserMajorVersion</code></td>
-<td><code>browserMajorVersion</code></td>
 <td><code>browser.version</code></td>
 </tr>
 <tr>
-<td><code>osFamily</code> / <code>osVersion</code></td>
 <td><code>osFamily</code> / <code>osVersion</code></td>
 <td><code>os.name</code> / <code>os.version</code></td>
 </tr>
 <tr>
 <td><code>country</code></td>
-<td><code>country</code></td>
 <td><code>geo.country.iso_code</code></td>
 </tr>
 <tr>
-<td><code>ip</code></td>
 <td><code>ip</code></td>
 <td><code>client.ip</code></td>
 </tr>
 <tr>
 <td><code>isp</code></td>
-<td><code>isp</code></td>
 <td><code>client.isp</code></td>
 </tr>
 <tr>
-<td><code>device</code></td>
 <td><code>device</code></td>
 <td><code>device.type</code> — <strong>being removed; see note below</strong></td>
 </tr>
 <tr>
 <td><code>manufacturer</code></td>
-<td><code>manufacturer</code></td>
 <td><code>device.manufacturer</code></td>
 </tr>
 <tr>
-<td><code>screenWidth</code> / <code>screenHeight</code></td>
 <td><code>screenWidth</code> / <code>screenHeight</code></td>
 <td><code>device.screen.width</code> / <code>device.screen.height</code></td>
 </tr>
 <tr>
 <td><code>appVersion</code></td>
-<td><code>appVersion</code></td>
 <td><code>app.version</code></td>
 </tr>
 <tr>
-<td><code>hasSessionReplay</code></td>
 <td><code>hasSessionReplay</code></td>
 <td><code>characteristics.has_replay</code></td>
 </tr>
 <tr>
 <td><code>rootedOrJailbroken</code></td>
-<td><code>rootedOrJailbroken</code></td>
 <td><code>device.is_rooted</code></td>
 </tr>
 <tr>
-<td><code>stringProperties.&lt;key&gt;</code></td>
 <td><code>stringProperties.&lt;key&gt;</code></td>
 <td><code>session_properties.&lt;key&gt;</code></td>
 </tr>
 <tr>
 <td><code>bounce</code></td>
-<td><code>userActionCount == 1</code></td>
 <td><code>user_action_count == 1</code> — see note below</td>
 </tr>
 </tbody>
@@ -576,73 +544,60 @@ fetch dt.system.buckets
 </blockquote>
 <p><a id="field-mapping--user-actions"></a></p>
 <h2>6. Field Mapping — User Actions</h2>
-<p><code>useraction</code> → <code>user.events</code>. This is where the two targets diverge most.</p>
+<p><code>useraction</code> → <code>user.events</code>.</p>
 <table>
 <thead>
 <tr>
 <th>USQL (<code>useraction</code>)</th>
-<th>Classic RUM on Grail</th>
 <th>New RUM</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>name</code></td>
-<td><code>action.name</code></td>
 <td><code>user_action.name</code> (<code>stable</code>) / <code>ui_element.name</code></td>
 </tr>
 <tr>
 <td><code>type</code></td>
-<td><code>action.type</code></td>
 <td><code>user_action.type</code> (<code>hard_navigation</code> / <code>soft_navigation</code> / <code>same_view</code> / <code>api</code>) on <code>characteristics.has_user_action == true</code> events</td>
 </tr>
 <tr>
 <td><code>duration</code></td>
 <td><code>duration</code></td>
-<td><code>duration</code></td>
 </tr>
 <tr>
-<td><code>application</code></td>
 <td><code>application</code></td>
 <td><code>frontend.name</code></td>
 </tr>
 <tr>
 <td><code>largestContentfulPaint</code></td>
-<td><code>largestContentfulPaint</code></td>
 <td><code>web_vitals.largest_contentful_paint</code></td>
 </tr>
 <tr>
-<td><code>firstInputDelay</code></td>
 <td><code>firstInputDelay</code></td>
 <td><code>web_vitals.first_input_delay</code></td>
 </tr>
 <tr>
 <td><code>cumulativeLayoutShift</code></td>
-<td><code>cumulativeLayoutShift</code></td>
 <td><code>web_vitals.cumulative_layout_shift</code></td>
 </tr>
 <tr>
-<td><em>(no equivalent)</em></td>
 <td><em>(no equivalent)</em></td>
 <td><code>web_vitals.interaction_to_next_paint</code></td>
 </tr>
 <tr>
 <td><em>(no equivalent)</em></td>
-<td><em>(no equivalent)</em></td>
 <td><code>web_vitals.time_to_first_byte</code> (on requests, page summaries and view summaries)</td>
 </tr>
 <tr>
-<td><code>javascriptErrorCount</code></td>
 <td><code>javascriptErrorCount</code></td>
 <td>count <code>rum_exception</code> events</td>
 </tr>
 <tr>
 <td><code>requestErrorCount</code></td>
-<td><code>requestErrorCount</code></td>
 <td><code>characteristics.has_failed_request</code></td>
 </tr>
 <tr>
-<td><code>hasCrash</code></td>
 <td><code>hasCrash</code></td>
 <td><code>characteristics.has_crash</code></td>
 </tr>
@@ -659,25 +614,17 @@ fetch dt.system.buckets
 </blockquote>
 <p><a id="worked-conversions"></a></p>
 <h2>7. Worked Conversions</h2>
-<p>Each cell shows the original USQL as a comment, then the DQL for both targets. Uncomment the one matching your tenant.</p>
+<p>Each cell shows the original USQL as a comment, then the DQL on New RUM.</p>
 <blockquote>
 <p>These were not executed against real-user data — see the note in <a href="#prerequisites">Prerequisites</a>. Verify against your own tenant.</p>
 </blockquote>
 <pre><code class="language-dql">// USQL: SELECT browserFamily, COUNT(*) FROM usersession GROUP BY browserFamily
 
-// --- Classic RUM on Grail ---
 fetch user.sessions, from:-24h
-| filter userType == &quot;REAL_USER&quot;
-| summarize session_count = count(), by:{browserFamily}
+| filter dt.rum.user_type == &quot;real_user&quot;   // documented values: real_user / robot / synthetic
+| summarize session_count = count(), by:{browser.name}
 | sort session_count desc
 | limit 10
-
-// --- New RUM ---
-// fetch user.sessions, from:-24h
-// | filter dt.rum.user_type == &quot;real_user&quot;   // documented values: real_user / robot / synthetic
-// | summarize session_count = count(), by:{browser.name}
-// | sort session_count desc
-// | limit 10
 </code></pre>
 <pre><code class="language-dql">// Session/performance field vocabulary corrected 08/12/2026 (New RUM). Classic camelCase RUM
 // names are null on New RUM data and fail silently. Verified against 3,261 user.sessions:
@@ -701,79 +648,44 @@ fetch user.sessions, from:-24h
 // USQL: SELECT AVG(duration) FROM usersession WHERE browserFamily = 'Chrome'
 // Note the two changes: = becomes ==, and the aggregation gets an alias.
 
-// --- Classic RUM on Grail ---
 fetch user.sessions, from:-24h
-| filter browserFamily == &quot;Chrome&quot;
+| filter browser.name == &quot;Chrome&quot;
 | summarize avg_duration = avg(duration)
-
-// --- New RUM ---
-// fetch user.sessions, from:-24h
-// | filter browser.name == &quot;Chrome&quot;
-// | summarize avg_duration = avg(duration)
 </code></pre>
 <pre><code class="language-dql">// USQL: SELECT country, COUNT(*) FROM usersession WHERE hasError IS TRUE GROUP BY country
 // hasError has no DQL equivalent — it becomes a count comparison.
 
-// --- Classic RUM on Grail ---
 fetch user.sessions, from:-24h
-| filter userType == &quot;REAL_USER&quot;
+| filter dt.rum.user_type == &quot;real_user&quot;
 | summarize {total = count(),
-    with_errors = countIf(totalErrorCount &gt; 0)},
-    by:{country}
+    with_errors = countIf(error.count &gt; 0)},
+    by:{geo.country.iso_code}
 | fieldsAdd error_pct = round(toDouble(with_errors) / toDouble(total) * 100.0, decimals: 1)
 | sort error_pct desc
 | limit 20
-
-// --- New RUM ---
-// fetch user.sessions, from:-24h
-// | filter dt.rum.user_type == &quot;real_user&quot;
-// | summarize {total = count(),
-//     with_errors = countIf(error.count &gt; 0)},
-//     by:{geo.country.iso_code}
-// | fieldsAdd error_pct = round(toDouble(with_errors) / toDouble(total) * 100.0, decimals: 1)
-// | sort error_pct desc
-// | limit 20
 </code></pre>
 <pre><code class="language-dql">// USQL: SELECT TOP(name, 10), COUNT(*) FROM useraction GROUP BY name
 // TOP() decomposes into summarize + sort + limit.
 
-// --- Classic RUM on Grail ---
 fetch user.events, from:-24h
-| filter action.type == &quot;Load&quot;
-| summarize action_count = count(), by:{action.name}
+| filter characteristics.has_user_action == true
+| summarize action_count = count(), by:{user_action.name}
 | sort action_count desc
 | limit 10
-
-// --- New RUM ---
-// fetch user.events, from:-24h
-// | filter characteristics.has_user_action == true
-// | summarize action_count = count(), by:{user_action.name}
-// | sort action_count desc
-// | limit 10
 </code></pre>
 <pre><code class="language-dql">// USQL: SELECT AVG(largestContentfulPaint) FROM useraction WHERE type = 'Load' GROUP BY application
 // Web Vitals move into the web_vitals.* namespace under New RUM.
 
-// --- Classic RUM on Grail ---
-fetch user.events, from:-24h
-| filter action.type == &quot;Load&quot;
-| filter isNotNull(largestContentfulPaint)
-| summarize {avg_lcp = avg(largestContentfulPaint),
-    p90_lcp = percentile(largestContentfulPaint, 90)},
-    by:{application}
-| sort p90_lcp desc
-
-// --- New RUM ---
 // A Load action maps to a page summary (WEBRUM-01), and the docs' web-vitals queries read page
 // summaries. web_vitals.* is a duration; the lcp.start_time fallback is already in milliseconds.
-// fetch user.events, from:-24h
-// | filter characteristics.has_page_summary == true
-// | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
-// | filter isNotNull(lcp_ms)
-// | summarize {avg_lcp_ms = avg(lcp_ms),
-//     p90_lcp_ms = percentile(lcp_ms, 90)},
-//     by:{frontend.name}
-// | sort p90_lcp_ms desc
+fetch user.events, from:-24h
+| filter characteristics.has_page_summary == true
+| fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
+| filter isNotNull(lcp_ms)
+| summarize {avg_lcp_ms = avg(lcp_ms),
+    p90_lcp_ms = percentile(lcp_ms, 90)},
+    by:{frontend.name}
+| sort p90_lcp_ms desc
 </code></pre>
 <p><a id="what-does-not-translate"></a></p>
 <h2>8. What Does Not Translate</h2>
@@ -839,11 +751,10 @@ fetch user.events, from:-24h
 </blockquote>
 <p><a id="summary-and-next-steps"></a></p>
 <h2>9. Summary and Next Steps</h2>
-<p><strong>The three things to carry away:</strong></p>
+<p><strong>The two things to carry away:</strong></p>
 <ol>
-<li><strong>Establish your target before translating anything.</strong> Section 2 takes a minute and determines which column of every table applies. Skipping it produces queries that parse cleanly and return nothing.</li>
-<li><strong>On classic RUM, this is a grammar migration.</strong> The USQL field names carry over. Fix the time range, alias the aggregations, swap <code>=</code> for <code>==</code>, and most queries work.</li>
-<li><strong>On New RUM, budget for a rewrite.</strong> Field names change, and the <code>useraction</code> / <code>userevent</code> / <code>usererror</code> split becomes <code>characteristics.has_*</code> filters over event-type models with their own field sets.</li>
+<li><strong>Confirm the model and your data before translating anything.</strong> Section 2 takes a minute and confirms the New RUM model and where your RUM data is. Skipping it produces queries that parse cleanly and return nothing.</li>
+<li><strong>Budget for a rewrite.</strong> Field names change, and the <code>useraction</code> / <code>userevent</code> / <code>usererror</code> split becomes <code>characteristics.has_*</code> filters over event-type models with their own field sets.</li>
 </ol>
 <p><strong>Where to go next:</strong></p>
 <table>

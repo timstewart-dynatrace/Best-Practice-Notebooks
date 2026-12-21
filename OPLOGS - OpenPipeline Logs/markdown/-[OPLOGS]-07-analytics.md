@@ -26,6 +26,7 @@ This notebook covers aggregation functions, time series analysis, statistical pa
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with log data
+- ✅ Permissions to run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
 - ✅ Completed OPLOGS-01 through OPLOGS-06
 - ✅ Familiarity with dashboard concepts
 

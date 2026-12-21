@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-07: Session Replay</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Session Replay allows you to visually replay a user's interaction with your web application — seeing exactly what the user saw, where they clicked, how they scrolled, and when errors occurred. Unlike traditional analytics that show numbers, session replay provides qualitative context for quantitative data.</p>
@@ -207,37 +207,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Beacon Delivery</strong> — Recorded data is sent to Dynatrace in compressed beacons</li>
 <li><strong>Server-Side Reconstruction</strong> — Dynatrace reconstructs the visual experience from the DOM mutations and events</li>
 </ol>
-<h3>Recording Modes</h3>
-<table>
-<thead>
-<tr>
-<th>Mode</th>
-<th>Description</th>
-<th>Data Volume</th>
-<th>Privacy Impact</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>Visual replay</strong></td>
-<td>Full DOM + CSS reconstruction</td>
-<td>High</td>
-<td>Highest — captures visible content</td>
-</tr>
-<tr>
-<td><strong>Resource capture</strong></td>
-<td>Stylesheets are captured and stored; images and fonts are retrieved from the original location at playback</td>
-<td>Very high</td>
-<td>Captures stylesheets</td>
-</tr>
-<tr>
-<td><strong>Minimal mode</strong></td>
-<td>DOM structure only, no external resources</td>
-<td>Low</td>
-<td>Lower — placeholder images</td>
-</tr>
-</tbody>
-</table>
+<h3>Resource capture</h3>
+<p>Resource capture stores stylesheets with the recording (images and fonts aren't captured), and it is on by default. Dynatrace captures resources for up to 0.1% of user sessions recorded with Session Replay, and a resource captured for one session is reused for all other sessions.</p>
 <blockquote>
 <p><strong>Important:</strong> Session Replay data is stored separately from RUM metrics. In the classic model, the default retention for captured resources is 35 days. Replay storage counts against your session replay quota.</p>
 </blockquote>
@@ -245,7 +216,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>SaaS 1.343 (rollout from 07/14/2026) — Session Replay reaches general availability on Grail.</strong> Replay data is stored natively in the Grail data lakehouse (<code>fetch user.replays</code>), with the video player, timeline, and multi-platform support built on that storage. On Grail-based tenants, the default retention time for a user replay recording is 35 days. The classic model remains current for tenants that have not yet received 1.343 or still store replay in the classic surface — verify which model your tenant uses before planning retention.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web">Configure Session Replay Classic for web applications (DT docs)</a> — <em>&quot;Images and fonts aren't captured.&quot;</em>; <em>&quot;The default retention time for captured resources is 35 days.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-343">SaaS 1.343 (DT docs)</a> — <em>&quot;Session Replay is now generally available for all Dynatrace SaaS customers using Digital Experience Monitoring (DEM) on Grail. Session recordings are natively stored in the Grail data lakehouse&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods">Data retention periods (DT docs)</a> — <em>&quot;The default retention time for a user replay recording is 35 days.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web">Configure Session Replay Classic for web applications (DT docs)</a> — <em>&quot;Resource capture for Session Replay is enabled by default.&quot;</em>; <em>&quot;Images and fonts aren't captured.&quot;</em>; <em>&quot;Dynatrace captures resources for up to 0.1% of user sessions recorded with Session Replay.&quot;</em>; <em>&quot;a resource captured for one session is reused for all other sessions.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/session-replay/resource-capture">Configure resource capture (DT docs)</a> — <em>&quot;Resource capture for Session Replay is activated by default.&quot;</em>; <em>&quot;The default retention time for captured resources is 35 days.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-343">SaaS 1.343 (DT docs)</a> — <em>&quot;Session Replay is now generally available for all Dynatrace SaaS customers using Digital Experience Monitoring (DEM) on Grail. Session recordings are natively stored in the Grail data lakehouse&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/data-privacy/data-retention-periods">Data retention periods (DT docs)</a> — <em>&quot;The default retention time for a user replay recording is 35 days.&quot;</em></sub></p>
 </blockquote>
 <p><a id="data-privacy"></a></p>
 <h2>2. Data Privacy and Masking</h2>
@@ -330,41 +301,19 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <p><a id="configuration"></a></p>
 <h2>3. Session Replay Configuration</h2>
-<h3>Sampling Rate</h3>
-<p>Not every session needs to be recorded. Configure sampling to balance insight with cost:</p>
-<table>
-<thead>
-<tr>
-<th>Scenario</th>
-<th>Recommended Sample Rate</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>High-traffic production site</td>
-<td>1-5%</td>
-</tr>
-<tr>
-<td>Internal application</td>
-<td>10-25%</td>
-</tr>
-<tr>
-<td>Pre-production testing</td>
-<td>50-100%</td>
-</tr>
-<tr>
-<td>Investigating specific issue</td>
-<td>100% (temporarily)</td>
-</tr>
-</tbody>
-</table>
-<h3>Conditional Capture</h3>
-<p>Use capture rules to record specific session types:</p>
+<h3>Cost and traffic control</h3>
+<p>The share of sessions recorded is the RUM cost and traffic control multiplied by the Session Replay cost and traffic control (§ 4, <em>When a Session Has No Replay</em>). Dynatrace's guidance: for error drill-down you don't need every session — a not-too-sporadic error can be detected with 20% recorded; for customer complaint resolution, record all sessions.</p>
+<h3>Recording only the sessions you need</h3>
+<p>Session Replay's documented configuration options do not include error-, conversion- or frustration-triggered capture. To record only chosen sessions, use <strong>opt-in mode</strong>: recording starts only when your code calls <code>dtrum.enableSessionReplay(ignoreCostControl)</code> — for example after login, for chosen customers, or on chosen pages — so nothing before that call is recorded. Use <strong>URL exclusion</strong> to stop recording on pages you don't need.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><strong>Error-triggered replay</strong> — Automatically capture replay when JavaScript errors occur</li>
-<li><strong>Conversion-path replay</strong> — Capture sessions that reach checkout pages</li>
-<li><strong>Frustration-triggered replay</strong> — Capture sessions with rage clicks or exit intent</li>
+<li><sub><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web">Configure Session Replay Classic for web applications (DT docs)</a> — <em>&quot;The following sections describe all possible configuration options:&quot;</em>; <em>&quot;Opt-in mode to decide which parts of a user session should be recorded&quot;</em>; <em>&quot;URL exclusion to exclude pages and views from recording&quot;</em>; <em>&quot;As soon as any user logs in&quot;</em>; <em>&quot;Only for certain customers so that you can offer them premium support&quot;</em>; <em>&quot;Only for certain pages of your application&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/observe/session-replay/configure-session-replay">Session Replay configuration for web frontends (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/observe/session-replay/opt-in-mode">Configure opt-in mode (DT docs)</a> — <em>&quot;Use opt-in mode to decide which parts of a user session are recorded and when recording is permitted.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/observe/digital-experience/session-replay-latest">Session Replay (DT docs)</a> — <em>&quot;For error drill-down, you don't need to have all sessions recorded.&quot;</em>; <em>&quot;If the error to be analyzed isn't too sporadic, it can be detected even if only 20% of sessions are recorded.&quot;</em>; <em>&quot;For customer complaint resolution, it's ideal that all sessions be recorded.&quot;</em></sub></li>
 </ul>
+</blockquote>
 <h3>Storage Considerations</h3>
 <table>
 <thead>
@@ -387,8 +336,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>SPAs generate more mutations from in-page updates</td>
 </tr>
 <tr>
-<td>Resource capture enabled</td>
-<td>Significantly increases storage (stylesheets)</td>
+<td>Resource capture (on by default)</td>
+<td>Stylesheets only, captured for up to 0.1% of recorded sessions and reused across sessions (§1)</td>
 </tr>
 </tbody>
 </table>
@@ -477,6 +426,11 @@ fetch user.sessions, from:-24h
 <td>Session Replay URL exclusion and data-privacy configuration</td>
 </tr>
 <tr>
+<td><strong>Opt-in mode is on</strong></td>
+<td>Recording starts only after the page calls <code>dtrum.enableSessionReplay()</code></td>
+<td>The application's opt-in setting and the page code</td>
+</tr>
+<tr>
 <td><strong>Quota exhausted</strong></td>
 <td>In community practice, where a consumption limit caps replay volume, eligible sessions stop being recorded once it is reached — confirm how your licensing applies before assuming this</td>
 <td>Session Replay consumption</td>
@@ -488,7 +442,7 @@ fetch user.sessions, from:-24h
 <p><strong>Eliminate in this order.</strong> In community practice the sequence that pays off is cheapest and most likely first, so you rarely reach the bottom.</p>
 <ol>
 <li><strong>Sampling rate.</strong> Compute actual replay coverage (the third query in this section) and compare it against the effective rate — RUM cost and traffic control × Session Replay cost and traffic control. If coverage ≈ that effective rate, <strong>nothing is broken</strong> — you are looking at sampling, and the fix is to raise the rate, not to debug.</li>
-<li><strong>Application enablement.</strong> If coverage is ~0% for one application while others are healthy, replay is off for that application. The coverage query already groups by application, so this shows up without extra work.</li>
+<li><strong>Application enablement and opt-in mode.</strong> If coverage is ~0% for one application while others are healthy, either replay is off for that application, or opt-in mode is on and the pages never call <code>dtrum.enableSessionReplay()</code> — the two leave the same signature. Check the application's Session Replay setting, then its opt-in setting and the page code. The coverage query already groups by application, so this shows up without extra work.</li>
 <li><strong>Browser.</strong> Compare <code>browser.name</code> and <code>browser.version</code> between sessions that do and do not have replay. A cause concentrated in one browser family is a support gap, not a configuration error — and not something you can configure away.</li>
 <li><strong>Quota.</strong> Check replay consumption last, and only after confirming a limit applies to you. A quota that ran out mid-period has a distinctive signature: replay present in earlier sessions, absent in later ones, configuration unchanged throughout.</li>
 </ol>
@@ -497,7 +451,7 @@ fetch user.sessions, from:-24h
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-344">Dynatrace SaaS release notes 1.344 (DT docs)</a> — Session Replay unavailability details in Users &amp; Sessions</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web">Configure Session Replay Classic for web applications (DT docs)</a> — <em>&quot;Actual percentage of sessions recorded with SR = cost and traffic control for RUM × cost and traffic control for Session Replay&quot;</em>; <em>&quot;If Session Replay is enabled and no URL exclusion rules are defined, all pages are recorded with Session Replay by default.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/configure-session-replay-web">Configure Session Replay Classic for web applications (DT docs)</a> — <em>&quot;Actual percentage of sessions recorded with SR = cost and traffic control for RUM × cost and traffic control for Session Replay&quot;</em>; <em>&quot;If Session Replay is enabled and no URL exclusion rules are defined, all pages are recorded with Session Replay by default.&quot;</em>; <em>&quot;sessions are not recorded until the dtrum.enableSessionReplay(ignoreCostControl: boolean) method is called from the application.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/session-replay-classic/session-replay-restrictions-web">Technical restrictions for Session Replay Classic for web applications (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-sessions">User sessions — semantic dictionary (DT docs)</a> — <em>&quot;Omitted when no replay status was received.&quot;</em>, <em>&quot;and the list can grow&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-sessions">User sessions — semantic dictionary (DT docs)</a> — <code>replay.status</code>: <em>&quot;Omitted when no replay status was received.&quot;</em></sub></li>
@@ -638,9 +592,9 @@ LogRocket.getSessionURL(function(sessionURL) {
 <ul>
 <li><strong>How Session Replay works</strong> — DOM mutation recording, not video</li>
 <li><strong>Data privacy</strong> — Masking levels, HTML attributes, CSS selector rules</li>
-<li><strong>Configuration</strong> — Sampling rates, conditional capture, storage considerations</li>
+<li><strong>Configuration</strong> — Cost and traffic control, opt-in mode, URL exclusion, storage considerations</li>
 <li><strong>Finding replays</strong> — DQL queries to locate replay-eligible sessions</li>
-<li><strong>When a session has no replay</strong> — the five ineligibility causes, and the sampling → enablement → browser → quota elimination order (SaaS 1.344 surfaces the reason directly)</li>
+<li><strong>When a session has no replay</strong> — the six ineligibility causes, and the sampling → enablement and opt-in → browser → quota elimination order (SaaS 1.344 surfaces the reason directly)</li>
 <li><strong>Performance correlation</strong> — Linking slow/error sessions to replay</li>
 <li><strong>UX issue identification</strong> — Patterns to look for in replay analysis</li>
 <li><strong>Third-party integration</strong> — Connecting Dynatrace with external replay tools</li>

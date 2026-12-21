@@ -1,6 +1,6 @@
 # NR2DT-05: Step 5 — Migrate Dashboards & Alerts
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 5 of 10 | **Created:** April 2026 | **Last Updated:** 12/11/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 5 of 10 | **Created:** April 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -27,6 +27,7 @@ Procedural — see **NRLC-03** (Dashboard Migration) and **NRLC-04** (Alert & Wo
 | **Completed** | NR2DT-04 — Translate |
 | **Format** | Procedural step — use as a runbook; defer to NRLC for depth |
 | **NRLC deep dives** | NRLC-03, NRLC-04 |
+| **Permissions** | To run the validation queries: `storage:logs:read` (§ 1), `storage:events:read` (§ 3, `dt.davis.problems`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="wave0"></a>
 ## 1. Wave 0 — Apply Foundations

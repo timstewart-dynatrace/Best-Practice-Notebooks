@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FINOPS-03: DPS Consumption Optimization — When to Cut, Tune, or Filter</h1>
 <blockquote>
-<p><strong>Series:</strong> FINOPS — Cost Management &amp; FinOps | <strong>Reference:</strong> 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> FINOPS — Cost Management &amp; FinOps | <strong>Reference:</strong> 03 — DPS Consumption Optimization — When to Cut, Tune, or Filter | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>FINOPS-01 told you what's being consumed. FINOPS-02 told you when an alert should fire. <strong>FINOPS-03 answers the only question that matters after the alert fires: what do you actually change?</strong></p>
@@ -203,6 +203,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Posture</strong></td>
 <td>This is a decision framework, not a tuning recipe. Decisions belong to the team that owns the affected workload; this notebook structures the conversation.</td>
+</tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td>To run the § 8 log query: <code>storage:logs:read</code> and <code>storage:buckets:read</code>. To run the § 9 series query: <code>storage:metrics:read</code> and <code>storage:buckets:read</code> (<code>metric.series</code> reads the metrics table) (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>

@@ -27,6 +27,7 @@ Single Sign-On (SSO) is the foundation of enterprise IAM. Configure SSO before s
 | **Dynatrace Environment** | SaaS with Gen3 IAM enabled |
 | **Permissions** | Account administrator |
 | **IdP Access** | Admin access to enterprise IdP (Okta, Azure AD, etc.) |
+| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="why-sso-first"></a>
 ## 1. Why SSO First?

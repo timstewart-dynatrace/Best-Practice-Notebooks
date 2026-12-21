@@ -118,6 +118,10 @@ In New RUM, each detected route change is a soft navigation and emits a navigati
 
 > <sub>**Sources:** [User actions — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions) — *"The user action was triggered by a soft navigation that led to a view change."*; [User actions (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-actions) — *"soft navigation and same view user actions need a triggering user interaction"*, *"the navigation event is sent separately and not merged into the user action event"*; re-read 11/29/2026.</sub>
 
+> **Synthetic and bot traffic.** These queries count every user event, including synthetic monitors and bots (`dt.rum.user_type` = `synthetic` / `robot`). To limit them to real users, add `| filter dt.rum.user_type == "real_user"` after the `fetch`.
+>
+> <sub>**Sources:** [User events — semantic dictionary (DT docs)](https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events) — *"The user event was produced by a bot user."*, *"The user event was produced by a synthetic test."*</sub>
+
 Let's query route change actions to validate detection:
 
 ```dql

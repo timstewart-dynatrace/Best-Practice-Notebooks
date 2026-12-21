@@ -78,6 +78,7 @@ Do **not** measure page load with `duration` on a page summary. A page summary c
 // TTFB is performance.response_start, measured from navigation start (so it includes DNS and connect); the previous `avg(ttfb.waiting_duration)`
 // column read the pre-request wait/redirect phase, and is empty on navigation events anyway.
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | summarize {page_views = count(),
     avg_dns_ms = avg(performance.domain_lookup_end - performance.domain_lookup_start) / 1ms,
@@ -113,6 +114,7 @@ In New RUM the TTFB value is `web_vitals.time_to_first_byte` (stable, a duration
 // ttfb.waiting_duration is the pre-request wait/redirect phase, not TTFB.
 // TTFB analysis by page — identify pages with slow server response
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd ttfb_ms = coalesce(web_vitals.time_to_first_byte / 1ms, ttfb.value)
 | filter isNotNull(ttfb_ms)
@@ -130,6 +132,7 @@ fetch user.events, from:-24h
 // ttfb.waiting_duration is the pre-request wait/redirect phase, not TTFB.
 // TTFB distribution — classify into Good / Needs Improvement / Poor
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd ttfb_ms = coalesce(web_vitals.time_to_first_byte / 1ms, ttfb.value)
 | filter isNotNull(ttfb_ms)
@@ -151,6 +154,7 @@ fetch user.events, from:-24h
 ```dql
 // DOM Interactive vs Load Event — identify resource-heavy pages
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | filter isNotNull(performance.dom_interactive) and isNotNull(performance.load_event_end)
 | summarize {page_views = count(),
@@ -180,6 +184,7 @@ Performance varies significantly by user location due to network latency, CDN co
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Page load performance by country — identify slow regions (TTFB by region: next query)
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | filter isNotNull(geo.country.name)
 | summarize {page_views = count(),
@@ -197,6 +202,7 @@ fetch user.events, from:-24h
 // ttfb.waiting_duration is the pre-request wait/redirect phase, not TTFB.
 // Compare TTFB across regions — CDN effectiveness indicator
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | filter isNotNull(geo.continent.name)
 | fieldsAdd ttfb_ms = coalesce(web_vitals.time_to_first_byte / 1ms, ttfb.value)
@@ -224,6 +230,7 @@ Web RUM has no connection-type field to split by: `network.connection.type` is d
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Performance by browser — which browsers are slowest?
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | filter isNotNull(browser.name)
 | summarize {page_views = count(),
@@ -240,6 +247,7 @@ fetch user.events, from:-24h
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Performance by OS — desktop vs mobile operating systems (os.name; there is no os.family field)
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | filter isNotNull(os.name)
 | summarize {page_views = count(),
@@ -261,6 +269,7 @@ Find the pages that need optimization attention — ranked by the impact of thei
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Slowest pages by p95 load time — worst-case performance
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | summarize {page_views = count(),
     avg_load_ms = avg(performance.load_event_end) / 1ms,
@@ -277,6 +286,7 @@ fetch user.events, from:-24h
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Weighted impact score — pages with high traffic AND slow loads
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | summarize {page_views = count(),
     avg_load_ms = avg(performance.load_event_end) / 1ms},
@@ -299,6 +309,7 @@ Track performance over time to detect regressions and measure the impact of opti
 // (has_w3c_navigation_timings). A page summary's `duration` is how long the page was OPEN.
 // Page load time trend — daily p75 over the last 7 days
 fetch user.events, from:-7d
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_w3c_navigation_timings == true
 | fieldsAdd load_ms = performance.load_event_end / 1ms
 | makeTimeseries p75_load_ms = percentile(load_ms, 75), interval:24h
@@ -310,6 +321,7 @@ fetch user.events, from:-7d
 // ttfb.waiting_duration is the pre-request wait/redirect phase, not TTFB.
 // TTFB trend — hourly p75 over the last 24 hours
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd ttfb_ms = coalesce(web_vitals.time_to_first_byte / 1ms, ttfb.value)
 | filter isNotNull(ttfb_ms)

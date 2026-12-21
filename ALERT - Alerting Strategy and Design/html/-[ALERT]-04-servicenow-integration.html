@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ALERT-04: ITSM Integration: ServiceNow</h1>
 <blockquote>
-<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 04 of 05 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/18/2026</p>
+<p><strong>Series:</strong> ALERT — Alerting Strategy and Design | <strong>Notebook:</strong> 04 of 05 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>For many enterprises, an alert is not &quot;done&quot; until it is an incident in ServiceNow. This notebook covers the integration as a <strong>maturity ladder</strong> — from dependable one-way incident creation you can stand up today, to ServiceNow-side event management, where incidents resolve when the problem closes — and shows the worked Table API path so you are never blocked waiting on a connector's availability.</p>
@@ -309,7 +309,7 @@ fetch dt.davis.problems, from:-1h
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications-classic/problem-notifications/servicenow-classic">Send Dynatrace notifications to ServiceNow (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/automation-workflows-service-now-actions">ServiceNow Connector actions (DT docs)</a> — native-connector operations, required fields (Category/Subcategory/Impact/Urgency/Assignment Group), and Basic/OAuth-Client-Credentials auth confirmed 06/17/2026; <em>Resolve incident</em> requires <em>&quot;The number of the incident to resolve.&quot;</em> (re-read 11/09/2026)</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/actions/service-now/automation-workflows-service-now-actions">ServiceNow Connector actions (DT docs)</a> — native-connector operations and required fields (Category/Subcategory/Impact/Urgency/Assignment Group); <em>Resolve incident</em> requires <em>&quot;The number of the incident to resolve.&quot;</em> (re-read 11/09/2026)</sub></li>
 <li><sub><a href="https://www.dynatrace.com/hub/detail/servicenow-for-workflows-preview">ServiceNow for Workflows (Dynatrace Hub)</a> — <em>&quot;Search for existing incidents before creating new ones&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/default-workflow-actions/http-request-workflow-action">HTTP request action for Workflows (DT docs)</a> — <em>&quot;Use the credential vault to store your credentials for Basic or Token authentication, or a Run JavaScript action to implement any other authentication.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/simple-workflow">Create a simple workflow (DT docs)</a> — a simple workflow allows <em>&quot;Any action (except Run JavaScript, Run Workflow, Approval Request)&quot;</em></sub></li>

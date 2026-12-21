@@ -277,9 +277,21 @@ The configuration page says: *"While the default delay period between custom ale
 ## Creating an Anomaly Detector
 ### Step 1: Create the DQL Query
 
-Your query must return timeseries data with a 1-minute interval.
+A *Timeseries* custom alert needs timeseries data with a 1-minute interval. A *Records* custom alert takes aggregated rows and its own lookback in `from:` (default `from: -2h`).
 
-**Do not include `from:` or `to:` in the query you paste into the custom alert.** The DQL writing guide says: *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query."* The alert applies its own sliding window. Keep `from:` only in the notebook preview.
+**For a Records custom alert, put the threshold in a final `filter`.** Every record the query returns is reported as an anomaly, and `summarize c = count()` always returns one row, even when nothing matches (on a validation tenant on 12/21/2026, a count over no matching logs returned one row with `c = 0`). Without the final filter, the alert fires on every run:
+
+```dql
+// Records custom alert: lookback in from:, threshold in the final filter (0 rows = no alert)
+fetch logs, from:-4h
+| filter status == "ERROR"
+| summarize c = count()
+| filter c > 500
+```
+
+**For a Timeseries custom alert, do not include `from:` or `to:` in the query you paste into the custom alert.** The DQL writing guide says: *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query."* The alert applies its own sliding window. Keep `from:` only in the notebook preview.
+
+> <sub>**Sources:** [Anomaly detection configuration (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-configuration) — *"A records data type analyzer alerts based on the records that matches the filters provided in the Query parameter field."*, *"each record detected by a custom alert with Data type set to Records is treated as a potential anomaly that should be reported."* and *"If you're using the records data type and choose to not define a timeframe in the query (for example, from: -48h), the default 2-hour timeframe (from: -2h) is used."*; [Monitor daily LLM cost burn rate (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-monitor-daily-llm-cost-burn-rate) — *"When any record goes outside your expected threshold"*, Anomaly Detection creates an alert; its example query ends in `filter total_cost >= 400 and total_cost <= 450`; [Anomaly Detection DQL writing guide (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/anomaly-detection/anomaly-detection-app/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert."*</sub>
 
 **About `dt.entity.cloud_application`.** The semantic dictionary marks this field `deprecated` (*"An entity ID of an entity of type CLOUD_APPLICATION."*). Its Smartscape successors are the `K8S_DEPLOYMENT`, `K8S_STATEFULSET`, `K8S_DAEMONSET`, `K8S_REPLICASET`, `K8S_JOB` and `K8S_CRONJOB` nodes (`dt.smartscape.k8s_deployment` and its siblings, `stable`), but those IDs are not on log records yet. On a validation tenant on 10/14/2026, 0 of 19.4M logs in 24 hours carried `dt.smartscape.k8s_deployment`, while 15.0M carried `dt.entity.cloud_application`. It is still the only workload entity ID on logs, so the templates keep it. Switch to the Smartscape ID once it appears on your log records. `k8s.workload.name` (`stable`) is a name, not an entity ID.
 
@@ -335,7 +347,7 @@ Placeholders take the form `{dims:<dimension>}`. The configuration page says: *"
 Use this decision tree to choose your migration approach:
 
 1. **Is the Splunk alert timeframe > 1 hour?**
-   - Yes → Use Workflows (see S2D-05) or ArrayMovingSum (see S2D-06)
+   - Yes → a records-based custom alert with that lookback in `from:` and the threshold as a final `filter` (Data type *Records*, see Step 1), or Workflows (S2D-05) for report-style alerts and actions beyond raising an event
    - No → Continue
 
 2. **Is the alert scheduled infrequently (< 6 times/day)?**
@@ -369,7 +381,7 @@ fetch logs, from:now()-24h
 ## Next Steps
 
 - **S2D-05: Alert Migration - Workflows** - For alerts that don't fit the Dynatrace Intelligence model
-- **S2D-06: ArrayMovingSum** - For timeframes exceeding 1 hour
+- **S2D-06: ArrayMovingSum** - Rolling sums within the detector's 60-minute window, and longer rolling windows on dashboards
 
 ## References
 

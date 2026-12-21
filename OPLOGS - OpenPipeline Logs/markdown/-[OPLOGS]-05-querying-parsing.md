@@ -27,6 +27,7 @@ This notebook covers DQL query syntax, filtering, string matching, and DPL (Dyna
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with log data
+- ✅ Permissions to run the DQL cells: `storage:logs:read` and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
 - ✅ Completed OPLOGS-01 through OPLOGS-04
 - ✅ Basic understanding of regular expressions (helpful)
 

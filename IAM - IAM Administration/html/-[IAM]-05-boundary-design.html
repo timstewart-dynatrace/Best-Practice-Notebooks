@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-05: Boundary Design Patterns</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Notebook:</strong> 5 of 12 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Controlling Data Visibility with Boundaries</h2>
 <p>Boundaries determine <strong>what data</strong> users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.</p>
@@ -184,6 +184,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>Prior Knowledge</strong></td>
 <td><strong>IAM-01</strong> through <strong>IAM-04</strong></td>
+</tr>
+<tr>
+<td><strong>Grail read permissions</strong></td>
+<td>To run the DQL cells: <code>storage:logs:read</code>, <code>storage:system:read</code> (<code>dt.system.events</code>), <code>storage:entities:read</code> (<code>dt.entity.*</code>) and <code>storage:buckets:read</code> (<a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a>)</td>
 </tr>
 </tbody>
 </table>
@@ -428,7 +432,7 @@ environment:management-zone  IN (&quot;checkout&quot;, &quot;payments&quot;, &qu
 <p>For admin groups needing full access, bind without a boundary:</p>
 <pre><code class="language-text"># Admin: all data + settings + classic roles, no boundary
 ALLOW storage:buckets:read;
-ALLOW storage:logs:read, storage:spans:read, storage:metrics:read;
+ALLOW storage:logs:read, storage:spans:read, storage:metrics:read, storage:events:read, storage:security.events:read, storage:bizevents:read, storage:entities:read, storage:system:read, storage:smartscape:read;
 ALLOW settings:objects:read, settings:objects:write;
 ALLOW environment:roles:manage-settings, environment:roles:viewer;
 </code></pre>

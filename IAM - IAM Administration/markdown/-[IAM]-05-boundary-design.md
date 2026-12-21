@@ -1,6 +1,6 @@
 # IAM-05: Boundary Design Patterns
 
-> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/17/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/21/2026
 
 ## Controlling Data Visibility with Boundaries
 Boundaries determine **what data** users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.
@@ -26,6 +26,7 @@ Boundaries determine **what data** users can see. While policies control actions
 | **Dynatrace Environment** | SaaS with Gen3 IAM enabled |
 | **Permissions** | `account-user-management` (boundaries are account-level objects) |
 | **Prior Knowledge** | **IAM-01** through **IAM-04** |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:system:read` (`dt.system.events`), `storage:entities:read` (`dt.entity.*`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="boundary-fundamentals"></a>
 ## 1. Boundary Fundamentals
@@ -211,7 +212,7 @@ For admin groups needing full access, bind without a boundary:
 ```text
 # Admin: all data + settings + classic roles, no boundary
 ALLOW storage:buckets:read;
-ALLOW storage:logs:read, storage:spans:read, storage:metrics:read;
+ALLOW storage:logs:read, storage:spans:read, storage:metrics:read, storage:events:read, storage:security.events:read, storage:bizevents:read, storage:entities:read, storage:system:read, storage:smartscape:read;
 ALLOW settings:objects:read, settings:objects:write;
 ALLOW environment:roles:manage-settings, environment:roles:viewer;
 ```

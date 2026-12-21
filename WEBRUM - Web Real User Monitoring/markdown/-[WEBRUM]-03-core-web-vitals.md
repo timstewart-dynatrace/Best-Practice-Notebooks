@@ -102,6 +102,7 @@ LCP measures the time from when the user initiates navigation to when the larges
 // Grail: web_vitals.* is populated there from 12/03/2026, and the fallback covers the older records.
 // Average LCP across all applications in the last 24 hours
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
 | filter isNotNull(lcp_ms)
@@ -121,6 +122,7 @@ fetch user.events, from:-24h
 // grand total on every row, which means collapsing to one row, keeping the per-category rows in an
 // array, and expanding back out.
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
 | filter isNotNull(lcp_ms)
@@ -183,6 +185,7 @@ INP lives on page summary events as two fields:
 // inp_measured counts every page there and p75_inp_ms reads 0: no interaction was measured.
 // INP by application — measured coverage, p75 and poor share
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | summarize {
     page_views     = count(),
@@ -207,6 +210,7 @@ fetch user.events, from:-24h
 // inp_measured counts every page there and p75_inp_ms reads 0: no interaction was measured.
 // INP by page — worst p75 first
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | summarize {
     page_views     = count(),
@@ -239,6 +243,7 @@ CLS measures unexpected layout shifts during the entire lifespan of a page. A la
 ```dql
 // CLS distribution — classify into Good / Needs Improvement / Poor
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd cls_score = coalesce(web_vitals.cumulative_layout_shift, cls.value)
 | filter isNotNull(cls_score)
@@ -251,6 +256,7 @@ fetch user.events, from:-24h
 ```dql
 // Worst CLS pages — pages with the most layout shifting
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd cls_score = coalesce(web_vitals.cumulative_layout_shift, cls.value)
 | filter isNotNull(cls_score)
@@ -275,6 +281,7 @@ Aggregate Core Web Vitals by page to identify which pages need optimization:
 // A page with no measured value is "No data", not "Poor": a null p75 used to fall through the
 // if-chain into the worst bucket (corrected 10/05/2026).
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time),
     cls_score = coalesce(web_vitals.cumulative_layout_shift, cls.value)
@@ -301,6 +308,7 @@ Tracking CWV over time helps identify regressions after deployments, seasonal pa
 ```dql
 // LCP trend over the last 7 days — hourly p75
 fetch user.events, from:-7d
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
 | filter isNotNull(lcp_ms)
@@ -310,6 +318,7 @@ fetch user.events, from:-7d
 ```dql
 // CLS trend over the last 7 days — daily p75
 fetch user.events, from:-7d
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd cls_score = coalesce(web_vitals.cumulative_layout_shift, cls.value)
 | filter isNotNull(cls_score)
@@ -328,6 +337,7 @@ Create a single-query CWV scorecard showing, for each metric, the percentage of 
 // rates with pages that never reported the value. INP is scored on the numeric
 // `web_vitals.interaction_to_next_paint` (≤ 200 ms good, > 500 ms poor), not on inp.status.
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time),
     cls_score = coalesce(web_vitals.cumulative_layout_shift, cls.value)

@@ -1,6 +1,6 @@
 # FAQ-28: When and Where Should I Deploy ActiveGates?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 28 — When and Where to Deploy ActiveGates | **Created:** October 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 28 — When and Where to Deploy ActiveGates | **Created:** October 2026 | **Last Updated:** 12/15/2026
 
 > **Applies to: Dynatrace SaaS.** On **Dynatrace Managed**, §3 (one purpose per ActiveGate) and §5 (VMs and Kubernetes) still apply. §2's superseded-module guidance and §6's ports are written for SaaS tenants, and §9's audit queries need Grail, so they **won't run on Managed**. On Managed, audit the fleet from the CMC's **Deployment status > ActiveGates** view. Design it with **DTM-04**, which covers Cluster, Environment and embedded ActiveGates, network zones per cluster, load balancers and `dnsEntryPoint`, and update modes.
 
@@ -44,6 +44,9 @@ This entry owns the decision. Installation is in **ONBRD-03**, machine sizing in
 | **Job list** | What each planned or existing ActiveGate will do: routing, Kubernetes monitoring, extensions, ingest, synthetic, z/OS |
 | **Network map** | Which hosts and clusters can reach what, and where egress is allowed |
 | **Related reading** | **ONBRD-03** (deploying ActiveGate), **FAQ-10** (sizing and scaling), **FAQ-05** (updates), **SYNTH-04** (private locations), **K8S** series (DynaKube) |
+| **Permissions** | To run the § 9 audit queries: `storage:smartscape:read` and `storage:buckets:read` |
+
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"Grants permission to read records from Grail buckets. Required additionally to a table permission."*</sub>
 
 <a id="short-answer"></a>
 ## 1. Short Answer

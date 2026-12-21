@@ -32,6 +32,7 @@ This notebook walks you through the complete lifecycle: template syntax, UI crea
 | **API Access** | OAuth client (bearer token) with IAM management scopes — the Account Management API is secured by OAuth 2.0 tokens |
 | **Prior Knowledge** | **IAM-04: Policy Authoring and Management** (policy syntax, conditions) |
 | **Optional** | Monaco CLI installed (for policy-as-code section) |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:spans:read`, `storage:events:read`, `storage:bizevents:read`, `storage:system:read` (`dt.system.events`), `storage:entities:read` (`dt.entity.service`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="why-policy-templates"></a>
 ## 1. Why Policy Templates?

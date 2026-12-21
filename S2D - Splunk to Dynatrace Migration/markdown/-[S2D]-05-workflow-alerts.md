@@ -1,6 +1,6 @@
 # S2D-05: Alert Migration - Workflow-Based Alerts
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -12,9 +12,10 @@ While Davis Anomaly Detectors are preferred for continuous monitoring, some Splu
 | Feature | Anomaly Detector | Workflow |
 |---------|-----------------|----------|
 | Execution | Continuous | Scheduled |
-| Max Window | 60 minutes | Unlimited |
+| Max sliding window (Timeseries) | 60 minutes | Unlimited |
 | AI Integration | Davis AI | Manual logic |
 | Cost | DQL query cost per execution | Workflow hours + Standard Function Calls + DQL query cost |
+| Use for | Continuous alerts up to 60 minutes; over 60 minutes as a Records custom alert | Over 1 hour where a Records alert won't fit, scheduled runs (e.g., 6 AM daily), business-hours-only alerting, report-style alerts |
 For environments where SVG doesn't render
 -->
 
@@ -55,9 +56,10 @@ By the end of this notebook, you will be able to:
 ## When to Use Workflows for Alerting
 ### Use Workflows When:
 
-1. **Query timeframe exceeds 1 hour**
-   - Anomaly Detectors have a maximum sliding window of 60 minutes
-   - Example: Alert on 7-day log volume trends
+1. **Query timeframe exceeds 1 hour, and a records-based custom alert does not fit**
+   - Anomaly Detectors have a maximum sliding window of 60 minutes. A records-based custom alert (S2D-04) covers a longer lookback in `from:`, with the threshold as a final `filter`
+   - Use a workflow when the alert is report-style, or must do more than raise an event
+   - Example: A daily report on 7-day log volume trends
 
 2. **Alert runs on a schedule (few times per day)**
    - Scheduled reports that happen at specific times
@@ -361,7 +363,7 @@ This preserves the benefits of Dynatrace Intelligence while limiting alert times
 
 ## Next Steps
 
-- **S2D-06: ArrayMovingSum** - For extending anomaly detector timeframes
+- **S2D-06: ArrayMovingSum** - Rolling sums within the detector's 60-minute window, and longer rolling windows on dashboards
 - **S2D-07: Metric Creation** - For performance-critical alerting queries
 
 ## References

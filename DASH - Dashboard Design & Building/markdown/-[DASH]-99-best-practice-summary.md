@@ -1,6 +1,6 @@
 # DASH-99: Best Practice Summary
 
-> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** DASH — Dashboard Design & Building | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -193,7 +193,7 @@ This notebook consolidates every actionable best practice from the DASH series (
 | 87 | Use naming convention for all dashboards | Format: `[Tier] - [Team/Service] - [Purpose]`. Example: "Ops - Checkout - Service Health" | Critical | DASH-07 |
 | 88 | Label dashboards with tier, team, and service | Enables filtering and discovery in the dashboard library | Recommended | DASH-07 |
 | 89 | Maintain a dashboard ownership registry | Document who owns each dashboard for accountability | Recommended | DASH-07 |
-| 90 | Archive dashboards not used in 90 days | Proxy: no tile queries from the Dashboards app in 90 days (`QUERY_EXECUTION_EVENT` in `dt.system.events`) — document reads are not audited. Regular cleanup prevents library bloat | Recommended | DASH-07 |
+| 90 | Archive dashboards not used in 90 days | No opens and no tile queries from the Dashboards app in 90 days, both in `dt.system.events`: API gateway audit events (`event.provider == "API_GATEWAY"`, `dt.app.id == "dynatrace.dashboards"`, `GET` on the dashboard document) and `QUERY_EXECUTION_EVENT`. Both count requests, not views. Regular cleanup prevents library bloat | Recommended | DASH-07 |
 
 <a id="reporting-and-automation"></a>
 

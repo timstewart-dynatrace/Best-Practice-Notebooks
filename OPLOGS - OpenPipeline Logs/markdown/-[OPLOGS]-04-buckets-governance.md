@@ -27,6 +27,7 @@ This notebook covers Grail bucket architecture, retention policies, routing conf
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with log data
+- ✅ Permissions to run the DQL cells: `storage:logs:read`, `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
 - ✅ Understanding of OpenPipeline basics (OPLOGS-01 to OPLOGS-03)
 - ✅ Admin access for bucket configuration (optional)
 

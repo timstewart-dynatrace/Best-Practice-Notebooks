@@ -1,6 +1,6 @@
 # FAQ-25: What Actually Carries Over When We Migrate to a New Tenant?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 25 — What Carries Over to a New Tenant | **Created:** September 2026 | **Last Updated:** 12/14/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 25 — What Carries Over to a New Tenant | **Created:** September 2026 | **Last Updated:** 12/15/2026
 
 > **Applies to: Dynatrace SaaS as the target, from a SaaS or Managed source.**
 
@@ -49,11 +49,13 @@ It routes rather than restates. The step-by-step procedures live in the **M2S** 
 | **Applies to** | Any move to a new Dynatrace tenant — Managed → SaaS, SaaS → SaaS, or tenant consolidation |
 | **Audience** | Migration leads and platform owners scoping a cutover; anyone answering "does X carry over?" for a customer or an internal stakeholder |
 | **Format** | Decision support and routing — the step-by-step procedures live in the M2S and S2S series |
-| **Permissions** | The queries in sections 4 and 5 need Grail read access on the target tenant; no configuration permissions are required to run them |
+| **Permissions** | The queries in sections 4 and 5 need Grail read access on the target tenant (`storage:smartscape:read` for section 4, `storage:metrics:read` for section 5, and `storage:buckets:read` for both); no configuration permissions are required to run them |
 | **Related topic series** | **M2S** (Managed → SaaS, nine steps) · **S2S** (SaaS → SaaS) · **AUTOM** (Monaco, Terraform, config-as-code) · **AIOPS** (how Davis detection learns) · **ORGNZ** / **IAM** (what the target tenant needs before anything arrives) |
 | **Related FAQs** | **FAQ-16** (classic entity selectors → Smartscape — the vocabulary behind section 4) · **FAQ-17** (planning a migration cutover — the sequencing this entry feeds) · **FAQ-12** (coverage gaps from partial enablement) |
 
 > **Validation status.** All four DQL queries were executed against a live Dynatrace tenant on 09/21/2026, and every quotation was checked against the page it cites on the same date. Section 4's `id_classic` finding was reproduced on two node types. The dictionary and custom-device checks in section 4 were re-run on 10/02/2026, and the pages behind sections 3 and 6 were re-read on that date.
+
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"Grants permission to read records from Grail buckets. Required additionally to a table permission."*</sub>
 
 <a id="short-answer"></a>
 ## 1. Short Answer

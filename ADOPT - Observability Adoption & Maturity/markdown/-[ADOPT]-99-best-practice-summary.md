@@ -58,7 +58,7 @@ This notebook consolidates every actionable best practice from the ADOPT series 
 
 | # | Best Practice | Recommended Setting/Value | Priority | Source |
 |---|--------------|----------------|----------|--------|
-| 2.1 | **Multi-signal ingestion** | Ingest all 5 telemetry types: metrics, logs, spans, events, and business events | Critical | ADOPT-01 |
+| 2.1 | **Multi-signal ingestion** | Ingest metrics, logs, spans and events; add business events as you reach maturity Level 4 (row 12.1) | Critical | ADOPT-01 |
 | 2.2 | **Log ingestion stability** | Daily variance < 10%; monitor billed log ingest (GiB per day) over 7 days | Recommended | ADOPT-02 |
 | 2.3 | **Span ingestion active** | Confirm > 0 spans per hour at all times; a zero reading means broken instrumentation | Critical | ADOPT-02 |
 | 2.4 | **Grail bucket naming convention** | `<team>_<datatype>_<env>` (e.g., `checkout_logs_prod`) | Recommended | ADOPT-05 |

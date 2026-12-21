@@ -770,21 +770,21 @@ spec:
 <tr>
 <td>46</td>
 <td>Configure log monitoring resources under <code>templates</code></td>
-<td><code>spec.templates.logMonitoring.resources: {limits: {cpu: 500m, memory: 512Mi}}</code></td>
+<td><code>spec.templates.logMonitoring.resources: {limits: {cpu: 500m, memory: 512Mi}}</code>. This template configures the standalone Kubernetes Log module (platform monitoring or <code>applicationMonitoring</code>); with <code>cloudNativeFullStack</code> the OneAgent Log module on the node collects logs and <code>spec.logMonitoring: {}</code> is all you add</td>
 <td><strong>Critical</strong></td>
 <td>Logs</td>
 </tr>
 <tr>
 <td>47</td>
 <td>Keep pod settings out of <code>spec.logMonitoring</code></td>
-<td>Its only field is <code>ingestRuleMatchers</code>; resources and tolerations go under <code>spec.templates.logMonitoring</code></td>
+<td>Its only field is <code>ingestRuleMatchers</code>; resources and tolerations go under <code>spec.templates.logMonitoring</code> (Kubernetes Log module only, see 46)</td>
 <td><strong>Critical</strong></td>
 <td>Logs</td>
 </tr>
 <tr>
 <td>48</td>
 <td>Add control-plane tolerations to log monitoring</td>
-<td><code>spec.templates.logMonitoring.tolerations: [{effect: NoSchedule, key: node-role.kubernetes.io/control-plane, operator: Exists}]</code></td>
+<td><code>spec.templates.logMonitoring.tolerations: [{effect: NoSchedule, key: node-role.kubernetes.io/control-plane, operator: Exists}]</code> (Kubernetes Log module only, see 46)</td>
 <td>Recommended</td>
 <td>Logs</td>
 </tr>

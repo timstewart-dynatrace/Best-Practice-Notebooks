@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 99 — Best Practice Summary | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 99 — Best Practice Summary | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Reference card for an architect or tenant lead onboarding a new 2026 Dynatrace tenant: recommended defaults, the key decision matrix, validation queries, anti-patterns, and the cross-series next-steps map.</p>
@@ -280,8 +280,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>ActiveGate yes/no</td>
-<td>Recommended if &gt;500 hosts (ONBRD-03); needed for hybrid/on-prem or cloud-API polling at scale</td>
-<td>Pure SaaS-only with no on-prem footprint can defer until cloud-API polling demands it</td>
+<td>Recommended if &gt;500 hosts (ONBRD-03); needed for hybrid/on-prem, remote extensions, private synthetic locations, or classic Azure / AWS polling where the Clouds app is not used (on SaaS hosted on AWS, Dynatrace provides one for built-in AWS services up to 2,000 resources; ONBRD-03 § 2 lists the superseded modules)</td>
+<td>Pure SaaS-only with no on-prem footprint can defer until one of those applies</td>
 </tr>
 <tr>
 <td>ActiveGate sizing</td>

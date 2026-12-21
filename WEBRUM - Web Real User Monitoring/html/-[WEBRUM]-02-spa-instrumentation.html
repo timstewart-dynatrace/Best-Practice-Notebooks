@@ -316,6 +316,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events/user-actions">User actions — semantic dictionary (DT docs)</a> — <em>&quot;The user action was triggered by a soft navigation that led to a view change.&quot;</em>; <a href="https://docs.dynatrace.com/docs/observe/digital-experience/rum/web-frontends/concepts/user-actions">User actions (DT docs)</a> — <em>&quot;soft navigation and same view user actions need a triggering user interaction&quot;</em>, <em>&quot;the navigation event is sent separately and not merged into the user action event&quot;</em>; re-read 11/29/2026.</sub></p>
 </blockquote>
+<blockquote>
+<p><strong>Synthetic and bot traffic.</strong> These queries count every user event, including synthetic monitors and bots (<code>dt.rum.user_type</code> = <code>synthetic</code> / <code>robot</code>). To limit them to real users, add <code>| filter dt.rum.user_type == &quot;real_user&quot;</code> after the <code>fetch</code>.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/semantic-dictionary/model/rum/user-events">User events — semantic dictionary (DT docs)</a> — <em>&quot;The user event was produced by a bot user.&quot;</em>, <em>&quot;The user event was produced by a synthetic test.&quot;</em></sub></p>
+</blockquote>
 <p>Let's query route change actions to validate detection:</p>
 <pre><code class="language-dql">// Error / navigation vocabulary corrected 08/12/2026 (New RUM):
 //   filter type == &quot;Error&quot;  -&gt; filter characteristics.has_error == true  (11,909 events; identical

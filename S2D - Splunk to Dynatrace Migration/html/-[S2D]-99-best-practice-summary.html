@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the S2D (Splunk to Dynatrace) migration series into a single reference. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -523,8 +523,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>38</td>
-<td>If alert timeframe exceeds 60 minutes, use Workflows or ArrayMovingSum</td>
-<td>Anomaly Detectors max sliding window = 60 minutes</td>
+<td>If alert timeframe exceeds 60 minutes, use a records-based custom alert (lookback in <code>from:</code>, threshold as a final <code>filter</code>; <strong>S2D-04</strong>, Step 1) or Workflows</td>
+<td>Anomaly Detectors max sliding window = 60 minutes; <code>arrayMovingSum</code> only sums within it</td>
 <td>Critical</td>
 <td>Alerting</td>
 </tr>
@@ -559,7 +559,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td>41</td>
-<td>Use Workflows only when: timeframe &gt; 60 min, alert runs few times/day, business-hours only, or is actually a report</td>
+<td>Use Workflows only when: timeframe &gt; 60 min and a records-based custom alert (S2D-04) does not fit, alert runs few times/day, business-hours only, or is actually a report</td>
 <td>Otherwise use Anomaly Detectors</td>
 <td>Critical</td>
 <td>Alerting</td>
@@ -672,7 +672,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>55</td>
-<td>For alerts &gt; 60 minutes that cannot use proportional reduction, use Workflows</td>
+<td>For alerts &gt; 60 minutes that cannot use proportional reduction, use a records-based custom alert with the threshold as a final <code>filter</code> (S2D-04) or Workflows</td>
 <td>If error distribution is uneven, proportional threshold reduction will produce false positives</td>
 <td>Recommended</td>
 <td>Alerting</td>
@@ -1058,8 +1058,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>S2D-02</strong> - Locating Logs: Data validation and ingest configuration</li>
 <li><strong>S2D-03</strong> - SPL to DQL: Query translation fundamentals</li>
 <li><strong>S2D-04</strong> - Anomaly Detectors: Continuous alert migration</li>
-<li><strong>S2D-05</strong> - Workflow Alerts: Scheduled and extended alerting</li>
-<li><strong>S2D-06</strong> - ArrayMovingSum: Extended timeframe handling</li>
+<li><strong>S2D-05</strong> - Workflow Alerts: Scheduled and report-style alerting</li>
+<li><strong>S2D-06</strong> - ArrayMovingSum: Rolling sums within the 60-minute detector window, and longer on dashboards</li>
 <li><strong>S2D-07</strong> - Metric Creation: OpenPipeline log-based metrics</li>
 <li><strong>S2D-08</strong> - Dashboard Migration: Visualization conversion</li>
 <li><strong>S2D-09</strong> - Naming Standards: Asset organization conventions</li>

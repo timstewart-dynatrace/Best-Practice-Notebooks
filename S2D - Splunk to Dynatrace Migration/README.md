@@ -15,7 +15,7 @@ Guide for migrating monitoring capabilities from Splunk to Dynatrace.
 3. [SPL to DQL Translation](markdown/-[S2D]-03-spl-to-dql.md) — Converting Splunk queries to DQL
 4. [Davis Anomaly Detectors](markdown/-[S2D]-04-anomaly-detectors.md) — Migrating alerts to continuous monitoring
 5. [Workflow-Based Alerts](markdown/-[S2D]-05-workflow-alerts.md) — Migrating alerts to scheduled workflows
-6. [ArrayMovingSum](markdown/-[S2D]-06-arraymovingsum.md) — Rolling sums for extended timeframes
+6. [ArrayMovingSum](markdown/-[S2D]-06-arraymovingsum.md) — Rolling sums within the 60-minute detector window, and longer on dashboards
 7. [Metric Creation](markdown/-[S2D]-07-metric-creation.md) — Extracting metrics from logs via OpenPipeline
 8. [Dashboard Migration](markdown/-[S2D]-08-dashboard-migration.md) — Converting Splunk dashboards to Dynatrace
 9. [Naming Standards](markdown/-[S2D]-09-naming-standards.md) — Asset naming conventions and organization

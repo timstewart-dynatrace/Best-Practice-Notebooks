@@ -1,6 +1,6 @@
 # DBMON-99: Best Practice Summary
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
 
 ## Overview
 
@@ -202,6 +202,10 @@ This notebook consolidates every actionable best practice for Dynatrace database
 | 60 | Add queries-per-minute trend by db.system | 6h timeseries at 1m intervals; used for throughput anomaly detection | **Recommended** | Dashboard |
 | 61 | Add a last-24h vs previous-24h volume comparison | Use `append` pattern: `from:-24h` and `from:-48h, to:-24h` (rolling windows, not calendar days) | **Recommended** | Dashboard |
 | 62 | Include slow query detail table | Last 15m, `duration > 500ms`, fields: start_time, db.system, db.namespace, db.query.text, duration_ms, dt.service.name | **Critical** | Dashboard |
+
+> **Service database metrics:** for tiles that must reach back past span retention, services also record `dt.service.database.query.count`, `dt.service.database.query.error_count` and `dt.service.database.query.response_time` (microseconds). The last two arrived with SaaS 1.350 (staged rollout from Nov 4, 2026); verify it has reached your tenant, and keep the span-based tiles above as the working path until it has. **DBMON-06** § 2 has a tile on them and notes that `query.count` counts every database call, not only statements.
+>
+> <sub>**Sources:** [SaaS 1.350 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-350) — *"Services now record dt.service.database.query.response_time and dt.service.database.query.error_count in addition to the existing query count, so you can spot slow or failing database calls without searching through traces."*, [Database query monitoring in Services (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/services/services-database-monitoring) — *"They are stored in Grail and queryable with DQL over the full retention period."* and *"The dt.service.database.query.response_time metric summarizes query duration (min, max, sum, and count) in microseconds."*</sub>
 
 <a id="alerting-thresholds"></a>
 

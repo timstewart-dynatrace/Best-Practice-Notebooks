@@ -33,6 +33,7 @@ It is the companion to **IAM-11: Policy Persona Workshop**, which designs the pe
 | **OAuth Scopes** | `account-idm-read`, `account-idm-write`, `iam-policies-management`, `iam:policies:read`, `iam:policies:write`, `iam:bindings:read`, `iam:bindings:write` |
 | **Tools** | `curl`, `jq` (install with `brew install jq` on macOS) |
 | **Prior Reading** | **IAM-10** (Templated Policies), **IAM-11** (Persona Workshop) |
+| **Grail read permissions** | To run the DQL cells: `storage:logs:read`, `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="prerequisites"></a>
 

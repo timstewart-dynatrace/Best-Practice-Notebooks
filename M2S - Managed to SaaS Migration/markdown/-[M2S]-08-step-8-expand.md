@@ -1,6 +1,6 @@
 # M2S-08: Step 8 — Expand: Adopt New SaaS Capabilities
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 8 of 9 | **Phase:** Run | **Step:** Expand | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 With the migration complete and integrations reconnected, the real value of moving to SaaS begins. Dynatrace SaaS includes an entire generation of capabilities that were never available in Managed — Grail, Notebooks, OpenPipeline, Dynatrace Assist, AppEngine, and AutomationEngine. This notebook provides a structured approach to adopting each capability, with a recommended timeline that avoids overwhelming teams while ensuring steady progress.
 
@@ -141,13 +141,15 @@ For teams accustomed to USQL, here are common translation patterns. RUM data liv
 | USQL Pattern | DQL Equivalent |
 |-------------|----------------|
 | `SELECT COUNT(*) FROM usersession` | `fetch user.sessions, from:-1h \| summarize c = count()` |
-| `FROM useraction` | `fetch user.events, from:-1h` + a filter on the action type (field names differ between classic RUM on Grail and New RUM) |
-| `WHERE country = 'US'` | `\| filter country == "..."` (classic) or `\| filter geo.country.iso_code == "US"` (New RUM) |
+| `FROM useraction` | `fetch user.events, from:-1h \| filter characteristics.has_user_action == true` |
+| `WHERE country = 'US'` | `\| filter geo.country.iso_code == "US"` |
 | `ORDER BY count(*) DESC` | `\| summarize c = count(), by:{...} \| sort c desc` — alias the aggregation first |
 | `LIMIT 10` | `\| limit 10` |
 | `BETWEEN "2024-01-01" AND "2024-01-31"` | `fetch ..., from:"2024-01-01T00:00:00Z", to:"2024-01-31T00:00:00Z"` |
 
-> **Tip:** DQL uses a pipeline model (`|`) rather than SQL clauses. **WEBRUM-09** has the full grammar and field mapping for both RUM generations, and lists the USQL fields (such as `city`) with no New RUM equivalent.
+> **Tip:** DQL uses a pipeline model (`|`) rather than SQL clauses, and the field names change too: Dynatrace maps USQL fields to the RUM field names in the Semantic Dictionary. **WEBRUM-09** has the full grammar and field mapping, and lists the USQL features and fields with no direct New RUM equivalent (such as `FUNNEL` and `matchingConversionGoals`).
+
+> <sub>**Sources:** [Recreate measurements, analysis, and operations (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-rum/measurements-analysis-and-operations) — *"Update field name references to RUM field names."*; *"For the exact field names, see User sessions and User events in the Semantic Dictionary."*</sub>
 
 <a id="notebooks-adoption"></a>
 

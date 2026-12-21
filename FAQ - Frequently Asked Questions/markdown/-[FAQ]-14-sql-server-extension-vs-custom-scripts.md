@@ -37,6 +37,9 @@ You can — but in a typical estate the **Microsoft SQL Server extension from Dy
 | **SQL monitoring user** | `VIEW SERVER STATE` (SQL Server 2022+: `VIEW SERVER PERFORMANCE STATE`, plus `VIEW SERVER SECURITY STATE` for the Agent feature set's `sys.dm_server_services`); `VIEW ANY DEFINITION` for Always On views; read on `msdb` for jobs/backups; `ALTER ANY DATABASE` (or `CREATE DATABASE` in `master`) if OFFLINE databases must be visible — `VIEW ANY DATABASE` shows ONLINE databases only |
 | **Audience** | DBA teams with existing script/Telegraf-based SQL Server monitoring; platform teams; account teams |
 | **Related series** | DBMON (database monitoring mechanics, dashboards, alerting), FAQ-09 (metric vs log query economics), AUTOM (extension deployment at scale) |
+| **Permissions** | To run the § 9 DQL cells: `storage:metrics:read` (blocked processes), `storage:logs:read` (failed jobs) and `storage:buckets:read` |
+
+> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements) — *"Grants permission to read records from Grail buckets. Required additionally to a table permission."*</sub>
 
 <a id="short-answer"></a>
 ## 1. Short Answer

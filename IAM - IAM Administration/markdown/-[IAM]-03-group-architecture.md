@@ -27,6 +27,7 @@ Groups are the foundation of access management. A well-designed group architectu
 | **Dynatrace Environment** | SaaS with Gen3 IAM enabled |
 | **Permissions** | `account-user-management` or group management rights |
 | **Prior Knowledge** | **IAM-01** and **IAM-02** (SSO configured) |
+| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="group-fundamentals"></a>
 ## 1. Group Fundamentals

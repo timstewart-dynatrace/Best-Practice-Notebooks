@@ -162,7 +162,7 @@ The `splunksearchapireceiver` Collector component, which ships in the Dynatrace 
 | **S2D-03** | SPL to DQL | Query translation fundamentals |
 | **S2D-04** | Anomaly Detectors | Translating alerts to continuous monitoring |
 | **S2D-05** | Workflow Alerts | When and how to use workflow-based alerting |
-| **S2D-06** | ArrayMovingSum | Handling extended timeframes (>1 hour) |
+| **S2D-06** | ArrayMovingSum | Rolling sums up to the 60-minute detector limit, and longer windows on dashboards |
 | **S2D-07** | Metric Creation | Creating log metrics via OpenPipeline |
 | **S2D-08** | Dashboard Migration | Converting Splunk dashboards |
 | **S2D-09** | Naming Standards | Organization and naming conventions |

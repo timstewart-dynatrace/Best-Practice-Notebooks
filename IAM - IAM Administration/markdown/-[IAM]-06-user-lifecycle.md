@@ -27,6 +27,7 @@ Manual user management doesn't scale. This notebook covers user lifecycle automa
 | **Dynatrace Environment** | SaaS with Gen3 IAM enabled |
 | **Permissions** | `account-user-management` for user/token management |
 | **IdP** | Enterprise IdP (Okta, Azure AD, etc.) for SCIM |
+| **Grail read permissions** | To run the DQL cells: `storage:system:read` (`dt.system.events`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements)) |
 
 <a id="user-lifecycle-overview"></a>
 ## 1. User Lifecycle Overview

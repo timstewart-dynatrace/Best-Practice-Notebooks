@@ -25,6 +25,7 @@ Before starting this notebook, ensure you have:
 - ✅ Completed previous SPANS notebooks (01-04)
 - ✅ Understanding of summarize and aggregation functions
 - ✅ Familiarity with time-based filtering
+- ✅ Permission to read spans (`storage:spans:read`, plus `storage:buckets:read`)
 
 <a id="time-series-with-maketimeseries"></a>
 ## 1. Time-Series with makeTimeseries

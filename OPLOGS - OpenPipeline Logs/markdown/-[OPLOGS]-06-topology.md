@@ -27,6 +27,7 @@ This notebook explores how Dynatrace enriches logs with entity context (hosts, p
 ## Prerequisites
 
 - ✅ Access to a Dynatrace environment with log data
+- ✅ Permissions to run the DQL cells: `storage:logs:read`, `storage:metrics:read` (`timeseries`) and `storage:buckets:read` ([IAM policy statements (DT docs)](https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements))
 - ✅ Completed OPLOGS-01 through OPLOGS-05
 - ✅ Understanding of Dynatrace entity model (helpful)
 

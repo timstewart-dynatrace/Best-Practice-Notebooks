@@ -1,6 +1,6 @@
 # S2D-99: Best Practice Summary
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 ## Overview
 
@@ -95,7 +95,7 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 | 35 | Do not map Splunk suppression onto dealerting samples | Dealerting controls when an open event closes; Splunk suppress controls re-notification. Handle re-notification in the routing workflow | Recommended | Alerting |
 | 36 | Use `by:{dt.entity.cloud_application}` for entity association on logs | Ties alerts to the workload entity. The field is `deprecated` in the semantic dictionary, but its Smartscape successors (`dt.smartscape.k8s_deployment` and siblings) are not on log records yet (10/14/2026); switch once they are | Recommended | Alerting |
 | 37 | Prefer Anomaly Detectors over Workflows when timeframe is 60 min or less | Per-minute evaluation and Davis correlation; queries are billed, so use Delay to reduce executions, and alert on `dt.log.status_per_entity_count` instead of a log query where its dimensions fit (compare it with your logs for each target first; **S2D-04**, Migration Strategies) | Critical | Alerting |
-| 38 | If alert timeframe exceeds 60 minutes, use Workflows or ArrayMovingSum | Anomaly Detectors max sliding window = 60 minutes | Critical | Alerting |
+| 38 | If alert timeframe exceeds 60 minutes, use a records-based custom alert (lookback in `from:`, threshold as a final `filter`; **S2D-04**, Step 1) or Workflows | Anomaly Detectors max sliding window = 60 minutes; `arrayMovingSum` only sums within it | Critical | Alerting |
 | 39 | Use the data-driven strategy when historical data is available | Analyze per-minute samples (24 h or less per query at 1-minute resolution; repeat for several days) | Recommended | Alerting |
 | 40 | Validate the alert query returns timeseries data before configuring | Run the query in a notebook first; confirm `makeTimeseries` output | Critical | Validation |
 
@@ -104,7 +104,7 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|---------------|----------------|----------|----------|
-| 41 | Use Workflows only when: timeframe > 60 min, alert runs few times/day, business-hours only, or is actually a report | Otherwise use Anomaly Detectors | Critical | Alerting |
+| 41 | Use Workflows only when: timeframe > 60 min and a records-based custom alert (S2D-04) does not fit, alert runs few times/day, business-hours only, or is actually a report | Otherwise use Anomaly Detectors | Critical | Alerting |
 | 42 | Specify timeframe explicitly in the DQL query, not from dashboard | `fetch logs, from:now()-7d` in the workflow query itself | Critical | Alerting |
 | 43 | Workflow queries do NOT require `makeTimeseries` output | Use `summarize` to return a single aggregated value | Recommended | Alerting |
 | 44 | Set event timeout in the JavaScript event creation step | `timeout` longer than the schedule interval (max 360 minutes) | Recommended | Alerting |
@@ -124,7 +124,7 @@ This notebook consolidates every actionable best practice from the S2D (Splunk t
 | 52 | Set threshold to total count expected in the rolling window | If Splunk threshold = 500 errors in 60 min, set DT threshold = 500 | Critical | Alerting |
 | 53 | Remove the original timeseries field after adding the rolling sum | `fieldsRemove error_count` after `fieldsAdd error_count_1h = arrayMovingSum(error_count, 60)` | Recommended | DQL |
 | 54 | For dashboard visualizations > 60 min, increase the interval | `interval:5m` with `window:48` = 4-hour rolling sum (intervals snap to supported values; check the returned `interval`) | Recommended | DQL |
-| 55 | For alerts > 60 minutes that cannot use proportional reduction, use Workflows | If error distribution is uneven, proportional threshold reduction will produce false positives | Recommended | Alerting |
+| 55 | For alerts > 60 minutes that cannot use proportional reduction, use a records-based custom alert with the threshold as a final `filter` (S2D-04) or Workflows | If error distribution is uneven, proportional threshold reduction will produce false positives | Recommended | Alerting |
 
 <a id="metric-creation-from-logs"></a>
 ## 7. Metric Creation from Logs
@@ -209,8 +209,8 @@ This notebook contains **91 best practices** across 10 categories for Splunk to 
 - **S2D-02** - Locating Logs: Data validation and ingest configuration
 - **S2D-03** - SPL to DQL: Query translation fundamentals
 - **S2D-04** - Anomaly Detectors: Continuous alert migration
-- **S2D-05** - Workflow Alerts: Scheduled and extended alerting
-- **S2D-06** - ArrayMovingSum: Extended timeframe handling
+- **S2D-05** - Workflow Alerts: Scheduled and report-style alerting
+- **S2D-06** - ArrayMovingSum: Rolling sums within the 60-minute detector window, and longer on dashboards
 - **S2D-07** - Metric Creation: OpenPipeline log-based metrics
 - **S2D-08** - Dashboard Migration: Visualization conversion
 - **S2D-09** - Naming Standards: Asset organization conventions

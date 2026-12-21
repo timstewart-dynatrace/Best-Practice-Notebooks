@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DASH-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> DASH — Dashboard Design &amp; Building | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the DASH series (DASH-01 through DASH-07) into a single reference of recommended starting settings. Each practice gives a concrete setting to start from; adjust it to your environment. Use this as a checklist when building, auditing, or reviewing Dynatrace dashboards.</p>
@@ -969,7 +969,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>90</td>
 <td>Archive dashboards not used in 90 days</td>
-<td>Proxy: no tile queries from the Dashboards app in 90 days (<code>QUERY_EXECUTION_EVENT</code> in <code>dt.system.events</code>) — document reads are not audited. Regular cleanup prevents library bloat</td>
+<td>No opens and no tile queries from the Dashboards app in 90 days, both in <code>dt.system.events</code>: API gateway audit events (<code>event.provider == &quot;API_GATEWAY&quot;</code>, <code>dt.app.id == &quot;dynatrace.dashboards&quot;</code>, <code>GET</code> on the dashboard document) and <code>QUERY_EXECUTION_EVENT</code>. Both count requests, not views. Regular cleanup prevents library bloat</td>
 <td>Recommended</td>
 <td>DASH-07</td>
 </tr>

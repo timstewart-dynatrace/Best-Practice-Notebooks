@@ -1,6 +1,6 @@
 # M2S-07: Step 7 — Enable: User Enablement and Communication
 
-> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/14/2026
+> **Series:** M2S — Managed to SaaS Migration | **Notebook:** 7 of 9 | **Phase:** Run | **Step:** Enable | **Created:** March 2026 | **Last Updated:** 12/21/2026
 
 A successful migration is measured not by the technical cutover but by whether every team in the organization can use the new platform effectively. Step 7 focuses on communication, training, documentation, and establishing the support structures that ensure adoption. Without deliberate enablement, teams will struggle with new URLs, unfamiliar interfaces, and unanswered questions — undermining the value of the migration.
 
@@ -194,12 +194,14 @@ The biggest workflow change for power users is the transition from USQL to DQL. 
 | USQL Pattern | DQL Equivalent |
 |-------------|----------------|
 | `SELECT * FROM usersession` | `fetch user.sessions, from:-24h` — the time range is mandatory in DQL |
-| `WHERE country = 'US'` | `\| filter country == "..."` (classic RUM on Grail) or `\| filter geo.country.iso_code == "US"` (New RUM) |
-| `GROUP BY browserFamily` | `\| summarize c = count(), by:{browserFamily}` (classic) or `by:{browser.name}` (New RUM) |
+| `WHERE country = 'US'` | `\| filter geo.country.iso_code == "US"` |
+| `GROUP BY browserFamily` | `\| summarize c = count(), by:{browser.name}` |
 | `ORDER BY duration DESC` | `\| sort duration desc` |
 | `LIMIT 10` | `\| limit 10` |
 
-Which column applies depends on whether the tenant runs classic RUM on Grail or New RUM — the field names differ. **WEBRUM-09** has the full grammar and field mapping for both, including the fields with no New RUM equivalent.
+The field names change along with the grammar: Dynatrace maps USQL fields to the RUM field names in the Semantic Dictionary. **WEBRUM-09** has the full grammar and field mapping, including the fields with no New RUM equivalent.
+
+> <sub>**Sources:** [Recreate measurements, analysis, and operations (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-digital-experience-monitoring/upgrade-rum/measurements-analysis-and-operations) — *"Update field name references to RUM field names."*; *"For the exact field names, see User sessions and User events in the Semantic Dictionary."*</sub>
 
 > **Tip:** DQL is far more powerful than USQL. Frame the transition as an upgrade, not a disruption. Teams that learn DQL gain access to all Grail data sources (logs, spans, events, metrics, entities) through a single query language.
 

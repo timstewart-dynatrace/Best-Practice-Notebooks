@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice for Dynatrace database monitoring extracted from the DBMON series (notebooks 01 through 06). It covers SQL databases, NoSQL databases, caches, message brokers, query analysis, dashboards, and alerting. Each best practice gives a concrete configuration, threshold and priority to start from; adjust them to your environment.</p>
@@ -888,6 +888,10 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>Service database metrics:</strong> for tiles that must reach back past span retention, services also record <code>dt.service.database.query.count</code>, <code>dt.service.database.query.error_count</code> and <code>dt.service.database.query.response_time</code> (microseconds). The last two arrived with SaaS 1.350 (staged rollout from Nov 4, 2026); verify it has reached your tenant, and keep the span-based tiles above as the working path until it has. <strong>DBMON-06</strong> § 2 has a tile on them and notes that <code>query.count</code> counts every database call, not only statements.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-350">SaaS 1.350 release notes (DT docs)</a> — <em>&quot;Services now record dt.service.database.query.response_time and dt.service.database.query.error_count in addition to the existing query count, so you can spot slow or failing database calls without searching through traces.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/application-observability/services/services-database-monitoring">Database query monitoring in Services (DT docs)</a> — <em>&quot;They are stored in Grail and queryable with DQL over the full retention period.&quot;</em> and <em>&quot;The dt.service.database.query.response_time metric summarizes query duration (min, max, sum, and count) in microseconds.&quot;</em></sub></p>
+</blockquote>
 <p><a id="alerting-thresholds"></a></p>
 <h2>11. Alerting Thresholds</h2>
 <h3>Error Rate Alerts</h3>

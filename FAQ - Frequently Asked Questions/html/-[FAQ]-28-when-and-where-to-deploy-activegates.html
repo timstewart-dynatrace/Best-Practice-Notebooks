@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-28: When and Where Should I Deploy ActiveGates?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 28 — When and Where to Deploy ActiveGates | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 28 — When and Where to Deploy ActiveGates | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> On <strong>Dynatrace Managed</strong>, §3 (one purpose per ActiveGate) and §5 (VMs and Kubernetes) still apply. §2's superseded-module guidance and §6's ports are written for SaaS tenants, and §9's audit queries need Grail, so they <strong>won't run on Managed</strong>. On Managed, audit the fleet from the CMC's <strong>Deployment status &gt; ActiveGates</strong> view. Design it with <strong>DTM-04</strong>, which covers Cluster, Environment and embedded ActiveGates, network zones per cluster, load balancers and <code>dnsEntryPoint</code>, and update modes.</p>
@@ -206,8 +206,15 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><strong>Related reading</strong></td>
 <td><strong>ONBRD-03</strong> (deploying ActiveGate), <strong>FAQ-10</strong> (sizing and scaling), <strong>FAQ-05</strong> (updates), <strong>SYNTH-04</strong> (private locations), <strong>K8S</strong> series (DynaKube)</td>
 </tr>
+<tr>
+<td><strong>Permissions</strong></td>
+<td>To run the § 9 audit queries: <code>storage:smartscape:read</code> and <code>storage:buckets:read</code></td>
+</tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/manage/identity-access-management/permission-management/manage-user-permissions-policies/advanced/iam-policystatements">IAM policy statements (DT docs)</a> — <em>&quot;Grants permission to read records from Grail buckets. Required additionally to a table permission.&quot;</em></sub></p>
+</blockquote>
 <p><a id="short-answer"></a></p>
 <h2>1. Short Answer</h2>
 <p>Choose by job. Use Kubernetes for what lives in the cluster, and host-based ActiveGates for what the container image can't run or what lives outside it.</p>
