@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-07: CloudWatch Log Ingestion</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 7 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers strategies for forwarding cloud provider logs into Dynatrace. While the focus is on AWS CloudWatch log forwarding (the most common pattern), the principles apply to Azure (Event Hub) and GCP (Pub/Sub) as well. You will learn about Amazon Data Firehose (the recommended approach), alternative methods, filtering strategies, OpenPipeline processing, and cost optimization.</p>
@@ -449,7 +449,7 @@ For environments where SVG doesn't render
 </tr>
 <tr>
 <td><strong>Prerequisite</strong></td>
-<td>An ActiveGate with the Log analytics collector module enabled. Python, Node.js and Java use the combined traces-and-logs layer; .NET uses a logs-only layer</td>
+<td>An ActiveGate with the Log analytics collector module enabled. Python, Node.js, Java and .NET use the combined traces-and-logs layer</td>
 </tr>
 <tr>
 <td><strong>Advantage</strong></td>
@@ -458,7 +458,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration/collector">Lambda log collection (DT docs)</a> — <em>&quot;Prerequisites An ActiveGate with the Log analytics collector module enabled.&quot;</em>; <em>&quot;For .NET, Dynatrace provides a standalone layer that collects only logs.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration/collector">Lambda log collection (DT docs)</a> — <em>&quot;Prerequisites An ActiveGate with the Log analytics collector module enabled.&quot;</em>; <em>&quot;For Python, Node.js, Java, and .NET Lambda functions, Dynatrace provides a single Lambda layer that enables both trace and log collection.&quot;</em></sub></p>
 </blockquote>
 <h3>Legacy: CloudWatch-Subscription Lambda Forwarder (Deprecated)</h3>
 <blockquote>

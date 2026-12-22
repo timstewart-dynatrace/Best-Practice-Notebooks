@@ -1,6 +1,6 @@
 # DBMON-06: Dashboards and Alerting
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 6 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -180,7 +180,7 @@ fetch spans, from:-1h
 ```
 
 ```dql
-// Alert query: Error breakdown by type — classify error categories
+// Investigation query: Error breakdown by type — classify error categories
 // span.status_message is experimental and is often empty on failed DB spans; the error
 // text is recorded as an exception event in span.events. expand counts exception events,
 // so a span with two exception events counts twice.
@@ -195,7 +195,7 @@ fetch spans, from:-1h
 ```
 
 ```dql
-// Alert query: Error rate trend over 24 hours — detect escalating problems
+// Dashboard tile: Error rate trend over 24 hours — detect escalating problems (for a custom alert, use the 1-minute query above)
 fetch spans, from:-24h
 | filter isNotNull(db.system)
 | makeTimeseries {
@@ -339,7 +339,7 @@ fetch spans, from:-1h
 
 ```dql
 // dt.service.name: dt.entity.service is deprecated in the semantic dictionary (dt.service.name is stable).
-// Alert query: Current slow query detail — for investigation
+// Investigation query: Current slow query detail
 fetch spans, from:-15m
 | filter isNotNull(db.system)
 | filter not(in(coalesce(db.operation.name, ""), {"CONNECT", "COMMIT", "PREPARE", "RESULTSET"}))  // statements only (DBMON-01 § 4)

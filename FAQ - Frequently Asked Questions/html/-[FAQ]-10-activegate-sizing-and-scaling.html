@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-10: How Do I Size and Scale ActiveGates?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 10 — ActiveGate Sizing and Scaling | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 10 — ActiveGate Sizing and Scaling | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> On <strong>Dynatrace Managed</strong>, the 50% CPU / 80% memory rule also applies, and the host-based baselines broadly transfer (see the scope note in §1). Every DQL query in §7 needs Grail and <strong>won't run on Managed</strong>. Read the same signals from the classic <code>dsfm:active_gate.*</code> metrics (§7, <em>The classic (Gen2) counterpart</em>) through Data Explorer or the Metrics API v2, and check the CMC's <strong>Deployment status &gt; ActiveGates</strong> view. Managed ActiveGate design is in <strong>DTM-04</strong>, and Cluster ActiveGate health and sizing in <strong>DTM-14</strong>. Adding cluster nodes is in <strong>FAQ-29</strong>.</p>
@@ -700,7 +700,7 @@ timeseries agents = avg(dt.sfm.active_gate.communication.agent_modules.connected
 <tbody>
 <tr>
 <td><strong>Host vitals</strong></td>
-<td><code>system.cpu_usage</code>, <code>system.total_memory</code> / <code>system.free_memory</code> (ActiveGate 1.349 adds <code>system.available_memory</code>, which <em>&quot;shows correct available memory on Linux and Windows machines&quot;</em> — prefer it for memory headroom once your ActiveGates report it; check with the discovery query below, since it was not yet listed on the validation tenant on 11/11/2026), <code>storage.volume.free</code> / <code>.total</code></td>
+<td><code>system.cpu_usage</code>, <code>system.total_memory</code> / <code>system.available_memory</code> (ActiveGate 1.349+, <em>&quot;shows correct available memory on Linux and Windows machines&quot;</em>; reported on the validation tenant on 12/22/2026). <code>system.free_memory</code> is deprecated: <em>&quot;Deprecated. To be removed. Use: dsfm:active_gate.system.available_memory&quot;</em>. Keep it only for ActiveGates older than 1.349, which do not report <code>available_memory</code>; check with the discovery query below. Disk: <code>storage.volume.free</code> / <code>.total</code></td>
 <td><code>storage.volume.mountpoint</code> / <code>storage.volume.path</code> (these replaced the older <code>volume</code> dimension in AG 1.335; an ActiveGate still below 1.335 reports <code>volume</code>, so group by whichever your fleet emits)</td>
 </tr>
 <tr>
@@ -878,7 +878,7 @@ timeseries otlp_bytes = avg(dt.sfm.active_gate.event_ingest.event_otlp_size), fr
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/activegate-sfm-metrics">ActiveGate self-monitoring metrics (DT docs)</a> — <code>dsfm:</code> metric keys, descriptions, the queued/dropped interpretations, and the <code>major_collection_time</code> deprecation quoted;</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/dynatrace-activegate/activegate-sfm-metrics">ActiveGate self-monitoring metrics (DT docs)</a> — <code>dsfm:</code> metric keys, descriptions, the queued/dropped interpretations, and the <code>major_collection_time</code> and <code>system.free_memory</code> deprecations quoted;</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/metrics-classic/self-monitoring-metrics">Self-monitoring metrics (DT docs)</a> — the <code>dsfm:</code> family's placement under Metrics Classic and its selector/Data-Explorer query surface;</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/resource-management/ag-resource-limits">Sizing guide for ActiveGates in the Kubernetes monitoring use-case (DT docs)</a> — lists <em>&quot;dt.sfm.active_gate.kubernetes.pipeline_duration&quot;</em> and <em>&quot;dt.sfm.active_gate.jvm.gc.major_collection_time&quot;</em> among its validation metrics;</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/activegate/sprint-345">ActiveGate 1.345 release notes (DT docs)</a> — the Diagnostic Overview dashboard's move to Fleet Management, and SFM metrics gaining a host entity dimension when the ActiveGate is OneAgent-monitored;</sub></li>

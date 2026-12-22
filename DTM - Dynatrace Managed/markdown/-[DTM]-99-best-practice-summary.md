@@ -1,6 +1,6 @@
 # DTM-99: Best Practice Summary and Health-Check Checklist
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 99 — Best Practice Summary and Health-Check Checklist | **Created:** September 2026 | **Last Updated:** 12/16/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 99 — Best Practice Summary and Health-Check Checklist | **Created:** September 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -315,7 +315,7 @@ The Managed documentation is the primary source for this series. These are the m
 | [Elasticsearch log queue is full](https://community.dynatrace.com/t/troubleshoot-elasticsearch-log-queue-is-full-and-elasticsearch-log-storing-failed-in-managed-cluster/44745) | Dynatrace community KB | Log-ingest pressure (DTM-13) |
 | [Is Cassandra corrupted?](https://community.dynatrace.com/t/how-to-check-if-cassandra-is-corrupted-on-managed-node/37503) | Dynatrace community KB | Spotting corrupt Cassandra tables (DTM-12) |
 
-The community pages block scripted fetches; open them in a browser.
+If a scripted fetch of a community page fails, open it in a browser.
 
 <a id="summary"></a>
 ## 10. Summary and Where to Go Next

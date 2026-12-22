@@ -1,6 +1,6 @@
 # WEBRUM-09: Migrating USQL to DQL
 
-> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 9 of 10 | **Created:** July 2026 | **Last Updated:** 12/21/2026
+> **Series:** WEBRUM — Web Real User Monitoring | **Notebook:** 9 of 10 | **Created:** July 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -315,6 +315,7 @@ fetch user.events, from:-24h
 // A Load action maps to a page summary (WEBRUM-01), and the docs' web-vitals queries read page
 // summaries. web_vitals.* is a duration; the lcp.start_time fallback is already in milliseconds.
 fetch user.events, from:-24h
+| filter dt.rum.user_type == "real_user"
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
 | filter isNotNull(lcp_ms)

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WEBRUM-09: Migrating USQL to DQL</h1>
 <blockquote>
-<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> WEBRUM — Web Real User Monitoring | <strong>Notebook:</strong> 9 of 10 | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>User Sessions Query Language (USQL) is Dynatrace's own Gen2 query language for RUM data. On Gen3, RUM data lives in Grail and is queried with DQL from <code>user.sessions</code> and <code>user.events</code>, so both the query grammar and the field names change.</p>
@@ -679,6 +679,7 @@ fetch user.events, from:-24h
 // A Load action maps to a page summary (WEBRUM-01), and the docs' web-vitals queries read page
 // summaries. web_vitals.* is a duration; the lcp.start_time fallback is already in milliseconds.
 fetch user.events, from:-24h
+| filter dt.rum.user_type == &quot;real_user&quot;
 | filter characteristics.has_page_summary == true
 | fieldsAdd lcp_ms = coalesce(web_vitals.largest_contentful_paint / 1ms, lcp.start_time)
 | filter isNotNull(lcp_ms)

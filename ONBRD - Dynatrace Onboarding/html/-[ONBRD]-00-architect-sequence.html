@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-00: Architect's Sequence &amp; Dependency Runbook</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 00 — Architect's Sequence &amp; Dependency Runbook | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Reference:</strong> 00 — Architect's Sequence &amp; Dependency Runbook | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Sequence-and-dependency runbook for an architect or experienced tenant lead onboarding a new Dynatrace tenant in 2026. Assumes you have onboarded a tenant before — this is order, dependencies, decisions, not a GUI tour.</p>
@@ -378,7 +378,7 @@ For environments where SVG doesn't render
 <tr>
 <td>Cloud-only, no hosts</td>
 <td>Serverless / managed services only; no VMs or containers under your control</td>
-<td>Step 05 narrows rather than disappears: OneAgent reaches AWS Lambda through the Dynatrace Lambda layer (Python, Node.js, Java, .NET) and supported Azure Functions plans from OneAgent 1.343. Use OpenTelemetry for application code where OneAgent does not run (for example GCP Cloud Functions) or where OTel is already your strategy. Focus on Step 04 (cloud integrations) either way. See <strong>FAQ-03: OneAgent and OpenTelemetry — Choosing Per Workload</strong>.</td>
+<td>Step 05 narrows rather than disappears: OneAgent reaches AWS Lambda through the Dynatrace Lambda layer (Python, Node.js, Java, Go, .NET) and supported Azure Functions plans from OneAgent 1.343. Use OpenTelemetry for application code where OneAgent does not run (for example GCP Cloud Functions) or where OTel is already your strategy. Focus on Step 04 (cloud integrations) either way. See <strong>FAQ-03: OneAgent and OpenTelemetry — Choosing Per Workload</strong>.</td>
 </tr>
 <tr>
 <td>Kubernetes-first</td>
@@ -398,7 +398,7 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration">AWS Lambda integration (DT docs)</a> — <em>&quot;using auto-instrumentation without code changes&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343">OneAgent 1.343 release notes (DT docs)</a> — Azure Functions: Python on the Flex Consumption Plan for Linux; Java and Node.js on Consumption, Premium, and Dedicated plans for Windows.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration">AWS Lambda integration (DT docs)</a> — <em>&quot;using auto-instrumentation without code changes&quot;</em>; <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/trace-lambda-functions">Trace Lambda functions (DT docs)</a> — <em>&quot;Dynatrace provides extensive Python, Node.js, Java, Go, and .NET monitoring capabilities&quot;</em>; <em>&quot;Go support for AWS Lambda is available starting with OneAgent version 1.333+.&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343">OneAgent 1.343 release notes (DT docs)</a> — Azure Functions: Python on the Flex Consumption Plan for Linux; Java and Node.js on Consumption, Premium, and Dedicated plans for Windows.</sub></p>
 </blockquote>
 <p><a id="after-onbrd"></a></p>
 <h2>7. After ONBRD</h2>

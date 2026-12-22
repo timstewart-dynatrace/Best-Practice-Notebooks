@@ -1,6 +1,6 @@
 # CLOUD-07: CloudWatch Log Ingestion
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 7 of 8 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 7 of 8 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -166,10 +166,10 @@ For AWS Lambda function logs specifically, Dynatrace offers direct log collectio
 |---|---|
 | **Mechanism** | Dynatrace Lambda Layer captures logs directly |
 | **Best for** | Lambda-specific monitoring (cost-optimized, lower latency) |
-| **Prerequisite** | An ActiveGate with the Log analytics collector module enabled. Python, Node.js and Java use the combined traces-and-logs layer; .NET uses a logs-only layer |
+| **Prerequisite** | An ActiveGate with the Log analytics collector module enabled. Python, Node.js, Java and .NET use the combined traces-and-logs layer |
 | **Advantage** | No subscription filter or Firehose needed for Lambda logs |
 
-> <sub>**Sources:** [Lambda log collection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration/collector) — *"Prerequisites An ActiveGate with the Log analytics collector module enabled."*; *"For .NET, Dynatrace provides a standalone layer that collects only logs."*</sub>
+> <sub>**Sources:** [Lambda log collection (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration/collector) — *"Prerequisites An ActiveGate with the Log analytics collector module enabled."*; *"For Python, Node.js, Java, and .NET Lambda functions, Dynatrace provides a single Lambda layer that enables both trace and log collection."*</sub>
 
 ### Legacy: CloudWatch-Subscription Lambda Forwarder (Deprecated)
 

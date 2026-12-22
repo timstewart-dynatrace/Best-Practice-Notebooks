@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-09: Troubleshooting Kubernetes Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 9 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 9 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Debugging Dynatrace Monitoring in Kubernetes</h2>
 <p>When monitoring doesn't work as expected, systematic troubleshooting is essential. This notebook covers common issues, diagnostic procedures, and resolution steps for Dynatrace Kubernetes monitoring.</p>
@@ -397,8 +397,8 @@ kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].status.conditions}' | 
 </tr>
 <tr>
 <td>1.8.0</td>
-<td>1.8.1</td>
-<td>OpenShift OperatorHub-based install — Kubernetes API monitoring missing (1.8.1 shipped as a hotfix 13 days after 1.8.0)</td>
+<td>1.8.1 (Operator in the <code>dynatrace</code> namespace only); 1.9.0 (any namespace)</td>
+<td>OpenShift OperatorHub-based install — Kubernetes API monitoring missing (1.8.1 shipped as a hotfix 13 days after 1.8.0). The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-8-1">Operator 1.8.1 release notes (DT docs)</a>: <em>&quot;If you deploy the Dynatrace Operator in a different namespace, the required permissions for Kubernetes monitoring are not granted, resulting in the same behavior as version 1.8.0.&quot;</em> The <a href="https://docs.dynatrace.com/docs/whats-new/dynatrace-operator/dto-fix-1-9-0">Operator 1.9.0 release notes (DT docs)</a>: <em>&quot;Aggregated ClusterRoles are no longer used. This resolves a known incompatibility with OperatorHub&quot;</em></td>
 </tr>
 <tr>
 <td>1.3.0</td>
@@ -661,7 +661,7 @@ kubectl -n dynatrace get dynakube -o jsonpath='{.items[*].spec.oneAgent.applicat
 # Label a namespace with whatever key/value that selector matches
 kubectl label namespace &lt;namespace&gt; &lt;key&gt;=&lt;value&gt;
 </code></pre>
-<p>An empty result from both means no selector is set, and every namespace is in scope.</p>
+<p>An empty result from both means no selector is set, and every namespace is in scope except the ones the Operator never injects by default: <code>kube-*</code>, <code>openshift-*</code>, <code>gke-*</code>, <code>gmp-*</code> and the Operator's own namespace. <a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/guides/deployment-and-configuration/monitoring-and-instrumentation/annotate">Annotate (DT docs)</a>: <em>&quot;By default, Dynatrace Operator injects into all namespaces, except for:&quot;</em> … <em>&quot;The namespace where Dynatrace Operator was installed.&quot;</em></p>
 <h3>Documented Injection-Skip Reason Annotations</h3>
 <p>When the webhook skips injection it stamps the pod with <code>oneagent.dynatrace.com/injected: &quot;false&quot;</code> (likewise <code>metadata-enrichment.dynatrace.com/injected</code> and <code>otlp-exporter-configuration.dynatrace.com/injected</code>) plus a companion <code>reason</code> annotation. Read them with <code>kubectl describe pod &lt;pod&gt; -n &lt;namespace&gt;</code>:</p>
 <table>

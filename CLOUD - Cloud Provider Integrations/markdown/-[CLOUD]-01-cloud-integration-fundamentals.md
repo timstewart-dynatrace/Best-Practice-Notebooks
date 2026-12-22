@@ -1,6 +1,6 @@
 # CLOUD-01: Cloud Integration Fundamentals
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 1 of 8 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -153,6 +153,7 @@ metrics from:now()-9d
 > - <sub>[Upgrade from classic to new cloud connections (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/upgrade-infra-observability-and-security/cloud-connections) — *"Existing connections are not automatically upgraded or removed."*, *"Classic entity IDs and classic entity types do not carry over to new Smartscape nodes."*, *"Metric keys are unified to cloud.azure.<namespace>.<Metric> with a metric dimension dt.da.source == "azure-metric-poller" when using the new Azure connection."*, *"Keep it disabled (not deleted) for one to two weeks as a rollback buffer."*, *"Not yet supported by new AWS connections."*</sub>
 > - <sub>[GCP Cloud Monitoring metrics (DT docs)](https://docs.dynatrace.com/docs/ingest-from/google-cloud-platform/ingest-telemetry/gcp-cloud-monitoring-metrics) — *"cloud.gcp.<resource_type>.<metric_domain_dots_as_underscores>.<metric_path_slashes_as_dots>"*</sub>
 > - <sub>[AWS metric and entity mapping file (DT docs)](https://docs.dynatrace.com/latest/public/metric-and-entity-mapping/aws.json), [Azure metric and entity mapping file (DT docs)](https://docs.dynatrace.com/latest/public/metric-and-entity-mapping/azure.json)</sub>
+> - <sub>**Dictionary:** `dt.entity.elastic_load_balancer`, `dt.entity.aws_application_load_balancer`, `dt.entity.aws_network_load_balancer` (three separate models), read 12/22/2026. The AWS mapping file names `ELASTIC_LOAD_BALANCER` *"AWS Elastic Load Balancing classic load balancer"*.</sub>
 > - <sub>Key-scheme query executed on the validation tenant 11/11/2026: 93 `cloud.aws.*` keys with `aws-metric-poller`, 62 `cloud.azure.*` keys with `azure-metric-poller`, and, with no `dt.da.source`, 6 `dt.cloud.*` keys plus 2 lowercase classic cloud-service keys (`cloud.azure.microsoft_storage.storageaccounts.transactions`, `…usedcapacity`) over 9 days.</sub>
 
 <a id="cloud-entity-model"></a>
@@ -168,7 +169,7 @@ Dynatrace maps cloud resources to its entity model. Each cloud resource becomes 
 | `dt.entity.ec2_instance` | EC2 virtual machines |
 | `dt.entity.aws_lambda_function` | Lambda functions |
 | `dt.entity.relational_database_service` | RDS instances |
-| `dt.entity.elastic_load_balancer` | ALB/NLB/CLB load balancers |
+| `dt.entity.elastic_load_balancer` | Classic Load Balancers (CLB); ALB and NLB are separate types, `dt.entity.aws_application_load_balancer` and `dt.entity.aws_network_load_balancer` |
 | `dt.entity.aws_availability_zone` | Availability zones |
 | `dt.entity.custom_device` | Other AWS services via CloudWatch |
 

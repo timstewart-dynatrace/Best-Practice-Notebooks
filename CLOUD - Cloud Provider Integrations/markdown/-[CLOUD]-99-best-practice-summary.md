@@ -1,6 +1,6 @@
 # CLOUD-99: Best Practice Summary
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/19/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -70,7 +70,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 22 | Forward Azure logs through Diagnostic Settings → Event Hubs | Diagnostic settings stream activity, Entra ID and resource logs to regional Event Hubs that Dynatrace pulls from (no function code to host); the Azure Native service can create the resource settings for you (Entra ID logs: add the setting in Entra and send it to the Native resource). Microsoft 365 workload audit comes from the Office 365 Management Activity API instead (FAQ-27) | Recommended | CLOUD-05 |
 | 22a | Promote Azure tags the same way | Azure tag rule → primary Grail tag rule with `azure.tags.<key>` and `` `tags:azure`[<key>] ``; confirm the Azure tag rule type exists in your tenant first | Recommended | CLOUD-05 |
 
-> <sub>**Sources:** [Azure Native Dynatrace Service (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration). **Derived:** the recommended settings in this table are this series' positions, distilled from CLOUD-01 through CLOUD-08 — each notebook carries the per-claim sources.</sub>
+> <sub>**Sources:** [Azure integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services). **Derived:** the recommended settings in this table are this series' positions, distilled from CLOUD-01 through CLOUD-08 — each notebook carries the per-claim sources.</sub>
 
 <a id="gcp-integration"></a>
 
@@ -129,7 +129,7 @@ This notebook distills every actionable best practice from the CLOUD series (CLO
 | 46 | Use Amazon Data Firehose for CloudWatch log forwarding | Fully managed, auto-scaling, no custom code. Buffer: 1 MB or 60 seconds. Enable GZIP compression | Critical | CLOUD-07 |
 | 47 | Migrate the legacy **CloudWatch-subscription** Lambda forwarder to Firehose | `dynatrace-aws-log-forwarder` — the CloudWatch Subscription Filter → Lambda → Dynatrace API path — is **deprecated**; do not use it for new *CloudWatch* log forwarding. **Scope of this row:** it retires one named component for one source. It is **not** a prohibition on Lambda-based log forwarding in general — see 47b | Critical | CLOUD-07 |
 | 47b | For logs already in **S3**, use the S3 direct-ingestion forwarder — a *different* component for a *different* source, and supported | Available from **SaaS 1.344** (**staged tenant rollout** from 07/29/2026 — verify it has reached your tenant): a **Dynatrace-maintained** Lambda function in your centralized logging account, triggered by S3 event notifications, deployed by a **single CloudFormation stack**, with records **linked to their Smartscape entity** when the producing account has an active AWS connection. It is based on the `dynatrace-aws-platform-monitoring-s3-log-forwarder` project. The older `dynatrace-aws-s3-log-forwarder` (not the archived `dynatrace-aws-log-forwarder`) is for Classic AWS monitoring only, per its README — CLOUD-07 §3 | Recommended | CLOUD-07 |
-| 48 | Use Lambda Layer log collection for Lambda functions | Use the Dynatrace Lambda log collector (the combined layer, or the logs-only layer for .NET; needs an ActiveGate with the Log analytics collector module) instead of Firehose for Lambda logs | Recommended | CLOUD-07 |
+| 48 | Use Lambda Layer log collection for Lambda functions | Use the Dynatrace Lambda log collector (the combined traces-and-logs layer; needs an ActiveGate with the Log analytics collector module) instead of Firehose for Lambda logs | Recommended | CLOUD-07 |
 | 49 | Apply subscription filter patterns at CloudWatch level | Filter pattern examples: `?"ERROR" ?"WARN" ?"CRITICAL"` for Lambda; `""` (all) for application services | Critical | CLOUD-07 |
 | 50 | Drop debug/trace logs at source | Pre-filter: exclude DEBUG and TRACE in CloudWatch subscription filters. Savings depend on your log mix: measure your `loglevel` split first; AWS logs carry `loglevel` NONE until an OpenPipeline technology bundle parses them (CLOUD-07 § 7) | Critical | CLOUD-07 |
 | 51 | Filter health check log lines at source | Remove `/health`, `/ready`, `/live` endpoint noise before forwarding. Savings depend on your log mix | Recommended | CLOUD-07 |

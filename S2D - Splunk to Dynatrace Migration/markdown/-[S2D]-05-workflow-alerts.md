@@ -1,6 +1,6 @@
 # S2D-05: Alert Migration - Workflow-Based Alerts
 
-> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/21/2026
+> **Series:** S2D — Splunk to Dynatrace Migration | **Notebook:** 5 of 9 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -114,7 +114,7 @@ Defines when the workflow runs:
 ### 2. Query (DQL Execution)
 
 Executes the DQL query to retrieve data:
-- Unlike anomaly detectors, does NOT require timeseries output
+- Unlike Timeseries custom alerts, does NOT require timeseries output
 - Can return single aggregated values
 - Timeframe specified in the query, not from notebook/dashboard selector
 

@@ -1,6 +1,6 @@
 # FAQ-11: How Do Metrics Work in Dynatrace?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 12/19/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 11 — How Metrics Work in Dynatrace | **Created:** July 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace SaaS.** The Grail sections need Grail; the Metrics Classic sections cover the classic surfaces.
 
@@ -246,7 +246,7 @@ Attribute mapping: data-point attributes become dimensions by default; resource 
 
 ### 4.5 Extensions 2.0
 
-For technology you cannot instrument directly, an extension is a **declarative YAML** (`extension.yaml` in a signed ZIP) that tells the Extensions Execution Controller what to poll: SNMP, WMI, JMX, Prometheus endpoints, SQL queries, or custom Python. It runs *"either your local data sources when run on OneAgent, or remote data sources when run from an ActiveGate"* and emits through the same ingestion protocol as everything else. See the ONBRD and K8S series for deployment patterns.
+For technology you cannot instrument directly, an extension is a **declarative YAML** (`extension.yaml` in a signed ZIP) that tells the Extensions Execution Controller what to poll: SNMP, WMI, JMX, Prometheus endpoints, SQL queries, or custom Python. It queries *"local data sources when it runs on OneAgent, and remote data sources when it runs on an ActiveGate"* and emits through the same ingestion protocol as everything else. See the ONBRD and K8S series for deployment patterns.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Metrics Classic (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/metrics-classic) — 10-second capture, 1-minute aggregates, service-metric derivation</sub>
@@ -263,7 +263,7 @@ For technology you cannot instrument directly, an extension is a **declarative Y
 > - <sub>[OTLP metrics configuration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics) — *"However, you can opt in to also ingest the buckets from explicit histograms."* (read 12/06/2026)</sub>
 > - <sub>[OTLP metrics limitations (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest) — size/length limits, 63-character unit cap</sub>
 > - <sub>[Collector configuration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector/configuration) — `cumulativetodelta` + `max_staleness` guidance</sub>
-> - <sub>[Extensions 2.0 concepts (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/concepts)</sub>
+> - <sub>[Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions) — *"The EEC queries local data sources when it runs on OneAgent, and remote data sources when it runs on an ActiveGate."*</sub>
 > - <sub>[Extension data sources (DT docs)](https://docs.dynatrace.com/docs/ingest-from/extensions/supported-extensions/data-sources)</sub>
 
 <a id="record-extraction"></a>

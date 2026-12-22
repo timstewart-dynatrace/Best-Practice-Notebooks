@@ -1,6 +1,6 @@
 # DTM-06: Premium High Availability Across Two Data Centers
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 06 — Premium High Availability | **Created:** December 2026 | **Last Updated:** 12/08/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 06 — Premium High Availability | **Created:** December 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -49,7 +49,7 @@ Premium High Availability (PHA) stretches one Managed cluster across two data ce
 <a id="short-answer"></a>
 ## 1. Short Answer
 
-Choose PHA when the cluster must survive losing a **whole data center**. A single cluster survives a node, and rack awareness survives a rack. PHA keeps a full, active copy in a second site and fails over automatically through Mission Control.
+Choose PHA when the cluster must survive losing a **whole data center**. A single cluster survives a node, and rack awareness survives a rack. PHA keeps an active copy of metrics, configuration and user sessions in a second site (raw transaction data is shared between the sites, §5) and fails over automatically through Mission Control.
 
 It costs a matched second site. You need at least three nodes in each data center, the same number and hardware in both, and an online cluster within 100 ms round-trip time. The second site is redundancy, not extra capacity, so size for twice the nodes. **The migration is one-way**: there is no going back to one data center.
 
@@ -314,6 +314,7 @@ Read 12/08/2026. Treat each item as a question for Dynatrace support before you 
 **Conflicts between pages**
 
 - **Copy counts.** The multi-data-center page says in one section that *"The Managed Cluster maintains two copies of this data"*. Elsewhere it says *"PHA stores three copies of all configuration data, metrics, and user sessions in each DC."* The single-cluster page says *"The Managed Cluster maintains three copies of this data"*. This notebook uses three per site, from the PHA-specific sentence.
+- **Full copy or share?** The page says *"PHA keeps a full, active copy of your data in the second DC."* It also says *"PHA distributes raw transaction data, such as distributed traces, call stacks, and database statements, across all DCs."* This notebook follows the second for raw transaction data (§5).
 - **"No data loss."** The same page says PHA runs *"with no data loss"*, but also that it *"distributes raw transaction data"* across sites instead of copying it (§5), and that *"Deployments operating at full capacity can drop data during a node failure."*
 - **Which nodes Cassandra repairs.** The failover page says the repair runs on *"all nodes in the unhealthy DC"*, and in its FAQ that *"Dynatrace repairs only the nodes that were down."* (DTM-12 §11).
 - **The add-node command.** The generic add-node page gives no PHA flags. The PHA rack-awareness page warns that a node added without them *"joins with no data center assigned"* (§9.1).

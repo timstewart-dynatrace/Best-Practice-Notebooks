@@ -1,6 +1,6 @@
 # DTM-03: Environment Best Practices
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 03 — Environment Best Practices | **Created:** October 2026 | **Last Updated:** 12/14/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 03 — Environment Best Practices | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -81,7 +81,7 @@ Each environment's configuration page in the CMC (**Environments** → the envir
 
 They are hard limits: *"Once any one of these limits is consumed, the respective monitoring will no longer be available and you'll need to purchase more monitoring."* So set them from the cluster's capacity and the environment's purpose, not by leaving the defaults. A non-production environment rarely needs production retention.
 
-**Managed 1.352 narrows custom log and user-session retention (rollout started 12/07/2026; verify your cluster's version before relying on it).** *"Starting with Dynatrace version 1.352, you can configure custom retention for logs and user sessions only for environments whose ID consists of lowercase letters and digits"*, *"or is a lowercase UUID"*. *"Dynatrace does not change environments that already use custom retention."* *"These environments keep the default retention."* DTM-13 §4 covers the rule in full.
+**Managed 1.352 narrows custom log and user-session retention (rollout started 12/07/2026; verify your cluster's version before relying on it).** *"Starting with Dynatrace version 1.352, you can configure custom retention for logs and user sessions only for environments whose ID consists of lowercase letters and digits"*, *"or is a lowercase UUID"*. *"Dynatrace does not change environments that already use custom retention."* Others *"keep the default retention."* DTM-13 §4 covers the rule in full.
 
 **Two related decisions:**
 
@@ -134,19 +134,20 @@ Permissions are granted to **groups**, at three levels.
 
 **Cluster permissions — keep this group small.** *"Users assigned to groups with this permission are automatically given administrator access rights for all environments."* They can also *"Add new Dynatrace Server nodes"*, *"Upgrade Dynatrace Server"*, *"Manage Dynatrace Managed users and user groups"*, and *"Configure monitoring settings for any monitoring environment"*.
 
-**Environment permissions — grant the sensitive ones narrowly.** *View environment* is the base; the others add to it. Three deserve particular care:
+**Environment permissions — grant the sensitive ones narrowly.** *View environment* is the base; the others add to it. Four deserve particular care:
 
 | Permission | Why |
 |------------|-----|
 | *View logs* | *"Allows access to sensitive log file data in the Logs tab."* It also *"bypasses any existing conditional access you may have defined in policy boundaries through the storage logs permission"* |
 | *View sensitive request data* | *"Allows viewing of potentially personal data captured by Dynatrace , including downloading memory dumps."* |
 | *Replay session data without masking* | Replays recorded user sessions without playback masking |
+| *Access APIs using personal access tokens* (Managed 1.352, rollout started 12/07/2026; verify your cluster's version before relying on it) | Limits who can *"use personal access tokens (PATs) with the environment API and the configuration API"*. The CMC setting *Require permission to use personal access tokens* enforces it; *"The setting is off by default."* *"Grant the permission first, because existing PATs of users without it stop working immediately after you turn on the setting."* |
 
 **Management-zone permissions — use them to restrict, because the environment level wins.** *"Any permission you provide at the environment level supersedes and adds to those at the management-zone level. In other words, management-zone permissions cannot be used to limit permissions already provided at the environment level."* So a group that should see only part of an environment gets its permissions on the zone, not on the environment. The docs recommend it directly: *"If you wish to provide a permission to users accessing a management zone, we recommend that you use the management-zone-level permissions ."*
 
 **Group membership adds up.** *"Users can belong to more than one group and inherit the permissions of the groups that they belong to."* Review a user's effective access across all their groups, not one group at a time.
 
-> <sub>**Sources:** [User groups, permissions, and policies (DT docs)](https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/user-groups-and-permissions) — *"A group cannot be assigned if no permissions are specified for the group."*</sub>
+> <sub>**Sources:** [User groups, permissions, and policies (DT docs)](https://docs.dynatrace.com/managed/manage/identity-access-management/user-and-group-management/user-groups-and-permissions) — *"A group cannot be assigned if no permissions are specified for the group."*, [Managed 1.352 release notes (DT docs)](https://docs.dynatrace.com/managed/news/managed/sprint-352).</sub>
 
 <a id="iam-policies"></a>
 ## 7. IAM Policies on Managed

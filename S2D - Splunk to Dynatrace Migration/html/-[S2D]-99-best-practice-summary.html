@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice from the S2D (Splunk to Dynatrace) migration series into a single reference. Each practice gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -537,8 +537,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>40</td>
-<td>Validate the alert query returns timeseries data before configuring</td>
-<td>Run the query in a notebook first; confirm <code>makeTimeseries</code> output</td>
+<td>Validate the alert query before configuring</td>
+<td>Run the query in a notebook first: a Timeseries alert needs <code>makeTimeseries</code> output; a Records alert must return no rows when nothing breaches (threshold as a final <code>filter</code>, <strong>S2D-04</strong> Step 1)</td>
 <td>Critical</td>
 <td>Validation</td>
 </tr>

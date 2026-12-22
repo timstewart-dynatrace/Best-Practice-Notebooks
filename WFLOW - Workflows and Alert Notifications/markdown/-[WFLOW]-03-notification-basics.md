@@ -1,6 +1,6 @@
 # WFLOW-03: Alert Notification Basics
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 3 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Sending Notifications with Workflows
 The most common workflow use case is sending alert notifications to Slack, Microsoft Teams, and email. This notebook covers setting up connections, configuring notification tasks, and best practices for effective alerting.
@@ -103,7 +103,7 @@ The Slack connection takes a bot token from a Slack app you create: *"Your Dynat
 
 **Setup:**
 1. **Allow the host.** Settings > General > External requests: add a host pattern for `slack.com`.
-2. **Grant Workflows the connector permissions.** Workflows > Settings > Authorization settings: enable `app-settings:objects:read`, `app-settings:objects:write` and the `state:app-states:*` and `state:user-app-states:*` permissions the setup page lists.
+2. **Grant Workflows the connector permissions.** Workflows > Settings > Authorization settings: enable `app-settings:objects:read`, `app-settings:objects:write` and the `state:app-states:read`, `:write` and `:delete` permissions the setup page lists.
 3. **Create the Slack app** at https://api.slack.com/apps, from an app manifest. To send messages to channels, the minimal bot scopes are `channels:read`, `groups:read` and `chat:write`. Add `chat:write.public` to post to public channels the bot has not joined. Reactions and file attachments need more scopes, listed on the setup page. Approval requests use the same scopes as messages. To answer approvals in Slack rather than through a link, also complete the setup page's *Enable external approvals* step: *"When no Signing Secret is configured or Allow external approvals is disallowed, the Request Approval action sends an approval link via the Slack message."*
 4. **Install** the app to the workspace and copy the **Bot User OAuth Token**.
 5. **Create the connection.** Settings > Connections > Slack > **Connection**: name it and paste the token in **Bot token**.

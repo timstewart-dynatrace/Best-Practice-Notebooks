@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>DBMON-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> DBMON — Database Monitoring | <strong>Notebook:</strong> 7 of 7 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook consolidates every actionable best practice for Dynatrace database monitoring extracted from the DBMON series (notebooks 01 through 06). It covers SQL databases, NoSQL databases, caches, message brokers, query analysis, dashboards, and alerting. Each best practice gives a concrete configuration, threshold and priority to start from; adjust them to your environment.</p>
@@ -643,7 +643,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>37c</td>
 <td>Confirm ServiceStack.Redis instrumentation on .NET workloads</td>
-<td>From <strong>OneAgent 1.343</strong> (rollout start 07/28/2026): tracing support added for <strong>ServiceStack.Redis</strong> in .NET applications, and only with <strong>Advanced .NET Instrumentation Mode</strong> enabled (opt-in, OneAgent 1.341+). Rollout is <strong>per agent fleet, not per tenant</strong> — <strong>verify the OneAgent version installed on the hosts concerned</strong> (the tenant version is not the agent version), then confirm those services produce <code>db.system == &quot;redis&quot;</code> spans. On <strong>OneAgent 1.342 and earlier</strong> only StackExchange.Redis is auto-instrumented, and ServiceStack.Redis calls produce no database spans</td>
+<td>From <strong>OneAgent 1.343</strong> (rollout start 07/28/2026): tracing support added for <strong>ServiceStack.Redis</strong> in .NET applications, and only with <strong>Advanced .NET Instrumentation Mode</strong> enabled (opt-in, OneAgent 1.341+). Rollout is <strong>per agent fleet, not per tenant</strong> — <strong>verify the OneAgent version installed on the hosts concerned</strong> (the tenant version is not the agent version), then confirm those services produce <code>db.system == &quot;redis&quot;</code> spans. On <strong>OneAgent 1.342 and earlier</strong> only StackExchange.Redis is auto-instrumented (on .NET and .NET Core; the .NET Framework support table lists no StackExchange.Redis), and ServiceStack.Redis calls produce no database spans</td>
 <td><strong>Recommended</strong></td>
 <td>Coverage</td>
 </tr>
