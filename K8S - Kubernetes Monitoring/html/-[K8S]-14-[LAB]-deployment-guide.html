@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-14: Kubernetes Deployment Guide</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/16/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 14 of 14 | <strong>Type:</strong> LAB | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Step-by-step guide to deploy Dynatrace monitoring on Kubernetes with all recommended production settings. Covers operator installation, DynaKube configuration, metadata enrichment, build propagation, segments, and verification.</p>
@@ -773,7 +773,7 @@ timeseries avgCpu = avg(dt.kubernetes.container.cpu_usage), from:-1h, by:{k8s.co
 | sort avgCpuValue desc
 | limit 10
 </code></pre>
-<p>Expected: Container CPU metrics from your labeled namespaces. If this returns no data, verify namespace labels and wait for data to propagate (up to 5 minutes).</p>
+<p>Expected: container CPU metrics for every namespace in the cluster, not only the namespaces you labeled. The label scopes injection only: <code>namespaceSelector</code> selects <em>&quot;The namespaces where you want Dynatrace Operator to inject&quot;</em> (<a href="https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters">DynaKube parameters (DT docs)</a>). If this returns no data, check that the <code>kubernetes-monitoring</code> capability is active and wait for data to propagate (up to 5 minutes).</p>
 <h3>9.4 Verify Metadata Enrichment</h3>
 <pre><code class="language-dql">// Check enrichment is working — dt.security_context should be populated
 fetch logs, from:-1h

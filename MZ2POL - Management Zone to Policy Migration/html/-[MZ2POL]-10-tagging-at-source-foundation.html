@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MZ2POL-10: Tagging at Source — The Foundation Under Every MZ Replacement</h1>
 <blockquote>
-<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 11 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/11/2026</p>
+<p><strong>Series:</strong> MZ2POL — Management Zone Migration: Segments, Policies, Workflows | <strong>Notebook:</strong> 11 of 17 | <strong>Created:</strong> October 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every replacement for a management zone reads a field on the data. A segment filters on it, an IAM boundary matches it, a workflow routes on it, and an OpenPipeline rule picks a bucket with it. None of them can see an auto-tag or a management zone. So the migration has one prerequisite that sits under all three of its jobs: <strong>the organizational context has to be on the records when they arrive.</strong></p>
@@ -444,7 +444,7 @@ oneagentctl --set-host-tag=&quot;dt.cost.costcenter=12345&quot;
 <li><strong>A scope</strong>: environment, or host group — the host-group rule wins.</li>
 </ul>
 <blockquote>
-<p><strong>OneAgent 1.351 (staged rollout from 12/01/2026) adds <code>==</code> and <code>!=</code>.</strong> Its release notes say: <em>&quot;Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent.&quot;</em> The OneAgent enrichment page does not list them yet (checked 12/07/2026). Check that your hosts run OneAgent 1.351 or later before using them; until then, <code>matchesValue</code> remains the working path.</p>
+<p><strong><code>==</code> and <code>!=</code>: plan on OneAgent 1.353 or later.</strong> The OneAgent 1.351 release notes (staged rollout from 12/01/2026) say: <em>&quot;Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent.&quot;</em> The central enrichment-rules page, updated 12/16/2026, now documents them with a later version: <em>&quot;Use the == and != operators to compare a field with a value (OneAgent version 1.353+).&quot;</em> The two pages disagree; this notebook follows the newer page. Check that your hosts run OneAgent 1.353 or later before using them; until then, <code>matchesValue</code> remains the working path.</p>
 </blockquote>
 <p>Two limits matter for MZ translation, and MZ2POL-11 §4 works through them: regular expressions are not supported in the condition, and <em>&quot;Enriching all data from a host based on a process or service property is not supported.&quot;</em></p>
 <h3>Precedence when a key is set twice</h3>
@@ -479,6 +479,7 @@ oneagentctl --set-host-tag=&quot;dt.cost.costcenter=12345&quot;
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/openpipeline/get-started/primary-grail-tags">Set primary Grail tag rules in OpenPipeline (DT docs)</a> — <em>&quot;All rules are evaluated before ingest-preprocessing time, before routing, and apply globally, to any incoming record of any type.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-oneagent-tagging-classic">Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351">What's new in Dynatrace OneAgent 1.351 (DT docs)</a> — <em>&quot;Rollout start: December 1, 2026&quot;</em>; <em>&quot;Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment">Central enrichment rules (DT docs)</a> — <em>&quot;Use the == and != operators to compare a field with a value (OneAgent version 1.353+).&quot;</em> <strong>Derived:</strong> the operator version in the callout follows this newer page over the 1.351 release note.</sub></li>
 </ul>
 </blockquote>
 <p><a id="tag-shapes"></a></p>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-03: Android SDK Setup (Kotlin &amp; Jetpack Compose)</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook walks through setting up Dynatrace Mobile RUM (Real User Monitoring) for Android applications using the Gradle plugin. It covers both traditional View-based architectures and modern Jetpack Compose UIs, including auto-instrumentation, manual action tracking, and data verification via DQL.</p>
@@ -399,6 +399,11 @@ configure&lt;com.dynatrace.tools.android.dsl.DynatraceExtension&gt; {
 <td>Hybrid (WebView) monitoring properties live in the <code>hybridWebView</code> block</td>
 </tr>
 <tr>
+<td><code>agentBehavior { startupWithGrailEnabled }</code>, <code>autoStart { environmentId }</code></td>
+<td>configuration</td>
+<td>RUM on Grail: <code>startupWithGrailEnabled(true)</code> routes data through Grail. With it and <code>hybridWebView { enabled(true) }</code> set, the Gradle plugin rejects the build if <code>environmentId</code> is missing</td>
+</tr>
+<tr>
 <td><code>strictMode</code></td>
 <td>extension</td>
 <td>Controls whether an unmatched variant fails the build</td>
@@ -423,7 +428,7 @@ configure&lt;com.dynatrace.tools.android.dsl.DynatraceExtension&gt; {
 <p><strong>Warning:</strong> Never commit real Application IDs or Beacon URLs to public repositories. Use environment variables or a <code>local.properties</code> file excluded from version control.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/configure-plugin-for-instrumentation">Configure plugin for instrumentation processes (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/adjust-oneagent-configuration">Adjust OneAgent configuration (DT docs)</a> — <em>&quot;All properties related to hybrid application monitoring are part of HybridWebView DSL, so configure them via the hybridWebView block.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities">Configure monitoring capabilities (DT docs)</a> — <em>&quot;You can deactivate crash reporting with the crashReporting property.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/configure-plugin-for-instrumentation">Configure plugin for instrumentation processes (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/adjust-oneagent-configuration">Adjust OneAgent configuration (DT docs)</a> — <em>&quot;All properties related to hybrid application monitoring are part of HybridWebView DSL, so configure them via the hybridWebView block.&quot;</em>, <a href="https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities">Configure monitoring capabilities (DT docs)</a> — <em>&quot;You can deactivate crash reporting with the crashReporting property.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/android/12-migration">Migrate hybrid Android apps from RUM Classic (DT docs)</a> — <em>&quot;Set startupWithGrailEnabled in the agentBehavior block and environmentId in the autoStart block. The Dynatrace Android Gradle plugin rejects the build if environmentId is missing when startupWithGrailEnabled and hybridWebView.enabled are set to true.&quot;</em></sub></p>
 </blockquote>
 <p><a id="auto-instrumentation"></a></p>
 <h2>4. Auto-Instrumentation</h2>

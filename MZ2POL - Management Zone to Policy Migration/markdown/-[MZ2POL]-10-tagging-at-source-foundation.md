@@ -1,6 +1,6 @@
 # MZ2POL-10: Tagging at Source — The Foundation Under Every MZ Replacement
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/11/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -239,7 +239,7 @@ Most MZ estates already encode the zone's logic in host tags, host groups or nam
 - **An enrichment**: a static value, or a DPL extraction from an input field. Dynatrace's example splits `prod-payments-eu-web-01` into five primary tags with one rule per part. *"If the pattern doesn't match, no tag is applied."*
 - **A scope**: environment, or host group — the host-group rule wins.
 
-> **OneAgent 1.351 (staged rollout from 12/01/2026) adds `==` and `!=`.** Its release notes say: *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."* The OneAgent enrichment page does not list them yet (checked 12/07/2026). Check that your hosts run OneAgent 1.351 or later before using them; until then, `matchesValue` remains the working path.
+> **`==` and `!=`: plan on OneAgent 1.353 or later.** The OneAgent 1.351 release notes (staged rollout from 12/01/2026) say: *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."* The central enrichment-rules page, updated 12/16/2026, now documents them with a later version: *"Use the == and != operators to compare a field with a value (OneAgent version 1.353+)."* The two pages disagree; this notebook follows the newer page. Check that your hosts run OneAgent 1.353 or later before using them; until then, `matchesValue` remains the working path.
 
 Two limits matter for MZ translation, and MZ2POL-11 §4 works through them: regular expressions are not supported in the condition, and *"Enriching all data from a host based on a process or service property is not supported."*
 
@@ -269,6 +269,7 @@ An OpenPipeline primary Grail tag rule is the right tool for normalizing a key t
 > - <sub>[Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/docs/platform/openpipeline/get-started/primary-grail-tags) — *"All rules are evaluated before ingest-preprocessing time, before routing, and apply globally, to any incoming record of any type."*</sub>
 > - <sub>[Upgrade OneAgent classic auto-tagging to primary Grail tags (DT docs)](https://docs.dynatrace.com/docs/manage/tags/migrate/upgrade-from-oneagent-tagging-classic)</sub>
 > - <sub>[What's new in Dynatrace OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Rollout start: December 1, 2026"*; *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."*</sub>
+> - <sub>[Central enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment) — *"Use the == and != operators to compare a field with a value (OneAgent version 1.353+)."* **Derived:** the operator version in the callout follows this newer page over the 1.351 release note.</sub>
 
 <a id="tag-shapes"></a>
 ## 6. Three Tag Shapes You Will Query During the Migration

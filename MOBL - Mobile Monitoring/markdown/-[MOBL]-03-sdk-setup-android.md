@@ -1,6 +1,6 @@
 # MOBL-03: Android SDK Setup (Kotlin & Jetpack Compose)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 12/21/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -178,6 +178,7 @@ To stop monitoring debug builds entirely, set `enabled(false)` on the debug conf
 | `userOptIn` | configuration | `true` starts OneAgent in user opt-in mode (see MOBL-09 §4) |
 | `crashReporting` | configuration | Crash reporting is **on by default**; `crashReporting(false)` turns it off |
 | `hybridWebView { enabled }` | configuration | Hybrid (WebView) monitoring properties live in the `hybridWebView` block |
+| `agentBehavior { startupWithGrailEnabled }`, `autoStart { environmentId }` | configuration | RUM on Grail: `startupWithGrailEnabled(true)` routes data through Grail. With it and `hybridWebView { enabled(true) }` set, the Gradle plugin rejects the build if `environmentId` is missing |
 | `strictMode` | extension | Controls whether an unmatched variant fails the build |
 
 ```kotlin
@@ -198,7 +199,7 @@ configure<com.dynatrace.tools.android.dsl.DynatraceExtension> {
 
 > **Warning:** Never commit real Application IDs or Beacon URLs to public repositories. Use environment variables or a `local.properties` file excluded from version control.
 
-> <sub>**Sources:** [Configure plugin for instrumentation processes (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/configure-plugin-for-instrumentation), [Adjust OneAgent configuration (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/adjust-oneagent-configuration) — *"All properties related to hybrid application monitoring are part of HybridWebView DSL, so configure them via the hybridWebView block."*, [Configure monitoring capabilities (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities) — *"You can deactivate crash reporting with the crashReporting property."*</sub>
+> <sub>**Sources:** [Configure plugin for instrumentation processes (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/configure-plugin-for-instrumentation), [Adjust OneAgent configuration (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/adjust-oneagent-configuration) — *"All properties related to hybrid application monitoring are part of HybridWebView DSL, so configure them via the hybridWebView block."*, [Configure monitoring capabilities (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/mobile-applications/instrument-android-app/instrumentation-via-plugin/monitoring-capabilities) — *"You can deactivate crash reporting with the crashReporting property."*; [Migrate hybrid Android apps from RUM Classic (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/12-migration) — *"Set startupWithGrailEnabled in the agentBehavior block and environmentId in the autoStart block. The Dynatrace Android Gradle plugin rejects the build if environmentId is missing when startupWithGrailEnabled and hybridWebView.enabled are set to true."*</sub>
 
 <a id="auto-instrumentation"></a>
 ## 4. Auto-Instrumentation
