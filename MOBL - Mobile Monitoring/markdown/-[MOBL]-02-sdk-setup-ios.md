@@ -1,6 +1,6 @@
 # MOBL-02: iOS SDK Setup (Swift & SwiftUI)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/16/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -121,8 +121,9 @@ Add the following keys to your `Info.plist`:
 | `DTXHybridApplication` | Boolean | Set to `true` if the app uses WKWebView hybrid content |
 | `DTXUserOptIn` | Boolean | When `true`, OneAgent captures no data until the user opts in via `Dynatrace.applyUserPrivacyOptions(...)` |
 | `DTXStartupWithGrailEnabled` | Boolean | When `true`, sends data to Grail from the **first** app start (default `false`) |
+| `DTXEnvironmentID` | String | Your environment ID, from the instrumentation section. On RUM on Grail it is mandatory when `DTXStartupWithGrailEnabled` or `DTXHybridApplication` is `true`; a missing value is a configuration error, like a missing application ID |
 
-> <sub>**Sources:** [Configuration (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-03-configuration) — *"DTXAutoStart Boolean true When true, OneAgent starts automatically when your app launches."*, *"DTXCrashReportingEnabled Boolean true Enables or disables automatic crash reporting."*; [Initial setup for iOS frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup) — *"DTXStartupWithGrailEnabled false Sends data to Grail from the first app start"*.</sub>
+> <sub>**Sources:** [Configuration (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-03-configuration) — *"DTXAutoStart Boolean true When true, OneAgent starts automatically when your app launches."*, *"DTXCrashReportingEnabled Boolean true Enables or disables automatic crash reporting."*; [Initial setup for iOS frontends (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience/rum/mobile-frontends/ios/id-01-initial-setup) — *"DTXStartupWithGrailEnabled false Sends data to Grail from the first app start"*; [Migrate hybrid iOS apps from RUM Classic (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/12-migration) — *"It is mandatory when DTXStartupWithGrailEnabled or DTXHybridApplication is set to true, which is the case for all apps covered by this guide. A missing value is treated as a configuration error in the same way as a missing application ID."*</sub>
 
 > **Important:** Replace `YOUR_APP_ID` and `YOUR_BEACON_URL` with the actual values from your Dynatrace mobile app configuration (see Section 1).
 

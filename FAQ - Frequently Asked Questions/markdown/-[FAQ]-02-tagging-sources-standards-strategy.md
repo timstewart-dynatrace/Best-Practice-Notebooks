@@ -1,6 +1,6 @@
 # FAQ-02: Tagging — Sources, Standards, and Strategy
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 02 — Tagging Sources, Standards, and Strategy | **Created:** May 2026 | **Last Updated:** 12/15/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 02 — Tagging Sources, Standards, and Strategy | **Created:** May 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace SaaS.** Written for the latest Dynatrace (Grail, OpenPipeline, primary tags).
 
@@ -296,7 +296,7 @@ The condition language is deliberately small:
 | `matchesValue` (equals), `matchesPhrase` (contains, begins/ends with), `isNull`, `isNotNull` | Regex |
 | `AND`, `OR`, `NOT` | Nested condition functions, e.g. `isNull(isNotNull(x))` |
 
-> **OneAgent 1.351 (staged rollout from 12/01/2026) adds `==` and `!=`.** Its release notes say: *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."* The OneAgent enrichment page does not list them yet (checked 12/07/2026). Check that your hosts run OneAgent 1.351 or later before using them; until then, `matchesValue` remains the working path.
+> **`==` and `!=`: plan on OneAgent 1.353 or later.** The OneAgent 1.351 release notes (staged rollout from 12/01/2026) say: *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."* The central enrichment-rules page, updated 12/16/2026, now documents them with a later version: *"Use the == and != operators to compare a field with a value (OneAgent version 1.353+)."* The two pages disagree; this notebook follows the newer page. Check that your hosts run OneAgent 1.353 or later before using them; until then, `matchesValue` remains the working path.
 
 Two condition examples from the documentation: `matchesValue(dt.process_group.detected_name, "example-process-name")` and `matchesPhrase(host.name, "prod-host-")`.
 
@@ -389,6 +389,7 @@ The exact strings `target` expects for a primary tag versus a reserved field are
 > - <sub>[What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/docs/whats-new/saas/sprint-352) — *"Starting with Dynatrace version 1.352, Dynatrace removes these rules. Any rule configured on a host scope stops applying."*; *"The syntax for primary_tags.* in the Ingest Enrichment Configuration also changes: underscores (_) are now the only allowed special character."* (*"Rollout start: December 1, 2026"*, read 12/03/2026)</sub>
 > - <sub>[Central enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment) — Limits table: *"Cloud tag rules per scope 20 Applies to AWS tag, Azure tag, GCP label, and GCP tag rules."*; *"Unique primary tag targets per scope 20"* (read 11/27/2026)</sub>
 > - <sub>[What's new in Dynatrace OneAgent 1.351 (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351) — *"Rollout start: December 1, 2026"*; *"Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent."*</sub>
+> - <sub>[Central enrichment rules (DT docs)](https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment) — *"Use the == and != operators to compare a field with a value (OneAgent version 1.353+)."* **Derived:** the operator version in the callout follows this newer page over the 1.351 release note.</sub>
 > - <sub>**Derived:** the two-step migration and the "when the classic path is still right" table combine the precedence order with the limits above.</sub>
 
 <a id="cloud-specifics"></a>

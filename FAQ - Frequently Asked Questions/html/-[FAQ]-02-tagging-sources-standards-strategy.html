@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-02: Tagging — Sources, Standards, and Strategy</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 02 — Tagging Sources, Standards, and Strategy | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/15/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 02 — Tagging Sources, Standards, and Strategy | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> Written for the latest Dynatrace (Grail, OpenPipeline, primary tags).</p>
@@ -637,7 +637,7 @@ describes for the at-source path.</p>
 </tbody>
 </table>
 <blockquote>
-<p><strong>OneAgent 1.351 (staged rollout from 12/01/2026) adds <code>==</code> and <code>!=</code>.</strong> Its release notes say: <em>&quot;Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent.&quot;</em> The OneAgent enrichment page does not list them yet (checked 12/07/2026). Check that your hosts run OneAgent 1.351 or later before using them; until then, <code>matchesValue</code> remains the working path.</p>
+<p><strong><code>==</code> and <code>!=</code>: plan on OneAgent 1.353 or later.</strong> The OneAgent 1.351 release notes (staged rollout from 12/01/2026) say: <em>&quot;Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent.&quot;</em> The central enrichment-rules page, updated 12/16/2026, now documents them with a later version: <em>&quot;Use the == and != operators to compare a field with a value (OneAgent version 1.353+).&quot;</em> The two pages disagree; this notebook follows the newer page. Check that your hosts run OneAgent 1.353 or later before using them; until then, <code>matchesValue</code> remains the working path.</p>
 </blockquote>
 <p>Two condition examples from the documentation: <code>matchesValue(dt.process_group.detected_name, &quot;example-process-name&quot;)</code> and <code>matchesPhrase(host.name, &quot;prod-host-&quot;)</code>.</p>
 <p><strong>Where values land.</strong> You enter the bare key; Dynatrace stores it as <code>primary_tags.&lt;key&gt;</code>. The three reserved fields — <code>dt.security_context</code>, <code>dt.cost.costcenter</code>, <code>dt.cost.product</code> — are applied as-is. Enrichments set on a host are inherited by its processes, containers, disks and network interfaces.</p>
@@ -813,6 +813,7 @@ describes for the at-source path.</p>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a> — <em>&quot;Starting with Dynatrace version 1.352, Dynatrace removes these rules. Any rule configured on a host scope stops applying.&quot;</em>; <em>&quot;The syntax for primary_tags.</em> in the Ingest Enrichment Configuration also changes: underscores (_) are now the only allowed special character.&quot;* (<em>&quot;Rollout start: December 1, 2026&quot;</em>, read 12/03/2026)</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment">Central enrichment rules (DT docs)</a> — Limits table: <em>&quot;Cloud tag rules per scope 20 Applies to AWS tag, Azure tag, GCP label, and GCP tag rules.&quot;</em>; <em>&quot;Unique primary tag targets per scope 20&quot;</em> (read 11/27/2026)</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-351">What's new in Dynatrace OneAgent 1.351 (DT docs)</a> — <em>&quot;Rollout start: December 1, 2026&quot;</em>; <em>&quot;Implemented support for new == and != operators in Dynatrace Platform Ingest enrichment configuration processed by OneAgent.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/tags-central-enrichment">Central enrichment rules (DT docs)</a> — <em>&quot;Use the == and != operators to compare a field with a value (OneAgent version 1.353+).&quot;</em> <strong>Derived:</strong> the operator version in the callout follows this newer page over the 1.351 release note.</sub></li>
 <li><sub><strong>Derived:</strong> the two-step migration and the &quot;when the classic path is still right&quot; table combine the precedence order with the limits above.</sub></li>
 </ul>
 </blockquote>

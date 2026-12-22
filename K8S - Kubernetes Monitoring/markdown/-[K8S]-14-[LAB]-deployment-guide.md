@@ -1,6 +1,6 @@
 # K8S-14: Kubernetes Deployment Guide
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 12/16/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 14 of 14 | **Type:** LAB | **Created:** April 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -472,7 +472,7 @@ timeseries avgCpu = avg(dt.kubernetes.container.cpu_usage), from:-1h, by:{k8s.co
 | limit 10
 ```
 
-Expected: Container CPU metrics from your labeled namespaces. If this returns no data, verify namespace labels and wait for data to propagate (up to 5 minutes).
+Expected: container CPU metrics for every namespace in the cluster, not only the namespaces you labeled. The label scopes injection only: `namespaceSelector` selects *"The namespaces where you want Dynatrace Operator to inject"* ([DynaKube parameters (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/reference/dynakube-parameters)). If this returns no data, check that the `kubernetes-monitoring` capability is active and wait for data to propagate (up to 5 minutes).
 
 ### 9.4 Verify Metadata Enrichment
 
