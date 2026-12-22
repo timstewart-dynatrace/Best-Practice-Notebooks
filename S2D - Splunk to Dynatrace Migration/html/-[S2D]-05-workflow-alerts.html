@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>S2D-05: Alert Migration - Workflow-Based Alerts</h1>
 <blockquote>
-<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> S2D — Splunk to Dynatrace Migration | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>While Davis Anomaly Detectors are preferred for continuous monitoring, some Splunk alerts are better suited for workflow-based alerting. This notebook explains when and how to use Dynatrace Workflows for alert migration.</p>
@@ -325,7 +325,7 @@ For environments where SVG doesn't render
 <h3>2. Query (DQL Execution)</h3>
 <p>Executes the DQL query to retrieve data:</p>
 <ul>
-<li>Unlike anomaly detectors, does NOT require timeseries output</li>
+<li>Unlike Timeseries custom alerts, does NOT require timeseries output</li>
 <li>Can return single aggregated values</li>
 <li>Timeframe specified in the query, not from notebook/dashboard selector</li>
 </ul>

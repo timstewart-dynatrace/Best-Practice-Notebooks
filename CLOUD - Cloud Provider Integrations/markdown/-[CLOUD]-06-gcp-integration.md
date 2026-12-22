@@ -1,6 +1,6 @@
 # CLOUD-06: GCP Integration
 
-> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 12/10/2026
+> **Series:** CLOUD — Cloud Provider Integrations | **Notebook:** 6 of 8 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -327,7 +327,7 @@ GKE runs the same Dynatrace Operator and DynaKube as EKS (CLOUD-03) and AKS (CLO
 
 | Feature | Monitoring Impact |
 |---|---|
-| **GKE Standard** | No GKE-specific DynaKube configuration is needed for the Operator's deployment modes |
+| **GKE Standard** | No GKE-specific DynaKube configuration for `cloudNativeFullStack` or `applicationMonitoring`. For `classicFullStack` or `hostMonitoring` **without the Operator CSI driver**, the docs require volume storage: set `ONEAGENT_ENABLE_VOLUME_STORAGE` to `"true"` in that mode's `env` (for example `spec.oneAgent.hostMonitoring.env`) |
 | **GKE Autopilot** | Autopilot admits privileged partner workloads only through a GKE **allowlist**. The Operator's Helm chart creates the `AllowlistSynchronizer` (`auto.gke.io/v1`) automatically when the cluster offers it; the allowlisted Dynatrace workloads are the **CSI driver**, **log monitoring** and the **CSI job**. On Autopilot, Application observability is supported: *"For GKE Autopilot, you can install Dynatrace for Application observability."* Standalone log monitoring is *"Fully supported on GKE Autopilot since Dynatrace Operator version 1.4.2."* |
 | **Helm `platform: gke-autopilot`** | Marked **deprecated** in the Operator chart — the platform is detected automatically; remove the override from existing values files |
 | **Workload Identity Federation for GKE** | Google's recommended way for pods to reach Google Cloud APIs — use it for anything in-cluster that calls GCP (including `dynatrace-gcp-monitor`) instead of mounting keys |
@@ -397,7 +397,7 @@ fetch events, from:-6h
 ```
 
 > <sub>**Sources:**</sub>
-> - <sub>[Kubernetes supported technologies (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/supported-technologies) — *"For GKE Autopilot, you can install Dynatrace for Application observability."* and *"Fully supported on GKE Autopilot since Dynatrace Operator version 1.4.2."*</sub>
+> - <sub>[Kubernetes supported technologies (DT docs)](https://docs.dynatrace.com/docs/ingest-from/setup-on-k8s/deployment/supported-technologies) — *"If you deploy Dynatrace in `classicFullStack` or `hostMonitoring` without Dynatrace Operator CSI driver, additional configuration is required."*, *"For GKE Autopilot, you can install Dynatrace for Application observability."* and *"Fully supported on GKE Autopilot since Dynatrace Operator version 1.4.2."*</sub>
 > - <sub>[Control plane metrics (Google Cloud)](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/control-plane-metrics) — *"The cluster must have system metrics enabled."*</sub>
 > - <sub>[AllowlistSynchronizer template (Dynatrace GitHub)](https://github.com/Dynatrace/dynatrace-operator/blob/main/config/helm/chart/default/templates/Common/operator/allowlistsynchronizer.yaml)</sub>
 

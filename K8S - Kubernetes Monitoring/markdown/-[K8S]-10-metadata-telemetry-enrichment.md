@@ -1,6 +1,6 @@
 # K8S-10: Metadata Telemetry Enrichment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 10 of 14 | **Created:** January 2026 | **Last Updated:** 12/16/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 10 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Enriching All Telemetry with Kubernetes Metadata
 Kubernetes metadata enrichment automatically adds labels and annotations from your Kubernetes resources to all telemetry signals. This is the **recommended approach** for adding context to your observability data because it enriches everything: metrics, logs, traces, events, and entities.
@@ -335,7 +335,7 @@ Create enrichment rules:
 
 <a id="namespace-selectors"></a>
 ## 5. Namespace Selectors
-By default, enrichment rules apply to **all namespaces**. Use namespace selectors to limit scope.
+By default, enrichment applies to **all namespaces** except `kube-*`, `openshift-*`, `gke-*`, `gmp-*` and the Dynatrace Operator namespace. A namespace selector narrows it further; for complete coverage the docs recommend omitting it. [Kubernetes tags domain (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-k8s): *"By default, enrichment applies to all namespaces (except kube-*, openshift-*, gke-*, gmp-*, and the Dynatrace Operator namespace"*; *"For complete coverage, prefer omitting the selector or configuring it to match all monitored namespaces."*
 
 ### DynaKube Namespace Selector
 

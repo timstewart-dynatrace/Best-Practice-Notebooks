@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook distills every actionable best practice from the CLOUD series (CLOUD-01 through CLOUD-08) into priority-ranked tables of recommended starting configurations. Each entry gives a concrete setting, value, or action to start from; adjust it to your environment.</p>
@@ -384,7 +384,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services-classic/azure-native-integration">Azure Native Dynatrace Service (DT docs)</a>. <strong>Derived:</strong> the recommended settings in this table are this series' positions, distilled from CLOUD-01 through CLOUD-08 — each notebook carries the per-claim sources.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services">Azure integration (DT docs)</a>. <strong>Derived:</strong> the recommended settings in this table are this series' positions, distilled from CLOUD-01 through CLOUD-08 — each notebook carries the per-claim sources.</sub></p>
 </blockquote>
 <p><a id="gcp-integration"></a></p>
 <h2>4. GCP Integration</h2>
@@ -646,7 +646,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>48</td>
 <td>Use Lambda Layer log collection for Lambda functions</td>
-<td>Use the Dynatrace Lambda log collector (the combined layer, or the logs-only layer for .NET; needs an ActiveGate with the Log analytics collector module) instead of Firehose for Lambda logs</td>
+<td>Use the Dynatrace Lambda log collector (the combined traces-and-logs layer; needs an ActiveGate with the Log analytics collector module) instead of Firehose for Lambda logs</td>
 <td>Recommended</td>
 <td>CLOUD-07</td>
 </tr>

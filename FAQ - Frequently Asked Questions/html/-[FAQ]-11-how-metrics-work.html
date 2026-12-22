@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-11: How Do Metrics Work in Dynatrace?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 11 — How Metrics Work in Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/19/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 11 — How Metrics Work in Dynatrace | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS.</strong> The Grail sections need Grail; the Metrics Classic sections cover the classic surfaces.</p>
@@ -499,7 +499,7 @@ myapp.request.duration,region=&quot;us-east-1&quot; gauge,min=12.1,max=340.7,sum
 <p><strong>A Collector processor can create the temporality problem too.</strong> Two processors that ship only in the full Dynatrace Bindplane OTel Collector build emit sums of their own: <code>metricstats</code> marks its sums cumulative, and <code>metricextract</code>'s <code>counter_*</code> types create sums without setting a temporality. By the mapping table, a monotonic cumulative sum is not ingested and a non-monotonic one is stored as a gauge; the page does not say what happens to a sum with no temporality set. After <code>metricstats</code>, add <code>cumulativetodelta</code> (included in the Dynatrace OTel Collector). With <code>metricextract</code>, use a gauge type, or confirm what your tenant stores before relying on a counter.</p>
 <p>Attribute mapping: data-point attributes become dimensions by default; resource and scope attributes pass through an allow-list — unless the tenant enables <strong>Advanced OTLP metric dimensions</strong>, in which case <em>all</em> resource/scope/data-point attributes become dimensions except a deny list, and <code>otel.scope.name</code>/<code>otel.scope.version</code> are always added. On conflicts, data-point attributes win over scope, which wins over resource. Limits shift with that mode too: 50 → 100 dimensions, 100 → 350-character dimension keys, 255 → 2,048-character values; requests cap at 4 MB uncompressed and 15,000 data points; instrument units longer than 63 characters are silently dropped.</p>
 <h3>4.5 Extensions 2.0</h3>
-<p>For technology you cannot instrument directly, an extension is a <strong>declarative YAML</strong> (<code>extension.yaml</code> in a signed ZIP) that tells the Extensions Execution Controller what to poll: SNMP, WMI, JMX, Prometheus endpoints, SQL queries, or custom Python. It runs <em>&quot;either your local data sources when run on OneAgent, or remote data sources when run from an ActiveGate&quot;</em> and emits through the same ingestion protocol as everything else. See the ONBRD and K8S series for deployment patterns.</p>
+<p>For technology you cannot instrument directly, an extension is a <strong>declarative YAML</strong> (<code>extension.yaml</code> in a signed ZIP) that tells the Extensions Execution Controller what to poll: SNMP, WMI, JMX, Prometheus endpoints, SQL queries, or custom Python. It queries <em>&quot;local data sources when it runs on OneAgent, and remote data sources when it runs on an ActiveGate&quot;</em> and emits through the same ingestion protocol as everything else. See the ONBRD and K8S series for deployment patterns.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
@@ -517,7 +517,7 @@ myapp.request.duration,region=&quot;us-east-1&quot; gauge,min=12.1,max=340.7,sum
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/configure-otlp-metrics">OTLP metrics configuration (DT docs)</a> — <em>&quot;However, you can opt in to also ingest the buckets from explicit histograms.&quot;</em> (read 12/06/2026)</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/otlp-api/about-metrics-ingest">OTLP metrics limitations (DT docs)</a> — size/length limits, 63-character unit cap</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/opentelemetry/collector/configuration">Collector configuration (DT docs)</a> — <code>cumulativetodelta</code> + <code>max_staleness</code> guidance</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/extensions/concepts">Extensions 2.0 concepts (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/ingest/extensions">Extensions (DT docs)</a> — <em>&quot;The EEC queries local data sources when it runs on OneAgent, and remote data sources when it runs on an ActiveGate.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/ingest-from/extensions/supported-extensions/data-sources">Extension data sources (DT docs)</a></sub></li>
 </ul>
 </blockquote>

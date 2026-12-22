@@ -1,6 +1,6 @@
 # FAQ-21: How Do I Get the Right Alerts to the Right People?
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 21 — Alert Notification Routing | **Created:** August 2026 | **Last Updated:** 12/08/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 21 — Alert Notification Routing | **Created:** August 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace SaaS** with Grail.
 
@@ -319,7 +319,7 @@ For a migrating estate the upgrade guide puts the filtering a management zone us
 
 Notification filtering and access control are different concerns. A trigger condition decides whether a *notification fires*; it does not decide whether a person may *open the problem and read it*.
 
-Restricting who may read a problem is a **policy boundary**, not a workflow setting. The documented shape is a boundary such as `storage:dt.security_context IN ("app-23");` attached to an **Event Read** permission and assigned to a user group — *"This allows you to segregate and manage access to the Dynatrace Grail data lake based on reading permissions for various user groups."*
+Restricting who may read a problem is a **policy boundary**, not a workflow setting. The documented shape is a boundary attached to an **Event Read** permission and assigned to a user group — *"This allows you to segregate and manage access to the Dynatrace Grail data lake based on reading permissions for various user groups."* The documented example writes it as `storage:dt.security_context IN ("app-23");`, but on problem records `dt.security_context` is an array, and *"Using =, STARTSWITH or IN when the field holds an array will always return false."* Write the boundary as `storage:dt.security_context MATCH ("app-23");`.
 
 Two things follow that make this genuinely separate from routing:
 
@@ -336,7 +336,8 @@ A related trap for migrating estates: rebuilding every legacy profile as its own
 
 > <sub>**Sources:**</sub>
 > - <sub>[Manage access to problem records (DT docs)](https://docs.dynatrace.com/docs/shortlink/dynatrace-intelligence-problems-use-cases#manage-the-access-to-problem-records) — the automatic record-permission mapping and the `storage:dt.security_context` boundary, quoted verbatim</sub>
-> - <sub>[Custom problem field examples (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app/problems-app-custom-problem-field-examples) — *"First, you need to configure dt.security_context field within the problem field mapping settings."* (the example maps the event field `app_id`)</sub>
+> - <sub>[Custom problem field examples (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app/problems-app-custom-problem-field-examples) — *"First, you need to configure dt.security_context field within the problem field mapping settings."* (the example maps the event field `app_id`); its boundary example uses `IN`</sub>
+> - <sub>[Permissions in Grail (DT docs)](https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail) — *"Using =, STARTSWITH or IN when the field holds an array will always return false."*; *"If you expect your record filters might contain an array, use the MATCH operator in your IAM statements."*</sub>
 > - <sub>[Problem and event triggers (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger) — the complete documented option list, which contains no segment field</sub>
 > - <sub>[Alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications)</sub>
 > - <sub>[Upgrade guide — alerting and notifications (DT docs)](https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — where management-zone filtering goes in a workflow, quoted verbatim</sub>

@@ -1,6 +1,6 @@
 # ONBRD-00: Architect's Sequence & Dependency Runbook
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 00 — Architect's Sequence & Dependency Runbook | **Created:** May 2026 | **Last Updated:** 12/21/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Reference:** 00 — Architect's Sequence & Dependency Runbook | **Created:** May 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -194,12 +194,12 @@ For environments where SVG doesn't render
 |---|---|---|
 | Existing SSO already configured | New tenant for an org with SAML (optionally + SCIM) live on another Dynatrace tenant | Skip the IDP-config part of Step 02; reuse the existing IDP. Still configure groups + parameterized policies in the new tenant. |
 | Pure SaaS-only, no on-prem | All workloads in cloud; no private/on-prem footprint | Step 03 (ActiveGate) is optional — defer until remote extensions, private synthetic locations, or classic Azure / AWS polling where the Clouds app is not used (on SaaS hosted on AWS, Dynatrace provides one for built-in AWS services up to 2,000 resources; ONBRD-03 § 2 lists the superseded modules) need one. |
-| Cloud-only, no hosts | Serverless / managed services only; no VMs or containers under your control | Step 05 narrows rather than disappears: OneAgent reaches AWS Lambda through the Dynatrace Lambda layer (Python, Node.js, Java, .NET) and supported Azure Functions plans from OneAgent 1.343. Use OpenTelemetry for application code where OneAgent does not run (for example GCP Cloud Functions) or where OTel is already your strategy. Focus on Step 04 (cloud integrations) either way. See **FAQ-03: OneAgent and OpenTelemetry — Choosing Per Workload**. |
+| Cloud-only, no hosts | Serverless / managed services only; no VMs or containers under your control | Step 05 narrows rather than disappears: OneAgent reaches AWS Lambda through the Dynatrace Lambda layer (Python, Node.js, Java, Go, .NET) and supported Azure Functions plans from OneAgent 1.343. Use OpenTelemetry for application code where OneAgent does not run (for example GCP Cloud Functions) or where OTel is already your strategy. Focus on Step 04 (cloud integrations) either way. See **FAQ-03: OneAgent and OpenTelemetry — Choosing Per Workload**. |
 | Kubernetes-first | Workloads run primarily on K8s | Step 05 collapses into K8S series — Operator + DynaKube replaces per-host install. |
 | Migrating from another tool | Replacing New Relic / Splunk / Sumo Logic / managed Dynatrace | Run ONBRD foundation in parallel with the migration series (NR2DT, S2D, SL2DT, M2S, S2S). |
 | Multi-tenant org | Several Dynatrace tenants for different BUs / environments | Step 02 expands — see **IAM-08: Multi-Environment IAM** for cross-tenant patterns. |
 
-> <sub>**Sources:** [AWS Lambda integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration) — *"using auto-instrumentation without code changes"*; [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — Azure Functions: Python on the Flex Consumption Plan for Linux; Java and Node.js on Consumption, Premium, and Dedicated plans for Windows.</sub>
+> <sub>**Sources:** [AWS Lambda integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration) — *"using auto-instrumentation without code changes"*; [Trace Lambda functions (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/trace-lambda-functions) — *"Dynatrace provides extensive Python, Node.js, Java, Go, and .NET monitoring capabilities"*; *"Go support for AWS Lambda is available starting with OneAgent version 1.333+."*; [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — Azure Functions: Python on the Flex Consumption Plan for Linux; Java and Node.js on Consumption, Premium, and Dedicated plans for Windows.</sub>
 
 <a id="after-onbrd"></a>
 ## 7. After ONBRD

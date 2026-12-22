@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-05: Azure Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 5 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers Dynatrace's integration with Microsoft Azure: the connection options and how they authenticate, which Azure services are covered and at what depth, how to query Azure resources and Azure Monitor metrics with DQL, how to forward Azure activity, Entra ID and resource logs into Grail, how to run Dynatrace on Azure Kubernetes Service (AKS), and how Azure's subscription and resource-group structure maps onto Dynatrace governance.</p>
@@ -804,11 +804,11 @@ timeseries mem = avg(cloud.azure.microsoft_compute.virtualmachines.AvailableMemo
 <h3>Setting Up the Dynatrace Pull Path</h3>
 <ol>
 <li><strong>Deploy the ARM template</strong> from the Azure logs page into each Azure region that hosts resources you want logs from. It creates an Event Hubs namespace with a <code>dt-logs-evh</code> hub (logs) and a <code>dt-events-evh</code> hub (events). To use a namespace you already own, follow the page's <em>Onboard an existing Event Hubs namespace</em> option instead: <em>&quot;The ARM template always creates a new resource group and Event Hubs namespace.&quot;</em></li>
-<li><strong>Leave the namespace tags in place.</strong> Dynatrace only connects to namespaces carrying its <code>managed-by</code> and <code>dt-log-ingest-activated</code> tags, and a namespace serves one Azure connection.</li>
+<li><strong>Leave the namespace tags in place.</strong> Dynatrace only connects to namespaces carrying its <code>managed-by</code> and <code>dt-log-ingest-activated</code> tags, and a namespace serves one Azure connection. If your Azure connection uses tag-based filters, also add the tag <code>managed-by:dynatrace</code> to <strong>Include filters</strong> (it uses one of the five), or tag the namespace with a tag already in your include filters: <em>&quot;Otherwise, an include filter can exclude the namespace from discovery, and the region shows <code>Not deployed</code>.&quot;</em></li>
 <li><strong>Make sure the Dynatrace service principal holds two roles:</strong> <em>Monitoring Reader</em> at subscription or management-group scope, which discovery of the namespace needs (<em>&quot;The Azure Event Hubs Data Receiver role alone isn't sufficient.&quot;</em>), and <em>Azure Event Hubs Data Receiver</em> on every regional namespace. The template can assign Data Receiver for the namespaces it creates; for a namespace you onboard yourself, <em>&quot;Nothing assigns this role for you on this path.&quot;</em></li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/ingest-telemetry/azure-logs-and-events/azure-logs-and-events-overview">Azure logs and events overview (DT docs)</a> — <em>&quot;The ARM template always creates a new resource group and Event Hubs namespace.&quot;</em>, <em>&quot;The Azure Event Hubs Data Receiver role alone isn't sufficient.&quot;</em> and <em>&quot;Nothing assigns this role for you on this path.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/microsoft-azure-services/ingest-telemetry/azure-logs-and-events/azure-logs-and-events-overview">Azure logs and events overview (DT docs)</a> — <em>&quot;The ARM template always creates a new resource group and Event Hubs namespace.&quot;</em>, <em>&quot;If your Azure connection uses tag-based filters, also add the tag <code>managed-by:dynatrace</code> to <strong>Include filters</strong>.&quot;</em>, <em>&quot;Adding it uses one of the five include filters.&quot;</em>, <em>&quot;The Azure Event Hubs Data Receiver role alone isn't sufficient.&quot;</em> and <em>&quot;Nothing assigns this role for you on this path.&quot;</em></sub></p>
 </blockquote>
 <ol start="4">
 <li><strong>Create diagnostic settings</strong> that stream to the regional namespace — activity log at the subscription, Entra ID at the tenant, resource logs on each resource.</li>

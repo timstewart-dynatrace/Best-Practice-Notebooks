@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-21: How Do I Get the Right Alerts to the Right People?</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 21 — Alert Notification Routing | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/08/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 21 — Alert Notification Routing | <strong>Created:</strong> August 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> with Grail.</p>
@@ -610,7 +610,7 @@ For environments where SVG doesn't render
 <p>For a migrating estate the upgrade guide puts the filtering a management zone used to do into the trigger itself: <em>&quot;A workflow's Problem trigger filters problems directly with DQL matchers on the problem.&quot;</em></p>
 <h3>2. Setting who gets paged, and calling access handled</h3>
 <p>Notification filtering and access control are different concerns. A trigger condition decides whether a <em>notification fires</em>; it does not decide whether a person may <em>open the problem and read it</em>.</p>
-<p>Restricting who may read a problem is a <strong>policy boundary</strong>, not a workflow setting. The documented shape is a boundary such as <code>storage:dt.security_context IN (&quot;app-23&quot;);</code> attached to an <strong>Event Read</strong> permission and assigned to a user group — <em>&quot;This allows you to segregate and manage access to the Dynatrace Grail data lake based on reading permissions for various user groups.&quot;</em></p>
+<p>Restricting who may read a problem is a <strong>policy boundary</strong>, not a workflow setting. The documented shape is a boundary attached to an <strong>Event Read</strong> permission and assigned to a user group — <em>&quot;This allows you to segregate and manage access to the Dynatrace Grail data lake based on reading permissions for various user groups.&quot;</em> The documented example writes it as <code>storage:dt.security_context IN (&quot;app-23&quot;);</code>, but on problem records <code>dt.security_context</code> is an array, and <em>&quot;Using =, STARTSWITH or IN when the field holds an array will always return false.&quot;</em> Write the boundary as <code>storage:dt.security_context MATCH (&quot;app-23&quot;);</code>.</p>
 <p>Two things follow that make this genuinely separate from routing:</p>
 <ul>
 <li><strong>The field arrives on its own.</strong> Record-permission fields are mapped onto problems automatically from the violation events, so <code>dt.security_context</code> does not need the Problem fields mapping that <code>dt.owner</code> does — but it does need to be <em>set</em> on the events in the first place, or, if the value arrives under another name, mapped onto it with a Problem fields entry, as the documented example does with <code>app_id</code>.</li>
@@ -624,7 +624,8 @@ For environments where SVG doesn't render
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/docs/shortlink/dynatrace-intelligence-problems-use-cases#manage-the-access-to-problem-records">Manage access to problem records (DT docs)</a> — the automatic record-permission mapping and the <code>storage:dt.security_context</code> boundary, quoted verbatim</sub></li>
-<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app/problems-app-custom-problem-field-examples">Custom problem field examples (DT docs)</a> — <em>&quot;First, you need to configure dt.security_context field within the problem field mapping settings.&quot;</em> (the example maps the event field <code>app_id</code>)</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/dynatrace-intelligence/problems-app/problems-app-custom-problem-field-examples">Custom problem field examples (DT docs)</a> — <em>&quot;First, you need to configure dt.security_context field within the problem field mapping settings.&quot;</em> (the example maps the event field <code>app_id</code>); its boundary example uses <code>IN</code></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/docs/platform/grail/organize-data/assign-permissions-in-grail">Permissions in Grail (DT docs)</a> — <em>&quot;Using =, STARTSWITH or IN when the field holds an array will always return false.&quot;</em>; <em>&quot;If you expect your record filters might contain an array, use the MATCH operator in your IAM statements.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/workflows/build/trigger/event-trigger">Problem and event triggers (DT docs)</a> — the complete documented option list, which contains no segment field</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/analyze-explore-automate/alerting-and-notifications">Alerting and notifications (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/platform/upgrade/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade guide — alerting and notifications (DT docs)</a> — where management-zone filtering goes in a workflow, quoted verbatim</sub></li>

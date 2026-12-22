@@ -1,6 +1,6 @@
 # DTM-15: Capacity and Scaling
 
-> **Series:** DTM — Dynatrace Managed | **Reference:** 15 — Capacity and Scaling | **Created:** September 2026 | **Last Updated:** 12/08/2026
+> **Series:** DTM — Dynatrace Managed | **Reference:** 15 — Capacity and Scaling | **Created:** September 2026 | **Last Updated:** 12/22/2026
 
 > **Dynatrace Classic only.** This series applies to **Dynatrace Managed**, the self-hosted, on-premises deployment. None of it applies to Dynatrace SaaS.
 
@@ -163,14 +163,25 @@ The same arithmetic applies to planning for two lost nodes on five or more (DTM-
 ![Capacity: What Tells You, and What You Can Do](images/15-capacity-signals-and-levers.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Signal | Emailed | Lever |
-|--------|---------|-------|
-| Adaptive load reduction activated | Configurable | Scale out — add nodes, up to 42 from Managed 1.348 (30 before), same hardware |
-| Cluster traffic control | No | Scale up — more CPU / RAM, keep nodes equal |
-| Cluster node undersized / cluster should be scaled out | Configurable / Yes | Grow storage — resizable volumes, separate mounts |
-| Heap memory emergency / cleanup | No | With Log Monitoring, update the ingest limit after every hardware change |
-| Capacity indicator (Cluster health self-monitoring dashboard) | — dashboard | Shape the load — quotas, overload prevention, capture control |
-| Throughput drop (dsfm:server.*) | — metric | Reduce incoming traffic — OneAgent settings |
+| Signal | Emailed |
+|--------|---------|
+| Adaptive load reduction activated | Configurable |
+| Cluster traffic control | No |
+| Cluster node undersized / cluster should be scaled out | Configurable / Yes |
+| Heap memory emergency / cleanup | No |
+| Capacity indicator (Cluster health self-monitoring dashboard) | — dashboard |
+| Throughput drop (dsfm:server.*) | — metric |
+
+| Lever |
+|-------|
+| Scale out — add nodes, up to 42 from Managed 1.348 (30 before), same hardware |
+| Scale up — more CPU / RAM, keep nodes equal |
+| Grow storage — resizable volumes, separate mounts |
+| With Log Monitoring, update the ingest limit after every hardware change |
+| Shape the load — quotas, overload prevention, capture control |
+| Reduce incoming traffic — OneAgent settings |
+
+Levers are not matched to the signal on the same row; the §3.1 decision table maps signals to levers.
 Headroom rule: plan processing capacity one-third higher than typical utilization.
 For environments where SVG doesn't render
 -->

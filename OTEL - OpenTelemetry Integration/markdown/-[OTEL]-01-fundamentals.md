@@ -1,6 +1,6 @@
 # OTEL-01: OpenTelemetry Fundamentals
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 1 of 8 | **Created:** January 2026 | **Last Updated:** 12/15/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 1 of 8 | **Created:** January 2026 | **Last Updated:** 12/22/2026
 
 ## Introduction to OpenTelemetry and Dynatrace
 OpenTelemetry (OTel) is the industry-standard framework for collecting telemetry data. Dynatrace fully supports OpenTelemetry through native OTLP ingestion, allowing you to leverage OTel instrumentation while benefiting from Dynatrace's AI-powered analytics — on its own, or combined with OneAgent per workload.
@@ -78,7 +78,7 @@ OpenTelemetry and OneAgent are complementary, not alternatives. OpenTelemetry is
 | Existing OTel instrumentation | Keep it; add OneAgent alongside where runtime depth is wanted (see FAQ-03) |
 | Prometheus endpoints | OTel Collector — the documented recommendation for new deployments |
 | Open-standard or multi-backend instrumentation mandate | OTel owns application instrumentation; OneAgent alongside where it runs |
-| AWS Lambda | Dynatrace Lambda layer (Python, Node.js, Java, .NET); OTel for custom spans |
+| AWS Lambda | Dynatrace Lambda layer (Python, Node.js, Java, Go, .NET); OTel for custom spans |
 | Azure Functions | OneAgent on the plans and runtimes OneAgent 1.343+ supports; OTel elsewhere |
 | GCP Cloud Functions, Ruby application code | OTel for application spans; OneAgent for host and process where it runs |
 | Application Security, Live Debugger or RUM auto-injection needed | OneAgent on those workloads |
@@ -375,6 +375,7 @@ In this notebook, you learned:
 - [Live Debugger (DT docs)](https://docs.dynatrace.com/docs/observe/application-observability/live-debugger) — *"OneAgent with Java Live-Debugger and Node.js Live-Debugger OneAgent features enabled"*
 - [RUM JavaScript injection (DT docs)](https://docs.dynatrace.com/docs/observe/digital-experience-classic/rum-classic/web-applications/initial-setup/rum-injection) — *"Once OneAgent is deployed in full-stack monitoring mode on a host, it by default automatically injects the RUM JavaScript"*
 - [AWS Lambda integration (DT docs)](https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/aws-lambda-integration) — *"using auto-instrumentation without code changes"*
+- [Trace Lambda functions (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/trace-lambda-functions) — *"Dynatrace provides extensive Python, Node.js, Java, Go, and .NET monitoring capabilities"*; *"Go support for AWS Lambda is available starting with OneAgent version 1.333+."*
 - [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/docs/whats-new/oneagent/sprint-343) — Azure Functions: Python on the Flex Consumption Plan for Linux; Java and Node.js on Consumption, Premium, and Dedicated plans for Windows
 - [OTLP Specification](https://opentelemetry.io/docs/specs/otlp/)
 - [Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/)

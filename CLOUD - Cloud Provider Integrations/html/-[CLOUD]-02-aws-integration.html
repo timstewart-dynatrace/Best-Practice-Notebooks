@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>CLOUD-02: AWS Integration</h1>
 <blockquote>
-<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/21/2026</p>
+<p><strong>Series:</strong> CLOUD — Cloud Provider Integrations | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers how to set up and optimize Dynatrace's AWS integration. You will learn about IAM role-based and key-based authentication, which AWS services are supported, how to query AWS entities and metrics, and strategies for managing API costs.</p>
@@ -252,7 +252,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Storage</strong></td>
-<td>S3, EBS, EFS, Glacier</td>
+<td>S3, EBS, EFS</td>
 </tr>
 <tr>
 <td><strong>Database</strong></td>
@@ -312,7 +312,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Bucket size, object count, requests</td>
 </tr>
 <tr>
-<td>ELB</td>
+<td>Classic Load Balancer (ELB)</td>
 <td><code>dt.entity.elastic_load_balancer</code></td>
 <td>1 min</td>
 <td>Request count, latency, HTTP errors</td>
@@ -412,7 +412,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <p><strong>In community practice:</strong> start with Recommended; promote to Recommended + Custom when you know the specific metric keys you need; reserve Auto-Discovery for discovery / scoping exercises, then trim back. Auto-Discovery left on indefinitely inflates DDU and CloudWatch API cost.</p>
 </blockquote>
 <blockquote>
-<p><strong>Where enrichment lives is changing.</strong> Tag and attribute enrichment rules configured <em>inside</em> a cloud connection are being replaced by a <strong>central ingest-time enrichment configuration</strong>, so the same rules are defined once and apply across connections rather than being embedded in each. The readiness scan reports connections still carrying embedded rules, along with how many each holds.</p>
+<p><strong>Where enrichment lives is changing.</strong> Tag and attribute enrichment rules configured <em>inside</em> a cloud connection are being replaced by a <strong>central ingest-time enrichment configuration</strong>, so the same rules are defined once and apply across connections rather than being embedded in each. Before you switch a connection over, check whether it still carries embedded enrichment rules.</p>
 <p>This does not change what to enable — the Advanced path remains the right posture for production tenants, and <code>dt.security_context</code> / <code>dt.cost.*</code> mapping is still what makes IAM segments and cost allocation work. What changes is <em>where you define it</em>. You don't recreate the rules by hand: the first time you turn on <em>Use new unified enrichment settings</em> for a connection, its existing enrichment rules are migrated to central configuration automatically, with no separate migration step (the toggle for existing connections is available from SaaS 1.349). Classic AWS connections themselves are recreated rather than converted when moving to the latest Dynatrace — see CLOUD-01 §2.</p>
 </blockquote>
 <h3>Service Selection Strategy</h3>
@@ -486,6 +486,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><strong>What the organization object is.</strong> With AWS Organizations onboarding, the organization or OU is a monitoring-configuration template, not one connection: <em>&quot;Each onboarded member account maintains its own dedicated AWS connection with a dedicated monitoring configuration&quot;</em>, and <em>&quot;Updates made to the AWS organization or organization OU level monitoring configuration template don't automatically propagate to member accounts' monitoring configurations that have already been onboarded.&quot;</em></p>
 </blockquote>
+<p><strong>Connection cap.</strong> <em>&quot;A single Dynatrace environment allows up to 500 connections. If you need to exceed this, please contact Dynatrace support for more information.&quot;</em> Each onboarded member account has its own connection, so the cap counts accounts.</p>
 <blockquote>
 <p><strong>In community practice</strong>, the organization-level configuration with OU-targeted StackSets reaches an acceptable rollout cadence for tenants in the 50–500 account range — each new account joining an OU gets the monitoring role within a single Org reconcile cycle. Above ~500 accounts, expect StackSet drift to become a regular operational concern; tenants that scale further typically split into per-OU monitoring configurations.</p>
 </blockquote>
@@ -566,7 +567,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><strong>Connection rules never reach OneAgent.</strong> <em>&quot;Cloud rules apply only to data that arrives through the cloud connection, so OneAgent on a cloud VM doesn't evaluate them.&quot;</em> Without the host-group rule, an EC2 instance's cloud metrics carry the team while its spans and logs do not.</li>
 </ul>
 <p><strong>Version and connection type.</strong> Central configuration for cloud tags is available from SaaS 1.348. It <em>&quot;applies to new cloud connections only&quot;</em>; on an existing connection, <em>&quot;The toggle for existing connections is available starting with Dynatrace version 1.349.&quot;</em> Until then, tag enrichment configured on the AWS connection itself remains the working path: <em>&quot;For now, you can configure tag enrichment either on the AWS connection or through central enrichment configuration.&quot;</em></p>
-<p><strong>Rule limits and ready-made alerts (SaaS 1.352).</strong> Starting with Dynatrace version 1.352, <em>&quot;Cloud type rules (AWS tag, Azure tag, GCP label/tag) are limited to 20 rules in total.&quot;</em> <em>&quot;The change does not affect existing rules. The new restrictions apply only when you create or edit rules.&quot;</em> The same release adds: <em>&quot;Dynatrace now activates ready-made alerts when you onboard a new cloud connection.&quot;</em> SaaS 1.352 rolls out in stages from December 1, 2026. Verify it has reached your tenant before relying on either change.</p>
+<p><strong>Rule limits and ready-made alerts (SaaS 1.352).</strong> Starting with Dynatrace version 1.352, <em>&quot;Cloud type rules (AWS tag, Azure tag, GCP label/tag) are limited to 20 rules in total.&quot;</em> <em>&quot;The change does not affect existing rules. The new restrictions apply only when you create or edit rules.&quot;</em> The same release adds: <em>&quot;Dynatrace now activates ready-made alerts when you onboard a new cloud connection.&quot;</em> SaaS 1.352 rolls out in stages from December 1, 2026. Verify it has reached your tenant before relying on either change. SaaS 1.353, rolling out from December 14, 2026, changes the cloud-rule limit again: <em>&quot;Up to 30 cloud rules may be created per scope and cloud type (previous limit: 20 rules across all cloud types).&quot;</em> <em>&quot;Up to 20 rules per scope and cloud type may have a Cloud Tag target.&quot;</em> Until 1.353 reaches your tenant, the 1.352 limit applies; check your tenant's version before sizing against either.</p>
 <p>FAQ-26 § 5 has the producer-by-producer model, and MZ2POL-10 the enrichment ladder these rules sit on.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
@@ -575,6 +576,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-348">SaaS 1.348 (DT docs)</a> — <em>&quot;Rollout start: October 12, 2026&quot;</em>; <a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-349">SaaS 1.349 (DT docs)</a> — <em>&quot;Rollout start: October 27, 2026&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/manage/tags/tags-example-end-to-end-aws">Apply primary Grail tags across an example AWS estate (DT docs)</a> — <em>&quot;Primary tag isn't yet available as a Target for AWS tag rules, which is why this step needs the OpenPipeline rule.&quot;</em>, <em>&quot;Cloud rules apply only to data that arrives through the cloud connection, so OneAgent on a cloud VM doesn't evaluate them.&quot;</em>, <em>&quot;The default condition is true, which overwrites values other sources already set&quot;</em> and <em>&quot;Access to instance tags in instance metadata is off by default in AWS, so enable it on the instance first.&quot;</em></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/docs/whats-new/saas/sprint-352">SaaS 1.352 (DT docs)</a> — <em>&quot;Rollout start: December 1, 2026&quot;</em>, <em>&quot;Cloud type rules (AWS tag, Azure tag, GCP label/tag) are limited to 20 rules in total.&quot;</em>, <em>&quot;The change does not affect existing rules. The new restrictions apply only when you create or edit rules.&quot;</em> and <em>&quot;Dynatrace now activates ready-made alerts when you onboard a new cloud connection.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">SaaS 1.353 (DT docs)</a> — <em>&quot;Rollout start: December 14, 2026&quot;</em>, <em>&quot;Up to 30 cloud rules may be created per scope and cloud type (previous limit: 20 rules across all cloud types).&quot;</em> and <em>&quot;Up to 20 rules per scope and cloud type may have a Cloud Tag target.&quot;</em></sub></li>
 </ul>
 </blockquote>
 <p><a id="querying-aws-entities"></a></p>
@@ -686,7 +688,7 @@ fetch dt.entity.ec2_instance, from:-7d
 <h3>EC2 CPU Usage</h3>
 <p>The first query reads OneAgent host CPU: every host that runs OneAgent, on EC2 or not, and no EC2 instance without OneAgent. The second reads the CloudWatch <code>CPUUtilization</code> metric that the AWS connection polls, per EC2 instance (<code>cloud.aws.ec2.CPUUtilization.By.InstanceId</code>).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/metric-commands#timeseries">timeseries command (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/semantic-dictionary">Semantic dictionary (DT docs)</a> — <code>dt.host.cpu.usage</code>, <code>cloud.aws.lambda.*</code> metric definitions, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/references/aws-supported-services">AWS supported services (DT docs)</a> — <em>&quot;cloud.aws.ec2.CPUUtilization.By.InstanceId&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/ingest-telemetry/aws-topology">AWS topology (DT docs)</a>. <strong>Derived:</strong> the <code>arrayAvg</code> / <code>arraySum</code> post-aggregation step follows from <code>timeseries</code> returning each series as an array, which cannot be sorted on directly.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/platform/grail/dynatrace-query-language/commands/metric-commands#timeseries">timeseries command (DT docs)</a>, <a href="https://docs.dynatrace.com/docs/semantic-dictionary">Semantic dictionary (DT docs)</a> — <code>dt.host.cpu.usage</code>, <code>cloud.aws.lambda.*</code> metric definitions, <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/references/aws-services/ec2">Amazon EC2 metrics (DT docs)</a> — <em>&quot;cloud.aws.ec2.CPUUtilization.By.InstanceId&quot;</em>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/ingest-telemetry/aws-topology">AWS topology (DT docs)</a>. <strong>Derived:</strong> the <code>arrayAvg</code> / <code>arraySum</code> post-aggregation step follows from <code>timeseries</code> returning each series as an array, which cannot be sorted on directly.</sub></p>
 </blockquote>
 <pre><code class="language-dql">// OneAgent host CPU over the last 6 hours, top 10 busiest hosts (every OneAgent host, EC2 or not)
 timeseries avgCpu = avg(dt.host.cpu.usage), from:-6h, by:{dt.entity.host}
@@ -784,6 +786,11 @@ timeseries {
 <td>5-15 minutes</td>
 <td>Depends on number of services/metrics</td>
 </tr>
+<tr>
+<td>Clouds app AWS connection (metric poller)</td>
+<td>7-minute delay + 5-minute window</td>
+<td>Documented poller schedule, not an estimate: <em>&quot;Metric polling is scheduled every 5 minutes, evaluating a 5-minute window with a 7-minute delay.&quot;</em></td>
+</tr>
 </tbody>
 </table>
 <p>In community practice, treat these minute ranges as planning estimates, not commitments — they depend on the number of monitored services, regions, and metrics per polling cycle.</p>
@@ -794,7 +801,7 @@ timeseries {
 <li><strong>Combine with OneAgent</strong> — for sub-minute alerting, rely on OneAgent metrics rather than cloud metrics</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics">Monitor AWS with CloudWatch metrics (DT docs)</a> — polling latency framing, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a> — push latency and 60s buffer, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html">Amazon CloudWatch concepts (AWS docs)</a> — standard vs detailed monitoring intervals.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/cloudwatch-metrics">Monitor AWS with CloudWatch metrics (DT docs)</a> — polling latency framing, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a> — push latency and 60s buffer, <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html">Amazon CloudWatch concepts (AWS docs)</a> — standard vs detailed monitoring intervals, <a href="https://docs.dynatrace.com/latest/ingest/amazon-web-services/ingest-telemetry/aws-cloudwatch-metrics">AWS CloudWatch metrics (DT docs)</a> — <em>&quot;Metric polling is scheduled every 5 minutes, evaluating a 5-minute window with a 7-minute delay.&quot;</em></sub></p>
 </blockquote>
 <p><a id="metric-streams-firehose"></a></p>
 <h2>7. CloudWatch Metric Streams via Firehose</h2>
@@ -1000,14 +1007,23 @@ aws cloudformation deploy \
     buffering_interval = 60
     retry_duration     = 900
     s3_backup_mode     = &quot;FailedDataOnly&quot;
+
+    s3_configuration {                             # required, inside http_endpoint_configuration
+      role_arn   = aws_iam_role.firehose.arn
+      bucket_arn = aws_s3_bucket.backup.arn
+    }
+
     request_configuration {
       content_encoding = &quot;GZIP&quot;
+      common_attributes {
+        name  = &quot;dt-url&quot;
+        value = var.dynatrace_api_url              # your API URL (§7.2)
+      }
+      common_attributes {
+        name  = &quot;require-valid-certificate&quot;
+        value = &quot;true&quot;
+      }
     }
-  }
-
-  s3_configuration {
-    role_arn   = aws_iam_role.firehose.arn
-    bucket_arn = aws_s3_bucket.backup.arn
   }
 }
 
@@ -1073,7 +1089,7 @@ resource &quot;aws_cloudwatch_metric_stream&quot; &quot;to_dynatrace&quot; {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_stream">aws_cloudwatch_metric_stream (Terraform AWS provider)</a>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kinesis_firehose_delivery_stream">aws_kinesis_firehose_delivery_stream (Terraform AWS provider)</a>, <a href="https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html">AWS CloudShell User Guide</a>, <a href="https://assets.cloud.dynatrace.com/awsmetricstreaming/dynatrace-aws-metric-streams-client.yaml">dynatrace-aws-metric-streams-client.yaml (Dynatrace)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-api">Create an AWS connection via API (DT docs)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/aws_connection.md">dynatrace_aws_connection (Dynatrace GitHub)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services-classic/integrate-with-aws/aws-metrics-ingest/cloudwatch-metric-streams">Amazon CloudWatch Metric Streams (DT docs)</a> — <em>&quot;If you're using Terraform or any other infrastructure setup solution, you need to set the following Firehose instance common attributes&quot;</em>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_metric_stream">aws_cloudwatch_metric_stream (Terraform AWS provider)</a>, <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kinesis_firehose_delivery_stream">aws_kinesis_firehose_delivery_stream (Terraform AWS provider)</a>, <a href="https://github.com/hashicorp/terraform-provider-aws/blob/main/website/docs/r/kinesis_firehose_delivery_stream.html.markdown">aws_kinesis_firehose_delivery_stream reference (HashiCorp GitHub)</a> — <em>&quot;Requires the user to also specify an <code>s3_configuration</code> block.&quot;</em>, <a href="https://docs.aws.amazon.com/cloudshell/latest/userguide/welcome.html">AWS CloudShell User Guide</a>, <a href="https://assets.cloud.dynatrace.com/awsmetricstreaming/dynatrace-aws-metric-streams-client.yaml">dynatrace-aws-metric-streams-client.yaml (Dynatrace)</a>, <a href="https://docs.dynatrace.com/docs/ingest-from/amazon-web-services/create-your-first-connection/via-api">Create an AWS connection via API (DT docs)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/aws_connection.md">dynatrace_aws_connection (Dynatrace GitHub)</a>.</sub></p>
 </blockquote>
 <h3>7.4 Option 2 — Manual Setup in AWS Console</h3>
 <p><strong>Step 1 — Firehose Delivery Stream</strong></p>

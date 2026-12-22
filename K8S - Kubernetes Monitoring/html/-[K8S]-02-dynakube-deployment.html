@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-02: DynaKube Operator Deployment</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/17/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 2 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
 </blockquote>
 <h2>Installing and Configuring the Dynatrace Operator</h2>
 <p>The DynaKube operator is the recommended way to deploy Dynatrace monitoring in Kubernetes. This notebook covers installation via Helm, configuration options, and the deployment flavors — with a diagram of the components and data paths for each one.</p>
@@ -1001,7 +1001,19 @@ For environments where SVG doesn't render
       - maxSkew: 1
         topologyKey: topology.kubernetes.io/zone
         whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: activegate
+            app.kubernetes.io/created-by: &lt;dynakube-name&gt;
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: activegate
+            app.kubernetes.io/created-by: &lt;dynakube-name&gt;
 </code></pre>
+<p>A <code>topologySpreadConstraints</code> list you set <strong>replaces</strong> the Operator's defaults: one zone and one hostname constraint, both <code>ScheduleAnyway</code>, both selecting the ActiveGate's own <code>app.kubernetes.io/name</code> and <code>app.kubernetes.io/created-by</code> labels (<a href="https://github.com/Dynatrace/dynatrace-operator/blob/v1.10.4/pkg/controllers/dynakube/activegate/internal/statefulset/statefulset.go">ActiveGate StatefulSet builder v1.10.4 (Dynatrace GitHub)</a>). Set the <code>labelSelector</code> on each constraint: <em>&quot;Pods that match this label selector are counted to determine the number of Pods in their corresponding topology domain&quot;</em> (<a href="https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/">Topology spread constraints (kubernetes.io)</a>), and a constraint without one counts no pods, so it spreads nothing (a nil selector converts to <code>labels.Nothing()</code> in <a href="https://github.com/kubernetes/apimachinery/blob/master/pkg/apis/meta/v1/helpers.go">helpers.go (Kubernetes GitHub)</a>, which the scheduler's <a href="https://github.com/kubernetes/kubernetes/blob/master/pkg/scheduler/framework/plugins/podtopologyspread/common.go">PodTopologySpread plugin (Kubernetes GitHub)</a> uses to build its selector). Replace <code>&lt;dynakube-name&gt;</code> with your DynaKube's <code>metadata.name</code>.</p>
 <h3>Feature Flags and Annotations</h3>
 <p>Control injection at the pod level:</p>
 <table>
@@ -1207,7 +1219,7 @@ helm get manifest dynatrace-operator -n dynatrace &gt; live.yaml
 diff live.yaml new.yaml
 </code></pre>
 <p>The concrete case this catches: <strong>Operator 1.10.0 flipped the ActiveGate <code>TopologySpreadConstraint</code> default from <code>DoNotSchedule</code> to <code>ScheduleAnyway</code>.</strong> Expect an <strong>ActiveGate restart on upgrade</strong> — the pod spec changes, so the StatefulSet rolls. Nothing is broken; plan for the brief gap in ActiveGate-served capabilities (Kubernetes API monitoring, routing, metrics ingest) rather than being surprised by it.</p>
-<p>If your DynaKube sets <code>whenUnsatisfiable</code> explicitly, <strong>your value wins</strong> and the default flip does not apply to you. The ActiveGate example in §6 already sets <code>ScheduleAnyway</code> explicitly, which is the recommended posture: an explicit constraint makes the behavior independent of chart defaults across upgrades.</p>
+<p>If your DynaKube sets <code>whenUnsatisfiable</code> explicitly, <strong>your value wins</strong> and the default flip does not apply to you. The ActiveGate example in §6 already sets <code>ScheduleAnyway</code> explicitly, which is the recommended posture: an explicit constraint makes the behavior independent of chart defaults across upgrades. Because a custom list replaces the Operator's default zone and hostname constraints, keep the <code>labelSelector</code> and the hostname constraint the example carries.</p>
 <p><strong>2. Does my DynaKube declare an API version the target Operator still serves?</strong></p>
 <pre><code class="language-bash"># What the cluster serves today
 kubectl get dynakube -A -o jsonpath='{.items[*].apiVersion}'

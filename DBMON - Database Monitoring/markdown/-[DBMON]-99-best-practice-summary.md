@@ -1,6 +1,6 @@
 # DBMON-99: Best Practice Summary
 
-> **Series:** DBMON — Database Monitoring | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/15/2026
+> **Series:** DBMON — Database Monitoring | **Notebook:** 7 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
 
 ## Overview
 
@@ -144,7 +144,7 @@ This notebook consolidates every actionable best practice for Dynatrace database
 | # | Best Practice | Recommended Setting/Value | Priority | Category |
 |---|--------------|----------------|----------|----------|
 | 37b | Confirm StackExchange.Redis instrumentation on .NET workloads | OneAgent 1.337 added StackExchange.Redis coverage for .NET applications. Verify your .NET services produce `db.system == "redis"` spans. | **Recommended** | Coverage |
-| 37c | Confirm ServiceStack.Redis instrumentation on .NET workloads | From **OneAgent 1.343** (rollout start 07/28/2026): tracing support added for **ServiceStack.Redis** in .NET applications, and only with **Advanced .NET Instrumentation Mode** enabled (opt-in, OneAgent 1.341+). Rollout is **per agent fleet, not per tenant** — **verify the OneAgent version installed on the hosts concerned** (the tenant version is not the agent version), then confirm those services produce `db.system == "redis"` spans. On **OneAgent 1.342 and earlier** only StackExchange.Redis is auto-instrumented, and ServiceStack.Redis calls produce no database spans | **Recommended** | Coverage |
+| 37c | Confirm ServiceStack.Redis instrumentation on .NET workloads | From **OneAgent 1.343** (rollout start 07/28/2026): tracing support added for **ServiceStack.Redis** in .NET applications, and only with **Advanced .NET Instrumentation Mode** enabled (opt-in, OneAgent 1.341+). Rollout is **per agent fleet, not per tenant** — **verify the OneAgent version installed on the hosts concerned** (the tenant version is not the agent version), then confirm those services produce `db.system == "redis"` spans. On **OneAgent 1.342 and earlier** only StackExchange.Redis is auto-instrumented (on .NET and .NET Core; the .NET Framework support table lists no StackExchange.Redis), and ServiceStack.Redis calls produce no database spans | **Recommended** | Coverage |
 
 *In community practice these thresholds are the values teams converge on as starting points — Dynatrace publishes none of them. Treat each as a first guess to tune against your own baseline, not a recommended setting.*
 

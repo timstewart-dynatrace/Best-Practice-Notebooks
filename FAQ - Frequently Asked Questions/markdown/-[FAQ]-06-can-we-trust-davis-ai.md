@@ -1,6 +1,6 @@
 # FAQ-06: Can We Trust Davis AI? A Risk and Controls Walkthrough
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 06 — Can We Trust Davis AI? A Risk and Controls Walkthrough | **Created:** May 2026 | **Last Updated:** 12/19/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 06 — Can We Trust Davis AI? A Risk and Controls Walkthrough | **Created:** May 2026 | **Last Updated:** 12/22/2026
 
 > **Applies to: Dynatrace SaaS** on the latest Dynatrace. The generative and agentic AI it covers isn't available on Managed.
 
@@ -145,7 +145,7 @@ Causal AI does not train. It is a deterministic graph algorithm — same inputs 
 
 A common confusion: "if Assist uses our tenant data to answer questions, isn't that training?" No. **Grounding (RAG) is reading; training is rewriting weights.** When Assist answers a question about your tenant, it retrieves relevant tenant context and includes it in the prompt for one specific answer — your data does not change the underlying model. The next user (in any tenant) does not get a model that has been altered by your data.
 
-> <sub>**Sources:** [Agentic and generative AI data privacy (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy) — verbatim: *"Enterprise vendors also don't use the prompts to fine-tune or improve any models or services, or to train models across customers or environments."* (plus the custom DQL model quotes above). [Trusted AI — Dynatrace Trust Center](https://www.dynatrace.com/company/trust-center/trusted-ai/) — verbatim: *"Causal AI and Predictive AI are trained only on the data of the specific customer using Dynatrace Intelligence"* and *"Humans control each phase of the Dynatrace Intelligence lifecycle."* [Agentic and generative AI FAQ (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-faq) — the RAG-vs-training distinction, verbatim: *"Dynatrace Intelligence generative AI is based on a retrieval augmented generation (RAG) approach, which means that data and additional context is used only to enrich prompts. The underlying foundation model doesn't learn from this."*</sub>
+> <sub>**Sources:** [Agentic and generative AI data privacy (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-data-privacy) — verbatim: *"Enterprise vendors also don't use the prompts to fine-tune or improve any models or services, or to train models across customers or environments."* (plus the custom DQL model quotes above). [Trusted AI — Dynatrace Trust Center](https://www.dynatrace.com/company/trust-center/trusted-ai/) — verbatim: *"Fit on your own data only"* and *"No model training on customer data; no data retention by LLM providers."* [Agentic and generative AI FAQ (DT docs)](https://docs.dynatrace.com/docs/dynatrace-intelligence/agentic-and-generative-ai/agentic-and-generative-ai-faq) — the RAG-vs-training distinction, verbatim: *"Dynatrace Intelligence generative AI is based on a retrieval augmented generation (RAG) approach, which means that data and additional context is used only to enrich prompts. The underlying foundation model doesn't learn from this."*</sub>
 
 <a id="hallucination"></a>
 ## 5. Hallucination and Accuracy Controls
@@ -302,7 +302,7 @@ The seventh concern in most security reviews: *which frameworks does this satisf
 
 ### Inherited platform compliance
 
-Davis AI surfaces inherit the Dynatrace platform's security program. The Trust Center's Trusted-AI page names the audits behind it: *"our regular independent security audits (FedRAMP, ISO 27001, SOC 2)"*. Any other framework your review needs (GDPR, HIPAA, a regional scheme) is not listed on that page — treat each one, and the listed ones too, as "verify in writing for your tenant region" rather than assumed.
+Davis AI surfaces inherit the Dynatrace platform's security program. The Trust Center's Trusted-AI page names *"Full Information Security Management System compliance with independent audits"* and an AI management system *"certified to ISO/IEC 42001:2023"*; it does not list the individual audits (FedRAMP, SOC 2 and the like), so check their scope on the Trust Center. Any other framework your review needs (GDPR, HIPAA, a regional scheme) is not listed on that page — treat each one, and the listed ones too, as "verify in writing for your tenant region" rather than assumed.
 
 ### EU AI Act considerations (Derived)
 
@@ -321,7 +321,7 @@ This mapping is community-level guidance for orientation. Authoritative EU AI Ac
 
 In community practice, the NIST AI RMF's four functions (Govern, Map, Measure, Manage) are mapped onto the Davis AI controls described in §§3–8: tenant-scoping addresses Govern/Map; confidence bands and audit trails address Measure; HITL and IAM address Manage. That mapping is an orientation, not an assessment — a review that scores against the RMF still has to check each function against your own configuration (IAM grants, PII blocking, agentic mode).
 
-> <sub>**Sources:** [Trusted AI — Dynatrace Trust Center](https://www.dynatrace.com/company/trust-center/trusted-ai/) — the audit list quoted above, [GDPR compliance (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/sensitive-data-center). **Derived:** the EU AI Act and NIST AI RMF mappings are orientations for a compliance conversation, not Dynatrace's legal positions</sub>
+> <sub>**Sources:** [Trusted AI — Dynatrace Trust Center](https://www.dynatrace.com/company/trust-center/trusted-ai/) — the ISMS-audit and ISO/IEC 42001:2023 statements quoted above, [GDPR compliance (DT docs)](https://docs.dynatrace.com/docs/manage/data-privacy-and-security/data-privacy/sensitive-data-center). **Derived:** the EU AI Act and NIST AI RMF mappings are orientations for a compliance conversation, not Dynatrace's legal positions</sub>
 
 <a id="ai-observability"></a>
 ## 10. AI Observability for Customer GenAI Apps
@@ -402,7 +402,7 @@ Causal AI is explainable by construction (the causal chain is the explanation). 
 Then the right move is to adopt the non-Generative surfaces (Causal, Predictive) — which are AI-labeled but don't carry the foundation-model risk profile — and put Assist through your compliance process. The four-surface taxonomy in §2 is the framing that lets compliance treat each surface differently.
 
 **"We're worried about EU AI Act / FedRAMP / SOC 2."**
-EU AI Act applicability for the Generative surface is *Limited Risk* in the community-level read — verify with your legal team. FedRAMP, ISO 27001 and SOC 2 are the independent audits the Trust Center names for the platform (§9) — confirm scope for your tenant region in writing.
+EU AI Act applicability for the Generative surface is *Limited Risk* in the community-level read — verify with your legal team. The Trust Center's Trusted-AI page names independent ISMS audits and an ISO/IEC 42001:2023-certified AI management system, not a list of named audits (§9) — confirm FedRAMP, SOC 2 or any other scope for your tenant region in writing.
 
 **"We don't want AI features on, period."**
 The Causal AI and Predictive AI surfaces are core platform features and broadly always-on. The Generative AI surface (Assist) has an explicit environment switch — **Settings → Dynatrace Intelligence → Generative and agentic AI → Enable generative AI** — which is on by default for tenants created from Dynatrace 1.335 onwards. Turn it off to opt out for the whole environment; independently, you can choose not to grant the `davis-copilot:*` capability to any user.
