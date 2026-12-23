@@ -1,6 +1,6 @@
 # OPMIG-09: Troubleshooting & Validation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 9 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 > **Level:** Intermediate  
 > **Prerequisites:** OPMIG-01 through OPMIG-08  
 > **Estimated Time:** 45 minutes  
@@ -47,7 +47,10 @@ By the end of this notebook, you will be able to:
 | **Dynatrace Environment** | Dynatrace SaaS with Grail and active OpenPipeline pipelines — Managed is not covered by this series |
 | **Permissions** | `settings:objects:read` (OpenPipeline configuration), `storage:logs:read`, `storage:system:read` (Log Module events), `storage:buckets:read`, plus `storage:metrics:read` for the `timeseries` query |
 | **API Access** | `settings.read` and `settings.write` token scopes (Settings API calls in Emergency Rollback Procedures) |
+| **Pipeline access** | Pipelines and ingest sources use owner-based access control, so the permissions above alone don't grant access to a pipeline: whoever runs a rollback must own it, have view or edit access shared by its owner, or be an administrator (`settings:objects:admin`). Check this before an incident. Routing has no owner-based control. |
 | **Knowledge** | OPMIG-01 through OPMIG-08; at least one active pipeline configured |
+
+> <sub>**Sources:** [Owner-based access control in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/access-control) — *"If owner-based control is available for a settings object, permissions alone won't grant access to the settings object. The owner (or administrator) needs to share access for each object with the users or user groups."*; *"Owner-based control is available for pipelines and ingest sources, and not routing."*</sub>
 
 ---
 
@@ -218,7 +221,7 @@ Visual decision trees for diagnosing and resolving common OpenPipeline issues.
 | High Volume | Delayed logs, unexpected volume | Drop DEBUG early, narrow processors with matching conditions | Measure first — depends on your volume mix |
 | Cardinality | Millions of time series, high metric cost | Bucket fields, remove user_id dimensions | Bounded series count (<10K per metric as a working target) |
 | Cost | High storage costs | Drop low-value logs, reduce retention, extract metrics + No storage assignment | Measure first |
-| Pattern efficiency | — | Match first, then parse; one `replacePattern` with DPL alternatives | Fewer passes per record |
+| Pattern efficiency | — | Match first, then parse; keep groups of DPL alternatives small | Measure first |
 
 Note: OpenPipeline exposes no per-record processing-time field — diagnose by volume, not by timing.
 -->
@@ -338,9 +341,18 @@ When OpenPipeline issues occur in production, follow these emergency procedures.
 
 **Symptoms:**
 - Logs delayed or not appearing
-- A rise in `dt.sfm.openpipeline.not_stored.records` for the pipeline's `pipeline_id` — for example `reason` = `buffer_overflow`, records dropped after a processor exhausted processing memory
+- A rise in `dt.sfm.openpipeline.not_stored.records` for the pipeline's `pipeline_id`. The `reason` dimension tells you what went wrong:
 
-> <sub>**Sources:** [OpenPipeline self-monitoring metrics (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/self-monitoring-metrics) — *"Records that were not stored—dropped, not persisted, or invalid."*; *"Check pipeline_id to determine where: present means a pipeline, absent means an ingest source."* [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — *"Once the available processing memory is exhausted, the record is dropped. This is reported in metric dt.sfm.openpipeline.not_stored.records with dimension reason set to buffer_overflow"*.</sub>
+| `reason` | What happened |
+|----------|---------------|
+| `processing_time_exceeded` | Processing took longer than allowed |
+| `buffer_overflow` | Field changes used up the processing memory |
+| `nesting_level_too_deep` | A DQL transformation nested fields too deeply |
+| `timestamp_missing`, `timestamp_wrong_type`, `timestamp_too_old` | The timestamp is absent, has the wrong type, or is too old |
+| `not_valid` | Schema validation failed for another reason |
+| `intentionally_dropped`, `not_persisted` | Your own Drop record or No storage assignment processor: not an error |
+
+> <sub>**Sources:** [OpenPipeline self-monitoring metrics (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/self-monitoring-metrics) — *"Records that were not stored—dropped, not persisted, or invalid."*; *"Check pipeline_id to determine where: present means a pipeline, absent means an ingest source."*; *"The record was dropped because processing exceeded the allowed time limit."*; the other reasons are on the same page (finer-grained values added 12/09/2026). [OpenPipeline limits (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/limits) — *"Once the available processing memory is exhausted, the record is dropped. This is reported in metric dt.sfm.openpipeline.not_stored.records with dimension reason set to buffer_overflow"*.</sub>
 
 **Immediate Actions:**
 
@@ -434,6 +446,10 @@ fetch logs, from: now() - 1h
    in the Dynatrace API definitions) — or Sensitive Data Center, which is built on it — with a
    DQL filter scoped to the exposure window from step 2.
    
+   One request covers at most 24 hours, and its end must be at least 4 hours in the past:
+   submit one request per day of the exposure window (they queue; one runs at a time), and
+   delete the most recent 4 hours once they have aged past that limit.
+   
    The deletion query accepts only the commands fetch, fields, fieldsAdd, fieldsRemove,
    filter and parse, and a fixed list of functions (including contains, matchesPhrase,
    matchesValue and matchesPattern). replacePattern is not on the list, so step 2's
@@ -456,7 +472,7 @@ fetch logs, from: now() - 1h
    can read the affected bucket until the exposed records are deleted.
 ```
 
-> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/latest/operate/record-deletion-in-grail) — *"The record deletion API is primarily designed to help users remove selected records containing sensitive data."*; *"Record deletion is final and can't be undone."*; *"To delete your records, you need to use the /delete:execute endpoint and a DQL query which can contain the following commands and functions."*</sub>
+> <sub>**Sources:** [Record deletion in Grail via API (DT docs)](https://docs.dynatrace.com/latest/operate/record-deletion-in-grail) — *"The record deletion API is primarily designed to help users remove selected records containing sensitive data."*; *"Record deletion is final and can't be undone."*; *"To delete your records, you need to use the /delete:execute endpoint and a DQL query which can contain the following commands and functions."*; *"The maximum timeframe for a record deletion request is 24 hours. If you need to delete data spanning multiple days, you must submit separate requests for each day."*; *"The end of the timeframe must be at least 4 hours prior to the time of record deletion."*; *"Only one deletion request can be in progress per tenant at any given time. Additional requests will be accepted and queued for execution."*</sub>
 
 5. **Fix Masking and Re-Enable**
 ```dql
@@ -657,7 +673,7 @@ Diagnose and resolve performance issues in high-volume OpenPipeline environments
 
 **Diagnosis Queries:**
 
-OpenPipeline does not record processing time per record or per processor — there is no `dt.openpipeline.processing_time_ms`, `dt.openpipeline.processor_*` or `dt.system.ingestion_time` field (none has a row in `dt.semantic_dictionary.fields`, while `dt.openpipeline.source` and `dt.openpipeline.pipelines` do; checked 10/02/2026). Diagnose by **volume** and by **ingest warnings**.
+OpenPipeline does not record processing time per record or per processor — there is no `dt.openpipeline.processing_time_ms`, `dt.openpipeline.processor_*` or `dt.system.ingestion_time` field (none has a row in `dt.semantic_dictionary.fields`, while `dt.openpipeline.source` and `dt.openpipeline.pipelines` do; checked 10/02/2026). Diagnose by **volume**, by **ingest warnings**, and by **records not stored**: the drop query at the end of this section splits `dt.sfm.openpipeline.not_stored.records` by `reason`, where `processing_time_exceeded` points to a processor that is too slow.
 
 ```dql
 // 1. Records out of each pipeline, from OpenPipeline self-monitoring — no log scan
@@ -684,22 +700,26 @@ To find an expensive processor, there is no timing to read: narrow its matching 
 | Cause | Solution |
 |-------|----------|
 | Complex DPL patterns in parse/mask | Simplify patterns; narrow the processor's matching condition |
-| Too many processors | Consolidate logic, remove unused |
+| Too many processors | Remove unused ones; give the rest narrow matching conditions |
+| One large DQL processor | Split it into several narrow ones: Dynatrace turns off DQL processors that are too complex |
 | High-volume debug logs | Add a drop processor early |
 | Expensive fieldsAdd logic | Pre-compute values, use Inline lookup |
 | Large log messages | Remove or truncate fields you do not need |
 
 In community practice these are the usual levers; the gain from each depends on your data — measure before and after with query 1.
 
+> <sub>**Sources:** [Processing stage in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"split complex logic across multiple processors with narrow definitions rather than combining it into one"*, *"OpenPipeline automatically disables DQL processors that are too complex."*, *"these force the parser to try multiple paths"* (on optional markers and large alternative groups)</sub>
+
 **Optimization Example:**
 
 ```dql
-// ❌ SLOW: Multiple replacePattern in sequence
-| fieldsAdd content = replacePattern(content, "'pattern1'", replacement: "X")
-| fieldsAdd content = replacePattern(content, "'pattern2'", replacement: "Y")
-| fieldsAdd content = replacePattern(content, "'pattern3'", replacement: "Z")
+// Three passes over the content
+| fieldsAdd content = replacePattern(content, "'pattern1'", replacement: "[REDACTED]")
+| fieldsAdd content = replacePattern(content, "'pattern2'", replacement: "[REDACTED]")
+| fieldsAdd content = replacePattern(content, "'pattern3'", replacement: "[REDACTED]")
 
-// ✅ FAST: Single DPL pattern with alternatives (replacePattern takes DPL, not regex)
+// One pass with alternatives (replacePattern takes DPL, not regex). Keep the group small:
+// the docs advise against large alternative groups. Neither form is documented as faster, so measure.
 | fieldsAdd content = replacePattern(content, "('pattern1'|'pattern2'|'pattern3')", replacement: "[REDACTED]")
 ```
 
@@ -1109,9 +1129,9 @@ If issues are detected, here's how to rollback.
 
 ### Version History
 
-If your tenant's OpenPipeline UI offers a version history for the pipeline, you can restore a previous version from there — this series has not verified that such a view exists. The dependable path is the Settings API backup described in *Scenario 5* above: take a `GET` of the pipeline and routing objects before every change and `PUT` the saved value back to roll back.
+SaaS 1.353 (staged rollout from 12/14/2026) lets you restore a settings object from its history view, on new-generation settings pages that have history. The release note does not name OpenPipeline, so check that 1.353 has reached your tenant and that your pipeline page shows a history. Until you have confirmed both, the dependable path is the Settings API backup described in *Scenario 5* above: take a `GET` of the pipeline and routing objects before every change and `PUT` the saved value back to roll back.
 
-> <sub>**Sources:** [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"For new accounts created from September 2026, classic pipeline is not available."*</sub>
+> <sub>**Sources:** [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) — *"You can now restore a settings object to a previous state directly from the history view."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — *"For new accounts created from September 2026, classic pipeline is not available."*</sub>
 
 ---
 

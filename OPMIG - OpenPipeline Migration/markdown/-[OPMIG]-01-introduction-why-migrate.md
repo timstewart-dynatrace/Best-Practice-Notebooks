@@ -1,6 +1,6 @@
 # OPMIG-01: OpenPipeline Migration Guide: Part 1
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 1 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Introduction & Why Migrate from Classic to OpenPipeline
 
@@ -252,11 +252,11 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 
 | Scope | Classic | OpenPipeline | Notes |
 |-------|---------|--------------|-------|
-| `logs.ingest` | ✅ Required | ✅ Required | Same permission |
+| `logs.ingest` | ✅ Required | ✅ One of these | Classic access token with `logs.ingest`, or a platform token with `openpipeline:logs:ingest` |
 | `metrics.ingest` / `events.ingest` | N/A | Not needed for extraction | Metric and event extraction run as pipeline stages on records already ingested — add these scopes only if a client sends metrics or events to those APIs directly |
 | `settings:objects:read` / `settings:objects:write` | N/A | ✅ Required to configure | Permissions for creating and editing custom pipelines and routes (not a token scope for the log shipper) |
 
-> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Metric extraction: *"Extract metrics from the records that match the query."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — custom pipelines: *"Permissions settings:read, settings:write"*; [Migrate from the classic pipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Pipelines page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`. See also: [Ingest sources in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/ingest-sources).</sub>
+> <sub>**Sources:** [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Metric extraction: *"Extract metrics from the records that match the query."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — custom pipelines: *"Permissions settings:read, settings:write"*; [Migrate from the classic pipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Pipelines page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`. See also: [Ingest sources in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/ingest-sources). Token options: [Ingest sources in OpenPipeline — reference (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/available-ingest-sources) — *"with the `openpipeline:logs:ingest` scope, or a"* Classic access token with `logs.ingest`.</sub>
 
 ### Migration Strategy for API Clients
 
@@ -272,7 +272,12 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 <a id="real-world-migration-scenarios"></a>
 ## Real-World Migration Scenarios
 
-> These are **illustrative** scenarios, not customer case studies. The savings percentages assume the volume mix described in each challenge; measure your own mix with the assessment queries below before you plan to a number.
+> These are **illustrative** scenarios, not customer case studies. Measure your own volume mix with the assessment queries below before you plan to a number.
+>
+> **Dropping logs lowers storage and query usage, not Ingest & Process.** On DPS, dropped logs still count for Ingest & Process, so a 70% drop is not a 70% lower bill.
+>
+> <sub>**Sources:** [Log Analytics DPS consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Ingest & Process is billed on the raw volume sent to Dynatrace, before enrichment and transformation, so logs you filter out or drop during processing still count."*</sub>
+
 ### Scenario 1: E-Commerce Platform
 
 **Challenge:**
@@ -286,7 +291,7 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 3. **Extract payment metrics** → `order.amount`, `order.count`
 4. **Route to tiered buckets** → High-value logs = 90 days, others = 7 days
 
-**Result:** 70% cost savings, card numbers masked before storage, new business metrics
+**Result:** 70% fewer log records stored, card numbers masked before storage, new business metrics
 
 ### Scenario 2: Healthcare SaaS
 
@@ -301,7 +306,7 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 3. **Extract security events** → Failed auth attempts, data access
 4. **Drop health checks** → Reduce noise
 
-**Result:** PHI masked before storage, 7-year audit retention, 40% cost savings
+**Result:** PHI masked before storage, 7-year audit retention, less stored noise
 
 ### Scenario 3: FinTech Startup (ELK Migration)
 
@@ -331,7 +336,7 @@ For a built-in API source, `dt.openpipeline.source` holds the endpoint **path**,
 3. **Service-level pipelines** → Dedicated processing per critical service
 4. **Metric extraction** → Service-level SLIs
 
-**Result:** EU personal data masked before storage, per-service observability, 50% cost reduction
+**Result:** EU personal data masked before storage, per-service observability, retention matched to each environment
 
 ---
 
@@ -409,7 +414,8 @@ fetch logs, from: now() - 24h
 ```
 
 ```dql
-// Identify logs that could be dropped to save costs
+// Identify logs that could be dropped to store less
+// Dropped logs still count for Ingest & Process on DPS; dropping saves retention and query usage
 // Debug logs and health checks are common candidates
 fetch logs, from: now() - 24h
 | summarize {
@@ -421,7 +427,7 @@ fetch logs, from: now() - 24h
     // one countIf, so a record matching two conditions is counted once
     droppable = countIf(loglevel == "DEBUG" OR contains(toString(content), "health") OR contains(toString(content), "heartbeat") OR contains(toString(content), "/metrics") OR contains(toString(content), "/prometheus"))
   }
-| fieldsAdd potential_savings_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 1)
+| fieldsAdd droppable_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 1)
 ```
 
 ```dql

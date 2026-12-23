@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-10: DQL for Mobile Analytics</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 10 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>A comprehensive DQL reference for mobile analytics — querying the app inventory, user actions, crashes, app starts, device/OS segmentation, and geolocation from Grail <code>user.events</code> and <code>user.sessions</code>. This notebook is designed as a <strong>reusable query template library</strong> that SREs and platform engineers can copy, adapt, and integrate into dashboards, notebooks, and automation workflows.</p>
@@ -240,7 +240,7 @@ For environments where SVG doesn't render
 <tr>
 <td>Reported errors</td>
 <td><code>user.events</code></td>
-<td><code>filter characteristics.has_error and characteristics.is_api_reported</code></td>
+<td><code>filter characteristics.has_error and characteristics.is_api_reported and not(coalesce(characteristics.has_crash, false))</code> (Flutter and React Native crashes also carry <code>is_api_reported</code>)</td>
 </tr>
 <tr>
 <td>App starts</td>
@@ -282,14 +282,14 @@ For environments where SVG doesn't render
 // FRONTEND node type; frontend.type (&quot;mobile&quot; / &quot;web&quot;) is the discriminator, and
 // there is no dt.smartscape.mobile_application. id_classic holds the
 // MOBILE_APPLICATION-* id for joining back to unmigrated queries.
-smartscapeNodes &quot;FRONTEND&quot;
+smartscapeNodes &quot;FRONTEND&quot;, from:-30d
 | filter frontend.type == &quot;mobile&quot;
 | fields name, id, id_classic, lifetime, tags
 | sort name asc
 | limit 50
 
 // Mobile-vs-web split in one pass (no filter needed):
-// smartscapeNodes &quot;FRONTEND&quot;
+// smartscapeNodes &quot;FRONTEND&quot;, from:-30d
 // | summarize apps = count(), by:{frontend.type}
 
 // CORRECTION (07/30/2026): a previous revision claimed dt.entity.mobile_application had no
@@ -307,10 +307,10 @@ smartscapeNodes &quot;FRONTEND&quot;
 </code></pre>
 <p><strong>Expected output:</strong> A table listing each mobile application entity with its display name, entity ID, lifetime (first seen to last seen), and any assigned tags.</p>
 <blockquote>
-<p><strong>Tip:</strong> Smartscape inventory queries (<code>smartscapeNodes</code>) do not require a <code>from:</code> time range because they return the current state of the entity, not time-series data. Classic <code>dt.entity.*</code> tables do: they return only entities whose lifetime overlaps the query timeframe, and the default timeframe is the last 2 hours. Give the classic fallback an explicit window, such as <code>from:-30d</code>.</p>
+<p><strong>Tip:</strong> Give an inventory query an explicit window, such as <code>from:-30d</code>. Both <code>smartscapeNodes</code> and the classic <code>dt.entity.*</code> tables use the query timeframe, and the default is the last 2 hours. Without a window, an app that was not seen recently can be missing from the list.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/setup/querying-monitored-entities">Querying monitored entities (DT docs)</a> — <em>&quot;The lifetime of an entity needs to overlap with the query timeframe for the entity to be included in the query.&quot;</em>; <em>&quot;By default, DQL queries are executed for the last 2 hours&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/smartscape-commands">Smartscape commands (DT docs)</a> — <em>&quot;The desired timeframe (if not specified, global timeframe is used).&quot;</em>; <a href="https://docs.dynatrace.com/latest/operate/setup/querying-monitored-entities">Querying monitored entities (DT docs)</a> — <em>&quot;The lifetime of an entity needs to overlap with the query timeframe for the entity to be included in the query.&quot;</em>; <em>&quot;By default, DQL queries are executed for the last 2 hours&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="user-action-analytics"></a></p>
 <h2>3. User Action Analytics</h2>
@@ -407,13 +407,13 @@ fetch user.events, from:-24h
 </tbody>
 </table>
 <blockquote>
-<p><strong>Tip:</strong> The query already splits by <code>os.name</code>. To compare start types (cold, warm, hot), inspect the app-start events in your tenant for the start-type field before grouping on it. Compare <code>duration</code> with duration literals (<code>duration &gt; 2s</code>), never with a bare number.</p>
+<p><strong>Tip:</strong> The query already splits by <code>os.name</code>. To compare start types, add <code>app_start.type</code> to the grouping; its values are <code>cold</code>, <code>warm</code> and <code>hot</code>. Compare <code>duration</code> with duration literals (<code>duration &gt; 2s</code>), never with a bare number.</p>
 </blockquote>
 <blockquote>
 <p><strong>OneAgent for Mobile 8.347 (rollout from 09/08/2026).</strong> The agent <em>&quot;caps inflated cold app-start durations so you see realistic warm-start timings&quot;</em> and tracks <em>&quot;an app start user action on every app launch&quot;</em> (MOBL-05 §2). Builds on 8.347 or later can therefore report shorter launch times and more app-start user actions than earlier builds: re-baseline this chart, and any launch-time target set from it, after those builds ship.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347">What's new in OneAgent for Mobile 8.347 (DT docs)</a> — both quotes above. <strong>Derived:</strong> the re-baseline advice follows from the capped durations and the added app-start action.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347">What's new in OneAgent for Mobile 8.347 (DT docs)</a> — both quotes above. <strong>Derived:</strong> the re-baseline advice follows from the capped durations and the added app-start action. <strong>Dictionary:</strong> <code>app_start.type</code> (<code>stable</code>), read 12/23/2026.</sub></p>
 </blockquote>
 <p><a id="device-os-segmentation"></a></p>
 <h2>6. Device &amp; OS Segmentation</h2>
@@ -473,6 +473,10 @@ fetch user.sessions, from:-7d
 </blockquote>
 <blockquote>
 <p><strong>Note:</strong> Because <code>user.sessions</code> has one record per session, <code>countIf(error.has_crash == true)</code> counts each crashed session once, however many crashes it had. Subtract the rate from 100% for the crash-free session rate.</p>
+</blockquote>
+<blockquote>
+<p><strong>Built-in metric alternative.</strong> The metric <code>dt.frontend.mobile.session.count</code> counts mobile sessions, split by <code>error.has_crash</code> and <code>error.has_anr</code>, with <code>frontend.name</code> and <code>os.version</code> as dimensions. Use it for a crash-free or ANR-free rate per app without a join. It has no app-version dimension, so keep the query above for per-version rates. Check that the metric has data in your tenant before you build on it.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/built-in-metrics">Built-in RUM metrics (DT docs)</a> — <em>&quot;You can use the metric to derive the crash-free and ANR-free session rates&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>OneAgent for Mobile 8.351 (rollout from 11/18/2026).</strong> <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions&quot;</em>. This crash rate is computed over sessions, so it will shift as users move to app builds on 8.351. Compare it across app versions before re-baselining a target. MOBL-01 lists the new rules.</p>

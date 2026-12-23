@@ -1,6 +1,6 @@
 # MOBL-09: Session Properties & Data Privacy
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 9 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -40,7 +40,8 @@ This notebook covers how to enrich mobile sessions with custom session propertie
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Component | Description |
 |-----------|-------------|
-| Mobile SDK | Reports custom key-value pairs via reportValue() (RUM Classic) or sendSessionPropertyEvent() (New RUM experience) |
+| Mobile SDK (New RUM) | Sends session properties with sendSessionPropertyEvent() and `session_properties.` keys; these reach Grail |
+| Mobile SDK (RUM Classic) | Reports values on a user action with reportValue(); they become user action or session properties once defined in the app settings, and the `session_properties.*` query does not read them |
 | Session Context | Properties are attached to the user session and sent with beacons |
 | Server-Side Rules | Additional properties can be extracted from request attributes |
 | Grail Storage | Properties are stored alongside session data for DQL querying |
@@ -52,6 +53,8 @@ For environments where SVG doesn't render
 
 ### Property Types
 
+**RUM Classic `reportValue` types:**
+
 | Type | Description | Example |
 |------|-------------|---------|
 | **String** | Text values | `"subscription_tier" = "premium"` |
@@ -59,6 +62,10 @@ For environments where SVG doesn't render
 | **Double** | Decimal values | `"cart_value" = 149.99` |
 
 The Android SDK documents `int`, `long`, `double` and `string` values; report a date as a string or an epoch number.
+
+**New RUM event and session properties** also accept Boolean: *"Property values must be of a primitive type: String, Int, Long, Double, or Boolean."*
+
+> <sub>**Sources:** [Event and session properties (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/additional-configuration/event-and-session-properties) — *"Property values must be of a primitive type: String, Int, Long, Double, or Boolean."*</sub>
 
 ### Setting Properties from the SDK
 
@@ -174,6 +181,8 @@ Dynatrace.identifyUser(nil)
 Dynatrace.identifyUser(null)
 ```
 
+> <sub>**Sources:** [User and session — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/09-user-and-session) — *"To remove the user tag (for example, on logout), pass nil or an empty string"*; [User and session — Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/09-user-and-session) — *"To remove the user tag (for example, on logout), pass null or an empty string"*</sub>
+
 <a id="data-collection-levels"></a>
 
 ## 3. Data Collection Levels
@@ -181,15 +190,29 @@ Dynatrace.identifyUser(null)
 ![Data Privacy Collection Levels](images/data-privacy-collection-levels.png)
 
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Level | Description | Data Captured |
-|-------|-------------|---------------|
-| Off | Single monitoring event only | One "Loading <App>" event with device metadata; business events are still sent unless the app checks the level before calling `sendBizEvent` |
-| Performance | Anonymous performance data only | Crashes, actions, network timings (no user identification) |
-| User Behavior | Full RUM with user identification | All actions, sessions, user tags, session properties, replay |
+| Level | New RUM experience | RUM Classic |
+|-------|--------------------|-------------|
+| Off | No data is sent | One "Loading <App>" event with device metadata |
+| Performance | Same data as User Behavior, identifiers randomized | Monitoring data only, no personal data, identifiers randomized |
+| User Behavior | Same data as Performance, identifiers not randomized | Personal data, user tags and session properties |
 For environments where SVG doesn't render
 -->
 
 Dynatrace provides three **data collection levels** that control how much telemetry the mobile SDK captures. This is the primary mechanism for implementing privacy controls at the SDK level.
+
+**What a level means depends on the RUM experience.** Write your consent text for the experience your app reports to. On New RUM, choosing Performance does not reduce the captured data; it randomizes the identifiers.
+
+**New RUM experience** (`user.events` / `user.sessions`):
+
+| Level | What is sent |
+|-------|--------------|
+| **Off** | No data |
+| **Performance** | The same data as User Behavior, with session identifiers randomized on every launch |
+| **User Behavior** | The same data as Performance, with identifiers not randomized, so returning users are recognized |
+
+> <sub>**Sources:** [Configure data privacy settings for mobile frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/configure-data-privacy-settings-for-mobile-frontends) — *"No data is sent to Dynatrace."*, *"In RUM, this level captures the same data as User behavior, with identifiers remaining randomized."*, *"Note that currently there is no difference between the Performance and User behavior data collection levels for events."*</sub>
+
+**RUM Classic:**
 
 | Level | Description | Data Captured |
 |-------|-------------|---------------|
@@ -227,7 +250,7 @@ OneAgent **persists** these preferences and applies them again when the app rest
 
 > <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios) — *"OneAgent persists the data privacy preferences and automatically applies them when the application is restarted."*, [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android).</sub>
 
-### What Each Level Controls
+### What Each Level Controls (RUM Classic)
 
 | Feature | Off | Performance | User Behavior |
 |---------|-----|-------------|---------------|
@@ -239,9 +262,9 @@ OneAgent **persists** these preferences and applies them again when the app rest
 | Session replay | No | No | Yes (if enabled) |
 | Device context | Device metadata in a single event | Yes | Yes |
 
-> **Note:** Crash reporting has its own opt-in flag (`crashReportingOptedIn`) at the Performance and User Behavior levels. The docs don't state whether crashes are sent at Off; test on a device before relying on it.
+> **Note:** Crash reporting has its own opt-in flag (`crashReportingOptedIn`) that is separate from the level. Set it to `false` as well when a user declines or withdraws consent; don't rely on Off alone to stop crash reports.
 
-> <sub>**Sources:** [Configure RUM privacy for mobile (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/configure/configure-rum-privacy-mobile) — Off: *"No personal data but device metadata is sent in a single event; all identifiers are randomized on every launch."*; *"Business events are sent even when data collection is set to Off. To prevent sending business events in this case, check the data collection level before calling sendBizEvent and only send when the level is Performance or User behavior."*</sub>
+> <sub>**Sources:** [Configure RUM privacy for mobile (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/configure/configure-rum-privacy-mobile) — Off: *"No personal data but device metadata is sent in a single event; all identifiers are randomized on every launch."*; *"Business events are sent even when data collection is set to Off. To prevent sending business events in this case, check the data collection level before calling sendBizEvent and only send when the level is Performance or User behavior."*; [Privacy and data collection — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/04-privacy-and-data-collection) — *"Crash reports and ANRs will be sent only if crash reporting is opted in, regardless of the data collection level."*</sub>
 
 <a id="opt-in-mode"></a>
 
@@ -251,7 +274,7 @@ OneAgent **persists** these preferences and applies them again when the app rest
 
 ### How Opt-In Mode Works
 
-1. **Enable opt-in mode** -- In the mobile app's settings, select **General > Data privacy** and turn on **Enable user opt-in mode**. Then add the `DTXUserOptIn` key (set to `true`) to `Info.plist` on iOS, or set `userOptIn(true)` in the Dynatrace Android Gradle plugin configuration (MOBL-03 §3). OneAgent starts at the Off level and, until preferences are applied, sends only a single "Loading <App>" event with device metadata. If no data at all may be transmitted before consent, the docs say to *"turn off the OneAgent for Mobile auto-start and start it manually after consent is given"*.
+1. **Enable opt-in mode** -- New RUM experience: in **Experience Vitals > Overview > Mobile**, select the frontend, then **Settings** tab > **Data privacy** > **Enable user opt-in mode**. RUM Classic: in the mobile app's settings, select **General > Data privacy** and turn on **Enable user opt-in mode**. Then add the `DTXUserOptIn` key (set to `true`) to `Info.plist` on iOS, or set `userOptIn(true)` in the Dynatrace Android Gradle plugin configuration (MOBL-03 §3). OneAgent starts at the Off level until preferences are applied. On New RUM, Off sends no data; on RUM Classic it sends a single "Loading <App>" event with device metadata. If no data at all may be transmitted before consent, the docs say to *"turn off the OneAgent for Mobile auto-start and start it manually after consent is given"*.
 2. **Consent dialog shown** -- The app displays a privacy consent dialog explaining what data will be collected and why.
 3. **User grants consent** -- The app calls `applyUserPrivacyOptions` with the level the user agreed to.
 4. **User declines** -- The app does nothing (or applies `OFF` explicitly); the app functions normally without monitoring.
@@ -309,7 +332,7 @@ OneAgent **persists** the privacy preferences you apply and re-applies them on t
 
 > **Correction (09/28/2026).** Earlier revisions presented disabling auto-start and calling a startup method as the opt-in mechanism, created privacy options with `DTXUserPrivacyOptions()`, and said the SDK does not persist consent. The standard opt-in mechanism is the `DTXUserOptIn` key / `userOptIn` property plus `applyUserPrivacyOptions`, and OneAgent persists the preferences. Disabling auto-start and starting OneAgent manually is documented for when no data at all may be sent before consent (step 1).
 
-> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios) — *"To activate the user opt-in mode, add the DTXUserOptIn configuration key to your app's Info.plist file"*, [Adjust OneAgent configuration (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-gradle-plugin/adjust-oneagent-configuration) — *"To activate the user opt-in mode (when you use the automatic OneAgent startup ), enable the userOptIn property."*, [Configure data privacy for mobile (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/configure/configure-rum-privacy-mobile) — *"From the application settings, select General > Data privacy. Turn on Enable user opt-in mode."*, *"The following steps describe the standard workflow for setting up the user opt-in mode"*, *"Only a single monitoring event is sent"*, *"turn off the OneAgent for Mobile auto-start and start it manually after consent is given"*.</sub>
+> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios) — *"To activate the user opt-in mode, add the DTXUserOptIn configuration key to your app's Info.plist file"*, [Adjust OneAgent configuration (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-gradle-plugin/adjust-oneagent-configuration) — *"To activate the user opt-in mode (when you use the automatic OneAgent startup ), enable the userOptIn property."*, [Configure data privacy for mobile (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/configure/configure-rum-privacy-mobile) — *"From the application settings, select General > Data privacy. Turn on Enable user opt-in mode."*, *"The following steps describe the standard workflow for setting up the user opt-in mode"*, *"Only a single monitoring event is sent"*, *"turn off the OneAgent for Mobile auto-start and start it manually after consent is given"*, [Configure data privacy settings for mobile frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/configure-data-privacy-settings-for-mobile-frontends) — *"On the Settings tab, select Data privacy."*, *"No data is sent to Dynatrace."*</sub>
 
 <a id="privacy-compliance"></a>
 
@@ -459,7 +482,7 @@ In this notebook, you learned:
 
 - **Custom session properties** -- how to enrich mobile sessions with key-value pairs using `reportValue()` on a user action (RUM Classic) or `sendSessionPropertyEvent` (New RUM experience)
 - **User tagging** -- how `identifyUser()` associates sessions with a user identity, and why opaque IDs are preferred over PII
-- **Data collection levels** -- the three levels (Off, Performance, User Behavior) and what telemetry each controls
+- **Data collection levels** -- the three levels (Off, Performance, User Behavior) and what each one sends on New RUM and on RUM Classic
 - **Opt-in mode** -- how `DTXUserOptIn` / `userOptIn` keeps OneAgent from collecting until the app applies the user's consent
 - **GDPR and CCPA compliance** -- regulation requirements mapped to Dynatrace features, including Sensitive Data Center deletion requests and Grail record deletion
 - **Querying session properties** -- DQL patterns for segmenting sessions by country, device, OS, and app version

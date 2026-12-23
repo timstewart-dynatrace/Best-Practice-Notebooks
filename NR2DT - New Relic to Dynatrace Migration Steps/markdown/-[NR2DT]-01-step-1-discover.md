@@ -1,10 +1,10 @@
 # NR2DT-01: Step 1 — Discover
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 1 of 10 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 1 of 10 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
-**Goal of this step:** produce a complete inventory of the source New Relic account, a translation-confidence report, and a defensible effort estimate. Nothing else moves until discovery is complete.
+**Goal of this step:** produce a complete inventory of the source New Relic account, a classified list of every NRQL query, and a defensible effort estimate. Nothing else moves until discovery is complete.
 
 This is procedural. For the *why* behind each artifact and the deeper translation theory, see **NRLC-02** (NRQL→DQL Translation) and the relevant NRLC component notebook for each entity class.
 
@@ -14,11 +14,11 @@ Sprint 1.337 introduces two changes worth surfacing during the discovery step, a
 
 1. **OneAgent primary fields/tags at source** — when designing the post-migration tag taxonomy (see NR2DT-03 Design), prefer OneAgent primary tags over OpenPipeline parsing where possible. From OneAgent 1.333, hosts set primary Grail tags with `--set-host-tag` / `oneagentctl --set-host-tag`; the key carries the `primary_tags.` prefix (`primary_tags.team`, `primary_tags.cost_center`, `primary_tags.env`).
 2. **OTel `service.name` for SDv1 service names** — SaaS 1.337 lets the OTel `service.name` attribute name SDv1 services; Smartscape shows the name in the form `service.name (detected name)` (NRLC-01 § Sprint 1.337 covers the deeper detail).
-3. **Settings v2 + Platform tokens** for new automation (NR2DT-04 Translate, NR2DT-09 Cutover scripts). Not a 1.337 change: the 1.337 release notes mention neither.
+3. **Settings v2 + Platform tokens** for new automation (NR2DT-05 to NR2DT-07 deployments, NR2DT-09 cutover scripts). Not a 1.337 change: the 1.337 release notes mention neither.
 
-**Engine impact:** before each engagement, confirm that your version of the migration tool handles the API 1.337 removals (Entity API `attributes`, Event API `metadata`).
+**Check your own scripts:** if you reuse scripts that call the Dynatrace Environment API v1, confirm that they do not read the property that API 1.337 removed from the `/entity` responses (`attributes`).
 
-> <sub>**Sources:** [Primary Grail tags on OneAgent (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"Primary Grail field and tag enrichment requires OneAgent version 1.333+."*, [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337) — *"You can now use the OTel service.name attribute to customize the name of SDv1 services."*, read 11/03/2026.</sub>
+> <sub>**Sources:** [Primary Grail tags on OneAgent (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"Primary Grail field and tag enrichment requires OneAgent version 1.333+."*, [What's new in Dynatrace SaaS 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-337) — *"You can now use the OTel service.name attribute to customize the name of SDv1 services."*, read 11/03/2026; [Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-337), read 12/23/2026.</sub>
 
 ---
 
@@ -28,9 +28,9 @@ Sprint 1.337 introduces two changes worth surfacing during the discovery step, a
 
 1. [What You'll Produce](#outputs)
 2. [Prerequisites & Access](#access)
-3. [Run the Inventory](#inventory)
-4. [Translate the NRQL Surface](#translate)
-5. [Generate the Effort Estimate](#estimate)
+3. [Build the Inventory](#inventory)
+4. [Classify the NRQL Surface](#translate)
+5. [Write the Effort Estimate](#estimate)
 6. [Step Exit Criteria](#gate)
 
 ---
@@ -50,13 +50,11 @@ By the end of this step you will have these artifacts checked into your migratio
 
 | Artifact | Format | Purpose |
 |----------|--------|---------|
-| `inventory/exports/newrelic_export.json` | JSON | Export of the components named in `--components` (default: dashboards, alerts, synthetics, SLOs, workloads) |
-| `nrql-conversion-report.csv` | CSV | Every NRQL query with HIGH/MEDIUM/LOW confidence + DQL output |
+| `inventory/` | JSON and CSV | One folder per component class: dashboards, alerts, synthetics, SLOs, workloads, notification channels, log rules |
+| `nrql-inventory.csv` | CSV | Every NRQL query with its source object and a class: direct, review or redesign |
 | `effort-estimate.md` | Markdown | Hours/days/weeks per component class |
-| `gap-analysis.md` | Markdown, written by hand | Entities flagged for manual work (APM conditions, scripted browsers) |
-| `risk-register.md` | Markdown, written by hand | Known risks with proposed mitigations |
-
-No command in this step writes `gap-analysis.md` or `risk-register.md`; write those two by hand.
+| `gap-analysis.md` | Markdown | Entities flagged for manual work (APM conditions, scripted browsers) |
+| `risk-register.md` | Markdown | Known risks with proposed mitigations |
 
 These artifacts gate Step 2 (Strategize). Don't proceed without them.
 
@@ -66,7 +64,7 @@ These artifacts gate Step 2 (Strategize). Don't proceed without them.
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Step | Output |
 |------|--------|
-| 1 Discover | Inventory + translation report |
+| 1 Discover | Inventory + classified query list |
 | 2 Strategize | Wave plan + gates |
 | 3 Design | Buckets + IAM + OpenPipeline |
 | 4 Translate | All NRQL → DQL |
@@ -85,194 +83,76 @@ For environments where SVG doesn't render
 
 A New Relic **User key** (`NRAK-…`) belonging to a user who has read access to the account's dashboards, alerts, NRQL data, synthetics, SLOs, workloads and logs. User keys carry no per-capability scopes — the key acts with its user's access: *"The user key allows you to make queries for any accounts you've been granted access to"*.
 
-```bash
-export NEW_RELIC_API_KEY="NRAK-..."
-export NEW_RELIC_ACCOUNT_ID="<numeric>"
-export NEW_RELIC_REGION="US"  # or EU
-```
-
-The tool reads exactly these names. `NR_API_KEY`, `NR_ACCOUNT_ID` and `NR_REGION` are not read, and every run then stops with `Configuration error`.
-
-
 ### DT platform token
 
-The tool validates **all four** variables at startup — the two `NEW_RELIC_*` values above and the two Dynatrace values below — on every `migrate` run, including the `--export-only` inventory in §3, and on `preflight` and `audit`. Set the Dynatrace values before the first run even though only §5 and Steps 5–8 actually connect to the tenant:
+Discovery itself needs only New Relic access. Request the Dynatrace Platform Token now anyway (NR2DT-00 §2.1), because Step 4 validates DQL in the tenant and Steps 5–8 deploy to it. `dt0s16` is the Platform Token prefix (*"Platform token enabling programmatic access to Dynatrace platform services"*); `dt0c01` is a classic access token.
 
-```bash
-export DYNATRACE_API_TOKEN="dt0s16.XXXXX..."  # Platform Token
-export DYNATRACE_ENVIRONMENT_URL="https://<env-id>.live.dynatrace.com"
-```
+Keep both credentials in a secret store or an untracked `.env` file, never in the migration repo.
 
-`dt0s16` is the Platform Token prefix (*"Platform token enabling programmatic access to Dynatrace platform services"*); `dt0c01` is a classic access token.
-
-Store these in `.env` rather than the shell for long-running work. Verify with:
-
-```bash
-python3 migrate.py preflight
-```
-
-`preflight` probes the tenant for Settings 2.0 / Document API / Automation API availability. Green here means Step 5+ will actually connect.
-
-### Tooling
-
-Clone the migration framework:
-
-```bash
-git clone https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities
-cd NewRelic-to-Dynatrace-Migration-Utilities
-pip install -r requirements.txt
-cp .env.example .env  # populate NEW_RELIC_* and DYNATRACE_* vars
-```
-
-> <sub>**Sources:** [New Relic API keys (New Relic docs)](https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/), [Tokens and authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication), [config/settings.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py), read 10/05/2026.</sub>
+> <sub>**Sources:** [New Relic API keys (New Relic docs)](https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/), read 10/05/2026; [Tokens and authentication (DT docs)](https://docs.dynatrace.com/latest/reference/api-basics/api-authentication), read 12/23/2026.</sub>
 
 <a id="inventory"></a>
-## 3. Run the Inventory
+## 3. Build the Inventory
 
-**Command:**
+List every object of each class in the New Relic UI, or query NerdGraph (New Relic's GraphQL API) with the User key from §2. Save the definitions, not only the names: the JSON of each dashboard, the settings of each alert condition, the script of each scripted monitor.
 
-```bash
-python3 migrate.py migrate --export-only --output ./inventory
-```
+**What to record per class** (your numbers, for the wave plan in Step 2):
 
-This runs the NerdGraph enumeration for the five default components — dashboards, alerts (exported as `alert_policies`), synthetics, SLOs and workloads — and writes one consolidated file, `inventory/exports/newrelic_export.json`. Add `--components dashboards,alerts,synthetics,slos,workloads,notification_channels` to include notification channels. At tool v3.0.0 (commit `78cbfce`) the export has no branch for drop rules, log-parsing rules or tag rules; count those in New Relic directly and record them by hand.
+| Class | Count | Save with it |
+|-------|-------|--------------|
+| Dashboards | Dashboards, pages and widgets | Dashboard JSON, owner |
+| Alerts | Policies, NRQL conditions, APM conditions | Query, threshold, window, linked channels |
+| Synthetics | Monitors by type (Ping / Browser / API / Step) | URL, locations, frequency, script, credentials used |
+| SLOs | SLOs | Indicator query, target, window |
+| Workloads | Workloads | Entity rules and owning team |
+| Notification channels | Channels by type | Destination, and which policies use it (not the secret) |
+| Log rules | Drop rules, parsing rules, tag rules | The NRQL filter or Grok pattern |
 
-**Check the output:**
-
-```bash
-ls -lh inventory/
-cat inventory/exports/newrelic_export.json | jq '{dashboards: (.dashboards|length), alert_policies: (.alert_policies|length), synthetic_monitors: (.synthetic_monitors|length), slos: (.slos|length), workloads: (.workloads|length)}'
-```
-
-**Expected counts to capture** (your numbers, for the wave plan in Step 2):
-
-- Dashboards (and total widget count across all pages)
-- Alert policies + NRQL conditions + APM conditions
-- Synthetic monitors by type (Ping / Browser / API / Step)
-- SLOs
-- Workloads
-- Notification channels by type
-- Drop rules + log parsing rules + tag rules (not in the export — counted in New Relic by hand)
-
+Record a zero for a class the account does not use, so that an empty class and a forgotten one look different.
 
 ### Extract NRQL for the translation pass
 
-`compile` and `batch` (Step 4) need a flat list of NRQL queries. The export JSON has the NRQL embedded inside dashboards, alert conditions, and SLO indicators — use the `extract-nrql` subcommand to pull them into a file:
+Step 4 needs a flat list of NRQL queries. If you saved dashboards and alert conditions as JSON files, this `jq` command collects every `query` string at any depth, with the file it came from:
 
 ```bash
-# Plain text (one NRQL per line — feeds `compile --file`):
-python3 migrate.py extract-nrql \
-    --input ./inventory \
-    --output ./inventory/all-nrql.txt
-
-# Or CSV with an `nrql` column (feeds `batch --file`):
-python3 migrate.py extract-nrql \
-    --input ./inventory \
-    --output ./inventory/all-nrql.csv
+{ echo '"source","nrql"'
+  jq -r '(.. | objects | .query? | strings) as $q
+         | [input_filename, ($q | gsub("\\s+"; " "))] | @csv' \
+    inventory/dashboards/*.json inventory/alerts/*.json | sort -u
+} > nrql-inventory.csv
 ```
 
-The subcommand walks dashboards, alert conditions, and SLO indicators; dedupes; writes either format depending on the output extension (override with `--format txt|csv`). Capture the query count from the success line — that's the denominator for Step 4's confidence distribution.
+It puts each query on one line and drops duplicates within a file. Open a sample of dashboards and compare their widgets with the CSV: a query stored under another key is not collected. Add the SLO indicator queries and the drop-rule filters by hand.
 
-<details><summary><b>Fallback for older tool versions</b> (without <code>extract-nrql</code>)</summary>
-
-If your `NewRelic-to-Dynatrace-Migration-Utilities` checkout predates 2026-04-20, the `extract-nrql` subcommand isn't available. Run this `jq` one-liner instead (same logic, manual):
-
-```bash
-jq -r '
-  (.dashboards[]?.pages[]?.widgets[]?.rawConfiguration?.nrqlQueries[]?.query // empty),
-  (.alert_policies[]?.conditions[]? | .. | .query? // empty | select(type=="string")),
-  (.slos[]? | (.indicator?.from // empty), (.indicator?.where // empty))
-' inventory/exports/newrelic_export.json \
-  | sed '/^$/d' \
-  | sort -u > inventory/all-nrql.txt
-```
-
-Upgrade to a current tool version (`git pull origin main` in your `NewRelic-to-Dynatrace-Migration-Utilities` clone) when convenient; then switch to the subcommand.
-</details>
+Capture the query count (`tail -n +2 nrql-inventory.csv | wc -l`). That is the denominator for Step 4.
 
 <a id="translate"></a>
-## 4. Translate the NRQL Surface
+## 4. Classify the NRQL Surface
 
-Every dashboard widget, alert condition, and SLO indicator contains a NRQL query that must compile to DQL. Run the compiler now to size the translation effort.
+Every dashboard widget, alert condition, and SLO indicator contains a NRQL query that must become DQL. Classify the queries now, before translating them, to size the effort. Add a `class` column to `nrql-inventory.csv`:
 
-**Command** (uses the `inventory/all-nrql.txt` or `inventory/all-nrql.csv` produced by `extract-nrql` in §3):
+| Class | The query contains | Action in Step 4 |
+|-------|--------------------|------------------|
+| **direct** | Only `count`, `sum`, `average`, `min`, `max`, `percentile`, simple `WHERE` and `FACET`, on a source with a known Dynatrace equivalent | Translate; validate a sample during dual-run |
+| **review** | `COMPARE WITH`, `SLIDE BY`, subqueries, `FACET CASES`, `rate()`, `percentage()`, custom event types with a known destination | Translate, then check each one |
+| **redesign** | `apdex()`, `funnel()`, custom event types with no destination yet, queries nobody can explain | Reformulate, or defer with a reason |
 
-```bash
-# (a) compile — writes translated DQL, one per input query
-python3 migrate.py compile --file inventory/all-nrql.txt --output nrql-translated.dql
+A query that fits two rows takes the later one. Queries often share one shape and differ only in the application name, so group them by shape and classify the group once.
 
-# (b) batch — writes a CSV with nrql / dql / confidence / warnings columns.
-#     Feed the .csv you created in §3 directly (or convert a .txt with awk):
-python3 migrate.py batch --file inventory/all-nrql.csv --output nrql-conversion-report.csv
-```
+If the *redesign* class is a large part of the list, surface this to stakeholders early — it's the dominant cost driver.
 
-(If you extracted to `.txt` in §3 instead of `.csv`, convert with: `awk 'BEGIN{print "nrql"} {print "\"" $0 "\""}' inventory/all-nrql.txt > inventory/all-nrql.csv`)
-
-**Which artifact matters for the S1 gate?** The CSV from `batch` — it has the confidence distribution you need to compare against the table below.
-
-**Output:**
-
-- `compile --output <file>` writes a plain DQL file (one translated query per input).
-- `batch --output <file.csv>` writes a CSV with one row per query and exactly four columns: `nrql`, `dql`, `confidence` (HIGH/MEDIUM/LOW, or `FAILED` when the query did not compile), `warnings`. **This is the artifact to review for the Step 1 gate.**
-
-**Expected confidence distribution:** in community practice, most queries translate at HIGH confidence and a small share at LOW. The shares below are an illustration, not a benchmark; measure your own distribution from the `batch` CSV.
-
-| Confidence | Typical share | Action in Step 4 |
-|-----------|--------------|------------------|
-| HIGH | 70–80% | Auto-translate; sample-validate during dual-run |
-| MEDIUM | 15–25% | 100% review during dual-run |
-| LOW | 0–10% | Hand-translate or reformulate |
-
-If LOW is > 15%, surface this to stakeholders early — it's the dominant cost driver.
-
-**Deep-dive reference:** NRLC-02 explains the compiler architecture, the 292 patterns, and how confidence is scored.
+**Deep-dive reference:** **NRLC-02** covers translating NRQL by hand and what to check for each construct.
 
 <a id="estimate"></a>
-## 5. Generate the Effort Estimate
+## 5. Write the Effort Estimate
 
-### 5a. Run the report generator (connects to DT, imports nothing)
+Write `effort-estimate.md` from the two artifacts you now have. It needs no Dynatrace access. Include:
 
-```bash
-python3 migrate.py migrate --dry-run --report --output ./discovery-run
-```
-
-> **`--dry-run` is what keeps this a preview.** Without it, `migrate` exports, transforms **and imports** the default components (dashboards, alerts, synthetics, SLOs, workloads) into the tenant during Discovery — `--report` runs after the import, it does not replace it.
-
-`--output` is a **directory**, and `--input` is not read on this path. The report lands in `./discovery-run/reports/conversion-report.json` and `.html`: an NRQL→DQL conversion report (confidence summary plus per-query detail) built from the run's transform warnings. It is an input to `effort-estimate.md`, not the estimate itself.
-
-> **Requires DT credentials** — `DYNATRACE_API_TOKEN` and `DYNATRACE_ENVIRONMENT_URL` from §2. Unset, the command stops with `Configuration error`; set but wrong, it stops with "Failed to connect to Dynatrace".
-
-> <sub>**Sources:** [migrate.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py), read 10/05/2026.</sub>
-
-### 5b. Offline fallback (no DT connection required)
-
-If your Step 1 run happens before DT access is provisioned — typical for the first discovery sprint — derive the estimate offline from the inventory + conversion CSV:
-
-```bash
-python3 - << 'PY' > effort-estimate.md
-import json, csv, pathlib
-
-inv = json.loads(pathlib.Path('inventory/exports/newrelic_export.json').read_text())
-rows = list(csv.DictReader(open('nrql-conversion-report.csv')))
-
-print('# NR→DT Migration — Discovery Artifact (Step 1)\n')
-print('## Inventory counts\n')
-for k in ('dashboards', 'alert_policies', 'synthetic_monitors', 'slos', 'workloads'):
-    print(f'- **{k}**: {len(inv.get(k, []))}')
-print('\n## Translation confidence distribution\n')
-conf = {}
-for r in rows: conf[r["confidence"]] = conf.get(r["confidence"], 0) + 1
-total = sum(conf.values())
-for k, v in sorted(conf.items()):
-    pct = 100 * v / total if total else 0
-    print(f'- **{k}**: {v} ({pct:.0f}%)')
-print(f'\n## Totals\n\n- NRQL queries: {total}')
-PY
-
-cat effort-estimate.md
-```
-
-5b writes `effort-estimate.md` directly; with 5a, summarize the report into `effort-estimate.md`. Either satisfies the S1 exit criterion. Use 5a when DT access is ready; use 5b during early discovery.
+- The count per component class from §3
+- The number of queries in each class from §4, and the number of distinct query shapes
+- The effort band per component class from the table below
+- The objects that must be rebuilt rather than translated: scripted browser monitors and APM conditions
+- Assumptions, and who confirmed them
 
 Estimating heuristic per component class. Each cell is a count of objects of that class; the column heading gives the effort that count implies:
 
@@ -291,9 +171,9 @@ Estimating heuristic per component class. Each cell is a count of objects of tha
 
 Pass criteria — all six must be true:
 
-- [ ] `inventory/exports/newrelic_export.json` contains every component you exported, with no `✗ Failed to export` line in the run output (an empty array is acceptable when the NR account has none of that class); drop-, parsing- and tag-rule counts recorded by hand
+- [ ] `inventory/` holds the definitions for every component class in scope, or a recorded zero where the NR account has none of that class
 - [ ] Per-component counts captured and documented
-- [ ] `nrql-conversion-report.csv` generated; LOW count <= 15% of total
+- [ ] `nrql-inventory.csv` complete; every query has a class, and the *redesign* share has been shared with stakeholders
 - [ ] `effort-estimate.md` reviewed by lead
 - [ ] `gap-analysis.md` reviewed; manual-work items have estimated owners
 - [ ] `risk-register.md` written; each known risk has a proposed mitigation
@@ -304,4 +184,4 @@ If any check fails, do not proceed to Step 2. Fix the gap first.
 
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.*</sub>

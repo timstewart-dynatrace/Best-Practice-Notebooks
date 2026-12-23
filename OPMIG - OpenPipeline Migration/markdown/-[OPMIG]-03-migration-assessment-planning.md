@@ -1,6 +1,6 @@
 # OPMIG-03: OpenPipeline Migration Guide: Part 3
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 3 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Migration Assessment & Planning
 ---
@@ -8,7 +8,7 @@
 ## Table of Contents
 
 1. [Discovery: Current Data Landscape](#discovery-current-data-landscape)
-2. [Using Dynatrace Assist for Discovery](#using-davis-copilot-for-discovery)
+2. [Using the Dynatrace MCP Server for Discovery](#using-davis-copilot-for-discovery)
 3. [Volume Analysis](#volume-analysis)
 4. [Source Inventory](#source-inventory)
 5. [Parsing Requirements Analysis](#parsing-requirements-analysis)
@@ -59,10 +59,10 @@ Start by understanding what data you're currently ingesting and how it's being p
 ---
 
 <a id="using-davis-copilot-for-discovery"></a>
-## Using Dynatrace Assist for Discovery
-If you have access to the Dynatrace MCP Server, you can use Dynatrace Assist to assist with migration discovery.
+## Using the Dynatrace MCP Server for Discovery
+The Dynatrace MCP server lets an AI agent you already use, such as an IDE assistant, call Dynatrace tools. You can use it to explore your log sources in natural language. **Dynatrace Assist** is a different product: the chat inside Dynatrace. You can ask it the same questions, without setting up a server.
 
-### Dynatrace Assist Capabilities
+### MCP Server Tools
 
 Tool names differ between Dynatrace MCP server versions. The names below are the ones the tenant-hosted Dynatrace MCP server exposed on 09/28/2026 — check your own server's tool list.
 
@@ -73,14 +73,14 @@ Tool names differ between Dynatrace MCP server versions. The names below are the
 | **explain-dql** | Explain complex queries | Understand existing queries |
 | **execute-dql** | Run queries against tenant (a syntax error is reported in the response) | Get real data |
 
-### Example: Discovery with Dynatrace Assist
+### Example: Discovery with an AI Agent
 
-**Question to Dynatrace Intelligence:**
+**Question to your agent:**
 ```text
 "What are the top 10 log sources by volume in the last 7 days?"
 ```
 
-**Dynatrace Intelligence generates DQL:**
+**Generated DQL:**
 ```dql
 fetch logs, from: now() - 7d
 | summarize {log_count = count()}, by: {log.source}
@@ -88,12 +88,12 @@ fetch logs, from: now() - 7d
 | limit 10
 ```
 
-**Question to Dynatrace Intelligence:**
+**Question to your agent:**
 ```text
 "Show me logs that might contain credit card numbers"
 ```
 
-**Dynatrace Intelligence generates DQL:**
+**Generated DQL:**
 ```dql
 // Security pattern detection - look for potential credit card or payment data
 fetch logs, from: now() - 1h
@@ -111,7 +111,7 @@ fetch logs, from: now() - 1h
 | **Explanation** | Understand complex patterns |
 | **Faster Discovery** | Iterate quickly on queries |
 
-> 💡 **Tip:** Use Dynatrace Assist iteratively. Ask initial questions, review results, then refine your questions based on what you discover.
+> 💡 **Tip:** Work iteratively. Ask initial questions, review results, then refine your questions based on what you discover.
 
 ### Discovery Workflow with MCP
 
@@ -120,6 +120,8 @@ fetch logs, from: now() - 1h
 3. **Execute** with `execute-dql` — read the whole response: a syntax error comes back as an error, not as zero rows
 4. **Analyze results** — identify patterns and volumes
 5. **Refine** — ask follow-up questions and repeat
+
+> <sub>**Sources:** [Dynatrace MCP server (DT docs)](https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp) — *"can then make use of the MCP server and its tools to execute a series of calls when fulfilling a user request"*; [Dynatrace Assist (DT docs)](https://docs.dynatrace.com/latest/intelligence/chat-with-dynatrace-assist) — *"Dynatrace Assist allows you to chat with Dynatrace Intelligence"*</sub>
 
 ---
 
@@ -363,7 +365,7 @@ fetch logs, from: now() - 7d
     // one countIf, so a record matching two conditions is counted once
     droppable = countIf(contains(toString(content), "health") OR contains(toString(content), "readiness") OR contains(toString(content), "liveness") OR contains(toString(content), "/metrics") OR contains(toString(content), "/prometheus"))
   }
-| fieldsAdd savings_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 2)
+| fieldsAdd droppable_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 2)
 ```
 
 ```dql
@@ -386,7 +388,8 @@ fetch logs, from: now() - 1h
 ```
 
 ```dql
-// Estimate potential cost savings from dropping debug/noise
+// Estimate how many records you could stop storing by dropping debug/noise
+// Dropped logs still count for Ingest & Process on DPS; dropping saves retention and query usage
 fetch logs, from: now() - 7d
 | summarize {
     total = count(),
@@ -406,12 +409,16 @@ fetch logs, from: now() - 7d
 ## Migration Priority Scoring Matrix
 Use this data-driven approach to prioritize which log sources to migrate first.
 
+> **Droppable volume is not the same as cost saved.** On DPS, dropped logs still count for Ingest & Process. Dropping them saves retention and query usage only.
+>
+> <sub>**Sources:** [Log Analytics DPS consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Ingest & Process is billed on the raw volume sent to Dynatrace, before enrichment and transformation, so logs you filter out or drop during processing still count."*, *"Dropped logs are not stored, so they don't generate Retain or Retain with Included Queries consumption."*</sub>
+
 ### Scoring Factors
 
 | Factor | Weight | High Score (5) | Low Score (1) |
 |--------|--------|----------------|---------------|
 | **Volume** | 25% | >1M logs/day | <10K logs/day |
-| **Cost Savings Potential** | 25% | >50% droppable | <5% droppable |
+| **Droppable Volume** | 25% | >50% droppable | <5% droppable |
 | **Security Risk** | 25% | Contains PII/PHI | No sensitive data |
 | **Parsing Complexity** | 10% | JSON/simple format | Complex multi-format |
 | **Business Criticality** | 15% | Production core services | Dev/test environments |
@@ -421,7 +428,7 @@ Use this data-driven approach to prioritize which log sources to migrate first.
 ```text
 Priority Score = 
   (Volume Score × 0.25) +
-  (Cost Savings Score × 0.25) +
+  (Droppable Volume Score × 0.25) +
   (Security Risk Score × 0.25) +
   (Parsing Complexity Score × 0.10) +
   (Business Criticality Score × 0.15)
@@ -445,7 +452,7 @@ Range: 1.0 (lowest) to 5.0 (highest)
 | Factor | Score | Justification |
 |--------|-------|---------------|
 | Volume | 5 | 2M logs/day |
-| Cost Savings | 4 | 60% debug logs droppable |
+| Droppable Volume | 4 | 60% debug logs droppable |
 | Security Risk | 5 | Contains credit card numbers |
 | Parsing | 4 | JSON format (easy) |
 | Criticality | 5 | Core payment processing |
@@ -464,7 +471,7 @@ Range: 1.0 (lowest) to 5.0 (highest)
 | Factor | Score | Justification |
 |--------|-------|---------------|
 | Volume | 2 | 50K logs/day |
-| Cost Savings | 3 | 30% debug logs |
+| Droppable Volume | 3 | 30% debug logs |
 | Security Risk | 1 | No sensitive data |
 | Parsing | 3 | Moderate complexity |
 | Criticality | 1 | Non-production |
@@ -519,7 +526,7 @@ Organize your migration into manageable waves based on priority scores.
 **Criteria:**
 - Priority score ≥ 3.0 and < 4.0
 - High volume sources
-- Significant cost savings potential
+- Large droppable volume
 
 **Typical Sources:**
 - High-volume application logs
@@ -576,7 +583,7 @@ The timelines and source counts below are an illustrative starting point, not a 
 | Wave | Timeline | Sources | Expected Outcome |
 |------|----------|---------|------------------|
 | **Wave 1** | Week 1-2 | 5-10 critical sources | Security compliance, audit logs |
-| **Wave 2** | Week 3-4 | 10-20 high-volume sources | Largest volume reductions (size them with the cost queries above) |
+| **Wave 2** | Week 3-4 | 10-20 high-volume sources | Largest volume reductions (size them with the droppable-volume queries above) |
 | **Wave 3** | Week 5-6 | 20-30 standard sources | Complete production migration |
 | **Wave 4** | Week 7+ | Remaining sources | 100% migration complete |
 
@@ -601,7 +608,7 @@ fetch logs, from: now() - 7d
     total_records = count(),
     daily_avg = count() / 7,
     
-    // COST SAVINGS FACTOR
+    // DROPPABLE VOLUME FACTOR
     debug_count = countIf(loglevel == "DEBUG"),
     trace_count = countIf(loglevel == "TRACE"),
     health_checks = countIf(contains(toString(content), "health") or contains(toString(content), "/ready")),
@@ -676,7 +683,7 @@ fetch logs, from: now() - 1h
 // DPL IPADDR matches IPv4 and IPv6 addresses anywhere in the content, including at the end of a line
 // Rough indicator: IPADDR also matches version strings such as 10.2.3.4 and a bare "::"
 fetch logs, from: now() - 1h
-| filter matchesPattern(content, "DATA? IPADDR DATA?")
+| filter matchesPattern(content, "DATA? IPADDR DATA? EOS")
 | summarize {logs_with_ip = count()}, by: {log.source}
 | sort logs_with_ip desc
 | limit 20
@@ -700,14 +707,14 @@ fetch logs, from: now() - 7d
 ## Migration Priority Matrix
 Based on your assessment, prioritize sources for migration using this framework:
 
-Score each source with the weights and tiers in [Migration Priority Scoring Matrix](#migration-priority-scoring-matrix) (Volume 25%, Cost Savings 25%, Security Risk 25%, Parsing Complexity 10%, Business Criticality 15%), then place it in a wave:
+Score each source with the weights and tiers in [Migration Priority Scoring Matrix](#migration-priority-scoring-matrix) (Volume 25%, Droppable Volume 25%, Security Risk 25%, Parsing Complexity 10%, Business Criticality 15%), then place it in a wave:
 
 ### Recommended Migration Waves
 
 | Wave | Priority | Criteria | Examples |
 |------|----------|----------|----------|
 | **Wave 1** | 🔴 Critical | High volume + security risk | Payment logs, auth logs |
-| **Wave 2** | 🟠 High | High volume + cost savings | Debug-heavy apps, health checks |
+| **Wave 2** | 🟠 High | High volume + large droppable share | Debug-heavy apps, health checks |
 | **Wave 3** | 🟡 Medium | Medium volume, standard processing | Application logs |
 | **Wave 4** | 🟢 Low | Low volume, minimal processing | Development, test environments |
 
@@ -746,7 +753,7 @@ Use this checklist to track your migration planning:
 
 #### Assessment Phase ✓
 - [ ] Identified parsing requirements
-- [ ] Calculated cost savings opportunities
+- [ ] Measured droppable volume
 - [ ] Found sources with sensitive data
 - [ ] Assigned migration priorities
 

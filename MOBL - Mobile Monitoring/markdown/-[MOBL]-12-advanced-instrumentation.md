@@ -1,6 +1,6 @@
 # MOBL-12: Advanced Instrumentation & Optimization
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 12 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -165,7 +165,9 @@ Attach custom properties to user actions for richer analysis:
 | `reportValue(withName:stringValue:)` | String | `action.reportValue(withName: "category", stringValue: "electronics")` |
 | `reportError(withName:error:)` | Error | `action.reportError(withName: "validation_error", error: err)` |
 
-> **Tip:** Action properties become queryable fields in Grail. Use consistent naming across platforms so your DQL queries work for both iOS and Android data.
+> **Tip:** These action-scoped calls are RUM Classic only (see the callout above), and New RUM properties *"have their own configuration and don't inherit the Classic one"*, so they don't produce `session_properties.*` fields on `user.sessions`. On the New RUM experience, send session properties with `Dynatrace.sendSessionPropertyEvent` and keys prefixed `session_properties.`. Use consistent naming across platforms so your DQL queries work for both iOS and Android data.
+>
+> <sub>**Sources:** [Upgrade RUM (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-rum) — *"These properties have their own configuration and don't inherit the Classic one."*; [User and session — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/09-user-and-session) — *"Keys must be prefixed with `session_properties.`."*</sub>
 
 <a id="error-event-reporting"></a>
 
@@ -226,7 +228,7 @@ Use the following query to retrieve errors that were explicitly reported from yo
 // Reported errors from mobile apps (API-reported errors)
 fetch user.events, from:-24h
 | filter in(dt.rum.agent.type, {"android", "ios"})
-| filter characteristics.has_error and characteristics.is_api_reported
+| filter characteristics.has_error and characteristics.is_api_reported and not(coalesce(characteristics.has_crash, false))
 | fields start_time, frontend.name, error.name, error.code, os.name, app.short_version
 | sort start_time desc
 | limit 50
@@ -380,7 +382,7 @@ The Dynatrace mobile SDK is designed to be lightweight, but in performance-sensi
 |-------------|-------------|--------|
 | **Beacon batching** | SDK batches beacons before sending | Reduces network overhead |
 | **Excluded URLs** | Skip monitoring for analytics/CDN URLs | Reduces beacon volume |
-| **Data collection level** | `OFF` / `PERFORMANCE` / `USER_BEHAVIOR` per user (MOBL-09 §3); crash reporting is a separate opt-in | Captures only what the user agreed to |
+| **Data collection level** | `OFF` / `PERFORMANCE` / `USER_BEHAVIOR` per user. On New RUM, `PERFORMANCE` captures the same data as `USER_BEHAVIOR` with identifiers randomized (MOBL-09 §3); crash reporting is a separate opt-in | Follows the user's consent; on New RUM only `OFF` reduces volume |
 | **Cost and traffic control** | Monitored-session percentage in the app settings | Reduces DEM unit consumption |
 
 ### Configuring Excluded URLs
@@ -414,7 +416,7 @@ Reducing the share of monitored sessions lowers DEM unit consumption for high-tr
 
 > **Correction (09/28/2026).** Earlier revisions listed a four-level "performance collection level" table (Full / User actions / Crash-only / Off) and placed sampling under "Application Settings > Data Privacy > Session Replay & Data Collection". Neither matches the documentation.
 
-> <sub>**Sources:** [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android) — *"The possible values for the data collection level are as follows: OFF PERFORMANCE USER_BEHAVIOR"*, [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android) — *"From the application settings, select General > Enablement and cost control ."*</sub>
+> <sub>**Sources:** [OneAgent SDK for Android (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android) — *"The possible values for the data collection level are as follows: OFF PERFORMANCE USER_BEHAVIOR"*, [Session Replay Classic for Android (DT docs)](https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android) — *"From the application settings, select General > Enablement and cost control ."*, [Configure data privacy settings for mobile frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/configure-data-privacy-settings-for-mobile-frontends) — *"In RUM, this level captures the same data as User behavior, with identifiers remaining randomized."*. **Derived:** only `OFF` reduces volume on New RUM, because the other two levels capture the same data.</sub>
 
 ### Query Feature Flag Event Tracking
 

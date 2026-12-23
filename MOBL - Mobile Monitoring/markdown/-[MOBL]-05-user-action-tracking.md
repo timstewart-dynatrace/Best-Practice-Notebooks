@@ -1,6 +1,6 @@
 # MOBL-05: User Action Tracking
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 5 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 5 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -78,7 +78,7 @@ Dynatrace auto-instrumentation covers both imperative (UIKit, Android Views) and
 
 | Action | iOS (UIKit) | iOS (SwiftUI) | Android (Views) | Android (Compose) |
 |--------|-------------|---------------|-----------------|-------------------|
-| Button tap | Auto | Auto (DTSwiftInstrumentor) | Auto | Auto (plugin 8.271+) |
+| Button tap | Auto (`UIButton` with a `UIAction` handler: 8.353+) | Auto (DTSwiftInstrumentor) | Auto | Auto (plugin 8.271+) |
 | List item tap | Auto | Auto (DTSwiftInstrumentor, 8.265+) | Auto | Auto (plugin 8.271+, `clickable` modifiers) |
 | Navigation | Auto | Auto (DTSwiftInstrumentor, `NavigationLink` 8.265+) | Auto | Auto (plugin 8.271+) |
 | App start | Auto | Auto | Auto | Auto |
@@ -92,7 +92,7 @@ Dynatrace auto-instrumentation covers both imperative (UIKit, Android Views) and
 
 > **Tip:** If your app uses SwiftUI, add `DTSwiftInstrumentor` to the build (and CI) early; for Compose, confirm the plugin is 8.271 or later. Reserve custom actions (Section 5) for business-level flows.
 
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347) — the app-start user action and cold-start capping quoted above; [Instrument Android apps (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-android-app) — *"Jetpack Compose auto-instrumentation is enabled by default starting with Dynatrace Android Gradle plugin version 8.271."*; [Instrument SwiftUI controls (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/instrument-swiftui-controls).</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347) — the app-start user action and cold-start capping quoted above; [What's new in OneAgent for Mobile 8.353 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353) (rollout from 12/15/2026) — *"UIButtons with UIActions as handlers now correctly report User Actions and User Interactions."*; [Instrument Android apps (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-android-app) — *"Jetpack Compose auto-instrumentation is enabled by default starting with Dynatrace Android Gradle plugin version 8.271."*; [Instrument SwiftUI controls (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/instrument-swiftui-controls).</sub>
 
 <a id="action-lifecycle"></a>
 ## 3. Action Lifecycle
@@ -117,15 +117,28 @@ For environments where SVG doesn't render
 2. **Child Event Association** — Any network requests, web API calls, or errors that occur while the action is open are automatically linked as child events. This gives you full visibility into what happened *during* the interaction.
 3. **Action End** — The action closes in one of three ways:
    - **Auto-close:** The SDK detects the interaction is complete (e.g., the UI finished loading).
-   - **Manual close:** The developer calls `leaveAction()` on a custom action.
-   - **Timeout:** If no new child events arrive within the agent's timeout window, the action closes automatically. The window differs by platform and framework (the React Native plugin documents a fixed 1000 ms for its auto actions on Android), so check your agent's documentation rather than assuming a value.
+   - **Manual close:** The developer calls `leaveAction()` on a custom action (RUM Classic), or `complete` on an API user action (New RUM experience).
+   - **Timeout:** If no new child events arrive within the agent's timeout window, the action closes automatically. The table below gives the New RUM values. In RUM Classic the window differs by platform and framework (the React Native plugin documents a fixed 1000 ms for its auto actions on Android).
 4. **Beacon Transmission** — Completed actions are batched into a beacon and sent to Dynatrace during the next transmission cycle.
+
+### When an Action Starts and Ends (New RUM Experience)
+
+| Event | Rule |
+|-------|------|
+| **Automatic action is created** | A touch on an element with an action handler is followed within 100 ms by a web request or a view navigation. A touch alone creates no user action |
+| **Completed** | No web request or view navigation within 100 ms after the last one |
+| **App backgrounded** | The action closes immediately |
+| **Interrupted** | A new interaction with an action handler, or a new API user action, ends the previous one |
+| **Maximum duration** | The action closes automatically at 50 seconds |
+| **API close** | Your code calls `complete` on an API user action |
+
+A tap that is missing from your user actions may have triggered no request or navigation, rather than being lost.
+
+> <sub>**Sources:** [Mobile RUM concepts (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/mobile-rum-concepts) — *"If neither occurs within 100 ms, no user action is created, because a touch alone does not constitute a user action."*, *"No web request or view navigation occurs within 100 ms, measured after the last one (web request or view navigation)."*, *"The user action reaches the maximum duration of 50 seconds and is closed automatically."*, *"You explicitly close a user action created through the API by calling its complete method."*</sub>
 
 ### Duration Calculation
 
 The action duration is measured from **Action Start** to **Action End**. It includes the time for all child events to complete. This means a tap action that triggers a slow API call will have a longer duration than a tap that only updates the local UI.
-
-> **Important:** The action timeout directly affects duration measurement. If the timeout is set too long, actions will appear artificially slow. If set too short, child events may not be properly associated.
 
 > <sub>**Sources:** [react-native-plugin README (unpkg)](https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md) — *"the timeout/wait time for sub actions or web requests cannot be modified on the Android side for React Native Auto actions. The timeout is fixed to a 1000ms."*</sub>
 
@@ -150,9 +163,13 @@ configure<com.dynatrace.tools.android.dsl.DynatraceExtension> {
 }
 ```
 
-> **Correction (09/28/2026).** Earlier revisions gave detection defaults (3 taps, 1 second, a proximity radius), a tunable sensitivity setting and a `RageTap` user-action type. None of those is documented, and the semantic dictionary (read 09/28/2026) has no rage-tap field on `user.events`. §6.3 therefore uses a clearly labelled query-side heuristic.
+On iOS, set the `DTXDetectRageTaps` key to `false` in `Info.plist` (default `true`).
 
-> <sub>**Sources:** [Configure monitoring capabilities (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-gradle-plugin/monitoring-capabilities) — *"OneAgent detects such behavior as a rage tap."*</sub>
+The docs define a rage event as three or more rapid taps in the same area.
+
+> **Correction (09/28/2026).** Earlier revisions gave a 1-second window, a proximity radius, a tunable sensitivity setting and a `RageTap` user-action type. None of those is documented, and the semantic dictionary (read 09/28/2026) has no rage-tap field on `user.events`. §6.3 therefore uses a clearly labelled query-side heuristic.
+
+> <sub>**Sources:** [Configure monitoring capabilities (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/android-gradle-plugin/monitoring-capabilities) — *"OneAgent detects such behavior as a rage tap."*; [User and error events (DT docs)](https://docs.dynatrace.com/classic/observe/rum/rum-concepts/user-and-error-events) — *"Three or more rapid clicks or taps within the same area are considered to be a rage event."*; [iOS configuration keys (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/ios-configuration-keys) — *"Set the value to false to stop detecting rage taps."*</sub>
 
 ### Why Rage Taps Matter
 
@@ -203,7 +220,7 @@ DynatraceRootAction action = Dynatrace().enterAction('Add to Cart');
 action.leaveAction();
 ```
 
-> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios) — the Swift custom-action sample closes the action with `action?.leave()`; [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin) — *"Only one sub-action level is allowed; you can't create a sub sub-action."*</sub>
+> <sub>**Sources:** [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios) — the Swift custom-action sample closes the action with `action?.leave()`</sub>
 
 ### Best Practices for Custom Actions
 
@@ -211,7 +228,7 @@ action.leaveAction();
 |----------|-------------|
 | **Always call leave/leaveAction** | Forgetting to close an action loses it: a custom action still open after 9 minutes is discarded and not reported to Dynatrace |
 | **Use descriptive names** | `"Add to Cart"` is better than `"button_click_42"` |
-| **Avoid nesting too deeply** | Keep hierarchies shallow — the Flutter plugin allows only one sub-action level |
+| **Avoid nesting too deeply** | Keep hierarchies shallow: in community practice, one level of sub-actions is enough. Verify how your framework's plugin handles deeper nesting |
 | **Wrap error handling** | Ensure `leaveAction()` is called in both success and error paths |
 | **Report values** | Use `action.reportValue()` / `action.reportEvent()` on the open action to attach business context -- reported values must be part of a user action |
 
@@ -327,9 +344,9 @@ If auto-detected action names are not descriptive enough, you can configure **us
 2. Define a **naming rule** (conditions on the generated name → a fixed name) or an **extraction rule**
 3. Test rules against recent action data before deploying
 
-These are mobile rules over the generated action name — not the CSS-selector or page-group rules used for web applications. Check whether your frontend offers the same settings in the New RUM Experience before you rely on them. In code, you can also rename autogenerated actions with the SDK (`Dynatrace.modifyUserAction` on iOS, OneAgent for iOS 8.215+).
+These are mobile rules over the generated action name — not the CSS-selector or page-group rules used for web applications. On the latest Dynatrace, rename user actions with OpenPipeline, which sets the user action name (`user_action.name`) without changes to your frontend. In code, you can also rename autogenerated actions with the SDK (`Dynatrace.modifyUserAction` on iOS, OneAgent for iOS 8.215+).
 
-> <sub>**Sources:** [User action naming rules for mobile (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/configure/naming-rules-mobile) — *"You can define user action naming rules to change the automatically generated names to a predefined name."*; [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios) — *"Set naming rules (mobile app settings > Naming rules) to configure user action naming rules or extraction rules"*.</sub>
+> <sub>**Sources:** [User action naming rules for mobile (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/configure/naming-rules-mobile) — *"You can define user action naming rules to change the automatically generated names to a predefined name."*; [OneAgent SDK for iOS (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/instrument-ios-app/oneagent-sdk-for-ios) — *"Set naming rules (mobile app settings > Naming rules) to configure user action naming rules or extraction rules"*; [Customize grouping and naming of user events (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/customize-grouping-and-naming-of-user-events) — *"Use OpenPipeline to change names without changing your frontend."*</sub>
 
 > **Important:** Naming rule changes apply only to newly captured actions. Historical data retains the original action names.
 

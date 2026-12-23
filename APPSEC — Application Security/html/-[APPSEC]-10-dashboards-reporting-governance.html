@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-10: Dashboards, Reporting and Governance</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>AppSec produces signal continuously — dashboards and governance turn that signal into decisions. This closing notebook covers the executive-facing dashboard composition, the cadence of the governance review, and the FinOps angle (RVA and RAP are DPS-billed per monitored GiB-hour, so cost follows where they are enabled).</p>
@@ -318,13 +318,13 @@ fetch security.events, from:-7d
 <h2>6. DPS Cost Awareness</h2>
 <p>Runtime Vulnerability Analytics and Runtime Application Protection are DPS-billed in <strong>GiB-hours</strong> — per monitored host or container, based on its memory — not per <code>security.events</code> record. Cost is therefore driven by <em>which hosts have RVA and RAP enabled</em>, not by how many findings or detections they produce. A host configured to run only RAP still consumes RVA GiB-hours as well. Three FinOps practices:</p>
 <ol>
-<li><strong>Scope enablement, not events.</strong> Use monitoring rules to enable RVA and RAP where the risk justifies it; dropping or sampling detection records saves nothing and discards attack evidence.</li>
+<li><strong>Scope enablement, not events.</strong> Use monitoring rules to enable RVA and RAP where the risk justifies it; dropping or sampling detection records does not lower the RVA or RAP GiB-hours and discards attack evidence.</li>
 <li><strong>Track consumption per capability and host</strong> — in community practice AppSec is tracked as one tenant-wide consumer among many; FINOPS-01 § 5 covers the host-based capability queries, and FINOPS-02 the forecasting model. Rolling out with SaaS 1.347 (staged tenant rollout from 09/16/2026): RVA and RAP billing usage events key on <code>dt.smartscape.host</code> instead of <code>dt.entity.host</code>, and SPM gains <code>dt.smartscape.k8s_cluster</code>. Verify which identifier your tenant emits — <code>dt.entity.host</code> remains the working path until the change arrives.</li>
 <li><strong>Watch detection volume as a signal-quality metric, not a cost metric.</strong> In community practice, a spike in RAP detections with no matching incident is read as rules generating false positives — tune them (APPSEC-04 § 3) for the analysts' sake.</li>
 </ol>
 <p>Don't sacrifice security signal for cost savings without an explicit risk acceptance. But don't ignore cost either — it's a budget reality.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/license/application-security/runtime-vulnerability-analytics">Runtime Vulnerability Analytics (DPS) (DT docs)</a> — <em>&quot;The unit of measure for Runtime Vulnerability Analytics is the GiB-hour&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/license/application-security/runtime-application-protection">Runtime Application Protection (DPS) (DT docs)</a> — <em>&quot;The unit of measure for Runtime Application Protection is a GiB hour&quot;</em> (both re-read 09/18/2026) and <em>&quot;Even if you configure a host to only run Runtime Application Protection, your environment will consume GiB-Hours for both Runtime Application Protection and Runtime Vulnerability Analytics.&quot;</em> (re-read 11/30/2026); <a href="https://docs.dynatrace.com/latest/secure/vulnerability-analytics">Runtime Vulnerability Analytics (DT docs)</a> — <em>&quot;You can also define custom monitoring rules based on certain criteria.&quot;</em>; <a href="https://docs.dynatrace.com/latest/secure/application-protection">Runtime Application Protection (DT docs)</a> — <em>&quot;If you define custom monitoring rules based on certain process groups or vulnerability types, the custom rules override the global attack control&quot;</em> (both re-read 09/28/2026). <strong>Derived:</strong> practice 1 follows from the GiB-hour unit plus rule-based enablement. <a href="https://docs.dynatrace.com/latest/news/saas/sprint-347">What's new in SaaS 1.347 (DT docs)</a> — <em>&quot;Runtime Vulnerability Analytics dt.entity.host dt.smartscape.host&quot;</em> (read 10/02/2026; re-read 10/12/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/license/application-security/runtime-vulnerability-analytics">Runtime Vulnerability Analytics (DPS) (DT docs)</a> — <em>&quot;Runtime Vulnerability Analytics consumption is measured in GiB-hours&quot;</em>; <a href="https://docs.dynatrace.com/latest/administer/license/application-security/runtime-application-protection">Runtime Application Protection (DPS) (DT docs)</a> — <em>&quot;Runtime Application Protection consumption is measured in GiB-hours&quot;</em> (both re-read 12/23/2026) and <em>&quot;Even if you configure a host to run only Runtime Application Protection, it consumes GiB-hours for both capabilities.&quot;</em> (re-read 12/23/2026); <a href="https://docs.dynatrace.com/latest/secure/vulnerability-analytics">Runtime Vulnerability Analytics (DT docs)</a> — <em>&quot;You can also define custom monitoring rules based on certain criteria.&quot;</em>; <a href="https://docs.dynatrace.com/latest/secure/application-protection">Runtime Application Protection (DT docs)</a> — <em>&quot;If you define custom monitoring rules based on certain process groups or vulnerability types, the custom rules override the global attack control&quot;</em> (both re-read 09/28/2026). <strong>Derived:</strong> practice 1 follows from the GiB-hour unit plus rule-based enablement. <a href="https://docs.dynatrace.com/latest/news/saas/sprint-347">What's new in SaaS 1.347 (DT docs)</a> — <em>&quot;Runtime Vulnerability Analytics dt.entity.host dt.smartscape.host&quot;</em> (read 10/02/2026; re-read 10/12/2026).</sub></p>
 </blockquote>
 <p><a id="series-wrap"></a></p>
 <h2>7. Series Wrap</h2>
@@ -355,7 +355,7 @@ fetch security.events, from:-7d
 <td>DSS as a per-vulnerability score</td>
 </tr>
 <tr>
-<td><a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability">Vulnerability events (DT semantic dictionary)</a></td>
+<td><a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability/vulnerability-state">Vulnerability state events (DT semantic dictionary)</a></td>
 <td>Fields used in § 2</td>
 </tr>
 <tr>

@@ -1,6 +1,6 @@
 # MOBL-10: DQL for Mobile Analytics
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 10 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -59,7 +59,7 @@ The following table maps each mobile data type to its Grail location and the DQL
 | User actions | `user.events` | `filter characteristics.has_user_action` (control: `ui_element.detected_name`; kind: `interaction.type`) |
 | Sessions | `user.sessions` | one record per session; `count()` is a session count |
 | Crashes / ANRs | `user.events` | `filter characteristics.has_crash` / `characteristics.has_anr` |
-| Reported errors | `user.events` | `filter characteristics.has_error and characteristics.is_api_reported` |
+| Reported errors | `user.events` | `filter characteristics.has_error and characteristics.is_api_reported and not(coalesce(characteristics.has_crash, false))` (Flutter and React Native crashes also carry `is_api_reported`) |
 | App starts | `user.events` | `filter characteristics.has_app_start` |
 | Network requests | `user.events` | `filter characteristics.has_request` (`url.full`, `http.request.method`, `http.response.status_code`) |
 | Custom business events (`sendBizEvent`) | `bizevents` | `fetch bizevents \| filter event.type == "<your type>"` |
@@ -90,14 +90,14 @@ This is typically the first query to run when onboarding a new environment — i
 // FRONTEND node type; frontend.type ("mobile" / "web") is the discriminator, and
 // there is no dt.smartscape.mobile_application. id_classic holds the
 // MOBILE_APPLICATION-* id for joining back to unmigrated queries.
-smartscapeNodes "FRONTEND"
+smartscapeNodes "FRONTEND", from:-30d
 | filter frontend.type == "mobile"
 | fields name, id, id_classic, lifetime, tags
 | sort name asc
 | limit 50
 
 // Mobile-vs-web split in one pass (no filter needed):
-// smartscapeNodes "FRONTEND"
+// smartscapeNodes "FRONTEND", from:-30d
 // | summarize apps = count(), by:{frontend.type}
 
 // CORRECTION (07/30/2026): a previous revision claimed dt.entity.mobile_application had no
@@ -116,9 +116,9 @@ smartscapeNodes "FRONTEND"
 
 **Expected output:** A table listing each mobile application entity with its display name, entity ID, lifetime (first seen to last seen), and any assigned tags.
 
-> **Tip:** Smartscape inventory queries (`smartscapeNodes`) do not require a `from:` time range because they return the current state of the entity, not time-series data. Classic `dt.entity.*` tables do: they return only entities whose lifetime overlaps the query timeframe, and the default timeframe is the last 2 hours. Give the classic fallback an explicit window, such as `from:-30d`.
+> **Tip:** Give an inventory query an explicit window, such as `from:-30d`. Both `smartscapeNodes` and the classic `dt.entity.*` tables use the query timeframe, and the default is the last 2 hours. Without a window, an app that was not seen recently can be missing from the list.
 
-> <sub>**Sources:** [Querying monitored entities (DT docs)](https://docs.dynatrace.com/latest/operate/setup/querying-monitored-entities) — *"The lifetime of an entity needs to overlap with the query timeframe for the entity to be included in the query."*; *"By default, DQL queries are executed for the last 2 hours"*.</sub>
+> <sub>**Sources:** [Smartscape commands (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/smartscape-commands) — *"The desired timeframe (if not specified, global timeframe is used)."*; [Querying monitored entities (DT docs)](https://docs.dynatrace.com/latest/operate/setup/querying-monitored-entities) — *"The lifetime of an entity needs to overlap with the query timeframe for the entity to be included in the query."*; *"By default, DQL queries are executed for the last 2 hours"*.</sub>
 
 <a id="user-action-analytics"></a>
 
@@ -198,11 +198,11 @@ fetch user.events, from:-24h
 | `2s`–`5s` | Needs improvement |
 | `duration > 5s` | Poor — investigate immediately |
 
-> **Tip:** The query already splits by `os.name`. To compare start types (cold, warm, hot), inspect the app-start events in your tenant for the start-type field before grouping on it. Compare `duration` with duration literals (`duration > 2s`), never with a bare number.
+> **Tip:** The query already splits by `os.name`. To compare start types, add `app_start.type` to the grouping; its values are `cold`, `warm` and `hot`. Compare `duration` with duration literals (`duration > 2s`), never with a bare number.
 
 > **OneAgent for Mobile 8.347 (rollout from 09/08/2026).** The agent *"caps inflated cold app-start durations so you see realistic warm-start timings"* and tracks *"an app start user action on every app launch"* (MOBL-05 §2). Builds on 8.347 or later can therefore report shorter launch times and more app-start user actions than earlier builds: re-baseline this chart, and any launch-time target set from it, after those builds ship.
 
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347) — both quotes above. **Derived:** the re-baseline advice follows from the capped durations and the added app-start action.</sub>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347) — both quotes above. **Derived:** the re-baseline advice follows from the capped durations and the added app-start action. **Dictionary:** `app_start.type` (`stable`), read 12/23/2026.</sub>
 
 <a id="device-os-segmentation"></a>
 
@@ -283,6 +283,10 @@ fetch user.sessions, from:-7d
 > <sub>**Sources:** [Android vitals (Android Developers)](https://developer.android.com/google/play/vitals) — bad-behavior thresholds table: *"User-perceived crash rate 1.09% 8% 4%"*, *"User-perceived ANR rate 0.47% 8% 5%"*.</sub>
 
 > **Note:** Because `user.sessions` has one record per session, `countIf(error.has_crash == true)` counts each crashed session once, however many crashes it had. Subtract the rate from 100% for the crash-free session rate.
+
+> **Built-in metric alternative.** The metric `dt.frontend.mobile.session.count` counts mobile sessions, split by `error.has_crash` and `error.has_anr`, with `frontend.name` and `os.version` as dimensions. Use it for a crash-free or ANR-free rate per app without a join. It has no app-version dimension, so keep the query above for per-version rates. Check that the metric has data in your tenant before you build on it.
+>
+> <sub>**Sources:** [Built-in RUM metrics (DT docs)](https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/built-in-metrics) — *"You can use the metric to derive the crash-free and ANR-free session rates"*</sub>
 
 > **OneAgent for Mobile 8.351 (rollout from 11/18/2026).** *"For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions"*. This crash rate is computed over sessions, so it will shift as users move to app builds on 8.351. Compare it across app versions before re-baselining a target. MOBL-01 lists the new rules.
 >

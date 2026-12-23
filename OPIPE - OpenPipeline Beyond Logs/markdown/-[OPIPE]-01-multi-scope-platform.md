@@ -1,6 +1,6 @@
 # OPIPE-01: OpenPipeline as a Multi-Scope Platform
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 1 of 7 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Beyond Logs: Processing Spans, Metrics, and Events at Ingestion
 
@@ -603,7 +603,9 @@ The choice above is about *where inside Dynatrace* processing happens. OneAgent 
 
 Rollout is **per agent fleet, not per tenant** — **verify the OneAgent version on the hosts concerned**; the tenant version is not the agent version, and fleets commonly lag by more than one sprint. On OneAgent 1.342 and earlier the two-surface model above is the whole picture.
 
-> **Enriching at the source does not displace OpenPipeline.** Security context, bucket routing, and masking remain OpenPipeline responsibilities — the gain is that a field is already present *when* OpenPipeline evaluates its matchers, so pipeline logic that would otherwise derive it can just match on it.
+> **Enriching at the source does not displace OpenPipeline.** Bucket routing and masking remain OpenPipeline responsibilities, and OpenPipeline can still set `dt.security_context`. With OneAgent and ActiveGate 1.343+ and the new enrichment schema turned on for the scope, Ingest enrichment rules can also set `dt.security_context` from host and process properties, Kubernetes labels and annotations, or cloud tags, and they *"run before data enters the processing pipeline"* (host and process property rules are still rolling out). Kubernetes rules also need Dynatrace Operator 1.10+, and workload and pod rules need Operator 1.11+ and ActiveGate 1.347+. Either way, the gain is that a field is already present *when* OpenPipeline evaluates its matchers, so pipeline logic that would otherwise derive it can just match on it.
+>
+> <sub>**Sources:** [Configure ingest enrichment rules (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-central-enrichment) — *"Rules map metadata from Kubernetes labels and annotations, cloud provider tags, host and process properties, or custom literal values to target fields such as dt.cost.product, dt.security_context, dt.cost.costcenter, or your own primary_tags.\* fields."*, *"Enrichment rules run before data enters the processing pipeline"*, *"Host/process property rules require OneAgent version 1.343+ and are rolling out."*, *"Dynatrace Operator version 1.10+ for Kubernetes rule types (1.11+ for workload and pod rule types)"*, *"ActiveGate version 1.347+ for Kubernetes workload and pod rule types"*, *"rules you create here have no effect until you opt in."*</sub>
 
 ### The Decision Framework
 

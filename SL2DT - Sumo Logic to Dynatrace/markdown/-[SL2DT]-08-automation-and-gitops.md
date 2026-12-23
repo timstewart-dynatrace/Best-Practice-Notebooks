@@ -1,6 +1,6 @@
 # SL2DT-08: Automation & GitOps
 
-> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** SL2DT — Sumo Logic to Dynatrace | **Notebook:** 8 of 11 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -32,7 +32,7 @@ Automation applies both to the migration itself (programmatically import 8,000 d
 | **Audience** | Platform engineering, DevOps, SRE |
 | **Tools** | Git, Terraform ≥1.11 (the §3 S3 backend uses native locking), Monaco 2.24.0+ (the `platformToken` auth in §4 needs it), Python 3, cloud CLIs (AWS/GCP/Azure) |
 | **Dynatrace access** | Platform token for platform resources; OAuth client for IAM and Grail bucket definitions (SL2DT-03 §2, SL2DT-07 prerequisites); separate service identities for CI |
-| **Prior reading** | AUTOM-01 (Configuration automation overview), K8S-03 (GitOps for DynaKube), `Dynatrace-NewRelic` for migration-tool patterns |
+| **Prior reading** | AUTOM-01 (Configuration automation overview), K8S-03 (GitOps for DynaKube) |
 
 <a id="outputs"></a>
 ## 1. What You'll Produce

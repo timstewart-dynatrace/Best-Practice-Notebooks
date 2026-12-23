@@ -1,6 +1,6 @@
 # OPMIG-07: Metric & Event Extraction
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 7 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ---
 
@@ -43,7 +43,7 @@ By completing this notebook, you will:
 | **API Access** | `storage:logs:read`, `storage:events:read`, `storage:bizevents:read` and `storage:metrics:read`, with `storage:buckets:read`, for the verification queries; `logs.ingest` for the log shipper. Extraction itself needs no `metrics.ingest` or `events.ingest` scope — it runs inside the pipeline on records already ingested |
 | **Knowledge** | OPMIG-01 through OPMIG-06; understanding of processing/parsing concepts |
 
-> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"*, *"events storage:events:read fetch"*, *"bizevents storage:bizevents:read fetch"*, *"metrics storage:metrics:read timeseries"*; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Metric extraction: *"Extract metrics from the records that match the query."*; custom pipelines: *"Permissions settings:read, settings:write"*; [Migrate from the classic pipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Processing page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`.</sub>
+> <sub>**Sources:** [Permissions in Grail (DT docs)](https://docs.dynatrace.com/latest/operate/setup/assign-permissions-in-grail) — *"Besides granting access to buckets, you also need to configure table permissions."*; table rows *"logs storage:logs:read fetch"*, *"events storage:events:read fetch"*, *"bizevents storage:bizevents:read fetch"*, *"metrics storage:metrics:read timeseries"*; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — Metric extraction: *"Extract metrics from the records that match the query."*; [Pipelines in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/data-flow/pipelines) — custom pipelines: *"Permissions settings:read, settings:write"*; [Migrate from the classic pipeline (DT docs)](https://docs.dynatrace.com/latest/best-practices/upgrade-your-data-pipeline/migration-classic-pipeline) — *"ALLOW settings:objects:write WHERE settings:schemaId IN"*; [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `settings:objects:write`: *"Enables writing of settings objects belonging to the"* schema. **Derived:** extraction acts on records already ingested, so it adds no client-side ingest scope; the Pipelines page's `settings:read` / `settings:write` are written in policies as `settings:objects:read` / `settings:objects:write`.</sub>
 
 ---
 
@@ -272,17 +272,21 @@ Authentication failure for user {user_id} from IP {client_ip}
 ```text
 Event name: Payment failed for order {order_id}
 Event description: Payment failed for order {order_id}: {error_message}
-Event properties: event.type = ERROR_EVENT
+Event properties: event.type = ERROR_EVENT, dt.smartscape_source.id = {dt.source_entity}
 Matching: matchesPhrase(content, "payment") AND matchesPhrase(content, "failed")
 ```
 
 ### Attribution — what the extracted event attaches to
 
-A Davis event only earns its place if Dynatrace can tell what it is *about*. Most Davis events carry `dt.smartscape_source.id`, the Smartscape entity ID of the signal's source — 84.9% on a validation tenant over 7 days, 08/11/2026 — and the documented grouping rule merges all events sharing that value into one problem. What an extracted event is attributed to when its source record carries no entity is **not documented for OpenPipeline extraction**. The one documented fallback belongs to the Events API v2: an event posted with no `entitySelector` is associated with the environment (`dt.entity.environment`) entity — do not assume extraction behaves the same way.
+A Davis event only earns its place if Dynatrace can tell what it is *about*. Most Davis events carry `dt.smartscape_source.id`, the Smartscape entity ID of the signal's source — 84.9% on a validation tenant over 7 days, 08/11/2026 — and the documented grouping rule merges all events sharing that value into one problem. An extracted event that is bound to no entity is still stored and can open a problem, but that problem has no topology, impact analysis or correlation. The Events API v2 behaves differently: an event posted with no `entitySelector` is associated with the environment (`dt.entity.environment`) entity.
+
+To bind the event, add this event property to the processor: `dt.smartscape_source.id = {dt.source_entity}`. This is the form the docs use in their example.
+
+> <sub>**Sources:** [Davis stage in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/davis-stage) — *"Binds the event to a Smartscape entity, ensuring sufficient context to the problem, including topology, impact analysis, and correlation."*, *"Events that aren't bound to an entity are still stored and can open a problem."*</sub>
 
 What a validation tenant showed over 7 days, 09/28/2026: none of its 4,312 OpenPipeline-extracted Davis events carried `dt.smartscape_source.id`; all carried `dt.source_entity` — 4,118 a process group instance, 183 a service, 10 another monitored entity, and **1 the environment entity**. Attribution tracked the entities available on the source records. An event attributed to the environment, or to nothing, has no root cause to point at and nothing to route on.
 
-**Extraction reads the record; it cannot resolve an entity that is not on it.** A log OneAgent collected from a monitored process carries `dt.entity.host` and `dt.entity.process_group_instance`, and on Kubernetes gains `dt.entity.cloud_application` from entity detection after the Processing stage — in time for the Alerts (formerly Davis) stage. A log pushed through the generic ingest API or forwarded by a third-party shipper frequently arrives with none of that, and no extraction rule can conjure it. Enrichment is therefore a **prerequisite** of event extraction, not a nice-to-have alongside it.
+**Extraction reads the record; it cannot resolve an entity that is not on it.** A log OneAgent collected from a monitored process carries `dt.entity.host` and `dt.entity.process_group_instance`, and on Kubernetes gains `dt.entity.cloud_application` from entity detection after the Processing stage — in time for the Alerts (formerly Davis) stage. A log pushed through the generic ingest API or forwarded by a third-party shipper frequently arrives with none of that, and no extraction rule can conjure it. Enrich the source stream first: without an entity on the record, the event can still open a problem, but one with nothing to correlate or route on.
 
 Check the source stream before you configure the extraction, not after:
 
@@ -307,7 +311,7 @@ Once extraction is live, confirm the events actually carry a key: AIOPS-02 §8 r
 
 **Business events are a different case entirely** — the next section. They never open problems, so none of this applies to them.
 
-> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — "make sure to set the `dt.smartscape_source.id` field to an existing Smartscape entity ID"; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Extracts fields into a new record and sends it to an event table."*; [Events API v2 - POST an event (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — *"If not set, the event is associated with the environment"* (scoped to `entitySelector` on that API). **Derived:** treating source-record enrichment as a prerequisite of event extraction follows from the correlation requirement plus the fact that an extraction rule can only read fields present on the record.</sub>
+> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — "make sure to set the `dt.smartscape_source.id` field to an existing Smartscape entity ID"; [Processing in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Extracts fields into a new record and sends it to an event table."*; [Events API v2 - POST an event (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — *"If not set, the event is associated with the environment"* (scoped to `entitySelector` on that API). **Derived:** enriching source records before extracting events follows from the correlation requirement plus the fact that an extraction rule can only read fields present on the record.</sub>
 
 ---
 
@@ -483,7 +487,7 @@ Matching: isNotNull(path)
 ```text
 Event name: Transaction failed for order {order_id}
 Event description: Transaction failed for order {order_id}: {error_reason}
-Event properties: event.type = ERROR_EVENT
+Event properties: event.type = ERROR_EVENT, dt.smartscape_source.id = {dt.source_entity}
 Matching: status == "ERROR" AND matchesPhrase(content, "Transaction failed")
 ```
 

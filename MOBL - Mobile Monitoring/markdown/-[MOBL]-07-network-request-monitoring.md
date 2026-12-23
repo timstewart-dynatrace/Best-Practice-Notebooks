@@ -1,6 +1,6 @@
 # MOBL-07: Network Request Monitoring
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 7 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -23,7 +23,7 @@ This notebook explains how Dynatrace captures network requests across platforms,
 3. [Request Timing Breakdown](#request-timing-breakdown)
 4. [Frontend-to-Backend Correlation](#frontend-backend-correlation)
 5. [Querying Network Requests](#querying-network-requests)
-6. [Slow & Failed Requests](#slow-failed-requests)
+6. [Request Volume & Failures](#slow-failed-requests)
 7. [Performance Optimization Tips](#performance-optimization)
 
 ---
@@ -50,13 +50,19 @@ The Dynatrace Mobile SDK automatically intercepts HTTP(S) requests made through 
 |----------|-------------|---------------|
 | iOS | URLSession | Yes |
 | iOS | Alamofire (URLSession-based) | Yes |
-| Android | OkHttp | Yes |
+| Android | OkHttp 3, 4 and 5 | Yes |
 | Android | HttpURLConnection | Yes |
 | Flutter | Dart `http` package via `Dynatrace().createHttpClient()` | Yes (wrapper client) |
-| Flutter | `dart:io HttpClient`, gRPC, custom stacks | No -- manual web request monitoring |
+| Flutter | Dio, with the `dynatrace_flutter_plugin_dio` plugin added | Yes (separate plugin) |
+| Flutter | A raw `dart:io HttpClient` that isn't wrapped with `Dynatrace().createHttpClient(client: IOClient())`, gRPC, custom stacks | No -- manual web request monitoring |
 | React Native | Fetch API, XMLHttpRequest | Yes |
 
 > **Note:** Third-party libraries that use non-standard HTTP stacks (e.g., custom socket implementations) may require manual instrumentation. Check the Dynatrace documentation for your specific SDK version.
+
+> <sub>**Sources:**</sub>
+> - <sub>[Web request performance monitoring — iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/06-web-request-performance) — *"automatically instruments web requests made using Apple's `URLSession` API and stores them as events in Grail"*</sub>
+> - <sub>[Web request performance monitoring — Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/06-web-request-performance) — *"automatically captures all web requests made via `HttpUrlConnection` or `OkHttp`"*; the supported OkHttp versions are 3, 4 and 5</sub>
+> - <sub>[Web request performance — Flutter (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/flutter/06-web-request-performance) — *"a wrapper for Dart's http package that automatically instruments all requests"*, *"For applications using the Dio HTTP client, Dynatrace provides a separate plugin for automatic instrumentation."*</sub>
 
 ### Data Captured Per Request
 
@@ -237,7 +243,7 @@ fetch user.events, from:-2h
 
 <a id="slow-failed-requests"></a>
 
-## 6. Slow & Failed Requests
+## 6. Request Volume & Failures
 
 Monitoring network request performance over time helps you detect regressions, correlate with deployments, and identify patterns. The following queries create time-series visualizations for request volume and error rates.
 
@@ -326,7 +332,7 @@ In this notebook, we covered:
 - **Request timing** — the phases of an HTTP request as a diagnostic framework, and what a mobile request event actually records
 - **Frontend-to-backend correlation** via the `x-dynatrace` header and, from OneAgent for Mobile 8.333, W3C trace context
 - **DQL queries** on `user.events` to retrieve, aggregate, and visualize mobile network request data
-- **Slow and failed request analysis** using status code grouping and time-series trends
+- **Request volume and failure analysis** using status code grouping and time-series trends
 - **Performance optimization tips** covering payload reduction, round-trip minimization, CDN usage, and adaptive behavior
 
 Network requests are the most tangible touchpoint between your mobile app and your backend infrastructure. Monitoring them effectively ensures you can detect, diagnose, and resolve performance issues before they impact your users.

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-01: Mobile Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 1 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook introduces Dynatrace mobile Real User Monitoring (RUM) -- the architecture, supported platforms, mobile entity types, and how beacon data flows from device to Grail. Whether you're a mobile developer instrumenting an app or an SRE analyzing mobile performance, this is your starting point.</p>
@@ -240,7 +240,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-337">What's new in OneAgent for Mobile 8.337 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-345">What's new in OneAgent for Mobile 8.345 (DT docs)</a> — <em>&quot;Fixed an issue where user actions would not properly detect navigations and web requests for linking.&quot;</em></sub></p>
 </blockquote>
-<h3>OneAgent for Mobile 8.347 – 8.351 (August – November 2026)</h3>
+<h3>OneAgent for Mobile 8.347 – 8.353 (August – December 2026)</h3>
 <table>
 <thead>
 <tr>
@@ -270,11 +270,26 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td><strong>New session rules</strong> for RUM on Latest Dynatrace (below); Jetpack Compose 1.12 support; <strong>breaking:</strong> Kotlin Gradle plugin 2.2 minimum</td>
 <td>Session counts and per-session ratios change for apps on 8.351 (below); Kotlin upgrade before adopting (MOBL-03 Prerequisites)</td>
 </tr>
+<tr>
+<td><strong>8.353</strong> (rollout from 12/15/2026)</td>
+<td>Hybrid apps (Cordova, Ionic, Capacitor, native apps with a WebView) on RUM on Grail, together with RUM JavaScript 1.353.2</td>
+<td>Verify that both versions have reached your app and tenant before relying on it (MOBL-04 §6)</td>
+</tr>
+<tr>
+<td><strong>8.353</strong></td>
+<td><strong>Screen vitals</strong>: how long each screen takes to appear and finish loading, and slow or frozen frames, for Android, iOS, React Native and Flutter</td>
+<td>New <code>mobile_vitals.*</code> fields on view summary events, and built-in metrics</td>
+</tr>
+<tr>
+<td><strong>8.353</strong></td>
+<td>Gradle 9.9.0 and Android Gradle Plugin 9.5.0 support; on iOS, taps on <code>UIButton</code>s that use a <code>UIAction</code> handler are now reported</td>
+<td>Tap and action counts can rise on iOS apps that use <code>UIAction</code> handlers (MOBL-05 §2)</td>
+</tr>
 </tbody>
 </table>
 <p><strong>The 8.351 session rules.</strong> Verbatim: <em>&quot;For RUM on the latest Dynatrace, OneAgent for Mobile uses new rules to start and end user sessions, so that only user actions and navigations keep a session active, and a session ends after 30 minutes of inactivity; if it's still active after 8 hours, a new session starts. There's no event limit per session anymore, and each event is assigned to the session that was active when the event started.&quot;</em> Session counts, session duration, actions per session, crash-free-session rates and bounce rate are all computed over sessions, so expect them to shift as users move to app builds on 8.351. Compare app versions before and after the agent upgrade rather than reading the change as user behaviour, and re-baseline session-based alerts. Older app builds keep the old rules until users update.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347">What's new in OneAgent for Mobile 8.347 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-349">What's new in OneAgent for Mobile 8.349 (DT docs)</a> — <em>&quot;R8 full mode is enabled automatically with Android Gradle Plugin 9.0 or higher.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — the session rules quoted above, all re-read 11/11/2026. <strong>Derived:</strong> the list of affected session metrics follows from the new start and end rules.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347">What's new in OneAgent for Mobile 8.347 (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-349">What's new in OneAgent for Mobile 8.349 (DT docs)</a> — <em>&quot;R8 full mode is enabled automatically with Android Gradle Plugin 9.0 or higher.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351">What's new in OneAgent for Mobile 8.351 (DT docs)</a> — the session rules quoted above, all re-read 11/11/2026, <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353">What's new in OneAgent for Mobile 8.353 (DT docs)</a> — <em>&quot;OneAgent for Mobile now measures how long each screen takes to appear and finish loading, and how many of its frames render slowly or freeze.&quot;</em>, <em>&quot;UIButtons with UIActions as handlers now correctly report User Actions and User Interactions.&quot;</em>, read 12/23/2026. <strong>Derived:</strong> the list of affected session metrics follows from the new start and end rules.</sub></p>
 </blockquote>
 <hr />
 <h2>Table of Contents</h2>
@@ -427,7 +442,7 @@ For environments where SVG doesn't render
 <td>Navigation, Fetch/XHR</td>
 </tr>
 <tr>
-<td>Cordova</td>
+<td>Cordova, Ionic, Capacitor</td>
 <td>@dynatrace/cordova-plugin</td>
 <td>JavaScript</td>
 <td>WebView-based</td>
@@ -699,7 +714,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <p><strong>Define custom actions (optional)</strong> -- Use the SDK API to report custom user actions and business events that are specific to your app's workflow.</p>
 </li>
 <li>
-<p><strong>Create dashboards and alerts</strong> -- Build dashboards for crash rate, app launch time, and network errors. For alerting, use <strong>Davis anomaly detectors</strong> for detection and <strong>Workflows</strong> for notification routing, rather than classic alerting profiles. The <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-best-practices/stage-09-team-based-global-alerting">upgrade guide (DT docs)</a> says: <em>&quot;For each classic alerting profile, translate the filter logic (management zone filters, severity thresholds, and tag-based rules) into equivalent workflow trigger conditions.&quot;</em> See ALERT-01 for the target architecture and MOBL-11 §5 for a mobile crash-rate detector.</p>
+<p><strong>Create dashboards and alerts</strong> -- Build dashboards for crash rate, app launch time, and network errors. For alerting, use <strong>custom alerts</strong> (Settings, SaaS 1.344+) for detection and <strong>Workflows</strong> for notification routing, rather than classic alerting profiles. The <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-best-practices/stage-09-team-based-global-alerting">upgrade guide (DT docs)</a> says: <em>&quot;For each classic alerting profile, translate the filter logic (management zone filters, severity thresholds, and tag-based rules) into equivalent workflow trigger conditions.&quot;</em> See ALERT-01 for the target architecture and MOBL-11 §5 for a mobile crash-rate alert.</p>
 </li>
 </ol>
 <blockquote>

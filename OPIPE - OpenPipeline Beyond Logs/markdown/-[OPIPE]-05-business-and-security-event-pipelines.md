@@ -1,6 +1,6 @@
 # OPIPE-05: Business & Security Event Pipelines
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 5 of 7 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Processing Business Transactions and Security Events at Ingestion
 
@@ -245,7 +245,7 @@ Extract operational KPIs from both business and security events for dashboards a
 ```dql
 // Security event trend over 7 days
 fetch security.events, from:-7d
-| makeTimeseries event_count = count(), by:{event.type}, interval:24h
+| makeTimeseries event_count = count(default: 0), by:{event.type}, interval:24h
 ```
 
 ---

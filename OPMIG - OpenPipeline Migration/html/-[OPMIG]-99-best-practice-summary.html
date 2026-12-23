@@ -665,8 +665,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Recommended</td>
 </tr>
 <tr>
-<td>Combine DPL alternatives for performance</td>
-<td>One <code>replacePattern</code> with <code>('a'|'b'|'c')</code> instead of chained <code>replacePattern</code> calls — fewer passes per record (only when one replacement text fits all)</td>
+<td>Split complex DQL processors</td>
+<td>Several processors with narrow matching conditions, not one large one; keep groups of DPL alternatives small. OpenPipeline turns off DQL processors that are too complex</td>
 <td>Recommended</td>
 </tr>
 <tr>
@@ -686,6 +686,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage">Processing stage in OpenPipeline (DT docs)</a> — <em>&quot;split complex logic across multiple processors with narrow definitions rather than combining it into one&quot;</em>, <em>&quot;OpenPipeline automatically disables DQL processors that are too complex.&quot;</em></sub></p>
+</blockquote>
 <p><a id="data-limits-constraints"></a></p>
 <h2>10. Data Limits &amp; Constraints</h2>
 <table>

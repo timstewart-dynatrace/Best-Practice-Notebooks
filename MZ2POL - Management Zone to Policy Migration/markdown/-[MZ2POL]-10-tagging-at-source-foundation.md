@@ -1,6 +1,6 @@
 # MZ2POL-10: Tagging at Source — The Foundation Under Every MZ Replacement
 
-> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/22/2026
+> **Series:** MZ2POL — Management Zone Migration: Segments, Policies, Workflows | **Notebook:** 11 of 17 | **Created:** October 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -140,12 +140,12 @@ The last row is the one MZ migrations trip over. A Kubernetes label or an AWS ta
 
 In conversation, "Grail tags" usually means primary Grail tags. Two details keep the term honest:
 
-- **You own the keys.** *"The full tag key (for example, primary_tags.team ) is never defined in the semantic dictionary; only the primary_tags.* namespace is reserved."* There is no fixed list to pick from — which is why §4 makes the key and value vocabulary a design decision.
+- **You own the keys.** *"The full tag key (for example, primary_tags.team ) is never defined in the semantic dictionary; only the primary_tags.\* namespace is reserved."* There is no fixed list to pick from — which is why §4 makes the key and value vocabulary a design decision.
 - **The dictionary marks the namespace as `experimental`.** On the validation tenant (10/13/2026), the only `primary_tags` entry was `primary_tags.__key__`, `experimental`, with no tags. The Dynatrace docs describe primary tags as the current model; the stability label is worth checking on your own tenant before you build automation on assumptions about it.
 
 FAQ-26 §2 has the full table, including signal-local fields and ownership tags, and FAQ-02 §2 covers taxonomy and naming.
 
-> <sub>**Sources:** [Plan your tagging strategy (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-strategy) — *"They don't follow data into the telemetry pipeline, so you can't use them to route data, assign Grail buckets, allocate cost, or enforce access control on logs, metrics, spans, or events."*, [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags) — *"Primary Grail tags are customer-defined and follow the primary_tags.* prefix convention."* **Dictionary:** `primary_tags.__key__` (`experimental`, no tags), `dt.security_context` (`stable`, tagged `permission`), `dt.host_group.id` (`stable`, tagged `permission`, `primary-field`), read 10/13/2026.</sub>
+> <sub>**Sources:** [Plan your tagging strategy (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-strategy) — *"They don't follow data into the telemetry pipeline, so you can't use them to route data, assign Grail buckets, allocate cost, or enforce access control on logs, metrics, spans, or events."*, [Primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/primary-tags) — *"Primary Grail tags are customer-defined and follow the primary_tags.\* prefix convention."* **Dictionary:** `primary_tags.__key__` (`experimental`, no tags), `dt.security_context` (`stable`, tagged `permission`), `dt.host_group.id` (`stable`, tagged `permission`, `primary-field`), read 10/13/2026.</sub>
 
 <a id="one-value-every-job"></a>
 ## 4. One Value, Every Job
@@ -169,7 +169,7 @@ For environments where SVG doesn't render
 
 IAM policy conditions use fields that the semantic dictionary marks with the `permission` tag. On the validation tenant (10/13/2026) that tag is on `dt.security_context` and on built-in fields such as `dt.host_group.id`, and **not** on the `primary_tags` namespace. So `primary_tags.team = "payments"` filters and routes well but cannot be written as a security boundary.
 
-> **A page that reads differently.** The OpenPipeline primary-tag-rule page ends with *"Use the resulting primary_tags.* fields for routing decisions and further processing, such as bucket assignment or access control policies."* Read "access control" there as *through* a bucket or a derived `dt.security_context`. The IAM policy reference lists the record-level conditions for each Grail permission — `storage:dt.security_context`, `storage:dt.host_group.id`, `storage:k8s.namespace.name` and others — and none of them is a `primary_tags` field. The dictionary carries no `permission` tag on it either. Until that changes, route access through `dt.security_context`.
+> **A page that reads differently.** The OpenPipeline primary-tag-rule page ends with *"Use the resulting primary_tags.\* fields for routing decisions and further processing, such as bucket assignment or access control policies."* Read "access control" there as *through* a bucket or a derived `dt.security_context`. The IAM policy reference lists the record-level conditions for each Grail permission — `storage:dt.security_context`, `storage:dt.host_group.id`, `storage:k8s.namespace.name` and others — and none of them is a `primary_tags` field. The dictionary carries no `permission` tag on it either. Until that changes, route access through `dt.security_context`.
 
 You may not need the security context at all. Dynatrace notes: *"If your organization can rely on deployment-level primary Grail fields such as k8s.namespace.name or dt.host_group.id for access control, you may not need dt.security_context at all."* If your MZ estate already maps one team to one host group or namespace, the boundary can use that field directly (MZ2POL-04).
 
@@ -187,7 +187,7 @@ A zone was one value; a tag key is a whole dimension, and every value under it b
 
 > <sub>**Sources:**</sub>
 > - <sub>[Configure security context (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-security-context) — *"If your organization can rely on deployment-level primary Grail fields such as k8s.namespace.name or dt.host_group.id for access control, you may not need dt.security_context at all."*</sub>
-> - <sub>[Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/primary-grail-tags) — *"Use the resulting primary_tags.* fields for routing decisions and further processing, such as bucket assignment or access control policies."*</sub>
+> - <sub>[Set primary Grail tag rules in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/primary-grail-tags) — *"Use the resulting primary_tags.\* fields for routing decisions and further processing, such as bucket assignment or access control policies."*</sub>
 > - <sub>[IAM policy reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — `storage:logs:read` conditions include *"storage:dt.security_context - Custom field for security context."*; no `primary_tags` condition is listed.</sub>
 > - <sub>[Plan your tagging strategy (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-strategy) — *"Environment, region, and security classification benefit from an enforced allowlist"*</sub>
 > - <sub>**Dictionary:** `dt.security_context` (`stable`, tagged `permission`), `primary_tags.__key__` (`experimental`, no `permission` tag), read 10/13/2026. **Derived:** "write both in the same step" follows from the permission tagging.</sub>
@@ -261,7 +261,7 @@ The line that matters is between steps 4 and 5. A step-4 tag rule can pick a pip
 
 ### Step 4 overwrites by default
 
-An OpenPipeline primary Grail tag rule is the right tool for normalizing a key that arrives under different names — `aws.tags.team`, `azure.tags.team`, a Kubernetes label — into one `primary_tags.team`. But *"Existing primary_tags.* values are overwritten by default."* A broad rule added as a "backstop" will silently replace values that were set correctly at the source. Use the documented guard — a matching condition of `isNull(primary_tags.<key>)` — unless overwriting is what you intend.
+An OpenPipeline primary Grail tag rule is the right tool for normalizing a key that arrives under different names — `aws.tags.team`, `azure.tags.team`, a Kubernetes label — into one `primary_tags.team`. But *"Existing primary_tags.\* values are overwritten by default."* A broad rule added as a "backstop" will silently replace values that were set correctly at the source. Use the documented guard — a matching condition of `isNull(primary_tags.<key>)` — unless overwriting is what you intend.
 
 > <sub>**Sources:**</sub>
 > - <sub>[Best practices for enriching primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/best-practices/administer/tags-best-practices) — *"OpenPipeline primary Grail tag rules derive or assign primary Grail tags from existing signal fields before pipeline routing."* and *"Routing selects the custom pipeline before its processors run, so tags derived by processors in that selected pipeline can't influence that route."*</sub>
@@ -296,13 +296,13 @@ Classic propagation was explicit. An auto-tag *"defined on a process group is pr
 | `serviceToHostPropagation` | Services → their hosts | Built in: the host's own tag |
 | `serviceToPGPropagation` | Services → their process groups | Built in: process-level `DT_TAGS` or the host tag |
 | `pgToHostPropagation` | Process groups → their hosts | Built in — set the value at host level |
-| `pgToServicePropagation` | Process groups → services they provide | Built in: *"a primary_tags.* attribute set via DT_TAGS propagates to all signals from that process and its associated services"* |
+| `pgToServicePropagation` | Process groups → services they provide | Built in: *"a primary_tags.\* attribute set via DT_TAGS propagates to all signals from that process and its associated services"* |
 | `hostToPGPropagation` | Hosts → processes on them | Built in: host enrichment is inherited by processes, containers, disks and network interfaces |
 | `customDeviceGroupToCustomDevicePropagation` | Custom device groups → devices | Set on the producer (extension configuration, API ingest) — see FAQ-26 §5.5 and §5.8 |
 | `azureToServicePropagation` | Azure entities → services | Built-in cloud fields plus central cloud enrichment |
 | `azureToPGPropagation` | Azure entities → connected process groups | Same |
 
-The Grail model has no flags. Dynatrace: *"With primary Grail tags, propagation is built in. A primary_tags.* attribute defined at the host level is automatically present in logs, metrics, spans, and events on all relevant Smartscape nodes, and in any Davis events and problems they trigger."*
+The Grail model has no flags. Dynatrace: *"With primary Grail tags, propagation is built in. A primary_tags.\* attribute defined at the host level is automatically present in logs, metrics, spans, and events on all relevant Smartscape nodes, and in any Davis events and problems they trigger."*
 
 ![Propagation: rule flags vs built in](images/10-propagation-flags-vs-built-in.png)
 
@@ -363,12 +363,12 @@ For environments where SVG doesn't render
 | **No match, no tag** | For DPL extraction: *"If the pattern doesn't match, no tag is applied. There is no partial output."* | Hosts outside the naming convention silently fall out of every segment built on the extracted tag |
 | **Version floors** | 1.333+ for enrichment; 1.337+ per the metadata best-practice page for `primary_tags.*` and `dt.security_context`; 1.343+ for central rules | An older OneAgent ignores the rule and its data stays untagged |
 
-**Rule and key limits (SaaS 1.352, staged rollout from 12/01/2026).** These limit the central rules themselves, not the data. [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352): *"Cloud type rules (AWS tag, Azure tag, GCP label/tag) are limited to 20 rules in total. Kubernetes, Host/Process property, and custom rules are limited to 50 rules each. The number of unique primary_tags.* target keys per scope is limited to 20."* In `primary_tags.*` keys, *"underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* Size a one-for-one auto-tag conversion against these limits, and verify that 1.352 has reached your tenant before you rely on them.
+**Rule and key limits (SaaS 1.352, staged rollout from 12/01/2026).** These limit the central rules themselves, not the data. [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352): *"Cloud type rules (AWS tag, Azure tag, GCP label/tag) are limited to 20 rules in total. Kubernetes, Host/Process property, and custom rules are limited to 50 rules each. The number of unique primary_tags.\* target keys per scope is limited to 20."* In `primary_tags.*` keys, *"underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* Size a one-for-one auto-tag conversion against these limits, and verify that 1.352 has reached your tenant before you rely on them.
 
 [SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353), rollout planned from 12/14/2026, changes the cloud-rule limit: *"up to 30 cloud rules may be created per scope and cloud type (previous limit: 20 rules across all cloud types)"*, and *"up to 20 rules per scope and cloud type may have a Cloud Tag target"*. *"The Ingest Enrichment Configuration now allows up to 100 rules to be created per scope. Per-category limits remain unchanged."* Until 1.353 reaches your tenant, the 1.352 limits above apply. Verify which version your tenant runs before you size against either set.
 
 > <sub>**Sources:**</sub>
-> - <sub>[Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-02-post-ingest-enrichment/metadata-enrichment) — *"Enrichment applies only to signals ingested after the configuration is active."*, *"Plan your Primary Grail Tag schema before installing OneAgent or Dynatrace Operator."* and *"OneAgent version 1.337 or later is required for primary_tags.* and dt.security_context enrichment."*</sub>
+> - <sub>[Best practices for metadata enrichment (DT docs)](https://docs.dynatrace.com/classic/best-practices/upgrade-best-practices/stage-02-post-ingest-enrichment/metadata-enrichment) — *"Enrichment applies only to signals ingested after the configuration is active."*, *"Plan your Primary Grail Tag schema before installing OneAgent or Dynatrace Operator."* and *"OneAgent version 1.337 or later is required for primary_tags.\* and dt.security_context enrichment."*</sub>
 > - <sub>[Enrich OneAgent telemetry with primary Grail fields and tags (DT docs)](https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent) — *"Up to 20 primary tags per host or process; excess tags are silently dropped without a warning."*, *"A newly enriched primary tag key can take up to 24 hours to appear in the filter dropdowns of Dynatrace apps."* and *"Primary Grail field and tag enrichment requires OneAgent version 1.333+."*</sub>
 
 <a id="auditing"></a>

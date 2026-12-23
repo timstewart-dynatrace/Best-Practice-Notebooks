@@ -1,6 +1,6 @@
 # ONBRD-04: Cloud & SaaS Integrations
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Extending Visibility Beyond OneAgent
 While OneAgent provides deep application and infrastructure monitoring, many organizations need visibility into cloud services and SaaS platforms that can't run an agent. This notebook covers how to integrate AWS, Azure, GCP, and third-party SaaS tools into Dynatrace.
@@ -274,7 +274,7 @@ Each extension defines its own monitoring-configuration schema — the endpoint,
 
 `scope` sets where the configuration runs (the example above is a host, as in the API reference); remote extensions run from the ActiveGate group you select. The API needs `extensions:configurations:write` (platform token) or `extensionConfigurations.write` (classic access token).
 
-> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions) — *"Run extensions locally on the monitored host to collect data from local data sources with the Extension Execution Controller."*, [Extensions 2.0 API - POST a monitoring configuration (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/extensions-2-0/extensions-extension-name-monitoring-configurations-post) — *"Platform Token / OAuth: Required scope: extensions:configurations:write"*</sub>
+> <sub>**Sources:** [Extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions) — *"Run extensions locally on the monitored host to collect data from local data sources with the EEC."*, [Extensions 2.0 API - POST a monitoring configuration (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/extensions-2-0/extensions-extension-name-monitoring-configurations-post) — *"Platform Token / OAuth: Required scope: extensions:configurations:write"*</sub>
 
 ### Creating Custom Extensions
 

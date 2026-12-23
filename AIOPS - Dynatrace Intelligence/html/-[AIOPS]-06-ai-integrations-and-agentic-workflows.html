@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>AIOPS-06: AI Integrations and Agentic Workflows</h1>
 <blockquote>
-<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> AIOPS — Dynatrace Intelligence | <strong>Notebook:</strong> 6 of 8 | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Dynatrace Intelligence is not a closed system. The same AI capabilities are available via Workflow tasks (for in-platform automation) and via the Dynatrace MCP server (for external IDEs, CLI agents, and bring-your-own AI orchestration).</p>
@@ -235,8 +235,8 @@ For environments where SVG doesn't render
 <h4>Where it surfaces</h4>
 <p><strong>SaaS 1.344 (rollout from 07/29/2026)</strong> added two dedicated surfaces: a <strong>Smartscape view</strong> for GenAI topology, and a standalone <strong>Evaluations</strong> screen for prompt evaluations. On a tenant still below 1.344, prompt evaluations surface inside the general app views — the underlying span data is identical either way.</p>
 <blockquote>
-<p><strong><code>dt-evals</code> and the Evaluations tab are being retired (AI Observability docs, updated 10/30/2026).</strong> <em>&quot;dt-evals and the Evaluations tab in the AI Observability app are being retired.&quot;</em> Evaluation results already written to Dynatrace remain available as business events (<code>event.type == &quot;gen_ai.evaluation.result&quot;</code>) for as long as your bucket retention keeps them. To run and analyze new evaluations, the page points to <strong>Arize AX</strong>.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai">AI Observability (DT docs)</a> — <em>&quot;dt-evals and the Evaluations tab in the AI Observability app are being retired.&quot;</em>; <em>&quot;To run and analyze evaluations of your LLM applications and agents, use Arize AX&quot;</em> (read 11/11/2026)</sub></p>
+<p><strong><code>dt-evals</code> and the Evaluations tab are being retired. Move to Arize AX before January 31, 2027.</strong> <em>&quot;dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027.&quot;</em> Evaluation results already written to Dynatrace remain available as business events (<code>event.type == &quot;gen_ai.evaluation.result&quot;</code>) for as long as your bucket retention keeps them. To move your evaluations, follow <a href="https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax">Evaluate AI applications with Arize AX (DT docs)</a>.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai">AI Observability (DT docs)</a> — <em>&quot;dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027.&quot;</em>; <em>&quot;Arize AX, from Arize, a Dynatrace company, is where you evaluate the quality of your LLM applications and agents.&quot;</em> (page updated 12/14/2026, read 12/23/2026)</sub></p>
 </blockquote>
 <h4>The conversation-reconstruction problem</h4>
 <p>Each turn of a conversational GenAI application is a <strong>separate HTTP request with its own trace ID</strong>. Traces are therefore per-turn by construction, and nothing in the default span data stitches turn 1 to turn 7. End-to-end session analysis — cost per conversation, where a multi-turn agent went wrong, which sessions got a bad answer — needs a <strong>shared identifier carried across turns</strong>.</p>

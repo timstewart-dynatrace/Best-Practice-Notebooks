@@ -1,12 +1,12 @@
 # NR2DT-09: Step 9 — Cutover, Rollback & Decommission
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 9 of 10 | **Created:** April 2026 | **Last Updated:** 12/11/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 9 of 10 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
 **Goal of this step:** complete the cutover from NR to DT. Halt NR ingest, archive NR artifacts, and confirm DT is the sole source of truth. Rollback plan stays valid for 30+ days.
 
-Procedural — see **NRLC-08** (rollback manifest mechanics) and **NRLC-09** (toolchain reference) for depth.
+Procedural — see **NRLC-08** (validation, diff and rollback) and **NRLC-09** (end-to-end runbook and configuration-as-code reference) for depth.
 
 ---
 
@@ -26,7 +26,7 @@ Procedural — see **NRLC-08** (rollback manifest mechanics) and **NRLC-09** (to
 | **Audience** | Migration lead + assigned engineer for this step |
 | **Completed** | NR2DT-08 — Validate |
 | **Format** | Procedural step — use as a runbook; defer to NRLC for depth |
-| **NRLC deep dives** | NRLC-08 (rollback), NRLC-09 (toolchain) |
+| **NRLC deep dives** | NRLC-08 (rollback), NRLC-09 (runbook and configuration as code) |
 
 <a id="cutover"></a>
 ## 1. Cutover Sequence
@@ -59,50 +59,50 @@ New Relic has no on/off switch for a policy itself: *"You can't disable a policy
 | 4 | SLOs — switch SLA dashboard data source |
 | 5 | Logs — halt NR ingest per source |
 
-Rollback: `migrate.py migrate --rollback <manifest>` deletes every entry in the manifest — run with `--dry-run` first; partial rollback = a filtered copy of the manifest.
+Rollback: Terraform — remove the component from the code, then plan and apply. Monaco — generate a delete file, review it, then delete. By hand — delete by ID from the deployment log.
 
-Rollback manifests retained ≥ 30 days post-cutover.
+Deployment log and code retained ≥ 30 days post-cutover.
 For environments where SVG doesn't render
 -->
 
 <a id="rollback"></a>
 ## 2. Rollback Plan
 
-Every full `migrate` run (not `--export-only` or `--import-only`) writes `rollback-manifest.json` into its `--output` directory: a full run lists the entities it created, and a `--dry-run` preview writes it with no entries, replacing any manifest already there. `--export-only` and `--import-only` runs write no manifest. Retain each manifest for **at least 30 days** post-cutover.
+Rollback means deleting what the migration created, one component at a time. It relies on two records: the code (Terraform or Monaco) for objects deployed as code, and `created-objects.csv` (NR2DT-05) for everything else. Retain both for **at least 30 days** post-cutover.
 
-### Rollback command
+### Objects managed with Terraform
 
-```bash
-# Always preview first: lists the targets, deletes nothing
-python3 migrate.py migrate --rollback ./run-dashboards/rollback-manifest.json --dry-run
-
-# Execute (asks for confirmation)
-python3 migrate.py migrate --rollback ./run-dashboards/rollback-manifest.json
-```
-
-The rollback:
-
-1. Reads the manifest of created entities
-2. Lists the targets and asks for confirmation
-3. Calls DELETE on each via the DT API
-4. Prints each failure and an `ok` / `failed` total
-
-**`--rollback` deletes every entry in the manifest.** There is no per-component filter: `--components` is ignored on this path, so `--rollback <manifest> --components dashboards` also deletes every alert, SLO and workflow that run created. For a **partial rollback**, write a filtered copy of the manifest (`{"entries": [...]}`) that keeps only the entries whose `entity_type` you want removed, dry-run it, then roll back from the copy:
+Remove the component's resource blocks from the configuration, then plan and apply. The plan lists what will be deleted before anything happens:
 
 ```bash
-jq '{entries: [.entries[] | select(.entity_type == "anomaly_detector")]}' \
-  ./run-alerts/rollback-manifest.json > rollback-detectors-only.json
-python3 migrate.py migrate --rollback rollback-detectors-only.json --dry-run
+terraform plan -out=rollback.tfplan   # read the list of objects to destroy
+terraform apply rollback.tfplan
 ```
+
+Do not use `terraform destroy` for a partial rollback: it removes everything the configuration created, including the Wave 0 buckets and IAM groups.
+
+### Objects managed with Monaco
+
+1. Run `monaco generate deletefile` with `--project <name>`. It writes `delete.yaml`, and it covers all projects in the manifest unless you name one, so keep each component in its own project.
+2. Review `delete.yaml`: every entry in it will be deleted.
+3. Delete, and name the environment. Without `--environment` or `--group`, Monaco deletes from every environment in the manifest:
+
+```bash
+monaco delete --manifest manifest.yaml --file delete.yaml --environment <name>
+```
+
+### Objects created by hand
+
+Filter `created-objects.csv` by component, open each object by ID, and delete it. Mark the row as removed.
 
 **What rollback DOES NOT undo:**
 
 - Data already ingested into Grail (configuration-only rollback)
 - NR-side changes (NR dashboards stay disabled even after rollback)
-- Manual edits to migrated entities (only deletes what the manifest records)
-- Anything created by an `--import-only` run, or by hand (no manifest entry)
+- Manual edits to migrated entities (the edits are lost with the object)
+- Anything created outside the code and missing from the deployment log
 
-> <sub>**Sources:** [migrate.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py), [migration/state.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/state.py), read 10/05/2026.</sub>
+> <sub>**Sources:** [Terraform CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/terraform-cli-commands) — *"Destroys the previously created infrastructure."*, [Monaco CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas) — *"If not specified, all projects in the manifest are used."* and *"If neither --group nor --environment is present, all environments are used."*, read 12/23/2026.</sub>
 
 If you need a full rebuild after rollback, treat it as a fresh migration starting from Step 4 (translation is still valid).
 
@@ -127,7 +127,7 @@ Final-stage cleanup. Sequenced for safety.
 **S9 — Migration Complete**
 
 - [ ] All components cut over to DT
-- [ ] Rollback manifests retained per retention policy (≥ 30 days)
+- [ ] Deployment log and configuration code retained per retention policy (≥ 30 days)
 - [ ] NR alert routing disabled
 - [ ] NR dashboards archived / set to read-only
 - [ ] NR ingest halted at all sources
@@ -138,4 +138,4 @@ Final-stage cleanup. Sequenced for safety.
 
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.*</sub>

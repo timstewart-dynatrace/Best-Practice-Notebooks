@@ -1,12 +1,12 @@
 # NRLC-03: Dashboard Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 3 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
-Dashboards are the highest-volume migration artifact and the most user-visible. This deep dive covers the structural differences between NR dashboards and DT documents, the conversion behavior of the `DashboardTransformer`, the widget-level translation pipeline, the gaps you should plan for (variables, dynamic content), and the validation pattern.
+Dashboards are the highest-volume migration artifact and the most user-visible. This deep dive covers the structural differences between NR dashboards and DT documents, how to rebuild a dashboard page by page, which visualization replaces each NR widget type, the parts with no direct equivalent (funnels, custom Nerdpack widgets, multi-page dashboards), and the validation pattern.
 
-**Phase 19 widget parity** — native honeycomb for heatmap, event-feed table with canonical sort + `eventFeedMode`, and dashboard permissions (public read / public read-write / private) land automatically via `migrate.py migrate --components dashboards`. Funnel tiles, variable queries and defaults, cascading-variable dependencies and saved filter sets do not: rebuild them by hand (§4, §6). **Phase 24** added `saved_filter_notebook_transformer` for NR Data Apps → DT `type=='notebook'` Documents (markdown + DQL cells).
+**Plan the manual work first.** Widget queries translate with a small set of patterns (see the embedded context below). The time goes into the rest: funnel widgets, variable queries and defaults, thresholds and colors, links between pages, and sharing settings all need a decision per dashboard (§3–§6).
 
 ---
 
@@ -14,12 +14,13 @@ Dashboards are the highest-volume migration artifact and the most user-visible. 
 
 1. [NR Dashboard Model](#nr-model)
 2. [DT Dashboard Model (Document API)](#dt-model)
-3. [DashboardTransformer Behavior](#transformer)
+3. [Rebuilding a Dashboard](#rebuild)
 4. [Widget-Level Translation](#widgets)
 5. [Multi-Page Dashboards](#multi-page)
 6. [Variables & Dynamic Content](#variables)
 7. [Layout Preservation](#layout)
 8. [Validation Strategy](#validation)
+9. [Runbook: Dashboard-Only Migration](#runbook-dashboards)
 
 ---
 
@@ -29,13 +30,14 @@ Dashboards are the highest-volume migration artifact and the most user-visible. 
 |-------------|----------|
 | **Audience** | Engineers migrating dashboards; UX reviewers comparing NR ↔ DT visualizations |
 | **Standalone** | This notebook is self-contained for dashboard migration. No required prerequisite reading. |
-| **Optional depth** | NRLC-02 (full NRQL→DQL compiler), NRLC-08 (validation reference), NRLC-09 (toolchain reference) |
-| **Tooling** | `Dynatrace-NewRelic` `DashboardTransformer` (Python, emits Gen3 documents) or `nrql-engine` `DashboardTransformer` (TypeScript, emits classic dashboard JSON) |
+| **Optional depth** | NRLC-02 (translating NRQL by hand), NRLC-08 (validation reference), NRLC-09 (end-to-end runbook, configuration as code) |
+| **NR access** | Read access to the source dashboards and their JSON |
+| **DT access** | Permission to create and share documents, and to read the Grail data the tiles query |
 
 <a id="translation-ctx"></a>
 ## Embedded Translation Context — Dashboard Query Patterns
 
-Every dashboard widget contains a query. These are the NRQL→DQL patterns that cover most dashboard widgets in practice — enough to migrate dashboards without consulting the full NRLC-02 compiler reference.
+Every dashboard widget contains a query. These are the NRQL→DQL patterns that cover most dashboard widgets in practice — enough to migrate dashboards without consulting the full NRLC-02 translation guide.
 
 ### Simple aggregation
 ```sql
@@ -50,7 +52,7 @@ fetch spans, from:-1h
 | summarize {count = count(), avg_dur = avg(duration)}, by:{host.name}
 ```
 
-Every `FROM Transaction` translation needs both filters: `isNotNull(endpoint.name)` keeps request root spans only (one per NR transaction — without it `fetch spans` also counts database, outbound and internal spans), and `dt.service.name` is the Dynatrace service name (`service.name` is the OpenTelemetry attribute and misses spans that do not carry it). See NRLC-02 §6.
+Every `FROM Transaction` translation needs both filters: `isNotNull(endpoint.name)` keeps request root spans only (one per NR transaction — without it `fetch spans` also counts database, outbound and internal spans), and `dt.service.name` is the Dynatrace service name (`service.name` is the OpenTelemetry attribute and misses spans that do not carry it). See NRLC-02.
 
 ### Time series widget
 ```sql
@@ -95,18 +97,18 @@ fetch spans, from:-1d
   ]
 ```
 
-### Translation Confidence
+### What to Check per Widget Pattern
 
-| Widget pattern | Confidence | Notes |
-|---------------|-----------|-------|
-| Simple count / average / sum | HIGH | Direct mapping |
-| Aggregation with FACET | HIGH | `by:{...}` syntax |
-| TIMESERIES with interval | HIGH | `makeTimeseries interval:Nm` |
-| Percentage / filter aggregation | HIGH | `countIf(condition)` |
-| COMPARE WITH | HIGH by score (one warning, −10, plus −5) | Verify time alignment after migration, whatever the score |
-| Subquery with `lookup` | MEDIUM | Check looked-up data exists |
-| `apdex()` widget | HIGH by score (one warning, −10) | Configure DT Apdex separately, whatever the score |
-| `funnel()` widget | HIGH by score (one warning, −10) | Manual reformulation, whatever the score |
+| Widget pattern | What to check after translating |
+|---------------|-------|
+| Simple count / average / sum | Same event scope: both request filters above are present |
+| Aggregation with FACET | `by:{...}` uses a field that is populated; carry an NRQL `LIMIT` over as `sort` plus `limit` |
+| TIMESERIES with interval | `makeTimeseries interval:Nm` matches the NR bucket size |
+| Percentage / filter aggregation | `countIf(condition)` over the full denominator |
+| COMPARE WITH | Both windows have the same length and the offset is right |
+| Subquery with `lookup` | The looked-up data exists in Grail |
+| `apdex()` widget | The threshold `T` is carried into the query; Apdex for the service or application is configured separately in Dynatrace |
+| `funnel()` widget | Rebuild by hand (§4) |
 
 <a id="nr-model"></a>
 ## 1. NR Dashboard Model
@@ -165,54 +167,67 @@ Critical structural differences from NR:
 | Widget identity | UUIDs in raw config | Tile IDs in `tiles` map |
 | Storage | Account-scoped | Document with sharing settings (private/shared/public) |
 
-<a id="transformer"></a>
-## 3. DashboardTransformer Behavior
+<a id="rebuild"></a>
+## 3. Rebuilding a Dashboard
 
-The Python transformer (`Dynatrace-NewRelic/transformers/dashboard_transformer.py`) runs this pipeline and emits Gen3 documents. nrql-engine's `src/transformers/dashboard.transformer.ts` emits classic dashboard JSON (`dashboardMetadata`, a `tiles[]` array with `bounds`) instead:
+Work through one NR page at a time. Each page becomes one Dynatrace dashboard:
 
-```
-NR Dashboard JSON
-      ↓
-  for each page:
-      ↓
-    [Convert page name → document name]
-      ↓
-    for each widget:
-        [Translate NRQL → DQL via NRQLCompiler]
-        [Map widget.visualization.id → DT visualization type]
-        [Convert layout (row/col) → (x, y, w, h)]
-        [Thresholds, colors and axis settings are not converted — set them by hand]
-      ↓
-  Emit one DT Document per page
-```
+1. **Name the document.** Use `<dashboard-name> - <page-name>` so pages with the same name in different dashboards don't collide. A single-page dashboard keeps its own name.
+2. **Record the origin.** Carry over the description, and add the source dashboard's name and GUID. You need them for the side-by-side check in §8.
+3. **Translate each widget's NRQL to DQL**, using the patterns above, and run the query before you put it in a tile.
+4. **Choose the visualization** from the table in §4.
+5. **Set thresholds, colors, axis labels and units by hand.** NR keeps them in the widget's `rawConfiguration`; Dynatrace keeps them in the tile's `visualizationSettings`, in a different structure.
+6. **Recreate the variables** (§6) and reference them in the tile queries.
+7. **Place the tiles** (§7).
+8. **Set sharing** to match the NR permission:
 
-**Output:** N documents per source dashboard (where N = number of NR pages). Each document has:
-- A name like `<dashboard-name> - <page-name>` (avoids name collisions); a single-page dashboard keeps its own name
-- The source dashboard's or page's description, or `Migrated from New Relic dashboard '<dashboard-name>'.` when it has none. The source GUID is not stored
+| NR permission | Dynatrace sharing |
+|---------------|-------------------|
+| `private` | Leave the document unshared |
+| `public_read_only` | Turn on **Visible to anyone in your environment (Read only)** |
+| `public_read_write` | No environment-wide edit switch: the "access for all" option is view-only. Give edit permission to a user group, or distribute an edit link |
+
+**Rebuild one dashboard in the app before you script anything.** Then open **Edit JSON** on it: that JSON is a working template for the rest, and you can upload a dashboard from a JSON file or manage it as code (§9).
+
+> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new), [Share documents (DT docs)](https://docs.dynatrace.com/latest/adopt/dynatrace-ui/share) — *"No write access: this is view-only sharing."*, [newrelic_one_dashboard (New Relic GitHub)](https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/one_dashboard.html.markdown). **Derived:** the permission table pairs the three NR `permissions` values with the documented sharing options.</sub>
 
 <a id="widgets"></a>
 ## 4. Widget-Level Translation
 
-| NR Widget Type | DT Visualization | Phase 19 Notes |
+| NR Widget Type | DT Visualization | Rebuild notes |
 |---------------|------------------|------|
-| `viz.line` | `lineChart` | direct |
-| `viz.area` | `areaChart` | direct |
-| `viz.bar` | `barChart` | direct |
-| `viz.pie` | `pieChart` | direct |
-| `viz.table` | `table` | direct |
-| `viz.billboard` | `singleValue` | direct |
-| `viz.heatmap` | **`honeycomb` (native)** | Phase 19 — upgraded from table fallback |
-| `viz.histogram` | `histogram` | direct |
-| `viz.markdown` | `markdown` | direct (no query) |
-| `viz.json` | `table` | |
-| `viz.event-feed` | **`table` with canonical timestamp sort + `eventFeedMode`** | Phase 19 — upgraded from table fallback |
-| `viz.funnel` | `barChart` placeholder (`funnelEmulation: true`) | The emitted DQL does not parse (quoted stage names, untranslated NRQL predicates, fixed `bizevents` source); rebuild each funnel by hand |
-| Custom Nerdpack widget | not portable | document in gap analysis / see the tool's [out-of-scope list (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/out-of-scope.md) |
+| `viz.line` | `lineChart` | Query returns a time series |
+| `viz.area` | `areaChart` | Query returns a time series |
+| `viz.bar` | `categoricalBarChart` | NR's bar widget compares facet values. In Dynatrace, `barChart` plots bars *over time*; use it for NR's stacked bar widget |
+| `viz.pie` | `pieChart` | `summarize … by:{category}` |
+| `viz.table` | `table` | |
+| `viz.billboard` | `singleValue` | Set the warning and critical colors as thresholds |
+| `viz.heatmap` | `heatmap` | Group by a `range()` bucket plus the facet. `honeycomb` fits better when each cell is one entity with one value |
+| `viz.histogram` | `histogram` | `summarize count(), by:{range(field, bucket)}` replaces NRQL `histogram()` |
+| `viz.markdown` | Markdown tile | A tile type, not a visualization; no query |
+| `viz.json` | `raw` | Shows the raw query result |
+| `viz.event-feed` | `table` | `sort timestamp desc` plus a `limit` (`start_time` on spans) |
+| `viz.funnel` | `categoricalBarChart` | No funnel visualization. See below |
+| Custom Nerdpack widget | not portable | Document it in the gap analysis and decide per widget: standard tile, code tile, or retire |
 
-Each translation preserves the title. Each tile gets fixed `visualizationSettings` for its visualization type (for a standard data tile, only `chartSettings.legend.hidden: false`).
+Histogram query, checked on the validation tenant (12/23/2026):
 
-New Relic thresholds (red/yellow/green), axis labels, color overrides and `nullValues` settings are not converted, and the tool emits no translation note for them. Set them by hand after import (§3; [dashboard_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/dashboard_transformer.py)).
+```dql
+fetch spans, from:-1h
+| filter isNotNull(endpoint.name)
+| summarize requests = count(), by:{duration_bucket = range(duration, 100ms)}
+```
 
+**Thresholds and colors.** Re-enter New Relic thresholds (red/yellow/green), axis labels, color overrides and `nullValues` handling on each tile. Not every Dynatrace visualization has threshold settings, so check this before you settle on a visualization for a widget people read by color.
+
+**Funnels.** The documented visualization types don't include a funnel. Count the distinct sessions that reached each stage, one value per stage, and chart the values as a categorical bar chart. A count per stage does not enforce the *order* of the stages, which NRQL `funnel()` does, so compare the numbers with the NR widget and tell the owner about the difference.
+
+> <sub>**Sources:**</sub>
+> - <sub>[Edit visualizations (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations)</sub>
+> - <sub>[Bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar) — *"When you want to show the frequency of a single or a few (2-3) different categories over time."*, *"Not all visualization types have thresholds settings"*</sub>
+> - <sub>[Categorical bar chart (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-chart-bar-categorical), [Heatmap (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-heatmap), [Histogram (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-histogram), [Raw (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/edit-visualizations/visualization-raw)</sub>
+> - <sub>[newrelic_one_dashboard (New Relic GitHub)](https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/one_dashboard.html.markdown) for the NR widget types</sub>
+> - <sub>**Derived:** the pairing of NR widgets with Dynatrace visualizations compares what each page says the chart is for</sub>
 
 ![NR ↔ Dynatrace Entity Mapping (overview)](images/03-entity-mapping_930x500.png)
 
@@ -239,41 +254,55 @@ NR's multi-page dashboards become **N separate DT documents**. There's no native
 
 **Naming pattern (default):** `<dashboard-name> - <page-name>`
 
-The transformer does not tag the documents it creates with the source dashboard.
+Give all documents that come from one NR dashboard the same name prefix, so they sort together in the dashboards list.
 
 ### Cross-page links
 
-Cross-page links are not converted: neither transformer handles links, so the split pages arrive as unconnected documents. Rebuild navigation between them by hand after import.
+NR readers move between pages with tabs, and facet clicks can filter another dashboard. After the split, the pages are unconnected documents. Rebuild navigation by hand: put a Markdown tile at the top of each document with a link to each sibling dashboard. Copy the address from `/ui/` onwards out of the browser's address bar, and use it as the link target. Create all the documents first, because the links need their IDs.
+
+> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new) — *"Copy everything on the browser address line starting from `/ui/`."*</sub>
 
 <a id="variables"></a>
 ## 6. Variables & Dynamic Content
 
 NR dashboards support `variables` (dropdowns, text inputs, query-driven lists). DT documents also support variables but with a different schema.
 
-| NR Variable Type | DT Variable | Conversion |
+| NR Variable Type | DT Variable (UI name / JSON `type`) | What to do |
 |------------------|-------------|------------|
-| `enum` (static list) | `csv` variable | values are **not** carried; re-enter them |
-| `nrql` (query-driven) | `query` variable | the query arrives **empty**; rebuild it in DQL |
-| `string` (free text) | `csv` variable | direct |
-| `default value` | `defaultValue` field | not carried; set it by hand |
+| `enum` (static list) | List / `csv` | Enter the values as a comma-separated list |
+| `nrql` (query-driven) | DQL / `query` | Rewrite the query in DQL so that it returns the list of values |
+| `string` (free text) | Free Text / `text` | Direct |
+| Default value | **Default value** | Set it by hand. Without one, a dropdown starts on the first available value |
 
 **Gotchas:**
 
-- **Cascading variables** (variable B depends on variable A) work in DT, but the transformer's `dependsOn` is always empty because the variable query is not carried; set dependencies by hand.
-- **Why values are lost:** the export requests `nrqlQuery { query }`, `items` and `defaultValues`, while the transformer reads `nrql` / `query` and `defaultValue`, and the export never requests saved filters, so `savedViews` is always empty ([newrelic_client.py @ 78cbfce (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/clients/newrelic_client.py), [dashboard_transformer.py @ 78cbfce (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/dashboard_transformer.py)).
-- **Multi-select variables** translate, but the DQL must use `in()` filter syntax instead of NRQL's `IN`.
-- **Variable interpolation in queries** changes from `{{varName}}` (NRQL) to `$varName` or `$(varName)` (DT — schema-version dependent).
+- **Variables in queries** change from `{{varName}}` (NRQL) to `$varName` (DQL). The value arrives in quotes. Use `$varName:noquote` for numbers, units and function names.
+- **Multi-select variables** need `in(field, array($varName))`. A single-select variable uses `field == $varName`.
+- **Cascading variables** (variable B depends on variable A) work: reference `$A` in B's query, and B is recalculated when A changes. Loops aren't allowed.
+- **Variable keys** can differ from the name you type: Dynatrace replaces any character that isn't a letter or a number with `_`, so `My Total` is `$My_Total` in a query. Names can't start with `dt_`.
+- **Facet filtering** (clicking a facet value to filter the page) has no setting to carry over. Readers can filter a dashboard from a chart, but *"Filters aren't saved with the dashboard."* Where a team relies on the filter, make it a variable.
 
-The transformer handles all three patterns; complex interpolation cases emit a MEDIUM-confidence translation note.
+> <sub>**Sources:** [Add a variable to a dashboard (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new/dashboard-component-variable) — *"Loops aren't allowed."*, *"Filters aren't saved with the dashboard."*, [newrelic_one_dashboard (New Relic GitHub)](https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/one_dashboard.html.markdown).</sub>
 
 <a id="layout"></a>
 ## 7. Layout Preservation
 
 NR uses a **row-based** layout (12-column grid implied). DT uses a **free grid** with explicit `x, y, w, h` per tile.
 
-The Python transformer's layout conversion: it scales each widget's New Relic position and size by 4 (`x = (column − 1) × 4`, `y = (row − 1) × 4`, `w = width × 4`, `h = height × 4`) and sets the document's grid to 24 columns. It does not reflow widgets.
+**Converting positions.** A Dynatrace dashboard's grid is 24 columns wide by default (`settings.gridLayout.columnsCount` in the dashboard JSON; confirm it in one of your own dashboards with **Edit JSON**), twice NR's 12. NR rows and columns count from 1, while `x` and `y` count from 0. Doubling keeps the proportions:
 
-**Result:** check each dashboard visually after import. Document this as a MEDIUM-effort review item per dashboard.
+| DT | From NR |
+|----|---------|
+| `x` | `(column − 1) × 2` |
+| `y` | `(row − 1) × 2` |
+| `w` | `width × 2` |
+| `h` | `height × 2`, as a starting point; adjust by eye |
+
+If you build in the app instead, skip the arithmetic and drag the tiles into the same order.
+
+**Result:** check each dashboard visually. Plan a short layout review for every dashboard, not only the sampled ones.
+
+> <sub>**Sources:** [newrelic_one_dashboard (New Relic GitHub)](https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/one_dashboard.html.markdown) for the NR 12-column positions. **Derived:** the factor of 2 is 24 columns divided by 12.</sub>
 
 <a id="validation"></a>
 ## 8. Validation Strategy
@@ -283,66 +312,52 @@ After migration, validate dashboards with a three-tier check:
 | Tier | Method | What It Catches |
 |------|--------|-----------------|
 | **Tier 1: Schema** | DT API rejects malformed documents, **plus** opening each imported dashboard in the Dashboards app | Invalid JSON, missing required fields, tiles the API stored but the app cannot render |
-| **Tier 2: Query validity** | `DQLSyntaxValidator` offline checks, then each tile's DQL run against the tenant | Bad DQL syntax. An unknown field is not caught: it runs and returns nothing, with no notification |
+| **Tier 2: Query validity** | Run each tile's DQL against the tenant and read the rows and the notifications | Bad DQL syntax. An unknown field is not caught: it runs and returns nothing, with no notification |
 | **Tier 3: Visual diff** | Open NR dashboard side-by-side with DT document | Layout drift, missing data, color/axis mismatches |
 
-**Tier 1 needs both checks, not just the API response.** A document the API *accepts* can still fail dashboard validation at render time — API acceptance means the document was stored, not that it draws. For a bulk transformer run that distinction is the whole game: a systematic defect in the transformer produces the same malformed tile in every dashboard it touches, and if the only gate is the HTTP status code, N dashboards ship unusable with N successful `2xx` responses in the log. **Sample-open imported dashboards even when every call returned 2xx** — the failure mode is silent by construction.
+**Tier 1 needs both checks, not just the API response.** A document the API *accepts* can still fail dashboard validation at render time — API acceptance means the document was stored, not that it draws. That matters most when you create many dashboards from one JSON template or script: a mistake in the template produces the same malformed tile in every dashboard, and if the only gate is the HTTP status code, N dashboards ship unusable with N successful `2xx` responses in the log. **Sample-open imported dashboards even when every call returned 2xx** — the failure mode is silent by construction.
 
-This got sharper with **SaaS 1.346** (staged tenant rollout from 08/25/2026 — verify whether it has reached your tenant) ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346)). Before 1.346, a dashboard failing validation still loaded and showed validation warnings, so a defect surfaced as a warning nobody read. Once 1.346 reaches your tenant it does not load at all, and Dynatrace names **API- and AI-authored** dashboards as the most affected population — which is exactly what a transformer emits. The tiered strategy below is unchanged; what changed is that a skipped Tier 1 open now produces a dead dashboard rather than a noisy one.
+This got sharper with **SaaS 1.346** (staged tenant rollout from 08/25/2026 — verify whether it has reached your tenant) ([What's new in Dynatrace SaaS 1.346 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-346)). Before 1.346, a dashboard failing validation still loaded and showed validation warnings, so a defect surfaced as a warning nobody read. Once 1.346 reaches your tenant it does not load at all, and Dynatrace names dashboards created or modified *"via the API or external AI tools"* as the most affected population — which includes any dashboard you import as JSON. The tiered strategy is unchanged; what changed is that a skipped Tier 1 open now produces a dead dashboard rather than a noisy one.
 
-Notebooks need the open-check too. With **SaaS 1.349** (staged tenant rollout from 10/27/2026 — verify whether it has reached your tenant), *"Dynatrace now validates notebook JSON when you upload or open a notebook"*, and for *"Notebooks with invalid sections: The valid sections are displayed and the invalid ones are omitted"* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349)). The notebook still opens, and *"The error notification lists the affected sections"* ([Notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks)). `saved_filter_notebook_transformer` is not wired into `migrate.py`, so a run creates no notebooks. If you upload notebooks built from its output yourself, nobody opens them during the upload, so that notification only appears when someone opens one: open each one and check for a validation notification.
+Notebooks need the open-check too. With **SaaS 1.349** (staged tenant rollout from 10/27/2026 — verify whether it has reached your tenant), *"Dynatrace now validates notebook JSON when you upload or open a notebook"*, and for *"Notebooks with invalid sections: The valid sections are displayed and the invalid ones are omitted"* ([What's new in Dynatrace SaaS 1.349 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-349)). The notebook still opens, and *"The error notification lists the affected sections"* ([Notebooks (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/notebooks)). If you rebuild New Relic Data Apps as Dynatrace notebooks and upload them as JSON, nobody opens them during the upload, so that notification only appears when someone opens one: open each one and check for it.
 
-**Recommended:** run Tier 3 on a 10–20% sample of dashboards. Full visual review is rarely cost-justified; sampling catches systemic issues (transformer bugs) without exhaustive manual work. Tier 1's open-and-check is cheaper than Tier 3's side-by-side comparison, so sample it more aggressively — or exhaustively on the first transformer run against a new dashboard family.
+**Recommended:** run Tier 3 on a 10–20% sample of dashboards. Full visual review is rarely cost-justified; sampling catches systemic issues (a wrong template or a wrong field mapping) without exhaustive manual work. Tier 1's open-and-check is cheaper than Tier 3's side-by-side comparison, so sample it more aggressively — or exhaustively for the first batch built from a new template.
 
 ## Summary
 
-Dashboard migration is mostly mechanical — the transformer handles widgets, layout, variables, and queries. The non-mechanical work is:
+Dashboard migration is mostly repetitive work: translate the queries, pick the visualizations, place the tiles. The parts that need judgment are:
 
 - Splitting multi-page dashboards into multiple documents (and rebuilding navigation)
-- Reviewing variable cascades and interpolation
+- Rebuilding funnels and custom widgets, which have no direct equivalent
+- Reviewing variable cascades, multi-select filters and defaults
+- Re-entering thresholds, colors and sharing settings
 - Validating visual fidelity on a sample
-- Documenting MEDIUM-confidence translations for follow-up
 
 Continue to **NRLC-04 Alert & Notification Migration** for the higher-stakes work (alerts directly affect on-call).
 
-<a id="tooling-dashboards"></a>
-## Tooling for Dashboard-Only Migration
+<a id="runbook-dashboards"></a>
+## 9. Runbook: Dashboard-Only Migration
 
-End-to-end commands for migrating only dashboards — no other components touched.
+Use this order when you migrate only dashboards and touch no other component.
 
-```bash
-# 1. Inventory NR dashboards (export only — nothing is written to Dynatrace)
-python3 migrate.py migrate --export-only --components dashboards --output ./dashboards-run
+1. **Inventory.** List the NR dashboards with their owner, page count, widget count and last use. Retire the ones nobody opens before you rebuild anything.
+2. **Save the source.** Keep each NR dashboard's JSON in version control. It is the reference for thresholds, layout and variables after New Relic is gone.
+3. **Check what already exists.** Look for a ready-made or existing Dynatrace dashboard that answers the same question before you rebuild one.
+4. **Rebuild one dashboard per family** in the app (§3), validate it (§8), and agree the result with its owner.
+5. **Repeat for the rest of the family** by the route that fits:
 
-# 2. Translate widget queries, diff against existing DT dashboards (by name),
-#    and write a conversion report — nothing is imported.
-#    Dashboard matching needs DYNATRACE_OAUTH_TOKEN; with only an API token every dashboard shows CREATE
-python3 migrate.py migrate --dry-run --diff --report --components dashboards --output ./dashboards-run
+| Route | Use it when |
+|-------|-------------|
+| Duplicate and edit in the app | A handful of dashboards, or each one differs |
+| Edit the JSON and upload the file | Many similar dashboards, moved once |
+| Terraform `dynatrace_document` (`type = "dashboard"`) | Dashboards you want to keep in version control and review as code. NRLC-09 covers configuration as code |
 
-# 3a. Direct API import (export → transform → import); writes ./dashboards-run/rollback-manifest.json
-python3 migrate.py migrate --components dashboards --output ./dashboards-run
+6. **Validate every document** with Tier 1 and Tier 2, and a sample with Tier 3 (§8).
+7. **Set sharing, then announce.** Send owners the new links.
+8. **Keep the NR dashboards readable** until the owners sign off. That is your rollback: nothing in New Relic changes while you rebuild. In Dynatrace, use version history to restore an earlier version of a dashboard, or delete the document.
 
-# 3b. Or export the transformed config from step 2 as Terraform for GitOps management
-python3 migrate.py export-terraform --input ./dashboards-run --output ./tf-dashboards
-
-# 4. Rollback if needed — --rollback takes the manifest file itself
-python3 migrate.py migrate --rollback ./dashboards-run/rollback-manifest.json
-```
-
-> **Flags checked against `migrate.py` on the tool's `main` branch (10/05/2026).** There is no `--transform-only`: `--dry-run` runs export and transform, writes `<output>/transformed/dynatrace_config.json`, and skips the import. `--diff` takes effect only on a full or dry run — with `--import-only` it is ignored, and without `--dry-run` it is computed *after* the import. `--import-only` needs `--input <dir>` and does not write a rollback manifest; a full run writes `<output>/rollback-manifest.json`. Run `python3 migrate.py migrate --help` against your checkout before relying on a flag.
-
-**Single-query translation** for an ad-hoc widget:
-
-```bash
-npm run cli -- query "SELECT count(*) FROM Transaction FACET host"
-```
-
-**Batch Excel translation** (for very large dashboard portfolios):
-
-```bash
-npm run cli -- excel dashboards-queries.xlsx --output dashboards-dql.xlsx
-```
+> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new), [dynatrace_document resource (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/document.md).</sub>
 
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine) (planned future home: the [`dynatrace-dma`](https://github.com/dynatrace-dma) Dynatrace Migration Assistant organization), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>

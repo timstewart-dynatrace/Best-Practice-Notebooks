@@ -1,6 +1,6 @@
 # MOBL-03: Android SDK Setup (Kotlin & Jetpack Compose)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 3 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -182,7 +182,7 @@ To stop monitoring debug builds entirely, set `enabled(false)` on the debug conf
 | `strictMode` | extension | Controls whether an unmatched variant fails the build |
 
 ```kotlin
-// Opt-in mode, crash reporting off, hybrid WebView monitoring on -- each is a documented sample
+// RUM Classic: opt-in mode, crash reporting off, hybrid WebView monitoring on -- each is a documented sample
 configure<com.dynatrace.tools.android.dsl.DynatraceExtension> {
     configurations {
         create("sampleConfig") {
@@ -196,6 +196,32 @@ configure<com.dynatrace.tools.android.dsl.DynatraceExtension> {
     }
 }
 ```
+
+For hybrid WebView monitoring on **RUM on Grail** (minimum agent versions: § 4), also add the `autoStart` and `agentBehavior` blocks:
+
+```kotlin
+configure<com.dynatrace.tools.android.dsl.DynatraceExtension> {
+    configurations {
+        create("defaultConfig") {
+            autoStart {
+                applicationId("YOUR_APPLICATION_ID")
+                beaconUrl("YOUR_BEACON_URL")
+                environmentId("YOUR_ENVIRONMENT_ID")
+            }
+            hybridWebView {
+                enabled(true)
+                domains("http://<your-domain>", "http://localhost")
+                httpsDomains("https://<your-domain>", "https://localhost")
+            }
+            agentBehavior {
+                startupWithGrailEnabled(true)
+            }
+        }
+    }
+}
+```
+
+> <sub>**Sources:** [WebView instrumentation for Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/11-webview-instrumentation) — *"Specify enabled true and list all domains your WebView loads, including localhost if you serve local content. Also add the agentBehavior and autoStart blocks that RUM requires"*</sub>
 
 > **Warning:** Never commit real Application IDs or Beacon URLs to public repositories. Use environment variables or a `local.properties` file excluded from version control.
 
@@ -218,6 +244,10 @@ The Dynatrace Gradle plugin automatically instruments the following interactions
 | **OkHttp requests** | HTTP/HTTPS calls via OkHttp 3, 4 and 5 | Headers injected for distributed tracing |
 | **HttpURLConnection** | Standard Java HTTP calls | Auto-correlated to user actions |
 | **WebView actions** | Page loads and JS interactions | Requires `hybridWebView { enabled(true) }` |
+
+> **RUM on Grail:** hybrid WebView monitoring on RUM on Grail needs Mobile Agent 8.353+ and JavaScript Agent 1.353.2+ (OneAgent for Mobile 8.353, rollout from 12/15/2026; verify both have reached your app and tenant), and the RUM JavaScript must be present in the HTML the WebView loads. On Android, also add the `agentBehavior` and `autoStart` blocks that RUM requires. Until then, the hybrid setup above remains the working path.
+>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.353 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353) — *"Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView."*; [WebView instrumentation for Android (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/android/11-webview-instrumentation) — *"The RUM JavaScript must be present in the HTML your WebView loads to monitor web requests, JavaScript errors, and user interactions."*; *"Also add the agentBehavior and autoStart blocks that RUM requires"*</sub>
 
 ### How It Works
 

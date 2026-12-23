@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPLOGS-02: Migration to OpenPipeline</h1>
 <blockquote>
-<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPLOGS — OpenPipeline Logs | <strong>Notebook:</strong> 2 of 8 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Planning and Executing Your Log Migration</h2>
 <p>This notebook guides you through assessing your current log environment and planning migration to OpenPipeline.</p>
@@ -222,6 +222,7 @@ fetch logs, from: now() - 1h
 | limit 15
 </code></pre>
 <pre><code class="language-dql">// Assessment Query 5: Potential drop candidates (health checks, heartbeats)
+// Dropped logs still count for Ingest &amp; Process on DPS; dropping saves retention and query usage
 fetch logs, from: now() - 24h
 | summarize {
     total = count(),
@@ -231,7 +232,7 @@ fetch logs, from: now() - 24h
     // one countIf, so a record matching two conditions is counted once
     droppable = countIf(matchesPhrase(content, &quot;health&quot;) OR matchesPhrase(content, &quot;healthcheck&quot;) OR matchesPhrase(content, &quot;heartbeat&quot;) OR loglevel == &quot;DEBUG&quot;)
   }
-| fieldsAdd savings_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 1)
+| fieldsAdd droppable_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 1)
 </code></pre>
 <p><a id="migration-paths"></a></p>
 <h2>2. Migration Paths</h2>
@@ -310,8 +311,8 @@ fetch logs, from: now() - 1h
 <td>Masking processors first in the Processing stage (there is no separate masking stage)</td>
 </tr>
 <tr>
-<td><strong>Cost Reduction</strong></td>
-<td>Add drop rules for noise</td>
+<td><strong>Lower storage and query cost</strong></td>
+<td>Add drop rules for noise (dropped logs still count for Ingest &amp; Process on DPS)</td>
 </tr>
 <tr>
 <td><strong>Custom Routing</strong></td>
@@ -319,6 +320,9 @@ fetch logs, from: now() - 1h
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Analytics DPS consumption (DT docs)</a> — <em>&quot;Ingest &amp; Process is billed on the raw volume sent to Dynatrace, before enrichment and transformation, so logs you filter out or drop during processing still count.&quot;</em></sub></p>
+</blockquote>
 <h3>Bucket Strategy</h3>
 <table>
 <thead>

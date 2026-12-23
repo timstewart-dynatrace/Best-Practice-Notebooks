@@ -148,24 +148,22 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-02: NRQL → DQL Translation</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/14/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 2 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>Query translation is the technical core of any New Relic → Dynatrace migration. NRQL is SQL-like and declarative; DQL is pipeline-based. A direct string substitution doesn't work — the structure, source resolution, and time semantics all differ. This deep dive covers the <strong>architecture and behavior of the open-source <a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a> compiler</strong> (292 tested patterns, AST-based), the translation surface it covers, the confidence scoring it produces, the gaps it flags for manual review, and the patterns to recognize when reading its output.</p>
-<p>The TypeScript <code>nrql-engine</code> and the Python compiler in <code>Dynatrace-NewRelic/compiler/</code> share three compiler items pinned by the <strong>Phase 19b regression suite</strong> (<code>test_phase19b_engine_parity.py</code> in CI): shorthand expansion, Kubernetes metric overrides plus the entity-field map, and DQL-fixer rule coverage. The suite does not pin the translation patterns. The two compilers share the confidence bands (§4) but not the scoring formulas.</p>
+<p>Query translation is the technical core of any New Relic → Dynatrace migration. NRQL is SQL-like and declarative; DQL is pipeline-based. A direct string substitution doesn't work — the structure, source resolution, and time semantics all differ. This deep dive is a guide to translating NRQL to DQL by hand: a repeatable set of steps, the source, function and time mappings each step needs, worked examples, the constructs that need review, and a loop for checking the result against New Relic.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
-<li><a href="#why-compiler">Why a Compiler, Not Regex</a></li>
-<li><a href="#pipeline">Compiler Pipeline</a></li>
-<li><a href="#surface">Translation Surface</a></li>
-<li><a href="#confidence">Confidence Scoring</a></li>
+<li><a href="#structure">Translate the Structure, Not the Text</a></li>
+<li><a href="#steps">Translation Steps</a></li>
+<li><a href="#surface">Clause and Operator Mapping</a></li>
+<li><a href="#review">Constructs That Need Review</a></li>
 <li><a href="#patterns">Pattern Library — Worked Examples</a></li>
 <li><a href="#source-mapping">Source-Class Mapping (FROM clause)</a></li>
 <li><a href="#function-mapping">Function Mapping (Aggregations)</a></li>
 <li><a href="#time-mapping">Time Expression Mapping</a></li>
-<li><a href="#gaps">Unsupported NRQL — What to Do</a></li>
-<li><a href="#tooling">Tooling: Engine, Translator, CLI</a></li>
+<li><a href="#gaps">NRQL Without a Direct Equivalent — What to Do</a></li>
 <li><a href="#validation">Validation Loop</a></li>
 </ol>
 <hr />
@@ -180,228 +178,291 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><strong>Audience</strong></td>
-<td>Engineers translating NRQL queries; reviewers of automated translations</td>
+<td>Engineers translating NRQL queries; reviewers of translated queries</td>
 </tr>
 <tr>
 <td><strong>Recommended</strong></td>
 <td>NRLC-01 (platform comparison); familiarity with both NRQL and DQL syntax</td>
 </tr>
 <tr>
-<td><strong>Companion projects</strong></td>
-<td><a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a>, <a href="https://github.com/timstewart-dynatrace/nrql-translator"><code>nrql-translator</code></a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities"><code>NewRelic-to-Dynatrace-Migration-Utilities</code></a></td>
+<td><strong>Access</strong></td>
+<td>Query access to the New Relic account and to the Dynatrace environment, so you can run both versions of a query over the same window</td>
 </tr>
 </tbody>
 </table>
-<h2>Engine Support (Phase 19b)</h2>
-<p>The compiler is exposed through three projects (Phase 19b pins shorthand expansion, Kubernetes metric overrides and DQL-fixer coverage between the Python compiler and <code>nrql-engine</code>):</p>
+<p><a id="structure"></a></p>
+<h2>1. Translate the Structure, Not the Text</h2>
+<p>It is tempting to translate with find and replace: find <code>SELECT count(*)</code>, replace it with <code>summarize count = count()</code>. This breaks fast:</p>
 <table>
 <thead>
 <tr>
-<th>Surface</th>
-<th>Module / CLI</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Single NRQL query</td>
-<td><code>migrate.py compile &quot;&lt;nrql&gt;&quot;</code> or <code>nrql-translator query</code></td>
-</tr>
-<tr>
-<td>Batch translation</td>
-<td><code>migrate.py batch --file queries.csv</code> or <code>nrql-translator excel</code></td>
-</tr>
-<tr>
-<td>Translate + auto-fix + post-processing</td>
-<td><code>migrate.py convert &quot;&lt;nrql&gt;&quot;</code> (one query; for a file of queries use <code>migrate.py compile --file …</code> or <code>migrate.py batch --file …</code>; wraps compile + DQLFixer + Phase 19 apdex/compare/rate/percentage uplift)</td>
-</tr>
-<tr>
-<td>Validate against a live tenant (needs <code>DYNATRACE_ENVIRONMENT_URL</code> and <code>DYNATRACE_OAUTH_TOKEN</code>; with only <code>DYNATRACE_API_TOKEN</code> the tool prints <em>&quot;Live validation skipped&quot;</em> and validates nothing; <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/registry/environment.py">registry/environment.py (migration utilities GitHub)</a>)</td>
-<td><code>migrate.py compile --validate</code></td>
-</tr>
-<tr>
-<td>Shorthand pre-expand (<code>averageDuration</code>, <code>apdexScore</code>, <code>errorRate</code>, <code>throughput</code>, etc.)</td>
-<td><code>compiler/shorthands.py</code> (9 patterns; Phase 19b)</td>
-</tr>
-<tr>
-<td>DQL auto-fix rules</td>
-<td><code>validators/dql_fixer.py</code> (24 methods; Phase 19b: at least as many fix methods as TS <code>dql-fixer.ts</code>)</td>
-</tr>
-</tbody>
-</table>
-<p>See §1 APM of the <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md">coverage matrix (migration utilities GitHub)</a> for the full NRQL event-class → DT data-object mapping (Transaction, Span, Log, Metric, SystemSample, PageView, MobileSession, SyntheticCheck, and custom event types).</p>
-<p><a id="why-compiler"></a></p>
-<h2>1. Why a Compiler, Not Regex</h2>
-<p>Early translation tools used regular expressions: find <code>SELECT count(*)</code>, replace with <code>summarize count = count()</code>. This breaks fast:</p>
-<table>
-<thead>
-<tr>
-<th>Failure mode</th>
-<th>Why regex fails</th>
+<th>NRQL construct</th>
+<th>Why find and replace fails</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Nested function calls</td>
-<td><code>percentage(count(*), WHERE status = 200)</code> requires recursion, not pattern match</td>
+<td><code>percentage(count(*), WHERE status = 200)</code> carries a condition inside an aggregation; in DQL the condition moves into <code>countIf()</code> and the ratio becomes arithmetic</td>
 </tr>
 <tr>
-<td><code>FACET CASES</code> with nested <code>if()</code></td>
-<td>Requires understanding the AST to emit nested DQL</td>
+<td><code>FACET CASES</code></td>
+<td>Each case becomes a branch of a nested <code>if()</code>, computed in its own stage before the aggregation</td>
 </tr>
 <tr>
 <td>Subqueries / <code>SELECT ... FROM (SELECT ...)</code></td>
-<td>Regex can't track scope</td>
+<td>The inner query has its own source, filters and time window</td>
 </tr>
 <tr>
 <td>Time expressions</td>
-<td><code>SINCE 1 day ago UNTIL 1 hour ago</code> vs. <code>SINCE bin(now(), 24h)</code> need semantic awareness</td>
+<td><code>SINCE 1 day ago UNTIL 1 hour ago</code> sits at the end of the NRQL statement, but becomes parameters of the <code>fetch</code> or <code>timeseries</code> command at the start of the DQL</td>
 </tr>
 <tr>
 <td>Compound <code>WHERE</code> with mixed operators</td>
-<td>Operator precedence requires a parser</td>
+<td><code>AND</code> / <code>OR</code> / <code>NOT</code> precedence has to survive the rewrite; keep the parentheses, and add them where the original relied on precedence</td>
 </tr>
 </tbody>
 </table>
-<p><a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a> replaced an early 2,197-line regex translator with a proper compiler. The result: 292 tested translation patterns, <strong>1,200+ unit tests in the Python orchestrator (post-Phase-24)</strong>, and the ability to translate complex queries that the regex tool silently produced wrong DQL for. Phase 19b added a CI parity job (<code>test_phase19b_engine_parity.py</code>) that pins three compiler items (shorthand expansion, Kubernetes metric overrides plus the entity-field map, DQL-fixer rule coverage) between the Python compiler and the TS <code>nrql-engine</code> — it pins the Python side against a snapshot of the TS values, so a change in <code>nrql-engine</code> does not trip it.</p>
-<p><a id="pipeline"></a></p>
-<h2>2. Compiler Pipeline</h2>
-<pre><code>NRQL string
-    ↓
-  Lexer       → token stream
-    ↓
-  Parser      → AST (recursive descent)
-    ↓
-  Emitter     → DQL string + CompileResult
-    ↓
-  Validator   → syntactically valid? against tenant?
-    ↓
-  Auto-fixer  → attempt safe corrections (operator normalization, duration literals)
-    ↓
-Output: { dql, confidence, notes[], warnings[], fixes[] }
-</code></pre>
-<p>Each stage lives in a separate module: <code>compiler/lexer.py</code>, <code>compiler/parser.py</code>, <code>compiler/ast_nodes.py</code>, <code>compiler/emitter.py</code> (Python project), or <code>src/compiler/*.ts</code> (TypeScript engine).</p>
-<p>The <code>CompileResult</code> is the contract every consumer uses:</p>
-<pre><code class="language-typescript">interface CompileResult {
-  success: boolean;
-  dql: string;
-  confidence: 'HIGH' | 'MEDIUM' | 'LOW';
-  confidenceScore: number;     // 0-100
-  ast?: NRQLNode;
-  notes: TranslationNotes;     // structured guidance
-  warnings: string[];
-  fixes: string[];             // applied auto-fixes
-}
-</code></pre>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5OUlFMIOKGkiBEUUwgQ29tcGlsZXIgUGlwZWxpbmU8L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSI2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMyI+QVNULWJhc2VkIMK3IDI5MiBwYXR0ZXJucyDCtyBjb25maWRlbmNlLXNjb3JlZCBvdXRwdXQ8L3RleHQ+CgogIDxkZWZzPgogICAgPG1hcmtlciBpZD0ibnIzYXJyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjEwIiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNyIgbWFya2VySGVpZ2h0PSI3IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAwIEwgMTAgNSBMIDAgMTAgeiIgZmlsbD0iIzczQkUyOCIvPgogICAgPC9tYXJrZXI+CiAgPC9kZWZzPgoKICA8IS0tIElucHV0IC0tPgogIDxyZWN0IHg9IjMwIiB5PSIyMDAiIHdpZHRoPSIxMjAiIGhlaWdodD0iODAiIGZpbGw9IiMzMzQxNTUiIHN0cm9rZT0iIzY0NzQ4QiIgcng9IjYiLz4KICA8dGV4dCB4PSI5MCIgeT0iMjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5OUlFMIHN0cmluZzwvdGV4dD4KICA8dGV4dCB4PSI5MCIgeT0iMjUyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5TRUxFQ1QgY291bnQoKik8L3RleHQ+CiAgPHRleHQgeD0iOTAiIHk9IjI2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+RlJPTSBUcmFuc2FjdGlvbjwvdGV4dD4KCiAgPCEtLSBQaXBlbGluZSBzdGFnZXMgKDUgYm94ZXMgaW4gbWlkZGxlKSAtLT4KICA8ZyBmb250LXNpemU9IjExIj4KICAgIDxyZWN0IHg9IjE4MCIgeT0iMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjMTQ5NkZGIiBvcGFjaXR5PSIwLjIiIHN0cm9rZT0iIzE0OTZGRiIgcng9IjYiLz4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMTQyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXdlaWdodD0iNzAwIj5MZXhlcjwvdGV4dD4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj50b2tlbnM8L3RleHQ+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjE3NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+U0VMRUNULCBjb3VudCwgKiwgLi4uPC90ZXh0PgoKICAgIDxyZWN0IHg9IjE4MCIgeT0iMjAwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjQTc4QkZBIiBvcGFjaXR5PSIwLjIiIHN0cm9rZT0iI0E3OEJGQSIgcng9IjYiLz4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMjIyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRERENkZFIiBmb250LXdlaWdodD0iNzAwIj5QYXJzZXI8L3RleHQ+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjI0MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+cmVjdXJzaXZlIGRlc2NlbnQ8L3RleHQ+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjI1NCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+4oaSIEFTVDwvdGV4dD4KCiAgICA8cmVjdCB4PSIxODAiIHk9IjI4MCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzIyRDNFRSIgb3BhY2l0eT0iMC4yIiBzdHJva2U9IiMyMkQzRUUiIHJ4PSI2Ii8+CiAgICA8dGV4dCB4PSIyNDAiIHk9IjMwMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyIgZm9udC13ZWlnaHQ9IjcwMCI+RW1pdHRlcjwvdGV4dD4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMzIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5BU1Qg4oaSIERRTDwvdGV4dD4KICAgIDx0ZXh0IHg9IjI0MCIgeT0iMzM0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj4yOTIgcGF0dGVybnM8L3RleHQ+CgogICAgPHJlY3QgeD0iMzQwIiB5PSIxNjAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNjAiIGZpbGw9IiM3M0JFMjgiIG9wYWNpdHk9IjAuMiIgc3Ryb2tlPSIjNzNCRTI4IiByeD0iNiIvPgogICAgPHRleHQgeD0iNDAwIiB5PSIxODIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEOUY5OUQiIGZvbnQtd2VpZ2h0PSI3MDAiPlZhbGlkYXRvcjwvdGV4dD4KICAgIDx0ZXh0IHg9IjQwMCIgeT0iMjAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5zeW50YXggY2hlY2s8L3RleHQ+CiAgICA8dGV4dCB4PSI0MDAiIHk9IjIxNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+dGVuYW50IHZhbGlkYXRpb248L3RleHQ+CgogICAgPHJlY3QgeD0iMzQwIiB5PSIyNDAiIHdpZHRoPSIxMjAiIGhlaWdodD0iNjAiIGZpbGw9IiNGRkI4MDAiIG9wYWNpdHk9IjAuMiIgc3Ryb2tlPSIjRkZCODAwIiByeD0iNiIvPgogICAgPHRleHQgeD0iNDAwIiB5PSIyNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRUYzQzciIGZvbnQtd2VpZ2h0PSI3MDAiPkF1dG8tZml4ZXI8L3RleHQ+CiAgICA8dGV4dCB4PSI0MDAiIHk9IjI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+bmFtZWQgcGFyYW1zPC90ZXh0PgogICAgPHRleHQgeD0iNDAwIiB5PSIyOTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPmR1cmF0aW9uIGxpdGVyYWxzPC90ZXh0PgogIDwvZz4KCiAgPCEtLSBBcnJvd3MgLS0+CiAgPGcgc3Ryb2tlPSIjNzNCRTI4IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPGxpbmUgeDE9IjE1MCIgeTE9IjI0MCIgeDI9IjE4MCIgeTI9IjE1MCIgbWFya2VyLWVuZD0idXJsKCNucjNhcnIpIi8+CiAgICA8bGluZSB4MT0iMjQwIiB5MT0iMTgwIiB4Mj0iMjQwIiB5Mj0iMjAwIiBtYXJrZXItZW5kPSJ1cmwoI25yM2FycikiLz4KICAgIDxsaW5lIHgxPSIyNDAiIHkxPSIyNjAiIHgyPSIyNDAiIHkyPSIyODAiIG1hcmtlci1lbmQ9InVybCgjbnIzYXJyKSIvPgogICAgPGxpbmUgeDE9IjMwMCIgeTE9IjMxMCIgeDI9IjM0MCIgeTI9IjI3MCIgbWFya2VyLWVuZD0idXJsKCNucjNhcnIpIi8+CiAgICA8bGluZSB4MT0iNDAwIiB5MT0iMjIwIiB4Mj0iNDAwIiB5Mj0iMjQwIiBtYXJrZXItZW5kPSJ1cmwoI25yM2FycikiLz4KICAgIDxsaW5lIHgxPSI0NjAiIHkxPSIyNzAiIHgyPSI1MDAiIHkyPSIyNzAiIG1hcmtlci1lbmQ9InVybCgjbnIzYXJyKSIvPgogIDwvZz4KCiAgPCEtLSBPdXRwdXQgLS0+CiAgPHJlY3QgeD0iNTEwIiB5PSIyMDAiIHdpZHRoPSIxODAiIGhlaWdodD0iMTIwIiBmaWxsPSIjMzM0MTU1IiBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMiIgcng9IjYiLz4KICA8dGV4dCB4PSI2MDAiIHk9IjIyMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCI+Q29tcGlsZVJlc3VsdDwvdGV4dD4KICA8dGV4dCB4PSI1MjUiIHk9IjI0NCIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+ZHFsOiAiZmV0Y2ggc3BhbnMuLi4iPC90ZXh0PgogIDx0ZXh0IHg9IjUyNSIgeT0iMjYwIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5jb25maWRlbmNlOiBISUdIPC90ZXh0PgogIDx0ZXh0IHg9IjUyNSIgeT0iMjc2IiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEwIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5zY29yZTogOTU8L3RleHQ+CiAgPHRleHQgeD0iNTI1IiB5PSIyOTIiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPm5vdGVzOiBbLi4uXTwvdGV4dD4KICA8dGV4dCB4PSI1MjUiIHk9IjMwOCIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMCIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+Zml4ZXM6IFsuLi5dPC90ZXh0PgoKICA8IS0tIENvbmZpZGVuY2UgYnJlYWtkb3duIChyaWdodCBzaWRlKSAtLT4KICA8dGV4dCB4PSI4MDAiIHk9IjEyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+Q29uZmlkZW5jZTwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMCI+CiAgICA8cmVjdCB4PSI3MTAiIHk9IjE0MCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjNzNCRTI4IiByeD0iNSIvPgogICAgPHRleHQgeD0iNzI1IiB5PSIxNTgiIGZpbGw9IiM4NkVGQUMiIGZvbnQtd2VpZ2h0PSI3MDAiPkhJR0ggKDgw4oCTMTAwKTwvdGV4dD4KICAgIDx0ZXh0IHg9IjcyNSIgeT0iMTczIiBmaWxsPSIjOTRBM0I4Ij5TYW1wbGUtdmFsaWRhdGUgNeKAkzEwJTwvdGV4dD4KCiAgICA8cmVjdCB4PSI3MTAiIHk9IjE5MCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjRkZCODAwIiByeD0iNSIvPgogICAgPHRleHQgeD0iNzI1IiB5PSIyMDgiIGZpbGw9IiNGRUYzQzciIGZvbnQtd2VpZ2h0PSI3MDAiPk1FRElVTSAoNTDigJM3OSk8L3RleHQ+CiAgICA8dGV4dCB4PSI3MjUiIHk9IjIyMyIgZmlsbD0iIzk0QTNCOCI+MTAwJSByZXZpZXcgZHVyaW5nIGR1YWwtcnVuPC90ZXh0PgoKICAgIDxyZWN0IHg9IjcxMCIgeT0iMjQwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNERTM1MEIiIHJ4PSI1Ii8+CiAgICA8dGV4dCB4PSI3MjUiIHk9IjI1OCIgZmlsbD0iI0ZFQ0FDQSIgZm9udC13ZWlnaHQ9IjcwMCI+TE9XICgw4oCTNDkpPC90ZXh0PgogICAgPHRleHQgeD0iNzI1IiB5PSIyNzMiIGZpbGw9IiM5NEEzQjgiPkhhbmQtdHJhbnNsYXRlOyBkbyBub3QgYXV0by1pbXBvcnQ8L3RleHQ+CiAgPC9nPgoKICA8dGV4dCB4PSI4MDAiIHk9IjMyMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj5FdmVyeSBzdGFnZSBmZWVkczwvdGV4dD4KICA8dGV4dCB4PSI4MDAiIHk9IjMzNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj50aGUgY29tcGlsZSByZXN1bHQ8L3RleHQ+CgogIDwhLS0gQm90dG9tIG5vdGUgLS0+CiAgPHJlY3QgeD0iMTgwIiB5PSIzODAiIHdpZHRoPSI1NDAiIGhlaWdodD0iODAiIGZpbGw9IiMwRjE3MkEiIHN0cm9rZT0iIzMzNDE1NSIgcng9IjUiLz4KICA8dGV4dCB4PSI0NTAiIHk9IjQwMiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9IjcwMCI+V2h5IGEgY29tcGlsZXIsIG5vdCByZWdleDwvdGV4dD4KICA8dGV4dCB4PSI0NTAiIHk9IjQyMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0NCRDVFMSIgZm9udC1zaXplPSIxMCI+TmVzdGVkIGZ1bmN0aW9uIGNhbGxzIMK3IG9wZXJhdG9yIHByZWNlZGVuY2Ugwrcgc3VicXVlcmllcyDCtyB0aW1lIHNlbWFudGljcyDCtyBGQUNFVCBDQVNFUyB3aXRoIG5lc3RlZCBpZigpPC90ZXh0PgogIDx0ZXh0IHg9IjQ1MCIgeT0iNDM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQ0JENUUxIiBmb250LXNpemU9IjEwIj5hbGwgcmVxdWlyZSBBU1QgdHJhdmVyc2FsLiBUaGUgMiwxOTctbGluZSByZWdleCBwcmVkZWNlc3NvciBwcm9kdWNlZCBzaWxlbnQgd3JvbmcgRFFMLjwvdGV4dD4KCiAgPHRleHQgeD0iNDY1IiB5PSI0ODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPk9wZW4gc291cmNlOiBnaXRodWIuY29tL3RpbXN0ZXdhcnQtZHluYXRyYWNlL25ycWwtZW5naW5lPC90ZXh0Pgo8L3N2Zz4K" alt="NRQL → DQL Compiler Pipeline" /></p>
+<p>Read the NRQL statement as a set of clauses, decide what each one means, and rebuild that meaning as a DQL pipeline. The most damaging mistakes are not syntax errors, which Grail reports. They are queries that run and return a plausible wrong number, such as a request count that also includes database spans (§6).</p>
+<p><a id="steps"></a></p>
+<h2>2. Translation Steps</h2>
+<p>Work through the clauses in this order. It is the order of the DQL pipeline, not the order in which NRQL is written.</p>
+<ol>
+<li><strong>Source.</strong> Look up the <code>FROM</code> event class in §6. It decides between <code>fetch</code> (records) and <code>timeseries</code> (stored metrics), and whether the source needs its own filter. <code>Transaction</code> always needs <code>filter isNotNull(endpoint.name)</code>.</li>
+<li><strong>Time window.</strong> Move <code>SINCE</code> / <code>UNTIL</code> to <code>from:</code> / <code>to:</code> on the source command (§8). If the NRQL has no <code>SINCE</code>, write the window out anyway, because the defaults differ.</li>
+<li><strong>Filters.</strong> Turn <code>WHERE</code> into <code>filter</code>, directly after the source. Map each field name, then each operator (§3), and check that every field holds data in your environment.</li>
+<li><strong>Aggregation.</strong> Turn each <code>SELECT</code> function into its DQL counterpart (§7) inside <code>summarize</code>, or inside <code>makeTimeseries</code> when the NRQL has <code>TIMESERIES</code>. Give every result a name.</li>
+<li><strong>Grouping and order.</strong> Turn <code>FACET</code> into <code>by:{…}</code>, then add <code>sort</code> and <code>limit</code> as the last stages.</li>
+<li><strong>Validation.</strong> Run the query, read the notifications as well as the rows, and compare the result with New Relic over the same window (§10).</li>
+</ol>
+<p>For a large set of queries, group them by shape first (same <code>FROM</code>, same functions, different filters). Translate and validate one query of each shape, then reuse it for the rest of the group.</p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5OUlFMIOKGkiBEUUwgVHJhbnNsYXRpb24gU3RlcHM8L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSI1OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMyI+V29yayB0aHJvdWdoIHRoZSBjbGF1c2VzIGluIERRTCBwaXBlbGluZSBvcmRlciwgbm90IGluIHRoZSBvcmRlciBOUlFMIGlzIHdyaXR0ZW48L3RleHQ+CgogIDxkZWZzPgogICAgPG1hcmtlciBpZD0ibnJsYzAyYXJyIiB2aWV3Qm94PSIwIDAgMTAgMTAiIHJlZlg9IjEwIiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNiIgbWFya2VySGVpZ2h0PSI2IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAwIEwgMTAgNSBMIDAgMTAgeiIgZmlsbD0iIzY0NzQ4QiIvPgogICAgPC9tYXJrZXI+CiAgPC9kZWZzPgoKICA8dGV4dCB4PSIxMjUiIHk9Ijg2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5TdGVwPC90ZXh0PgogIDx0ZXh0IHg9IjM1NSIgeT0iODYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPk5SUUwgY2xhdXNlPC90ZXh0PgogIDx0ZXh0IHg9IjcwNSIgeT0iODYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPkRRTCBzdGFnZTwvdGV4dD4KCiAgPCEtLSBTdGVwIDEgLS0+CiAgPHJlY3QgeD0iMzAiIHk9Ijk4IiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjUyIiBmaWxsPSIjMTQ5NkZGIiBmaWxsLW9wYWNpdHk9IjAuMTIiIHN0cm9rZT0iIzE0OTZGRiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPGNpcmNsZSBjeD0iNTQiIGN5PSIxMjQiIHI9IjEzIiBmaWxsPSIjMTQ5NkZGIiBmaWxsLW9wYWNpdHk9IjAuMzUiIHN0cm9rZT0iIzE0OTZGRiIvPgogIDx0ZXh0IHg9IjU0IiB5PSIxMjkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPjE8L3RleHQ+CiAgPHRleHQgeD0iNzYiIHk9IjEyOSIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+U291cmNlPC90ZXh0PgogIDxyZWN0IHg9IjIzNSIgeT0iOTgiIHdpZHRoPSIyNDAiIGhlaWdodD0iNTIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzY0NzQ4QiIgcng9IjYiLz4KICA8dGV4dCB4PSIzNTUiIHk9IjEyOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+RlJPTSBUcmFuc2FjdGlvbjwvdGV4dD4KICA8bGluZSB4MT0iNDc1IiB5MT0iMTI0IiB4Mj0iNTA5IiB5Mj0iMTI0IiBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI25ybGMwMmFycikiLz4KICA8cmVjdCB4PSI1MTAiIHk9Ijk4IiB3aWR0aD0iMzkwIiBoZWlnaHQ9IjUyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iNzA1IiB5PSIxMjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPmZldGNoIHNwYW5zPC90ZXh0PgogIDx0ZXh0IHg9IjcwNSIgeT0iMTM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj4rIGZpbHRlciBpc05vdE51bGwoZW5kcG9pbnQubmFtZSk6IG9uZSByZWNvcmQgcGVyIHJlcXVlc3Q8L3RleHQ+CgogIDwhLS0gU3RlcCAyIC0tPgogIDxyZWN0IHg9IjMwIiB5PSIxNjIiIHdpZHRoPSIxOTAiIGhlaWdodD0iNTIiIGZpbGw9IiNBNzhCRkEiIGZpbGwtb3BhY2l0eT0iMC4xMiIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8Y2lyY2xlIGN4PSI1NCIgY3k9IjE4OCIgcj0iMTMiIGZpbGw9IiNBNzhCRkEiIGZpbGwtb3BhY2l0eT0iMC4zNSIgc3Ryb2tlPSIjQTc4QkZBIi8+CiAgPHRleHQgeD0iNTQiIHk9IjE5MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+MjwvdGV4dD4KICA8dGV4dCB4PSI3NiIgeT0iMTkzIiBmaWxsPSIjRERENkZFIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5UaW1lIHdpbmRvdzwvdGV4dD4KICA8cmVjdCB4PSIyMzUiIHk9IjE2MiIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI1MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjNjQ3NDhCIiByeD0iNiIvPgogIDx0ZXh0IHg9IjM1NSIgeT0iMTkyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5TSU5DRSAxIGhvdXIgYWdvPC90ZXh0PgogIDxsaW5lIHgxPSI0NzUiIHkxPSIxODgiIHgyPSI1MDkiIHkyPSIxODgiIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjbnJsYzAyYXJyKSIvPgogIDxyZWN0IHg9IjUxMCIgeT0iMTYyIiB3aWR0aD0iMzkwIiBoZWlnaHQ9IjUyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNBNzhCRkEiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iNzA1IiB5PSIxODQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEREQ2RkUiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPiwgZnJvbTotMWg8L3RleHQ+CiAgPHRleHQgeD0iNzA1IiB5PSIyMDIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPkEgcGFyYW1ldGVyIG9mIGZldGNoOyB3cml0ZSBpdCBldmVuIHdoZW4gTlJRTCBvbWl0cyBpdDwvdGV4dD4KCiAgPCEtLSBTdGVwIDMgLS0+CiAgPHJlY3QgeD0iMzAiIHk9IjIyNiIgd2lkdGg9IjE5MCIgaGVpZ2h0PSI1MiIgZmlsbD0iIzIyRDNFRSIgZmlsbC1vcGFjaXR5PSIwLjEyIiBzdHJva2U9IiMyMkQzRUUiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNiIvPgogIDxjaXJjbGUgY3g9IjU0IiBjeT0iMjUyIiByPSIxMyIgZmlsbD0iIzIyRDNFRSIgZmlsbC1vcGFjaXR5PSIwLjM1IiBzdHJva2U9IiMyMkQzRUUiLz4KICA8dGV4dCB4PSI1NCIgeT0iMjU3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj4zPC90ZXh0PgogIDx0ZXh0IHg9Ijc2IiB5PSIyNTciIGZpbGw9IiNBNUYzRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPkZpbHRlcnM8L3RleHQ+CiAgPHJlY3QgeD0iMjM1IiB5PSIyMjYiIHdpZHRoPSIyNDAiIGhlaWdodD0iNTIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzY0NzQ4QiIgcng9IjYiLz4KICA8dGV4dCB4PSIzNTUiIHk9IjI1NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMSIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+V0hFUkUgYXBwTmFtZSA9ICdjaGVja291dCc8L3RleHQ+CiAgPGxpbmUgeDE9IjQ3NSIgeTE9IjI1MiIgeDI9IjUwOSIgeTI9IjI1MiIgc3Ryb2tlPSIjNjQ3NDhCIiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNucmxjMDJhcnIpIi8+CiAgPHJlY3QgeD0iNTEwIiB5PSIyMjYiIHdpZHRoPSIzOTAiIGhlaWdodD0iNTIiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzIyRDNFRSIgcng9IjYiLz4KICA8dGV4dCB4PSI3MDUiIHk9IjI0OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyIgZm9udC1zaXplPSIxMiIgZm9udC1mYW1pbHk9Im1vbm9zcGFjZSI+fCBmaWx0ZXIgZHQuc2VydmljZS5uYW1lID09ICJjaGVja291dCI8L3RleHQ+CiAgPHRleHQgeD0iNzA1IiB5PSIyNjYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPk1hcCB0aGUgZmllbGQgbmFtZSwgdGhlbiB0aGUgb3BlcmF0b3I8L3RleHQ+CgogIDwhLS0gU3RlcCA0IC0tPgogIDxyZWN0IHg9IjMwIiB5PSIyOTAiIHdpZHRoPSIxOTAiIGhlaWdodD0iNTIiIGZpbGw9IiNGRkI4MDAiIGZpbGwtb3BhY2l0eT0iMC4xMiIgc3Ryb2tlPSIjRkZCODAwIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8Y2lyY2xlIGN4PSI1NCIgY3k9IjMxNiIgcj0iMTMiIGZpbGw9IiNGRkI4MDAiIGZpbGwtb3BhY2l0eT0iMC4zNSIgc3Ryb2tlPSIjRkZCODAwIi8+CiAgPHRleHQgeD0iNTQiIHk9IjMyMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+NDwvdGV4dD4KICA8dGV4dCB4PSI3NiIgeT0iMzIxIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5BZ2dyZWdhdGlvbjwvdGV4dD4KICA8cmVjdCB4PSIyMzUiIHk9IjI5MCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI1MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjNjQ3NDhCIiByeD0iNiIvPgogIDx0ZXh0IHg9IjM1NSIgeT0iMzIwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5TRUxFQ1QgY291bnQoKiksIGF2ZXJhZ2UoZHVyYXRpb24pPC90ZXh0PgogIDxsaW5lIHgxPSI0NzUiIHkxPSIzMTYiIHgyPSI1MDkiIHkyPSIzMTYiIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjbnJsYzAyYXJyKSIvPgogIDxyZWN0IHg9IjUxMCIgeT0iMjkwIiB3aWR0aD0iMzkwIiBoZWlnaHQ9IjUyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNGRkI4MDAiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iNzA1IiB5PSIzMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPnwgc3VtbWFyaXplIHtjb3VudCgpLCBhdmcoZHVyYXRpb24pfTwvdGV4dD4KICA8dGV4dCB4PSI3MDUiIHk9IjMzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+bWFrZVRpbWVzZXJpZXMgd2hlbiB0aGUgTlJRTCBoYXMgVElNRVNFUklFUzwvdGV4dD4KCiAgPCEtLSBTdGVwIDUgLS0+CiAgPHJlY3QgeD0iMzAiIHk9IjM1NCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSI1MiIgZmlsbD0iIzczQkUyOCIgZmlsbC1vcGFjaXR5PSIwLjEyIiBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNiIvPgogIDxjaXJjbGUgY3g9IjU0IiBjeT0iMzgwIiByPSIxMyIgZmlsbD0iIzczQkUyOCIgZmlsbC1vcGFjaXR5PSIwLjM1IiBzdHJva2U9IiM3M0JFMjgiLz4KICA8dGV4dCB4PSI1NCIgeT0iMzg1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj41PC90ZXh0PgogIDx0ZXh0IHg9Ijc2IiB5PSIzODUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPkdyb3VwaW5nIGFuZCBvcmRlcjwvdGV4dD4KICA8cmVjdCB4PSIyMzUiIHk9IjM1NCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI1MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjNjQ3NDhCIiByeD0iNiIvPgogIDx0ZXh0IHg9IjM1NSIgeT0iMzg0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExIiBmb250LWZhbWlseT0ibW9ub3NwYWNlIj5GQUNFVCBob3N0PC90ZXh0PgogIDxsaW5lIHgxPSI0NzUiIHkxPSIzODAiIHgyPSI1MDkiIHkyPSIzODAiIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjbnJsYzAyYXJyKSIvPgogIDxyZWN0IHg9IjUxMCIgeT0iMzU0IiB3aWR0aD0iMzkwIiBoZWlnaHQ9IjUyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiM3M0JFMjgiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iNzA1IiB5PSIzNzYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTIiIGZvbnQtZmFtaWx5PSJtb25vc3BhY2UiPiwgYnk6e2hvc3QubmFtZX08L3RleHQ+CiAgPHRleHQgeD0iNzA1IiB5PSIzOTQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPlRoZW4gc29ydCBhbmQgbGltaXQgYXMgdGhlIGxhc3Qgc3RhZ2VzPC90ZXh0PgoKICA8IS0tIFN0ZXAgNiAtLT4KICA8cmVjdCB4PSIzMCIgeT0iNDE4IiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjUyIiBmaWxsPSIjREUzNTBCIiBmaWxsLW9wYWNpdHk9IjAuMTIiIHN0cm9rZT0iI0RFMzUwQiIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPGNpcmNsZSBjeD0iNTQiIGN5PSI0NDQiIHI9IjEzIiBmaWxsPSIjREUzNTBCIiBmaWxsLW9wYWNpdHk9IjAuMzUiIHN0cm9rZT0iI0RFMzUwQiIvPgogIDx0ZXh0IHg9IjU0IiB5PSI0NDkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPjY8L3RleHQ+CiAgPHRleHQgeD0iNzYiIHk9IjQ0OSIgZmlsbD0iI0ZDQTVBNSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+VmFsaWRhdGlvbjwvdGV4dD4KICA8cmVjdCB4PSIyMzUiIHk9IjQxOCIgd2lkdGg9IjI0MCIgaGVpZ2h0PSI1MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjNjQ3NDhCIiByeD0iNiIvPgogIDx0ZXh0IHg9IjM1NSIgeT0iNDQ4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExIj5SdW4gaW4gTmV3IFJlbGljPC90ZXh0PgogIDxsaW5lIHgxPSI0NzUiIHkxPSI0NDQiIHgyPSI1MDkiIHkyPSI0NDQiIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjbnJsYzAyYXJyKSIvPgogIDxyZWN0IHg9IjUxMCIgeT0iNDE4IiB3aWR0aD0iMzkwIiBoZWlnaHQ9IjUyIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNERTM1MEIiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iNzA1IiB5PSI0NDAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0E1QTUiIGZvbnQtc2l6ZT0iMTIiPlJ1biBpbiBEeW5hdHJhY2U8L3RleHQ+CiAgPHRleHQgeD0iNzA1IiB5PSI0NTgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPlNhbWUgd2luZG93OyBjb21wYXJlIHNoYXBlIGFuZCBtYWduaXR1ZGU8L3RleHQ+CgogIDx0ZXh0IHg9IjQ2NSIgeT0iNDkwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjExIiBmb250LXN0eWxlPSJpdGFsaWMiPkEgcXVlcnkgdGhhdCBydW5zIGlzIG5vdCB5ZXQgY29ycmVjdDogc3RlcCA2IGNhdGNoZXMgYSBwbGF1c2libGUgd3JvbmcgbnVtYmVyPC90ZXh0Pgo8L3N2Zz4K" alt="NRQL to DQL Translation Steps" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Stage | Output |
-|-------|--------|
-| Lexer | tokens |
-| Parser | AST |
-| Emitter | DQL string |
-| Validator | syntax + tenant check |
-| Auto-fixer | safe corrections |
-| Result | { dql, confidence: HIGH/MED/LOW, score: 0-100, notes, fixes } |
+| Step | NRQL | DQL |
+|------|------|-----|
+| 1. Source | FROM Transaction | fetch spans, plus filter isNotNull(endpoint.name) |
+| 2. Time window | SINCE 1 hour ago | from:-1h on the fetch command |
+| 3. Filters | WHERE appName = 'checkout' | filter dt.service.name == "checkout" |
+| 4. Aggregation | SELECT count(*), average(duration) | summarize {count = count(), average_duration = avg(duration)} |
+| 5. Grouping and order | FACET host | by:{host.name}, then sort and limit |
+| 6. Validation | Run in New Relic | Run in Dynatrace over the same window; compare shape and magnitude |
 For environments where SVG doesn't render
 -->
 <p><a id="surface"></a></p>
-<h2>3. Translation Surface</h2>
-<p><strong>Supported NRQL clauses:</strong> <code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, <code>FACET</code>, <code>TIMESERIES</code>, <code>LIMIT</code>, <code>ORDER BY</code>, <code>COMPARE WITH</code></p>
-<p><strong>Supported aggregations:</strong> <code>count</code>, <code>average</code>/<code>avg</code>, <code>sum</code>, <code>min</code>, <code>max</code>, <code>uniqueCount</code>, <code>percentile</code>, <code>latest</code>, <code>earliest</code>, <code>uniques</code>, <code>median</code>, <code>stddev</code>, <code>rate</code>, <code>percentage</code>, <code>cdfPercentage</code>, <code>filter</code>, <code>histogram</code>, <code>funnel</code>, <code>apdex</code> (with caveats)</p>
-<p><strong>Supported expressions:</strong></p>
-<ul>
-<li>Arithmetic between aggregations (<code>sum(a) / count()</code>)</li>
-<li>Nested <code>if()</code> for conditional faceting</li>
-<li>Time grouping (<code>hourOf</code>, <code>dateOf</code>, <code>weekOf</code>)</li>
-<li>Subqueries via <code>lookup</code> patterns</li>
-<li><code>WHERE</code> with <code>AND</code> / <code>OR</code> / <code>NOT</code> / <code>IN</code> / <code>LIKE</code> / regex</li>
-</ul>
-<p><strong>Partial / produces warnings:</strong></p>
-<ul>
-<li><code>SINCE</code> / <code>UNTIL</code> — parsed, but dropped from the output; add <code>from:</code> / <code>to:</code> by hand (§8)</li>
-<li><code>apdex()</code> — decomposed into <code>countIf()</code> buckets (satisfied, plus tolerating × 0.5, over the count) with a compiler warning; check the threshold</li>
-<li><code>bytecountestimate()</code> — no DQL equivalent; recommend reformulation</li>
-<li><code>funnel()</code> — multi-stage; emitted as one <code>countIf()</code> per step, with conversion rates and a compiler warning</li>
-</ul>
-<p><strong>Not supported:</strong></p>
-<ul>
-<li>Custom event types not present in DT (manual mapping required)</li>
-<li>Some metric streaming integrations — routed through OneAgent or OTLP instead</li>
-</ul>
-<p><a id="confidence"></a></p>
-<h2>4. Confidence Scoring</h2>
-<p>Every translation gets a confidence label and a 0–100 score. The scoring is rule-based, not heuristic:</p>
+<h2>3. Clause and Operator Mapping</h2>
+<p><strong>Clauses</strong></p>
 <table>
 <thead>
 <tr>
-<th>Confidence</th>
-<th>Score</th>
-<th>Meaning</th>
+<th>NRQL</th>
+<th>DQL</th>
+<th>Notes</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>HIGH</strong></td>
-<td>80–100</td>
-<td>Pattern fully covered; structural and semantic equivalence</td>
+<td><code>FROM</code></td>
+<td><code>fetch</code> or <code>timeseries</code></td>
+<td>§6</td>
 </tr>
 <tr>
-<td><strong>MEDIUM</strong></td>
-<td>50–79</td>
-<td>Translation correct in common case; edge cases (NULLs, empty sets, time boundaries) need spot-check</td>
+<td><code>SINCE</code> / <code>UNTIL</code></td>
+<td><code>from:</code> / <code>to:</code> on the source command</td>
+<td>§8</td>
 </tr>
 <tr>
-<td><strong>LOW</strong></td>
-<td>0–49</td>
-<td>Manual review required; one or more constructs lack a direct equivalent</td>
+<td><code>WHERE</code></td>
+<td><code>filter</code></td>
+<td>Place it directly after the source</td>
+</tr>
+<tr>
+<td><code>SELECT &lt;function&gt;</code></td>
+<td><code>summarize</code></td>
+<td>§7</td>
+</tr>
+<tr>
+<td><code>TIMESERIES</code></td>
+<td><code>makeTimeseries</code> for records, <code>timeseries</code> for stored metrics</td>
+<td>Replaces <code>summarize</code>; §8</td>
+</tr>
+<tr>
+<td><code>FACET x</code></td>
+<td><code>by:{x}</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>FACET CASES (…)</code></td>
+<td><code>fieldsAdd</code> with a nested <code>if()</code>, then <code>by:{…}</code> on the new field</td>
+<td>Worked example in §5</td>
+</tr>
+<tr>
+<td><code>ORDER BY x DESC</code></td>
+<td><code>sort x desc</code></td>
+<td>Sort by the name you gave the aggregation</td>
+</tr>
+<tr>
+<td><code>LIMIT n</code></td>
+<td><code>limit n</code></td>
+<td>Last, after <code>sort</code></td>
+</tr>
+<tr>
+<td><code>COMPARE WITH</code></td>
+<td><code>append</code> with a shifted window</td>
+<td>§5 and §8</td>
 </tr>
 </tbody>
 </table>
-<h3>What lowers confidence</h3>
+<p><strong>Operators</strong></p>
+<table>
+<thead>
+<tr>
+<th>NRQL</th>
+<th>DQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>=</code></td>
+<td><code>==</code></td>
+</tr>
+<tr>
+<td><code>&lt;&gt;</code></td>
+<td><code>!=</code></td>
+</tr>
+<tr>
+<td><code>AND</code> / <code>OR</code> / <code>NOT</code></td>
+<td><code>and</code> / <code>or</code> / <code>not</code> (lowercase)</td>
+</tr>
+<tr>
+<td><code>IS NULL</code> / <code>IS NOT NULL</code></td>
+<td><code>isNull(x)</code> / <code>isNotNull(x)</code></td>
+</tr>
+<tr>
+<td><code>IN ('a', 'b')</code></td>
+<td><code>in(x, {&quot;a&quot;, &quot;b&quot;})</code></td>
+</tr>
+<tr>
+<td><code>LIKE '%x%'</code></td>
+<td><code>like(field, &quot;%x%&quot;)</code> or <code>contains(field, &quot;x&quot;)</code>. <code>contains()</code> is case-sensitive unless you set <code>caseSensitive: false</code></td>
+</tr>
+<tr>
+<td>Regular expression match</td>
+<td><code>matchesPattern(field, &quot;…&quot;)</code>, which takes a DPL pattern, not a regular expression: rewrite the expression</td>
+</tr>
+<tr>
+<td><code>'single quotes'</code></td>
+<td><code>&quot;double quotes&quot;</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Expressions</strong></p>
+<ul>
+<li><strong>Arithmetic between aggregations</strong> (<code>sum(a) / count(*)</code>) works inside <code>summarize</code>. Multiply by a decimal such as <code>100.0</code> first when both sides are integers.</li>
+<li><strong>Time grouping:</strong> <code>hourOf</code> becomes <code>getHour(start_time)</code>, <code>dateOf</code> becomes <code>formatTimestamp(start_time, format:&quot;yyyy-MM-dd&quot;)</code>, and <code>weekOf</code> becomes <code>getWeekOfYear(start_time)</code>. On logs, use <code>timestamp</code>. <code>getHour()</code> takes an optional <code>timezone</code>; set it when the New Relic chart used a local time zone.</li>
+<li><strong>Kubernetes field names</strong> change from camelCase to dotted names: <code>k8s.podName</code> becomes <code>k8s.pod.name</code>, and likewise for the container, cluster, namespace, deployment and node names.</li>
+<li><strong>Dashboard variables</strong> change from <code>{{var}}</code> to <code>$var</code>.</li>
+</ul>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/string-functions">string-functions (DT docs)</a> — <em>&quot;Tests if a string expression matches the DPL pattern and returns <code>true</code> if it does, otherwise, returns <code>false</code>.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/time-functions">time-functions (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/conditional-functions">conditional-functions (DT docs)</a></sub></li>
+</ul>
+</blockquote>
+<p><a id="review"></a></p>
+<h2>4. Constructs That Need Review</h2>
+<p>A plain <code>SELECT count(*) FROM X WHERE Y FACET Z TIMESERIES</code> translates directly once the source and the field names are right. The constructs below can produce DQL that runs without an error and still gives a different answer. Review every query that contains one.</p>
 <table>
 <thead>
 <tr>
 <th>Construct</th>
-<th>Confidence Impact</th>
+<th>Why it needs review</th>
+<th>What to check</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Use of <code>apdex()</code></td>
-<td>Not lowered enough: one warning (−10), so a query with no other issue scores 90 (<strong>HIGH</strong>; <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/compiler/compiler.py">compiler.py (migration utilities GitHub)</a>). The threshold is not portable: review every apdex translation whatever its score</td>
+<td><code>FROM Transaction</code></td>
+<td><code>fetch spans</code> reads every span, not one record per request</td>
+<td>The query has <code>filter isNotNull(endpoint.name)</code>, and its count is close to the New Relic count (§6)</td>
 </tr>
 <tr>
-<td>Use of <code>funnel()</code></td>
-<td>Not lowered enough: one warning (−10), so a query with no other issue scores 90 (<strong>HIGH</strong>). Multi-stage: review every funnel translation whatever its score</td>
+<td><code>FROM TransactionError</code></td>
+<td>Failure detection and span status are different definitions of an error</td>
+<td>The same definition is used on both sides of a comparison (§6)</td>
 </tr>
 <tr>
-<td>Subquery with <code>lookup</code></td>
-<td>MEDIUM (correctness depends on lookup data)</td>
+<td><code>appName</code>, HTTP status and other renamed fields</td>
+<td>A filter on a field that does not exist returns nothing, or a wrong percentage</td>
+<td>Each field holds data: count the records where it is not null before you rely on it</td>
 </tr>
 <tr>
-<td><code>SLIDE BY</code></td>
-<td>Not lowered enough: the compiler deducts 10 points for its one SLIDE BY warning, so a query with no other issue scores 90 (<strong>HIGH</strong>; <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/compiler/compiler.py">compiler.py (migration utilities GitHub)</a>), yet the output fails. It emits <code>rolling()</code>, and DQL has no such function (<code>UNKNOWN_FUNCTION</code>). Review every SLIDE BY translation whatever its score, and rewrite it by hand per §8</td>
+<td><code>percentage()</code></td>
+<td>An extra filter shrinks the denominator</td>
+<td>Only the condition moved into <code>countIf()</code>; every other record is still counted (§5)</td>
 </tr>
 <tr>
-<td>Nested <code>if()</code> in <code>FACET CASES</code></td>
-<td>MEDIUM (emits nested DQL; review structure)</td>
+<td><code>duration</code> thresholds</td>
+<td>New Relic durations are numbers of seconds; DQL compares duration values</td>
+<td>Every threshold has a unit, for example <code>duration &gt; 500ms</code></td>
+</tr>
+<tr>
+<td><code>latest()</code> / <code>earliest()</code></td>
+<td><code>takeLast()</code> / <code>takeFirst()</code> depend on record order</td>
+<td>The query sorts by time, ascending, before <code>summarize</code> (§7)</td>
+</tr>
+<tr>
+<td><code>uniqueCount()</code></td>
+<td><code>countDistinct()</code> is an estimate</td>
+<td>Use <code>countDistinctExact()</code> when the exact number matters</td>
+</tr>
+<tr>
+<td><code>apdex()</code></td>
+<td>The threshold becomes fixed duration conditions, and errors need their own condition</td>
+<td>The threshold matches the one set in New Relic, and failed requests are not counted as satisfied (§5)</td>
+</tr>
+<tr>
+<td><code>funnel()</code></td>
+<td>One <code>countIf()</code> per step counts records, not users, and does not enforce the order of the steps</td>
+<td>The query first groups by session or user, and the missing step order is acceptable (§9)</td>
+</tr>
+<tr>
+<td><code>FACET CASES</code></td>
+<td>The first matching branch wins</td>
+<td>The branches are in the same order as the cases, and there is a value for records that match none (§5)</td>
 </tr>
 <tr>
 <td><code>COMPARE WITH</code></td>
-<td>Not lowered enough: one warning (−10) plus 5 points, so a query with no other issue scores 85 (<strong>HIGH</strong>). Emits append + time-shift: verify the alignment of every COMPARE WITH translation whatever its score</td>
+<td>Both ends of the window have to move</td>
+<td>The two windows have the same length, and the previous one is offset by the full shift (§8)</td>
 </tr>
 <tr>
-<td>Standard <code>SELECT count(*) FROM X WHERE Y FACET Z TIMESERIES</code></td>
-<td>HIGH</td>
+<td><code>SLIDE BY</code></td>
+<td>DQL has no rolling-window aggregation, and <code>bin()</code> gives fixed buckets</td>
+<td>Counts and sums use <code>arrayMovingSum()</code>; averages and percentiles are redesigned (§8)</td>
+</tr>
+<tr>
+<td>Subquery</td>
+<td>The inner list has to exist somewhere DQL can read</td>
+<td>The looked-up data is in Grail, is current, and has one row per key (§5)</td>
+</tr>
+<tr>
+<td>Custom event type</td>
+<td>The data can land in more than one Grail data object</td>
+<td>Where your ingest path writes it, before you choose <code>bizevents</code> or <code>events</code> (§6)</td>
 </tr>
 </tbody>
 </table>
-<h3>Acting on Confidence</h3>
+<h3>Planning the review</h3>
 <ul>
-<li><strong>HIGH</strong> → trust the translation; sample-validate 5–10% during dual-run. Confidence does not cover the request-root filter: add it to compiled <code>Transaction</code> queries first (§6)</li>
-<li><strong>MEDIUM</strong> → 100% review during dual-run; verify edge cases</li>
-<li><strong>LOW</strong> → hand-translate or reformulate the requirement; do not auto-import</li>
+<li><strong>None of these constructs:</strong> validate one query of each shape, then sample the others during dual-run.</li>
+<li><strong>One or more of them:</strong> compare every query with New Relic during dual-run, including quiet periods and empty results.</li>
+<li><strong>No direct equivalent (§9):</strong> go back to the question the query answers and write new DQL for it. Do not put the query in a dashboard or alert until someone has checked the result.</li>
 </ul>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/functions/aggregation-functions">aggregation-functions (DT docs)</a> — <em>&quot;This function is an alias for the <code>countDistinctApprox</code> function.&quot;</em></sub></p>
+</blockquote>
 <p><a id="patterns"></a></p>
 <h2>5. Pattern Library — Worked Examples</h2>
 <h3>Simple aggregation with FACET</h3>
@@ -414,7 +475,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 | filter dt.service.name == &quot;checkout&quot; and isNotNull(endpoint.name)
 | summarize {count = count(), average_duration = avg(duration)}, by:{host.name}
 </code></pre>
-<p>Confidence: <strong>HIGH (100)</strong> — provided the translation keeps both filters. <code>isNotNull(endpoint.name)</code> restricts <code>fetch spans</code> to request root spans (one per NR <code>Transaction</code>); <code>dt.service.name</code> is the Dynatrace service name, whereas <code>service.name</code> is the OpenTelemetry resource attribute and misses spans that do not carry it. See §6.</p>
+<p><strong>Check:</strong> keep both filters. <code>isNotNull(endpoint.name)</code> restricts <code>fetch spans</code> to request root spans (one per NR <code>Transaction</code>); <code>dt.service.name</code> is the Dynatrace service name, whereas <code>service.name</code> is the OpenTelemetry resource attribute and misses spans that do not carry it. See §6.</p>
 <h3>Percentage with conditional</h3>
 <p><strong>NRQL:</strong></p>
 <pre><code class="language-sql">SELECT percentage(count(*), WHERE status = 200) FROM Transaction
@@ -424,7 +485,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 | filter isNotNull(endpoint.name)
 | summarize success_pct = 100.0 * countIf(http.response.status_code == 200) / count()
 </code></pre>
-<p>Confidence: <strong>HIGH (95)</strong> only when the status field is mapped. Dynatrace spans carry the HTTP status as <code>http.response.status_code</code> (<code>stable</code>, type <code>long</code>) — map NR <code>httpResponseCode</code> / <code>http.statusCode</code> / <code>status</code> to it. A literal translation to <code>status == 200</code> or <code>http.status_code == 200</code> runs without error and returns 0% or a lower, wrong percentage: neither is a span field in the semantic dictionary, and on the validation tenant, over request spans, they gave 0% and 1.7% where <code>http.response.status_code</code> gave 76.5% (12/01/2026). By 12/07/2026 <code>http.status_code</code> gave 14.9% against 74.9%, because some instrumentation sets that older name. Keep every request span in the denominator: NR <code>percentage()</code> returns <em>&quot;the percentage of a target data set that matches some condition&quot;</em> (<a href="https://docs.newrelic.com/docs/nrql/nrql-syntax-clauses-functions/">NRQL functions (New Relic docs)</a>), and here the target data set is every <code>Transaction</code>, including those with no HTTP status. Adding <code>isNotNull(http.response.status_code)</code> to the filter shrinks the denominator; on the same data it raised the result to 89.9%.</p>
+<p><strong>Check:</strong> the status field must be mapped. Dynatrace spans carry the HTTP status as <code>http.response.status_code</code> (<code>stable</code>, type <code>long</code>) — map NR <code>httpResponseCode</code> / <code>http.statusCode</code> / <code>status</code> to it. A literal translation to <code>status == 200</code> or <code>http.status_code == 200</code> runs without error and returns 0% or a lower, wrong percentage: neither is a span field in the semantic dictionary, and on the validation tenant, over request spans, they gave 0% and 1.7% where <code>http.response.status_code</code> gave 76.5% (12/01/2026). By 12/07/2026 <code>http.status_code</code> gave 14.9% against 74.9%, because some instrumentation sets that older name. Keep every request span in the denominator: NR <code>percentage()</code> returns <em>&quot;the percentage of a target data set that matches some condition&quot;</em> (<a href="https://docs.newrelic.com/docs/nrql/nrql-syntax-clauses-functions/">NRQL functions (New Relic docs)</a>), and here the target data set is every <code>Transaction</code>, including those with no HTTP status. Adding <code>isNotNull(http.response.status_code)</code> to the filter shrinks the denominator; on the same data it raised the result to 89.9%.</p>
 <h3>Rate (decomposed)</h3>
 <p><strong>NRQL:</strong></p>
 <pre><code class="language-sql">SELECT rate(count(*), 1 minute) FROM Transaction
@@ -435,7 +496,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 | summarize requests = count()
 | fieldsAdd requests_per_min = requests / 60.0
 </code></pre>
-<p>Confidence: <strong>HIGH (90)</strong> — without <code>TIMESERIES</code>, New Relic returns one rate averaged over the window, so the DQL divides the window's count by its length in minutes (60 for one hour; <code>60.0</code> avoids integer division). With <code>TIMESERIES</code>, NRQL <code>rate(count, N)</code> is a per-interval count: over event data DQL expresses it with <code>makeTimeseries requests = count(), interval:1m</code>; <code>timeseries</code> reads stored metrics and needs a metric key (<code>timeseries count = count()</code> fails with <em>missing: metricKey</em>). For request counts, <code>timeseries requests = sum(dt.service.request.count, rollup: sum), interval:1m, from:-1h</code> reads the same rate from the service metric.</p>
+<p><strong>Check:</strong> the divisor. Without <code>TIMESERIES</code>, New Relic returns one rate averaged over the window, so the DQL divides the window's count by its length in minutes (60 for one hour; <code>60.0</code> avoids integer division). With <code>TIMESERIES</code>, NRQL <code>rate(count, N)</code> is a per-interval count: over event data DQL expresses it with <code>makeTimeseries requests = count(), interval:1m</code>; <code>timeseries</code> reads stored metrics and needs a metric key (<code>timeseries count = count()</code> fails with <em>missing: metricKey</em>). For request counts, <code>timeseries requests = sum(dt.service.request.count, rollup: sum), interval:1m, from:-1h</code> reads the same rate from the service metric.</p>
 <h3>COMPARE WITH (time-shifted append)</h3>
 <p><strong>NRQL:</strong></p>
 <pre><code class="language-sql">SELECT count(*) FROM Transaction COMPARE WITH 1 week ago SINCE 1 day ago
@@ -450,8 +511,34 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
     | summarize previous_count = count()
   ]
 </code></pre>
-<p>Confidence: <strong>MEDIUM (75)</strong> — verify the time alignment; DT default behavior on <code>append</code> may need a join for visualization.</p>
-<p>The compiler does not produce these windows: for event and span queries it drops <code>SINCE</code> and always builds the previous window as <code>from:now()-&lt;shift&gt;-1h, to:now()-&lt;shift&gt;</code>, one hour, whatever the query's window (metric <code>timeseries</code> queries get <code>shift:</code> instead, §8) (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/compiler/emitter.py">emitter.py (migration utilities GitHub)</a>). Replace both windows with the ones in this example.</p>
+<p><strong>Check:</strong> the time alignment. Move both ends of the window by the full shift: one week is 168 hours, so <code>from:-1d</code> with an open end becomes <code>from:-192h, to:-168h</code>. The result has two records, one per window, each with the other count empty. For metric queries, use <code>shift:</code> instead (§8).</p>
+<h3>FACET CASES</h3>
+<p><strong>NRQL:</strong></p>
+<pre><code class="language-sql">SELECT count(*) FROM Transaction
+FACET CASES(WHERE duration &lt; 0.1 AS 'fast', WHERE duration &lt; 1 AS 'ok', WHERE duration &gt;= 1 AS 'slow')
+</code></pre>
+<p><strong>DQL:</strong></p>
+<pre><code class="language-dql">fetch spans, from:-1h
+| filter isNotNull(endpoint.name)
+| fieldsAdd speed = if(duration &lt; 100ms, &quot;fast&quot;, else: if(duration &lt; 1s, &quot;ok&quot;, else: &quot;slow&quot;))
+| summarize requests = count(), by:{speed}
+</code></pre>
+<p><strong>Check:</strong> the branch order and the units. The branches are evaluated from the outside in, so keep the order of the NRQL cases. The New Relic thresholds are in seconds.</p>
+<h3>Apdex</h3>
+<p><strong>NRQL:</strong></p>
+<pre><code class="language-sql">SELECT apdex(duration, t: 0.5) FROM Transaction
+</code></pre>
+<p><strong>DQL:</strong></p>
+<pre><code class="language-dql">fetch spans, from:-1h
+| filter isNotNull(endpoint.name)
+| summarize {
+    satisfied = countIf(duration &lt;= 500ms and coalesce(span.status_code, &quot;&quot;) != &quot;error&quot;),
+    tolerating = countIf(duration &gt; 500ms and duration &lt;= 2s and coalesce(span.status_code, &quot;&quot;) != &quot;error&quot;),
+    total = count()
+  }
+| fieldsAdd apdex = (satisfied + 0.5 * tolerating) / total
+</code></pre>
+<p><strong>Check:</strong> the threshold and the errors. This is the standard Apdex calculation: requests up to the threshold count in full, requests up to four times the threshold count half, and slower or failed requests count zero. Use the threshold that is set for the application in New Relic, and choose the error definition from §6 that you use elsewhere.</p>
 <h3>Subquery via lookup</h3>
 <p><strong>NRQL:</strong></p>
 <pre><code class="language-sql">SELECT count(*) FROM PageView WHERE userAgent IN (SELECT name FROM BotList)
@@ -464,7 +551,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 | filter isNotNull(bot.name)
 | summarize bot_page_views = count()
 </code></pre>
-<p>Confidence: <strong>MEDIUM (70)</strong> — correctness depends on where the bot list lives. NR page views are New RUM page summaries in <code>user.events</code>, not logs. The <code>data</code> subquery stands in for the bot list; replace it with your own table (for example a tabular file read with <code>load &quot;/lookups/&lt;file&gt;&quot;</code>). Confirm that <code>browser.user_agent</code> is populated on your real-user data first — on the validation tenant every page summary came from synthetic traffic and carried no user agent, so this query returned 0 (10/05/2026).</p>
+<p><strong>Check:</strong> where the bot list lives. NR page views are New RUM page summaries in <code>user.events</code>, not logs. The <code>data</code> subquery stands in for the bot list; replace it with your own table (for example a tabular file read with <code>load &quot;/lookups/&lt;file&gt;&quot;</code>). Confirm that <code>browser.user_agent</code> is populated on your real-user data first — on the validation tenant every page summary came from synthetic traffic and carried no user agent, so this query returned 0 (10/05/2026).</p>
 <p><a id="source-mapping"></a></p>
 <h2>6. Source-Class Mapping (FROM clause)</h2>
 <p>NRQL's <code>FROM</code> references NR event classes; DQL's <code>fetch</code> references Grail data objects.</p>
@@ -544,10 +631,10 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 </tr>
 </tbody>
 </table>
-<p><strong>The compiler does not add the request-root filter.</strong> A compiled <code>FROM Transaction</code> query reads every span: add <code>filter isNotNull(endpoint.name)</code> to it, whatever its confidence. Over one hour on the validation tenant, <code>fetch spans</code> returned 249,521 spans against 77,038 request roots, about 3.2× (11/23/2026). A compiled <code>FROM TransactionError</code> query filters on <code>request.is_failed == true</code>; on the validation tenant every such span was a request root (3,642 of 3,642, 11/23/2026). <code>request.is_failed</code> is <code>deprecated</code> in the semantic dictionary (read 12/14/2026); replace it with one of the two filters in the table above.</p>
-<p>The compiler picks the <code>fetch</code> source from a built-in lookup. There is no CLI flag to override it — if your NR custom event lands in a different DT data object, edit the translated DQL.</p>
+<p><strong>Always add the request-root filter to <code>Transaction</code> queries.</strong> Without <code>filter isNotNull(endpoint.name)</code>, the query reads every span: over one hour on the validation tenant, <code>fetch spans</code> returned 249,521 spans against 77,038 request roots, about 3.2× (11/23/2026).</p>
+<p><strong>For <code>TransactionError</code>, do not filter on <code>request.is_failed</code>.</strong> The field is <code>deprecated</code> in the semantic dictionary; use one of the two filters in the table above.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <strong>Dictionary:</strong> <code>request.is_failed</code> (<code>deprecated</code>), <code>span.status_code</code> (<code>stable</code>), read 12/14/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <strong>Dictionary:</strong> <code>request.is_failed</code> (<code>deprecated</code>), <code>span.status_code</code> (<code>stable</code>), read 12/23/2026.</sub></p>
 </blockquote>
 <p><a id="function-mapping"></a></p>
 <h2>7. Function Mapping (Aggregations)</h2>
@@ -573,7 +660,7 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 <tr>
 <td><code>uniqueCount(field)</code></td>
 <td><code>countDistinct(field)</code></td>
-<td></td>
+<td>an estimate; use <code>countDistinctExact(field)</code> for the exact number</td>
 </tr>
 <tr>
 <td><code>average(field)</code> / <code>avg(field)</code></td>
@@ -636,19 +723,24 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 <td></td>
 </tr>
 <tr>
+<td><code>filter(sum(field), WHERE x)</code></td>
+<td><code>sum(if(x, field))</code></td>
+<td></td>
+</tr>
+<tr>
 <td><code>histogram(field, ...)</code></td>
 <td><code>summarize ..., by:{bin(field, N)}</code></td>
 <td>bucket-based; on a duration use a duration width, e.g. <code>bin(duration, 100ms)</code> (<code>bin</code> has no <code>width:</code> parameter)</td>
 </tr>
 <tr>
 <td><code>apdex(field, t:N)</code></td>
-<td><code>countIf()</code> buckets, with a compiler warning; check the threshold</td>
-<td>DT uses Apdex via Dynatrace Intelligence or custom DQL</td>
+<td><code>countIf()</code> for satisfied and tolerating requests, then <code>(satisfied + 0.5 * tolerating) / total</code></td>
+<td>worked example in §5; check the threshold</td>
 </tr>
 <tr>
 <td><code>funnel(...)</code></td>
-<td>one <code>countIf()</code> per step, with a compiler warning</td>
-<td>manual review</td>
+<td>one <code>countIf()</code> per step, after grouping by session or user</td>
+<td>needs manual review; see §9</td>
 </tr>
 </tbody>
 </table>
@@ -696,129 +788,120 @@ WHERE appName = 'checkout' SINCE 1 hour ago FACET host
 <pre><code class="language-dql">timeseries current = sum(dt.service.request.count, rollup: sum), from:-1d, interval:1h
 | append [timeseries previous = sum(dt.service.request.count, rollup: sum), from:-1d, interval:1h, shift:-168h]
 </code></pre>
-<p>The compiler converts <code>TIMESERIES</code> intervals and <code>COMPARE WITH</code> shifts, not the query window. A common gotcha: NRQL's default time window (1 hour) differs from DQL's defaults; the compiler drops <code>SINCE</code>/<code>UNTIL</code>, so add <code>from:</code>/<code>to:</code> yourself using the table above, or let the dashboard timeframe apply.</p>
+<p><strong>Always write the window out.</strong> When the NRQL has no <code>SINCE</code>, New Relic uses its default window of 1 hour; the DQL default is 2 hours unless the application or the API sets another one. Add <code>from:</code> / <code>to:</code> from the table above. In a dashboard tile, leave them out only when the tile should follow the dashboard timeframe.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/dql-guide">dql-guide (DT docs)</a> — <em>&quot;Unless specified in the application or in the API, the default timeframe is 2 hours.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/dynatrace-query-language/commands/metric-commands">metric-commands (DT docs)</a> — <em>&quot;Timeseries <code>shift</code> parameter allows to compare two different timeframes for a metric series.&quot;</em></sub></p>
+</blockquote>
 <p><a id="gaps"></a></p>
-<h2>9. Unsupported NRQL — What to Do</h2>
-<p>When the compiler emits LOW confidence or a warning:</p>
+<h2>9. NRQL Without a Direct Equivalent — What to Do</h2>
+<table>
+<thead>
+<tr>
+<th>NRQL</th>
+<th>Why there is no direct equivalent</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>apdex(field, t:0.5)</code></td>
+<td>DQL has no Apdex function</td>
+<td>Calculate it with <code>countIf()</code> (§5), or replace it with an SLO that has a latency target (NRLC-06)</td>
+</tr>
+<tr>
+<td><code>funnel(...)</code></td>
+<td>DQL has no funnel function</td>
+<td>Group by session or user and count each step, then count the sessions that reached step 1, steps 1 and 2, and so on. This does not enforce the order of the steps</td>
+</tr>
+<tr>
+<td><code>SLIDE BY</code> with an average or percentile</td>
+<td>A moving average of bucket values is not the average over a sliding window</td>
+<td>Use fixed intervals, or an interval as wide as the window you need (§8)</td>
+</tr>
+<tr>
+<td><code>bytecountestimate()</code></td>
+<td>It estimates New Relic ingest, so the number has no meaning in Dynatrace</td>
+<td>Drop the query; plan ingest volume from Dynatrace usage data instead</td>
+</tr>
+<tr>
+<td>Subquery on data that is not in Grail</td>
+<td><code>lookup</code> can only read data that DQL can query</td>
+<td>Bring the list into Grail first, for example as a lookup file, then join it (§5)</td>
+</tr>
+<tr>
+<td>Custom event type with no known target</td>
+<td>The event has not been routed to Dynatrace yet</td>
+<td>Decide the ingest path and the target data object first, through OpenPipeline where needed, then translate the query</td>
+</tr>
+<tr>
+<td>Metrics from a New Relic metric integration</td>
+<td>The metric key does not exist in Dynatrace</td>
+<td>Collect the source with OneAgent, OpenTelemetry (OTLP) or a Dynatrace integration, chosen per workload, then use the new metric key</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Document gaps in the migration's gap analysis</strong> (NR2DT-01 Discover). Queries that need to be rewritten are a planned cost, not a surprise.</p>
+<p><a id="validation"></a></p>
+<h2>10. Validation Loop</h2>
+<p>A query that runs is not yet a correct query. Check each translation in this order:</p>
+<ol>
+<li><strong>Syntax.</strong> Run the query in a Dynatrace notebook over a short window. Fix the errors, then read the warnings: an unknown entity type, for example, gives a warning and an empty result, not an error.</li>
+<li><strong>Data.</strong> Check that each metric key, field, bucket and OpenPipeline enrichment attribute in the query exists in the target environment (see also NRLC-08). An empty result does not tell you which one is missing.</li>
+<li><strong>Behavior.</strong> Run the NRQL in New Relic and the DQL in Dynatrace over the same fixed window, and compare the shape and the magnitude. Exact equality is not expected when the two platforms collect the data with different agents. A constant factor between the two points to a missing filter or a unit error.</li>
+</ol>
+<p>To check a field name, look it up in the semantic dictionary. Fields that you add yourself, such as custom attributes, are not listed there:</p>
+<pre><code class="language-dql">fetch dt.semantic_dictionary.fields
+| filter in(name, {&quot;http.response.status_code&quot;, &quot;endpoint.name&quot;})
+| fields name, stability, type
+| dedup name
+</code></pre>
+<h3>Common corrections</h3>
 <table>
 <thead>
 <tr>
 <th>Symptom</th>
-<th>Cause</th>
-<th>Action</th>
+<th>Likely cause</th>
+<th>Correction</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Warning <code>apdex(t:…) decomposed into multi-step</code></td>
-<td>NRQL <code>apdex(field, t:0.5)</code> — the threshold becomes fixed <code>countIf()</code> duration buckets</td>
-<td>Configure DT Apdex calculation separately or use Dynatrace Intelligence SLO with target value</td>
+<td>Count is several times higher than in New Relic</td>
+<td>Every span is counted</td>
+<td>Add <code>filter isNotNull(endpoint.name)</code> (§6)</td>
 </tr>
 <tr>
-<td>Warning <code>FUNNEL decomposed into N countIf() steps</code></td>
-<td>Multi-stage funnel</td>
-<td>Emit per-stage metrics + custom DQL with <code>lookup</code> chain</td>
+<td>Count is much lower than in New Relic</td>
+<td>The filter uses <code>service.name</code>, which only some spans carry</td>
+<td>Use <code>dt.service.name</code> (§6)</td>
 </tr>
 <tr>
-<td>Compiler returns <code>success: false</code></td>
-<td>Unparseable NRQL (likely malformed or uses a private NR feature)</td>
-<td>Hand-translate; capture in gap-analysis</td>
+<td>Percentage is 0 or too low</td>
+<td>The status field is not mapped</td>
+<td>Use <code>http.response.status_code</code> (§5)</td>
 </tr>
 <tr>
-<td>LOW confidence on subquery</td>
-<td><code>lookup</code> target not validated against Grail</td>
-<td>Check that the looked-up data exists as queryable Grail content</td>
+<td>Values differ by a factor of 1,000 or more</td>
+<td>A duration was compared or shown without a unit</td>
+<td>Compare with a duration literal; divide by <code>1ms</code> or <code>1s</code> to get a number</td>
 </tr>
 <tr>
-<td>LOW confidence on custom event type</td>
-<td>Source mapping unknown</td>
-<td>Add a source mapping override or route the data via OpenPipeline first</td>
+<td><code>timeseries</code> fails with <em>missing: metricKey</em></td>
+<td>An event count was written as a metric query</td>
+<td>Use <code>makeTimeseries</code> on the fetched records (§5)</td>
+</tr>
+<tr>
+<td>The previous window does not line up</td>
+<td>Only one end of the window was shifted</td>
+<td>Shift <code>from:</code> and <code>to:</code> by the same amount (§8)</td>
 </tr>
 </tbody>
 </table>
-<p><strong>Document gaps in the migration's gap-analysis artifact</strong> (NR2DT-01 Discover §6). LOW-confidence queries are a planned cost, not a surprise.</p>
-<p><a id="tooling"></a></p>
-<h2>10. Tooling: Engine, Translator, CLI</h2>
-<p>Three projects expose the same compiler in different shapes:</p>
-<table>
-<thead>
-<tr>
-<th>Tool</th>
-<th>Form</th>
-<th>Use Case</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong><a href="https://github.com/timstewart-dynatrace/nrql-engine"><code>nrql-engine</code></a></strong></td>
-<td>TypeScript library on GitHub Packages (<code>@timstewart-dynatrace/nrql-engine</code>; see the install note below)</td>
-<td>Embed in your own tool, web app, or CI — <strong>planned future home: <a href="https://github.com/dynatrace-dma"><code>dynatrace-dma</code></a> (Dynatrace Migration Assistant)</strong></td>
-</tr>
-<tr>
-<td><strong><a href="https://github.com/timstewart-dynatrace/nrql-translator"><code>nrql-translator</code></a></strong></td>
-<td>Thin CLI around the engine</td>
-<td>Single query, batch Excel, validation, notebook generation</td>
-</tr>
-<tr>
-<td><strong><a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities"><code>NewRelic-to-Dynatrace-Migration-Utilities</code></a></strong></td>
-<td>Python CLI orchestrating full migration</td>
-<td>End-to-end NR→DT including all entity transformers</td>
-</tr>
-</tbody>
-</table>
-<p><strong>Installing the engine.</strong> It is not on npmjs.com. Its README says it needs <em>&quot;authentication even for public packages&quot;</em>: export a <code>GITHUB_TOKEN</code> with <code>read:packages</code>, and add this to <code>.npmrc</code>:</p>
-<pre><code class="language-text">@timstewart-dynatrace:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-</code></pre>
-<p><strong>Running the translator.</strong> Run it from a checkout of the repository: <code>npm install</code>, then <code>npm run build:all</code>.</p>
-<h3>Single-query CLI</h3>
-<pre><code class="language-bash"># Using nrql-translator
-npm run cli -- query &quot;SELECT count(*) FROM Transaction FACET host&quot;
-
-# Or Dynatrace-NewRelic Python CLI
-python3 migrate.py compile &quot;SELECT count(*) FROM Transaction FACET host&quot;
-</code></pre>
-<h3>Batch translation</h3>
-<pre><code class="language-bash"># CSV in, CSV out (with confidence column)
-python3 migrate.py batch --file all-queries.csv
-
-# Excel batch (preserves dashboard mapping)
-npm run cli -- excel dashboards.xlsx --output dashboards-dql.xlsx
-</code></pre>
-<h3>Notebook output</h3>
-<p>The translator can emit Dynatrace notebook JSON (not a Jupyter <code>.ipynb</code>) from a <code>*_ast_test.json</code> file. It does not read a CSV:</p>
-<pre><code class="language-bash">npm run cli -- notebook dashboard_ast_test.json -o migrated-dashboard_notebook.json
-</code></pre>
-<h3>Dynatrace Migration Assistant (<code>dynatrace-dma</code>) Home</h3>
-<p>The <a href="https://github.com/dynatrace-dma"><code>dynatrace-dma</code></a> GitHub organization is the upstream <strong>Dynatrace Migration Assistant</strong> home for source-platform migration tooling. It already hosts:</p>
-<ul>
-<li><a href="https://github.com/dynatrace-dma/splunk-to-dynatrace"><code>splunk-to-dynatrace</code></a> — Splunk → Dynatrace migration resources</li>
-<li><a href="https://github.com/dynatrace-dma/datadog-to-dynatrace"><code>datadog-to-dynatrace</code></a> — Datadog configuration extraction scripts</li>
-</ul>
-<p>The NRQL engine is planned to relocate here under a <code>newrelic-to-dynatrace</code> repo following the same pattern. Until the move, the engine remains canonical at <code>timstewart-dynatrace/nrql-engine</code>; track <code>dynatrace-dma</code> for the official Dynatrace-supported version going forward.</p>
-<p><a id="validation"></a></p>
-<h2>11. Validation Loop</h2>
-<p>Translation alone doesn't guarantee correctness. The full loop is:</p>
-<pre><code>NRQL → [compile] → DQL → [syntax validate] → [tenant validate] → [behavioral validate]
-</code></pre>
-<ol>
-<li><strong>Syntax validate</strong> — the engine's <code>DQLSyntaxValidator</code> runs offline pattern checks and makes no network call. With a tenant and <code>DYNATRACE_OAUTH_TOKEN</code> set, <code>DTEnvironmentRegistry.validate_dql_syntax</code> submits the query to <code>POST /platform/storage/query/v1/query:execute</code>.</li>
-<li><strong>Tenant validate</strong> — <code>DTEnvironmentRegistry</code> checks that referenced metrics and entities exist in the target tenant. Buckets and OpenPipeline enrichment attributes are not in the registry, so check those by hand (NRLC-08 §3).</li>
-<li><strong>Behavioral validate</strong> — run both NRQL (against NR) and translated DQL (against DT) over the same time window and compare result shape and magnitudes.</li>
-</ol>
-<h3>Auto-fix</h3>
-<p>When syntax validation fails, the engine attempts safe corrections before reporting failure:</p>
-<ul>
-<li>Field-name mapping for a short list of known fields: a backticked camelCase Kubernetes name such as <code>k8s.podName</code> becomes <code>k8s.pod.name</code> (likewise the container, cluster, namespace, deployment and node names)</li>
-<li>Operator normalization: <code>&lt;&gt;</code> → <code>!=</code>, <code>=</code> → <code>==</code>, <code>AND</code> / <code>OR</code> / <code>NOT</code> → lowercase, <code>IS NULL</code> / <code>IS NOT NULL</code> → <code>isNull()</code> / <code>isNotNull()</code></li>
-<li>NRQL template variables: <code>{{var}}</code> → <code>$var</code></li>
-</ul>
-<p>Applied fixes are returned in <code>result.fixes[]</code> so reviewers can see what changed.</p>
 <h2>Summary</h2>
-<p>NRQL→DQL translation is a compiler problem, not a string-replace problem. The open-source <code>nrql-engine</code> covers 292 patterns with confidence scoring; LOW-confidence queries are flagged for manual review rather than silently emitted as wrong DQL. Pair the translator with the validation loop, treat MEDIUM confidence as a review obligation, and keep an explicit gap-analysis for the genuinely unsupported constructs.</p>
+<p>Translate NRQL by rebuilding its meaning clause by clause: source, time window, filters, aggregation, grouping, then validation. Most queries need only the mapping tables. The constructs in §4 need a closer look, because they can return a plausible wrong number, and the ones in §9 need new DQL. Record those in the gap analysis, and compare every translated query shape with New Relic before you retire the original.</p>
 <p>Continue to <strong>NRLC-03 Dashboard Migration</strong> to see how translated queries flow into Dynatrace dashboard artifacts.</p>
 <hr />
-<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources, including the open-source <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities">NewRelic-to-Dynatrace-Migration-Utilities</a>, <a href="https://github.com/timstewart-dynatrace/nrql-engine">nrql-engine</a> (planned future home: the <a href="https://github.com/dynatrace-dma"><code>dynatrace-dma</code></a> Dynatrace Migration Assistant organization), and <a href="https://github.com/timstewart-dynatrace/nrql-translator">nrql-translator</a> projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a> and <a href="https://docs.newrelic.com">New Relic documentation</a>.</em></sub></p>
+<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>
 
 </main>
 <script>

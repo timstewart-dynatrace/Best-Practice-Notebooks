@@ -1,12 +1,12 @@
 # NR2DT-08: Step 8 — Validate
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 8 of 10 | **Created:** April 2026 | **Last Updated:** 12/07/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 8 of 10 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
 **Goal of this step:** run the three-tier validation across every migrated artifact. Syntax, tenant, and behavioral checks must all pass before cutover.
 
-Procedural — see **NRLC-08** (Validation, Diff & Rollback) for the validation theory and tooling depth.
+Procedural — see **NRLC-08** (Validation, Diff & Rollback) for the validation theory in depth.
 
 ---
 
@@ -14,7 +14,7 @@ Procedural — see **NRLC-08** (Validation, Diff & Rollback) for the validation 
 
 1. [Three-Tier Validation Pass](#tiers)
 2. [Diff Against Live Config](#diff)
-3. [Generate the Quality Report](#report)
+3. [Assemble the Cutover Pack](#report)
 4. [Step Exit Criteria](#gate)
 
 ---
@@ -31,23 +31,15 @@ Procedural — see **NRLC-08** (Validation, Diff & Rollback) for the validation 
 <a id="tiers"></a>
 ## 1. Three-Tier Validation Pass
 
-There is no single `validate` subcommand, and only part of this pass is automated by `migrate.py`. Each tier below says what the tool does and what you check yourself.
+Run the tiers in order. Each one assumes that the tier before it passed.
 
 ### Tier 1 — Syntax
 
-Every final DQL query parses against the target tenant. `compile --file` does not live-validate and has no auto-fixer (NR2DT-04 §5), so run the final DQL from `translated-queries.csv` in the tenant — in a notebook, or with `dtctl verify query` — and check single queries with:
-
-```bash
-python3 migrate.py compile --validate "<NRQL>"
-```
+Every final DQL query parses against the target tenant. Run the DQL from `translated-queries.csv` in the tenant, in a notebook or with `dtctl verify query`. Include queries that were edited after Step 4: the version inside the deployed dashboard, alert or SLO is the one that counts.
 
 ### Tier 2 — Tenant
 
-Confirm referenced metrics, entities, buckets, and OpenPipeline enrichment attributes exist in the target tenant. **No `migrate.py` subcommand checks this.** `preflight` checks something narrower — that the Settings 2.0, Document API and Automation API are reachable with the token's scopes:
-
-```bash
-python3 migrate.py preflight
-```
+Confirm referenced metrics, entities, buckets, and OpenPipeline enrichment attributes exist in the target tenant. A successful deployment does not prove this: an object can save correctly and still query a field that nothing writes.
 
 Check references by running the migrated queries in the tenant — a reference that does not exist usually returns zero rows rather than an error, so prove each data object with a known-good query first — and look fields and entity types up in the semantic dictionary (`fetch dt.semantic_dictionary.fields`, `fetch dt.semantic_dictionary.models`). NR2DT-00 §5 has the bucket, host and `dt.security_context` checks.
 
@@ -59,9 +51,7 @@ Common Tier 2 failures:
 
 ### Tier 3 — Output Parity (Behavioral)
 
-Compare NR vs. DT outputs across the dual-run window. **The tool provides no NR-vs-DT output comparison.** For each artifact, capture the NR value with NRQL and the DT value with DQL over the same window, and compare them against the tolerances below. (`migrate.py audit --baseline` is a different check — post-import configuration drift — and belongs in §2.)
-
-> <sub>**Sources:** [migrate.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py), read 10/05/2026.</sub>
+Compare NR vs. DT outputs across the dual-run window. For each artifact, capture the NR value with NRQL and the DT value with DQL over the same window, and compare them against the tolerances below. Use a window that has ended, so that late data does not change either side.
 
 Tolerance per artifact:
 
@@ -88,34 +78,34 @@ For environments where SVG doesn't render
 <a id="diff"></a>
 ## 2. Diff Against Live Config
 
-Confirm no drift since import — once per run directory:
+Confirm that nobody has changed a migrated object since it was deployed:
 
 ```bash
-python3 migrate.py audit --baseline ./run-dashboards/transformed/dynatrace_config.json --output ./drift-dashboards.json
+# Terraform: lists the changes needed to return the tenant to the code
+terraform plan
 ```
 
-`audit` is read-only. It compares the transformed baseline with the live tenant, reports `RENAMED` / `DELETED` / `MODIFIED` / `EXTRA` drift, and exits 1 when it finds any. Do not use `migrate --diff --components all` for this: `all` is not a component name, and `migrate` without `--dry-run` imports before it diffs.
+On an unchanged configuration, `terraform plan` should report no changes. Anything it lists is drift, or code that was never applied.
+
+For objects managed with Monaco, run `monaco download` and compare the result with the project in version control. `monaco deploy --dry-run` does not help here, because it doesn't connect to Dynatrace. For objects created by hand, compare the live object with the JSON you saved in the migration repo.
 
 Investigate each drift entry — someone manually changed a migrated artifact in DT. Decide whether the change should be incorporated into the migration source-of-truth (Terraform), reverted, or accepted.
 
+> <sub>**Sources:** [Terraform CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/terraform-cli-commands) — *"Shows changes required by the current configuration."*, [Monaco CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas), read 12/23/2026.</sub>
+
 <a id="report"></a>
-## 3. Generate the Quality Report
+## 3. Assemble the Cutover Pack
 
-```bash
-python3 migrate.py migrate --dry-run --report --output ./validation-run
-```
-
-`--dry-run` keeps this from importing everything a second time. `--output` is a directory; the report is written to `./validation-run/reports/conversion-report.json` and `.html`. It is an NRQL→DQL conversion report — a confidence summary and per-query detail — not a migration quality report. Assemble the rest of the cutover pack yourself:
+Collect the evidence for the cutover decision in one place:
 
 - Per-component pass/fail from the three tiers in §1
-- Failed translations (with reasons) from NR2DT-04
-- Manual-review queue (APM conditions, scripted browsers, deferred queries)
-- The `rollback-manifest.json` from each run directory (NR2DT-09)
+- Deferred queries (with reasons) from NR2DT-04
+- Manual-review queue (APM conditions, scripted browsers)
+- The drift result from §2
+- `created-objects.csv`, the rollback source (NR2DT-09)
 - Recommended next actions
 
 Attach the pack to the cutover change-management ticket.
-
-> <sub>**Sources:** [migrate.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py), read 10/05/2026.</sub>
 
 <a id="gate"></a>
 ## 4. Step Exit Criteria
@@ -125,12 +115,12 @@ Attach the pack to the cutover change-management ticket.
 - [ ] Tier 1 (syntax) — all components pass
 - [ ] Tier 2 (tenant) — all references resolve
 - [ ] Tier 3 (behavioral / output parity) — all artifacts within tolerance
-- [ ] Diff report shows no unexpected drift
-- [ ] Quality report attached to cutover ticket
+- [ ] Diff shows no unexpected drift
+- [ ] Cutover pack attached to cutover ticket
 - [ ] Stakeholders briefed on remaining manual-review items
 
 **Next step:** **NR2DT-09 — Cutover, Rollback & Decommission**.
 
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.*</sub>

@@ -1,6 +1,6 @@
 # APPSEC-07: Investigations and Dynatrace Assist for Security
 
-> **Series:** APPSEC — Application Security | **Notebook:** 7 of 10 | **Created:** June 2026 | **Last Updated:** 12/22/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 7 of 10 | **Created:** June 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -120,7 +120,7 @@ This is more discipline than tooling. Both surfaces support it; the question is 
 | Source | Coverage |
 |--------|----------|
 | [Investigations (DT docs)](https://docs.dynatrace.com/latest/secure/investigations-overview) | The investigation app: queries, evidence, history, collaboration |
-| [Vulnerability events (DT semantic dictionary)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability) | Exposure and risk fields used in § 3 |
+| [Vulnerability state events (DT semantic dictionary)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability/vulnerability-state) | Exposure and risk fields used in § 3 |
 | [Application Security (DT docs)](https://docs.dynatrace.com/latest/secure/application-security-overview) | AppSec hub |
 
 ---

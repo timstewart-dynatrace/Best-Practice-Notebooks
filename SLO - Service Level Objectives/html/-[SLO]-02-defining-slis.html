@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>SLO-02: Defining SLIs</h1>
 <blockquote>
-<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> SLO — Service Level Objectives | <strong>Notebook:</strong> 2 of 7 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>An SLI is a <code>good ÷ total</code> ratio expressed as a percentage. This notebook builds the four SLI shapes you will use most — availability, latency, error rate, and custom business SLIs — as DQL queries. Each SLI comes in two forms: a <strong>notebook read-out</strong> that collapses the result to one number you can read, and an <strong>SLO-ready form</strong> that keeps <code>sli</code> as a timeseries array, which is what the SLO app requires. Every query here was validated against a live tenant.</p>
@@ -306,7 +306,7 @@ fetch spans, from:-1h
 // Remove from: and interval: when pasting into an SLO
 fetch spans, from:-1h
 | filter transaction.is_root_span == true and transaction.is_endpoint_request == true
-| makeTimeseries { good = countIf(duration &lt; 500ms), total = count() }, interval:5m
+| makeTimeseries { good = countIf(duration &lt; 500ms, default: 0), total = count() }, interval:5m
 | fieldsAdd sli = (good[] * 100.0) / total[]
 </code></pre>
 <p><a id="errorrate"></a></p>
@@ -343,7 +343,7 @@ fetch bizevents, from:-24h
 // Remove from: and interval: when pasting into an SLO
 fetch bizevents, from:-24h
 | filter event.type == &quot;checkout&quot;
-| makeTimeseries { good = countIf(checkout.result == &quot;success&quot;), total = count() }, interval:1h
+| makeTimeseries { good = countIf(checkout.result == &quot;success&quot;, default: 0), total = count() }, interval:1h
 | fieldsAdd sli = (good[] * 100.0) / total[]
 </code></pre>
 <p><a id="validate"></a></p>

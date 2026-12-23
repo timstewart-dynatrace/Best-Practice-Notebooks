@@ -1,6 +1,6 @@
 # NR2DT-07: Step 7 — Migrate Logs, Tags & Drop Rules
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 7 of 10 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -33,23 +33,16 @@ Procedural — see **NRLC-07** (Logs, Tags & Drop Rules) for component depth.
 <a id="openpipeline"></a>
 ## 1. Apply OpenPipeline Configuration
 
-```bash
-# The component names this tool version accepts
-python3 migrate.py migrate --list-components
-```
+Build the configuration from the NR2DT-03 §5 design, in the OpenPipeline app, with Terraform, or with Monaco (which supports any Settings 2.0 schema available in your environment). Work from the drop, parsing and tag rules you recorded in the Step 1 inventory: every NR rule needs a Dynatrace rule or a written reason to leave it out.
 
-The log components are named `log_parsing`, `drop_rules` and `tags`. `logs`, `drops` and `parsing` are not component names, and the tool skips an unknown name without an error — so the command this step used to show applied nothing.
-
-**At tool v3.0.0 (commit `78cbfce`) the `migrate` command does not migrate the log components either.** Its export and transform phases have branches only for dashboards, alerts, synthetics, SLOs, workloads and notification channels, so `--components log_parsing,drop_rules,tags` completes without exporting, transforming or importing a single log rule. (The tool's README lists log rules as fully supported; the CLI path at this commit does not reach those transformers.) Re-check `--list-components` and the changelog in your checkout. Until it changes, build the OpenPipeline configuration from the NR2DT-03 §5 design yourself, with Terraform or the OpenPipeline UI.
-
-> <sub>**Sources:** [migrate.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py), [config/settings.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py), read 10/05/2026.</sub>
+Test each rule with a sample record before you enable it.
 
 This step applies:
 - Drop rules (NRQL filters → OpenPipeline **Drop record** processors)
 - Parsing rules (Grok → DPL parsers)
 - Tag rules (NR entity tags → OpenPipeline enrichment rules emitting attributes on ingested data)
 
-> <sub>**Sources:** [Processing (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Drops a record. The record isn't processed further and isn't stored."*, read 11/03/2026.</sub>
+> <sub>**Sources:** [Processing (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Drops a record. The record isn't processed further and isn't stored."*, read 11/03/2026; [Monaco API support and access permission handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling), read 12/23/2026.</sub>
 
 <a id="forwarders"></a>
 ## 2. Reconfigure Log Forwarders
@@ -149,4 +142,4 @@ fetch logs, from:-1h
 
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.*</sub>

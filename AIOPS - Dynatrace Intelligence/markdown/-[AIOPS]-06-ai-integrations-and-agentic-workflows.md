@@ -1,6 +1,6 @@
 # AIOPS-06: AI Integrations and Agentic Workflows
 
-> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 6 of 8 | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** AIOPS — Dynatrace Intelligence | **Notebook:** 6 of 8 | **Created:** May 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -73,9 +73,9 @@ These three are complementary, not exclusive. A mature observability practice us
 
 **SaaS 1.344 (rollout from 07/29/2026)** added two dedicated surfaces: a **Smartscape view** for GenAI topology, and a standalone **Evaluations** screen for prompt evaluations. On a tenant still below 1.344, prompt evaluations surface inside the general app views — the underlying span data is identical either way.
 
-> **`dt-evals` and the Evaluations tab are being retired (AI Observability docs, updated 10/30/2026).** *"dt-evals and the Evaluations tab in the AI Observability app are being retired."* Evaluation results already written to Dynatrace remain available as business events (`event.type == "gen_ai.evaluation.result"`) for as long as your bucket retention keeps them. To run and analyze new evaluations, the page points to **Arize AX**.
+> **`dt-evals` and the Evaluations tab are being retired. Move to Arize AX before January 31, 2027.** *"dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027."* Evaluation results already written to Dynatrace remain available as business events (`event.type == "gen_ai.evaluation.result"`) for as long as your bucket retention keeps them. To move your evaluations, follow [Evaluate AI applications with Arize AX (DT docs)](https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax).
 >
-> <sub>**Sources:** [AI Observability (DT docs)](https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai) — *"dt-evals and the Evaluations tab in the AI Observability app are being retired."*; *"To run and analyze evaluations of your LLM applications and agents, use Arize AX"* (read 11/11/2026)</sub>
+> <sub>**Sources:** [AI Observability (DT docs)](https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai) — *"dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027."*; *"Arize AX, from Arize, a Dynatrace company, is where you evaluate the quality of your LLM applications and agents."* (page updated 12/14/2026, read 12/23/2026)</sub>
 
 #### The conversation-reconstruction problem
 

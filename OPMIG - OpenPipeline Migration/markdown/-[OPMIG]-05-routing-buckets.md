@@ -224,7 +224,7 @@ Custom buckets are created in **Storage Management**, for events, security event
 | Critical | error_logs | 90 days | ~5% | Higher cost, critical data |
 | Standard | default_logs | 35 days | ~60% | Standard retention |
 | Development | dev_logs | 7 days | — | Short retention |
-| Drop | none | 0 days | dropped | Zero cost |
+| Drop | none | 0 days | dropped | Zero storage cost (Ingest & Process still billed) |
 -->
 
 ### Pattern 2: Environment-Based Retention

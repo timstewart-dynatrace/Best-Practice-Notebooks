@@ -1,6 +1,6 @@
 # APPSEC-10: Dashboards, Reporting and Governance
 
-> **Series:** APPSEC — Application Security | **Notebook:** 10 of 10 | **Created:** June 2026 | **Last Updated:** 12/22/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 10 of 10 | **Created:** June 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -130,13 +130,13 @@ The artifacts above (open-vulnerability trend by DSS level, severity mix, MTTR, 
 
 Runtime Vulnerability Analytics and Runtime Application Protection are DPS-billed in **GiB-hours** — per monitored host or container, based on its memory — not per `security.events` record. Cost is therefore driven by *which hosts have RVA and RAP enabled*, not by how many findings or detections they produce. A host configured to run only RAP still consumes RVA GiB-hours as well. Three FinOps practices:
 
-1. **Scope enablement, not events.** Use monitoring rules to enable RVA and RAP where the risk justifies it; dropping or sampling detection records saves nothing and discards attack evidence.
+1. **Scope enablement, not events.** Use monitoring rules to enable RVA and RAP where the risk justifies it; dropping or sampling detection records does not lower the RVA or RAP GiB-hours and discards attack evidence.
 2. **Track consumption per capability and host** — in community practice AppSec is tracked as one tenant-wide consumer among many; FINOPS-01 § 5 covers the host-based capability queries, and FINOPS-02 the forecasting model. Rolling out with SaaS 1.347 (staged tenant rollout from 09/16/2026): RVA and RAP billing usage events key on `dt.smartscape.host` instead of `dt.entity.host`, and SPM gains `dt.smartscape.k8s_cluster`. Verify which identifier your tenant emits — `dt.entity.host` remains the working path until the change arrives.
 3. **Watch detection volume as a signal-quality metric, not a cost metric.** In community practice, a spike in RAP detections with no matching incident is read as rules generating false positives — tune them (APPSEC-04 § 3) for the analysts' sake.
 
 Don't sacrifice security signal for cost savings without an explicit risk acceptance. But don't ignore cost either — it's a budget reality.
 
-> <sub>**Sources:** [Runtime Vulnerability Analytics (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/runtime-vulnerability-analytics) — *"The unit of measure for Runtime Vulnerability Analytics is the GiB-hour"*; [Runtime Application Protection (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/runtime-application-protection) — *"The unit of measure for Runtime Application Protection is a GiB hour"* (both re-read 09/18/2026) and *"Even if you configure a host to only run Runtime Application Protection, your environment will consume GiB-Hours for both Runtime Application Protection and Runtime Vulnerability Analytics."* (re-read 11/30/2026); [Runtime Vulnerability Analytics (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerability-analytics) — *"You can also define custom monitoring rules based on certain criteria."*; [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/latest/secure/application-protection) — *"If you define custom monitoring rules based on certain process groups or vulnerability types, the custom rules override the global attack control"* (both re-read 09/28/2026). **Derived:** practice 1 follows from the GiB-hour unit plus rule-based enablement. [What's new in SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — *"Runtime Vulnerability Analytics dt.entity.host dt.smartscape.host"* (read 10/02/2026; re-read 10/12/2026).</sub>
+> <sub>**Sources:** [Runtime Vulnerability Analytics (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/runtime-vulnerability-analytics) — *"Runtime Vulnerability Analytics consumption is measured in GiB-hours"*; [Runtime Application Protection (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/runtime-application-protection) — *"Runtime Application Protection consumption is measured in GiB-hours"* (both re-read 12/23/2026) and *"Even if you configure a host to run only Runtime Application Protection, it consumes GiB-hours for both capabilities."* (re-read 12/23/2026); [Runtime Vulnerability Analytics (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerability-analytics) — *"You can also define custom monitoring rules based on certain criteria."*; [Runtime Application Protection (DT docs)](https://docs.dynatrace.com/latest/secure/application-protection) — *"If you define custom monitoring rules based on certain process groups or vulnerability types, the custom rules override the global attack control"* (both re-read 09/28/2026). **Derived:** practice 1 follows from the GiB-hour unit plus rule-based enablement. [What's new in SaaS 1.347 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-347) — *"Runtime Vulnerability Analytics dt.entity.host dt.smartscape.host"* (read 10/02/2026; re-read 10/12/2026).</sub>
 
 <a id="series-wrap"></a>
 ## 7. Series Wrap
@@ -156,7 +156,7 @@ Where to go from here:
 |--------|----------|
 | [Application Security (DT docs)](https://docs.dynatrace.com/latest/secure/application-security-overview) | DSS + posture framing |
 | [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerabilities-concepts) | DSS as a per-vulnerability score |
-| [Vulnerability events (DT semantic dictionary)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability) | Fields used in § 2 |
+| [Vulnerability state events (DT semantic dictionary)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability/vulnerability-state) | Fields used in § 2 |
 | [Runtime Vulnerability Analytics (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/runtime-vulnerability-analytics) | RVA billing unit |
 | [Runtime Application Protection (DPS) (DT docs)](https://docs.dynatrace.com/latest/administer/license/application-security/runtime-application-protection) | RAP billing unit |
 

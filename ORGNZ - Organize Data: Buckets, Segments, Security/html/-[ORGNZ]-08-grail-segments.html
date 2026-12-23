@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ORGNZ-08: Grail Segments</h1>
 <blockquote>
-<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> ORGNZ — Organize Data: Buckets, Segments, Security | <strong>Notebook:</strong> 8 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Grail segments</strong> are logical groupings of data that enable real-time filtering across massive datasets without creating thousands of individual rules. Segments bring business context to observability data and are consistently available across the Dynatrace platform.</p>
@@ -598,7 +598,7 @@ metrics
 <p><strong>Two things to plan around:</strong></p>
 <ul>
 <li><strong>10,000 services.</strong> The variable reads service IDs from service metrics, and the approach <em>&quot;works reliably for up to 10,000 services.&quot;</em> Above that, the variable query <em>&quot;may return an incomplete list, leaving some services unfiltered.&quot;</em> Split a broad segment into narrower ones, for example one per cluster or region.</li>
-<li><strong>Build all three parts, whatever the field.</strong> For a team tag, the tutorial says <code>Data (all types)</code> scopes Services because <em>&quot;primary_tags.</em> fields are propagated to service metrics&quot;*, but Smartscape still needs the other two parts. For a host group, it says <em>&quot;a host group is not automatically propagated to service metrics&quot;</em> and tells you to follow every step. (ORGNZ-10 §3 records a tenant observation that disagrees with that sentence; the build is the same either way.)</li>
+<li><strong>Build all three parts, whatever the field.</strong> For a team tag, the tutorial says <code>Data (all types)</code> scopes Services because <em>&quot;primary_tags.* fields are propagated to service metrics&quot;</em>, but Smartscape still needs the other two parts. For a host group, it says <em>&quot;a host group is not automatically propagated to service metrics&quot;</em> and tells you to follow every step. (ORGNZ-10 §3 records a tenant observation that disagrees with that sentence; the build is the same either way.)</li>
 </ul>
 <p>Check the result in two places, as the tutorial does: <strong>Services &gt; Explorer (Early Access)</strong> with <em>Filter by segments</em>, and <strong>Smartscape &gt; Service dependency graph</strong> with the segment selector.</p>
 <blockquote>

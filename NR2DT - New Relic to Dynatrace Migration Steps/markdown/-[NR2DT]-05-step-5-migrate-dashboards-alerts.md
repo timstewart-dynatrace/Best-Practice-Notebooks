@@ -1,10 +1,10 @@
 # NR2DT-05: Step 5 — Migrate Dashboards & Alerts
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 5 of 10 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 5 of 10 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
-**Goal of this step:** import dashboards (Wave 1, low risk) and alerts (Wave 3, HIGH risk). Dashboards land first as read-only signal; alerts go through a 1–2 week dual-alert window before NR alerts are silenced.
+**Goal of this step:** rebuild dashboards (Wave 1, low risk) and alerts (Wave 3, HIGH risk). Dashboards land first as read-only signal; alerts go through a 1–2 week dual-alert window before NR alerts are silenced.
 
 Procedural — see **NRLC-03** (Dashboard Migration) and **NRLC-04** (Alert & Workflow Migration) for component depth.
 
@@ -56,20 +56,23 @@ Every active bucket should show ingest. If anything lands in `default_logs` for 
 
 Dashboards are low-risk because they're read-only — users can compare visualizations side-by-side during the parallel run.
 
-```bash
-# Preview: export + transform + diff against the live tenant — imports NOTHING
-# Dashboard matching needs DYNATRACE_OAUTH_TOKEN; with only an API token every dashboard shows CREATE
-python3 migrate.py migrate --dry-run --diff --components dashboards --output ./run-dashboards
+Rebuild each dashboard from its inventory JSON and the DQL from Step 4. Choose one route per dashboard:
 
-# Import: the same command without --dry-run (and without --diff)
-python3 migrate.py migrate --components dashboards --output ./run-dashboards
+- **In the Dashboards app:** build it by hand, or adapt a similar dashboard. **Download** saves the definition as JSON, which you can keep in the migration repo and **Upload** elsewhere.
+- **As code:** the Terraform resource `dynatrace_document` or the Monaco `document` type. Prefer this for dashboards that several environments share.
+
+With Terraform, save the plan, review it, and apply exactly what you reviewed:
+
+```bash
+terraform plan -out=wave1.tfplan     # shows the changes, applies nothing
+terraform apply wave1.tfplan
 ```
 
-> **Never run `migrate` without `--dry-run`, `--export-only` or `--import-only` unless you intend to import.** `--diff` and `--report` do not make a run read-only: both run *after* the import phase, so `migrate --diff` without `--dry-run` imports first and then diffs the objects it has just created.
+> **`monaco deploy --dry-run` is a syntax check, not a preview.** It *"doesn't connect to Dynatrace and can't validate the content of the JSON sent to Dynatrace"*, so deploy to a non-production environment first.
 
-Review the preview's diff table (`CREATE` / `UPDATE` / `CONFLICT` / `ORPHAN`) before importing. The import run writes `./run-dashboards/rollback-manifest.json` — keep it; NR2DT-09 rolls back from it. Use a separate `--output` directory per run, because every full run — including a `--dry-run` preview — overwrites the manifest in its directory, and a preview writes it with no entries. (`--import-only --input ./run-dashboards --components dashboards` imports exactly the previewed `transformed/dynatrace_config.json` instead, but writes **no** rollback manifest. `--import-only` without `--input` stops with an error.)
+**Keep a deployment log.** For every object you create, by hand or as code, record its type, name, ID, wave and creation route in `created-objects.csv`. NR2DT-09 rolls back from this log.
 
-> <sub>**Sources:** [migrate.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py), read 10/05/2026; [migration/state.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/state.py), read 11/03/2026.</sub>
+> <sub>**Sources:** [Dashboards (DT docs)](https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new), [Terraform CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/terraform-cli-commands), [Monaco CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas), [Monaco API support and access permission handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling), read 12/23/2026.</sub>
 
 **W1 — Dashboard parity:**
 
@@ -86,20 +89,15 @@ Document any dashboard with > 5% delta in `wave1-issues.md` for follow-up.
 
 **HIGH RISK.** Follow this exactly.
 
-### Step 1: Import to silent test channels
+### Step 1: Deploy to silent test channels
 
-Set `DYNATRACE_DETECTOR_ACTOR` first (NR2DT-00 §2.3) — without it the anomaly detectors fail to import.
+Create the service user first (NR2DT-00 §2.3) and use it as the actor of every custom alert.
 
-Preview, then import (see Wave 1 for why `--dry-run` comes first):
+For each NR alert condition, create a custom alert from its Step 4 DQL, and carry over the threshold, the window and the direction (above or below) from the inventory. Work in the app, or create settings objects of schema `builtin:davis.anomaly-detectors` through the Settings API, Monaco or Terraform. Then create one Workflow per NR notification route. Add each object to `created-objects.csv`.
 
-```bash
-python3 migrate.py migrate --dry-run --diff --components alerts,notification_channels --output ./run-alerts
-python3 migrate.py migrate --components alerts,notification_channels --output ./run-alerts
-```
+APM conditions have no query to translate: decide per condition whether Dynatrace Intelligence baselining already covers it (NR2DT-02 §3).
 
-Component names are the ones `python3 migrate.py migrate --list-components` prints. `notifications` is not one, and the tool skips an unknown name without an error. (`alerts` also pulls in `notification_channels` as a dependency.)
-
-Routing in this step goes to a **silent test Slack channel** (or equivalent). Update Workflow tasks to point at the test channel before enabling.
+Routing in this step goes to a **silent test Slack channel** (or equivalent). Point the Workflow tasks at the test channel before enabling them.
 
 ### Step 2: Run dual-alert for 1–2 weeks
 
@@ -126,7 +124,7 @@ DT problem count should match NR alert count within ±10% per condition. Investi
 
 Don't batch — sequential cutover lets you reverse one policy without affecting others.
 
-> <sub>**Sources:** [Create, edit, or find an alert policy (New Relic docs)](https://docs.newrelic.com/docs/alerts/organize-alerts/create-edit-or-find-alert-policy/), read 10/05/2026.</sub>
+> <sub>**Sources:** [Create, edit, or find an alert policy (New Relic docs)](https://docs.newrelic.com/docs/alerts/organize-alerts/create-edit-or-find-alert-policy/), read 10/05/2026; [Anomaly Detection app (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app), [Automate alerts with API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api), read 12/23/2026.</sub>
 
 
 ![Dual-Alert Window Pattern](images/05-dual-alert-window_930x500.png)
@@ -134,7 +132,7 @@ Don't batch — sequential cutover lets you reverse one policy without affecting
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Phase | Action |
 |-------|--------|
-| 1 | Import to silent test channel (Day 0) |
+| 1 | Deploy to silent test channel (Day 0) |
 | 2 | Dual-alert for 1–2 weeks; compare volume daily |
 | 3 | Promote per policy (one at a time); disable the NR policy's conditions |
 
@@ -160,4 +158,4 @@ For environments where SVG doesn't render
 
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.*</sub>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-07: Step 7 — Migrate Logs, Tags &amp; Drop Rules</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 7 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Goal of this step:</strong> complete Wave 5 — reconfigure log forwarders to ship to Dynatrace, apply OpenPipeline parsing/drop/enrichment rules, and confirm cost-optimization patterns are working.</p>
@@ -196,14 +196,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <p><a id="openpipeline"></a></p>
 <h2>1. Apply OpenPipeline Configuration</h2>
-<pre><code class="language-bash"># The component names this tool version accepts
-python3 migrate.py migrate --list-components
-</code></pre>
-<p>The log components are named <code>log_parsing</code>, <code>drop_rules</code> and <code>tags</code>. <code>logs</code>, <code>drops</code> and <code>parsing</code> are not component names, and the tool skips an unknown name without an error — so the command this step used to show applied nothing.</p>
-<p><strong>At tool v3.0.0 (commit <code>78cbfce</code>) the <code>migrate</code> command does not migrate the log components either.</strong> Its export and transform phases have branches only for dashboards, alerts, synthetics, SLOs, workloads and notification channels, so <code>--components log_parsing,drop_rules,tags</code> completes without exporting, transforming or importing a single log rule. (The tool's README lists log rules as fully supported; the CLI path at this commit does not reach those transformers.) Re-check <code>--list-components</code> and the changelog in your checkout. Until it changes, build the OpenPipeline configuration from the NR2DT-03 §5 design yourself, with Terraform or the OpenPipeline UI.</p>
-<blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py">migrate.py @ 78cbfce (tool repo, GitHub)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py">config/settings.py @ 78cbfce (tool repo, GitHub)</a>, read 10/05/2026.</sub></p>
-</blockquote>
+<p>Build the configuration from the NR2DT-03 §5 design, in the OpenPipeline app, with Terraform, or with Monaco (which supports any Settings 2.0 schema available in your environment). Work from the drop, parsing and tag rules you recorded in the Step 1 inventory: every NR rule needs a Dynatrace rule or a written reason to leave it out.</p>
+<p>Test each rule with a sample record before you enable it.</p>
 <p>This step applies:</p>
 <ul>
 <li>Drop rules (NRQL filters → OpenPipeline <strong>Drop record</strong> processors)</li>
@@ -211,7 +205,7 @@ python3 migrate.py migrate --list-components
 <li>Tag rules (NR entity tags → OpenPipeline enrichment rules emitting attributes on ingested data)</li>
 </ul>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing (DT docs)</a> — <em>&quot;Drops a record. The record isn't processed further and isn't stored.&quot;</em>, read 11/03/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">Processing (DT docs)</a> — <em>&quot;Drops a record. The record isn't processed further and isn't stored.&quot;</em>, read 11/03/2026; <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling">Monaco API support and access permission handling (DT docs)</a>, read 12/23/2026.</sub></p>
 </blockquote>
 <p><a id="forwarders"></a></p>
 <h2>2. Reconfigure Log Forwarders</h2>
@@ -306,7 +300,7 @@ fetch logs, from:-1h
 </ul>
 <p><strong>Next step:</strong> <strong>NR2DT-08 — Validate</strong>.</p>
 <hr />
-<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources, including the open-source <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities">NewRelic-to-Dynatrace-Migration-Utilities</a>, <a href="https://github.com/timstewart-dynatrace/nrql-engine">nrql-engine</a>, and <a href="https://github.com/timstewart-dynatrace/nrql-translator">nrql-translator</a> projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a> and <a href="https://docs.newrelic.com">New Relic documentation</a>.</em></sub></p>
+<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>
 
 </main>
 <script>

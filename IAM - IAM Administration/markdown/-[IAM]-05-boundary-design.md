@@ -1,6 +1,6 @@
 # IAM-05: Boundary Design Patterns
 
-> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** IAM — IAM Administration | **Notebook:** 5 of 12 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Controlling Data Visibility with Boundaries
 Boundaries determine **what data** users can see. While policies control actions, boundaries filter visibility. This notebook covers boundary syntax, patterns, and implementation strategies, including how to scope access to lookup files in Grail.
@@ -112,6 +112,28 @@ A boundary never adds access, and a missing line never removes it. If the bound 
 | `settings:dt.security_context` | Every settings object the policy's `settings:objects:*` permissions cover |
 
 > <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."*; the page's own example ends in *"would effectively grant unconditional read access to storage entities"* because boundary one's host-name condition does not apply to `storage:entities:read`.</sub>
+
+### Statements a Boundary Cannot Scope
+
+A boundary narrows a statement only through a condition that the statement's own service defines. The IAM policy reference lists no condition under any `document:*` permission (documents, shares and trash), and lists only `automation:workflow-type` under `automation:workflows:write`. A `security_context` or management-zone line therefore cannot narrow either: a bound `ALLOW document:documents:write;` keeps its tenant-wide reach.
+
+| Statement | Conditions the reference lists | Narrowed by a security-context line? |
+|---|---|---|
+| `storage:logs:read` (and the other Grail table reads) | `storage:dt.security_context`, `storage:bucket-name` and others | Yes |
+| `settings:objects:read`, `settings:objects:write` | `settings:dt.security_context` and others | Yes, on objects whose scope can carry a security context |
+| `automation:workflows:write` | `automation:workflow-type` | No |
+| `document:documents:read`, `:write`, `:delete`, `:admin` | none listed | No |
+
+**Design rule:** keep statements a boundary can scope and statements it cannot in separate policies. Bind the scopable policy with the boundary. Bind the other one without a boundary, and only to the personas that should hold that reach tenant-wide.
+
+```text
+power-user-config                 ALLOW settings:objects:read, settings:objects:write;   # bound with the boundary
+power-user-config-unconditional   ALLOW document:documents:read, document:documents:write;   # bound without one
+```
+
+A boundary on a mixed policy reads as protection for the whole policy, while its condition-less statements ignore it. Split, each binding shows its real reach, and a reviewer can see in one line which personas hold tenant-wide document rights.
+
+> <sub>**Sources:** [IAM policy statements reference (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements), [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Only conditions added to service configuration will be applied to relative permissions."* **Derived:** the table and the design rule combine both pages. In the reference, read 12/23/2026, the `document` section lists no conditions and `automation:workflows:write` lists only `automation:workflow-type`; `storage:logs:read` and `settings:objects:read` are the controls that do list `dt.security_context`.</sub>
 
 <a id="boundary-syntax-reference"></a>
 ## 3. Boundary Syntax Reference
@@ -791,6 +813,33 @@ fetch dt.system.events, from:-30d
 | sort denied desc
 ```
 
+### Pattern 9: Persona Ladder — Data Wide, Config Bounded
+
+Pattern 5 splits read from write for one user. The same idea scales to a whole persona set: build the tiers cumulatively, keep UI and data access wide, and spend boundaries only on the configuration each tier may change.
+
+![Persona ladder: five tiers, each adding capability, with boundary scope and group count](images/05-persona-ladder.png)
+
+<!-- MARKDOWN_TABLE_ALTERNATIVE
+| Tier | UI | Data | Config | Boundary | Groups |
+|---|---|---|---|---|---|
+| Standard User | tenant-wide | tenant-wide read | read, tenant-wide | none | 1 group |
+| Power User | tenant-wide | tenant-wide | write, bounded | per application | 1 group per application |
+| Developer | tenant-wide | tenant-wide | write plus DevOps statements, bounded | per application | 1 group per application |
+| SRE | tenant-wide | tenant-wide | write plus SRE statements, bounded | per set of applications | 1 group per application set |
+| Admin / Admin Lite | tenant-wide | tenant-wide | tenant-wide | none | 1 group each |
+For environments where SVG doesn't render
+-->
+
+**How a tier is built.** Each tier is three policies, `<tier>-ui`, `<tier>-data` and `<tier>-config`, plus `<tier>-config-unconditional` where the persona needs statements a boundary cannot scope (§2). A higher tier adds statements; it never loosens a boundary. Naming conventions are in **IAM-11**, and the statements each tier adds are a design decision for your organization: this notebook does not prescribe them. Define Admin Lite by listing what it drops from Admin.
+
+**Where the boundary goes.** On the Config policy of Power User, Developer and SRE, and nowhere else. A boundary is set per bound policy, so one group's UI and Data policies are bound without a boundary while its Config policy carries one.
+
+**What it costs in groups.** A boundary reaches a user through the group's binding, so each distinct scope needs its own group and binding. Per-application tiers get one group per application (SRE: one per set of applications), while Standard User and the Admin tiers stay single groups. Keep the application list in one place and generate bindings from it, as the rules-file variant in **IAM-95** does. Check the per-boundary limit before an application set grows.
+
+**When not to use it.** The ladder assumes data is not partitioned between teams. If teams must not see each other's data, bound the Data policy too (Patterns 1–3); every tier that is bounded on data then needs a group per scope, which multiplies the group count.
+
+> <sub>**Sources:** [Policy boundaries (DT docs)](https://docs.dynatrace.com/latest/administer/access-management/working-with-policies/iam-policy-boundaries) — *"Policy boundaries can only be assigned to policies, they are not compatible with role-based permissions."* and *"Only 10 restrictions per boundary, to keep them manageable."* [dynatrace_iam_policy_bindings_v2 (Terraform Registry)](https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_policy_bindings_v2). **Derived:** the registry schema lists `boundaries` as an optional attribute of each nested `policy` block, so a boundary is attached per bound policy and per group. The ladder itself is this notebook's recommended pattern, not a Dynatrace default.</sub>
+
 <a id="multi-tenant-isolation"></a>
 ## 6. Multi-Tenant Isolation
 For organizations serving multiple customers or business units that require strict isolation.
@@ -963,6 +1012,8 @@ Before moving on, ensure you have:
 - [ ] Tested boundaries with real users
 - [ ] Verified no entities are missing context
 - [ ] Scoped lookup files by folder, if teams upload them (Pattern 8)
+- [ ] Put statements no condition can scope (for example `document:*`) in their own policy, bound without a boundary (§2)
+- [ ] Decided whether data is tenant-wide or bounded per team before choosing the persona ladder (Pattern 9)
 
 ---
 
@@ -974,7 +1025,8 @@ In this notebook, you learned:
 - The three-domain model (environment, storage, settings)
 - Boundary syntax and operators
 - Security context strategy and naming
-- Common boundary patterns, including path-scoped lookup files
+- Statements a boundary cannot scope, and the policy split that follows
+- Common boundary patterns, including path-scoped lookup files and the persona ladder
 - Multi-tenant isolation design
 - Boundary testing and validation
 

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>IAM-95 LAB: Terraform IAM Provisioning — Groups, Policies, Boundaries, Bindings</h1>
 <blockquote>
-<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 95 — Terraform IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> IAM — IAM Administration | <strong>Reference:</strong> 95 — Terraform IAM Provisioning LAB | <strong>Created:</strong> July 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Hands-on lab: provision a complete persona + team IAM model with <strong>Terraform</strong>. The lab is <strong>self-contained</strong> — Step 1 gives you every module and the composition that wires them, so there is nothing to clone. Commands and outputs were verified live against the Account Management API on 07/16/2026. The current revision (10/14/2026) was checked with <code>terraform validate</code> and <code>terraform plan -refresh=false</code> only, so its apply and destroy counts are expected, not observed. The HCL is schema-verified against <code>dynatrace-oss/dynatrace</code> v1.100.0.</p>
@@ -201,6 +201,8 @@ Team groups — driven entirely by ONE `teams` variable
 <li><a href="#step-5-validate">Validate</a></li>
 <li><a href="#step-6-payoff">The Payoff: Onboard a Team with Three Lines</a></li>
 <li><a href="#step-7-cleanup">Clean Up</a></li>
+<li><a href="#rules-file-variant">Variant: Drive Teams from a Rules File</a></li>
+<li><a href="#pipeline-notes">Running It in a Pipeline</a></li>
 <li><a href="#troubleshooting">Troubleshooting</a></li>
 <li><a href="#validation-checklist">Validation Checklist</a></li>
 <li><a href="#references">References</a></li>
@@ -1191,6 +1193,118 @@ environment:management-zone IN (&quot;TFTEST-Alpha&quot;);
 <pre><code class="language-text">Destroy complete! Resources: 17 destroyed.
 </code></pre>
 <p>(20 if you applied Gamma.) Verify in the UI that no <code>TFTEST-</code> objects remain, then delete <code>terraform.tfvars</code>.</p>
+<p><a id="rules-file-variant"></a></p>
+<h2>Variant — Drive Teams from a Rules File</h2>
+<p>Steps 1–6 read the teams from <code>terraform.tfvars</code>, which holds credentials, is gitignored and so cannot be reviewed. Move the team list, and the decision which policy carries a boundary, into a committed <code>rules.yaml</code>. The merge request diff then shows exactly which team gains access, through which policies, under which boundary. Credentials stay in <code>terraform.tfvars</code> or in the pipeline's secret store.</p>
+<blockquote>
+<p><strong>Status:</strong> the variant was checked on 12/23/2026 with <code>terraform validate</code> and <code>terraform plan -refresh=false</code> against provider v1.110.0, with placeholder credentials, in a copy of the Step 1 project. It was not applied to a live account.</p>
+</blockquote>
+<p>Create <code>examples/complete/rules.yaml</code>:</p>
+<pre><code class="language-yaml"># rules.yaml - committed and reviewed in a merge request. Holds no credentials.
+
+# What every team binding carries, in order. `policy` is a key of module.iam_policies.
+team_policies:
+  - policy: team_data_access
+    parameterized: true        # pass parameters = { team = &lt;security_context&gt; }
+    bounded: true              # attach the team's boundary to this policy
+  - policy: team_classic_viewer
+    bounded: true
+    only_with_zone: true       # bind only for teams that define a management_zone
+
+teams:
+  - key: alpha
+    name: Alpha
+    security_context: tftest-alpha
+    management_zone: TFTEST-Alpha
+  - key: beta
+    name: Beta
+    security_context: tftest-beta
+</code></pre>
+<p>Create <code>examples/complete/rules.tf</code>:</p>
+<pre><code class="language-hcl">locals {
+  rules = yamldecode(file(&quot;${path.module}/rules.yaml&quot;))
+
+  # Same shape as var.teams, so main.tf needs only `var.teams` -&gt; `local.teams`.
+  teams = {
+    for t in local.rules.teams : t.key =&gt; {
+      name                       = t.name
+      security_context           = t.security_context
+      management_zone            = try(t.management_zone, null)
+      federated_attribute_values = try(t.federated_attribute_values, [])
+    }
+  }
+}
+</code></pre>
+<p>Make two edits to <code>examples/complete/main.tf</code>. First, point the three <code>for</code> expressions at the new local:</p>
+<pre><code class="language-bash">sed -i.bak 's/var\.teams/local.teams/g' main.tf &amp;&amp; rm main.tf.bak
+</code></pre>
+<p>Second, replace the team binding's whole <code>policies = concat( ... )</code> expression with one that reads the rules file:</p>
+<pre><code class="language-hcl">        policies = [
+          for p in local.rules.team_policies : {
+            id         = module.iam_policies.policy_ids[p.policy]
+            parameters = try(p.parameterized, false) ? { team = team.security_context } : {}
+            boundaries = try(p.bounded, false) ? [module.policy_boundaries.boundary_ids[&quot;team_${team_key}&quot;]] : []
+            metadata   = { managed-by = &quot;terraform&quot; }
+          }
+          if !(try(p.only_with_zone, false) &amp;&amp; team.management_zone == null)
+        ]
+</code></pre>
+<p>Delete the <code>teams = { ... }</code> block from <code>terraform.tfvars</code>: the variable is no longer read, and leaving it would give you two sources of truth.</p>
+<pre><code class="language-bash">terraform plan
+</code></pre>
+<p><strong>Expected output:</strong></p>
+<pre><code class="language-text">Plan: 17 to add, 0 to change, 0 to destroy.
+</code></pre>
+<p>The count and every planned value match Step 3 for the same two teams. Add a third team by appending an entry under <code>teams:</code> and the plan grows by exactly three resources, as in Step 6. Setting <code>bounded: false</code> on a <code>team_policies</code> entry removes the boundary from that policy only. That per-policy flag is the persona ladder of <strong>IAM-05</strong> (Pattern 9) in code: UI and Data policies stay unbounded while the Config policy carries the boundary.</p>
+<blockquote>
+<p><sub><strong>Derived:</strong> the equivalence with Step 3 comes from comparing <code>terraform show -json</code> of both plans (12/23/2026); the module's <code>dynamic &quot;policy&quot;</code> block from Step 1 is what lets the rules file choose per policy.</sub></p>
+</blockquote>
+<p><a id="pipeline-notes"></a></p>
+<h2>Running It in a Pipeline</h2>
+<p>IAM objects decide who can see and change everything else, so the pipeline that applies them needs more care than most Terraform. Run these stages from a merge request workflow:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>When</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check</td>
+<td>every merge request</td>
+<td><code>terraform fmt -check</code>, <code>terraform init -input=false</code>, <code>terraform validate</code></td>
+</tr>
+<tr>
+<td>Plan</td>
+<td>every merge request</td>
+<td><code>terraform plan -out=tfplan -input=false</code>, with the plan posted to the merge request for review</td>
+</tr>
+<tr>
+<td>Apply</td>
+<td>after merge, default branch only</td>
+<td>plan again on the merged commit, then <code>terraform apply -input=false tfplan</code></td>
+</tr>
+<tr>
+<td>Drift</td>
+<td>on a schedule</td>
+<td><code>terraform plan -detailed-exitcode</code>; exit code 2 means the account no longer matches the repository</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>The reviewer approves the plan, not only the YAML.</strong> A plan shows what Dynatrace will actually receive, including the literal <code>${bindParam:team}</code> placeholders.</li>
+<li><strong>Bindings are authoritative.</strong> <code>dynatrace_iam_policy_bindings_v2</code> replaces everything bound to the group, so a policy someone adds in the UI disappears on the next apply, and the group briefly has no policies during the re-assignment. Tell account administrators that every group in <code>rules.yaml</code> is Terraform-owned.</li>
+<li><strong>Use remote state with locking.</strong> Two concurrent applies against one account is the failure to rule out first.</li>
+<li><strong>Give the pipeline its own OAuth client</strong> with only the four scopes in Prerequisites, and keep its secret in the CI system's secret store. This client can change who has access to the account, so handle it like an administrator credential and rotate it on the schedule in <strong>IAM-06</strong>.</li>
+<li><strong>Group membership is separate.</strong> Terraform here creates groups and their SSO mapping (<code>federated_attribute_values</code>). People join through the SAML claim or SCIM (<strong>IAM-02</strong>, <strong>IAM-06</strong>), not through <code>rules.yaml</code>.</li>
+<li><strong>New applications arrive as merge requests.</strong> If a job discovers new applications, for example a new short name in your tags, have it open a merge request that adds the entry to <code>rules.yaml</code>. Never let it create the boundary and binding directly: the merge request keeps a human approval between a name appearing in telemetry and access being granted.</li>
+</ul>
+<p>Repository layout, state backends, secrets handling and lifecycle protections are covered in <strong>AUTOM-09</strong>; a worked CI/CD lab is <strong>AUTOM-96</strong>.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform">Terraform in automation (HashiCorp)</a> — <em>&quot;Have a human operator review that plan, to ensure it is acceptable.&quot;</em> and <em>&quot;safety against race conditions that can be caused by concurrent Terraform runs&quot;</em>. <a href="https://developer.hashicorp.com/terraform/cli/commands/plan">terraform plan (HashiCorp)</a> — <em>&quot;Succeeded with non-empty diff (changes present)&quot;</em>. <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_policy_bindings_v2">dynatrace_iam_policy_bindings_v2 (Terraform Registry)</a> — <em>&quot;This resource re-assigns all policies bound to a group, so every policy that should remain bound must be specified in the configuration; otherwise, it will be unbound.&quot;</em> <strong>Derived:</strong> the stage table applies the first two pages to IAM; running the Drift stage on the default branch, and approving discovered applications through a merge request, are this notebook's recommendations.</sub></p>
+</blockquote>
 <p><a id="troubleshooting"></a></p>
 <h2>Troubleshooting</h2>
 <table>
@@ -1238,12 +1352,15 @@ environment:management-zone IN (&quot;TFTEST-Alpha&quot;);
 <li>[ ] Alpha's binding carries <code>parameters: {team: tftest-alpha}</code> + 1 boundary</li>
 <li>[ ] Beta's boundary has NO <code>environment:management-zone</code> line (pure Gen3)</li>
 <li>[ ] Adding a team planned exactly <strong>3</strong> new resources</li>
+<li>[ ] Rules-file variant: <code>terraform plan</code> from <code>rules.yaml</code> also showed 17 to add</li>
 <li>[ ] <code>terraform destroy</code> removed everything (UI search for prefix is empty)</li>
 </ul>
 <p><a id="references"></a></p>
 <h2>References</h2>
 <ul>
 <li><strong>IAM-04</strong> Policy Authoring (verified statement syntax) · <strong>IAM-05</strong> Boundary Design · <strong>IAM-10</strong> Templated Policy Assignments · <strong>IAM-12</strong> API Provisioning (curl flavor) · <strong>IAM-96</strong> Python lab (same pattern, Python flavor)</li>
+<li><strong>AUTOM-09</strong> Terraform GitOps recipe and <strong>AUTOM-96</strong> CI/CD lab — repository layout, state backends, secrets and pipeline depth for the stages in the pipeline section</li>
+<li><a href="https://developer.hashicorp.com/terraform/tutorials/automation/automate-terraform">Terraform in automation (HashiCorp)</a> · <a href="https://developer.hashicorp.com/terraform/cli/commands/plan">terraform plan (HashiCorp)</a></li>
 <li><strong>MZ2POL series</strong> — migrating off Management Zones onto this pattern</li>
 <li><strong>AUTOM-95 LAB</strong> (AUTOM series) — provider-lifecycle depth for the same <code>dynatrace_iam_*</code> resources: permission-DSL discovery, bulk export/import of an existing account, deprecated arguments, CI/CD integration</li>
 <li>Provider reference for every resource used here: <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_group"><code>dynatrace_iam_group</code></a>, <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_policy"><code>dynatrace_iam_policy</code></a>, <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_policy_boundary"><code>dynatrace_iam_policy_boundary</code></a>, <a href="https://registry.terraform.io/providers/dynatrace-oss/dynatrace/latest/docs/resources/iam_policy_bindings_v2"><code>dynatrace_iam_policy_bindings_v2</code></a> — the HCL in Step 1 is schema-verified against provider v1.100.0</li>

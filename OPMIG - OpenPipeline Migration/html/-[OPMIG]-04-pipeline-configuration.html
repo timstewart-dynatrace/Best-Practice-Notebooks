@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-04: OpenPipeline Migration Guide: Part 4</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Pipeline Configuration Fundamentals</h2>
 <hr />
@@ -289,7 +289,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 | Configuration scope dropdown | Select data type (Logs, Spans, Metrics, etc.) |
 | Pipelines tab | View/create/edit pipelines |
 | Dynamic routing tab | Configure routing rules |
-| Ingest sources tab | Monitor data sources |
+| Ingest sources tab | View and configure ingest sources |
 | + Pipeline button | Create new custom pipeline |
 | Pipeline list | All pipelines for selected scope |
 -->
@@ -356,14 +356,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <h4>3. Ingest Sources Tab</h4>
 <ul>
-<li>View data sources</li>
-<li>See ingestion statistics</li>
-<li>Monitor source health</li>
-<li>Troubleshoot ingestion issues</li>
+<li>View built-in and custom ingest sources</li>
+<li>Add a custom ingest source, for example an API endpoint for one team</li>
+<li>Route a source to a pipeline, statically or dynamically</li>
+<li>For record counts per source, use the data flow view (SaaS 1.352, below)</li>
 </ul>
 <blockquote>
 <p><strong>SaaS 1.352 (staged rollout from 12/01/2026): data flow view.</strong> <em>&quot;A new Sankey diagram on each configuration scope page (for example, Logs, Traces, and Events) traces records from the ingest source through routing and the pipeline to the destination&quot;</em>, and you can <em>&quot;Hover over any node or edge to see the exact record count&quot;</em>. Verify the release has reached your tenant; until then, the tabs above remain the working path.</p>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/get-started/configure-pipeline">tutorial-configure-processing (DT docs)</a> — <em>&quot;Go to Settings &gt; Process and contextualize &gt; OpenPipeline and select a configuration scope.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a> — <em>&quot;A new Sankey diagram on each configuration scope page&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/get-started/configure-pipeline">tutorial-configure-processing (DT docs)</a> — <em>&quot;Go to Settings &gt; Process and contextualize &gt; OpenPipeline and select a configuration scope.&quot;</em>, <em>&quot;lists built-in and custom ingest sources for a configuration scope in your environment&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a> — <em>&quot;A new Sankey diagram on each configuration scope page&quot;</em></sub></p>
 </blockquote>
 <hr />
 <p><a id="step-by-step-creating-your-first-pipeline"></a></p>

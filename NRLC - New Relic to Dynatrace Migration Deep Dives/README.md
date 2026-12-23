@@ -18,7 +18,7 @@ Technical deep-dive companion to the NR2DT series — focused reference notebook
 6. [SLO & Workload Migration](markdown/-[NRLC]-06-slo-workload-migration.md) — Porting SLOs and workload definitions
 7. [Logs, Tags & Drop Rules](markdown/-[NRLC]-07-logs-tags-drops.md) — Log pipelines, tagging strategies, and drop-rule equivalents
 8. [Validation, Diff & Rollback](markdown/-[NRLC]-08-validation-diff-rollback.md) — Parallel-run validation, diff checks, and rollback strategy
-9. [Toolchain Reference & End-to-End Runbook](markdown/-[NRLC]-09-toolchain-reference.md) — Tooling reference and end-to-end migration runbook
+9. [End-to-End Migration Runbook & Configuration as Code](markdown/-[NRLC]-09-toolchain-reference.md) — Phases, build waves and gates from preparation to decommission, then managing the result with Monaco or Terraform
 
 ## Usage
 1. Open a notebook from the lineup below. Each one is also available as a Dynatrace notebook (JSON) to import into your tenant, so its queries run against your own data, and as a PDF for print.

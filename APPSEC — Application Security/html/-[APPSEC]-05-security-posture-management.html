@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>APPSEC-05: Security Posture Management</h1>
 <blockquote>
-<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> APPSEC — Application Security | <strong>Notebook:</strong> 5 of 10 | <strong>Created:</strong> June 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Security Posture Management (SPM)</strong> evaluates the configuration state of Kubernetes clusters, cloud accounts (AWS, Azure, GCP), and VMware environments against hardening guidelines and compliance standards (CIS, PCI DSS, NIST, DORA, and others) and records the results as findings in the same <code>security.events</code> table as RVA and RAP.</p>
@@ -261,14 +261,14 @@ fetch security.events, from:-7d
 </blockquote>
 <p><a id="lifecycle"></a></p>
 <h2>4. Finding Lifecycle</h2>
-<p>SPM results do <strong>not</strong> have the open / resolved / muted lifecycle of RVA vulnerabilities — the compliance event model has no mute or status field. Each scan re-evaluates every rule and writes a fresh result, so a fixed configuration shows up as <code>PASSED</code> (or the object disappears) on the next scan. Which standards are assessed is configurable: for KSPM in the Dynatrace Settings (<em>Configure assessment scope</em>), for CSPM/VSPM in the Runecast Analyzer.</p>
+<p>SPM results do <strong>not</strong> have the open / resolved / muted lifecycle of RVA vulnerabilities — the compliance event model has no mute or lifecycle-status field, only the result of the scan (<code>compliance.result.status.level</code>). Each scan re-evaluates every rule and writes a fresh result, so a fixed configuration shows up as <code>PASSED</code> (or the object disappears) on the next scan. Which standards are assessed is configurable: for KSPM in the Dynatrace Settings (<em>Configure assessment scope</em>), for CSPM/VSPM in the Runecast Analyzer.</p>
 <p>In community practice, two patterns follow — verify both against your own findings:</p>
 <ol>
 <li><strong>Fix and let the next scan close it</strong> — there is nothing to acknowledge in the product.</li>
 <li><strong>Record accepted deviations outside the product</strong> — many failing rules reflect legitimate architectural choices (a public-facing bucket holding intentionally-public assets). Without a per-finding mute, keep a register of accepted deviations with a documented reason, and exclude them in your reporting query.</li>
 </ol>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/compliance">Compliance (Semantic Dictionary) (DT docs)</a> — the result values are <em>&quot;FAILED ; PASSED ; MANUAL ; NOT_RELEVANT&quot;</em>, and the page defines no mute or status field (read 10/02/2026); <a href="https://docs.dynatrace.com/latest/secure/spm">Security Posture Management (DT docs)</a> — <em>&quot;For Dynatrace Kubernetes Security Posture Management (KSPM) , you can manage compliance standards in the Dynatrace Settings , see Configure assessment scope .&quot;</em> <strong>Softened:</strong> the deviation-register pattern is community practice.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/compliance">Compliance (Semantic Dictionary) (DT docs)</a> — the result values are <em>&quot;FAILED ; PASSED ; MANUAL ; NOT_RELEVANT&quot;</em>, and the page defines no mute or lifecycle-status field (read 12/23/2026); <a href="https://docs.dynatrace.com/latest/secure/spm">Security Posture Management (DT docs)</a> — <em>&quot;For Dynatrace Kubernetes Security Posture Management (KSPM) , you can manage compliance standards in the Dynatrace Settings , see Configure assessment scope .&quot;</em> <strong>Softened:</strong> the deviation-register pattern is community practice.</sub></p>
 </blockquote>
 <p><a id="next"></a></p>
 <h2>5. Next Steps</h2>

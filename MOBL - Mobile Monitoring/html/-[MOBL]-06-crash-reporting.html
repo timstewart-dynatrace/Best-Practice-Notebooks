@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-06: Crash Reporting &amp; ANR Detection</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 6 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Mobile app crashes are the single most damaging event for user retention and app store ratings. Dynatrace automatically captures, symbolizes, and groups crashes across iOS and Android -- including Application Not Responding (ANR) events on Android and iOS. This notebook explains how crash reporting works end-to-end, how to configure symbolication for readable stack traces, and how to query crash data with DQL to identify trends and prioritize fixes.</p>
@@ -373,7 +373,42 @@ For environments where SVG doesn't render
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/mobile/android/07-error-and-crash-reporting">Error and crash reporting — Android (DT docs)</a> — <em>&quot;OneAgent only reports ANR errors on devices with Android 11 or higher. On older Android versions, the ANR Error event is not available.&quot;</em>; <em>&quot;These events are sent only if the mobile app is restarted within a timeframe of 10 minutes by the user.&quot;</em> (stated for ANRs and for native crashes); <em>&quot;OneAgent only reports native crashes on devices with Android 11 or higher.&quot;</em> <strong>Derived:</strong> lower counts follow from both limits.</sub></p>
 </blockquote>
-<h3>ANR Detection in Detail</h3>
+<h3>ANR Detection on iOS</h3>
+<p>OneAgent for iOS also reports ANRs, with different rules from Android:</p>
+<table>
+<thead>
+<tr>
+<th>Behavior</th>
+<th>iOS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Trigger</strong></td>
+<td>The main thread is blocked for longer than the configured timeout, 2 seconds by default</td>
+</tr>
+<tr>
+<td><strong>Change the timeout</strong></td>
+<td><code>DTXANRTimeout</code> in <code>Info.plist</code>, in seconds</td>
+</tr>
+<tr>
+<td><strong>When it is sent</strong></td>
+<td>Only if the app restarts after being terminated because of the ANR</td>
+</tr>
+<tr>
+<td><strong>Debugger attached</strong></td>
+<td>Detection is off</td>
+</tr>
+<tr>
+<td><strong>Turn it off</strong></td>
+<td><code>DTXANRReportingEnabled</code> set to <code>false</code> in <code>Info.plist</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/07-error-and-crash-reporting">Error and crash reporting — iOS (DT docs)</a> — <em>&quot;On iOS, ANRs are detected when the main thread is blocked for longer than the configured timeout interval (default: 2 seconds).&quot;</em>, <em>&quot;ANR events are reported only if the app restarts after being terminated due to an ANR condition.&quot;</em>, <em>&quot;ANR detection is automatically disabled when a debugger is attached to avoid false positives during development.&quot;</em>, <em>&quot;You can adjust this value using the DTXANRTimeout configuration key in your Info.plist file.&quot;</em></sub></p>
+</blockquote>
+<h3>ANR Detection on Android in Detail</h3>
 <p>An ANR occurs when the Android system detects that the main (UI) thread has been unresponsive for more than 5 seconds. Common causes include:</p>
 <ul>
 <li><strong>Database operations on the main thread</strong> -- SQLite queries, Room transactions</li>
@@ -406,7 +441,10 @@ For environments where SVG doesn't render
 <h2>4. Crash Grouping</h2>
 <p>When Dynatrace receives crash reports, it does not treat each individual crash as a separate issue. Instead, it <strong>groups crashes by root cause</strong> to help you focus on the most impactful problems.</p>
 <h3>How Grouping Works</h3>
-<p>Each crash record carries <code>error.id</code>, a fingerprint that groups similar crashes; the exact fingerprint inputs are not published, but in community practice crashes with the same exception type and the same crashing frame land in the same group.</p>
+<p>Crashes with the same name (<code>error.name</code>) form one group, and <code>error.id</code> identifies that group. By default the name is the crash location, otherwise the message or type. Exceptions, crashes and ANRs without enough information go into a group called <code>ungrouped</code>. To change the groups, rename the events with an OpenPipeline rule; Dynatrace then groups them by the final name.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/digital-experience/analyze-and-alert/customize-grouping-and-naming-of-user-events">Customize grouping and naming of user events (DT docs)</a> — <em>&quot;Events with the same name form one group, and lists, trends, and alerts are calculated per group.&quot;</em>, <em>&quot;Exceptions, crashes, and ANRs that don't contain enough information are grouped as ungrouped.&quot;</em>, <em>&quot;Dynatrace groups the events by their final names.&quot;</em> <strong>Dictionary:</strong> <code>error.name</code> (<code>experimental</code>), <code>error.id</code> (<code>experimental</code>), read 12/23/2026.</sub></p>
+</blockquote>
 <p>This means that 500 users crashing on the same <code>NullPointerException</code> in <code>PaymentViewController.processPayment()</code> will appear as a <strong>single crash group</strong> with a count of 500, rather than 500 individual crash entries.</p>
 <h3>Benefits of Crash Grouping</h3>
 <table>
@@ -446,8 +484,12 @@ For environments where SVG doesn't render
 </thead>
 <tbody>
 <tr>
+<td><code>error.name</code></td>
+<td>Name of the crash group, readable</td>
+</tr>
+<tr>
 <td><code>error.id</code></td>
-<td>Fingerprint that groups similar crashes -- the crash group</td>
+<td>Identifier of the crash group</td>
 </tr>
 <tr>
 <td><code>exception.type</code> / <code>exception.message</code></td>
@@ -481,7 +523,7 @@ For environments where SVG doesn't render
 </table>
 <p>At session grain, <code>user.sessions</code> carries <code>error.has_crash</code> and <code>error.anr_count</code>, which is what a crash <strong>rate</strong> needs (crashed sessions / sessions).</p>
 <blockquote>
-<p><strong>Tip:</strong> Use <code>summarize crashes = count(), by:{error.id, exception.type}</code> to see crash groups ranked by frequency. This immediately shows which crash should be fixed first.</p>
+<p><strong>Tip:</strong> Use <code>summarize crashes = count(), by:{error.name, exception.type}</code> to see crash groups ranked by frequency. This immediately shows which crash should be fixed first.</p>
 </blockquote>
 <p><a id="querying-crash-data"></a></p>
 <h2>5. Querying Crash Data</h2>
@@ -525,7 +567,7 @@ fetch user.events, from:-7d
 <pre><code class="language-dql">// Reported errors (errors reported through the OneAgent SDK / Dynatrace API)
 fetch user.events, from:-24h
 | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;})
-| filter characteristics.has_error and characteristics.is_api_reported
+| filter characteristics.has_error and characteristics.is_api_reported and not(coalesce(characteristics.has_crash, false))
 | fields start_time, frontend.name, error.name, error.code, error.reason, os.name
 | sort start_time desc
 | limit 50
@@ -578,7 +620,8 @@ Dynatrace.reportError(&quot;Payment Failed&quot;, Exception(&quot;Card declined&
 </tbody>
 </table>
 <blockquote>
-<p><strong>Note:</strong> Reported errors appear in <code>user.events</code> with <code>characteristics.has_error</code> and <code>characteristics.is_api_reported</code>, while unhandled crashes carry <code>characteristics.has_crash</code>. Use the appropriate filter depending on what you are investigating.</p>
+<p><strong>Note:</strong> Reported errors appear in <code>user.events</code> with <code>characteristics.has_error</code> and <code>characteristics.is_api_reported</code>, while unhandled crashes carry <code>characteristics.has_crash</code>. Crashes from Flutter and React Native apps are reported through the Dynatrace API and also carry <code>is_api_reported</code>, so exclude <code>has_crash</code> when you want handled errors only. Use the appropriate filter depending on what you are investigating.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/semantic-dictionary/rum/user-events-errors">User events — errors (DT docs)</a> — crash fields: <code>characteristics.is_api_reported</code> <em>&quot;Set to true for cross-platform (Flutter/React Native) crashes reported via the Dynatrace API.&quot;</em></sub></p>
 </blockquote>
 <hr />
 <h2>Summary</h2>
@@ -586,8 +629,8 @@ Dynatrace.reportError(&quot;Payment Failed&quot;, Exception(&quot;Card declined&
 <ul>
 <li><strong>How crash reporting works</strong> -- from the moment the app crashes through SDK capture, transmission (on Android usually immediate, otherwise on a relaunch within 10 minutes; on iOS on the next launch), server-side symbolication, and display in the UI</li>
 <li><strong>iOS symbolication</strong> -- why dSYM files are essential, how to preprocess and upload them (DSSClient, REST API, Fastlane, web UI), and Bitcode considerations</li>
-<li><strong>Android crash types</strong> -- unhandled exceptions, ANRs (main thread blocked &gt;5 seconds), and native NDK crashes, plus ProGuard/R8 mapping file upload</li>
-<li><strong>Crash grouping</strong> -- the <code>error.id</code> fingerprint that groups similar crashes so you can prioritize fixes by frequency</li>
+<li><strong>Android crash types and ANRs</strong> -- unhandled exceptions, ANRs (Android: about 5 seconds without a response; iOS: main thread blocked longer than <code>DTXANRTimeout</code>, 2 seconds by default), and native NDK crashes, plus ProGuard/R8 mapping file upload</li>
+<li><strong>Crash grouping</strong> -- how <code>error.name</code> groups crashes (<code>error.id</code> identifies the group) so you can prioritize fixes by frequency</li>
 <li><strong>Querying crash data with DQL</strong> -- reading <code>user.events</code> with <code>characteristics.has_crash</code>: fetching recent crashes, counting by application, and visualizing daily crash trends</li>
 <li><strong>Crash trends by platform</strong> -- comparing crash counts across iOS and Android platforms, plus querying handled exceptions</li>
 <li><strong>Manual error reporting</strong> -- using the SDK API to report handled exceptions in Swift and Kotlin with best practices for naming and context</li>

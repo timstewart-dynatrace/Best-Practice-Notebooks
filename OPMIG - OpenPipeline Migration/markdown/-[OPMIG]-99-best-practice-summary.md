@@ -159,10 +159,12 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Post-migration validation checklist | All sources flowing, volumes match, no data loss, timestamps correct, routing correct, masking working, metrics generating | Critical |
 | Monitor pipeline volume hourly | `makeTimeseries count(default: 0), by:{dt.openpipeline.pipelines}, interval:1h` — drops = routing failures | Recommended |
 | Check log source health | `summarize last_seen = max(timestamp), by:{log.source}` — sources silent >30 min need investigation | Recommended |
-| Combine DPL alternatives for performance | One `replacePattern` with `('a'\|'b'\|'c')` instead of chained `replacePattern` calls — fewer passes per record (only when one replacement text fits all) | Recommended |
+| Split complex DQL processors | Several processors with narrow matching conditions, not one large one; keep groups of DPL alternatives small. OpenPipeline turns off DQL processors that are too complex | Recommended |
 | Drop processors before parse processors | Dropped records are never parsed — the saving is your dropped share | Critical |
 | Never drop ERROR/FATAL in production | Safeguard: append `AND NOT (status == "ERROR")` to every content- or source-based drop condition — e.g. `matchesValue(content, "*/health*") AND NOT (status == "ERROR")`. `status == "ERROR"` covers `ERROR`, `SEVERE`, `CRITICAL`, `ALERT`, `FATAL` and `EMERGENCY` | Critical |
 | Test changes in staging first | Backup → deploy staging → validate → document → rollback plan → production | Critical |
+
+> <sub>**Sources:** [Processing stage in OpenPipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/processing-stage) — *"split complex logic across multiple processors with narrow definitions rather than combining it into one"*, *"OpenPipeline automatically disables DQL processors that are too complex."*</sub>
 
 <a id="data-limits-constraints"></a>
 ## 10. Data Limits & Constraints
