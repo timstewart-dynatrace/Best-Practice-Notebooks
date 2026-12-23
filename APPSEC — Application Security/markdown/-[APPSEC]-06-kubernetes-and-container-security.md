@@ -1,6 +1,6 @@
 # APPSEC-06: Kubernetes and Container Security
 
-> **Series:** APPSEC — Application Security | **Notebook:** 6 of 10 | **Created:** June 2026 | **Last Updated:** 12/22/2026
+> **Series:** APPSEC — Application Security | **Notebook:** 6 of 10 | **Created:** June 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -78,13 +78,13 @@ For cluster rollout the K8S series covers per-namespace targeting, monitoring mo
 <a id="image-vulns"></a>
 ## 2. Container Image Vulnerabilities
 
-RVA reports vulnerable libraries loaded by processes running in containers, plus vulnerabilities on Kubernetes nodes. A container image is a *related* entity of those findings, not the thing RVA scans. RVA vulnerability state and change events identify the cluster and workload through the arrays `related_entities.kubernetes_clusters.names` and `related_entities.kubernetes_workloads.names`; they carry no `k8s.namespace.name`.
+RVA reports vulnerable libraries loaded by processes running in containers, plus vulnerabilities on Kubernetes nodes. A container image is a *related* entity of those findings, not the thing RVA scans. To see which cluster and workload a vulnerability affects, use the entity state events (`event.level == "ENTITY"`), which carry the arrays `related_entities.kubernetes_clusters.names` and `related_entities.kubernetes_workloads.names`. The dictionary lists only IDs and counts on entity change events, and only counts on vulnerability-level events. None of them carries `k8s.namespace.name`.
 
 Container-*image* findings are a different record: `VULNERABILITY_FINDING` events with `object.type == "CONTAINER_IMAGE"`, `container_image.registry` / `container_image.repository`, and the Kubernetes resource fields (`k8s.cluster.name`, `k8s.namespace.name`). These come from vulnerability findings, including ingested third-party image scanners.
 
 Practical pattern: report image findings **by namespace** rather than by individual workload — namespaces are usually a stable team/service boundary, while workload names churn with deployments.
 
-> <sub>**Sources:** [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerabilities-concepts) — *"Affected entities Entities (process groups, processes, and Kubernetes nodes) for which a vulnerability was detected"* and *"Related container image In Kubernetes environments, the container image used by the affected processes."*; [Vulnerability events (DT semantic dictionary)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability) — the Kubernetes resource fields appear under the vulnerability finding and scan events, whose example query filters `object.type == "CONTAINER_IMAGE"` (re-read 10/02/2026). **Softened:** the namespace-as-stable-boundary recommendation is community practice — verify the namespace-naming discipline in your tenant before relying on it for reports.</sub>
+> <sub>**Sources:** [Vulnerabilities concepts (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerabilities-concepts) — *"Affected entities Entities (process groups, processes, and Kubernetes nodes) for which a vulnerability was detected"* and *"Related container image In Kubernetes environments, the container image used by the affected processes."*; [Entity events (DT semantic dictionary)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability/entity) — the `related_entities.*.names` arrays on entity state events; [Vulnerability change, finding and scan events (DT semantic dictionary)](https://docs.dynatrace.com/latest/reference/semantic-dictionary/security-events/vulnerability/vulnerability-event) — the Kubernetes resource fields appear under the vulnerability finding and scan events, whose example query filters `object.type == "CONTAINER_IMAGE"` (both re-read 12/23/2026). **Softened:** the namespace-as-stable-boundary recommendation is community practice — verify the namespace-naming discipline in your tenant before relying on it for reports.</sub>
 
 <a id="cluster-spm"></a>
 ## 3. Cluster SPM Findings
@@ -138,7 +138,7 @@ ALLOW storage:security.events:read
   WHERE storage:k8s.namespace.name IN ("team-payments-prod", "team-payments-staging");
 ```
 
-Two details make or break this policy. IAM lists use `IN ("…", "…")` with parentheses — DQL's `{…}` array syntax does not validate here. And `storage:buckets:read` is required in addition to the table permission; without it the namespace-scoped grant reads nothing. Two limits follow from the data. RVA vulnerability state and change events carry no `k8s.namespace.name`, so this condition cannot match them — the team sees compliance and vulnerability *findings* only; scope RVA visibility by `dt.security_context` instead (APPSEC-09 § 3). And `vulnerability-service:vulnerabilities:read` takes no conditions, so granting it shows every vulnerability in the tenant in the Vulnerabilities app. Don't also assign the *Read Security Events* default policy to this group: its unconditional `storage:security.events:read` grants access before the namespace condition is checked.
+Two details make or break this policy. IAM lists use `IN ("…", "…")` with parentheses — DQL's `{…}` array syntax does not validate here. And `storage:buckets:read` is required in addition to the table permission; without it the namespace-scoped grant reads nothing. Two limits follow from the data. RVA vulnerability state and change events carry no `k8s.namespace.name`, so this condition cannot match them — the team sees compliance and vulnerability *findings* only; scope RVA visibility by `dt.security_context` instead (APPSEC-09 § 3). And `vulnerability-service:vulnerabilities:read` takes no conditions, so you cannot limit it to a namespace. Before you rely on it for isolation, check what the group sees in the Vulnerabilities app. Don't also assign the *Read Security Events* default policy to this group: its unconditional `storage:security.events:read` grants access before the namespace condition is checked.
 
 See APPSEC-09 for the full pattern including the policy-vs-managed-policy decision and the privacy carve-out for `view-sensitive-request-data`.
 

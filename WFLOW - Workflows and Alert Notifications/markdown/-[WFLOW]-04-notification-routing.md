@@ -1,6 +1,6 @@
 # WFLOW-04: Advanced Notification Routing
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 4 of 10 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Intelligent Alert Routing
 Not all alerts should go to everyone. This notebook covers conditional routing based on severity, team ownership, time of day, and escalation patterns.
@@ -159,7 +159,7 @@ Read any field a problem may lack with `.get()` and a default. The reference doc
 > <sub>**Sources:**</sub>
 > - <sub>[Build workflows (DT docs)](https://docs.dynatrace.com/latest/operate/build)</sub>
 > - <sub>[Jinja expressions for Workflows (DT docs)](https://docs.dynatrace.com/latest/operate/workflows-reference)</sub>
-> - <sub>[Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — maps `{Tags}` to *"primary_tags.* entity_tags still exists but is deprecated (Dynatrace Classic)"*</sub>
+> - <sub>[Upgrade from Classic problem notification to simple workflows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification) — maps `{Tags}` to *"primary_tags.\* entity_tags still exists but is deprecated (Dynatrace Classic)"*</sub>
 > - <sub>**Dictionary:** model `davis.problem` (`dt.davis.problems`) lists `entity_tags` and no `tags` field, read 10/15/2026. Tenant: `countIf(isNotNull(tags))` 0 of 4,282 problems over 7 days, `entity_tags` (array) on 2,076.</sub>
 > - <sub>[Slack Connector actions (DT docs)](https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-actions)</sub>
 > - <sub>[threat-detection-notification-sender.yaml (Dynatrace GitHub)](https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml) — parallel first tasks with `states: {}`, a `custom` condition and `else: SKIP`</sub>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>WFLOW-04: Advanced Notification Routing</h1>
 <blockquote>
-<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> WFLOW — Workflows and Alert Notifications | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Intelligent Alert Routing</h2>
 <p>Not all alerts should go to everyone. This notebook covers conditional routing based on severity, team ownership, time of day, and escalation patterns.</p>
@@ -373,7 +373,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ul>
 <li><sub><a href="https://docs.dynatrace.com/latest/operate/build">Build workflows (DT docs)</a></sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/operate/workflows-reference">Jinja expressions for Workflows (DT docs)</a></sub></li>
-<li><sub><a href="https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade from Classic problem notification to simple workflows (DT docs)</a> — maps <code>{Tags}</code> to <em>&quot;primary_tags.</em> entity_tags still exists but is deprecated (Dynatrace Classic)&quot;*</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-guide-alert-notification">Upgrade from Classic problem notification to simple workflows (DT docs)</a> — maps <code>{Tags}</code> to <em>&quot;primary_tags.* entity_tags still exists but is deprecated (Dynatrace Classic)&quot;</em></sub></li>
 <li><sub><strong>Dictionary:</strong> model <code>davis.problem</code> (<code>dt.davis.problems</code>) lists <code>entity_tags</code> and no <code>tags</code> field, read 10/15/2026. Tenant: <code>countIf(isNotNull(tags))</code> 0 of 4,282 problems over 7 days, <code>entity_tags</code> (array) on 2,076.</sub></li>
 <li><sub><a href="https://docs.dynatrace.com/latest/operate/slack/automation-workflows-slack-actions">Slack Connector actions (DT docs)</a></sub></li>
 <li><sub><a href="https://raw.githubusercontent.com/Dynatrace/Dynatrace-workflow-samples/main/samples/security/threat%20detection/threat-detection-notification-sender.yaml">threat-detection-notification-sender.yaml (Dynatrace GitHub)</a> — parallel first tasks with <code>states: {}</code>, a <code>custom</code> condition and <code>else: SKIP</code></sub></li>

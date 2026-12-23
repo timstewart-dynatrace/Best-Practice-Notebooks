@@ -1,12 +1,14 @@
 # NRLC-06: SLO & Workload Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 6 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
-SLOs are the service contracts that survive migration only if their math survives. Workloads are the groupings that determine what an SLO targets. This deep dive covers SLO metric expression migration, what the `audit-slos` command does and does not check (it validates the Dynatrace side only; the NR-vs-DT math comparison is manual), and the conversion of NR workloads to Gen3 OpenPipeline enrichments + IAM-scoped buckets.
+SLOs are the service contracts that survive migration only if their math survives. Workloads are the groupings that determine what an SLO targets. This deep dive covers SLO metric expression migration, how to confirm that each rebuilt SLO evaluates, how to compare its value with New Relic, and how to rebuild NR workloads as Gen3 OpenPipeline enrichments + IAM-scoped buckets.
 
-**Phase 23 key transactions:** the engine ships `key_transaction_transformer`, but it is not called by `migrate`: run it yourself or build the bundle by hand. It emits a bundle for each NR Key Transaction — Platform SLO (SLO Service Public API, `/platform/slo/v1/slos`) + OpenPipeline enrichment attributes (`key_transaction`, `key_transaction.name`) + Workflow triggered on the `key_transaction` entity tag (the SLO is tagged `MigratedFromNR:true` and `key_transaction:<slug>`). Phase 11 `slo_transformer` handles SLO v1 / v2 and emits Platform SLO API bodies — `dynatrace_platform_slo` in the Terraform export, Monaco `slo-v2` in the Monaco export; the classic `builtin:monitoring.slo` schema is no longer emitted (`main` branch, read 10/14/2026); Phase 11 `workload_transformer` emits a Grail Filter Segment (`dynatrace_segment`; not a `builtin:*` Settings schema) + an IAM policy skeleton (Gen3 default) with `LegacyWorkloadTransformer` preserving Management Zone under `--legacy`.
+**Key transactions:** rebuild each NR Key Transaction from three parts: an SLO whose DQL indicator is filtered to that endpoint, an OpenPipeline **Add fields** processor that marks its spans (for example `key_transaction = "checkout"`), and an alert or workflow scoped to the same endpoint (**NRLC-04**). Tag the SLO with the key transaction's name so you can trace it back to New Relic.
+
+> <sub>**Sources:** [stages-and-processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Adds fields with name and value."*</sub>
 
 ---
 
@@ -14,10 +16,11 @@ SLOs are the service contracts that survive migration only if their math survive
 
 1. [SLO Models Compared](#slo-models)
 2. [Metric Expression Migration](#expressions)
-3. [SLO Auditor](#auditor)
+3. [Confirm Each SLO Evaluates](#evaluates)
 4. [Workload → OpenPipeline Enrichment + IAM Policy](#workloads)
 5. [Entity Selector Translation](#selectors)
 6. [Validation — 7-Day SLI Delta](#validation)
+7. [Working Sequence for SLO-Only Migration](#sequence)
 
 ---
 
@@ -27,7 +30,7 @@ SLOs are the service contracts that survive migration only if their math survive
 |-------------|----------|
 | **Audience** | SRE leads, service owners maintaining SLOs |
 | **Standalone** | This notebook is self-contained for SLO + workload migration. No required prerequisite reading. |
-| **Optional depth** | NRLC-02 (full NRQL→DQL compiler), NRLC-08 (validation), NRLC-09 (toolchain) |
+| **Optional depth** | NRLC-02 (NRQL→DQL translation), NRLC-08 (validation), NRLC-09 (end-to-end runbook) |
 | **Stakes** | SLOs drive SLA reporting; arithmetic mismatch causes compliance issues |
 
 <a id="translation-ctx"></a>
@@ -61,7 +64,7 @@ SELECT percentage(count(*), WHERE duration < 0.5) FROM Transaction
 ```dql
 fetch spans
 | filter isNotNull(endpoint.name)
-| makeTimeseries {total = count(), good = countIf(duration < 500ms)}
+| makeTimeseries {total = count(), good = countIf(duration < 500ms, default: 0)}
 | fieldsAdd sli = 100.0 * good[] / total[]
 // target: 99
 ```
@@ -80,14 +83,14 @@ fetch spans, from:-1h
 // target inverted: error budget = 100 - SLO target
 ```
 
-### Translation Confidence for SLOs
+### What to Check per Indicator Pattern
 
-| Indicator pattern | Confidence | Notes |
-|------------------|-----------|-------|
-| Percentage-based SLI | HIGH | Direct |
-| Threshold-based with `duration` | HIGH | Use a duration literal (`duration < 500ms`); `duration("500ms")` does not parse |
-| Error budget burn | MEDIUM | Verify alignment of denominator |
-| Multi-source SLI (joined data) | LOW | Manual review |
+| Indicator pattern | Check before you create the SLO |
+|------------------|-------|
+| Percentage-based SLI | Translates directly; confirm both sides count the same requests |
+| Threshold-based with `duration` | Use a duration literal (`duration < 500ms`); `duration("500ms")` does not parse |
+| Error budget burn | Verify alignment of denominator |
+| Multi-source SLI (joined data) | No direct translation; rebuild it by hand and compare it against New Relic first |
 
 <a id="slo-models"></a>
 ## 1. SLO Models Compared
@@ -156,7 +159,7 @@ SELECT percentage(count(*), WHERE duration < 0.5) FROM Transaction
 ```dql
 fetch spans
 | filter isNotNull(endpoint.name)
-| makeTimeseries {total = count(), good = countIf(duration < 500ms)}
+| makeTimeseries {total = count(), good = countIf(duration < 500ms, default: 0)}
 | fieldsAdd sli = 100.0 * good[] / total[]
 // target: 99
 ```
@@ -164,23 +167,39 @@ fetch spans
 **Conversion considerations:**
 
 - NR units in NRQL are often seconds; DT durations take a duration literal (`500ms`). To turn a duration into a number, divide by a unit (`duration / 1ms`)
-- NR's `error IS FALSE` maps to "request not failed": the `dt.service.request.failure_count` metric, or `coalesce(span.status_code, "unset") != "error"` on request spans, because `span.status_code` is null on successful requests and `!=` does not match null. `isNull(error)` is not a translation — `error` is not a Dynatrace field. The two options can differ: the metric follows Dynatrace failure detection, the span filter follows span-level errors (**NRLC-02** § 6 has the measured gap), so use the same one for the SLI and for the NR comparison
+- NR's `error IS FALSE` maps to "request not failed": the `dt.service.request.failure_count` metric, or `coalesce(span.status_code, "unset") != "error"` on request spans, because `span.status_code` is null on successful requests and `!=` does not match null. `isNull(error)` is not a translation — `error` is not a Dynatrace field. The two options can differ: the metric follows Dynatrace failure detection, the span filter follows span-level errors (measure the gap on your own services), so use the same one for the SLI and for the NR comparison
 - Time windows: NR `SINCE 7 days ago` becomes the SLO criteria timeframe `timeframeFrom: now-7d`, `timeframeTo: now`
 - Entity scope: NR's workload becomes a DT bucket + enriched-attribute filter (Gen3 pattern)
 
-<a id="auditor"></a>
-## 3. SLO Auditor
+<a id="evaluates"></a>
+## 3. Confirm Each SLO Evaluates
 
-The `Dynatrace-NewRelic` project includes an **SLO auditor** (`registry/slo_auditor.py`, run as `migrate.py audit-slos`). It checks the **Dynatrace side only**. The command's docstring describes it as an audit of the SLOs in the Dynatrace environment for metric validity: it reads the tenant's SLOs, checks whether each is evaluating, and validates every metric its DQL references against the tenant's metrics — missing metrics, invalid aggregations, and NRQL syntax that was not converted. It does not query New Relic, so it cannot tell you whether a DT SLI matches the NR one.
+Before you compare anything with New Relic, confirm that the Dynatrace side works on its own. An SLO can be created successfully and still have no value, because its indicator names a metric, field or service that returns nothing. Check three things per SLO.
 
-```bash
-# Requires DYNATRACE_ENVIRONMENT_URL and DYNATRACE_OAUTH_TOKEN; exits if either is missing
-python3 migrate.py audit-slos
+**1. The metrics the indicator reads exist and have data.** List the keys your SLOs use. A key that is missing from the result had no series in the window:
+
+```dql
+metrics from:-24h
+| filter in(metric.key, {"dt.host.cpu.usage", "dt.service.request.count", "dt.service.request.failure_count"})
+| summarize series = count(), by:{metric.key}
 ```
 
-The command is written to print an *SLO Audit Results* table, one row per SLO with an OK / FAIL status, but at tool commit `78cbfce` (09/18/2026) it stops before the table: `SLOAuditor.audit()` returns one summary dictionary, `audit-slos` iterates it as a list of per-SLO rows, and the table step fails with `AttributeError: 'str' object has no attribute 'get'`. Until the tool is fixed, read the audit's log output instead. The tool sets no log level, so only warnings and errors print: an *SLO audit error* entry with its details for each SLO that has errors, and an *SLO audit warning* entry with its details for each SLO that has only warnings. A valid SLO prints nothing, and the *SLO audit complete* summary line is logged at info level and does not appear.
+**2. The indicator returns an `sli` value.** Run the indicator itself in a notebook, and count the services that have no value:
 
-**Math equivalence is a manual step.** For each migrated SLO, run the original NRQL indicator in New Relic and the DQL SLI in Dynatrace over the same window, and compare the two values (§6).
+```dql
+timeseries {total = sum(dt.service.request.count), failures = sum(dt.service.request.failure_count, default:0)}, by:{dt.smartscape.service}, from:-1h
+| fieldsAdd sli = (((total[] - failures[]) / total[]) * 100)
+| fieldsAdd sli_avg = arrayAvg(sli)
+| summarize services = count(), no_value = countIf(isNull(sli_avg)), lowest = min(sli_avg)
+```
+
+`services` should match the number of services you expect the SLO to cover, and `no_value` should be 0. In a latency SLI built on spans, also confirm that no NRQL syntax is left in the filter.
+
+**3. The saved SLO evaluates.** Open it in the **Service-Level Objectives** app, or start an evaluation through the SLO Service Public API (`POST /platform/slo/v1/slos/evaluation:start`, scope `slo:slos:read`), then poll for the result if it is not returned directly.
+
+None of these checks query New Relic. **Math equivalence is a separate manual step:** for each migrated SLO, run the original NRQL indicator in New Relic and the DQL SLI in Dynatrace over the same window, and compare the two values (§6).
+
+> <sub>**Sources:** [slo-evaluation-start-post (DT docs)](https://docs.dynatrace.com/latest/reference/platform-slo-v1/slo-evaluation-start-post), [create-slo (DT docs)](https://docs.dynatrace.com/latest/operate/create-slo) — *"Your query must include an sli field that returns an array of double type values"*.</sub>
 
 <a id="workloads"></a>
 ## 4. Workload → OpenPipeline Enrichment + IAM Policy
@@ -196,11 +215,21 @@ In **Dynatrace Gen3**, the equivalent is built on **OpenPipeline enrichment** �
 | `entitySearchQueries[]` (NRQL filter) | OpenPipeline matcher conditions (matchesValue on namespace, host group, etc.) |
 | Tags-based selection | OpenPipeline matcher reads existing tags and emits a normalized workload attribute |
 
-The `WorkloadTransformer` emits a segment and an IAM policy skeleton; OpenPipeline enrichment and bucket routing are yours to build. A bucket condition reads `storage:bucket-name = "workload_checkout_logs"`. Once enriched, the workload identifier is queryable in DQL (`filter workload.name == "checkout"`) and durable across dashboards, alerts, and SLOs without depending on Gen2 entity grouping.
+A bucket condition reads `storage:bucket-name = "workload_checkout_logs"`. Once enriched, the workload identifier is queryable in DQL (`filter workload.name == "checkout"`) and durable across dashboards, alerts, and SLOs without depending on Gen2 entity grouping.
 
-The `migrate` import does not create either object. It reports segments as skipped (*"Grail segments live under a Gen3 Platform API not wired into this tool"*) and IAM policies as skipped (*"Gen3 IAM policies live under the Account Management API, not Settings 2.0; Gen3 IAM not supported by this tool"*), so create the segment and the IAM policy yourself. `export-terraform` writes them as `dynatrace_segment` and `dynatrace_iam_policy` resources.
+Build the pieces for each workload in this order:
 
-> <sub>**Sources:** [IAM policy statements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements), [migrate.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/migrate.py), [exporters/terraform.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/exporters/terraform.py).</sub>
+1. The OpenPipeline enrichment that writes the workload identifier, and `dt.security_context` or a bucket assignment if access depends on it.
+2. A **segment** that filters on the enriched attribute, so users can pick the workload in an app. Create it in the UI, with `POST /platform/storage/filter-segments/v1/filter-segments` (scope `storage:filter-segments:write`), or as a `dynatrace_segment` Terraform resource.
+3. The **IAM policy**, only when the workload also limits who can read the data. IAM policies are account-level objects managed through the Account Management API, not Settings objects.
+
+A segment narrows what a user sees; it does not restrict access. Only the IAM policy does.
+
+> <sub>**Sources:**</sub>
+> - <sub>[iam-policystatements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements)</sub>
+> - <sub>[filter-segment-post (DT docs)](https://docs.dynatrace.com/latest/reference/storage/platform-storage-filter-segments-v1/filter-segment-post)</sub>
+> - <sub>[segments-concepts-visibility (DT docs)](https://docs.dynatrace.com/latest/administer/segments/concepts/segments-concepts-visibility) — *"All queries, with or without segments, always respect data access permissions enforced by IAM policies."*</sub>
+> - <sub>[create an IAM policy (DT docs)](https://docs.dynatrace.com/latest/reference/account-management-api/policy-management/iam-v1-repo-level-type-level-id-policies-post)</sub>
 
 <a id="selectors"></a>
 ## 5. Entity Selector Translation
@@ -222,7 +251,7 @@ DT entity selectors are the language for entity rules. Common patterns:
 <a id="validation"></a>
 ## 6. Validation — 7-Day SLI Delta
 
-Over a 7-day window, run each SLO's NRQL indicator in New Relic and its DQL SLI in Dynatrace, and compare. This is manual — `audit-slos` checks only that the DT SLOs evaluate and reference real metrics. Acceptance criteria:
+Over a 7-day window, run each SLO's NRQL indicator in New Relic and its DQL SLI in Dynatrace, and compare. Run the §3 checks first, so that you compare SLOs that already evaluate. Acceptance criteria:
 
 - Per-SLO delta ≤ 0.5% (tunable per service-criticality)
 - All SLOs report a value (no MISSING_DATA results)
@@ -235,35 +264,24 @@ When delta exceeds tolerance:
 3. Check entity scope — is the bucket / OpenPipeline enrichment filter capturing the same set as NR's workload?
 4. Check time alignment — NR's `SINCE 7 days ago` may bin differently than DT's `from:-7d`
 
+<a id="sequence"></a>
+## 7. Working Sequence for SLO-Only Migration
+
+1. **Inventory.** List every NR SLO with its indicator NRQL, target, time window and the workload or entities it covers. List every NR workload with its selection rule.
+2. **Build the workload scope first** (§4), because the SLO filters depend on the enriched attribute. Confirm the attribute is present on new data before you go on.
+3. **Translate each indicator** with the patterns in § Embedded Translation Context and §2, and run it in a notebook.
+4. **Create the SLOs** in the Service-Level Objectives app, through the SLO Service Public API, or as `dynatrace_platform_slo` Terraform resources. Note each SLO's ID next to its New Relic source, so that you can roll back (**NRLC-08** §6).
+5. **Confirm each SLO evaluates** (§3).
+6. **Compare NR and DT SLI values** over the same 7-day window (§6), and sign off per SLO.
+
+SLOs do not depend on alerts, so you can move them on their own. Move the alerts that watch an SLO after the SLO itself has passed step 6.
+
 ## Summary
 
-SLO migration succeeds when the math is equivalent within tolerance. `audit-slos` confirms the Dynatrace SLOs evaluate and reference real metrics; the NR-vs-DT comparison itself is a manual check. The workload transformer emits a segment and an IAM policy skeleton; OpenPipeline enrichment is built by hand. Always run the 7-day delta check before declaring SLO migration complete.
+SLO migration succeeds when the math is equivalent within tolerance. First confirm that the Dynatrace SLOs evaluate and reference real metrics, then compare them with New Relic by hand. Workloads become OpenPipeline enrichment, plus a segment for filtering and an IAM policy where access must be limited. Always run the 7-day delta check before declaring SLO migration complete.
 
 Continue to **NRLC-07 Logs, Tags & Drop Rules**.
 
-<a id="tooling-slos"></a>
-## Tooling for SLO-Only Migration
-
-```bash
-# 1. Inventory NR SLOs and Workloads
-python3 migrate.py migrate --export-only --components slos,workloads --output ./slo-run
-
-# 2. Translate metric expressions; emit SLO bodies, a segment and IAM policy skeleton per workload, and a report — nothing is imported
-python3 migrate.py migrate --dry-run --report --components slos,workloads --output ./slo-run
-
-# 3. Import (export → transform → import); writes ./slo-run/rollback-manifest.json
-python3 migrate.py migrate --components slos,workloads --output ./slo-run
-
-# 4. Validate the Dynatrace SLOs: evaluating, metrics exist (DT side only — needs DYNATRACE_OAUTH_TOKEN)
-python3 migrate.py audit-slos
-
-# 5. Compare NR and DT SLI values over the same 7-day window by hand (§6)
-```
-
-> **Flags checked against `migrate.py` on the tool's `main` branch (10/05/2026).** There is no `--transform-only`: `--dry-run` runs export and transform, writes `<output>/transformed/dynatrace_config.json`, and skips the import. `--diff` takes effect only on a full or dry run — with `--import-only` it is ignored, and without `--dry-run` it is computed *after* the import. `--import-only` needs `--input <dir>` and does not write a rollback manifest; a full run writes `<output>/rollback-manifest.json`. Run `python3 migrate.py migrate --help` against your checkout before relying on a flag.
-
-Note that `slos` is declared as depending on `alerts` (which depends on `notification_channels`), and the tool adds dependencies automatically — so `--components slos,...` also exports, transforms and imports alerts and notification channels. Check the step 2 report before step 3.
-
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine) (planned future home: the [`dynatrace-dma`](https://github.com/dynatrace-dma) Dynatrace Migration Assistant organization), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.*</sub>

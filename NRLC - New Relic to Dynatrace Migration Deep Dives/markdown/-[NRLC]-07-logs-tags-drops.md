@@ -1,34 +1,37 @@
 # NRLC-07: Logs, Tags & Drop Rules
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 7 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
 The cost-optimization layer of the migration. NR's flat retention and ingest-time drop rules become DT's tiered Grail buckets, OpenPipeline filters, and entity tags. This deep dive covers log forwarding patterns, drop rule conversion, log parsing rule (Grok→DPL) translation, and tag taxonomy migration.
 
-**Phase 17 + 18 + 23 + 24 data-side coverage (post-2026-04-15):** the migration utilities now include transformers for a broad surface of data-layer configuration beyond drop/parse/tag. The `migrate` CLI calls none of them (`migrate.py` on `main`, read 12/06/2026), so this layer is not converted by a `migrate` run (see *Tooling for Logs-Only Migration*):
+The data layer is wider than drop, parsing and tag rules. Plan these New Relic capabilities alongside it, and set each one up on the Dynatrace side as you reach it:
 
-| Capability | Transformer | Phase |
-|-----------|-------------|-------|
-| PII / PAN log obfuscation (7 presets + regex) | `log_obfuscation_transformer` | 17 |
-| Custom event ingest (bizevent CloudEvent payloads) | `custom_event_ingest_transformer` | 17 |
-| NR Log Live Archive → Grail bucket + egress (S3/GCS/Azure Blob) | `log_archive_transformer` | 24 |
-| Metric normalization (rename / aggregate / drop processors) | `metric_normalization_transformer` | 24 |
-| Database monitoring (10 engines: MySQL / Postgres / MSSQL / Oracle / MongoDB / Redis / Cassandra / MariaDB / DB2 / HANA) | `database_monitoring_transformer` | 24 |
-| On-host integrations (12 techs: NGINX / HAProxy / Kafka / RabbitMQ / Elasticsearch / Memcached / Couchbase / Consul / Apache / etcd / Varnish / Zookeeper) | `on_host_integration_transformer` | 24 |
-| Security Signals / IAST | `security_signals_transformer` | 24 |
-| Custom entities (NR entity platform → DT custom-device API) | `custom_entity_transformer` | 24 |
-| Cloud integrations (AWS 16 / Azure 8 / GCP 8) | `cloud_integration_transformer` | 18 |
-| Kubernetes → DynaKube | `kubernetes_transformer` | 18 |
-| Prometheus ingestion | `prometheus_transformer` | 18 |
-| OTel metrics / OTel collector (traces + metrics + logs + 5 processors) | `otel_metrics_transformer` (23) + `otel_collector_transformer` (24) | 23/24 |
-| StatsD on ActiveGate | `statsd_transformer` | 23 |
-| CloudWatch Metric Streams (Firehose) | `cloudwatch_metric_streams_transformer` | 23 |
-| AI Monitoring (model registry + inference NRQL→DQL) | `ai_monitoring_transformer` | 18 |
-| NPM (SNMP + NetFlow, secrets redacted) | `npm_transformer` | 18 |
-| Vulnerabilities + per-CVE muting | `vulnerability_transformer` | 18 |
+| New Relic capability | Where to rebuild it in Dynatrace |
+|-----------|-------------|
+| Log obfuscation rules (PII / PAN) | Mask at capture, or at ingest with an OpenPipeline DQL processor |
+| Custom events | Business events through the `/bizevents/ingest` endpoint |
+| Log Live Archives | A Grail bucket with the retention you need, filled by an OpenPipeline **Bucket assignment** processor |
+| Metric normalization rules (rename / drop) | OpenPipeline **Rename fields**, **Remove fields** and **Drop record** processors, which support metrics |
+| Database monitoring | The **Databases** app, connected through an ActiveGate |
+| On-host integrations (NGINX, Kafka, RabbitMQ and others) | The matching extension from Dynatrace Hub |
+| Custom entities | OpenPipeline **Smartscape node** and **Smartscape edge** processors, or an extension that models topology |
+| Cloud integrations, including CloudWatch Metric Streams | An AWS, Azure or Google Cloud connection |
+| Kubernetes integration | Dynatrace Operator with a DynaKube |
+| Prometheus | The OpenTelemetry Collector, or the Prometheus extension |
+| OpenTelemetry data | OTLP ingest, directly or through a Collector |
+| StatsD | The OneAgent listener, an ActiveGate as remote listener, or the OpenTelemetry Collector |
+| AI monitoring | AI observability |
+| Network monitoring (SNMP, NetFlow) | SNMP extensions, and the Collector's NetFlow receiver |
+| Vulnerabilities, including muted ones | The **Vulnerabilities** app; set the mute status again there |
 
-See §4, §6, §15 and §16 of the [coverage matrix (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md) for the complete row-by-row mapping.
+> <sub>**Sources:**</sub>
+> - <sub>[methods-of-masking-sensitive-data (DT docs)](https://docs.dynatrace.com/latest/ingest/logs/lma-use-cases/methods-of-masking-sensitive-data), [stages-and-processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors), [smartscape-extraction (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors/smartscape-extraction)</sub>
+> - <sub>[bo-events-capturing-external-sources (DT docs)](https://docs.dynatrace.com/latest/observe/business-events/bo-events-capturing/bo-events-capturing-external-sources), [databases (DT docs)](https://docs.dynatrace.com/latest/observe/databases), [extensions (DT docs)](https://docs.dynatrace.com/latest/ingest/extensions)</sub>
+> - <sub>[amazon-web-services (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services), [microsoft-azure-services (DT docs)](https://docs.dynatrace.com/latest/ingest/microsoft-azure-services), [google-cloud-platform (DT docs)](https://docs.dynatrace.com/latest/ingest/google-cloud-platform), [setup-on-k8s (DT docs)](https://docs.dynatrace.com/latest/ingest/setup-on-k8s)</sub>
+> - <sub>[prometheus (DT docs)](https://docs.dynatrace.com/latest/ingest/extension-data-sources/prometheus), [opentelemetry (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry), [statsd (DT docs)](https://docs.dynatrace.com/latest/ingest/extend-dynatrace/extend-metrics/statsd), [netflow (DT docs)](https://docs.dynatrace.com/latest/ingest/opentelemetry/collector-use-cases/netflow), [snmp-autodiscovery (DT docs)](https://docs.dynatrace.com/latest/observe/extensions/snmp-autodiscovery)</sub>
+> - <sub>[ai-observability-for-generative-ai (DT docs)](https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai), [vulnerabilities-overview (DT docs)](https://docs.dynatrace.com/latest/secure/vulnerabilities-overview)</sub>
 
 ---
 
@@ -40,6 +43,7 @@ See §4, §6, §15 and §16 of the [coverage matrix (migration utilities GitHub)
 4. [Tag Taxonomy Migration](#tags)
 5. [Cost Optimization Patterns](#cost)
 6. [Validation Queries](#validation)
+7. [Working Sequence for Logs-Only Migration](#sequence)
 
 ---
 
@@ -49,9 +53,8 @@ See §4, §6, §15 and §16 of the [coverage matrix (migration utilities GitHub)
 |-------------|----------|
 | **Audience** | Platform engineers, FinOps stakeholders |
 | **Standalone** | This notebook is self-contained for logs/tags/drops migration. No required prerequisite reading. |
-| **Optional depth** | NRLC-08 (validation), NRLC-09 (toolchain) |
+| **Optional depth** | NRLC-08 (validation), NRLC-09 (end-to-end runbook) |
 | **Recommended companion** | ORGNZ-02 / ORGNZ-99 (Grail bucket strategy this maps onto) |
-| **Tooling** | `Dynatrace-NewRelic`'s `LogParsingTransformer`, `DropRuleTransformer`, `TagTransformer` |
 
 <a id="translation-ctx"></a>
 ## Embedded Translation Context — Log Filter & Parsing Patterns
@@ -91,16 +94,16 @@ field: environment
 value: prod
 ```
 
-### Translation Confidence
+### What to Check per Pattern
 
-| Pattern | Confidence | Notes |
-|---------|-----------|-------|
-| Simple `WHERE` drop rule | HIGH | DQL matching condition on a Drop record processor — once the NR attribute is mapped to a field your logs carry |
-| Drop rule with OR/AND/NOT | HIGH | Boolean operators map directly |
-| Drop rule with regex | MEDIUM | Verify DPL regex equivalent |
-| Standard Grok primitives | HIGH | Only with the right DPL matcher: `IPORHOST` → `NSPACE`, `NUMBER` → `DOUBLE`, `WORD` → `WORD` (see §3) |
-| Custom Grok library | MEDIUM | May need DPL pattern reformulation |
-| Tag rule on entity attribute | HIGH | Becomes OpenPipeline enrichment |
+| Pattern | Check before you enable it |
+|---------|-------|
+| Simple `WHERE` drop rule | Translates to a DQL matching condition on a Drop record processor, once the NR attribute is mapped to a field your logs carry |
+| Drop rule with OR/AND/NOT | Boolean operators map directly; keep the parentheses |
+| Drop rule with regex | Verify the DPL equivalent against sample lines |
+| Standard Grok primitives | Use the right DPL matcher: `IPORHOST` → `NSPACE`, `NUMBER` → `DOUBLE`, `WORD` → `WORD` (see §3) |
+| Custom Grok library | Expand each custom pattern first; it may need a different DPL pattern |
+| Tag rule on entity attribute | Becomes OpenPipeline enrichment |
 
 <a id="forwarding"></a>
 ## 1. Log Forwarding Patterns
@@ -135,16 +138,21 @@ matchesValue(content, "*health*") and k8s.workload.name == "frontend"
 
 Map NR `service` to an attribute your Dynatrace logs actually carry — `service.name` is often absent on OneAgent-collected logs (check with the coverage query in §6).
 
-The `DropRuleTransformer` emits one processor per NR drop rule on the log pipelines (`builtin:openpipeline.logs.pipelines`), keeping the rule's enabled state. It does not translate the condition: it only rewrites ` = ` to ` == ` and `AND` / `OR` to lowercase, and warns *"NRQL condition '…' was auto-converted; verify the DQL matcher."* Rewrite `LIKE`, quoting and attribute names by hand, as in the example above.
+Create one Drop record processor per NR drop rule, so that you can enable, check and remove each rule on its own. For each rule:
 
-> <sub>**Sources:** [drop_rule_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/drop_rule_transformer.py) — *"NRQL condition '…' was auto-converted; verify the DQL matcher."*</sub>
+1. Rewrite the condition as DQL: `=` becomes `==`, `LIKE '%text%'` becomes `matchesValue(field, "*text*")`, string literals take double quotes, and attribute names change to the ones your logs carry.
+2. Run the condition as a `fetch logs | filter …` query over an hour of logs, and read a sample of what it matches. A dropped record is not stored, so a condition that matches too much loses data for good.
+3. Add the processor, and test it with sample data before you save the pipeline.
+4. Leave out NR rules that were already disabled, unless you still need them.
+
+> <sub>**Sources:** [stages-and-processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Drops a record. The record isn't processed further and isn't stored."*, [dql-matcher-in-openpipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/reference/dql-matcher-in-openpipeline), [tutorial-log-processing-pipeline (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/use-cases/tutorial-log-processing-pipeline).</sub>
 
 <a id="parsing"></a>
 ## 3. Log Parsing — Grok → DPL
 
 NR uses Grok patterns for log parsing; DT uses DPL (Dynatrace Pattern Language).
 
-Both are pattern languages but with different syntax. The `LogParsingTransformer` does not convert Grok: each Grok rule becomes a disabled placeholder processor with the warning *"Grok pattern in rule '…' requires manual DPL conversion."* Convert it by hand using this table:
+Both are pattern languages but with different syntax. Convert each Grok rule by hand using this table:
 
 | Grok | DPL |
 |------|-----|
@@ -155,17 +163,15 @@ Both are pattern languages but with different syntax. The `LogParsingTransformer
 | `%{DATA:rest}` | `LD:rest` |
 | `%{GREEDYDATA:everything}` | `LD:everything` |
 
-**Manual conversion confidence:**
+**Where conversion needs the most care:**
 
-- HIGH for patterns built from common Grok aliases
-- MEDIUM for patterns with custom Grok library imports
-- LOW for patterns relying on Grok's regex-anywhere capability (DPL is more positional)
+- Patterns built from common Grok aliases convert with the table above
+- Patterns with custom Grok library imports: expand the custom aliases first, then convert
+- Patterns that rely on Grok's regex-anywhere capability: expect to redesign them, because DPL is more positional
 
 DPL parses are part of OpenPipeline; once converted, they apply at ingest before data lands in the bucket.
 
 DPL does not backtrack the way Grok's regex engine does, so a literal Grok-to-DPL substitution can parse nothing: `LD:m LD:p ' ' INT:s` returns null on `GET /api/cart 200`, while `WORD:m ' ' LD:p ' ' INT:s` parses it (10/05/2026). Test every converted pattern against a sample line with `data record(content = "<sample>") | parse content, "<pattern>"` before it goes into a pipeline. FAQ-15 covers DPL matching semantics in full.
-
-> <sub>**Sources:** [log_parsing_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/log_parsing_transformer.py) — *"Grok pattern in rule '…' requires manual DPL conversion."*</sub>
 
 <a id="tags"></a>
 ## 4. Tag Taxonomy Migration
@@ -189,9 +195,9 @@ field: environment
 value: prod
 ```
 
-The `TagTransformer` emits one OpenPipeline enrichment processor per entity and tag value (`addFields`, or `computeFields` for a `{TAG:…}` template), writing the field `tags.<key>`. Its matchers use `contains(entity.name, "...")`, which matching conditions reject (§ Embedded Translation Context), so rewrite them with `matchesValue`. (Gen2 auto-tagging is also supported for hybrid tenants but is not the recommended Gen3 approach.)
+Create one **Add fields** processor per tag key and value. In its matching condition, use `matchesValue` rather than `contains()`, which matching conditions reject (§ Embedded Translation Context). Pick one field name per tag key and use it in every pipeline, so that DQL filters and segments work across data types. (Gen2 auto-tagging still works on hybrid tenants but is not the recommended Gen3 approach.)
 
-> <sub>**Sources:** [iam-policystatements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"Custom field for security context."*, [tag_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/transformers/tag_transformer.py).</sub>
+> <sub>**Sources:** [iam-policystatements (DT docs)](https://docs.dynatrace.com/latest/reference/iam-policy-reference/iam-policystatements) — *"Custom field for security context."*, [stages-and-processors (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors) — *"Adds fields with name and value."*</sub>
 
 <a id="cost"></a>
 ## 5. Cost Optimization Patterns
@@ -268,27 +274,24 @@ fetch dt.entity.host
 
 The string must match the tag exactly as stored, including any `[Context]` prefix (for example `[Environment]dt.cost.product:Product1`). There is no `tag()` function in DQL.
 
+<a id="sequence"></a>
+## 7. Working Sequence for Logs-Only Migration
+
+1. **Inventory.** List the NR log sources, drop rules, parsing rules, obfuscation rules and entity tags, with the owner of each.
+2. **Create the buckets** the data will land in (§5), before any data arrives.
+3. **Build the pipeline in OpenPipeline.** Add masking and parsing first, then enrichment (§4), then the drop rules (§2). Test every DPL pattern and matching condition against sample data first (§3, §6).
+4. **Reconfigure the log forwarders** (Filebeat, Fluent Bit, Lambda extension) to send to Dynatrace as well as New Relic (§1).
+5. **Compare volume** while the Dynatrace-only drop rules are still off (§6), then enable them one at a time and confirm each one works.
+6. **Dual-ship for 1–2 weeks**, then stop sending to New Relic.
+
+Record every pipeline, processor and bucket you create, so that you can undo a wave (**NRLC-08** §6).
+
 ## Summary
 
 The logs/tags/drops layer is where migration pays for itself in cost terms. Drop rules port directly; Grok→DPL parsing is mostly mechanical; tags become OpenPipeline enrichment rules that attach attributes to ingested data (Gen3 pattern). Combined with a tiered Grail bucket strategy (see **ORGNZ-02 / ORGNZ-99**), expect a substantial cost reduction; measure your own baseline to size it.
 
 Continue to **NRLC-08 Validation, Diff & Rollback** for the verification layer.
 
-<a id="tooling-logs"></a>
-## Tooling for Logs-Only Migration
-
-> **Check before you rely on the CLI for this layer.** On the tool's `main` branch (read 10/05/2026), `migrate.py migrate` exports and transforms only `dashboards`, `alerts`, `notification_channels`, `synthetics`, `slos` and `workloads`. `log_parsing`, `tags` and `drop_rules` appear in `--list-components`, but `migrate` does not export them — a run with `--components log_parsing,drop_rules,tags` reports each as exported and produces nothing. There is also no `--transform-only` flag, and `logs`, `drops` and `parsing` are not component names. Until the CLI covers this layer, migrate it by hand with the patterns in this notebook.
-
-```bash
-# 1. List the component names your checkout accepts
-python3 migrate.py migrate --list-components
-
-# 2. Build each drop rule, parsing rule and enrichment in OpenPipeline from §1–§4,
-#    testing every DPL pattern and matching condition against sample data first (§3, §6)
-# 3. Reconfigure log forwarders (Filebeat / Fluent Bit / Lambda extension) to point at DT
-# 4. Dual-ship for 1–2 weeks; compare volume and confirm drops working (§6)
-```
-
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine) (planned future home: the [`dynatrace-dma`](https://github.com/dynatrace-dma) Dynatrace Migration Assistant organization), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.*</sub>

@@ -157,13 +157,13 @@ DPL is a powerful pattern matching language for extracting structured data from 
 | `IPV6ADDR` | IPv6 only | `2001:db8::1` |
 | `LD` | Line data (to delimiter) | Any text until next match |
 | `DATA` | Multi-line data (shortest match) | Any characters, line breaks included, up to the next matcher |
-| `SPACE` | Whitespace | Spaces, tabs |
+| `SPACE` | Whitespace | Spaces, tabs and line breaks |
 | `NSPACE` | Non-whitespace | Word-like content |
 | `WORD` | Word chars | `hello`, `user123` |
 | `JSON` | JSON object | `{"key": "value"}` |
 | `EOL` | End of line | Line terminator |
 
-> <sub>**Sources:** [Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — `DATA`: *"Matches any characters until the next non-optional matcher of pattern expression."* `data record(content="a,b,c") | parse content, "DATA:d ','"` returns `d = "a"` (run 12/14/2026).</sub>
+> <sub>**Sources:** [Lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — `DATA`: *"Matches any characters until the next non-optional matcher of pattern expression."* `data record(content="a,b,c") | parse content, "DATA:d ','"` returns `d = "a"` (run 12/14/2026). `SPACE`: *"Matches all whitespace characters"*, line feed and carriage return included.</sub>
 
 ### Pattern Syntax Elements
 
@@ -299,7 +299,7 @@ parse content, "LD:exception_class ':' SPACE LD:exception_message EOL"
 
 ```dql
 parse content, """
-  TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSSSSZ'):k8s_timestamp SPACE
+  TIMESTAMP('yyyy-MM-ddTHH:mm:ss.fZ'):k8s_timestamp SPACE
   LD:stream SPACE LD:log_tag SPACE
   JSON:log_payload
 """
@@ -307,9 +307,9 @@ parse content, """
 | fieldsAdd msg = log_payload[msg]
 ```
 
-> The fraction width in the pattern must match the log exactly, and a mismatch fails silently. Use a separate pattern for each fraction width your logs carry (for example `.SSSSSS` for microseconds).
+> **Use a single `f` for the fraction of a second.** It matches one to nine digits, so one pattern reads milliseconds, microseconds and nanoseconds. A run of `S` must match the number of digits in the log exactly, and a mismatch gives a wrong time with no error. A timestamp with no fraction needs its own pattern.
 >
-> <sub>**Live-verified 12/10/2026** with `data record` on a validation tenant: this pattern parsed `…45.123456Z` (six digits) as `10:30:45.000`, and `.SSSSSS` on `…45.123456789Z` (nine digits) returned `10:32:48.456`, two minutes off. The query returned `ok`, with no error or notification.</sub>
+> <sub>**Sources:** [DPL time and date (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-time-date) — *"The fraction of a second. Single 'f' letter matches numeric values up to 9 digits."*, *"When used with TIMESTAMP then only up to 3 most significant digits from the value are used."* **Live-verified** with `data record` on a validation tenant: `.f` read 3-digit and 9-digit fractions correctly and returned null with no fraction (12/23/2026); `.SSSSSS` on `…45.123456789Z` returned `10:32:48.456`, two minutes off, with no error or notification (12/10/2026).</sub>
 
 ---
 
@@ -604,8 +604,8 @@ filter {
 
 **OpenPipeline:**
 1. Drop processor: `loglevel == "DEBUG"`
-2. DQL parse: `parse content, "TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts SPACE LD:level SPACE DATA:msg"`
-   This matches only timestamps with exactly three fraction digits: on `2024-12-12T10:30:45Z INFO started ok` every field parses to null. `ISO8601:ts` in place of the `TIMESTAMP(…)` matcher parses that form (and returns null on the millisecond form), so no single matcher covers both forms (validation tenant, 11/29/2026). Six-digit fractions fail the same way: on `2024-12-12T10:30:45.123456Z INFO started ok` every field is null. `TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSZ'):ts` reads that line, but it also matches `.123Z` and reads it as `.000Z`, so never use it alone on millisecond lines. One parse handles all three forms: `parse content, "(ISO8601:ts | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSZ'):ts) SPACE LD:level SPACE DATA:msg"`, with the `.SSSZ` alternative before the `.SSSSSSZ` one. Microseconds are truncated to milliseconds (validation tenant, 12/04/2026).
+2. DQL parse: `parse content, "(ISO8601:ts | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.fZ'):ts) SPACE LD:level SPACE DATA:msg"`
+   `ISO8601:ts` reads timestamps with no fraction (`2024-12-12T10:30:45Z`), and `.f` reads any fraction of one to nine digits. Fractions are cut to milliseconds. All four forms (0, 3, 6 and 9 digits) parsed correctly on a validation tenant (12/23/2026). Do not replace `.f` with a fixed run such as `.SSSSSS`: it also matches `.123Z` and reads it as `.000Z`.
 3. DQL add: `fieldsAdd env = "production"`
 
 ---

@@ -1,6 +1,6 @@
 # OPMIG-04: OpenPipeline Migration Guide: Part 4
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 4 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Pipeline Configuration Fundamentals
 ---
@@ -117,7 +117,7 @@ https://{your-environment}.apps.dynatrace.com/ui/settings/openpipeline
 | Configuration scope dropdown | Select data type (Logs, Spans, Metrics, etc.) |
 | Pipelines tab | View/create/edit pipelines |
 | Dynamic routing tab | Configure routing rules |
-| Ingest sources tab | Monitor data sources |
+| Ingest sources tab | View and configure ingest sources |
 | + Pipeline button | Create new custom pipeline |
 | Pipeline list | All pipelines for selected scope |
 -->
@@ -152,14 +152,14 @@ The dropdown at the top lets you switch between data types:
 - Control route order
 
 #### 3. Ingest Sources Tab
-- View data sources
-- See ingestion statistics
-- Monitor source health
-- Troubleshoot ingestion issues
+- View built-in and custom ingest sources
+- Add a custom ingest source, for example an API endpoint for one team
+- Route a source to a pipeline, statically or dynamically
+- For record counts per source, use the data flow view (SaaS 1.352, below)
 
 > **SaaS 1.352 (staged rollout from 12/01/2026): data flow view.** *"A new Sankey diagram on each configuration scope page (for example, Logs, Traces, and Events) traces records from the ingest source through routing and the pipeline to the destination"*, and you can *"Hover over any node or edge to see the exact record count"*. Verify the release has reached your tenant; until then, the tabs above remain the working path.
 >
-> <sub>**Sources:** [tutorial-configure-processing (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/get-started/configure-pipeline) — *"Go to Settings > Process and contextualize > OpenPipeline and select a configuration scope."*; [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"A new Sankey diagram on each configuration scope page"*</sub>
+> <sub>**Sources:** [tutorial-configure-processing (DT docs)](https://docs.dynatrace.com/latest/ingest/openpipeline/get-started/configure-pipeline) — *"Go to Settings > Process and contextualize > OpenPipeline and select a configuration scope."*, *"lists built-in and custom ingest sources for a configuration scope in your environment"*; [What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352) — *"A new Sankey diagram on each configuration scope page"*</sub>
 
 ---
 

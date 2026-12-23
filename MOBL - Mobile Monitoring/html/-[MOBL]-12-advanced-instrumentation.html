@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-12: Advanced Instrumentation &amp; Optimization</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 12 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook covers advanced mobile SDK techniques that go beyond automatic instrumentation. You will learn how to send custom business events, create manual and nested user actions, report errors and events programmatically, tag web requests for end-to-end tracing, instrument A/B tests and feature flags, tune SDK performance, and manage multi-app monitoring strategies. These techniques give you fine-grained control over what mobile telemetry reaches Grail and how it maps to your business logic.</p>
@@ -357,7 +357,8 @@ uploadPhoto { result in
 </tbody>
 </table>
 <blockquote>
-<p><strong>Tip:</strong> Action properties become queryable fields in Grail. Use consistent naming across platforms so your DQL queries work for both iOS and Android data.</p>
+<p><strong>Tip:</strong> These action-scoped calls are RUM Classic only (see the callout above), and New RUM properties <em>&quot;have their own configuration and don't inherit the Classic one&quot;</em>, so they don't produce <code>session_properties.*</code> fields on <code>user.sessions</code>. On the New RUM experience, send session properties with <code>Dynatrace.sendSessionPropertyEvent</code> and keys prefixed <code>session_properties.</code>. Use consistent naming across platforms so your DQL queries work for both iOS and Android data.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/best-practices/upgrade-digital-experience-monitoring/upgrade-rum">Upgrade RUM (DT docs)</a> — <em>&quot;These properties have their own configuration and don't inherit the Classic one.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/09-user-and-session">User and session — iOS (DT docs)</a> — <em>&quot;Keys must be prefixed with <code>session_properties.</code>.&quot;</em></sub></p>
 </blockquote>
 <p><a id="error-event-reporting"></a></p>
 <h2>3. Error &amp; Event Reporting APIs</h2>
@@ -405,7 +406,7 @@ Dynatrace.sendBizEvent(withType: &quot;com.myapp.low_storage_warning&quot;, attr
 <pre><code class="language-dql">// Reported errors from mobile apps (API-reported errors)
 fetch user.events, from:-24h
 | filter in(dt.rum.agent.type, {&quot;android&quot;, &quot;ios&quot;})
-| filter characteristics.has_error and characteristics.is_api_reported
+| filter characteristics.has_error and characteristics.is_api_reported and not(coalesce(characteristics.has_crash, false))
 | fields start_time, frontend.name, error.name, error.code, os.name, app.short_version
 | sort start_time desc
 | limit 50
@@ -580,8 +581,8 @@ fetch user.sessions, from:-7d
 </tr>
 <tr>
 <td><strong>Data collection level</strong></td>
-<td><code>OFF</code> / <code>PERFORMANCE</code> / <code>USER_BEHAVIOR</code> per user (MOBL-09 §3); crash reporting is a separate opt-in</td>
-<td>Captures only what the user agreed to</td>
+<td><code>OFF</code> / <code>PERFORMANCE</code> / <code>USER_BEHAVIOR</code> per user. On New RUM, <code>PERFORMANCE</code> captures the same data as <code>USER_BEHAVIOR</code> with identifiers randomized (MOBL-09 §3); crash reporting is a separate opt-in</td>
+<td>Follows the user's consent; on New RUM only <code>OFF</code> reduces volume</td>
 </tr>
 <tr>
 <td><strong>Cost and traffic control</strong></td>
@@ -615,7 +616,7 @@ fetch user.sessions, from:-7d
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions listed a four-level &quot;performance collection level&quot; table (Full / User actions / Crash-only / Off) and placed sampling under &quot;Application Settings &gt; Data Privacy &gt; Session Replay &amp; Data Collection&quot;. Neither matches the documentation.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a> — <em>&quot;The possible values for the data collection level are as follows: OFF PERFORMANCE USER_BEHAVIOR&quot;</em>, <a href="https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android">Session Replay Classic for Android (DT docs)</a> — <em>&quot;From the application settings, select General &gt; Enablement and cost control .&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/android-oneagent-sdk/oneagent-sdk-for-android">OneAgent SDK for Android (DT docs)</a> — <em>&quot;The possible values for the data collection level are as follows: OFF PERFORMANCE USER_BEHAVIOR&quot;</em>, <a href="https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android">Session Replay Classic for Android (DT docs)</a> — <em>&quot;From the application settings, select General &gt; Enablement and cost control .&quot;</em>, <a href="https://docs.dynatrace.com/latest/observe/mobile/configure-data-privacy-settings-for-mobile-frontends">Configure data privacy settings for mobile frontends (DT docs)</a> — <em>&quot;In RUM, this level captures the same data as User behavior, with identifiers remaining randomized.&quot;</em>. <strong>Derived:</strong> only <code>OFF</code> reduces volume on New RUM, because the other two levels capture the same data.</sub></p>
 </blockquote>
 <h3>Query Feature Flag Event Tracking</h3>
 <p>Use this query to see which feature flags are most actively evaluated and which variants are being served:</p>

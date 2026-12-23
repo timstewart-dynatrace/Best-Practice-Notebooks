@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-02: iOS SDK Setup (Swift &amp; SwiftUI)</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 2 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook walks through setting up the <strong>Dynatrace Mobile RUM SDK</strong> for iOS applications using <strong>Swift Package Manager (SPM)</strong>. You will learn how to create a mobile app configuration in Dynatrace, install and configure the SDK, instrument both UIKit and SwiftUI views, and verify that session and action data is flowing into your Dynatrace environment.</p>
@@ -370,6 +370,10 @@ dependencies: [
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>RUM on Grail:</strong> hybrid WebView monitoring on RUM on Grail needs Mobile Agent 8.353+ and JavaScript Agent 1.353.2+ (OneAgent for Mobile 8.353, rollout from 12/15/2026; verify both have reached your app and tenant), and the RUM JavaScript must be present in the HTML the WebView loads. Until then, the hybrid setup above remains the working path.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353">What's new in OneAgent for Mobile 8.353 (DT docs)</a> — <em>&quot;Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/11-webview-instrumentation">WebView instrumentation for iOS (DT docs)</a> — <em>&quot;The RUM JavaScript must be present in the HTML your WebView loads to monitor web requests, JavaScript errors, and user interactions.&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p><sub><strong>Sources:</strong></sub></p>
 <ul>
@@ -599,7 +603,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <li><strong>Configure <code>Info.plist</code></strong> for auto-start, crash reporting, and beacon communication</li>
 <li><strong>Leverage auto-instrumentation</strong> for UIKit view controllers, navigation, and network requests</li>
 <li><strong>Instrument SwiftUI controls</strong> at build time with the Dynatrace SwiftUI instrumentor (<code>DTSwiftInstrumentor</code>)</li>
-<li><strong>Manually start the SDK</strong> for deferred initialization or user-consent scenarios</li>
+<li><strong>Manually start the SDK</strong> to inject configuration at runtime, and use <strong>user opt-in mode</strong> (<code>DTXUserOptIn</code>) for consent</li>
 <li><strong>Verify data flow</strong> using DQL queries against the mobile <code>FRONTEND</code> inventory and <code>user.events</code></li>
 </ul>
 <h2>Next Steps</h2>

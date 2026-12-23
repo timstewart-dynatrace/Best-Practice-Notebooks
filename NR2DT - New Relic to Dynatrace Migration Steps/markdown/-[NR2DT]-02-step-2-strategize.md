@@ -1,6 +1,6 @@
 # NR2DT-02: Step 2 — Strategize
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 2 of 10 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Notebook:** 2 of 10 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -86,16 +86,14 @@ Discovery surfaces things that don't fit the standard pattern. Decide explicitly
 
 | Category | Decision Required |
 |----------|-------------------|
-| LOW-confidence NRQL queries | Translate manually, reformulate, or drop the artifact |
-| APM conditions | Replace with Dynatrace Intelligence adaptive baselines (recommended) or hand-port |
+| NRQL queries classed *redesign* (NR2DT-01 §4) | Reformulate, defer, or drop the artifact |
+| APM conditions | Replace with Dynatrace Intelligence adaptive baselines (recommended) or rebuild as custom alerts |
 | Scripted browser monitors | Rebuild as DT clickpaths or drop |
-| Custom NR Nerdpacks | Out of scope for conversion: the counterpart is a Dynatrace app, rewritten by hand |
-| Historical NRDB data | Not migrated to Grail (configuration only); the tool's `archive` command can snapshot NRDB event data to JSONL files before decommission |
+| Custom NR Nerdpacks | Out of scope for translation: the counterpart is a Dynatrace app, rewritten by hand |
+| Historical NRDB data | Not migrated to Grail (configuration only); decide what must be exported from New Relic and archived before decommission |
 | Multi-account NR setup | Becomes single tenant + buckets + OpenPipeline enrichment + IAM scoping |
 
 Document each decision in `scope-decisions.md` with the rationale and the impacted artifacts.
-
-> <sub>**Sources:** [COVERAGE.md (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfce/docs/COVERAGE.md) — *"Nerdpacks (custom NR One apps) | DT AppEngine apps"*, [migrate.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfce/migrate.py) — *"Pre-decommission snapshot of NRDB event data (archive-only)."*, read 12/10/2026.</sub>
 
 <a id="gates"></a>
 ## 4. Define the Validation Gates
@@ -141,4 +139,4 @@ Sign-off is per-wave, not at the start. But the **plan** must be approved before
 
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.*</sub>

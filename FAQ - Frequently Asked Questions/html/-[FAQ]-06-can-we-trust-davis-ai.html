@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>FAQ-06: Can We Trust Davis AI? A Risk and Controls Walkthrough</h1>
 <blockquote>
-<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 06 — Can We Trust Davis AI? A Risk and Controls Walkthrough | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> FAQ — Frequently Asked Questions | <strong>Reference:</strong> 06 — Can We Trust Davis AI? A Risk and Controls Walkthrough | <strong>Created:</strong> May 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <blockquote>
 <p><strong>Applies to: Dynatrace SaaS</strong> on the latest Dynatrace. The generative and agentic AI it covers isn't available on Managed.</p>
@@ -564,7 +564,7 @@ ALLOW app-engine:apps:run;
 </tr>
 <tr>
 <td><strong>Response-quality evaluations</strong></td>
-<td>Score the quality, safety, and relevance of GenAI and agent responses with <strong>Arize AX</strong>, which supports LLM-as-a-judge, agent-as-a-judge, and code evaluators.</td>
+<td>Score the quality, safety, and relevance of GenAI and agent responses with <strong>Arize AX</strong>, using LLM-as-a-judge evaluators (one model scores the output of another) and code evaluators (fixed rules).</td>
 </tr>
 <tr>
 <td><strong>Model and data drift</strong></td>
@@ -577,14 +577,14 @@ ALLOW app-engine:apps:run;
 </tbody>
 </table>
 <blockquote>
-<p><strong><code>dt-evals</code> and the Evaluations tab are being retired (AI Observability docs, updated 10/30/2026).</strong> <em>&quot;dt-evals and the Evaluations tab in the AI Observability app are being retired.&quot;</em> Evaluation results already written to Dynatrace remain available as business events (<code>event.type == &quot;gen_ai.evaluation.result&quot;</code>) for as long as your bucket retention keeps them. To run and analyze new evaluations, the page points to <strong>Arize AX</strong>.</p>
+<p><strong><code>dt-evals</code> and the Evaluations tab are being retired. Move to Arize AX before January 31, 2027.</strong> <em>&quot;dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027.&quot;</em> Evaluation results already written to Dynatrace remain available as business events (<code>event.type == &quot;gen_ai.evaluation.result&quot;</code>) for as long as your bucket retention keeps them. To move your evaluations, follow <a href="https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax">Evaluate AI applications with Arize AX (DT docs)</a>.</p>
 </blockquote>
 <h3>OpenTelemetry GenAI semantic conventions</h3>
 <p>Dynatrace's AI Observability is compatible with the OpenTelemetry GenAI semantic conventions — meaning if you instrument with OpenTelemetry (Python, JS, etc.), the spans your app emits surface natively. This matters for the &quot;open source instrumentation, vendor analysis&quot; posture many platform teams prefer for AI workloads.</p>
 <h3>Why this is a risk <em>reducer</em></h3>
 <p>In community practice, the framing that lands is AI Observability as a risk <em>reducer</em>. A common board-level concern: <em>we're shipping a customer-facing LLM app — what could go wrong?</em> The honest answer is: cost, latency, hallucination, prompt injection, drift. AI Observability — with evaluations in Arize AX for response quality — turns each of those from an unknown into a metric you can SLO against. For a security review that asks &quot;are you taking AI risk in production?&quot;, the response is <em>yes, and here is the instrumentation that gives us the same posture for the AI workload that we have for the rest of the stack.</em></p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai">Dynatrace AI Observability (DT docs)</a> — <em>&quot;dt-evals and the Evaluations tab in the AI Observability app are being retired.&quot;</em>; <em>&quot;To run and analyze evaluations of your LLM applications and agents, use Arize AX&quot;</em>; <em>&quot;Arize AX supports LLM-as-a-judge, agent-as-a-judge, and code evaluators.&quot;</em>; <em>&quot;Model drift: Changes in model accuracy due to shifting input data.&quot;</em>; vector DBs and semantic caches monitored <em>&quot;to help identify performance bottlenecks and usage anomalies&quot;</em> (read 11/11/2026), <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry GenAI semantic conventions</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai">Dynatrace AI Observability (DT docs)</a> — <em>&quot;dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027.&quot;</em>; <em>&quot;Arize AX, from Arize, a Dynatrace company, is where you evaluate the quality of your LLM applications and agents.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax">Evaluate AI applications with Arize AX (DT docs)</a> — <em>&quot;custom code evaluators or custom LLM-as-a-judge evaluators&quot;</em>; <em>&quot;Model drift: Changes in model accuracy due to shifting input data.&quot;</em>; vector DBs and semantic caches monitored <em>&quot;to help identify performance bottlenecks and usage anomalies&quot;</em> (read 11/11/2026), <a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry GenAI semantic conventions</a>.</sub></p>
 </blockquote>
 <p><a id="decision-framework"></a></p>
 <h2>11. Decision Framework — When to Lean In vs Hold Back</h2>

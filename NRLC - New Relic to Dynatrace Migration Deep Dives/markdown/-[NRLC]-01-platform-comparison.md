@@ -1,16 +1,16 @@
 # NRLC-01: New Relic vs. Dynatrace — Platform Comparison
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 1 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
-This deep dive establishes the conceptual foundation for migrating from New Relic to Dynatrace. Before any tooling, queries, or transformations, a clear understanding of how the two platforms differ in **architecture, ingest model, query language, entity hierarchy, IAM, and pricing** prevents the most common migration mistakes — those that come from assuming the platforms are functionally equivalent.
+This deep dive establishes the conceptual foundation for migrating from New Relic to Dynatrace. Before you translate queries or rebuild configuration, a clear understanding of how the two platforms differ in **architecture, ingest model, query language, entity hierarchy, IAM, and pricing** prevents the most common migration mistakes — those that come from assuming the platforms are functionally equivalent.
 
 Use this notebook as the conceptual reference; the procedural sequence for executing a migration lives in the companion **NR2DT** series.
 
 ### Sprint 1.337 (April 2026) Updates
 
-Three sprint-1.337 changes affect the NR→DT component conversion patterns:
+Three sprint-1.337 changes affect how New Relic components map to Dynatrace:
 
 1. **OTel `service.name` customizes SDv1 service names** — the OpenTelemetry `service.name` attribute can now customize the name of SDv1 services; Smartscape shows `service.name (detected name)`. This also changes the value of the existing `dt.service.name` attribute on spans and metrics.
 
@@ -18,7 +18,7 @@ Three sprint-1.337 changes affect the NR→DT component conversion patterns:
 2. **OneAgent primary fields on AWS Lambda logs and spans** — OneAgent 1.337 adds primary fields set via `DT_TAGS` to logs and spans from its AWS Lambda deployments. For migrated Lambda workloads, that can reduce parse-processor work; verify against your own data.
 
    > <sub>**Sources:** [What's new in OneAgent 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-337) — *"Primary fields set via DT_TAGS are now added to logs and spans in AWS Lambda deployments of OneAgent."*</sub>
-3. **Environment API v1: `attributes` removed from `GET /entity/...` responses** + **`metadata` removed from `GET /events`** ([Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-337) — *"Changed Service schema (application/json; charset=utf-8) Removed properties: attributes"*). Update any conversion-engine code (Dynatrace-NewRelic / nrql-engine / nrql-translator) that parses these properties — the engine repositories are listed in **NRLC-09 §1**.
+3. **Environment API v1: `attributes` removed from `GET /entity/...` responses** + **`metadata` removed from `GET /events`** ([Dynatrace API 1.337 (DT docs)](https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-337) — *"Changed Service schema (application/json; charset=utf-8) Removed properties: attributes"*). Update any script or integration of yours that reads these properties.
 
 ---
 
@@ -43,23 +43,6 @@ Three sprint-1.337 changes affect the NR→DT component conversion patterns:
 | **Audience** | Architects, platform engineers, SRE leads evaluating or executing a NR→Dynatrace migration |
 | **Familiarity** | Working knowledge of one platform; this notebook bridges to the other |
 | **Companion** | NR2DT-01 — Discover (procedural counterpart) |
-
-## Engine Support (Phase 11–24)
-
-The open-source `Dynatrace-NewRelic` engine covers the cross-platform concepts this notebook introduces. Key transformers you'll hear about again in later notebooks:
-
-| Topic | Transformer / Subcommand | Phase |
-|-------|--------------------------|-------|
-| APM agent swap per language (Java / .NET / Node / Python / Ruby / PHP / Go) | `agents/` + `migrate.py agents --language <lang>` | 16 |
-| `newrelic.*()` SDK call scanner | `custom_instrumentation_translator` + `migrate.py scan-instrumentation` | 16 |
-| Browser RUM app config | `browser_rum_transformer` | 16 |
-| Mobile RUM app (8 platforms) | `mobile_rum_transformer` | 16 |
-| Users / Teams / Roles / SAML / SCIM | `identity_transformer` | 17 |
-| Cloud (AWS 16 / Azure 8 / GCP 8) | `cloud_integration_transformer` | 18 |
-| Kubernetes → DynaKube | `kubernetes_transformer` | 18 |
-| Tenant Gen3 API probe | `migrate.py preflight` | 14 |
-
-See **NRLC-09** for the full 42-transformer + 14-subcommand inventory and the [coverage matrix (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md) for the end-to-end NR-surface → DT-equivalent map.
 
 <a id="architecture"></a>
 ## 1. Architectural Models
@@ -144,7 +127,7 @@ Key conceptual differences:
 - **Facets:** NRQL `FACET x` becomes DQL `by:{x}` inside `summarize` or `makeTimeseries`.
 - **Timeseries:** NRQL `TIMESERIES N minutes` becomes DQL `makeTimeseries ..., interval:Nm`.
 
-See **NRLC-02: NRQL→DQL Translation** for the full translation surface (292 patterns), confidence scoring, and the open-source [`nrql-engine`](https://github.com/timstewart-dynatrace/nrql-engine) compiler.
+See **NRLC-02: NRQL→DQL Translation** for the step-by-step method, the full source, function and time mappings, more worked examples, and the constructs that need review.
 
 <a id="entities"></a>
 ## 4. Entity Hierarchy
@@ -261,4 +244,4 @@ Continue to **NR2DT-01 Discover** for the procedural wave plan + discovery runbo
 
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine) (planned future home: the [`dynatrace-dma`](https://github.com/dynatrace-dma) Dynatrace Migration Assistant organization), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.*</sub>

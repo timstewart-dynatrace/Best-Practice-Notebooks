@@ -148,11 +148,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-05: Synthetic Monitor Migration</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 5 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>New Relic has seven synthetic monitor types: Ping, Simple Browser, Step, Scripted Browser, Scripted API, Certificate Check, and Broken Links. Dynatrace offers HTTP, Browser, and Multi-step HTTP monitors. This deep dive maps the NR types to their DT equivalents, covers locations (the transformer does not map them), and flags the scripted-browser caveat that drives most of the manual migration effort.</p>
-<p><strong>What <code>migrate</code> does with synthetics:</strong> at tool commit 78cbfce the default (Gen3) import skips synthetic tests (reason: <em>Gen3 synthetic emission requires per-facet settings objects</em>). The transformer still writes each monitor to <code>transformed/dynatrace_config.json</code>; create the monitors by hand from that output. Ping and Simple Browser are transformed by <code>synthetic_transformer</code> (Phase 11). The engine also ships <code>synthetic_specialized_transformer</code> (Phase 24: <strong>Certificate Check</strong> → HTTP Monitor with a certificate-expiry rule, <strong>Broken Links</strong> → Multi-step HTTP Monitor), but <code>migrate.py migrate</code> does not call it: <code>migrate</code> sends Certificate Check and Broken Links monitors through <code>synthetic_transformer</code>, which emits a plain HTTP monitor. Scripted API and Scripted Browser remain manual: the transformer emits a shell and a warning.</p>
+<p>New Relic has seven synthetic monitor types: Ping, Simple Browser, Step, Scripted Browser, Scripted API, Certificate Check, and Broken Links. Dynatrace offers HTTP, Browser, and Multi-step HTTP monitors. This deep dive maps the NR types to their DT equivalents, covers locations and credentials, and flags the scripted monitors that drive most of the manual migration effort.</p>
+<p><strong>Where the effort goes:</strong> Ping, Simple Browser and Certificate Check monitors are quick to re-create from their settings. Broken Links monitors have no direct equivalent and become a fixed list of requests. Step monitors are re-recorded. Scripted API and Scripted Browser monitors are rebuilt by hand, script by script. Locations and secrets are re-entered for every monitor.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
@@ -160,10 +160,11 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><a href="#ping">Ping → HTTP Monitor</a></li>
 <li><a href="#browser">Simple Browser → Browser Monitor</a></li>
 <li><a href="#api">API (Multi-step) → Multi-step HTTP Monitor</a></li>
-<li><a href="#step">Scripted Browser → Browser Monitor</a></li>
+<li><a href="#step">Scripted Browser and Step → Browser Monitor</a></li>
 <li><a href="#locations">Location Mapping</a></li>
 <li><a href="#auth">Authentication &amp; Secrets</a></li>
 <li><a href="#validation">Validation Pattern</a></li>
+<li><a href="#runbook-synthetics">Runbook: Synthetic-Only Migration</a></li>
 </ol>
 <hr />
 <h2>Prerequisites</h2>
@@ -185,7 +186,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>Optional depth</strong></td>
-<td>NRLC-08 (validation), NRLC-09 (toolchain)</td>
+<td>NRLC-08 (validation), NRLC-09 (end-to-end runbook, configuration as code)</td>
 </tr>
 <tr>
 <td><strong>NR access</strong></td>
@@ -207,7 +208,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
   https://&lt;tenant&gt;.live.dynatrace.com/api/v2/synthetic/locations
 </code></pre>
-<p>The transformer assigns every monitor one default public location (<code>GEOLOCATION-9999453BE4BDB3CD</code>) and does not query this list. Use it to remap <code>locations[]</code> by hand (§6).</p>
+<p>Use the returned IDs to fill in <code>locations[]</code> for each monitor (§6).</p>
 <blockquote>
 <p><strong>Platform alternative (early adopter):</strong> <code>GET https://&lt;tenant&gt;.apps.dynatrace.com/platform/synthetic/v1/locations?type=PUBLIC</code> with a platform token holding <code>synthetic:locations:read</code> — Dynatrace recommends migrating to it, and documents all of its endpoints as Early Adopter — they <em>&quot;can change in non-compatible ways&quot;</em>. The classic call keeps working.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/platform-synthetic-v1/locations-get">GET locations — platform API (DT docs)</a> — <em>&quot;The response includes all matching public and private locations available for your environment.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-access-control">Access control — Synthetic (DT docs)</a> — <em>&quot;Dynatrace recommends migrating to the Synthetic platform permissions and the Synthetic Platform API&quot;</em>; <em>&quot;All Synthetic Platform API endpoints are currently in Early Adopter maturity.&quot;</em>; <em>&quot;can change in non-compatible ways&quot;</em></sub></p>
@@ -248,7 +249,7 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 </tr>
 </tbody>
 </table>
-<p>The transformer does not capture authentication: the request it emits carries no headers, credentials or placeholders (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/synthetic_transformer.py">transformers/synthetic_transformer.py @ 78cbfce (tool repo, GitHub)</a>), so rebuild each monitor's authentication by hand from the New Relic monitor or script.</p>
+<p>Read each monitor's authentication from the New Relic monitor settings or script, and rebuild it in Dynatrace (§7).</p>
 <p><a id="type-map"></a></p>
 <h2>1. Synthetic Type Mapping</h2>
 <table>
@@ -256,7 +257,6 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 <tr>
 <th>NR Type</th>
 <th>DT Type</th>
-<th>Transformer</th>
 <th>Manual Effort</th>
 </tr>
 </thead>
@@ -264,48 +264,51 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 <tr>
 <td>Ping</td>
 <td>HTTP Monitor</td>
-<td><code>synthetic_transformer</code> (Phase 11)</td>
-<td>Create by hand from the transformed output</td>
+<td>Low — copy the settings (§2)</td>
 </tr>
 <tr>
 <td>Simple Browser</td>
-<td>Browser Monitor</td>
-<td><code>synthetic_transformer</code> (Phase 11)</td>
-<td>Create by hand from the transformed output</td>
+<td>Browser Monitor, single URL</td>
+<td>Low — copy the settings (§3)</td>
 </tr>
 <tr>
 <td>Scripted API</td>
 <td>Multi-step HTTP Monitor</td>
-<td><code>synthetic_transformer</code> (Phase 11): shell + warning</td>
 <td><strong>High — rebuild the script logic by hand (§4)</strong></td>
 </tr>
 <tr>
 <td><strong>Certificate Check</strong></td>
-<td>HTTP Monitor w/ <code>certificateExpiryDateConstraint</code> rule</td>
-<td><code>migrate</code> sends these through <code>synthetic_transformer</code>, which emits a plain HTTP monitor (<code>synthetic_specialized_transformer</code> is not called by <code>migrate</code>)</td>
-<td>Create by hand and add the certificate-expiry rule yourself. If you call <code>synthetic_specialized_transformer</code> directly, rename its rule type: it emits <code>certificateExpiryDate</code> (<code>main</code> branch, read 10/14/2026), which is not one of the documented values (<code>patternConstraint</code>, <code>regexConstraint</code>, <code>httpStatusesList</code>, <code>certificateExpiryDateConstraint</code>) — <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/http_monitor.md">http_monitor resource (Dynatrace GitHub)</a></td>
+<td>HTTP Monitor with certificate-expiry verification (<code>certificateExpiryDateConstraint</code> in script mode)</td>
+<td>Low — but it alerts differently, see below</td>
 </tr>
 <tr>
 <td><strong>Broken Links</strong></td>
-<td>Multi-step HTTP Monitor (50-link cap)</td>
-<td><code>migrate</code> sends these through <code>synthetic_transformer</code>, which emits a plain HTTP monitor (<code>synthetic_specialized_transformer</code> is not called by <code>migrate</code>)</td>
-<td>Create by hand as a Multi-step HTTP Monitor with the link list</td>
+<td>Multi-step HTTP Monitor with one request per link</td>
+<td>Medium — no direct equivalent, see below</td>
+</tr>
+<tr>
+<td>Step</td>
+<td>Browser Monitor (clickpath)</td>
+<td>Medium — re-record the steps (§5)</td>
 </tr>
 <tr>
 <td>Scripted Browser</td>
 <td>Browser Monitor (clickpath)</td>
-<td>Stub + manual</td>
-<td><strong>High — 30–60 min per script</strong></td>
-</tr>
-<tr>
-<td>Step</td>
-<td>No branch in the transformer (<code>STEP_MONITOR</code>): it falls through to the HTTP monitor default</td>
-<td>None</td>
-<td>Review each one: the output is an HTTP monitor, not a browser monitor</td>
+<td><strong>High — 30–60 min per script (§5)</strong></td>
 </tr>
 </tbody>
 </table>
-<p>Ping, Simple Browser, Certificate Check and Broken Links are transformed (Certificate Check and Broken Links as plain HTTP monitors), but the default (Gen3) import skips every synthetic test, so create the monitors by hand from <code>transformed/dynatrace_config.json</code>. For Scripted Browser monitors, the engine emits a navigate event plus a JavaScript TODO event, with a warning; the original NR script is not attached.</p>
+<p><strong>Certificate Check.</strong> New Relic's <code>certificate_expiration</code> is the number of remaining days that triggers a monitor <em>failure</em>. In Dynatrace, the option <strong>Generate a problem if the SSL certificate expires within the next n days</strong> opens a problem, but <em>&quot;this problem is generated without failing the monitor or affecting monitor availability&quot;</em>. So the alert still arrives, and the availability figure no longer drops. The number of days must be 100 or less.</p>
+<p><strong>Broken Links.</strong> A New Relic Broken Links monitor takes one URL and tests the links it finds there. A Dynatrace HTTP monitor checks the requests you list, so export the current link list from the NR results, keep the links that matter, and add one request for each. New links on the page are not picked up: review the list when the page changes, or move link checking into your release pipeline.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;this problem is generated without failing the monitor or affecting monitor availability&quot;</em></sub></li>
+<li><sub><a href="https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/synthetics_cert_check_monitor.html.markdown">newrelic_synthetics_cert_check_monitor (New Relic GitHub)</a> — <em>&quot;The desired number of remaining days until the certificate expires to trigger a monitor failure.&quot;</em></sub></li>
+<li><sub><a href="https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/synthetics_broken_links_monitor.html.markdown">newrelic_synthetics_broken_links_monitor (New Relic GitHub)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/http_monitor.md">http_monitor resource (Dynatrace GitHub)</a> for the rule type name</sub></li>
+<li><sub><strong>Derived:</strong> the Broken Links approach follows from the HTTP monitor's fixed request list</sub></li>
+</ul>
+</blockquote>
 <p><a id="ping"></a></p>
 <h2>2. Ping → HTTP Monitor</h2>
 <table>
@@ -326,29 +329,41 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 </tr>
 <tr>
 <td><code>period</code> (NR: 1, 5, 10, 15, 30 min; 1, 6, 12, 24 h)</td>
-<td><code>frequencyMin</code> (classic HTTP monitor, the shape the migration tool emits): every 1, 2, 5, 10, 15, 30 or 60 min in the UI, while the Synthetic API v1 (<code>POST /api/v1/synthetic/monitors</code>) accepts 5, 10, 15, 30 and 60; the Early Adopter v2 endpoint (<code>POST /api/v2/synthetic/monitors</code>) defaults HTTP monitors to 1 minute. The Synthetic app offers 5, 10, 15 and 30 min and 1, 2 and 4 h. Remap 6-hour, 12-hour and daily monitors by hand on either surface; a 1-minute monitor maps to a classic monitor set in the UI or created through the v2 API</td>
+<td><code>frequencyMin</code> (classic HTTP monitor): every 1, 2, 5, 10, 15, 30 or 60 min in the UI, while the Synthetic API v1 (<code>POST /api/v1/synthetic/monitors</code>) accepts 5, 10, 15, 30 and 60; the Early Adopter v2 endpoint (<code>POST /api/v2/synthetic/monitors</code>) defaults HTTP monitors to 1 minute. The Synthetic app offers 5, 10, 15 and 30 min and 1, 2 and 4 h. Remap 6-hour, 12-hour and daily monitors by hand on either surface; a 1-minute monitor maps to a classic monitor set in the UI or created through the v2 API</td>
 </tr>
 <tr>
 <td><code>locations[]</code></td>
-<td><code>locations[]</code> (one default location; remap by hand, §6)</td>
+<td><code>locations[]</code> (map each one, §6)</td>
 </tr>
 <tr>
-<td><code>verifyName</code>, <code>verifySSL</code></td>
-<td><code>requests[0].validation.rules</code>. <strong>Not migrated:</strong> the tool emits one status-code rule (<code>&gt;=200, &lt;400</code>) and <code>acceptAnyCertificate: false</code> on every monitor, so add a content-match rule for <code>verifyName</code> and set certificate handling by hand</td>
+<td>Validation string (<code>validation_string</code>)</td>
+<td>A <strong>Text contains</strong> constraint, set to <strong>Pass if</strong> (<code>patternConstraint</code> rule). Checks the first 50 KB of the response body, case-sensitive</td>
 </tr>
 <tr>
-<td><code>bypassHEADRequest</code></td>
-<td><code>requests[0].requestBody</code>/method config. <strong>Not migrated:</strong> the tool always emits <code>method: GET</code></td>
+<td>Verify SSL (<code>verify_ssl</code>)</td>
+<td>On in NR: leave <strong>Accept any SSL certificate</strong> off, which is the default. Off in NR: turn it on</td>
+</tr>
+<tr>
+<td>Bypass HEAD request (<code>bypass_head_request</code>)</td>
+<td>The request's HTTP method. NR sends a HEAD request first unless this is on; a Dynatrace request uses the one method you choose. Use <code>GET</code> unless the target needs <code>HEAD</code></td>
+</tr>
+<tr>
+<td>Redirect is failure (<code>treat_redirect_as_failure</code>)</td>
+<td>Turn <strong>Follow redirects</strong> off, and validate the response status code so that a 3xx fails</td>
+</tr>
+<tr>
+<td>Custom headers (<code>custom_header</code>)</td>
+<td><strong>Set additional HTTP headers</strong>; put secret values in the credential vault (§7)</td>
 </tr>
 </tbody>
 </table>
 <p><strong>Output:</strong> a single-request HTTP monitor that runs from the locations you set on the mapped frequency.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/synthetics_monitor.html.markdown">newrelic_synthetics_monitor (New Relic GitHub)</a> — <em>&quot;Valid values are EVERY_MINUTE, EVERY_5_MINUTES, EVERY_10_MINUTES, EVERY_15_MINUTES, EVERY_30_MINUTES, EVERY_HOUR, EVERY_6_HOURS, EVERY_12_HOURS, or EVERY_DAY.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;You can choose a frequency of every 5, 10, 15, or 30 minutes; or 1, 2, or 4 hours.&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/configure-http-monitors-classic">Configure HTTP monitors (DT docs, Classic)</a> — <em>&quot;every 1, 2, 5, 10, 15, 30, or 60 minutes&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/synthetic/synthetic-monitors-post">Add Monitor — Synthetic API v1 (DT docs)</a> — <em>&quot;You can use one of the following values: 5, 10, 15, 30, and 60.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-monitors-post">Create Monitor — v2 (DT docs)</a> — <em>&quot;Default value depends on the monitor type (1 minute for MULTI_PROTOCOL and HTTP, 15 minutes for BROWSER).&quot;</em>; <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/synthetic_transformer.py">transformers/synthetic_transformer.py @ 78cbfce (tool repo, GitHub)</a></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/synthetics_monitor.html.markdown">newrelic_synthetics_monitor (New Relic GitHub)</a> — <em>&quot;Monitor should skip default HEAD request and instead use GET verb in check.&quot;</em>, <em>&quot;Valid values are EVERY_MINUTE, EVERY_5_MINUTES, EVERY_10_MINUTES, EVERY_15_MINUTES, EVERY_30_MINUTES, EVERY_HOUR, EVERY_6_HOURS, EVERY_12_HOURS, or EVERY_DAY.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;You can choose a frequency of every 5, 10, 15, or 30 minutes; or 1, 2, or 4 hours.&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/synthetic/http-monitors/configure-http-monitors-classic">Configure HTTP monitors (DT docs, Classic)</a> — <em>&quot;every 1, 2, 5, 10, 15, 30, or 60 minutes&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v1/synthetic/synthetic-monitors-post">Add Monitor — Synthetic API v1 (DT docs)</a> — <em>&quot;You can use one of the following values: 5, 10, 15, 30, and 60.&quot;</em>; <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-monitors-post">Create Monitor — v2 (DT docs)</a> — <em>&quot;Default value depends on the monitor type (1 minute for MULTI_PROTOCOL and HTTP, 15 minutes for BROWSER).&quot;</em></sub></p>
 </blockquote>
 <p><a id="browser"></a></p>
 <h2>3. Simple Browser → Browser Monitor</h2>
-<p>Same structure as Ping but <code>type: BROWSER</code>. The browser engine differences:</p>
+<p>Create a browser monitor with a single Navigate step. Name, URL, frequency and locations map as in §2, and the NR validation string becomes a content validation rule on the step. If the NR monitor runs on several browsers or devices, create one Dynatrace monitor per <strong>Device profile</strong> you still need. The browser engine differences:</p>
 <table>
 <thead>
 <tr>
@@ -376,20 +391,26 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 </tbody>
 </table>
 <p>Migration is structural; the metrics are roughly equivalent but not bit-identical (different timing methodologies). Document this for any dashboard that compared NR/DT browser timings during dual-run.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-configure-browser-monitors">Create and configure a browser monitor (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/browser-clickpath-steps">Browser clickpath steps (DT docs)</a> — <em>&quot;To create a browser monitor, it's enough to provide a single Navigate step&quot;</em>, <a href="https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/synthetics_monitor.html.markdown">newrelic_synthetics_monitor (New Relic GitHub)</a>.</sub></p>
+</blockquote>
 <p><a id="api"></a></p>
 <h2>4. API (Multi-step) → Multi-step HTTP Monitor</h2>
 <p>NR API monitors are JS scripts with multiple <code>$http.get/post/...</code> calls and chained variable extraction. DT Multi-step HTTP monitors use a declarative request chain.</p>
-<p><strong>The transformer does not convert the script.</strong> It emits an HTTP monitor shell and a warning: <em>&quot;The script logic needs manual recreation in Dynatrace.&quot;</em> The steps below are yours:</p>
+<p>There is no import for the script, so rebuild it:</p>
 <ol>
 <li>Read the NR JS script statement by statement</li>
 <li>Rebuild each <code>$http.*</code> call as a DT request step</li>
 <li>Rebuild response parsing and chained variables (e.g., <code>var token = response.body.token; ...next request uses token</code>) with pre- and post-execution scripts, which allow <em>&quot;parsing the response, modifying the request URL, or skipping requests under certain conditions&quot;</em></li>
+<li>Turn each <code>assert</code> into a response constraint (status code, text or regular expression). Where the check needs logic, use <code>api.fail()</code> in a post-execution script, which also sets the failure message</li>
+<li>Move every secret in the script to the credential vault (§7)</li>
 </ol>
+<p><strong>Check these scripts first,</strong> because they take the longest: scripts that import npm modules, and scripts that decide at run time how many requests to send. A Dynatrace HTTP monitor runs the requests you list, and its scripts work around those requests. Where the logic doesn't fit that model, split the script into several monitors, or keep it as a scheduled job of your own.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a>.</sub></p>
 </blockquote>
 <p><a id="step"></a></p>
-<h2>5. Scripted Browser → Browser Monitor</h2>
+<h2>5. Scripted Browser and Step → Browser Monitor</h2>
 <p><strong>This is the migration's biggest manual cost.</strong></p>
 <p>NR Scripted Browsers use a Selenium-style JS DSL with arbitrary code:</p>
 <pre><code class="language-javascript">$browser.get('https://example.com/login')
@@ -398,17 +419,76 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
   .then(() =&gt; $browser.findElement($driver.By.name('submit')).click())
   .then(() =&gt; $browser.waitForAndFindElement($driver.By.id('dashboard'), 5000));
 </code></pre>
-<p>DT Browser Monitors use a <strong>clickpath</strong> model: a sequence of typed actions (navigate, click, type, validate).</p>
+<p>DT Browser Monitors use a <strong>clickpath</strong> model: a sequence of typed steps (Navigate, Click, Tap, Keystroke, Select option, JavaScript, Cookie).</p>
 <p><strong>Migration approach:</strong></p>
 <ol>
-<li>The transformer emits a stub DT Browser Monitor with the target URL; it does not attach the original NR script</li>
-<li>Engineer rebuilds the user journey using DT's clickpath recorder or DSL</li>
-<li>Validation: confirm the new clickpath catches the same regressions during a 1-week dual-run</li>
+<li>Write down what the script proves, not how it does it. Drop steps that only work around old page behavior.</li>
+<li>Record the user journey with the Dynatrace Synthetic Recorder, a Chrome extension, or add the steps by hand.</li>
+<li>Turn each assertion in the script into a <strong>Validate content</strong> rule on the matching step.</li>
+<li>Replace <code>waitFor…</code> calls with the step's <strong>Condition to consider this step as done</strong>.</li>
+<li>Use a JavaScript step for what the recorder can't express, such as generated input values.</li>
+<li>During a 1-week dual-run, confirm that the new clickpath catches the same regressions.</li>
 </ol>
 <p><strong>Effort estimate:</strong> ~30–60 min per scripted browser monitor, depending on complexity.</p>
+<h3>Step monitors</h3>
+<p>A New Relic Step monitor is already a list of typed steps, so it is quicker to rebuild than a script:</p>
+<table>
+<thead>
+<tr>
+<th>NR step type</th>
+<th>DT clickpath</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NAVIGATE</code></td>
+<td>Navigate</td>
+</tr>
+<tr>
+<td><code>CLICK_ELEMENT</code></td>
+<td>Click (Tap on a mobile device profile)</td>
+</tr>
+<tr>
+<td><code>TEXT_ENTRY</code></td>
+<td>Keystroke</td>
+</tr>
+<tr>
+<td><code>SECURE_TEXT_ENTRY</code></td>
+<td>Keystroke with <strong>Type credentials</strong>, from the credential vault</td>
+</tr>
+<tr>
+<td><code>SELECT_ELEMENT</code></td>
+<td>Select option</td>
+</tr>
+<tr>
+<td><code>ASSERT_TEXT</code>, <code>ASSERT_ELEMENT</code></td>
+<td><strong>Validate content</strong> rule on the step</td>
+</tr>
+<tr>
+<td><code>ASSERT_TITLE</code>, <code>ASSERT_MODAL</code>, <code>DISMISS_MODAL</code>, <code>DOUBLE_CLICK_ELEMENT</code>, <code>HOVER_ELEMENT</code></td>
+<td>No step type of its own. Use a JavaScript step, or leave it out if the journey works without it</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/browser-clickpath-steps">Browser clickpath steps (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/clickpath-synthetic-app-browser-monitor">Record a browser clickpath (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/steps-waiting-time-validation-thresholds">Steps: waiting time, validation, thresholds (DT docs)</a></sub></li>
+<li><sub><a href="https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/synthetics_step_monitor.html.markdown">newrelic_synthetics_step_monitor (New Relic GitHub)</a></sub></li>
+<li><sub><strong>Derived:</strong> the step table pairs the two documented lists of step types</sub></li>
+</ul>
+</blockquote>
 <p><a id="locations"></a></p>
 <h2>6. Location Mapping</h2>
-<p>The transformer does not map NR locations. It assigns every monitor one default public location (<code>GEOLOCATION-9999453BE4BDB3CD</code>). Remap <code>locations[]</code> by hand from <code>GET /api/v2/synthetic/locations</code>.</p>
+<p>There is no one-to-one table between New Relic and Dynatrace public locations. Build your own before you create the first monitor:</p>
+<ol>
+<li>List the NR locations your monitors use, and how many monitors use each.</li>
+<li>Get the Dynatrace location IDs from <code>GET /api/v2/synthetic/locations</code> (see the embedded context above).</li>
+<li>For each NR location, choose the nearest Dynatrace location that serves the same users. Write the pair down and use it for every monitor.</li>
+<li>Expect response times to shift when the location or its cloud provider changes. Take a new baseline instead of comparing the numbers with New Relic's.</li>
+</ol>
 <p><strong>Private locations:</strong></p>
 <table>
 <thead>
@@ -424,7 +504,7 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 </tr>
 </tbody>
 </table>
-<p>Private locations require DT ActiveGate setup (see Dynatrace docs). Private locations are not mapped either: assign them by hand.</p>
+<p>Private locations require DT ActiveGate setup (see Dynatrace docs). Set them up first, so that their IDs exist when you create the monitors.</p>
 <p><a id="auth"></a></p>
 <h2>7. Authentication &amp; Secrets</h2>
 <p><strong>Credentials never auto-migrate.</strong> This includes:</p>
@@ -434,42 +514,67 @@ curl -H &quot;Authorization: Api-Token $DT_API_TOKEN&quot; \
 <li>Cookie values</li>
 <li>OAuth client secrets</li>
 </ul>
-<p>The transformer does not capture authentication, so there are no placeholders to fill in. Engineers re-enter secrets in the DT credentials vault and reference them from the migrated monitor.</p>
+<p>Store each secret in the DT credentials vault and reference it from the monitor. In an HTTP monitor's URL, header value or request body, the reference looks like <code>{CREDENTIALS_VAULT-0000000000000000|token}</code> (or <code>|username</code>, <code>|password</code>). HTTP monitors support Basic, NTLM and Kerberos authentication as a setting; a bearer token goes in a header.</p>
+<p><strong>Check who owns the credential.</strong> A credential you create inside a monitor is <em>owner-only</em>: colleagues can't edit the parts of the monitor that use it. For monitors a team maintains, create a shared credential in the vault first.</p>
 <p>Document every secret in the migration's secret-rotation runbook so nothing gets missed during cutover.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a> — <em>&quot;Use HTTP headers to implement bearer or token authentication&quot;</em>.</sub></p>
+</blockquote>
 <p><a id="validation"></a></p>
 <h2>8. Validation Pattern</h2>
 <p>After migration, validate synthetics with this pattern:</p>
 <ol>
-<li><strong>Run-level:</strong> confirm each monitor you created from the transformed output executes successfully on its first scheduled run</li>
+<li><strong>Run-level:</strong> confirm each monitor executes successfully on its first scheduled run</li>
 <li><strong>Frequency match:</strong> verify DT runs at the same cadence as NR (no gaps, no double-runs)</li>
 <li><strong>Location coverage:</strong> confirm all remapped locations are reporting</li>
 <li><strong>Failure detection:</strong> intentionally break the target (in a non-prod env) and confirm DT detects the failure within the same window NR would have</li>
 <li><strong>SLA continuity:</strong> during dual-run, confirm DT's availability % matches NR's within ±0.5%</li>
 </ol>
 <h2>Summary</h2>
-<p>Ping and Simple Browser monitors are transformed mechanically, but the default (Gen3) import skips synthetic tests, so every monitor is created by hand from the transformed output. Scripted API monitors are rebuilt by hand, and Scripted Browser monitors are the long pole — budget 30–60 min per script. Locations are remapped by hand for every monitor. Plan for credential re-entry as a coordinated event.</p>
+<p>Ping, Simple Browser and Certificate Check monitors are quick to re-create from their settings. Broken Links monitors become a fixed request list, and Step monitors are re-recorded as clickpaths. Scripted API monitors are rebuilt by hand, and Scripted Browser monitors are the long pole — budget 30–60 min per script. Map locations once and reuse the table. Plan for credential re-entry as a coordinated event.</p>
 <p>Continue to <strong>NRLC-06 SLO &amp; Workload Migration</strong> for service-level migration.</p>
-<p><a id="tooling-synthetics"></a></p>
-<h2>Tooling for Synthetic-Only Migration</h2>
-<pre><code class="language-bash"># 1. Inventory NR synthetic monitors (Ping, Browser, API, Step)
-python3 migrate.py migrate --export-only --components synthetics --output ./synthetics-run
-
-# 2. Transform (transforms Ping/Simple Browser; emits shells for scripted monitors; Step monitors become HTTP monitors) and write a report — nothing is imported
-python3 migrate.py migrate --dry-run --report --components synthetics --output ./synthetics-run
-
-# 3. Create the monitors by hand from ./synthetics-run/transformed/dynatrace_config.json:
-#    the default (Gen3) import marks synthetic tests SKIPPED (tool commit 78cbfce), so a full run creates none
-
-# 4. Re-enter credentials in the DT credentials vault
-# 5. Validate via DT UI: confirm first scheduled run executes successfully
-</code></pre>
+<p><a id="runbook-synthetics"></a></p>
+<h2>9. Runbook: Synthetic-Only Migration</h2>
+<ol>
+<li><strong>Inventory.</strong> List every NR monitor with its type, URL, frequency, locations, authentication and owner. Drop monitors for targets that no longer exist.</li>
+<li><strong>Check the Synthetic app</strong> for monitors that already test the same URL.</li>
+<li><strong>Agree the location table</strong> (§6) and set up private locations.</li>
+<li><strong>Create the credentials</strong> in the vault (§7).</li>
+<li><strong>Create the simple monitors first:</strong> Ping, Certificate Check, then Simple Browser. Use the route that fits:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Route</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Synthetic app</td>
+<td>A few monitors, and every clickpath you record</td>
+</tr>
+<tr>
+<td>Synthetic API</td>
+<td>Many HTTP monitors with the same settings. §2 lists the frequency values each API version accepts</td>
+</tr>
+<tr>
+<td>Terraform <code>dynatrace_http_monitor</code> and <code>dynatrace_browser_monitor</code></td>
+<td>You want monitors in version control and reviewed as code. NRLC-09 covers configuration as code</td>
+</tr>
+</tbody>
+</table>
+<ol start="6">
+<li><strong>Rebuild the scripted and Step monitors</strong> (§4, §5), most important journeys first.</li>
+<li><strong>Set Outage handling</strong> on each monitor: global outage, local outage, and the number of consecutive failures.</li>
+<li><strong>Confirm the first scheduled run</strong> of every monitor, then work through §8 during the dual-run.</li>
+<li><strong>Disable the NR monitors</strong> when the dual-run matches, and delete them only after sign-off. To roll back, enable them again.</li>
+</ol>
 <blockquote>
-<p><strong>Flags checked against <code>migrate.py</code> on the tool's <code>main</code> branch (10/05/2026).</strong> There is no <code>--transform-only</code>: <code>--dry-run</code> runs export and transform, writes <code>&lt;output&gt;/transformed/dynatrace_config.json</code>, and skips the import. <code>--diff</code> takes effect only on a full or dry run — with <code>--import-only</code> it is ignored, and without <code>--dry-run</code> it is computed <em>after</em> the import. <code>--import-only</code> needs <code>--input &lt;dir&gt;</code> and does not write a rollback manifest; a full run writes <code>&lt;output&gt;/rollback-manifest.json</code>. Run <code>python3 migrate.py migrate --help</code> against your checkout before relying on a flag.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor">Create and configure an HTTP monitor (DT docs)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/http_monitor.md">dynatrace_http_monitor (Dynatrace GitHub)</a>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/browser_monitor.md">dynatrace_browser_monitor (Dynatrace GitHub)</a>.</sub></p>
 </blockquote>
-<p><code>--diff</code> is left out here because it matches only dashboards and management zones by name — synthetic tests are not listed in the diff at all, so it cannot find synthetics that already exist. Check for them in the Synthetic app before step 3.</p>
-<p><strong>Scripted browser monitors</strong> require manual rebuild as DT clickpaths — budget 30–60 min per script.</p>
 <hr />
-<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources, including the open-source <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities">NewRelic-to-Dynatrace-Migration-Utilities</a>, <a href="https://github.com/timstewart-dynatrace/nrql-engine">nrql-engine</a> (planned future home: the <a href="https://github.com/dynatrace-dma"><code>dynatrace-dma</code></a> Dynatrace Migration Assistant organization), and <a href="https://github.com/timstewart-dynatrace/nrql-translator">nrql-translator</a> projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a> and <a href="https://docs.newrelic.com">New Relic documentation</a>.</em></sub></p>
+<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a> and <a href="https://docs.newrelic.com">New Relic documentation</a>.</em></sub></p>
 
 </main>
 <script>

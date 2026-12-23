@@ -1,6 +1,6 @@
 # MOBL-02: iOS SDK Setup (Swift & SwiftUI)
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 2 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -144,6 +144,10 @@ When the SDK is properly configured and `DTXAutoStart` is enabled, the Dynatrace
 | **WKWebView** | `WKWebView` requests are among the automatically instrumented APIs. Requests issued inside the web view are captured by the RUM JavaScript when hybrid monitoring is set up (`DTXHybridApplication` shares the visit with it) |
 | **App start** | App starts (cold, warm, hot) after a startup or foreground transition, each also reported as a user action |
 | **Crashes** | Exception name and reason, signal name and number, and the full stack trace. Upload dSYM files for human-readable stack traces |
+
+> **RUM on Grail:** hybrid WebView monitoring on RUM on Grail needs Mobile Agent 8.353+ and JavaScript Agent 1.353.2+ (OneAgent for Mobile 8.353, rollout from 12/15/2026; verify both have reached your app and tenant), and the RUM JavaScript must be present in the HTML the WebView loads. Until then, the hybrid setup above remains the working path.
+>
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.353 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353) — *"Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView."*; [WebView instrumentation for iOS (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/11-webview-instrumentation) — *"The RUM JavaScript must be present in the HTML your WebView loads to monitor web requests, JavaScript errors, and user interactions."*</sub>
 
 > <sub>**Sources:**</sub>
 > - <sub>[App performance (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/ios/05-app-performance) — *"Based on this information, OneAgent can automatically detect views for UIViewController subclasses."*, *"The App Start event measures how long it takes for an app to become ready after a startup or foreground transition."*, *"OneAgent automatically detects view controllers within container controllers"*, *"Visibility change to background—a navigation with a source view but no current view."*</sub>
@@ -379,7 +383,7 @@ In this notebook you learned how to:
 - **Configure `Info.plist`** for auto-start, crash reporting, and beacon communication
 - **Leverage auto-instrumentation** for UIKit view controllers, navigation, and network requests
 - **Instrument SwiftUI controls** at build time with the Dynatrace SwiftUI instrumentor (`DTSwiftInstrumentor`)
-- **Manually start the SDK** for deferred initialization or user-consent scenarios
+- **Manually start the SDK** to inject configuration at runtime, and use **user opt-in mode** (`DTXUserOptIn`) for consent
 - **Verify data flow** using DQL queries against the mobile `FRONTEND` inventory and `user.events`
 
 ## Next Steps

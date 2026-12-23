@@ -1,6 +1,6 @@
 # MOBL-11: Dashboards & Alerting
 
-> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/22/2026
+> **Series:** MOBL — Mobile Monitoring | **Notebook:** 11 of 12 | **Created:** February 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -200,9 +200,9 @@ Dashboards are for humans looking at screens. Alerts are for ensuring problems a
 
 > <sub>**Sources:** [What's new in OneAgent for Mobile 8.347 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-347) — *"caps inflated cold app-start durations so you see realistic warm-start timings"*. **Derived:** the threshold re-check follows from the capped durations.</sub>
 
-### Creating a Crash-Rate Detector (Davis anomaly detector)
+### Creating a Crash-Rate Custom Alert
 
-Build new mobile alerting as a **Davis anomaly detector** in the Anomaly Detection app, with a DQL query as its source and a static-threshold analyzer. A source query for crash volume per app:
+Build new mobile alerting as a **custom alert** with a DQL query as its source and a static-threshold analyzer. On SaaS 1.344 and later, create it in **Settings** > **Analyze and alert** > **Alerts** > **All alerts** > **Custom alerts** > **New alert**. SaaS 1.344 started its staged rollout on 07/29/2026; if your tenant is on an earlier version, use the **Anomaly Detection** app, which is now deprecated. A source query for crash volume per app:
 
 ```dql
 // Notebook preview only: remove from:-2h when you paste this into the custom alert
@@ -211,13 +211,9 @@ fetch user.events, from:-2h
 | makeTimeseries crashes = count(default: 0), by:{frontend.name}, interval:1m
 ```
 
-Set the static threshold in crashes per minute (the query's unit, at the 1-minute interval the custom-alert guide recommends) and the event template in the detector. Confirm in the detector preview that the query is accepted as a source before relying on it. AIOPS-02 §4 walks through the analyzer, tuning and event-template settings, and ALERT-02 covers choosing between mechanisms.
+Set the static threshold in crashes per minute (the query's unit, at the 1-minute interval the custom-alert guide recommends) and the event template in the custom alert. Confirm in the preview that the query is accepted as a source before relying on it. AIOPS-02 §4 walks through the analyzer, tuning and event-template settings, and ALERT-02 covers choosing between mechanisms.
 
-> <sub>**Sources:** [anomaly-detection-dql-best-practice (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query"* and *"When you use the timeseries or makeTimeseries command, we highly recommend using interval: 1m . Otherwise, the custom alert might not work."*</sub>
-
-> **Where the detector is created (SaaS 1.344).** *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."* SaaS 1.344 rolls out to tenants in stages — check your tenant's version before following either path. On earlier versions the **Anomaly Detection** app is where custom alerts are created, and the steps above describe that path.
-
-> <sub>**Sources:** [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings."*</sub>
+> <sub>**Sources:** [anomaly-detection-dql-best-practice (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/anomaly-detection-dql-best-practice) — *"Don't use from: and to: when creating a DQL query for the custom alert. Otherwise, you'll get failures whenever the custom alert tries to execute your query"* and *"When you use the timeseries or makeTimeseries command, we highly recommend using interval: 1m . Otherwise, the custom alert might not work."*; [Anomaly Detection (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app) — *"Starting with Dynatrace version 1.344, custom alerts have moved to Settings. Because Anomaly Detection is deprecated, we highly recommend that you use Settings to access your existing configurations and create new ones."*; [Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app/configure-a-simple-ad); [What's new in Dynatrace SaaS 1.344 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-344)</sub>
 
 ### Classic path: metric events
 
@@ -225,7 +221,7 @@ The classic surface is **Settings** > **Anomaly Detection** > **Metric Events**.
 
 > <sub>**Sources:** [Removed Settings schemas (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/removed-schemas) — *"None of the schemas on this page are visible in Latest Dynatrace."*; its table row for `builtin:anomaly-detection.metric-events` reads *"Metric events Replaced by metric events"*, pointing to *"Configure a simple custom alert"*. [Configure a simple custom alert (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app/configure-a-simple-ad) — *"The converted metric event is automatically disabled and the newly created configuration is active instead."*, *"Management zones aren't supported in Anomaly Detection and will be lost after transforming metric events."*</sub>
 
-> **Correction (09/28/2026).** Earlier revisions showed a metric-event example on a metric key `dt.rum.mobile.crash.count`. No such key is documented, and none appears in the metric catalog of the validation tenant (`metrics | filter startsWith(metric.key, "dt.rum.mobile")` returns nothing, 09/28/2026), so the example could not be built. It has been replaced by the detector above.
+> **Correction (09/28/2026).** Earlier revisions showed a metric-event example on a metric key `dt.rum.mobile.crash.count`. No such key is documented, and none appears in the metric catalog of the validation tenant (`metrics | filter startsWith(metric.key, "dt.rum.mobile")` returns nothing, 09/28/2026), so the example could not be built. It has been replaced by the custom alert above.
 
 ### Dynatrace Intelligence vs Static Thresholds
 
@@ -251,7 +247,7 @@ fetch dt.davis.problems, from:-7d
 | expand affected = smartscape.affected_entities
 | filter affected[type] == "FRONTEND"
 | fieldsAdd frontend_id = affected[id]
-| lookup [smartscapeNodes "FRONTEND" | filter frontend.type == "mobile" | fields id, name], sourceField:frontend_id, lookupField:id, prefix:"app."
+| lookup [smartscapeNodes "FRONTEND", from:-30d | filter frontend.type == "mobile" | fields id, name], sourceField:frontend_id, lookupField:id, prefix:"app."
 | filter isNotNull(app.id)
 | fields timestamp, display_id, event.name, event.status, mobile_app = app.name
 | sort timestamp desc
@@ -356,7 +352,7 @@ In this notebook, you learned:
 - **Crash rate monitoring** -- Build a session-grain timeseries comparing all sessions to crashed sessions (`user.sessions`, `error.has_crash`), and interpret crash-free rate thresholds
 - **App performance metrics** -- Track user action duration to detect regressions and correlate with backend changes
 - **Session volume trends** -- Identify usage patterns, peak hours, and sudden drops that may indicate outages
-- **Alerts** -- Build a Davis anomaly detector on a DQL crash query for hard limits, with metric events only as the classic path
+- **Alerts** -- Build a custom alert on a DQL crash query for hard limits, with metric events only as the classic path
 - **detected problem correlation** -- Query problems affecting mobile applications and overlay them with dashboard timeseries
 - **Executive summary tiles** -- Build single-table summaries with total actions, unique sessions, crash count, and engagement metrics
 

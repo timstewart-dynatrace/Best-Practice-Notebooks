@@ -148,21 +148,21 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-01: Step 1 — Discover</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 1 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p><strong>Goal of this step:</strong> produce a complete inventory of the source New Relic account, a translation-confidence report, and a defensible effort estimate. Nothing else moves until discovery is complete.</p>
+<p><strong>Goal of this step:</strong> produce a complete inventory of the source New Relic account, a classified list of every NRQL query, and a defensible effort estimate. Nothing else moves until discovery is complete.</p>
 <p>This is procedural. For the <em>why</em> behind each artifact and the deeper translation theory, see <strong>NRLC-02</strong> (NRQL→DQL Translation) and the relevant NRLC component notebook for each entity class.</p>
 <h3>Sprint 1.337 (April 2026) Updates Affecting NR2DT</h3>
 <p>Sprint 1.337 introduces two changes worth surfacing during the discovery step, and one standing recommendation is listed with them:</p>
 <ol>
 <li><strong>OneAgent primary fields/tags at source</strong> — when designing the post-migration tag taxonomy (see NR2DT-03 Design), prefer OneAgent primary tags over OpenPipeline parsing where possible. From OneAgent 1.333, hosts set primary Grail tags with <code>--set-host-tag</code> / <code>oneagentctl --set-host-tag</code>; the key carries the <code>primary_tags.</code> prefix (<code>primary_tags.team</code>, <code>primary_tags.cost_center</code>, <code>primary_tags.env</code>).</li>
 <li><strong>OTel <code>service.name</code> for SDv1 service names</strong> — SaaS 1.337 lets the OTel <code>service.name</code> attribute name SDv1 services; Smartscape shows the name in the form <code>service.name (detected name)</code> (NRLC-01 § Sprint 1.337 covers the deeper detail).</li>
-<li><strong>Settings v2 + Platform tokens</strong> for new automation (NR2DT-04 Translate, NR2DT-09 Cutover scripts). Not a 1.337 change: the 1.337 release notes mention neither.</li>
+<li><strong>Settings v2 + Platform tokens</strong> for new automation (NR2DT-05 to NR2DT-07 deployments, NR2DT-09 cutover scripts). Not a 1.337 change: the 1.337 release notes mention neither.</li>
 </ol>
-<p><strong>Engine impact:</strong> before each engagement, confirm that your version of the migration tool handles the API 1.337 removals (Entity API <code>attributes</code>, Event API <code>metadata</code>).</p>
+<p><strong>Check your own scripts:</strong> if you reuse scripts that call the Dynatrace Environment API v1, confirm that they do not read the property that API 1.337 removed from the <code>/entity</code> responses (<code>attributes</code>).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent">Primary Grail tags on OneAgent (DT docs)</a> — <em>&quot;Primary Grail field and tag enrichment requires OneAgent version 1.333+.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-337">What's new in Dynatrace SaaS 1.337 (DT docs)</a> — <em>&quot;You can now use the OTel service.name attribute to customize the name of SDv1 services.&quot;</em>, read 11/03/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tags/tags-domain-oneagent">Primary Grail tags on OneAgent (DT docs)</a> — <em>&quot;Primary Grail field and tag enrichment requires OneAgent version 1.333+.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-337">What's new in Dynatrace SaaS 1.337 (DT docs)</a> — <em>&quot;You can now use the OTel service.name attribute to customize the name of SDv1 services.&quot;</em>, read 11/03/2026; <a href="https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-337">Dynatrace API 1.337 (DT docs)</a>, read 12/23/2026.</sub></p>
 </blockquote>
 <hr />
 <hr />
@@ -170,9 +170,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <ol>
 <li><a href="#outputs">What You'll Produce</a></li>
 <li><a href="#access">Prerequisites &amp; Access</a></li>
-<li><a href="#inventory">Run the Inventory</a></li>
-<li><a href="#translate">Translate the NRQL Surface</a></li>
-<li><a href="#estimate">Generate the Effort Estimate</a></li>
+<li><a href="#inventory">Build the Inventory</a></li>
+<li><a href="#translate">Classify the NRQL Surface</a></li>
+<li><a href="#estimate">Write the Effort Estimate</a></li>
 <li><a href="#gate">Step Exit Criteria</a></li>
 </ol>
 <hr />
@@ -212,14 +212,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 </thead>
 <tbody>
 <tr>
-<td><code>inventory/exports/newrelic_export.json</code></td>
-<td>JSON</td>
-<td>Export of the components named in <code>--components</code> (default: dashboards, alerts, synthetics, SLOs, workloads)</td>
+<td><code>inventory/</code></td>
+<td>JSON and CSV</td>
+<td>One folder per component class: dashboards, alerts, synthetics, SLOs, workloads, notification channels, log rules</td>
 </tr>
 <tr>
-<td><code>nrql-conversion-report.csv</code></td>
+<td><code>nrql-inventory.csv</code></td>
 <td>CSV</td>
-<td>Every NRQL query with HIGH/MEDIUM/LOW confidence + DQL output</td>
+<td>Every NRQL query with its source object and a class: direct, review or redesign</td>
 </tr>
 <tr>
 <td><code>effort-estimate.md</code></td>
@@ -228,23 +228,22 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><code>gap-analysis.md</code></td>
-<td>Markdown, written by hand</td>
+<td>Markdown</td>
 <td>Entities flagged for manual work (APM conditions, scripted browsers)</td>
 </tr>
 <tr>
 <td><code>risk-register.md</code></td>
-<td>Markdown, written by hand</td>
+<td>Markdown</td>
 <td>Known risks with proposed mitigations</td>
 </tr>
 </tbody>
 </table>
-<p>No command in this step writes <code>gap-analysis.md</code> or <code>risk-register.md</code>; write those two by hand.</p>
 <p>These artifacts gate Step 2 (Strategize). Don't proceed without them.</p>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5OUjJEVCDigJQgOS1TdGVwIE1pZ3JhdGlvbiBGcmFtZXdvcms8L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSI2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMyI+RWFjaCBzdGVwIGhhcyBleHBsaWNpdCBvdXRwdXRzLCBhIGdhdGUsIGFuZCBhIGhhbmQtb2ZmIHRvIHRoZSBuZXh0PC90ZXh0PgoKICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9Im5yMmFyciIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSIxMCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjYiIG1hcmtlckhlaWdodD0iNiIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPgogICAgICA8cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM3M0JFMjgiLz4KICAgIDwvbWFya2VyPgogIDwvZGVmcz4KCiAgPCEtLSA5IHN0ZXAgYm94ZXMgaW4gYSAzeDMgZ3JpZCAtLT4KICA8ZyBmb250LXNpemU9IjExIj4KICAgIDwhLS0gUm93IDE6IFBsYW4gLS0+CiAgICA8cmVjdCB4PSI0MCIgeT0iMTAwIiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iNiIvPgogICAgPHRleHQgeD0iMTc1IiB5PSIxMjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlN0ZXAgMSDigJQgRGlzY292ZXI8L3RleHQ+CiAgICA8dGV4dCB4PSIxNzUiIHk9IjE0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+SW52ZW50b3J5IMK3IE5SUUwgY29udmVyc2lvbiByZXBvcnQ8L3RleHQ+CiAgICA8dGV4dCB4PSIxNzUiIHk9IjE2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+RWZmb3J0IGVzdGltYXRlIMK3IGdhcCBhbmFseXNpczwvdGV4dD4KICAgIDx0ZXh0IHg9IjE3NSIgeT0iMTgzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEwIiBmb250LXN0eWxlPSJpdGFsaWMiPkdhdGUgUzE6IGRpc2NvdmVyeSBjb21wbGV0ZTwvdGV4dD4KCiAgICA8cmVjdCB4PSIzMzAiIHk9IjEwMCIgd2lkdGg9IjI3MCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzE0OTZGRiIgcng9IjYiLz4KICAgIDx0ZXh0IHg9IjQ2NSIgeT0iMTI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5TdGVwIDIg4oCUIFN0cmF0ZWdpemU8L3RleHQ+CiAgICA8dGV4dCB4PSI0NjUiIHk9IjE0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+V2F2ZSBwbGFuIMK3IHNjb3BlIGRlY2lzaW9uczwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ2NSIgeT0iMTYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5HYXRlIGRlZmluaXRpb25zIMK3IHNpZ24tb2ZmPC90ZXh0PgogICAgPHRleHQgeD0iNDY1IiB5PSIxODMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtc3R5bGU9Iml0YWxpYyI+R2F0ZSBTMjogc3RyYXRlZ3kgYXBwcm92ZWQ8L3RleHQ+CgogICAgPHJlY3QgeD0iNjIwIiB5PSIxMDAiIHdpZHRoPSIyNzAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNBNzhCRkEiIHJ4PSI2Ii8+CiAgICA8dGV4dCB4PSI3NTUiIHk9IjEyNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0RERDZGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+U3RlcCAzIOKAlCBEZXNpZ248L3RleHQ+CiAgICA8dGV4dCB4PSI3NTUiIHk9IjE0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+QnVja2V0cyDCtyBob3N0IGdyb3VwcyDCtyBJQU08L3RleHQ+CiAgICA8dGV4dCB4PSI3NTUiIHk9IjE2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+T3BlblBpcGVsaW5lIMK3IFRlcnJhZm9ybSBza2VsZXRvbjwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc1NSIgeT0iMTgzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEwIiBmb250LXN0eWxlPSJpdGFsaWMiPkdhdGUgUzM6IGFyY2hpdGVjdHVyZSBsb2NrZWQ8L3RleHQ+CgogICAgPCEtLSBSb3cgMjogQnVpbGQgLS0+CiAgICA8cmVjdCB4PSI0MCIgeT0iMjIwIiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMjJEM0VFIiByeD0iNiIvPgogICAgPHRleHQgeD0iMTc1IiB5PSIyNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNBNUYzRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlN0ZXAgNCDigJQgVHJhbnNsYXRlPC90ZXh0PgogICAgPHRleHQgeD0iMTc1IiB5PSIyNjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPkF1dG8tdHJhbnNsYXRlIEhJR0ggwrcgcmV2aWV3IE1FRElVTTwvdGV4dD4KICAgIDx0ZXh0IHg9IjE3NSIgeT0iMjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5IYW5kLXRyYW5zbGF0ZSBMT1cgwrcgc3ludGF4IHZhbGlkYXRlPC90ZXh0PgogICAgPHRleHQgeD0iMTc1IiB5PSIzMDMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtc3R5bGU9Iml0YWxpYyI+R2F0ZSBTNDogdHJhbnNsYXRpb24gY29tcGxldGU8L3RleHQ+CgogICAgPHJlY3QgeD0iMzMwIiB5PSIyMjAiIHdpZHRoPSIyNzAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNERTM1MEIiIHN0cm9rZS13aWR0aD0iMiIgcng9IjYiLz4KICAgIDx0ZXh0IHg9IjQ2NSIgeT0iMjQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkVDQUNBIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5TdGVwIDUg4oCUIE1pZ3JhdGUgRGFzaCAmYW1wOyBBbGVydHM8L3RleHQ+CiAgICA8dGV4dCB4PSI0NjUiIHk9IjI2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+V2F2ZSAwLzEvMyDCtyBkdWFsLWFsZXJ0IDHigJMyIHdrczwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ2NSIgeT0iMjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5ISUdIIFJJU0sg4oCUIHNlcXVlbmNlZCBjdXRvdmVyPC90ZXh0PgogICAgPHRleHQgeD0iNDY1IiB5PSIzMDMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtc3R5bGU9Iml0YWxpYyI+R2F0ZSBTNTogZHVhbC1hbGVydCDCsTEwJSB2b2x1bWU8L3RleHQ+CgogICAgPHJlY3QgeD0iNjIwIiB5PSIyMjAiIHdpZHRoPSIyNzAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMyMkQzRUUiIHJ4PSI2Ii8+CiAgICA8dGV4dCB4PSI3NTUiIHk9IjI0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+U3RlcCA2IOKAlCBTeW50aCDCtyBTTE8gwrcgV29ya2xvYWQ8L3RleHQ+CiAgICA8dGV4dCB4PSI3NTUiIHk9IjI2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+V2F2ZSAyLzQgwrcgU0xPIDctZGF5IGRlbHRhPC90ZXh0PgogICAgPHRleHQgeD0iNzU1IiB5PSIyODAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPlNjcmlwdGVkIGJyb3dzZXJzIG1hbnVhbDwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc1NSIgeT0iMzAzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEwIiBmb250LXN0eWxlPSJpdGFsaWMiPkdhdGUgUzY6IHN5bnRoICsgU0xPIG1pZ3JhdGVkPC90ZXh0PgoKICAgIDwhLS0gUm93IDM6IFJ1biAtLT4KICAgIDxyZWN0IHg9IjQwIiB5PSIzNDAiIHdpZHRoPSIyNzAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNGRkI4MDAiIHJ4PSI2Ii8+CiAgICA8dGV4dCB4PSIxNzUiIHk9IjM2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZFRjNDNyIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+U3RlcCA3IOKAlCBMb2dzIMK3IFRhZ3MgwrcgRHJvcHM8L3RleHQ+CiAgICA8dGV4dCB4PSIxNzUiIHk9IjM4NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+V2F2ZSA1IMK3IE9wZW5QaXBlbGluZSBydWxlczwvdGV4dD4KICAgIDx0ZXh0IHg9IjE3NSIgeT0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5SZWNvbmZpZ3VyZSBsb2cgZm9yd2FyZGVyczwvdGV4dD4KICAgIDx0ZXh0IHg9IjE3NSIgeT0iNDIzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEwIiBmb250LXN0eWxlPSJpdGFsaWMiPkdhdGUgUzc6IHZvbHVtZSBwYXJpdHkgKGRyb3BzIGV4Y2x1ZGVkKTwvdGV4dD4KCiAgICA8cmVjdCB4PSIzMzAiIHk9IjM0MCIgd2lkdGg9IjI3MCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzczQkUyOCIgcng9IjYiLz4KICAgIDx0ZXh0IHg9IjQ2NSIgeT0iMzY1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRDlGOTlEIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5TdGVwIDgg4oCUIFZhbGlkYXRlPC90ZXh0PgogICAgPHRleHQgeD0iNDY1IiB5PSIzODUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPlRpZXIgMSBzeW50YXggwrcgVGllciAyIHRlbmFudDwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ2NSIgeT0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5UaWVyIDMgYmVoYXZpb3JhbCDCtyBkaWZmIMK3IHJlcG9ydDwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ2NSIgeT0iNDIzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEwIiBmb250LXN0eWxlPSJpdGFsaWMiPkdhdGUgUzg6IGN1dG92ZXIgcmVhZHk8L3RleHQ+CgogICAgPHJlY3QgeD0iNjIwIiB5PSIzNDAiIHdpZHRoPSIyNzAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiM3M0JFMjgiIHJ4PSI2Ii8+CiAgICA8dGV4dCB4PSI3NTUiIHk9IjM2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Q5Rjk5RCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+U3RlcCA5IOKAlCBDdXRvdmVyICZhbXA7IERlY29tbWlzc2lvbjwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc1NSIgeT0iMzg1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5TZXF1ZW5jZWQgY3V0b3ZlciDCtyByb2xsYmFjayByZWFkeTwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc1NSIgeT0iNDAwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5IYWx0IE5SIMK3IGFyY2hpdmUgwrcgc2lnbi1vZmY8L3RleHQ+CiAgICA8dGV4dCB4PSI3NTUiIHk9IjQyMyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj5HYXRlIFM5OiBtaWdyYXRpb24gY29tcGxldGU8L3RleHQ+CiAgPC9nPgoKICA8IS0tIEFycm93cyAtLT4KICA8ZyBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSI+CiAgICA8bGluZSB4MT0iMzEwIiB5MT0iMTUwIiB4Mj0iMzMwIiB5Mj0iMTUwIiBtYXJrZXItZW5kPSJ1cmwoI25yMmFycikiLz4KICAgIDxsaW5lIHgxPSI2MDAiIHkxPSIxNTAiIHgyPSI2MjAiIHkyPSIxNTAiIG1hcmtlci1lbmQ9InVybCgjbnIyYXJyKSIvPgogICAgPGxpbmUgeDE9IjMxMCIgeTE9IjI3MCIgeDI9IjMzMCIgeTI9IjI3MCIgbWFya2VyLWVuZD0idXJsKCNucjJhcnIpIi8+CiAgICA8bGluZSB4MT0iNjAwIiB5MT0iMjcwIiB4Mj0iNjIwIiB5Mj0iMjcwIiBtYXJrZXItZW5kPSJ1cmwoI25yMmFycikiLz4KICAgIDxsaW5lIHgxPSIzMTAiIHkxPSIzOTAiIHgyPSIzMzAiIHkyPSIzOTAiIG1hcmtlci1lbmQ9InVybCgjbnIyYXJyKSIvPgogICAgPGxpbmUgeDE9IjYwMCIgeTE9IjM5MCIgeDI9IjYyMCIgeTI9IjM5MCIgbWFya2VyLWVuZD0idXJsKCNucjJhcnIpIi8+CiAgICA8IS0tIHJvdyB3cmFwcyAtLT4KICAgIDxwYXRoIGQ9Ik0gNzU1IDIwMCBRIDgwMCAyMTAgODAwIDIyMCIgLz4KICAgIDxsaW5lIHgxPSI3NTUiIHkxPSIyMDAiIHgyPSIxNzUiIHkyPSIyMjAiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLWRhc2hhcnJheT0iMywyIiBtYXJrZXItZW5kPSJ1cmwoI25yMmFycikiLz4KICAgIDxsaW5lIHgxPSI3NTUiIHkxPSIzMjAiIHgyPSIxNzUiIHkyPSIzNDAiIHN0cm9rZT0iIzQ3NTU2OSIgc3Ryb2tlLWRhc2hhcnJheT0iMywyIiBtYXJrZXItZW5kPSJ1cmwoI25yMmFycikiLz4KICA8L2c+CgogIDx0ZXh0IHg9IjQ2NSIgeT0iNDc4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5FYWNoIHN0ZXAgZ2F0ZXMgdGhlIG5leHQuIFNraXBwaW5nIGEgZ2F0ZSBpcyB0aGUgbW9zdCBjb21tb24gZmFpbHVyZSBtb2RlLjwvdGV4dD4KPC9zdmc+Cg==" alt="NR2DT 9-Step Framework" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5OUjJEVCDigJQgOS1TdGVwIE1pZ3JhdGlvbiBGcmFtZXdvcms8L3RleHQ+CiAgPHRleHQgeD0iNDY1IiB5PSI2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMyI+RWFjaCBzdGVwIGhhcyBleHBsaWNpdCBvdXRwdXRzLCBhIGdhdGUsIGFuZCBhIGhhbmQtb2ZmIHRvIHRoZSBuZXh0PC90ZXh0PgoKICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9Im5yMmFyciIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSIxMCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjYiIG1hcmtlckhlaWdodD0iNiIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPgogICAgICA8cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM3M0JFMjgiLz4KICAgIDwvbWFya2VyPgogIDwvZGVmcz4KCiAgPCEtLSA5IHN0ZXAgYm94ZXMgaW4gYSAzeDMgZ3JpZCAtLT4KICA8ZyBmb250LXNpemU9IjExIj4KICAgIDwhLS0gUm93IDE6IFBsYW4gLS0+CiAgICA8cmVjdCB4PSI0MCIgeT0iMTAwIiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iNiIvPgogICAgPHRleHQgeD0iMTc1IiB5PSIxMjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlN0ZXAgMSDigJQgRGlzY292ZXI8L3RleHQ+CiAgICA8dGV4dCB4PSIxNzUiIHk9IjE0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+SW52ZW50b3J5IMK3IGNsYXNzaWZpZWQgTlJRTCBsaXN0PC90ZXh0PgogICAgPHRleHQgeD0iMTc1IiB5PSIxNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPkVmZm9ydCBlc3RpbWF0ZSDCtyBnYXAgYW5hbHlzaXM8L3RleHQ+CiAgICA8dGV4dCB4PSIxNzUiIHk9IjE4MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj5HYXRlIFMxOiBkaXNjb3ZlcnkgY29tcGxldGU8L3RleHQ+CgogICAgPHJlY3QgeD0iMzMwIiB5PSIxMDAiIHdpZHRoPSIyNzAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMxNDk2RkYiIHJ4PSI2Ii8+CiAgICA8dGV4dCB4PSI0NjUiIHk9IjEyNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+U3RlcCAyIOKAlCBTdHJhdGVnaXplPC90ZXh0PgogICAgPHRleHQgeD0iNDY1IiB5PSIxNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPldhdmUgcGxhbiDCtyBzY29wZSBkZWNpc2lvbnM8L3RleHQ+CiAgICA8dGV4dCB4PSI0NjUiIHk9IjE2MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+R2F0ZSBkZWZpbml0aW9ucyDCtyBzaWduLW9mZjwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ2NSIgeT0iMTgzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEwIiBmb250LXN0eWxlPSJpdGFsaWMiPkdhdGUgUzI6IHN0cmF0ZWd5IGFwcHJvdmVkPC90ZXh0PgoKICAgIDxyZWN0IHg9IjYyMCIgeT0iMTAwIiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjQTc4QkZBIiByeD0iNiIvPgogICAgPHRleHQgeD0iNzU1IiB5PSIxMjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEREQ2RkUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlN0ZXAgMyDigJQgRGVzaWduPC90ZXh0PgogICAgPHRleHQgeD0iNzU1IiB5PSIxNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPkJ1Y2tldHMgwrcgaG9zdCBncm91cHMgwrcgSUFNPC90ZXh0PgogICAgPHRleHQgeD0iNzU1IiB5PSIxNjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPk9wZW5QaXBlbGluZSDCtyBUZXJyYWZvcm0gc2tlbGV0b248L3RleHQ+CiAgICA8dGV4dCB4PSI3NTUiIHk9IjE4MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj5HYXRlIFMzOiBhcmNoaXRlY3R1cmUgbG9ja2VkPC90ZXh0PgoKICAgIDwhLS0gUm93IDI6IEJ1aWxkIC0tPgogICAgPHJlY3QgeD0iNDAiIHk9IjIyMCIgd2lkdGg9IjI3MCIgaGVpZ2h0PSIxMDAiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzIyRDNFRSIgcng9IjYiLz4KICAgIDx0ZXh0IHg9IjE3NSIgeT0iMjQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQTVGM0ZDIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5TdGVwIDQg4oCUIFRyYW5zbGF0ZTwvdGV4dD4KICAgIDx0ZXh0IHg9IjE3NSIgeT0iMjY1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5UcmFuc2xhdGUgcXVlcnkgYnkgcXVlcnkgwrcgY29tcGFyZTwvdGV4dD4KICAgIDx0ZXh0IHg9IjE3NSIgeT0iMjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5SZWRlc2lnbiBnYXBzIMK3IHN5bnRheCB2YWxpZGF0ZTwvdGV4dD4KICAgIDx0ZXh0IHg9IjE3NSIgeT0iMzAzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEwIiBmb250LXN0eWxlPSJpdGFsaWMiPkdhdGUgUzQ6IHRyYW5zbGF0aW9uIGNvbXBsZXRlPC90ZXh0PgoKICAgIDxyZWN0IHg9IjMzMCIgeT0iMjIwIiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjREUzNTBCIiBzdHJva2Utd2lkdGg9IjIiIHJ4PSI2Ii8+CiAgICA8dGV4dCB4PSI0NjUiIHk9IjI0NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZFQ0FDQSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+U3RlcCA1IOKAlCBNaWdyYXRlIERhc2ggJmFtcDsgQWxlcnRzPC90ZXh0PgogICAgPHRleHQgeD0iNDY1IiB5PSIyNjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPldhdmUgMC8xLzMgwrcgZHVhbC1hbGVydCAx4oCTMiB3a3M8L3RleHQ+CiAgICA8dGV4dCB4PSI0NjUiIHk9IjI4MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+SElHSCBSSVNLIOKAlCBzZXF1ZW5jZWQgY3V0b3ZlcjwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ2NSIgeT0iMzAzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEwIiBmb250LXN0eWxlPSJpdGFsaWMiPkdhdGUgUzU6IGR1YWwtYWxlcnQgwrExMCUgdm9sdW1lPC90ZXh0PgoKICAgIDxyZWN0IHg9IjYyMCIgeT0iMjIwIiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMjJEM0VFIiByeD0iNiIvPgogICAgPHRleHQgeD0iNzU1IiB5PSIyNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNBNUYzRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlN0ZXAgNiDigJQgU3ludGggwrcgU0xPIMK3IFdvcmtsb2FkPC90ZXh0PgogICAgPHRleHQgeD0iNzU1IiB5PSIyNjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPldhdmUgMi80IMK3IFNMTyA3LWRheSBkZWx0YTwvdGV4dD4KICAgIDx0ZXh0IHg9Ijc1NSIgeT0iMjgwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5TY3JpcHRlZCBicm93c2VycyBtYW51YWw8L3RleHQ+CiAgICA8dGV4dCB4PSI3NTUiIHk9IjMwMyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj5HYXRlIFM2OiBzeW50aCArIFNMTyBtaWdyYXRlZDwvdGV4dD4KCiAgICA8IS0tIFJvdyAzOiBSdW4gLS0+CiAgICA8cmVjdCB4PSI0MCIgeT0iMzQwIiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjRkZCODAwIiByeD0iNiIvPgogICAgPHRleHQgeD0iMTc1IiB5PSIzNjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRUYzQzciIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlN0ZXAgNyDigJQgTG9ncyDCtyBUYWdzIMK3IERyb3BzPC90ZXh0PgogICAgPHRleHQgeD0iMTc1IiB5PSIzODUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPldhdmUgNSDCtyBPcGVuUGlwZWxpbmUgcnVsZXM8L3RleHQ+CiAgICA8dGV4dCB4PSIxNzUiIHk9IjQwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+UmVjb25maWd1cmUgbG9nIGZvcndhcmRlcnM8L3RleHQ+CiAgICA8dGV4dCB4PSIxNzUiIHk9IjQyMyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj5HYXRlIFM3OiB2b2x1bWUgcGFyaXR5IChkcm9wcyBleGNsdWRlZCk8L3RleHQ+CgogICAgPHJlY3QgeD0iMzMwIiB5PSIzNDAiIHdpZHRoPSIyNzAiIGhlaWdodD0iMTAwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiM3M0JFMjgiIHJ4PSI2Ii8+CiAgICA8dGV4dCB4PSI0NjUiIHk9IjM2NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Q5Rjk5RCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+U3RlcCA4IOKAlCBWYWxpZGF0ZTwvdGV4dD4KICAgIDx0ZXh0IHg9IjQ2NSIgeT0iMzg1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5UaWVyIDEgc3ludGF4IMK3IFRpZXIgMiB0ZW5hbnQ8L3RleHQ+CiAgICA8dGV4dCB4PSI0NjUiIHk9IjQwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+VGllciAzIGJlaGF2aW9yYWwgwrcgZGlmZiDCtyByZXBvcnQ8L3RleHQ+CiAgICA8dGV4dCB4PSI0NjUiIHk9IjQyMyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj5HYXRlIFM4OiBjdXRvdmVyIHJlYWR5PC90ZXh0PgoKICAgIDxyZWN0IHg9IjYyMCIgeT0iMzQwIiB3aWR0aD0iMjcwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjNzNCRTI4IiByeD0iNiIvPgogICAgPHRleHQgeD0iNzU1IiB5PSIzNjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEOUY5OUQiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlN0ZXAgOSDigJQgQ3V0b3ZlciAmYW1wOyBEZWNvbW1pc3Npb248L3RleHQ+CiAgICA8dGV4dCB4PSI3NTUiIHk9IjM4NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+U2VxdWVuY2VkIGN1dG92ZXIgwrcgcm9sbGJhY2sgcmVhZHk8L3RleHQ+CiAgICA8dGV4dCB4PSI3NTUiIHk9IjQwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+SGFsdCBOUiDCtyBhcmNoaXZlIMK3IHNpZ24tb2ZmPC90ZXh0PgogICAgPHRleHQgeD0iNzU1IiB5PSI0MjMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtc3R5bGU9Iml0YWxpYyI+R2F0ZSBTOTogbWlncmF0aW9uIGNvbXBsZXRlPC90ZXh0PgogIDwvZz4KCiAgPCEtLSBBcnJvd3MgLS0+CiAgPGcgc3Ryb2tlPSIjNzNCRTI4IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPGxpbmUgeDE9IjMxMCIgeTE9IjE1MCIgeDI9IjMzMCIgeTI9IjE1MCIgbWFya2VyLWVuZD0idXJsKCNucjJhcnIpIi8+CiAgICA8bGluZSB4MT0iNjAwIiB5MT0iMTUwIiB4Mj0iNjIwIiB5Mj0iMTUwIiBtYXJrZXItZW5kPSJ1cmwoI25yMmFycikiLz4KICAgIDxsaW5lIHgxPSIzMTAiIHkxPSIyNzAiIHgyPSIzMzAiIHkyPSIyNzAiIG1hcmtlci1lbmQ9InVybCgjbnIyYXJyKSIvPgogICAgPGxpbmUgeDE9IjYwMCIgeTE9IjI3MCIgeDI9IjYyMCIgeTI9IjI3MCIgbWFya2VyLWVuZD0idXJsKCNucjJhcnIpIi8+CiAgICA8bGluZSB4MT0iMzEwIiB5MT0iMzkwIiB4Mj0iMzMwIiB5Mj0iMzkwIiBtYXJrZXItZW5kPSJ1cmwoI25yMmFycikiLz4KICAgIDxsaW5lIHgxPSI2MDAiIHkxPSIzOTAiIHgyPSI2MjAiIHkyPSIzOTAiIG1hcmtlci1lbmQ9InVybCgjbnIyYXJyKSIvPgogICAgPCEtLSByb3cgd3JhcHMgLS0+CiAgICA8cGF0aCBkPSJNIDc1NSAyMDAgUSA4MDAgMjEwIDgwMCAyMjAiIC8+CiAgICA8bGluZSB4MT0iNzU1IiB5MT0iMjAwIiB4Mj0iMTc1IiB5Mj0iMjIwIiBzdHJva2U9IiM0NzU1NjkiIHN0cm9rZS1kYXNoYXJyYXk9IjMsMiIgbWFya2VyLWVuZD0idXJsKCNucjJhcnIpIi8+CiAgICA8bGluZSB4MT0iNzU1IiB5MT0iMzIwIiB4Mj0iMTc1IiB5Mj0iMzQwIiBzdHJva2U9IiM0NzU1NjkiIHN0cm9rZS1kYXNoYXJyYXk9IjMsMiIgbWFya2VyLWVuZD0idXJsKCNucjJhcnIpIi8+CiAgPC9nPgoKICA8dGV4dCB4PSI0NjUiIHk9IjQ3OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+RWFjaCBzdGVwIGdhdGVzIHRoZSBuZXh0LiBTa2lwcGluZyBhIGdhdGUgaXMgdGhlIG1vc3QgY29tbW9uIGZhaWx1cmUgbW9kZS48L3RleHQ+Cjwvc3ZnPgo=" alt="NR2DT 9-Step Framework" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Step | Output |
 |------|--------|
-| 1 Discover | Inventory + translation report |
+| 1 Discover | Inventory + classified query list |
 | 2 Strategize | Wave plan + gates |
 | 3 Design | Buckets + IAM + OpenPipeline |
 | 4 Translate | All NRQL → DQL |
@@ -259,163 +258,115 @@ For environments where SVG doesn't render
 <h2>2. Prerequisites &amp; Access</h2>
 <h3>NR API key</h3>
 <p>A New Relic <strong>User key</strong> (<code>NRAK-…</code>) belonging to a user who has read access to the account's dashboards, alerts, NRQL data, synthetics, SLOs, workloads and logs. User keys carry no per-capability scopes — the key acts with its user's access: <em>&quot;The user key allows you to make queries for any accounts you've been granted access to&quot;</em>.</p>
-<pre><code class="language-bash">export NEW_RELIC_API_KEY=&quot;NRAK-...&quot;
-export NEW_RELIC_ACCOUNT_ID=&quot;&lt;numeric&gt;&quot;
-export NEW_RELIC_REGION=&quot;US&quot;  # or EU
-</code></pre>
-<p>The tool reads exactly these names. <code>NR_API_KEY</code>, <code>NR_ACCOUNT_ID</code> and <code>NR_REGION</code> are not read, and every run then stops with <code>Configuration error</code>.</p>
 <h3>DT platform token</h3>
-<p>The tool validates <strong>all four</strong> variables at startup — the two <code>NEW_RELIC_*</code> values above and the two Dynatrace values below — on every <code>migrate</code> run, including the <code>--export-only</code> inventory in §3, and on <code>preflight</code> and <code>audit</code>. Set the Dynatrace values before the first run even though only §5 and Steps 5–8 actually connect to the tenant:</p>
-<pre><code class="language-bash">export DYNATRACE_API_TOKEN=&quot;dt0s16.XXXXX...&quot;  # Platform Token
-export DYNATRACE_ENVIRONMENT_URL=&quot;https://&lt;env-id&gt;.live.dynatrace.com&quot;
-</code></pre>
-<p><code>dt0s16</code> is the Platform Token prefix (<em>&quot;Platform token enabling programmatic access to Dynatrace platform services&quot;</em>); <code>dt0c01</code> is a classic access token.</p>
-<p>Store these in <code>.env</code> rather than the shell for long-running work. Verify with:</p>
-<pre><code class="language-bash">python3 migrate.py preflight
-</code></pre>
-<p><code>preflight</code> probes the tenant for Settings 2.0 / Document API / Automation API availability. Green here means Step 5+ will actually connect.</p>
-<h3>Tooling</h3>
-<p>Clone the migration framework:</p>
-<pre><code class="language-bash">git clone https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities
-cd NewRelic-to-Dynatrace-Migration-Utilities
-pip install -r requirements.txt
-cp .env.example .env  # populate NEW_RELIC_* and DYNATRACE_* vars
-</code></pre>
+<p>Discovery itself needs only New Relic access. Request the Dynatrace Platform Token now anyway (NR2DT-00 §2.1), because Step 4 validates DQL in the tenant and Steps 5–8 deploy to it. <code>dt0s16</code> is the Platform Token prefix (<em>&quot;Platform token enabling programmatic access to Dynatrace platform services&quot;</em>); <code>dt0c01</code> is a classic access token.</p>
+<p>Keep both credentials in a secret store or an untracked <code>.env</code> file, never in the migration repo.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/">New Relic API keys (New Relic docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/api-basics/api-authentication">Tokens and authentication (DT docs)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py">config/settings.py @ 78cbfce (tool repo, GitHub)</a>, read 10/05/2026.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/">New Relic API keys (New Relic docs)</a>, read 10/05/2026; <a href="https://docs.dynatrace.com/latest/reference/api-basics/api-authentication">Tokens and authentication (DT docs)</a>, read 12/23/2026.</sub></p>
 </blockquote>
 <p><a id="inventory"></a></p>
-<h2>3. Run the Inventory</h2>
-<p><strong>Command:</strong></p>
-<pre><code class="language-bash">python3 migrate.py migrate --export-only --output ./inventory
-</code></pre>
-<p>This runs the NerdGraph enumeration for the five default components — dashboards, alerts (exported as <code>alert_policies</code>), synthetics, SLOs and workloads — and writes one consolidated file, <code>inventory/exports/newrelic_export.json</code>. Add <code>--components dashboards,alerts,synthetics,slos,workloads,notification_channels</code> to include notification channels. At tool v3.0.0 (commit <code>78cbfce</code>) the export has no branch for drop rules, log-parsing rules or tag rules; count those in New Relic directly and record them by hand.</p>
-<p><strong>Check the output:</strong></p>
-<pre><code class="language-bash">ls -lh inventory/
-cat inventory/exports/newrelic_export.json | jq '{dashboards: (.dashboards|length), alert_policies: (.alert_policies|length), synthetic_monitors: (.synthetic_monitors|length), slos: (.slos|length), workloads: (.workloads|length)}'
-</code></pre>
-<p><strong>Expected counts to capture</strong> (your numbers, for the wave plan in Step 2):</p>
-<ul>
-<li>Dashboards (and total widget count across all pages)</li>
-<li>Alert policies + NRQL conditions + APM conditions</li>
-<li>Synthetic monitors by type (Ping / Browser / API / Step)</li>
-<li>SLOs</li>
-<li>Workloads</li>
-<li>Notification channels by type</li>
-<li>Drop rules + log parsing rules + tag rules (not in the export — counted in New Relic by hand)</li>
-</ul>
-<h3>Extract NRQL for the translation pass</h3>
-<p><code>compile</code> and <code>batch</code> (Step 4) need a flat list of NRQL queries. The export JSON has the NRQL embedded inside dashboards, alert conditions, and SLO indicators — use the <code>extract-nrql</code> subcommand to pull them into a file:</p>
-<pre><code class="language-bash"># Plain text (one NRQL per line — feeds `compile --file`):
-python3 migrate.py extract-nrql \
-    --input ./inventory \
-    --output ./inventory/all-nrql.txt
-
-# Or CSV with an `nrql` column (feeds `batch --file`):
-python3 migrate.py extract-nrql \
-    --input ./inventory \
-    --output ./inventory/all-nrql.csv
-</code></pre>
-<p>The subcommand walks dashboards, alert conditions, and SLO indicators; dedupes; writes either format depending on the output extension (override with <code>--format txt|csv</code>). Capture the query count from the success line — that's the denominator for Step 4's confidence distribution.</p>
-<details><summary><b>Fallback for older tool versions</b> (without <code>extract-nrql</code>)</summary>
-<p>If your <code>NewRelic-to-Dynatrace-Migration-Utilities</code> checkout predates 2026-04-20, the <code>extract-nrql</code> subcommand isn't available. Run this <code>jq</code> one-liner instead (same logic, manual):</p>
-<pre><code class="language-bash">jq -r '
-  (.dashboards[]?.pages[]?.widgets[]?.rawConfiguration?.nrqlQueries[]?.query // empty),
-  (.alert_policies[]?.conditions[]? | .. | .query? // empty | select(type==&quot;string&quot;)),
-  (.slos[]? | (.indicator?.from // empty), (.indicator?.where // empty))
-' inventory/exports/newrelic_export.json \
-  | sed '/^$/d' \
-  | sort -u &gt; inventory/all-nrql.txt
-</code></pre>
-<p>Upgrade to a current tool version (<code>git pull origin main</code> in your <code>NewRelic-to-Dynatrace-Migration-Utilities</code> clone) when convenient; then switch to the subcommand.</p>
-</details>
-<p><a id="translate"></a></p>
-<h2>4. Translate the NRQL Surface</h2>
-<p>Every dashboard widget, alert condition, and SLO indicator contains a NRQL query that must compile to DQL. Run the compiler now to size the translation effort.</p>
-<p><strong>Command</strong> (uses the <code>inventory/all-nrql.txt</code> or <code>inventory/all-nrql.csv</code> produced by <code>extract-nrql</code> in §3):</p>
-<pre><code class="language-bash"># (a) compile — writes translated DQL, one per input query
-python3 migrate.py compile --file inventory/all-nrql.txt --output nrql-translated.dql
-
-# (b) batch — writes a CSV with nrql / dql / confidence / warnings columns.
-#     Feed the .csv you created in §3 directly (or convert a .txt with awk):
-python3 migrate.py batch --file inventory/all-nrql.csv --output nrql-conversion-report.csv
-</code></pre>
-<p>(If you extracted to <code>.txt</code> in §3 instead of <code>.csv</code>, convert with: <code>awk 'BEGIN{print &quot;nrql&quot;} {print &quot;\&quot;&quot; $0 &quot;\&quot;&quot;}' inventory/all-nrql.txt &gt; inventory/all-nrql.csv</code>)</p>
-<p><strong>Which artifact matters for the S1 gate?</strong> The CSV from <code>batch</code> — it has the confidence distribution you need to compare against the table below.</p>
-<p><strong>Output:</strong></p>
-<ul>
-<li><code>compile --output &lt;file&gt;</code> writes a plain DQL file (one translated query per input).</li>
-<li><code>batch --output &lt;file.csv&gt;</code> writes a CSV with one row per query and exactly four columns: <code>nrql</code>, <code>dql</code>, <code>confidence</code> (HIGH/MEDIUM/LOW, or <code>FAILED</code> when the query did not compile), <code>warnings</code>. <strong>This is the artifact to review for the Step 1 gate.</strong></li>
-</ul>
-<p><strong>Expected confidence distribution:</strong> in community practice, most queries translate at HIGH confidence and a small share at LOW. The shares below are an illustration, not a benchmark; measure your own distribution from the <code>batch</code> CSV.</p>
+<h2>3. Build the Inventory</h2>
+<p>List every object of each class in the New Relic UI, or query NerdGraph (New Relic's GraphQL API) with the User key from §2. Save the definitions, not only the names: the JSON of each dashboard, the settings of each alert condition, the script of each scripted monitor.</p>
+<p><strong>What to record per class</strong> (your numbers, for the wave plan in Step 2):</p>
 <table>
 <thead>
 <tr>
-<th>Confidence</th>
-<th>Typical share</th>
+<th>Class</th>
+<th>Count</th>
+<th>Save with it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboards</td>
+<td>Dashboards, pages and widgets</td>
+<td>Dashboard JSON, owner</td>
+</tr>
+<tr>
+<td>Alerts</td>
+<td>Policies, NRQL conditions, APM conditions</td>
+<td>Query, threshold, window, linked channels</td>
+</tr>
+<tr>
+<td>Synthetics</td>
+<td>Monitors by type (Ping / Browser / API / Step)</td>
+<td>URL, locations, frequency, script, credentials used</td>
+</tr>
+<tr>
+<td>SLOs</td>
+<td>SLOs</td>
+<td>Indicator query, target, window</td>
+</tr>
+<tr>
+<td>Workloads</td>
+<td>Workloads</td>
+<td>Entity rules and owning team</td>
+</tr>
+<tr>
+<td>Notification channels</td>
+<td>Channels by type</td>
+<td>Destination, and which policies use it (not the secret)</td>
+</tr>
+<tr>
+<td>Log rules</td>
+<td>Drop rules, parsing rules, tag rules</td>
+<td>The NRQL filter or Grok pattern</td>
+</tr>
+</tbody>
+</table>
+<p>Record a zero for a class the account does not use, so that an empty class and a forgotten one look different.</p>
+<h3>Extract NRQL for the translation pass</h3>
+<p>Step 4 needs a flat list of NRQL queries. If you saved dashboards and alert conditions as JSON files, this <code>jq</code> command collects every <code>query</code> string at any depth, with the file it came from:</p>
+<pre><code class="language-bash">{ echo '&quot;source&quot;,&quot;nrql&quot;'
+  jq -r '(.. | objects | .query? | strings) as $q
+         | [input_filename, ($q | gsub(&quot;\\s+&quot;; &quot; &quot;))] | @csv' \
+    inventory/dashboards/*.json inventory/alerts/*.json | sort -u
+} &gt; nrql-inventory.csv
+</code></pre>
+<p>It puts each query on one line and drops duplicates within a file. Open a sample of dashboards and compare their widgets with the CSV: a query stored under another key is not collected. Add the SLO indicator queries and the drop-rule filters by hand.</p>
+<p>Capture the query count (<code>tail -n +2 nrql-inventory.csv | wc -l</code>). That is the denominator for Step 4.</p>
+<p><a id="translate"></a></p>
+<h2>4. Classify the NRQL Surface</h2>
+<p>Every dashboard widget, alert condition, and SLO indicator contains a NRQL query that must become DQL. Classify the queries now, before translating them, to size the effort. Add a <code>class</code> column to <code>nrql-inventory.csv</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>The query contains</th>
 <th>Action in Step 4</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>HIGH</td>
-<td>70–80%</td>
-<td>Auto-translate; sample-validate during dual-run</td>
+<td><strong>direct</strong></td>
+<td>Only <code>count</code>, <code>sum</code>, <code>average</code>, <code>min</code>, <code>max</code>, <code>percentile</code>, simple <code>WHERE</code> and <code>FACET</code>, on a source with a known Dynatrace equivalent</td>
+<td>Translate; validate a sample during dual-run</td>
 </tr>
 <tr>
-<td>MEDIUM</td>
-<td>15–25%</td>
-<td>100% review during dual-run</td>
+<td><strong>review</strong></td>
+<td><code>COMPARE WITH</code>, <code>SLIDE BY</code>, subqueries, <code>FACET CASES</code>, <code>rate()</code>, <code>percentage()</code>, custom event types with a known destination</td>
+<td>Translate, then check each one</td>
 </tr>
 <tr>
-<td>LOW</td>
-<td>0–10%</td>
-<td>Hand-translate or reformulate</td>
+<td><strong>redesign</strong></td>
+<td><code>apdex()</code>, <code>funnel()</code>, custom event types with no destination yet, queries nobody can explain</td>
+<td>Reformulate, or defer with a reason</td>
 </tr>
 </tbody>
 </table>
-<p>If LOW is &gt; 15%, surface this to stakeholders early — it's the dominant cost driver.</p>
-<p><strong>Deep-dive reference:</strong> NRLC-02 explains the compiler architecture, the 292 patterns, and how confidence is scored.</p>
+<p>A query that fits two rows takes the later one. Queries often share one shape and differ only in the application name, so group them by shape and classify the group once.</p>
+<p>If the <em>redesign</em> class is a large part of the list, surface this to stakeholders early — it's the dominant cost driver.</p>
+<p><strong>Deep-dive reference:</strong> <strong>NRLC-02</strong> covers translating NRQL by hand and what to check for each construct.</p>
 <p><a id="estimate"></a></p>
-<h2>5. Generate the Effort Estimate</h2>
-<h3>5a. Run the report generator (connects to DT, imports nothing)</h3>
-<pre><code class="language-bash">python3 migrate.py migrate --dry-run --report --output ./discovery-run
-</code></pre>
-<blockquote>
-<p><strong><code>--dry-run</code> is what keeps this a preview.</strong> Without it, <code>migrate</code> exports, transforms <strong>and imports</strong> the default components (dashboards, alerts, synthetics, SLOs, workloads) into the tenant during Discovery — <code>--report</code> runs after the import, it does not replace it.</p>
-</blockquote>
-<p><code>--output</code> is a <strong>directory</strong>, and <code>--input</code> is not read on this path. The report lands in <code>./discovery-run/reports/conversion-report.json</code> and <code>.html</code>: an NRQL→DQL conversion report (confidence summary plus per-query detail) built from the run's transform warnings. It is an input to <code>effort-estimate.md</code>, not the estimate itself.</p>
-<blockquote>
-<p><strong>Requires DT credentials</strong> — <code>DYNATRACE_API_TOKEN</code> and <code>DYNATRACE_ENVIRONMENT_URL</code> from §2. Unset, the command stops with <code>Configuration error</code>; set but wrong, it stops with &quot;Failed to connect to Dynatrace&quot;.</p>
-</blockquote>
-<blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py">migrate.py @ 78cbfce (tool repo, GitHub)</a>, read 10/05/2026.</sub></p>
-</blockquote>
-<h3>5b. Offline fallback (no DT connection required)</h3>
-<p>If your Step 1 run happens before DT access is provisioned — typical for the first discovery sprint — derive the estimate offline from the inventory + conversion CSV:</p>
-<pre><code class="language-bash">python3 - &lt;&lt; 'PY' &gt; effort-estimate.md
-import json, csv, pathlib
-
-inv = json.loads(pathlib.Path('inventory/exports/newrelic_export.json').read_text())
-rows = list(csv.DictReader(open('nrql-conversion-report.csv')))
-
-print('# NR→DT Migration — Discovery Artifact (Step 1)\n')
-print('## Inventory counts\n')
-for k in ('dashboards', 'alert_policies', 'synthetic_monitors', 'slos', 'workloads'):
-    print(f'- **{k}**: {len(inv.get(k, []))}')
-print('\n## Translation confidence distribution\n')
-conf = {}
-for r in rows: conf[r[&quot;confidence&quot;]] = conf.get(r[&quot;confidence&quot;], 0) + 1
-total = sum(conf.values())
-for k, v in sorted(conf.items()):
-    pct = 100 * v / total if total else 0
-    print(f'- **{k}**: {v} ({pct:.0f}%)')
-print(f'\n## Totals\n\n- NRQL queries: {total}')
-PY
-
-cat effort-estimate.md
-</code></pre>
-<p>5b writes <code>effort-estimate.md</code> directly; with 5a, summarize the report into <code>effort-estimate.md</code>. Either satisfies the S1 exit criterion. Use 5a when DT access is ready; use 5b during early discovery.</p>
+<h2>5. Write the Effort Estimate</h2>
+<p>Write <code>effort-estimate.md</code> from the two artifacts you now have. It needs no Dynatrace access. Include:</p>
+<ul>
+<li>The count per component class from §3</li>
+<li>The number of queries in each class from §4, and the number of distinct query shapes</li>
+<li>The effort band per component class from the table below</li>
+<li>The objects that must be rebuilt rather than translated: scripted browser monitors and APM conditions</li>
+<li>Assumptions, and who confirmed them</li>
+</ul>
 <p>Estimating heuristic per component class. Each cell is a count of objects of that class; the column heading gives the effort that count implies:</p>
 <table>
 <thead>
@@ -464,9 +415,9 @@ cat effort-estimate.md
 <p><strong>S1 — Discovery Complete</strong></p>
 <p>Pass criteria — all six must be true:</p>
 <ul>
-<li>[ ] <code>inventory/exports/newrelic_export.json</code> contains every component you exported, with no <code>✗ Failed to export</code> line in the run output (an empty array is acceptable when the NR account has none of that class); drop-, parsing- and tag-rule counts recorded by hand</li>
+<li>[ ] <code>inventory/</code> holds the definitions for every component class in scope, or a recorded zero where the NR account has none of that class</li>
 <li>[ ] Per-component counts captured and documented</li>
-<li>[ ] <code>nrql-conversion-report.csv</code> generated; LOW count &lt;= 15% of total</li>
+<li>[ ] <code>nrql-inventory.csv</code> complete; every query has a class, and the <em>redesign</em> share has been shared with stakeholders</li>
 <li>[ ] <code>effort-estimate.md</code> reviewed by lead</li>
 <li>[ ] <code>gap-analysis.md</code> reviewed; manual-work items have estimated owners</li>
 <li>[ ] <code>risk-register.md</code> written; each known risk has a proposed mitigation</li>
@@ -474,7 +425,7 @@ cat effort-estimate.md
 <p>If any check fails, do not proceed to Step 2. Fix the gap first.</p>
 <p><strong>Next step:</strong> <strong>NR2DT-02 — Strategize</strong> (wave planning, scope decisions, gate definitions for the rest of the migration).</p>
 <hr />
-<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources, including the open-source <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities">NewRelic-to-Dynatrace-Migration-Utilities</a>, <a href="https://github.com/timstewart-dynatrace/nrql-engine">nrql-engine</a>, and <a href="https://github.com/timstewart-dynatrace/nrql-translator">nrql-translator</a> projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a> and <a href="https://docs.newrelic.com">New Relic documentation</a>.</em></sub></p>
+<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>
 
 </main>
 <script>

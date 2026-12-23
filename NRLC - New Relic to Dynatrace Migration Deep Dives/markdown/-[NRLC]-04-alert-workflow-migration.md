@@ -1,12 +1,14 @@
 # NRLC-04: Alert & Workflow Migration
 
-> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/22/2026
+> **Series:** NRLC — New Relic to Dynatrace Migration Deep Dives | **Notebook:** 4 of 9 | **Created:** April 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
-Alerts are the highest-stakes migration artifact — they wake people up. This deep dive covers the structural mismatch between NR alert policies and Gen3 Dynatrace, where alert routing lives in **Workflows** (not the Gen2 Alerting Profile object). It covers how NRQL conditions become anomaly detectors, which conditions `migrate` converts and which you rebuild by hand, the notification mapping (Workflow tasks instead of standalone Notification Channels), and the dual-alert window pattern that protects on-call during cutover.
+Alerts are the highest-stakes migration artifact — they wake people up. This deep dive covers the structural mismatch between NR alert policies and Gen3 Dynatrace, where alert routing lives in **Workflows** (not the Gen2 Alerting Profile object). It covers how NRQL conditions become anomaly detectors, which conditions translate directly and which you redesign, the notification mapping (Workflow tasks instead of standalone Notification Channels), and the dual-alert window pattern that protects on-call during cutover.
 
-**Alert coverage of `migrate`:** the engine ships `baseline_alert_transformer` and `non_nrql_alert_transformer` as library modules, but `migrate.py migrate` does not call them. It exports only NRQL conditions and converts each, baseline conditions included, to a static-threshold detector. Re-create baseline conditions as adaptive detectors by hand, and rebuild infrastructure, APM and synthetic conditions and mute rules by hand. The engine also ships `maintenance_window_transformer` (mute rules + scheduled + recurring maintenance windows) and the transformers for **lookup-table WHERE-IN subqueries** (`lookup_table_transformer` → Resource Store JSONL + DQL `lookup` subquery) and **deployment markers / change events** (`change_tracking_transformer` → DT events API `CUSTOM_DEPLOYMENT` / `CUSTOM_CONFIGURATION`), and **Phase 18** `aiops_transformer` for NR AI Workflows / destinations / enrichments (with the NR↔DT "Workflow" name-collision callout); `migrate` does not call these either. See §7 of the [coverage matrix (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md) for the full alert-family row-set.
+**What needs a decision, not a translation:** a static NRQL condition becomes a static-threshold detector with the same numbers. Baseline conditions become adaptive detectors, which you tune again. APM, infrastructure and synthetic conditions often overlap with detection that Dynatrace already does, so check that first (§5). Mute rules become maintenance windows and workflow filters (§8). Secrets are always re-entered (§6).
+
+**Two terms to keep apart:** a New Relic *workflow* routes issues to destinations. A Dynatrace *Workflow* is an automation with a trigger and tasks, and sending a notification is one kind of task. They share a name but don't map one to one.
 
 ---
 
@@ -20,6 +22,7 @@ Alerts are the highest-stakes migration artifact — they wake people up. This d
 6. [Notification Channel Mapping](#channels)
 7. [Dual-Alert Window Pattern](#dual-alert)
 8. [Mute Rules & Maintenance Windows](#muting)
+9. [Runbook: Alert-Only Migration](#runbook-alerts)
 
 ---
 
@@ -29,13 +32,13 @@ Alerts are the highest-stakes migration artifact — they wake people up. This d
 |-------------|----------|
 | **Audience** | On-call leads, SRE, platform engineers wiring alert paths |
 | **Standalone** | This notebook is self-contained for alert + workflow migration. No required prerequisite reading. |
-| **Optional depth** | NRLC-02 (full NRQL→DQL compiler), NRLC-08 (validation), NRLC-09 (toolchain) |
+| **Optional depth** | NRLC-02 (translating NRQL by hand), NRLC-08 (validation), NRLC-09 (end-to-end runbook, configuration as code) |
 | **High-stakes warning** | Alert migration affects on-call. Plan a dual-alert window of 1–2 weeks before NR alerts are silenced. |
 
 <a id="translation-ctx"></a>
 ## Embedded Translation Context — Alert Condition Query Patterns
 
-Each NRQL alert condition contains a query that becomes a DQL Metric Event. The patterns below cover the vast majority of alert conditions — enough to migrate alerts without consulting the full NRLC-02 compiler reference.
+Each NRQL alert condition contains a query that becomes a DQL Metric Event. The patterns below cover the vast majority of alert conditions — enough to migrate alerts without consulting the full NRLC-02 translation guide.
 
 An anomaly detector evaluates these queries, so each one returns a timeseries at `interval:1m` and sets no `from:` (*"The query result must be of the type timeseries, either by using timeseries or makeTimeseries DQL commands"*; *"The query must have a time interval explicitly set to interval:1m"*; *"You can't set timeframes using from: and to: DQL operators with this configuration"*). A `fetch … | summarize` query returns one row and does not work as a detector query.
 
@@ -90,15 +93,15 @@ fetch spans
 // threshold: error_pct > 5
 ```
 
-### Translation Confidence for Alerts
+### What to Check per Condition Pattern
 
-| Condition pattern | Confidence | Notes |
-|------------------|-----------|-------|
-| Static threshold on count/avg/sum | HIGH | Direct |
-| Percentile threshold | HIGH | `percentile(field, N)` syntax |
-| Percentage threshold | HIGH | `100.0 * countIf(x) / count()` |
-| Baseline (NR adaptive) | MEDIUM → LOW | Prefer Dynatrace Intelligence adaptive baselines instead of porting |
-| APM condition (built-in error rate, etc.) | LOW | Manual: configure baseline |
+| Condition pattern | What to check after translating |
+|------------------|-------|
+| Static threshold on count/avg/sum | The threshold is in the unit the query returns |
+| Percentile threshold | `percentile(field, N)` with the field already converted to a plain number |
+| Percentage threshold | `100.0 * countIf(x) / count()` with the same denominator as NR |
+| Baseline (NR adaptive) | Don't port the numbers. Use an adaptive detector and tune it during the dual-alert window |
+| APM condition (built-in error rate, etc.) | Whether Dynatrace already detects this for the service (§5) before you build a detector |
 
 > <sub>**Sources:** [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api) — *"The query must have a time interval explicitly set to interval:1m"*. **Derived:** the three queries were run on a validation tenant on 11/30/2026 and each returned a 1-minute timeseries.</sub>
 
@@ -160,41 +163,37 @@ An NR Alert Policy + its Notification Channels maps to a Gen3 **Workflow** in Dy
 | Channel binding (channel.id list) | Workflow tasks (one task per delivery target) |
 | Channel-level filters | Filter step on the detected problem trigger |
 
-The `AlertTransformer` creates one Workflow per NR policy:
+Create one Workflow per NR policy:
 
 - **Trigger:** detected problem event with filter conditions matching the policy's intended scope (severity, affected entities by attribute, bucket scope)
 - **Tasks:** one per original notification channel (e.g., a policy with Email + Slack + PagerDuty becomes one Workflow with three tasks)
 - **Conditional branches:** for `PER_CONDITION` policies, separate trigger filters per condition; for `PER_POLICY` grouping, a single trigger covers all conditions
 
-Check each migrated Workflow's tasks before cutover; add any notification task the tool did not create.
+Before cutover, compare each Workflow with its NR policy: every channel needs a task.
 
 Delivery targets are deduplicated at the **task** level, not at a separate Notification-object level. Two Workflows that both send to the same Slack channel each name that channel in their own Slack *Send message* task (`dynatrace.slack:slack-send-message`); the bot token behind it lives once, in the Slack connection both tasks reference (§6).
 
 <a id="nrql-conditions"></a>
 ## 4. NRQL Condition → Metric Event
 
-Each NR NRQL condition becomes a DT Metric Event. The translation pipeline:
+Each NR NRQL condition becomes a DT Metric Event: a custom alert that uses the `builtin:davis.anomaly-detectors` schema. For each condition:
 
-```
-NR NRQL Condition
-      ↓
-  [Compile NRQL → DQL via nrql-engine]
-      ↓
-  [Map threshold + operator]
-      ↓
-  [Map duration (e.g., 5 minutes) → evaluation window]
-      ↓
-  Emit DT Metric Event
-```
+1. **Translate the NRQL to DQL** that returns a timeseries at `interval:1m` with no `from:` (see the embedded context above).
+2. **Run the query on its own** and compare the values with the NR condition's chart for the same hour.
+3. **Map the threshold and operator** (first table below).
+4. **Map the duration** to a sliding window and a number of violating samples (second table).
+5. **Set the event template:** name, description, `event.type`, and the entity the alert is about.
+6. **Set the actor** to a service user that can read the queried data: queries run on its behalf.
+7. **Create the detector** in the Anomaly Detection app, through the Settings API, or with Terraform (§9).
 
 **Threshold mapping:**
 
 | NR | DT |
 |----|----|
 | `thresholdType: STATIC` + `operator: ABOVE` | `analyzer.input`: `threshold` + `alertCondition: ABOVE` |
-| `thresholdType: BASELINE` | `migrate` emits a static-threshold detector, like every NRQL condition; re-create it by hand as a DT auto-adaptive baseline (recommended; configures Dynatrace Intelligence) |
-| `terms.priority: CRITICAL` | The detector's threshold, with event template `event.type: CUSTOM_ALERT` — the engine emits `CUSTOM_ALERT` for every migrated detector (`alert_transformer.py`, `main` branch, read 10/14/2026) |
-| `terms.priority: WARNING` | Used for the threshold **only when the condition has no CRITICAL term**; otherwise the warning term is not migrated. If the NR warning paged someone, add a second detector for it by hand with `CUSTOM_ALERT` and route it in the workflow. Do not give it an info event type to mark it as "lower severity": *"An info event never opens a problem on its own"*, so no problem-triggered workflow ever sees it |
+| `thresholdType: BASELINE` | An auto-adaptive or seasonal-baseline detector instead of a static threshold. NR states the threshold in standard deviations; `numberOfSignalFluctuations` (auto-adaptive) and `tolerance` (seasonal) are different scales, so start from their defaults and tune |
+| `terms.priority: CRITICAL` | The detector's threshold, with event template `event.type: CUSTOM_ALERT` |
+| `terms.priority: WARNING` | One detector holds one threshold. If the condition has only a WARNING term, use it as the threshold. If it has both and the NR warning paged someone, add a second detector for it with `CUSTOM_ALERT` and route it in the workflow. Do not give it an info event type to mark it as "lower severity": *"An info event never opens a problem on its own"*, so no problem-triggered workflow ever sees it |
 
 **Duration mapping:**
 
@@ -205,9 +204,9 @@ NR NRQL Condition
 | `for at least 5 minutes` | `slidingWindow: 5, violatingSamples: 5` |
 | 61–120 minutes (New Relic allows up to 120) | No 1:1 mapping: `slidingWindow` is *"A numerical value, maximum 60"*, in 1-minute samples. Redesign the condition by hand; a 61–120 sample window does not fit the detector |
 
-> <sub>**Sources:** [builtin:davis.anomaly-detectors schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-davis-anomaly-detectors), [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api) — *"slidingWindow: A numerical value, maximum 60"*, [Set thresholds for an alert condition (New Relic docs)](https://docs.newrelic.com/docs/alerts/create-alert/set-thresholds/set-thresholds-alert-condition/) — *"The same happens with the maximum time interval, where the amount is 120 minutes"*.</sub>
+> <sub>**Sources:** [builtin:davis.anomaly-detectors schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-davis-anomaly-detectors), [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api) — *"slidingWindow: A numerical value, maximum 60"*, [Set thresholds for an alert condition (New Relic docs)](https://docs.newrelic.com/docs/alerts/create-alert/set-thresholds/set-thresholds-alert-condition/) — *"The same happens with the maximum time interval, where the amount is 120 minutes"*, [newrelic_nrql_alert_condition (New Relic GitHub)](https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/nrql_alert_condition.html.markdown) — *"The value is the number of standard deviations from the baseline that the metric must exceed in order to create an incident."*</sub>
 
-**Confidence consideration:** the NRQL must compile to HIGH-confidence DQL. MEDIUM/LOW translations should be hand-validated before becoming production alerts.
+**Before it pages anyone:** have a second person compare the DQL with the NRQL for every condition that uses more than one aggregation, a subquery or a custom event. A wrong query with a correct threshold looks healthy and stays silent.
 
 ### The correlation requirement NR has no equivalent for
 
@@ -215,19 +214,19 @@ In New Relic an alert is effectively a standalone notification: the condition fi
 
 Most Davis events carry `dt.smartscape_source.id`, the Smartscape entity ID of whatever the signal is about — 84.9% on a validation tenant over 7 days, 08/11/2026. Davis's universal correlation rule groups events that share the same `dt.smartscape_source.id` into a single problem. What happens to a detector event that leaves the field unset is **not documented** — the one documented fallback belongs to the Events API v2, where an event posted without an `entitySelector` is associated with the environment entity. On a validation tenant, events without a `dt.smartscape_source.id` mostly behaved the same way: re-checked 09/28/2026 over 1 day, **3,940 carried `affected_entity_ids` naming the environment entity** and 691 named no entity at all. **Where they land on the environment entity, every such alert names the same entity and merges into the same problem**, and no threshold or duration tuning changes that, because the fault is attribution rather than sensitivity.
 
-This lands at exactly one point in the pipeline above: the `by:{}` clause the compiled DQL inherits from the NRQL `FACET`.
+This lands at exactly one point in the steps above: the `by:{}` clause the translated DQL inherits from the NRQL `FACET`.
 
-| Compiled detector groups by | Attribution | Consequence |
+| Detector query groups by | Attribution | Consequence |
 |---|---|---|
 | An entity dimension the metric already carries (`dt.smartscape.service`, `dt.smartscape.host`, `dt.smartscape.k8s_deployment`) | **Available** — the event template interpolates the grouping dimension into the field, and entity-scoped built-in detectors populate it without extra work | Alerts consolidate per entity |
 | A bare string dimension (`appName`, a hostname label, a parsed log field) | **Not available** — there is no entity in the query to attribute to | No entity of its own — on the validation tenant, most such events landed on the environment entity and merged with every other unattributed alert |
 | Nothing — a single aggregate series with no `by:` | **Not available** | Same — one shared problem, no usable root cause |
 
-`FACET appName` is the common trap. It *looks* like an entity grouping because in NR it was the unit of alerting, but it compiles to a string dimension, and a string is not an entity. The fix is to group the compiled query on the entity dimension the metric already carries, then set the detector's event template to interpolate that dimension — AIOPS-02 §4 covers the template mechanics, AIOPS-03 §1 the correlation rules.
+`FACET appName` is the common trap. It *looks* like an entity grouping because in NR it was the unit of alerting, but it translates to a string dimension, and a string is not an entity. The fix is to group the detector query on the entity dimension the metric already carries, then set the detector's event template to interpolate that dimension — AIOPS-02 §4 covers the template mechanics, AIOPS-03 §1 the correlation rules.
 
 **Audit migrated detectors before the dual-alert window (§7) closes.** An unattributed detector passes NR-parity testing cleanly — the alerts do fire, on time, at the right threshold — and the damage only shows up afterwards, by which point the parallel run is over and the NR side is gone. Watch for the right symptom: **not a problem-count spike, but problems whose blast radius makes no sense** — a single problem naming unrelated services with no usable root cause, because the mis-attributed alerts landed on the same environment entity. Measured on a validation tenant over 7 days on 07/31/2026, **36,763 of 251,792 Davis events (14.6%) carried no correlation key**. Re-measured on the same tenant over 7 days on 08/11/2026, the events that had landed on the environment entity ran at **583 firings per correlation across a single entity** — 28,004 firings collapsed into 48 correlations — against **1.1 firings per correlation** for the 192,199 events that named a real entity, and one migrated detector fired 8,005 times into a **single** correlation. AIOPS-02 §8 carries the query that finds them.
 
-> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — "The same Smartscape entity rule groups all events that share the same `dt.smartscape_source.id` field value.", [Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — "If not set, the event is associated with the environment (`dt.entity.environment`) entity." (Events API v2 only), [Event categories (DT docs)](https://docs.dynatrace.com/latest/intelligence/event-analysis-and-correlation) — *"Informational Davis events aren't sent out as alerts and no problems are opened"*. **Derived:** the three-row attribution table maps the documented same-entity grouping rule onto the `FACET` → `by:{}` compilation step this section already describes; its environment-entity outcome for unattributed detectors is the dated tenant observation above, not a documented contract.</sub>
+> <sub>**Sources:** [Avoid overalerting (DT docs)](https://docs.dynatrace.com/latest/best-practices/intelligence/avoid-overalerting) — "The same Smartscape entity rule groups all events that share the same `dt.smartscape_source.id` field value.", [Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post) — "If not set, the event is associated with the environment (`dt.entity.environment`) entity." (Events API v2 only), [Event categories (DT docs)](https://docs.dynatrace.com/latest/intelligence/event-analysis-and-correlation) — *"Informational Davis events aren't sent out as alerts and no problems are opened"*. **Derived:** the three-row attribution table maps the documented same-entity grouping rule onto the `FACET` → `by:{}` translation step this section already describes; its environment-entity outcome for unattributed detectors is the dated tenant observation above, not a documented contract.</sub>
 
 <a id="apm-conditions"></a>
 ## 5. APM / Non-NRQL Condition → Dynatrace Intelligence Adaptive Baseline
@@ -237,24 +236,26 @@ NR's APM conditions ("alert when error rate above 5% for 10 minutes") use a buil
 - NR sets a **fixed threshold** with a sensitivity dial.
 - DT learns the **expected baseline** for each entity and alerts on statistically significant deviation.
 
-**What `migrate` does here:** the engine ships `baseline_alert_transformer` and `non_nrql_alert_transformer` as library modules, but `migrate.py migrate` does not call them. It exports only NRQL conditions and converts each, baseline conditions included, to a static-threshold detector. Re-create baseline conditions as adaptive detectors by hand, and rebuild infrastructure, APM and synthetic conditions and mute rules by hand, using the targets below.
+**Check before you build.** An APM condition often exists because NR needed it. Look at which problems Dynatrace already raises for the same service, and build a detector only for the gap. Rebuild infrastructure and synthetic conditions by the same rule.
 
-| NR Condition | DT Target (built by hand) | Recommended DT Refinement |
+| NR Condition | DT Target | Recommended DT Refinement |
 |-----------|---------------|---------------------------|
 | Error rate above N% (APM) | Dynatrace Intelligence error-rate anomaly detector | Raise/lower sensitivity based on baseline width |
 | Response time above N ms | Dynatrace Intelligence response-time adaptive detector | Consider pairing with SLO for burn-rate alerts |
 | Throughput drop | Dynatrace Intelligence throughput adaptive baseline | — |
-| Apdex below N | Custom DT Apdex calculation + DQL anomaly detector. Dynatrace rates Apdex natively for RUM Classic applications ([configure-apdex-web (DT docs)](https://docs.dynatrace.com/classic/observe/rum/configure/configure-apdex-web): *"You can adjust the Apdex thresholds (Satisfactory, Tolerable, and Frustrating) for your application"*) | Phase 19 apdex-bucket uplift raises compiler confidence to HIGH for bucketed queries |
-| NR baseline condition | Dynatrace Intelligence adaptive baseline (direct) | — |
-| NR outlier condition | Dynatrace Intelligence outlier detector | — |
-| Multi-location synthetic | Dynatrace Intelligence detector with location-count expression | Adjust minimum-failed-locations threshold |
+| Apdex below N | Custom DT Apdex calculation + DQL anomaly detector. Dynatrace rates Apdex natively for RUM Classic applications ([configure-apdex-web (DT docs)](https://docs.dynatrace.com/classic/observe/rum/configure/configure-apdex-web): *"You can adjust the Apdex thresholds (Satisfactory, Tolerable, and Frustrating) for your application"*) | Keep the NR threshold `T` in the calculation, or the two scores are not comparable |
+| NR baseline condition | Auto-adaptive or seasonal-baseline detector (§4) | Tune during the dual-alert window |
+| NR outlier condition (one group member differs from its peers) | No direct equivalent: custom alerts offer static, auto-adaptive and seasonal-baseline models, and each evaluates a series against its own threshold or baseline | Split the query by the member (`by:{…}`) and alert on each series, or compute the deviation from the group in DQL |
+| Multi-location synthetic | The monitor's own **Outage handling**: global outage, or local outage with a number of failing locations | Set the number of locations and consecutive failures per monitor (NRLC-05) |
 
 **Review pattern:** Dynatrace Intelligence's adaptive nature means DT will fire on different events than NR did. The dual-alert window (§7) catches this — expect DT volume to deviate from NR volume in both directions, and tune from there.
+
+> <sub>**Sources:** [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api) — *"There are three models to choose from"*, [Create and configure an HTTP monitor (DT docs)](https://docs.dynatrace.com/latest/observe/synthetic/synthetic-app/create-and-configure-an-http-monitor) — *"At the monitor level, you can also determine the number of monitor locations that need to fail in order to generate a local outage problem."* **Derived:** the outlier row follows from the three listed models.</sub>
 
 <a id="channels"></a>
 ## 6. Notification → Workflow Task Mapping
 
-In Gen3, notifications are not standalone objects — they are **tasks inside a Workflow**. Each NR notification channel maps to a task in the migrated Workflow, as in the table below. Check each migrated Workflow's tasks before cutover; add any notification task the tool did not create.
+In Gen3, notifications are not standalone objects — they are **tasks inside a Workflow**. Each NR notification channel becomes a task in the policy's Workflow, as in the table below.
 
 | NR Channel | Workflow Task | Migration Notes |
 |-----------|---------------|------------------|
@@ -267,7 +268,7 @@ In Gen3, notifications are not standalone objects — they are **tasks inside a 
 | User (channel) | Email: *Send email* | Resolved to user's email |
 | xMatters | *HTTP Request* (`dynatrace.automations:http-function`) | No dedicated connector; xMatters webhook URL |
 
-**Critical:** every task that uses a secret (token, webhook URL, API key) **must have its secret rotated and re-entered** — in the app's connection for Slack, PagerDuty, ServiceNow and Microsoft Teams, or in the task config / Dynatrace credentials vault for *HTTP Request* tasks. The transformer can't migrate secrets — it emits placeholder values that must be filled in before the Workflow is enabled.
+**Critical:** every task that uses a secret (token, webhook URL, API key) **must have its secret rotated and re-entered** — in the app's connection for Slack, PagerDuty, ServiceNow and Microsoft Teams, or in the task config / Dynatrace credentials vault for *HTTP Request* tasks. New Relic secrets don't carry over, so enter them before you enable the Workflow, and run it once to prove that the message arrives.
 
 **Workflow task ordering:** *"The tasks run as a directed acyclic graph (DAG)."* Order comes from the transitions between tasks, not the order they are declared or placed: *"Rearranging the tasks alone doesn't change the logical flow."* A task runs when its predecessors finish in the state its task condition requires (the *"default condition configuration (success and skipped)"*). Make the critical task the predecessor, and set the condition on any task that must also run after a failure.
 
@@ -300,73 +301,69 @@ Count distinct problems, not records. `fetch events | filter event.kind == "DAVI
 <a id="muting"></a>
 ## 8. Mute Rules & Maintenance Windows
 
-**Not run by `migrate`:** the engine ships `maintenance_window_transformer` as a library module, but `migrate.py migrate` does not call it, so rebuild mute rules and maintenance windows by hand. If you call the module yourself, it emits:
+A New Relic muting rule selects incidents by their attributes (`policyName`, `conditionName`, `tags.<NAME>`, `entity.guid` and others) and can carry a schedule. Dynatrace splits that into two parts: a **maintenance window** says when and for what, and a filter on the **Problem trigger** stops the notification.
 
-| NR Concept | DT Equivalent | Engine Output |
-|-----------|--------------|---------------|
-| Mute Rule (NRQL-based) | Maintenance window scoped by a DQL filter (`builtin:maintenance-windows`) | Envelope + workflow filter — see the schema note below |
-| Scheduled Maintenance Window | `builtin:maintenance-windows`, one-time (`once`) trigger | Envelope — see the schema note below |
-| Recurring Window | `builtin:maintenance-windows`, recurring (`time`) trigger with a recurrence rule | Envelope — see the schema note below |
+| NR Concept | DT Equivalent |
+|-----------|--------------|
+| Muting rule without a schedule | A condition in the Problem trigger filter of each affected Workflow. If the mute has been on for months, delete the detector instead |
+| Muting rule with a one-time schedule | `builtin:maintenance-windows`, one-time (`once`) trigger, plus the Problem trigger filter below |
+| Muting rule with a repeating schedule | `builtin:maintenance-windows`, recurring (`time`) trigger with a recurrence rule, plus the Problem trigger filter below |
 
-> **Schema note — fix the envelope before import.** The transformer writes its envelopes with `schemaId: builtin:deployment.maintenance` (`maintenance_window_transformer.py`, `main` branch, read 10/14/2026). No such schema exists: the Settings schema list names two maintenance-window schemas and neither is that one. Retarget each envelope by hand:
+**Translating the conditions:** the NR attributes describe the NR incident, so they have no field with the same name in Dynatrace. A mute on `policyName` belongs in the Workflow that replaced the policy. A mute on `conditionName` becomes a filter on the problem's name. A mute on `tags.<NAME>` or `entity.guid` becomes a window scoped by the matching Grail primary field or tag.
+
+> **Choose the schema.** The Settings schema list names two maintenance-window schemas:
 >
-> - **`builtin:maintenance-windows`** — the Latest Dynatrace maintenance windows. Scope is a DQL filter: *"Window scope uses DQL matcher filter criteria on Grail primary fields and tags."* Problems are still detected — *"Dynatrace always detects problems."* — so the mute happens in the workflow: add `maintenance.is_under_maintenance == false` to the **Problem trigger** filter. The engine's `suppression: DETECT_PROBLEMS_DONT_ALERT` field belongs to the classic schema and has no counterpart here. Windows cannot be back-dated: *"Retroactive maintenance windows are not supported."*
+> - **`builtin:maintenance-windows`** — the Latest Dynatrace maintenance windows. Scope is a DQL filter: *"Window scope uses DQL matcher filter criteria on Grail primary fields and tags."* By default, problems are still detected — *"Dynatrace always detects problems."* — so the mute happens in the workflow: add `maintenance.is_under_maintenance == false` to the **Problem trigger** filter. The schema also lists an optional `suppressProblems` setting: *"When enabled, Davis does not open new problems in the window's scope while the maintenance window is running."* Check that your tenant's schema has it before you plan around it. Windows cannot be back-dated: *"Retroactive maintenance windows are not supported."*
 > - **`builtin:alerting.maintenance-window`** — classic maintenance windows, scoped by entity type, entity, entity tags or management zones, with once / daily / weekly / monthly recurrence. Use it only on a tenant still running classic alerting.
 >
 > **Rolling out (SaaS 1.348, rollout start 10/12/2026, staged tenant rollout):** Synthetic adds *"Support for maintenance windows defined in Settings"*: *"Metrics and events produced by Synthetic monitors are enriched with maintenance window information for any executions that ran during maintenance."* The *"Exclude periods with maintenance windows from availability calculation"* setting then applies to these windows. That covers NR mute rules written against synthetic conditions — verify the feature has reached your tenant before relying on it.
 
-> <sub>**Sources:** [Settings API schemas (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/available-schemas), [builtin:maintenance-windows schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-maintenance-windows), [builtin:alerting.maintenance-window schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-alerting-maintenance-window), [Upgrade from Classic maintenance windows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-from-classic-maintenance-windows), [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348).</sub>
+> <sub>**Sources:** [Settings API schemas (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/available-schemas), [builtin:maintenance-windows schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-maintenance-windows), [builtin:alerting.maintenance-window schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-alerting-maintenance-window), [Upgrade from Classic maintenance windows (DT docs)](https://docs.dynatrace.com/latest/best-practices/keep-problems-and-alerting-working/upgrade-from-classic-maintenance-windows), [SaaS 1.348 release notes (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-348), [newrelic_alert_muting_rule (New Relic GitHub)](https://github.com/newrelic/terraform-provider-newrelic/blob/main/website/docs/r/alert_muting_rule.html.markdown). **Derived:** the condition translation pairs the NR muting attributes with the Dynatrace object that carries the same information.</sub>
 
-For a NRQL-based mute rule, including one that filters on metric values (e.g., "mute when load < 10"), the transformer emits a maintenance-window envelope, a workflow filter holding only a comment (`/* migrated mute rule — verify: <nrql> */`) and a warning. The tool's coverage matrix calls this a *"LOW-confidence DQL-comment translation"*. Rewrite the condition by hand in the Problem trigger.
-
-> <sub>**Sources:** [coverage matrix (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md) — *"LOW-confidence DQL-comment translation"*.</sub>
+**Test each window before you rely on it.** Create a short window over a non-production entity, raise a problem there, and confirm that the problem opens and the Workflow stays quiet.
 
 ## Summary
 
 Alert migration is the highest-risk phase: errors here wake people up. The pattern is:
 
-1. Convert NRQL conditions with `migrate` (each becomes a static-threshold detector, baseline conditions included); re-create baseline conditions as adaptive detectors, and rebuild infrastructure, APM and synthetic conditions by hand
-2. Review imported detectors — Dynatrace Intelligence adaptive behavior differs from NR fixed thresholds
-3. Recreate notification channel secrets manually (never auto-migrated)
-4. Rebuild mute rules and maintenance windows by hand in a real maintenance-window schema (`migrate` does not call `maintenance_window_transformer`), and add the workflow maintenance filter (§8)
-5. Run dual-alert for 1–2 weeks before silencing NR — use `--canary <pct>` for production tenants
-6. Cut over one policy at a time
+1. Translate static NRQL conditions to detectors with the same threshold; build baseline conditions as adaptive detectors; check existing Dynatrace detection before you rebuild APM, infrastructure and synthetic conditions
+2. Review every detector's entity attribution (§4) — Dynatrace Intelligence adaptive behavior also differs from NR fixed thresholds
+3. Recreate notification secrets manually
+4. Rebuild muting rules as maintenance windows, and add the maintenance filter to each Workflow (§8)
+5. Run dual-alert for 1–2 weeks before silencing NR
+6. Cut over one policy at a time, starting with a low-risk one
 
 Continue to **NRLC-05 Synthetic Monitor Migration** for monitor-type-by-monitor-type migration.
 
-<a id="tooling-alerts"></a>
-## Tooling for Alert-Only Migration
+<a id="runbook-alerts"></a>
+## 9. Runbook: Alert-Only Migration
 
-End-to-end commands for migrating only alerts (Metric Events + Workflows). Notification channels map to Workflow tasks; check each migrated Workflow's tasks before cutover, add any notification task the tool did not create, and re-enter secrets.
+Use this order when you migrate only alerts (Metric Events + Workflows).
 
-```bash
-# 1. Inventory NR alert policies + conditions + notification channels
-python3 migrate.py migrate --export-only --components alerts,notification_channels --output ./alerts-run
+1. **Inventory.** List every NR policy with its conditions, muting rules, destinations, owner, and how often it fired in the last 90 days. Drop conditions that never led to an action.
+2. **Prepare the prerequisites.** Create the service user that runs the detector queries, and the Slack, PagerDuty and ServiceNow connections (§6).
+3. **Translate and run each condition query** (embedded context, §4).
+4. **Create the detectors**, by one of these routes:
 
-# 2. Translate condition queries and write a conversion report — nothing is imported
-python3 migrate.py migrate --dry-run --diff --report --components alerts,notification_channels --output ./alerts-run
+| Route | Use it when |
+|-------|-------------|
+| Anomaly Detection app | A few detectors, or you are still tuning |
+| Settings API, schema `builtin:davis.anomaly-detectors` | You script the creation. Use an OAuth client or a platform token: *"Classic authentication methods like username and password won't work."* The [API guide (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api) has a complete example request |
+| Terraform `dynatrace_davis_anomaly_detectors` and `dynatrace_automation_workflow` | You want detectors and Workflows in version control and reviewed as code. NRLC-09 covers configuration as code |
 
-# 3. Import, routed to a silent test channel first (staging Workflow target);
-#    writes ./alerts-run/rollback-manifest.json
-python3 migrate.py migrate --components alerts,notification_channels --output ./alerts-run
+5. **Create one Workflow per policy** (§3), with every task pointed at a **silent test channel**.
+6. **Prove each Workflow once.** Run it, read the execution log, and confirm that the message arrives.
+7. **Check attribution** of every detector that has fired (§4).
+8. **Run the dual-alert window** for 1–2 weeks and compare NR and DT alert volume (§7).
+9. **Promote one policy at a time:** switch its tasks to the production channel, then mute the NR policy. Don't delete it yet.
+10. **Keep the muted NR policies** until the next on-call rotation signs off. To roll back a policy, unmute it in NR and disable its Workflow in Dynatrace.
 
-# 4. Config-drift audit: live tenant vs the transformed baseline
-#    (RENAMED / DELETED / MODIFIED / EXTRA; exits 1 on drift). Read-only; does not query New Relic.
-python3 migrate.py audit --baseline ./alerts-run/transformed/dynatrace_config.json
+**Deployment markers.** If NR alerts were read next to deployment markers, send the same signal to Dynatrace from your pipeline as `CUSTOM_DEPLOYMENT` events through the Events API v2, with an `entitySelector` for the deployed entity.
 
-# 5. Run the dual-alert window for 1–2 weeks and compare NR vs DT alert volume by hand (§7)
-# 6. Promote to production channels (re-enter secrets in Workflow tasks)
-# 7. Silence NR alerts for the migrated policies
-```
+**Before you re-run a script or template,** list the detectors and Workflows that already exist. Creating a detector a second time gives you two alerts for one fault. Match them by title, and keep the NR policy and condition name in the description so that you can trace each one.
 
-> **Known tool behaviour (commit `78cbfce`, the tool's `main` on 12/04/2026):** `audit` matches anomaly detectors on `value.name` ([audit.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/audit.py)), but the detectors the tool imports carry `value.title` and no `name` ([alert_transformer.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/alert_transformer.py)). So every migrated detector is reported `DELETED`, its live copy `EXTRA`, and the command exits 1 even after a clean import. Every migrated workflow is reported `DELETED` too: the tool reads the Automation API's workflow list from a `workflows` key, but the API returns it under `results` ([automation_client.py (migration utilities GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/clients/automation_client.py)). Check migrated detectors and workflows in the tenant directly, and re-check against your checkout of the tool.
-
-> **Flags checked against `migrate.py` on the tool's `main` branch (10/05/2026).** There is no `--transform-only`: `--dry-run` runs export and transform, writes `<output>/transformed/dynatrace_config.json`, and skips the import. `--diff` takes effect only on a full or dry run — with `--import-only` it is ignored, and without `--dry-run` it is computed *after* the import. `--import-only` needs `--input <dir>` and does not write a rollback manifest; a full run writes `<output>/rollback-manifest.json`. Run `python3 migrate.py migrate --help` against your checkout before relying on a flag.
-
-Two more limits, from the same code. `--diff` matches only dashboards and management zones by name; SLOs are always reported as `CREATE`, and the Gen3 alert output (workflows, anomaly detectors) is not listed at all, so it cannot tell you an alert was already migrated. And the import warns that Davis anomaly detectors will fail to import unless `DYNATRACE_DETECTOR_ACTOR` (a service-user UUID) is set.
-
-**Workflow validation:** the tool has no command that fires or checks a workflow. Confirm each migrated workflow from its executions during the dual-alert window (§7), and compare NR and DT alert volume there — that comparison is manual.
+> <sub>**Sources:** [Ingest an event — POST /api/v2/events/ingest (DT docs)](https://docs.dynatrace.com/latest/reference/api-environment-v2/events/events-ingest-post), [Set up anomaly detectors via API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api), [builtin:davis.anomaly-detectors schema (DT docs)](https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-davis-anomaly-detectors) — *"Queries will be executed on behalf of the service user."*, [dynatrace_davis_anomaly_detectors (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/davis_anomaly_detectors.md), [dynatrace_automation_workflow (Dynatrace GitHub)](https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/automation_workflow.md).</sub>
 
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine) (planned future home: the [`dynatrace-dma`](https://github.com/dynatrace-dma) Dynatrace Migration Assistant organization), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>

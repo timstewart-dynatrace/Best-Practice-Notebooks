@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-03: Android SDK Setup (Kotlin &amp; Jetpack Compose)</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 3 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>This notebook walks through setting up Dynatrace Mobile RUM (Real User Monitoring) for Android applications using the Gradle plugin. It covers both traditional View-based architectures and modern Jetpack Compose UIs, including auto-instrumentation, manual action tracking, and data verification via DQL.</p>
@@ -410,7 +410,7 @@ configure&lt;com.dynatrace.tools.android.dsl.DynatraceExtension&gt; {
 </tr>
 </tbody>
 </table>
-<pre><code class="language-kotlin">// Opt-in mode, crash reporting off, hybrid WebView monitoring on -- each is a documented sample
+<pre><code class="language-kotlin">// RUM Classic: opt-in mode, crash reporting off, hybrid WebView monitoring on -- each is a documented sample
 configure&lt;com.dynatrace.tools.android.dsl.DynatraceExtension&gt; {
     configurations {
         create(&quot;sampleConfig&quot;) {
@@ -424,6 +424,30 @@ configure&lt;com.dynatrace.tools.android.dsl.DynatraceExtension&gt; {
     }
 }
 </code></pre>
+<p>For hybrid WebView monitoring on <strong>RUM on Grail</strong> (minimum agent versions: § 4), also add the <code>autoStart</code> and <code>agentBehavior</code> blocks:</p>
+<pre><code class="language-kotlin">configure&lt;com.dynatrace.tools.android.dsl.DynatraceExtension&gt; {
+    configurations {
+        create(&quot;defaultConfig&quot;) {
+            autoStart {
+                applicationId(&quot;YOUR_APPLICATION_ID&quot;)
+                beaconUrl(&quot;YOUR_BEACON_URL&quot;)
+                environmentId(&quot;YOUR_ENVIRONMENT_ID&quot;)
+            }
+            hybridWebView {
+                enabled(true)
+                domains(&quot;http://&lt;your-domain&gt;&quot;, &quot;http://localhost&quot;)
+                httpsDomains(&quot;https://&lt;your-domain&gt;&quot;, &quot;https://localhost&quot;)
+            }
+            agentBehavior {
+                startupWithGrailEnabled(true)
+            }
+        }
+    }
+}
+</code></pre>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/mobile/android/11-webview-instrumentation">WebView instrumentation for Android (DT docs)</a> — <em>&quot;Specify enabled true and list all domains your WebView loads, including localhost if you serve local content. Also add the agentBehavior and autoStart blocks that RUM requires&quot;</em></sub></p>
+</blockquote>
 <blockquote>
 <p><strong>Warning:</strong> Never commit real Application IDs or Beacon URLs to public repositories. Use environment variables or a <code>local.properties</code> file excluded from version control.</p>
 </blockquote>
@@ -485,6 +509,10 @@ configure&lt;com.dynatrace.tools.android.dsl.DynatraceExtension&gt; {
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>RUM on Grail:</strong> hybrid WebView monitoring on RUM on Grail needs Mobile Agent 8.353+ and JavaScript Agent 1.353.2+ (OneAgent for Mobile 8.353, rollout from 12/15/2026; verify both have reached your app and tenant), and the RUM JavaScript must be present in the HTML the WebView loads. On Android, also add the <code>agentBehavior</code> and <code>autoStart</code> blocks that RUM requires. Until then, the hybrid setup above remains the working path.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353">What's new in OneAgent for Mobile 8.353 (DT docs)</a> — <em>&quot;Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/android/11-webview-instrumentation">WebView instrumentation for Android (DT docs)</a> — <em>&quot;The RUM JavaScript must be present in the HTML your WebView loads to monitor web requests, JavaScript errors, and user interactions.&quot;</em>; <em>&quot;Also add the agentBehavior and autoStart blocks that RUM requires&quot;</em></sub></p>
+</blockquote>
 <h3>How It Works</h3>
 <ol>
 <li><strong>Build time:</strong> The Gradle plugin applies bytecode instrumentation to compiled classes.</li>

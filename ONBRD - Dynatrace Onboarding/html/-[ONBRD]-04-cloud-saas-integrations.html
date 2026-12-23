@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-04: Cloud &amp; SaaS Integrations</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 4 of 10 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Extending Visibility Beyond OneAgent</h2>
 <p>While OneAgent provides deep application and infrastructure monitoring, many organizations need visibility into cloud services and SaaS platforms that can't run an agent. This notebook covers how to integrate AWS, Azure, GCP, and third-party SaaS tools into Dynatrace.</p>
@@ -605,7 +605,7 @@ For environments where SVG doesn't render
 </code></pre>
 <p><code>scope</code> sets where the configuration runs (the example above is a host, as in the API reference); remote extensions run from the ActiveGate group you select. The API needs <code>extensions:configurations:write</code> (platform token) or <code>extensionConfigurations.write</code> (classic access token).</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/extensions">Extensions (DT docs)</a> — <em>&quot;Run extensions locally on the monitored host to collect data from local data sources with the Extension Execution Controller.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/extensions-2-0/extensions-extension-name-monitoring-configurations-post">Extensions 2.0 API - POST a monitoring configuration (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: extensions:configurations:write&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/ingest/extensions">Extensions (DT docs)</a> — <em>&quot;Run extensions locally on the monitored host to collect data from local data sources with the EEC.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/extensions-2-0/extensions-extension-name-monitoring-configurations-post">Extensions 2.0 API - POST a monitoring configuration (DT docs)</a> — <em>&quot;Platform Token / OAuth: Required scope: extensions:configurations:write&quot;</em></sub></p>
 </blockquote>
 <h3>Creating Custom Extensions</h3>
 <p>For SaaS platforms without a pre-built extension, you can build a custom extension:</p>

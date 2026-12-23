@@ -333,7 +333,7 @@ Technical deep-dive companion to the NR2DT series — focused reference notebook
 - [NRLC-06: SLO & Workload Migration](NRLC%20-%20New%20Relic%20to%20Dynatrace%20Migration%20Deep%20Dives/markdown/-%5BNRLC%5D-06-slo-workload-migration.md) — Porting SLOs and workload definitions
 - [NRLC-07: Logs, Tags & Drop Rules](NRLC%20-%20New%20Relic%20to%20Dynatrace%20Migration%20Deep%20Dives/markdown/-%5BNRLC%5D-07-logs-tags-drops.md) — Log pipelines, tagging strategies, and drop-rule equivalents
 - [NRLC-08: Validation, Diff & Rollback](NRLC%20-%20New%20Relic%20to%20Dynatrace%20Migration%20Deep%20Dives/markdown/-%5BNRLC%5D-08-validation-diff-rollback.md) — Parallel-run validation, diff checks, and rollback strategy
-- [NRLC-09: Toolchain Reference & End-to-End Runbook](NRLC%20-%20New%20Relic%20to%20Dynatrace%20Migration%20Deep%20Dives/markdown/-%5BNRLC%5D-09-toolchain-reference.md) — Tooling reference and end-to-end migration runbook
+- [NRLC-09: End-to-End Migration Runbook & Configuration as Code](NRLC%20-%20New%20Relic%20to%20Dynatrace%20Migration%20Deep%20Dives/markdown/-%5BNRLC%5D-09-toolchain-reference.md) — Phases, build waves and gates from preparation to decommission, then managing the result with Monaco or Terraform
 
 ### [ONBRD - Dynatrace Onboarding](ONBRD%20-%20Dynatrace%20Onboarding/README.md)
 Step-by-step onboarding series for new Dynatrace users.

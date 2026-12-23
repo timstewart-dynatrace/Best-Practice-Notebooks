@@ -148,20 +148,20 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NRLC-08: Validation, Diff &amp; Rollback</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 8 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>Validation is what separates a real migration from &quot;we hope this works.&quot; This deep dive covers DQL syntax validation, live tenant validation against the DT Environment Registry, diff against existing DT configuration, the rollback manifest pattern, and conversion-quality reports. These are the safety nets the migration runs through before each cutover gate.</p>
+<p>Validation is what separates a real migration from &quot;we hope this works.&quot; This deep dive covers checking that translated DQL parses, checking that what it refers to exists in your tenant, comparing New Relic and Dynatrace results during the dual run, comparing your changes with the configuration already in the tenant, keeping a record that lets you undo each wave, and documenting translation quality. Work through these safety nets before each cutover gate.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
 <li><a href="#tiers">Three-Tier Validation Model</a></li>
 <li><a href="#syntax">DQL Syntax Validation</a></li>
-<li><a href="#tenant">Live Tenant Validation (DTEnvironmentRegistry)</a></li>
+<li><a href="#tenant">Live Tenant Validation</a></li>
 <li><a href="#behavioral">Behavioral Validation (Dual Run)</a></li>
 <li><a href="#diff">Diff Against Live Config</a></li>
-<li><a href="#rollback">Rollback Manifests</a></li>
-<li><a href="#reports">Conversion Quality Reports</a></li>
+<li><a href="#rollback">Rollback Record</a></li>
+<li><a href="#reports">Translation Quality Record</a></li>
 </ol>
 <hr />
 <h2>Prerequisites</h2>
@@ -178,12 +178,16 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Migration leads, QA engineers, SRE doing cutover sign-off</td>
 </tr>
 <tr>
-<td><strong>Tooling</strong></td>
-<td><code>Dynatrace-NewRelic</code> validators + <code>migration/</code> modules; <code>nrql-engine</code>'s <code>DQLSyntaxValidator</code> and <code>DTEnvironmentRegistry</code></td>
+<td><strong>Access</strong></td>
+<td>Permission to run DQL and read configuration in the target tenant; write permission for each object type you may need to roll back</td>
 </tr>
 <tr>
-<td><strong>Required reading</strong></td>
-<td>NRLC-02 (validation depends on the compiler's confidence scoring)</td>
+<td><strong>Optional tools</strong></td>
+<td>Monaco or Terraform, if you manage the migrated configuration as code</td>
+</tr>
+<tr>
+<td><strong>Recommended reading</strong></td>
+<td>NRLC-02 (how the DQL under test was translated from NRQL)</td>
 </tr>
 </tbody>
 </table>
@@ -195,7 +199,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <th>Tier</th>
 <th>What It Checks</th>
-<th>Tool</th>
+<th>How</th>
 <th>Speed</th>
 <th>Catches</th>
 </tr>
@@ -203,34 +207,34 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><strong>Tier 1: Syntax</strong></td>
-<td>Offline pattern checks on the DQL</td>
-<td><code>DQLSyntaxValidator</code></td>
+<td>Grail can parse the DQL</td>
+<td>Verify the query without running it, or run it in a notebook</td>
 <td>Fast</td>
-<td>Unbalanced parentheses or braces, a wrong first command, known bad patterns</td>
+<td>Unbalanced parentheses or braces, a wrong first command, invalid function calls</td>
 </tr>
 <tr>
 <td><strong>Tier 2: Tenant</strong></td>
-<td>Referenced metrics and entities exist; buckets and enrichment attributes checked by hand</td>
-<td><code>DTEnvironmentRegistry</code></td>
+<td>Referenced metrics, entities, buckets and enrichment attributes exist</td>
+<td>DQL lookups and API reads against the target tenant</td>
 <td>Medium</td>
 <td>Environment-specific drift, missing prerequisites</td>
 </tr>
 <tr>
 <td><strong>Tier 3: Behavioral</strong></td>
 <td>Same data shape and magnitudes as NR</td>
-<td>Dual-run + DQL diff</td>
+<td>Dual run, comparing both results</td>
 <td>Slow (days)</td>
 <td>Semantic translation errors</td>
 </tr>
 </tbody>
 </table>
 <p>All three tiers must pass before an artifact is production-ready. Skipping Tier 3 is the most common mistake — syntactically valid DQL can still produce wrong numbers.</p>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5UaHJlZS1UaWVyIFZhbGlkYXRpb24gRmxvdzwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEzIj5TeW50YXgg4oaSIFRlbmFudCDihpIgQmVoYXZpb3JhbCDCtyBhbGwgdGhyZWUgbXVzdCBwYXNzIGJlZm9yZSBwcm9kdWN0aW9uPC90ZXh0PgoKICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9Im5yOWFyciIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSIxMCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPgogICAgICA8cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM3M0JFMjgiLz4KICAgIDwvbWFya2VyPgogIDwvZGVmcz4KCiAgPCEtLSBJbnB1dDogVHJhbnNsYXRlZCBEUUwgLS0+CiAgPHJlY3QgeD0iNDAiIHk9IjIwMCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI4MCIgZmlsbD0iIzMzNDE1NSIgc3Ryb2tlPSIjNjQ3NDhCIiByeD0iNiIvPgogIDx0ZXh0IHg9IjEwMCIgeT0iMjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5UcmFuc2xhdGVkIERRTDwvdGV4dD4KICA8dGV4dCB4PSIxMDAiIHk9IjI1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+RnJvbSBjb21waWxlcjwvdGV4dD4KICA8dGV4dCB4PSIxMDAiIHk9IjI2NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+KE5STEMtMDIpPC90ZXh0PgoKICA8IS0tIFRpZXIgMTogU3ludGF4IC0tPgogIDxyZWN0IHg9IjIwMCIgeT0iMTgwIiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzE0OTZGRiIgb3BhY2l0eT0iMC4xNSIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjIiIHJ4PSI4Ii8+CiAgPHRleHQgeD0iMjg1IiB5PSIyMDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlRpZXIgMTogU3ludGF4PC90ZXh0PgogIDx0ZXh0IHg9IjI4NSIgeT0iMjI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5EUUxTeW50YXhWYWxpZGF0b3I8L3RleHQ+CiAgPHRleHQgeD0iMjg1IiB5PSIyNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEQkVBRkUiIGZvbnQtc2l6ZT0iMTAiPk9mZmxpbmUgcGF0dGVybiBjaGVja3M8L3RleHQ+CiAgPHRleHQgeD0iMjg1IiB5PSIyNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEQkVBRkUiIGZvbnQtc2l6ZT0iMTAiPihubyBuZXR3b3JrIGNhbGwpPC90ZXh0PgogIDx0ZXh0IHg9IjI4NSIgeT0iMjgyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEwIiBmb250LXN0eWxlPSJpdGFsaWMiPn5tcyDCtyBjYXRjaGVzIG1hbGZvcm1lZCBEUUw8L3RleHQ+CgogIDwhLS0gQXV0by1maXggbG9vcCAtLT4KICA8cmVjdCB4PSIyMjAiIHk9IjMyMCIgd2lkdGg9IjEzMCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzBGMTcyQSIgc3Ryb2tlPSIjRkZCODAwIiBzdHJva2UtZGFzaGFycmF5PSIzLDIiIHJ4PSI0Ii8+CiAgPHRleHQgeD0iMjg1IiB5PSIzMzgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRUYzQzciIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSI2MDAiPkF1dG8tZml4ZXI8L3RleHQ+CiAgPHRleHQgeD0iMjg1IiB5PSIzNTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGREU2OEEiIGZvbnQtc2l6ZT0iOSI+cmV0cnkgb24gc2FmZSBjb3JyZWN0aW9uczwvdGV4dD4KICA8bGluZSB4MT0iMjg1IiB5MT0iMzAwIiB4Mj0iMjg1IiB5Mj0iMzIwIiBzdHJva2U9IiNGRkI4MDAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMiwyIi8+CiAgPGxpbmUgeDE9IjI4NSIgeTE9IjM2MCIgeDI9IjIwMCIgeTI9IjM3MCIgc3Ryb2tlPSIjRkZCODAwIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjIsMiIvPgogIDxsaW5lIHgxPSIyMDAiIHkxPSIzNzAiIHgyPSIyMDAiIHkyPSIyNDAiIHN0cm9rZT0iI0ZGQjgwMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIyLDIiLz4KICA8bGluZSB4MT0iMjAwIiB5MT0iMjQwIiB4Mj0iMjAwIiB5Mj0iMjQwIiBzdHJva2U9IiNGRkI4MDAiIHN0cm9rZS13aWR0aD0iMSIvPgoKICA8IS0tIFRpZXIgMjogVGVuYW50IC0tPgogIDxyZWN0IHg9IjM5NSIgeT0iMTgwIiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iI0E3OEJGQSIgb3BhY2l0eT0iMC4xNSIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjIiIHJ4PSI4Ii8+CiAgPHRleHQgeD0iNDgwIiB5PSIyMDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEREQ2RkUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPlRpZXIgMjogVGVuYW50PC90ZXh0PgogIDx0ZXh0IHg9IjQ4MCIgeT0iMjI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5EVEVudmlyb25tZW50UmVnaXN0cnk8L3RleHQ+CiAgPHRleHQgeD0iNDgwIiB5PSIyNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNFREU5RkUiIGZvbnQtc2l6ZT0iMTAiPk1ldHJpY3MgwrcgRW50aXRpZXMgwrcgRGFzaGJvYXJkczwvdGV4dD4KICA8dGV4dCB4PSI0ODAiIHk9IjI2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0VERTlGRSIgZm9udC1zaXplPSIxMCI+ZXhpc3QgaW4gdGFyZ2V0IHRlbmFudD88L3RleHQ+CiAgPHRleHQgeD0iNDgwIiB5PSIyODIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtc3R5bGU9Iml0YWxpYyI+fnNlY29uZHMgwrcgY2F0Y2hlcyBkcmlmdDwvdGV4dD4KCiAgPCEtLSBUaWVyIDM6IEJlaGF2aW9yYWwgLS0+CiAgPHJlY3QgeD0iNTkwIiB5PSIxODAiIHdpZHRoPSIxNzAiIGhlaWdodD0iMTIwIiBmaWxsPSIjNzNCRTI4IiBvcGFjaXR5PSIwLjE1IiBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMiIgcng9IjgiLz4KICA8dGV4dCB4PSI2NzUiIHk9IjIwNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Q5Rjk5RCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+VGllciAzOiBCZWhhdmlvcmFsPC90ZXh0PgogIDx0ZXh0IHg9IjY3NSIgeT0iMjI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5EdWFsLXJ1biBjb21wYXJpc29uPC90ZXh0PgogIDx0ZXh0IHg9IjY3NSIgeT0iMjQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRUNGQ0NCIiBmb250LXNpemU9IjEwIj5OUlFMIG9uIE5SICsgRFFMIG9uIERUPC90ZXh0PgogIDx0ZXh0IHg9IjY3NSIgeT0iMjYyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRUNGQ0NCIiBmb250LXNpemU9IjEwIj5kZWx0YSB3aXRoaW4gdG9sZXJhbmNlPzwvdGV4dD4KICA8dGV4dCB4PSI2NzUiIHk9IjI4MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj5+ZGF5cyDCtyBjYXRjaGVzIHNlbWFudGljczwvdGV4dD4KCiAgPCEtLSBPdXRwdXQ6IHByb2R1Y3Rpb24tcmVhZHkgLS0+CiAgPHJlY3QgeD0iNzkwIiB5PSIyMDAiIHdpZHRoPSIxMjAiIGhlaWdodD0iODAiIGZpbGw9IiMzMzQxNTUiIHN0cm9rZT0iIzczQkUyOCIgc3Ryb2tlLXdpZHRoPSIyIiByeD0iNiIvPgogIDx0ZXh0IHg9Ijg1MCIgeT0iMjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5Qcm9kdWN0aW9uPC90ZXh0PgogIDx0ZXh0IHg9Ijg1MCIgeT0iMjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5DbGVhcmVkIGZvciBjdXRvdmVyPC90ZXh0PgogIDx0ZXh0IHg9Ijg1MCIgeT0iMjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5hdCBuZXh0IGdhdGU8L3RleHQ+CgogIDwhLS0gQXJyb3dzIC0tPgogIDxnIHN0cm9rZT0iIzczQkUyOCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIj4KICAgIDxsaW5lIHgxPSIxNjAiIHkxPSIyNDAiIHgyPSIyMDAiIHkyPSIyNDAiIG1hcmtlci1lbmQ9InVybCgjbnI5YXJyKSIvPgogICAgPGxpbmUgeDE9IjM3MCIgeTE9IjI0MCIgeDI9IjM5NSIgeTI9IjI0MCIgbWFya2VyLWVuZD0idXJsKCNucjlhcnIpIi8+CiAgICA8bGluZSB4MT0iNTY1IiB5MT0iMjQwIiB4Mj0iNTkwIiB5Mj0iMjQwIiBtYXJrZXItZW5kPSJ1cmwoI25yOWFycikiLz4KICAgIDxsaW5lIHgxPSI3NjAiIHkxPSIyNDAiIHgyPSI3OTAiIHkyPSIyNDAiIG1hcmtlci1lbmQ9InVybCgjbnI5YXJyKSIvPgogIDwvZz4KCiAgPCEtLSBUb2xlcmFuY2UgdGFibGUgYXQgYm90dG9tIC0tPgogIDx0ZXh0IHg9IjQ2NSIgeT0iMzk1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5CZWhhdmlvcmFsIFRvbGVyYW5jZSBwZXIgQXJ0aWZhY3QgVHlwZTwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMSI+CiAgICA8cmVjdCB4PSIxMDAiIHk9IjQxMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMzM0MTU1IiByeD0iNSIvPgogICAgPHRleHQgeD0iMTgwIiB5PSI0MzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtd2VpZ2h0PSI2MDAiPkRhc2hib2FyZHM8L3RleHQ+CiAgICA8dGV4dCB4PSIxODAiIHk9IjQ1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCI+wrE1JTwvdGV4dD4KCiAgICA8cmVjdCB4PSIyNzAiIHk9IjQxMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMzM0MTU1IiByeD0iNSIvPgogICAgPHRleHQgeD0iMzUwIiB5PSI0MzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtd2VpZ2h0PSI2MDAiPkFsZXJ0cyAoZHVhbC1ydW4pPC90ZXh0PgogICAgPHRleHQgeD0iMzUwIiB5PSI0NTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPsKxMTAlPC90ZXh0PgoKICAgIDxyZWN0IHg9IjQ0MCIgeT0iNDEwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMzMzQxNTUiIHJ4PSI1Ii8+CiAgICA8dGV4dCB4PSI1MjAiIHk9IjQzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0NCRDVFMSIgZm9udC13ZWlnaHQ9IjYwMCI+U0xPczwvdGV4dD4KICAgIDx0ZXh0IHg9IjUyMCIgeT0iNDUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkVDQUNBIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj7CsTAuNSU8L3RleHQ+CgogICAgPHJlY3QgeD0iNjEwIiB5PSI0MTAiIHdpZHRoPSIxNjAiIGhlaWdodD0iNjAiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzMzNDE1NSIgcng9IjUiLz4KICAgIDx0ZXh0IHg9IjY5MCIgeT0iNDMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQ0JENUUxIiBmb250LXdlaWdodD0iNjAwIj5TeW50aGV0aWNzPC90ZXh0PgogICAgPHRleHQgeD0iNjkwIiB5PSI0NTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRUNBQ0EiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPsKxMC41JTwvdGV4dD4KICA8L2c+Cjwvc3ZnPgo=" alt="Three-Tier Validation Flow" /></p>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5UaHJlZS1UaWVyIFZhbGlkYXRpb24gRmxvdzwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEzIj5TeW50YXgg4oaSIFRlbmFudCDihpIgQmVoYXZpb3JhbCDCtyBhbGwgdGhyZWUgbXVzdCBwYXNzIGJlZm9yZSBwcm9kdWN0aW9uPC90ZXh0PgoKICA8ZGVmcz4KICAgIDxtYXJrZXIgaWQ9Im5yOWFyciIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSIxMCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPgogICAgICA8cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM3M0JFMjgiLz4KICAgIDwvbWFya2VyPgogIDwvZGVmcz4KCiAgPCEtLSBJbnB1dDogVHJhbnNsYXRlZCBEUUwgLS0+CiAgPHJlY3QgeD0iNDAiIHk9IjIwMCIgd2lkdGg9IjEyMCIgaGVpZ2h0PSI4MCIgZmlsbD0iIzMzNDE1NSIgc3Ryb2tlPSIjNjQ3NDhCIiByeD0iNiIvPgogIDx0ZXh0IHg9IjEwMCIgeT0iMjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5UcmFuc2xhdGVkIERRTDwvdGV4dD4KICA8dGV4dCB4PSIxMDAiIHk9IjI1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+RnJvbSBOUlFMPC90ZXh0PgogIDx0ZXh0IHg9IjEwMCIgeT0iMjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj4oTlJMQy0wMik8L3RleHQ+CgogIDwhLS0gVGllciAxOiBTeW50YXggLS0+CiAgPHJlY3QgeD0iMjAwIiB5PSIxODAiIHdpZHRoPSIxNzAiIGhlaWdodD0iMTIwIiBmaWxsPSIjMTQ5NkZGIiBvcGFjaXR5PSIwLjE1IiBzdHJva2U9IiMxNDk2RkYiIHN0cm9rZS13aWR0aD0iMiIgcng9IjgiLz4KICA8dGV4dCB4PSIyODUiIHk9IjIwNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0JGREJGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+VGllciAxOiBTeW50YXg8L3RleHQ+CiAgPHRleHQgeD0iMjg1IiB5PSIyMjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPnF1ZXJ5OnZlcmlmeSBvciBhIG5vdGVib29rPC90ZXh0PgogIDx0ZXh0IHg9IjI4NSIgeT0iMjQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjREJFQUZFIiBmb250LXNpemU9IjEwIj5HcmFpbCBwYXJzZXMgdGhlIHF1ZXJ5PC90ZXh0PgogIDx0ZXh0IHg9IjI4NSIgeT0iMjYyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjREJFQUZFIiBmb250LXNpemU9IjEwIj53aXRob3V0IHJ1bm5pbmcgaXQ8L3RleHQ+CiAgPHRleHQgeD0iMjg1IiB5PSIyODIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtc3R5bGU9Iml0YWxpYyI+fnNlY29uZHMgwrcgbWFsZm9ybWVkIERRTDwvdGV4dD4KCiAgPCEtLSBGaXggbG9vcCAtLT4KICA8cmVjdCB4PSIyMjAiIHk9IjMyMCIgd2lkdGg9IjEzMCIgaGVpZ2h0PSI0MCIgZmlsbD0iIzBGMTcyQSIgc3Ryb2tlPSIjRkZCODAwIiBzdHJva2UtZGFzaGFycmF5PSIzLDIiIHJ4PSI0Ii8+CiAgPHRleHQgeD0iMjg1IiB5PSIzMzgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRUYzQzciIGZvbnQtc2l6ZT0iMTAiIGZvbnQtd2VpZ2h0PSI2MDAiPkZpeCBieSBoYW5kPC90ZXh0PgogIDx0ZXh0IHg9IjI4NSIgeT0iMzUyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkRFNjhBIiBmb250LXNpemU9IjkiPmNvcnJlY3QsIHRoZW4gdmVyaWZ5IGFnYWluPC90ZXh0PgogIDxsaW5lIHgxPSIyODUiIHkxPSIzMDAiIHgyPSIyODUiIHkyPSIzMjAiIHN0cm9rZT0iI0ZGQjgwMCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtZGFzaGFycmF5PSIyLDIiLz4KICA8bGluZSB4MT0iMjg1IiB5MT0iMzYwIiB4Mj0iMjAwIiB5Mj0iMzcwIiBzdHJva2U9IiNGRkI4MDAiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWRhc2hhcnJheT0iMiwyIi8+CiAgPGxpbmUgeDE9IjIwMCIgeTE9IjM3MCIgeDI9IjIwMCIgeTI9IjI0MCIgc3Ryb2tlPSIjRkZCODAwIiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1kYXNoYXJyYXk9IjIsMiIvPgogIDxsaW5lIHgxPSIyMDAiIHkxPSIyNDAiIHgyPSIyMDAiIHkyPSIyNDAiIHN0cm9rZT0iI0ZGQjgwMCIgc3Ryb2tlLXdpZHRoPSIxIi8+CgogIDwhLS0gVGllciAyOiBUZW5hbnQgLS0+CiAgPHJlY3QgeD0iMzk1IiB5PSIxODAiIHdpZHRoPSIxNzAiIGhlaWdodD0iMTIwIiBmaWxsPSIjQTc4QkZBIiBvcGFjaXR5PSIwLjE1IiBzdHJva2U9IiNBNzhCRkEiIHN0cm9rZS13aWR0aD0iMiIgcng9IjgiLz4KICA8dGV4dCB4PSI0ODAiIHk9IjIwNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0RERDZGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+VGllciAyOiBUZW5hbnQ8L3RleHQ+CiAgPHRleHQgeD0iNDgwIiB5PSIyMjUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPkRRTCBhbmQgQVBJIGxvb2t1cHM8L3RleHQ+CiAgPHRleHQgeD0iNDgwIiB5PSIyNDUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNFREU5RkUiIGZvbnQtc2l6ZT0iMTAiPk1ldHJpY3MgwrcgRW50aXRpZXMgwrcgQnVja2V0czwvdGV4dD4KICA8dGV4dCB4PSI0ODAiIHk9IjI2MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0VERTlGRSIgZm9udC1zaXplPSIxMCI+ZXhpc3QgaW4gdGFyZ2V0IHRlbmFudD88L3RleHQ+CiAgPHRleHQgeD0iNDgwIiB5PSIyODIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTAiIGZvbnQtc3R5bGU9Iml0YWxpYyI+fm1pbnV0ZXMgwrcgY2F0Y2hlcyBkcmlmdDwvdGV4dD4KCiAgPCEtLSBUaWVyIDM6IEJlaGF2aW9yYWwgLS0+CiAgPHJlY3QgeD0iNTkwIiB5PSIxODAiIHdpZHRoPSIxNzAiIGhlaWdodD0iMTIwIiBmaWxsPSIjNzNCRTI4IiBvcGFjaXR5PSIwLjE1IiBzdHJva2U9IiM3M0JFMjgiIHN0cm9rZS13aWR0aD0iMiIgcng9IjgiLz4KICA8dGV4dCB4PSI2NzUiIHk9IjIwNSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Q5Rjk5RCIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+VGllciAzOiBCZWhhdmlvcmFsPC90ZXh0PgogIDx0ZXh0IHg9IjY3NSIgeT0iMjI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5EdWFsLXJ1biBjb21wYXJpc29uPC90ZXh0PgogIDx0ZXh0IHg9IjY3NSIgeT0iMjQ1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRUNGQ0NCIiBmb250LXNpemU9IjEwIj5OUlFMIG9uIE5SICsgRFFMIG9uIERUPC90ZXh0PgogIDx0ZXh0IHg9IjY3NSIgeT0iMjYyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRUNGQ0NCIiBmb250LXNpemU9IjEwIj5kZWx0YSB3aXRoaW4gdG9sZXJhbmNlPzwvdGV4dD4KICA8dGV4dCB4PSI2NzUiIHk9IjI4MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj5+ZGF5cyDCtyBjYXRjaGVzIHNlbWFudGljczwvdGV4dD4KCiAgPCEtLSBPdXRwdXQ6IHByb2R1Y3Rpb24tcmVhZHkgLS0+CiAgPHJlY3QgeD0iNzkwIiB5PSIyMDAiIHdpZHRoPSIxMjAiIGhlaWdodD0iODAiIGZpbGw9IiMzMzQxNTUiIHN0cm9rZT0iIzczQkUyOCIgc3Ryb2tlLXdpZHRoPSIyIiByeD0iNiIvPgogIDx0ZXh0IHg9Ijg1MCIgeT0iMjMyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iNzAwIj5Qcm9kdWN0aW9uPC90ZXh0PgogIDx0ZXh0IHg9Ijg1MCIgeT0iMjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5DbGVhcmVkIGZvciBjdXRvdmVyPC90ZXh0PgogIDx0ZXh0IHg9Ijg1MCIgeT0iMjY2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5hdCBuZXh0IGdhdGU8L3RleHQ+CgogIDwhLS0gQXJyb3dzIC0tPgogIDxnIHN0cm9rZT0iIzczQkUyOCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIj4KICAgIDxsaW5lIHgxPSIxNjAiIHkxPSIyNDAiIHgyPSIyMDAiIHkyPSIyNDAiIG1hcmtlci1lbmQ9InVybCgjbnI5YXJyKSIvPgogICAgPGxpbmUgeDE9IjM3MCIgeTE9IjI0MCIgeDI9IjM5NSIgeTI9IjI0MCIgbWFya2VyLWVuZD0idXJsKCNucjlhcnIpIi8+CiAgICA8bGluZSB4MT0iNTY1IiB5MT0iMjQwIiB4Mj0iNTkwIiB5Mj0iMjQwIiBtYXJrZXItZW5kPSJ1cmwoI25yOWFycikiLz4KICAgIDxsaW5lIHgxPSI3NjAiIHkxPSIyNDAiIHgyPSI3OTAiIHkyPSIyNDAiIG1hcmtlci1lbmQ9InVybCgjbnI5YXJyKSIvPgogIDwvZz4KCiAgPCEtLSBUb2xlcmFuY2UgdGFibGUgYXQgYm90dG9tIC0tPgogIDx0ZXh0IHg9IjQ2NSIgeT0iMzk1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5CZWhhdmlvcmFsIFRvbGVyYW5jZSBwZXIgQXJ0aWZhY3QgVHlwZTwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMSI+CiAgICA8cmVjdCB4PSIxMDAiIHk9IjQxMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMzM0MTU1IiByeD0iNSIvPgogICAgPHRleHQgeD0iMTgwIiB5PSI0MzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtd2VpZ2h0PSI2MDAiPkRhc2hib2FyZHM8L3RleHQ+CiAgICA8dGV4dCB4PSIxODAiIHk9IjQ1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCI+wrE1JTwvdGV4dD4KCiAgICA8cmVjdCB4PSIyNzAiIHk9IjQxMCIgd2lkdGg9IjE2MCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMzM0MTU1IiByeD0iNSIvPgogICAgPHRleHQgeD0iMzUwIiB5PSI0MzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNDQkQ1RTEiIGZvbnQtd2VpZ2h0PSI2MDAiPkFsZXJ0cyAoZHVhbC1ydW4pPC90ZXh0PgogICAgPHRleHQgeD0iMzUwIiB5PSI0NTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0QzNEQiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPsKxMTAlPC90ZXh0PgoKICAgIDxyZWN0IHg9IjQ0MCIgeT0iNDEwIiB3aWR0aD0iMTYwIiBoZWlnaHQ9IjYwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMzMzQxNTUiIHJ4PSI1Ii8+CiAgICA8dGV4dCB4PSI1MjAiIHk9IjQzMCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0NCRDVFMSIgZm9udC13ZWlnaHQ9IjYwMCI+U0xPczwvdGV4dD4KICAgIDx0ZXh0IHg9IjUyMCIgeT0iNDUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkVDQUNBIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj7CsTAuNSU8L3RleHQ+CgogICAgPHJlY3QgeD0iNjEwIiB5PSI0MTAiIHdpZHRoPSIxNjAiIGhlaWdodD0iNjAiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzMzNDE1NSIgcng9IjUiLz4KICAgIDx0ZXh0IHg9IjY5MCIgeT0iNDMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQ0JENUUxIiBmb250LXdlaWdodD0iNjAwIj5TeW50aGV0aWNzPC90ZXh0PgogICAgPHRleHQgeD0iNjkwIiB5PSI0NTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRUNBQ0EiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPsKxMC41JTwvdGV4dD4KICA8L2c+Cjwvc3ZnPgo=" alt="Three-Tier Validation Flow" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
 | Tier | What it checks | Speed |
 |------|---------------|-------|
-| 1. Syntax | Offline pattern checks (DQLSyntaxValidator) | ms |
-| 2. Tenant | Referenced metrics/entities exist (DTEnvRegistry) | seconds |
+| 1. Syntax | Grail parses the DQL (query:verify) | seconds |
+| 2. Tenant | Referenced metrics, entities and buckets exist (DQL and API lookups) | minutes |
 | 3. Behavioral | Same data shape/values as NR (dual-run diff) | days |
 
 Tolerance: dashboards ±5%, alerts ±10%, SLOs ±0.5%, synthetics ±0.5%
@@ -238,43 +242,68 @@ For environments where SVG doesn't render
 -->
 <p><a id="syntax"></a></p>
 <h2>2. DQL Syntax Validation</h2>
-<p>The <code>DQLSyntaxValidator</code> runs offline pattern checks: balanced parentheses and braces, a valid first command, known invalid patterns and anti-patterns. It makes no network call, so it cannot catch an unknown function or a field that does not exist.</p>
-<p>With a tenant and <code>DYNATRACE_OAUTH_TOKEN</code> set, <code>DTEnvironmentRegistry.validate_dql_syntax</code> submits the query for execution. Without the OAuth token it submits nothing and returns <em>&quot;No OAuth token -- live validation unavailable&quot;</em>:</p>
-<pre><code class="language-http">POST /platform/storage/query/v1/query:execute
+<p>Paste each translated query into a notebook and run it, or use the query API to check it without running it (send the DQL as <code>query</code> in the request body):</p>
+<pre><code class="language-http">POST /platform/storage/query/v1/query:verify
 </code></pre>
-<p>That catches parser errors, but not an unknown field: on the validation tenant, a filter on a nonexistent field returned 0 rows with an empty <code>notifications</code> array (10/31/2026). Tier 3 is what finds it.</p>
-<h3>Auto-Fix Loop</h3>
-<p>When syntax validation fails, the engine attempts safe corrections via <code>DQLFixer</code>:</p>
-<ol>
-<li>Try applying known fix patterns (named parameters, operator normalization, etc.)</li>
-<li>Re-validate</li>
-<li>If still failing, return failure with original DQL + attempted fix + error message</li>
-</ol>
-<p>Applied fixes are returned in <code>result.fixes[]</code> for transparency.</p>
+<p>Verification suits a long list of queries, because nothing is executed. It confirms that the query is well formed, not that it returns the right data. Running a query is not proof either: on the validation tenant, a filter on a nonexistent field returned 0 rows with an empty <code>notifications</code> array (10/31/2026). Tier 3 is what finds that error.</p>
+<p>When you do run a query, read the <code>notifications</code> array as well as the rows. A warning there, such as an entity type that wasn't found, is a failure even when the query succeeds.</p>
+<h3>Fix and Re-Verify</h3>
+<p>When a query fails, change one thing at a time and verify again. Check these NRQL habits first:</p>
+<table>
+<thead>
+<tr>
+<th>Symptom in the translated query</th>
+<th>Correct DQL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>field = 'value'</code></td>
+<td><code>field == &quot;value&quot;</code></td>
+</tr>
+<tr>
+<td><code>field IN ('a', 'b')</code></td>
+<td><code>in(field, {&quot;a&quot;, &quot;b&quot;})</code></td>
+</tr>
+<tr>
+<td><code>round(val, 2)</code></td>
+<td><code>round(val, decimals: 2)</code></td>
+</tr>
+<tr>
+<td><code>sort count() desc</code></td>
+<td><code>summarize c = count()</code>, then <code>sort c desc</code></td>
+</tr>
+<tr>
+<td><code>SINCE 1 hour ago</code></td>
+<td><code>from:-1h</code> on the <code>fetch</code> or <code>timeseries</code> command</td>
+</tr>
+</tbody>
+</table>
+<p>Keep the original NRQL next to the corrected DQL in your migration record (§7), so a reviewer can see what changed and why.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/registry/environment.py">registry/environment.py (migration utilities GitHub)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/storage/platform-storage-query-v1/query-verify-post">query-verify-post (DT docs)</a> — <em>&quot;Verifies the supplied query string and other query parameters for lack of any errors&quot;</em>.</sub></p>
 </blockquote>
 <p><a id="tenant"></a></p>
-<h2>3. Live Tenant Validation (DTEnvironmentRegistry)</h2>
+<h2>3. Live Tenant Validation</h2>
 <p>Syntax validation only confirms the DQL parses. Tenant validation confirms the DQL refers to things that exist in <em>your</em> tenant.</p>
-<p>The <code>DTEnvironmentRegistry</code> lazy-loads tenant inventory:</p>
+<p>Collect everything the migrated artifacts refer to, then look each item up:</p>
 <table>
 <thead>
 <tr>
 <th>Lookup</th>
-<th>Source API</th>
+<th>How</th>
 <th>Validates</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Metric keys (<code>dt.host.cpu.usage</code>, etc.)</td>
-<td><code>GET /api/v2/metrics</code> — on a latest-Dynatrace tenant, prefer the DQL <code>metrics</code> command</td>
-<td>Metric exists; displayName, unit</td>
+<td>DQL <code>metrics</code> command (below), or <code>GET /api/v2/metrics</code></td>
+<td>Metric exists and has data</td>
 </tr>
 <tr>
 <td>Entity types and IDs</td>
-<td><code>GET /api/v2/entities</code> — on a latest-Dynatrace tenant, prefer <code>smartscapeNodes</code> (FAQ entry 16)</td>
+<td><code>smartscapeNodes</code> (FAQ entry 16), or <code>GET /api/v2/entities</code> for classic entities</td>
 <td>Entity present; resolves names ↔ IDs</td>
 </tr>
 <tr>
@@ -285,33 +314,30 @@ For environments where SVG doesn't render
 <tr>
 <td>Synthetic locations</td>
 <td><code>GET /api/v2/synthetic/locations</code> (platform alternative, early adopter: <code>GET /platform/synthetic/v1/locations</code>, <code>synthetic:locations:read</code>)</td>
-<td>Location exists. The synthetic transformer does not use this lookup (NRLC-05 §6)</td>
+<td>Location exists</td>
 </tr>
-</tbody>
-</table>
-<p>The registry does not cover these, so check them by hand:</p>
-<table>
-<thead>
-<tr>
-<th>Check</th>
-<th>API</th>
-</tr>
-</thead>
-<tbody>
 <tr>
 <td>OpenPipeline enrichment rules</td>
 <td><code>GET /api/v2/settings/objects?schemaIds=builtin:openpipeline.logs.pipelines</code> (and <code>.routing</code>, <code>.ingest-sources</code> per scope)</td>
+<td>The attribute a query filters on is written at ingest</td>
 </tr>
 <tr>
 <td>Buckets and their retention</td>
 <td><code>GET /platform/storage/management/v1/bucket-definitions</code></td>
+<td>Bucket exists and keeps data long enough</td>
 </tr>
 <tr>
 <td>Notifications</td>
 <td><code>GET /api/v2/settings/objects?schemaIds=builtin:problem.notifications</code> — the <strong>schema</strong> is blocked at upgrade (the <code>objects</code> endpoint is not); workflow-based notifications replace it</td>
+<td>Existing notification routes you must rebuild</td>
 </tr>
 </tbody>
 </table>
+<p>Check a list of metric keys in one query. A key that is missing from the result had no series in the window:</p>
+<pre><code class="language-dql">metrics from:-24h
+| filter in(metric.key, {&quot;dt.host.cpu.usage&quot;, &quot;dt.service.request.count&quot;, &quot;dt.service.request.failure_count&quot;})
+| summarize series = count(), by:{metric.key}
+</code></pre>
 <blockquote>
 <p><strong>Note — OpenPipeline API deprecation:</strong> The direct <code>GET</code> / <code>POST /platform/openpipeline/v1/configurations/{id}</code> endpoints were deprecated in SaaS 1.327 and reached end of life on <strong>June 29, 2026</strong>. Read and manage OpenPipeline configuration through Settings 2.0 with the <code>builtin:openpipeline.&lt;scope&gt;.routing</code>, <code>builtin:openpipeline.&lt;scope&gt;.pipelines</code>, and <code>builtin:openpipeline.&lt;scope&gt;.ingest-sources</code> schemas. The current OpenPipeline API reference still documents <strong>List configuration identifiers</strong> (<code>GET /platform/openpipeline/v1/configurations</code>, scope <code>openpipeline:configurations:read</code>), which lists configuration identifiers only. The SaaS 1.327 and 1.342 release notes in the Sources below record the deprecation and the end-of-life date.</p>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-327">SaaS 1.327 release notes (DT docs)</a> — <em>&quot;are marked as deprecated.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-342">SaaS 1.342 release notes (DT docs)</a> — <em>&quot;On June 29, 2026, we will deactivate the legacy Configurations API and migrate all environments to the new configuration based on the Settings API.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/platform-openpipeline-v1/configurations-get">List configuration identifiers (DT docs)</a> — <em>&quot;you need a platform token or OAuth access token with openpipeline:configurations:read scope&quot;</em>.</sub></p>
@@ -332,15 +358,43 @@ For environments where SVG doesn't render
 <li>Compare the result shape and magnitudes</li>
 <li>Investigate any discrepancy &gt; acceptable tolerance (typically 1–5% depending on artifact type)</li>
 </ol>
-<h3>Comparison Tooling</h3>
-<p>The <code>Dynatrace-NewRelic</code> CLI has <strong>no</strong> NR-vs-DT result comparison. Its <code>migrate.py audit</code> command is a <em>configuration</em> drift check: it compares the transformed baseline a migration run wrote against the live Dynatrace tenant and reports <code>RENAMED</code>, <code>DELETED</code>, <code>MODIFIED</code> and <code>EXTRA</code> entities. It is read-only, exits 1 when it finds drift, and never queries New Relic.</p>
-<pre><code class="language-bash"># Config drift: live tenant vs the transformed baseline from a migration run
-python3 migrate.py audit --baseline ./output/transformed/dynatrace_config.json --output drift.json
-</code></pre>
-<blockquote>
-<p><strong>Known tool behaviour (commit <code>78cbfce</code>, the tool's <code>main</code> on 12/04/2026):</strong> <code>audit</code> matches anomaly detectors on <code>value.name</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/audit.py">audit.py (migration utilities GitHub)</a>), but the detectors the tool imports carry <code>value.title</code> and no <code>name</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/alert_transformer.py">alert_transformer.py (migration utilities GitHub)</a>). So every migrated detector is reported <code>DELETED</code>, its live copy <code>EXTRA</code>, and the command exits 1 even after a clean import. Every migrated workflow is reported <code>DELETED</code> too: the tool reads the Automation API's workflow list from a <code>workflows</code> key, but the API returns it under <code>results</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/clients/automation_client.py">automation_client.py (migration utilities GitHub)</a>). Check migrated detectors and workflows in the tenant directly, and re-check against your checkout of the tool.</p>
-</blockquote>
-<p>The dual-run comparison above is therefore manual: run each NRQL query in New Relic and its DQL translation in Dynatrace over the same window, record both values, and compare them against the tolerances below.</p>
+<h3>Recording the Comparison</h3>
+<p>The comparison is manual. Keep one row per query, so that the result can be reviewed and repeated:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>What to record</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Artifact</td>
+<td>Dashboard tile, alert condition, SLO or synthetic test</td>
+</tr>
+<tr>
+<td>Window</td>
+<td>Absolute start and end time, with time zone, used on both sides</td>
+</tr>
+<tr>
+<td>NRQL and result</td>
+<td>The original query and its value</td>
+</tr>
+<tr>
+<td>DQL and result</td>
+<td>The translated query and its value</td>
+</tr>
+<tr>
+<td>Delta</td>
+<td>Difference in percent, against the tolerance below</td>
+</tr>
+<tr>
+<td>Verdict</td>
+<td>Pass, or the cause of the gap and who fixes it</td>
+</tr>
+</tbody>
+</table>
+<p>Use an absolute window that has already closed. With a relative window such as &quot;last hour&quot;, the two queries run at different moments and cover different data. When a gap is larger than the tolerance, check the time window, the units and the entity scope before you change the query.</p>
 <h3>Tolerance by Artifact Type</h3>
 <table>
 <thead>
@@ -374,97 +428,257 @@ python3 migrate.py audit --baseline ./output/transformed/dynatrace_config.json -
 </table>
 <p><a id="diff"></a></p>
 <h2>5. Diff Against Live Config</h2>
-<p>Before importing migrated artifacts, diff them against what already exists in the target DT tenant. This avoids duplicating dashboards that already exist (e.g., from a previous partial migration). The tool's diff looks up existing dashboards only (see below); it does not check Workflows or notifications, so compare those by hand before importing.</p>
-<pre><code class="language-bash"># --dry-run is what keeps this read-only: without it, --diff runs after a full import
-python3 migrate.py migrate --dry-run --diff --components dashboards,alerts --output ./output
+<p>Before you create migrated artifacts, compare them with what already exists in the target DT tenant. This avoids duplicating dashboards that already exist (e.g., from a previous partial migration) and avoids overwriting configuration that another team owns.</p>
+<h3>Step 1: Take a Baseline</h3>
+<p>Export the current configuration before each wave, and commit it to version control. With Monaco:</p>
+<pre><code class="language-bash">monaco download --manifest manifest.yaml --environment &lt;environment-name&gt; \
+  --only-documents --only-automation --only-settings --only-slo-v2 --only-segments \
+  --output-folder baseline-wave-1
 </code></pre>
-<p>Output classifies each migrated entity (actions as defined in the tool's <code>migration/diff.py</code>, read 10/05/2026):</p>
+<p>The Dynatrace Terraform provider has an equivalent <code>-export</code> option. It leaves out dashboards and some other resources unless you name them. Without either tool, list the objects through their APIs (§3 and §6) and save the responses.</p>
+<h3>Step 2: Classify Each Artifact</h3>
+<p>Look up each planned artifact by name in the baseline, and decide what happens to it:</p>
 <table>
 <thead>
 <tr>
+<th>Decision</th>
+<th>When</th>
 <th>Action</th>
-<th>Meaning</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>CREATE</code></td>
-<td>No match found in DT — will be created. Also the result for every entity type the diff cannot look up</td>
+<td><strong>Create</strong></td>
+<td>Nothing in the tenant does the same job</td>
+<td>Create it, and add its ID to the rollback record (§6)</td>
 </tr>
 <tr>
-<td><code>UPDATE</code></td>
-<td>An existing DT entity has the same name</td>
+<td><strong>Update</strong></td>
+<td>A previous wave created it</td>
+<td>Compare the content, not only the name, then update it</td>
 </tr>
 <tr>
-<td><code>CONFLICT</code></td>
-<td>Counted in the summary, but the current diff logic never assigns it</td>
+<td><strong>Conflict</strong></td>
+<td>Someone else owns an object with the same name or purpose</td>
+<td>Agree with the owner first; rename yours or reuse theirs</td>
 </tr>
 <tr>
-<td><code>ORPHAN</code></td>
-<td>Exists in DT but not in the NR export</td>
+<td><strong>Leave alone</strong></td>
+<td>It exists in the tenant but is not part of this migration</td>
+<td>Do nothing</td>
 </tr>
 </tbody>
 </table>
-<p>The diff matches by name only for <strong>dashboards</strong>, and only when <code>DYNATRACE_OAUTH_TOKEN</code> is set: it reads existing dashboards through the Document API, which the tool calls only with an OAuth bearer token (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/registry/environment.py">registry/environment.py (migration utilities GitHub)</a>). With <code>DYNATRACE_API_TOKEN</code> alone every dashboard shows as <code>CREATE</code> and none as <code>ORPHAN</code>, so the diff cannot warn about a duplicate. It also tries management zones, but calls a registry method (<code>find_management_zone</code>) that the tool does not define at commit <code>78cbfce</code>. SLOs are always reported as <code>CREATE</code>. The default (Gen3) run's alerts (workflows, anomaly detectors), synthetic tests and workload segments are not listed at all, so an empty diff does not mean nothing will be created. <code>ORPHAN</code> lists every tenant dashboard that is not in this run, so a run without <code>dashboards</code> marks every existing dashboard <code>ORPHAN</code>. It cannot detect drift inside a matching dashboard or an alert that a previous run already migrated — check those by hand.</p>
-<p>Always run <code>migrate --diff</code> with <code>--dry-run</code> before any full import. <code>--diff</code> is ignored with <code>--import-only</code>.</p>
-<p><a id="rollback"></a></p>
-<h2>6. Rollback Manifests</h2>
-<p>Every full migration run generates a <strong>rollback manifest</strong> — a JSON record of every entity created, with enough metadata to reverse the operation.</p>
-<p>A full <code>migrate</code> run (not <code>--import-only</code>) writes it to <code>&lt;output&gt;/rollback-manifest.json</code>. Any later full or <code>--dry-run</code> <code>migrate</code> run with the same <code>--output</code> (for example the §5 <code>--dry-run --diff</code>) overwrites it, and a dry run writes an empty manifest without saying so; <code>--rollback</code> on that file then has nothing to delete. Copy each wave's manifest elsewhere straight after the import, or give each run its own <code>--output</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py">migrate.py @ 78cbfce (migration utilities GitHub)</a>, <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/state.py">migration/state.py @ 78cbfce (migration utilities GitHub)</a>).</p>
-<p>Its shape, from the tool's <code>migration/state.py</code> (read 10/05/2026):</p>
-<pre><code class="language-json">{
-  &quot;entries&quot;: [
-    {
-      &quot;entity_type&quot;: &quot;&lt;type&gt;&quot;,
-      &quot;dynatrace_id&quot;: &quot;&lt;id&gt;&quot;,
-      &quot;name&quot;: &quot;&lt;entity name&gt;&quot;,
-      &quot;timestamp&quot;: &quot;&lt;ISO-8601 UTC&gt;&quot;
-    }
-  ]
-}
-</code></pre>
-<h3>Rollback Command</h3>
-<pre><code class="language-bash">python3 migrate.py migrate --rollback ./output/rollback-manifest.json
-</code></pre>
-<p>The rollback:</p>
-<ol>
-<li>Reads the manifest and lists the target entities (with <code>--dry-run</code> it stops here)</li>
-<li>Asks for confirmation</li>
-<li>For each entity, calls the Dynatrace client's delete for that entity type, printing any failure</li>
-<li>Prints a total of entities deleted and failed</li>
-</ol>
-<p><strong>Always retain manifests for at least the dual-run window + 30 days.</strong> Rollback at hour 71 of dual-run is rare but not theoretical.</p>
-<p><a id="reports"></a></p>
-<h2>7. Conversion Quality Reports</h2>
-<p>Generate a quality report without importing anything. Without <code>--dry-run</code>, this command runs a full import. It writes <code>./output/reports/conversion-report.html</code> and <code>.json</code>:</p>
-<pre><code class="language-bash">python3 migrate.py migrate --dry-run --report --output ./output
-</code></pre>
-<p>Report sections:</p>
+<p>A matching name does not mean matching content, and a missing name does not prove there is no duplicate: an alert can exist under another title. Compare detectors by what they query, and workflows by their trigger.</p>
+<h3>Step 3: Preview the Change</h3>
 <table>
 <thead>
 <tr>
-<th>Section</th>
+<th>How you deploy</th>
+<th>Preview</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Terraform</td>
+<td><code>terraform plan</code> shows the changes the configuration requires</td>
+</tr>
+<tr>
+<td>dtctl</td>
+<td><code>dtctl apply -f &lt;file&gt; --dry-run</code> shows what would be created</td>
+</tr>
+<tr>
+<td>Settings API</td>
+<td><code>POST /api/v2/settings/objects?validateOnly=true</code> validates the objects without saving them</td>
+</tr>
+<tr>
+<td>Monaco</td>
+<td><code>monaco deploy --dry-run</code> checks the file structure only. It does not connect to Dynatrace, so it is not a diff</td>
+</tr>
+<tr>
+<td>By hand in the apps</td>
+<td>A second person compares the planned object with the baseline</td>
+</tr>
+</tbody>
+</table>
+<h3>Step 4: Compare Again After the Wave</h3>
+<p>Take a second export into a new folder and compare it with the baseline (<code>git diff --no-index baseline-wave-1 after-wave-1</code>). Every difference should be an artifact you planned. The same comparison later shows whether someone changed a migrated object by hand.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco commands (DT docs)</a> — <em>&quot;Back up existing Dynatrace configurations.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/terraform-cli-commands">terraform-cli-commands (DT docs)</a> — <em>&quot;Shows changes required by the current configuration.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/adopt/dtctl">dtctl (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-post">settings-objects-post (DT docs)</a> — <em>&quot;the request runs only validation of the submitted settings objects, without saving them.&quot;</em></sub></li>
+</ul>
+</blockquote>
+<p><a id="rollback"></a></p>
+<h2>6. Rollback Record</h2>
+<p>You can only undo what you wrote down. For every wave, keep a <strong>rollback record</strong>: one row per object you create or change, filled in as you go.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Why you need it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wave and date</td>
+<td>Limits a rollback to one wave</td>
+</tr>
+<tr>
+<td>Object type</td>
+<td>Decides how you undo it (table below)</td>
+</tr>
+<tr>
+<td>Dynatrace ID</td>
+<td>Names are not unique; the ID is what you delete or restore</td>
+</tr>
+<tr>
+<td>Name</td>
+<td>Lets a person check the row</td>
+</tr>
+<tr>
+<td>Created or changed</td>
+<td>A created object is deleted; a changed object is restored</td>
+</tr>
+<tr>
+<td>Previous state</td>
+<td>For a changed object: the version number, or the exported JSON from the §5 baseline</td>
+</tr>
+<tr>
+<td>New Relic source</td>
+<td>The dashboard, condition or monitor it replaces</td>
+</tr>
+</tbody>
+</table>
+<p>Keep the record in version control next to the baseline, one file per wave. Do not overwrite an earlier wave's file.</p>
+<h3>How to Undo Each Object Type</h3>
+<table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Created in this wave</th>
+<th>Changed in this wave</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboard, notebook</td>
+<td><code>DELETE /platform/document/v1/documents/{id}</code> moves it to the trash</td>
+<td><strong>Version history</strong> &gt; <strong>Restore</strong> in the app</td>
+</tr>
+<tr>
+<td>Workflow</td>
+<td><code>DELETE /platform/automation/v1/workflows/{id}?trash=true</code> moves it to the trash; without <code>trash=true</code> it is deleted permanently</td>
+<td><code>POST /platform/automation/v1/workflows/{id}/history/{version}/restore</code></td>
+</tr>
+<tr>
+<td>Settings object (anomaly detector, OpenPipeline pipeline, and others)</td>
+<td><code>DELETE /api/v2/settings/objects/{objectId}</code></td>
+<td>Read <code>jsonBefore</code> from <code>GET /api/v2/settings/history</code>, then write it back with <code>PUT /api/v2/settings/objects/{objectId}</code></td>
+</tr>
+<tr>
+<td>SLO</td>
+<td><code>DELETE /platform/slo/v1/slos/{id}</code></td>
+<td><code>PUT /platform/slo/v1/slos/{id}</code> with the definition from the baseline</td>
+</tr>
+<tr>
+<td>Segment</td>
+<td><code>DELETE /platform/storage/filter-segments/v1/filter-segments/{id}</code></td>
+<td>Restore the definition from the baseline</td>
+</tr>
+<tr>
+<td>Synthetic monitor</td>
+<td><code>DELETE /api/v2/synthetic/monitors/{monitorId}</code></td>
+<td>Restore the definition from the baseline</td>
+</tr>
+<tr>
+<td>Bucket</td>
+<td>Stop routing data to it. Deleting a bucket also deletes its content and is irreversible</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Watch the time limits. Documents in the trash are deleted permanently after 30 days, and document snapshots are also deleted after 30 days. The settings history returns only the last 2 weeks unless you filter on <code>modificationInfo.lastModifiedTime</code>. The exported baseline has no such limit, so treat it as the main copy.</p>
+<p>The document and SLO <code>DELETE</code> calls need the object's current version in <code>optimistic-locking-version</code>. If someone edited the object after you created it, the version no longer matches the one you noted. Find out who changed it before you delete it.</p>
+<h3>Rolling Back a Wave</h3>
+<ol>
+<li>Stop the effect first: disable the migrated workflows and detectors, so that nobody is alerted by half a configuration.</li>
+<li>Undo the objects in reverse order of creation, so that nothing is left pointing at a deleted object: dashboards, workflows and SLOs before the segments and pipelines they rely on.</li>
+<li>Mark each row in the record as done, or note the error.</li>
+<li>Compare the tenant with the baseline again (§5, step 4).</li>
+<li>Confirm that the New Relic alerts and dashboards for that wave are still active.</li>
+</ol>
+<p>Rollback restores configuration, not data. Records that an OpenPipeline drop rule discarded were never stored and cannot be recovered.</p>
+<p>If you manage the wave with Monaco or Terraform, the project files already hold part of this record. <code>monaco generate deletefile</code> builds a delete file from your project, and <code>monaco delete</code> removes those configurations. With Terraform, revert the commit and run <code>terraform apply</code>, or run <code>terraform destroy</code> on a configuration that holds only that wave. Check the plan or the delete file before you run it.</p>
+<h3>Check the Record Against the Audit Log</h3>
+<p>Dynatrace records settings changes as audit events. Compare them with your record to find objects you forgot to write down:</p>
+<pre><code class="language-dql">fetch dt.system.events, from:-24h
+| filter event.kind == &quot;AUDIT_EVENT&quot; and event.provider == &quot;SETTINGS&quot;
+| filter in(event.type, {&quot;CREATE&quot;, &quot;UPDATE&quot;, &quot;DELETE&quot;}) and event.outcome == &quot;success&quot;
+| fields timestamp, event.type, schema_id = details.dt.settings.schema_id, object_id = details.dt.settings.object_id, user.id
+| sort timestamp desc
+| limit 100
+</code></pre>
+<p>Set the window to the wave, and filter on the <code>user.id</code> that did the work. This query covers Settings objects only, so check documents, workflows and SLOs in their own apps.</p>
+<p><strong>Retain each record for at least the dual-run window + 30 days.</strong> Rollback late in a dual run is rare but not theoretical.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/platform-document-v1">platform-document-v1 (DT docs)</a> — <em>&quot;Deleted documents are moved to the trash and permanently deleted after 30 days.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/platform-document-v1/document-id-delete">document-id-delete (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/document-version">document-version (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/platform-automation-v1/workflow-id-delete">workflow-id-delete (DT docs)</a> — <em>&quot;moves the workflow to trash instead of permanently deleting it.&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/platform-automation-v1/workflow-id-history-version-restore-post">workflow-id-history-version-restore-post (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-object-id-delete">settings-objects-object-id-delete (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-objects-object-id-put">settings-objects-object-id-put (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/settings/settings-history-get">settings-history-get (DT docs)</a> — <em>&quot;If this parameter is omitted only revisions of the last 2 weeks are returned.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/platform-slo-v1/slo-id-delete">slo-id-delete (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/storage/platform-storage-filter-segments-v1/filter-segment-id-delete">filter-segment-id-delete (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/reference/api-environment-v2/synthetic/synthetic-monitors-monitor-id-delete">synthetic-monitors-monitor-id-delete (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/storage/platform-storage-management-v1/bucket-id-delete">bucket-id-delete (DT docs)</a> — <em>&quot;This operation will remove the content of a given bucket and then delete the bucket itself.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco commands (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/terraform-cli-commands">terraform-cli-commands (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/ingest/openpipeline/stages-and-processors">stages-and-processors (DT docs)</a> — <em>&quot;The record isn't processed further and isn't stored.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/administer/data-security/audit-logs-grail">audit-logs-grail (DT docs)</a> — <em>&quot;Audit events cover changes to the settings of your environment&quot;</em></sub></li>
+</ul>
+</blockquote>
+<p><a id="reports"></a></p>
+<h2>7. Translation Quality Record</h2>
+<p>Keep one sheet for the whole migration, with one row per translated query or rebuilt artifact. It tells reviewers what still needs attention, and it is the migration's audit trail.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
 <th>Content</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>Summary</strong></td>
-<td>Counts for the run</td>
+<td><strong>Source</strong></td>
+<td>New Relic artifact and its original NRQL</td>
 </tr>
 <tr>
-<td><strong>Query Details</strong></td>
-<td>Queries named in migration warnings about NRQL or confidence</td>
+<td><strong>Result</strong></td>
+<td>Dynatrace artifact, its ID and the DQL</td>
+</tr>
+<tr>
+<td><strong>Kind of translation</strong></td>
+<td>Direct, rewritten, or redesigned because there is no equivalent</td>
+</tr>
+<tr>
+<td><strong>What changed</strong></td>
+<td>Any difference in meaning: a different field, unit, percentile method or entity scope</td>
+</tr>
+<tr>
+<td><strong>Tier 1 / 2 / 3</strong></td>
+<td>Date and result of each validation tier (§1)</td>
+</tr>
+<tr>
+<td><strong>Owner and sign-off</strong></td>
+<td>Who accepted the artifact, and when</td>
 </tr>
 </tbody>
 </table>
-<p>The report has no manual review queue and no rollback list.</p>
-<p>Reports are the migration's audit trail — attach them to your change-management ticket for each phase.</p>
+<p>Review the rewritten and redesigned rows first: that is where semantic errors hide. A direct translation still has to pass Tier 3. Attach the sheet for each phase to your change-management ticket, together with the rollback record (§6).</p>
 <h2>Summary</h2>
-<p>Validation is the migration's safety net. Three tiers — syntax, tenant, behavioral — must pass before any artifact is production-ready. Diff and rollback give you reversibility. Conversion-quality reports give you the audit trail.</p>
-<p>Continue to <strong>NRLC-09 Toolchain Reference &amp; End-to-End Runbook</strong>.</p>
+<p>Validation is the migration's safety net. Three tiers — syntax, tenant, behavioral — must pass before any artifact is production-ready. A baseline export and a rollback record give you reversibility. The translation quality record gives you the audit trail.</p>
+<p>Continue to <strong>NRLC-09</strong> for the end-to-end runbook.</p>
 <hr />
-<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources, including the open-source <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities">NewRelic-to-Dynatrace-Migration-Utilities</a>, <a href="https://github.com/timstewart-dynatrace/nrql-engine">nrql-engine</a> (planned future home: the <a href="https://github.com/dynatrace-dma"><code>dynatrace-dma</code></a> Dynatrace Migration Assistant organization), and <a href="https://github.com/timstewart-dynatrace/nrql-translator">nrql-translator</a> projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a> and <a href="https://docs.newrelic.com">New Relic documentation</a>.</em></sub></p>
+<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>
 
 </main>
 <script>

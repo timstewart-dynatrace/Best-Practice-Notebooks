@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NRLC-09: Toolchain Reference &amp; End-to-End Runbook</title>
+<title>NRLC-09: End-to-End Migration Runbook &amp; Configuration as Code</title>
 <style>
 
 :root {
@@ -146,23 +146,22 @@ sub { font-size: .8em; vertical-align: baseline; }
 </div>
 </header>
 <main class="page">
-<h1>NRLC-09: Toolchain Reference &amp; End-to-End Runbook</h1>
+<h1>NRLC-09: End-to-End Migration Runbook &amp; Configuration as Code</h1>
 <blockquote>
-<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> NRLC — New Relic to Dynatrace Migration Deep Dives | <strong>Notebook:</strong> 9 of 9 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
-<p>The master reference for the open-source toolchain that powers every preceding notebook in this series. This deep dive covers how <code>Dynatrace-NewRelic</code>, <code>nrql-engine</code>, and <code>nrql-translator</code> fit together, how to operate the orchestrating CLI, the configuration surface, the export formats (Monaco v2 YAML, Terraform HCL), and a complete end-to-end runbook.</p>
-<p><strong>As of 2026-04-15</strong> the Python orchestrator ships <strong>40+ transformers</strong> across 9 phase batches (Phase 11 foundation + Phases 16–24 expansion), <strong>1,200+ unit tests</strong>, and <strong>292 NRQL translation patterns</strong>. The Phase 19b regression suite pins shorthand expansion, Kubernetes metric overrides and DQL-fixer coverage between the Python compiler and the TypeScript <code>nrql-engine</code>; it does not pin the translation patterns. It emits <strong>Gen3 Dynatrace by default</strong> (Workflows, anomaly detectors, Segments, OpenPipeline, Document API); use <code>--legacy</code> only for the 8 Gen2-only capabilities or for tenants without Gen3 features.</p>
+<p>The operational view of a complete New Relic (NR) to Dynatrace (DT) migration: what to do in which order, what each phase must produce, and which gate has to pass before the next one starts. You rebuild each artifact in Dynatrace by hand, using the component notebooks in this series for the translation detail.</p>
+<p>The second half covers what happens to the rebuilt configuration afterwards: how to bring it under version control with Monaco or Terraform, and how to deploy it from a CI/CD pipeline.</p>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
-<li><a href="#projects">The Three Projects — How They Fit</a></li>
-<li><a href="#install">Installation &amp; Configuration</a></li>
-<li><a href="#cli"><code>migrate.py</code> CLI Reference</a></li>
-<li><a href="#components">Component Selection</a></li>
-<li><a href="#exports">Export Formats — Monaco &amp; Terraform</a></li>
-<li><a href="#runbook">End-to-End Runbook</a></li>
-<li><a href="#cicd">CI/CD Integration Patterns</a></li>
+<li><a href="#runbook">The Runbook at a Glance</a></li>
+<li><a href="#prepare">Phases 0–3: Prepare, Discover, Design, Translate</a></li>
+<li><a href="#waves">Phase 4: Build Wave by Wave</a></li>
+<li><a href="#cutover">Phases 5–6: Validate, Cut Over, Decommission</a></li>
+<li><a href="#config-as-code">Configuration as Code with Monaco and Terraform</a></li>
+<li><a href="#cicd">Deploying from CI/CD</a></li>
 </ol>
 <hr />
 <h2>Prerequisites</h2>
@@ -176,724 +175,607 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tbody>
 <tr>
 <td><strong>Audience</strong></td>
-<td>Engineers operating the migration end-to-end</td>
+<td>Migration leads and the engineers who run the migration end to end</td>
 </tr>
 <tr>
-<td><strong>Required reading</strong></td>
-<td>All preceding NRLC notebooks (this is the operational reference)</td>
+<td><strong>Related reading</strong></td>
+<td>The <strong>NR2DT</strong> series has the step-by-step version of this runbook, one notebook per step. <strong>NRLC-01</strong> to <strong>NRLC-08</strong> have the depth for each component</td>
 </tr>
 <tr>
-<td><strong>Access</strong></td>
-<td>NR API key + DT API token; both with appropriate scopes (see §2)</td>
+<td><strong>New Relic access</strong></td>
+<td>A user who can read the dashboards, alerts, synthetics, SLOs, workloads and logs you are migrating</td>
+</tr>
+<tr>
+<td><strong>Dynatrace access</strong></td>
+<td>Permission to create dashboards, workflows, custom alerts, synthetic monitors, SLOs, segments and OpenPipeline configuration. For §5 and §6, also a platform token or OAuth client with the scopes for the types you manage</td>
 </tr>
 </tbody>
 </table>
-<blockquote>
-<p>For the full Terraform resource catalog (worked examples for every resource named in §5's export list, plus the OAuth-client-only vs. Platform-Token distinction for IAM/bucket resources), see <strong>AUTOM-04</strong> (Terraform Provider) and <strong>AUTOM-02</strong> (Settings API) rather than treating this notebook as the canonical shape.</p>
-</blockquote>
-<p><a id="projects"></a></p>
-<h2>1. The Three Projects — How They Fit</h2>
-<pre><code>┌─────────────────────────────────────────────────────────────┐
-│        Dynatrace-NewRelic (Python orchestrator)        │
-│  - migrate.py CLI (14 subcommands)                      │
-│  - 40+ entity transformers (Phases 11 + 16–24)          │
-│  - migration/state, canary, audit, diff, retry, rollback│
-│  - exporters/monaco (v2), exporters/terraform           │
-└───────────────┬────────────────┴────────────────────────┐
-                │ (uses)                            (uses)
-                ↓                                     ↓
-     ┌────────────────────────┐    ┌─────────────────────────┐
-     │  nrql-engine (TS lib)  │    │  Dynatrace + NR APIs    │
-     │  - 292 NRQL patterns   │    │                          │
-     │  - DQL validator       │    └──────────────────────────┘
-     │  - TS↔Python parity    │
-     │    pinned via Phase 19b│
-     └─────┬─────────────────┘
-           │ (wrapped by)
-           ↓
-     ┌─────────────────────────┐
-     │  nrql-translator CLI    │
-     │  - single query         │
-     │  - batch Excel          │
-     │  - notebook gen         │
-     └─────────────────────────┘
-</code></pre>
-<table>
-<thead>
-<tr>
-<th>Use Case</th>
-<th>Tool</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>End-to-end NR→DT migration</td>
-<td><code>Dynatrace-NewRelic</code> (<code>migrate.py</code>)</td>
-</tr>
-<tr>
-<td>Embed translation in your own tool/web app</td>
-<td><code>nrql-engine</code></td>
-</tr>
-<tr>
-<td>One-off NRQL→DQL on the command line</td>
-<td><code>nrql-translator</code></td>
-</tr>
-<tr>
-<td>Translate a batch of dashboard queries</td>
-<td><code>nrql-translator excel</code> or <code>migrate.py batch</code></td>
-</tr>
-<tr>
-<td>Generate a DT notebook from a <code>*_ast_test.json</code> file</td>
-<td><code>nrql-translator notebook</code></td>
-</tr>
-</tbody>
-</table>
-<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM2IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5OUiDihpIgRFQgTWlncmF0aW9uIFRvb2xjaGFpbiBPdmVydmlldzwvdGV4dD4KICA8dGV4dCB4PSI0NjUiIHk9IjYwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEzIj5UaHJlZSBvcGVuLXNvdXJjZSBwcm9qZWN0cyDCtyBob3cgdGhleSBmaXQgdG9nZXRoZXI8L3RleHQ+CgogIDxkZWZzPgogICAgPG1hcmtlciBpZD0ibnIxMGFyciIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSIxMCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjciIG1hcmtlckhlaWdodD0iNyIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPgogICAgICA8cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM2NDc0OEIiLz4KICAgIDwvbWFya2VyPgogIDwvZGVmcz4KCiAgPCEtLSBUT1A6IE9yY2hlc3RyYXRvciAtLT4KICA8cmVjdCB4PSIyMDAiIHk9IjkwIiB3aWR0aD0iNTMwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzczQkUyOCIgb3BhY2l0eT0iMC4xNSIgc3Ryb2tlPSIjNzNCRTI4IiBzdHJva2Utd2lkdGg9IjIiIHJ4PSIxMCIvPgogIDx0ZXh0IHg9IjQ2NSIgeT0iMTE4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRDlGOTlEIiBmb250LXNpemU9IjE1IiBmb250LXdlaWdodD0iNzAwIj5EeW5hdHJhY2UtTmV3UmVsaWMgKFB5dGhvbiBvcmNoZXN0cmF0b3IpPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iMTM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5taWdyYXRlLnB5IENMSSDCtyA0MCsgdHJhbnNmb3JtZXJzIMK3IG1pZ3JhdGlvbiBzdGF0ZSDCtyBkaWZmL3JvbGxiYWNrPC90ZXh0PgoKICA8ZyBmb250LXNpemU9IjEwIj4KICAgIDxyZWN0IHg9IjIyMCIgeT0iMTUwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjI4IiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiM3M0JFMjgiIHJ4PSIzIi8+CiAgICA8dGV4dCB4PSIyNzAiIHk9IjE2OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Q5Rjk5RCI+LS1mdWxsIC8gLS1kaWZmPC90ZXh0PgogICAgPHJlY3QgeD0iMzMwIiB5PSIxNTAiIHdpZHRoPSIxMDAiIGhlaWdodD0iMjgiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzczQkUyOCIgcng9IjMiLz4KICAgIDx0ZXh0IHg9IjM4MCIgeT0iMTY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRDlGOTlEIj4tLXJlcG9ydDwvdGV4dD4KICAgIDxyZWN0IHg9IjQ0MCIgeT0iMTUwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjI4IiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiM3M0JFMjgiIHJ4PSIzIi8+CiAgICA8dGV4dCB4PSI0OTAiIHk9IjE2OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Q5Rjk5RCI+LS1yb2xsYmFjazwvdGV4dD4KICAgIDxyZWN0IHg9IjU1MCIgeT0iMTUwIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjI4IiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiM3M0JFMjgiIHJ4PSIzIi8+CiAgICA8dGV4dCB4PSI2MDAiIHk9IjE2OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Q5Rjk5RCI+YXVkaXQtc2xvczwvdGV4dD4KICAgIDxyZWN0IHg9IjY2MCIgeT0iMTUwIiB3aWR0aD0iNjAiIGhlaWdodD0iMjgiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzczQkUyOCIgcng9IjMiLz4KICAgIDx0ZXh0IHg9IjY5MCIgeT0iMTY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRDlGOTlEIj5iYXRjaDwvdGV4dD4KICA8L2c+CgogIDwhLS0gTUlERExFIExFRlQ6IG5ycWwtZW5naW5lIC0tPgogIDxyZWN0IHg9IjYwIiB5PSIyMjUiIHdpZHRoPSIzMjAiIGhlaWdodD0iMTYwIiBmaWxsPSIjQTc4QkZBIiBvcGFjaXR5PSIwLjE1IiBzdHJva2U9IiNBNzhCRkEiIHN0cm9rZS13aWR0aD0iMiIgcng9IjEwIi8+CiAgPHRleHQgeD0iMjIwIiB5PSIyNTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEREQ2RkUiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPm5ycWwtZW5naW5lIChUeXBlU2NyaXB0IGxpYnJhcnkpPC90ZXh0PgogIDx0ZXh0IHg9IjIyMCIgeT0iMjcwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5HaXRIdWIgUGFja2FnZXM6IEB0aW1zdGV3YXJ0LWR5bmF0cmFjZS9ucnFsLWVuZ2luZTwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMCI+CiAgICA8cmVjdCB4PSI4MCIgeT0iMjg1IiB3aWR0aD0iMTM1IiBoZWlnaHQ9IjI4IiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNBNzhCRkEiIHJ4PSIzIi8+CiAgICA8dGV4dCB4PSIxNDgiIHk9IjMwMyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0VERTlGRSI+TlJRTENvbXBpbGVyPC90ZXh0PgogICAgPHJlY3QgeD0iMjI1IiB5PSIyODUiIHdpZHRoPSIxMzUiIGhlaWdodD0iMjgiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iI0E3OEJGQSIgcng9IjMiLz4KICAgIDx0ZXh0IHg9IjI5MyIgeT0iMzAzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRURFOUZFIj5EUUxTeW50YXhWYWxpZGF0b3I8L3RleHQ+CiAgICA8cmVjdCB4PSI4MCIgeT0iMzIwIiB3aWR0aD0iMTM1IiBoZWlnaHQ9IjI4IiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNBNzhCRkEiIHJ4PSIzIi8+CiAgICA8dGV4dCB4PSIxNDgiIHk9IjMzOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0VERTlGRSI+RFRFbnZSZWdpc3RyeTwvdGV4dD4KICAgIDxyZWN0IHg9IjIyNSIgeT0iMzIwIiB3aWR0aD0iMTM1IiBoZWlnaHQ9IjI4IiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNBNzhCRkEiIHJ4PSIzIi8+CiAgICA8dGV4dCB4PSIyOTMiIHk9IjMzOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0VERTlGRSI+dHJhbnNmb3JtZXJzPC90ZXh0PgogIDwvZz4KICA8dGV4dCB4PSIyMjAiIHk9IjM3MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxMCIgZm9udC1zdHlsZT0iaXRhbGljIj4yOTIgTlJRTOKGkkRRTCBwYXR0ZXJuczwvdGV4dD4KCiAgPCEtLSBNSURETEUgUklHSFQ6IG5ycWwtdHJhbnNsYXRvciAtLT4KICA8cmVjdCB4PSI0MDAiIHk9IjIyNSIgd2lkdGg9IjMyMCIgaGVpZ2h0PSIxNjAiIGZpbGw9IiMyMkQzRUUiIG9wYWNpdHk9IjAuMTUiIHN0cm9rZT0iIzIyRDNFRSIgc3Ryb2tlLXdpZHRoPSIyIiByeD0iMTAiLz4KICA8dGV4dCB4PSI1NjAiIHk9IjI1MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCI+bnJxbC10cmFuc2xhdG9yIChDTEkpPC90ZXh0PgogIDx0ZXh0IHg9IjU2MCIgeT0iMjcwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjEwIj5ydW4gZnJvbSBhIGNoZWNrb3V0OiBucG0gcnVuIGNsaTwvdGV4dD4KCiAgPGcgZm9udC1zaXplPSIxMCI+CiAgICA8cmVjdCB4PSI0MjAiIHk9IjI4NSIgd2lkdGg9IjEzNSIgaGVpZ2h0PSIyOCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMjJEM0VFIiByeD0iMyIvPgogICAgPHRleHQgeD0iNDg4IiB5PSIzMDMiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNDRkZBRkUiPnF1ZXJ5IChzaW5nbGUpPC90ZXh0PgogICAgPHJlY3QgeD0iNTY1IiB5PSIyODUiIHdpZHRoPSIxMzUiIGhlaWdodD0iMjgiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzIyRDNFRSIgcng9IjMiLz4KICAgIDx0ZXh0IHg9IjYzMyIgeT0iMzAzIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQ0ZGQUZFIj5leGNlbCAoYmF0Y2gpPC90ZXh0PgogICAgPHJlY3QgeD0iNDIwIiB5PSIzMjAiIHdpZHRoPSIxMzUiIGhlaWdodD0iMjgiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzIyRDNFRSIgcng9IjMiLz4KICAgIDx0ZXh0IHg9IjQ4OCIgeT0iMzM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQ0ZGQUZFIj52YWxpZGF0ZTwvdGV4dD4KICAgIDxyZWN0IHg9IjU2NSIgeT0iMzIwIiB3aWR0aD0iMTM1IiBoZWlnaHQ9IjI4IiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMyMkQzRUUiIHJ4PSIzIi8+CiAgICA8dGV4dCB4PSI2MzMiIHk9IjMzOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0NGRkFGRSI+bm90ZWJvb2sgKGdlbik8L3RleHQ+CiAgPC9nPgogIDx0ZXh0IHg9IjU2MCIgeT0iMzcwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjEwIiBmb250LXN0eWxlPSJpdGFsaWMiPlRoaW4gd3JhcHBlciDCtyBhbGwgbG9naWMgZGVsZWdhdGVzIHRvIGVuZ2luZTwvdGV4dD4KCiAgPCEtLSBBcnJvd3MgLS0+CiAgPGcgc3Ryb2tlPSIjNjQ3NDhCIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiPgogICAgPGxpbmUgeDE9IjM1MCIgeTE9IjE5MCIgeDI9IjIyMCIgeTI9IjIyNSIgbWFya2VyLWVuZD0idXJsKCNucjEwYXJyKSIvPgogICAgPGxpbmUgeDE9IjU4MCIgeTE9IjE5MCIgeDI9IjU2MCIgeTI9IjIyNSIgbWFya2VyLWVuZD0idXJsKCNucjEwYXJyKSIvPgogICAgPGxpbmUgeDE9IjM4MCIgeTE9IjMwNSIgeDI9IjQwMCIgeTI9IjMwNSIgbWFya2VyLWVuZD0idXJsKCNucjEwYXJyKSIvPgogIDwvZz4KCiAgPCEtLSBCb3R0b206IE91dHB1dHMgLS0+CiAgPHRleHQgeD0iNDY1IiB5PSI0MjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPk91dHB1dHM8L3RleHQ+CgogIDxnIGZvbnQtc2l6ZT0iMTEiPgogICAgPHJlY3QgeD0iNjAiIHk9IjQzNSIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI1MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiByeD0iNSIvPgogICAgPHRleHQgeD0iMTUwIiB5PSI0NTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNCRkRCRkUiIGZvbnQtd2VpZ2h0PSI2MDAiPkRpcmVjdCBBUEkgaW1wb3J0PC90ZXh0PgogICAgPHRleHQgeD0iMTUwIiB5PSI0NzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPkRUIFNldHRpbmdzIMK3IERvY3VtZW50czwvdGV4dD4KCiAgICA8cmVjdCB4PSIyNjAiIHk9IjQzNSIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI1MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjRkZCODAwIiByeD0iNSIvPgogICAgPHRleHQgeD0iMzUwIiB5PSI0NTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGRUYzQzciIGZvbnQtd2VpZ2h0PSI2MDAiPk1vbmFjbyBZQU1MPC90ZXh0PgogICAgPHRleHQgeD0iMzUwIiB5PSI0NzIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTAiPm1vbmFjbyBkZXBsb3kgKG9uZS10aW1lKTwvdGV4dD4KCiAgICA8cmVjdCB4PSI0NjAiIHk9IjQzNSIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI1MCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjNzNCRTI4IiByeD0iNSIvPgogICAgPHRleHQgeD0iNTUwIiB5PSI0NTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEOUY5OUQiIGZvbnQtd2VpZ2h0PSI2MDAiPlRlcnJhZm9ybSBIQ0w8L3RleHQ+CiAgICA8dGV4dCB4PSI1NTAiIHk9IjQ3MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+R2l0T3BzIChsb25nLXRlcm0pPC90ZXh0PgoKICAgIDxyZWN0IHg9IjY2MCIgeT0iNDM1IiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjUwIiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiMyMkQzRUUiIHJ4PSI1Ii8+CiAgICA8dGV4dCB4PSI3NTAiIHk9IjQ1NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0E1RjNGQyIgZm9udC13ZWlnaHQ9IjYwMCI+RFQgTm90ZWJvb2s8L3RleHQ+CiAgICA8dGV4dCB4PSI3NTAiIHk9IjQ3MiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMCI+ZGFzaGJvYXJkX25vdGVib29rLmpzb248L3RleHQ+CiAgPC9nPgo8L3N2Zz4K" alt="NR → DT Migration Toolchain Overview" /></p>
+<p><a id="runbook"></a></p>
+<h2>1. The Runbook at a Glance</h2>
+<p><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5MzAgNTAwIiBmb250LWZhbWlseT0iSW50ZXIsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiI+CiAgPHJlY3Qgd2lkdGg9IjkzMCIgaGVpZ2h0PSI1MDAiIGZpbGw9IiMwRjE3MkEiLz4KICA8dGV4dCB4PSI0NjUiIHk9IjM4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iNzAwIj5FbmQtdG8tRW5kIE1pZ3JhdGlvbiBSdW5ib29rPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iNjIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTMiPk5ldyBSZWxpYyB0byBEeW5hdHJhY2U6IHNldmVuIHBoYXNlcywgb25lIGdhdGUgcGVyIHdhdmU8L3RleHQ+CgogIDxkZWZzPgogICAgPG1hcmtlciBpZD0ibnIwOWFyciIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSIxMCIgcmVmWT0iNSIgbWFya2VyV2lkdGg9IjYiIG1hcmtlckhlaWdodD0iNiIgb3JpZW50PSJhdXRvLXN0YXJ0LXJldmVyc2UiPgogICAgICA8cGF0aCBkPSJNIDAgMCBMIDEwIDUgTCAwIDEwIHoiIGZpbGw9IiM2NDc0OEIiLz4KICAgIDwvbWFya2VyPgogIDwvZGVmcz4KCiAgPCEtLSBQaGFzZXMgMC0zIC0tPgogIDxyZWN0IHg9IjQwIiB5PSI4NiIgd2lkdGg9IjE5OSIgaGVpZ2h0PSI4MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSIxMzkuNSIgeT0iMTA5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj4wIMK3IFByZXBhcmU8L3RleHQ+CiAgPHRleHQgeD0iMTM5LjUiIHk9IjEyOSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzk0QTNCOCIgZm9udC1zaXplPSIxMSI+QWNjZXNzLCB0ZWxlbWV0cnkgZmxvd2luZzwvdGV4dD4KICA8dGV4dCB4PSIxMzkuNSIgeT0iMTUyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjExIj5SZWFkaW5lc3MgY2hlY2tsaXN0IHNpZ25lZDwvdGV4dD4KICA8bGluZSB4MT0iMjM5IiB5MT0iMTI3IiB4Mj0iMjU3IiB5Mj0iMTI3IiBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI25yMDlhcnIpIi8+CiAgPHJlY3QgeD0iMjU3IiB5PSI4NiIgd2lkdGg9IjE5OSIgaGVpZ2h0PSI4MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSIzNTYuNSIgeT0iMTA5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj4xIMK3IERpc2NvdmVyPC90ZXh0PgogIDx0ZXh0IHg9IjM1Ni41IiB5PSIxMjkiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM5NEEzQjgiIGZvbnQtc2l6ZT0iMTEiPkludmVudG9yeSwgb3duZXJzLCBnYXBzPC90ZXh0PgogIDx0ZXh0IHg9IjM1Ni41IiB5PSIxNTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTEiPkV2ZXJ5IGFydGlmYWN0IGhhcyBhbiBvd25lcjwvdGV4dD4KICA8bGluZSB4MT0iNDU2IiB5MT0iMTI3IiB4Mj0iNDc0IiB5Mj0iMTI3IiBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI25yMDlhcnIpIi8+CiAgPHJlY3QgeD0iNDc0IiB5PSI4NiIgd2lkdGg9IjE5OSIgaGVpZ2h0PSI4MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSI1NzMuNSIgeT0iMTA5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj4yIMK3IFBsYW4gYW5kIGRlc2lnbjwvdGV4dD4KICA8dGV4dCB4PSI1NzMuNSIgeT0iMTI5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5XYXZlcywgYnVja2V0cywgSUFNPC90ZXh0PgogIDx0ZXh0IHg9IjU3My41IiB5PSIxNTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTEiPlBsYW4gYW5kIGRlc2lnbiBhcHByb3ZlZDwvdGV4dD4KICA8bGluZSB4MT0iNjczIiB5MT0iMTI3IiB4Mj0iNjkxIiB5Mj0iMTI3IiBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI25yMDlhcnIpIi8+CiAgPHJlY3QgeD0iNjkxIiB5PSI4NiIgd2lkdGg9IjE5OSIgaGVpZ2h0PSI4MiIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjMTQ5NkZGIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSI3OTAuNSIgeT0iMTA5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjQkZEQkZFIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iNzAwIj4zIMK3IFRyYW5zbGF0ZTwvdGV4dD4KICA8dGV4dCB4PSI3OTAuNSIgeT0iMTI5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5OUlFMIHRvIERRTCwgcnVuIGluIHRlbmFudDwvdGV4dD4KICA8dGV4dCB4PSI3OTAuNSIgeT0iMTUyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjExIj5FdmVyeSBxdWVyeSBkb25lIG9yIGRyb3BwZWQ8L3RleHQ+CiAgPCEtLSBQaGFzZSA0IC0tPgogIDxsaW5lIHgxPSI3OTAuNSIgeTE9IjE2OCIgeDI9Ijc5MC41IiB5Mj0iMTkyIiBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI25yMDlhcnIpIi8+CiAgPHJlY3QgeD0iNDAiIHk9IjE5MiIgd2lkdGg9Ijg1MCIgaGVpZ2h0PSIxNDYiIGZpbGw9IiNBNzhCRkEiIG9wYWNpdHk9IjAuMDgiIHJ4PSI4Ii8+CiAgPHJlY3QgeD0iNDAiIHk9IjE5MiIgd2lkdGg9Ijg1MCIgaGVpZ2h0PSIxNDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0E3OEJGQSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI4Ii8+CiAgPHRleHQgeD0iNDY1IiB5PSIyMTUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEREQ2RkUiIGZvbnQtc2l6ZT0iMTUiIGZvbnQtd2VpZ2h0PSI3MDAiPjQgwrcgQnVpbGQgaW4gd2F2ZXMsIG5leHQgdG8gTmV3IFJlbGljPC90ZXh0PgogIDxyZWN0IHg9IjU0IiB5PSIyMzAiIHdpZHRoPSIxMjciIGhlaWdodD0iOTQiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iI0E3OEJGQSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iMTE3LjUiIHk9IjI1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0RERDZGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+V2F2ZSAwPC90ZXh0PgogIDx0ZXh0IHg9IjExNy41IiB5PSIyNjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEiPkZvdW5kYXRpb25zPC90ZXh0PgogIDx0ZXh0IHg9IjExNy41IiB5PSIyOTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTEiPlcwOiBkYXRhIGxhbmRzPC90ZXh0PgogIDx0ZXh0IHg9IjExNy41IiB5PSIzMDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTEiPmluIHJpZ2h0IGJ1Y2tldDwvdGV4dD4KICA8bGluZSB4MT0iMTgxIiB5MT0iMjc3IiB4Mj0iMTkzIiB5Mj0iMjc3IiBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI25yMDlhcnIpIi8+CiAgPHJlY3QgeD0iMTkzIiB5PSIyMzAiIHdpZHRoPSIxMjciIGhlaWdodD0iOTQiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iI0E3OEJGQSIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iMjU2LjUiIHk9IjI1MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0RERDZGRSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjcwMCI+V2F2ZSAxPC90ZXh0PgogIDx0ZXh0IHg9IjI1Ni41IiB5PSIyNjgiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGOEZBRkMiIGZvbnQtc2l6ZT0iMTEiPkRhc2hib2FyZHM8L3RleHQ+CiAgPHRleHQgeD0iMjU2LjUiIHk9IjI5MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMSI+VzE6IDEw4oCTMjAlPC90ZXh0PgogIDx0ZXh0IHg9IjI1Ni41IiB5PSIzMDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTEiPnNhbXBsZSBtYXRjaGVzPC90ZXh0PgogIDxsaW5lIHgxPSIzMjAiIHkxPSIyNzciIHgyPSIzMzIiIHkyPSIyNzciIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjbnIwOWFycikiLz4KICA8cmVjdCB4PSIzMzIiIHk9IjIzMCIgd2lkdGg9IjEyNyIgaGVpZ2h0PSI5NCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSIzOTUuNSIgeT0iMjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRERENkZFIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5XYXZlIDI8L3RleHQ+CiAgPHRleHQgeD0iMzk1LjUiIHk9IjI2OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMSI+U3ludGhldGljczwvdGV4dD4KICA8dGV4dCB4PSIzOTUuNSIgeT0iMjkxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjExIj5XMjogYXZhaWxhYmlsaXR5PC90ZXh0PgogIDx0ZXh0IHg9IjM5NS41IiB5PSIzMDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTEiPndpdGhpbiDCsTAuNSU8L3RleHQ+CiAgPGxpbmUgeDE9IjQ1OSIgeTE9IjI3NyIgeDI9IjQ3MSIgeTI9IjI3NyIgc3Ryb2tlPSIjNjQ3NDhCIiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNucjA5YXJyKSIvPgogIDxyZWN0IHg9IjQ3MSIgeT0iMjMwIiB3aWR0aD0iMTI3IiBoZWlnaHQ9Ijk0IiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNERTM1MEIiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNiIvPgogIDx0ZXh0IHg9IjUzNC41IiB5PSIyNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNGQ0E1QTUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPldhdmUgMzwvdGV4dD4KICA8dGV4dCB4PSI1MzQuNSIgeT0iMjY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExIj5BbGVydHMgKGhpZ2ggcmlzayk8L3RleHQ+CiAgPHRleHQgeD0iNTM0LjUiIHk9IjI5MSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMSI+VzM6IHZvbHVtZSB3aXRoaW48L3RleHQ+CiAgPHRleHQgeD0iNTM0LjUiIHk9IjMwNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMSI+wrExMCUsIDHigJMyIHdlZWtzPC90ZXh0PgogIDxsaW5lIHgxPSI1OTgiIHkxPSIyNzciIHgyPSI2MTAiIHkyPSIyNzciIHN0cm9rZT0iIzY0NzQ4QiIgc3Ryb2tlLXdpZHRoPSIxLjUiIG1hcmtlci1lbmQ9InVybCgjbnIwOWFycikiLz4KICA8cmVjdCB4PSI2MTAiIHk9IjIzMCIgd2lkdGg9IjEyNyIgaGVpZ2h0PSI5NCIgZmlsbD0iIzFFMjkzQiIgc3Ryb2tlPSIjQTc4QkZBIiBzdHJva2Utd2lkdGg9IjEuNSIgcng9IjYiLz4KICA8dGV4dCB4PSI2NzMuNSIgeT0iMjUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRERENkZFIiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNzAwIj5XYXZlIDQ8L3RleHQ+CiAgPHRleHQgeD0iNjczLjUiIHk9IjI2OCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0Y4RkFGQyIgZm9udC1zaXplPSIxMSI+U0xPcywgd29ya2xvYWRzPC90ZXh0PgogIDx0ZXh0IHg9IjY3My41IiB5PSIyOTEiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTEiPlc0OiA3LWRheSBTTEk8L3RleHQ+CiAgPHRleHQgeD0iNjczLjUiIHk9IjMwNiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxMSI+d2l0aGluIDAuNSU8L3RleHQ+CiAgPGxpbmUgeDE9IjczNyIgeTE9IjI3NyIgeDI9Ijc0OSIgeTI9IjI3NyIgc3Ryb2tlPSIjNjQ3NDhCIiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNucjA5YXJyKSIvPgogIDxyZWN0IHg9Ijc0OSIgeT0iMjMwIiB3aWR0aD0iMTI3IiBoZWlnaHQ9Ijk0IiBmaWxsPSIjMUUyOTNCIiBzdHJva2U9IiNBNzhCRkEiIHN0cm9rZS13aWR0aD0iMS41IiByeD0iNiIvPgogIDx0ZXh0IHg9IjgxMi41IiB5PSIyNTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNEREQ2RkUiIGZvbnQtc2l6ZT0iMTMiIGZvbnQtd2VpZ2h0PSI3MDAiPldhdmUgNTwvdGV4dD4KICA8dGV4dCB4PSI4MTIuNSIgeT0iMjY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRjhGQUZDIiBmb250LXNpemU9IjExIj5Mb2dzLCB0YWdzLCBkcm9wczwvdGV4dD4KICA8dGV4dCB4PSI4MTIuNSIgeT0iMjkxIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjExIj5XNTogdm9sdW1lIG1hdGNoZXMsPC90ZXh0PgogIDx0ZXh0IHg9IjgxMi41IiB5PSIzMDYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTEiPmZpZWxkcyBwcmVzZW50PC90ZXh0PgogIDwhLS0gUGhhc2VzIDUtNiAtLT4KICA8bGluZSB4MT0iMTc3LjUiIHkxPSIzMzgiIHgyPSIxNzcuNSIgeTI9IjM2MiIgc3Ryb2tlPSIjNjQ3NDhCIiBzdHJva2Utd2lkdGg9IjEuNSIgbWFya2VyLWVuZD0idXJsKCNucjA5YXJyKSIvPgogIDxyZWN0IHg9IjQwIiB5PSIzNjIiIHdpZHRoPSIyNzUiIGhlaWdodD0iODQiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iI0ZGQjgwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iMTc3LjUiIHk9IjM4NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI0ZDRDM0RCIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCI+NSDCtyBWYWxpZGF0ZTwvdGV4dD4KICA8dGV4dCB4PSIxNzcuNSIgeT0iNDA1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5TeW50YXgsIHRlbmFudCByZWZlcmVuY2VzLCBvdXRwdXQgcGFyaXR5PC90ZXh0PgogIDx0ZXh0IHg9IjE3Ny41IiB5PSI0MzAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTEiPlc2OiAyKyB3ZWVrcyBvZiBjbGVhbiBkdWFsIG9wZXJhdGlvbjwvdGV4dD4KICA8bGluZSB4MT0iMzE1IiB5MT0iNDA0IiB4Mj0iMzM3IiB5Mj0iNDA0IiBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI25yMDlhcnIpIi8+CiAgPHJlY3QgeD0iMzM3IiB5PSIzNjIiIHdpZHRoPSIyNzUiIGhlaWdodD0iODQiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzczQkUyOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iNDc0LjUiIHk9IjM4NSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzg2RUZBQyIgZm9udC1zaXplPSIxNCIgZm9udC13ZWlnaHQ9IjcwMCI+NiDCtyBDdXQgb3ZlcjwvdGV4dD4KICA8dGV4dCB4PSI0NzQuNSIgeT0iNDA1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5PbmUgY29tcG9uZW50IGF0IGEgdGltZTwvdGV4dD4KICA8dGV4dCB4PSI0NzQuNSIgeT0iNDMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNEMzREIiBmb250LXNpemU9IjExIj5Dcml0aWNhbCBhbGVydCByb3V0ZXMgbGFzdDwvdGV4dD4KICA8bGluZSB4MT0iNjEyIiB5MT0iNDA0IiB4Mj0iNjM0IiB5Mj0iNDA0IiBzdHJva2U9IiM2NDc0OEIiIHN0cm9rZS13aWR0aD0iMS41IiBtYXJrZXItZW5kPSJ1cmwoI25yMDlhcnIpIi8+CiAgPHJlY3QgeD0iNjM0IiB5PSIzNjIiIHdpZHRoPSIyNTYiIGhlaWdodD0iODQiIGZpbGw9IiMxRTI5M0IiIHN0cm9rZT0iIzczQkUyOCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHJ4PSI2Ii8+CiAgPHRleHQgeD0iNzYyIiB5PSIzODUiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM4NkVGQUMiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSI3MDAiPjYgwrcgRGVjb21taXNzaW9uPC90ZXh0PgogIDx0ZXh0IHg9Ijc2MiIgeT0iNDA1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTRBM0I4IiBmb250LXNpemU9IjExIj5TdG9wIGluZ2VzdCwgZXhwb3J0LCBhcmNoaXZlPC90ZXh0PgogIDx0ZXh0IHg9Ijc2MiIgeT0iNDMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjODZFRkFDIiBmb250LXNpemU9IjExIj5XNzogYWxsIHNpZ24tb2ZmcyBkb2N1bWVudGVkPC90ZXh0PgogIDx0ZXh0IHg9IjQ2NSIgeT0iNDc4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjRkNBNUE1IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iNjAwIj5HYXRlIGZhaWxzPyBGaXggb3Igcm9sbCBiYWNrIHRoYXQgd2F2ZSBiZWZvcmUgeW91IHN0YXJ0IHRoZSBuZXh0LjwvdGV4dD4KPC9zdmc+Cg==" alt="End-to-End Migration Runbook" /></p>
 <!-- MARKDOWN_TABLE_ALTERNATIVE
-| Tool | Form | Use Case |
-|------|------|----------|
-| Dynatrace-NewRelic | Python orchestrator | End-to-end migration via migrate.py (40+ transformers, 14 subcommands) |
-| nrql-engine | TS library | Embed translation (292 patterns; shorthand, K8s-override and DQL-fixer parity pinned via Phase 19b CI) |
-| nrql-translator | TS CLI | Single query, batch Excel, notebook gen |
+| Phase | What happens | Leave it when |
+|-------|--------------|---------------|
+| 0 Prepare | Access, telemetry flowing, readiness checklist | Readiness checklist signed |
+| 1 Discover | Inventory, owners, gaps | Every artifact has an owner |
+| 2 Plan and design | Waves, gates, buckets, IAM, OpenPipeline | Plan and design approved |
+| 3 Translate | NRQL to DQL, each query run in the tenant | Every query translated or dropped |
+| 4 Build in waves | 0 Foundations, 1 Dashboards, 2 Synthetics, 3 Alerts, 4 SLOs and workloads, 5 Logs, tags and drops | Gates W0 to W5 pass, one per wave |
+| 5 Validate | Syntax, tenant references, output parity | W6: at least 2 weeks of clean dual operation |
+| 6 Cut over and decommission | One component at a time, critical alert routes last, then retire NR | W7: all sign-offs documented |
 
-Outputs: direct API import, Monaco v2 YAML, Terraform HCL, DT notebook
+If a gate fails, fix or roll back that wave before you start the next.
 For environments where SVG doesn't render
 -->
-<h3>Upstream Home: Dynatrace Migration Assistant (<code>dynatrace-dma</code>)</h3>
-<p>The official Dynatrace migration tooling lives under the <a href="https://github.com/dynatrace-dma"><code>dynatrace-dma</code></a> GitHub organization — the <strong>Dynatrace Migration Assistant</strong> project. Existing repos in the org:</p>
-<table>
-<thead>
-<tr>
-<th>Repo</th>
-<th>Source Platform</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/dynatrace-dma/splunk-to-dynatrace"><code>splunk-to-dynatrace</code></a></td>
-<td>Splunk</td>
-<td>Active</td>
-</tr>
-<tr>
-<td><a href="https://github.com/dynatrace-dma/datadog-to-dynatrace"><code>datadog-to-dynatrace</code></a></td>
-<td>Datadog</td>
-<td>Active</td>
-</tr>
-<tr>
-<td><code>newrelic-to-dynatrace</code> <em>(planned)</em></td>
-<td>New Relic</td>
-<td><code>nrql-engine</code> planned to relocate here</td>
-</tr>
-</tbody>
-</table>
-<p>When the New Relic engine relocates, the recommended install path will become the <code>dynatrace-dma</code> repo. Until then, <code>timstewart-dynatrace/nrql-engine</code> is canonical.</p>
-<p><a id="install"></a></p>
-<h2>2. Installation &amp; Configuration</h2>
-<h3>Dynatrace-NewRelic (Python)</h3>
-<pre><code class="language-bash">git clone https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities
-cd NewRelic-to-Dynatrace-Migration-Utilities
-pip install -r requirements.txt
-cp .env.example .env
-# Edit .env with NR + DT credentials
-</code></pre>
-<blockquote>
-<p><strong>Future home note:</strong> The <code>nrql-engine</code> underlying this orchestrator is planned to relocate to the <a href="https://github.com/dynatrace-dma"><code>dynatrace-dma</code></a> (<strong>Dynatrace Migration Assistant</strong>) organization, joining the existing <code>splunk-to-dynatrace</code> and <code>datadog-to-dynatrace</code> repos. Track that org for the official Dynatrace-supported install going forward.</p>
-</blockquote>
-<h3>Required New Relic API key</h3>
-<p>Use a New Relic <strong>user key</strong> (<code>NEW_RELIC_API_KEY</code> below). New Relic documents no per-key scopes for user keys; the key carries its user's access. Create it as a user who can read the dashboards, alerts, synthetics, SLOs, workloads and logs you are migrating.</p>
-<h3>Required DT API Token Scopes</h3>
-<p>From the tool's <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/token-scopes.md">token scopes reference (migration utilities GitHub)</a>:</p>
-<table>
-<thead>
-<tr>
-<th>Credential</th>
-<th>Permissions</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Platform token (<code>dt0s16.</code>, the default): preflight</td>
-<td><code>settings:schemas:read</code>, <code>settings:objects:read</code>, <code>document:documents:read</code>, <code>automation:workflows:read</code>, <code>slo:slos:read</code></td>
-</tr>
-<tr>
-<td>Platform token: full migrate adds</td>
-<td><code>settings:objects:write</code>, <code>document:documents:write</code>, <code>automation:workflows:write</code>, <code>automation:workflows:run</code>, <code>slo:slos:write</code></td>
-</tr>
-<tr>
-<td>Platform token: Grail reads</td>
-<td><code>storage:logs:read</code>, <code>storage:events:read</code>, <code>storage:metrics:read</code>, <code>storage:spans:read</code>, <code>storage:entities:read</code>, <code>storage:buckets:read</code></td>
-</tr>
-<tr>
-<td>Classic token (<code>dt0c01.</code>, with <code>--legacy</code>)</td>
-<td><code>ReadConfig</code>, <code>WriteConfig</code>, <code>DataExport</code>, <code>ExternalSyntheticIntegration</code>, <code>events.ingest</code></td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>Note:</strong> OAuth clients use the same platform permissions — not the classic <code>&lt;area&gt;.&lt;action&gt;</code> scopes. SLOs are platform-only here: the tool writes them through the SLO Service Public API, so the credential needs <code>slo:slos:read</code> (plus <code>slo:slos:write</code> for migrate runs), not <code>slo.read</code> / <code>slo.write</code>; the Terraform <code>dynatrace_platform_slo</code> resource takes an OAuth client (<code>DT_CLIENT_ID</code>, <code>DT_CLIENT_SECRET</code>, <code>DT_ACCOUNT_ID</code>, per its resource page) or a Platform Token (per the SLO API) with those permissions. With both configured, the provider uses the Platform Token, so give it the <code>slo:slos:*</code> permissions. Confirm it in a non-production tenant.</p>
-</blockquote>
-<h3>Configuration File (<code>.env</code>)</h3>
-<p>Key names as in the repository's <code>.env.example</code> (<code>main</code> branch, read 10/05/2026):</p>
-<pre><code class="language-bash">NEW_RELIC_API_KEY=NRAK-...
-NEW_RELIC_ACCOUNT_ID=1234567
-NEW_RELIC_REGION=US           # or EU
-
-DYNATRACE_API_TOKEN=dt0s16.XXXX...   # .env.example shows dt0c01.; a classic token only with --legacy
-DYNATRACE_ENVIRONMENT_URL=https://abc12345.live.dynatrace.com
-DYNATRACE_DETECTOR_ACTOR=     # service-user UUID; anomaly detectors fail to import without it
-
-# Optional. MIGRATION_DRY_RUN and MIGRATION_OUTPUT_DIR are in .env.example but `migrate` does not read them:
-# use the --dry-run flag and --output instead. Setting MIGRATION_DRY_RUN=true without --dry-run still imports.
-MIGRATION_DRY_RUN=false
-MIGRATION_OUTPUT_DIR=./output
-LOG_LEVEL=INFO
-</code></pre>
-<p><code>audit-slos</code> additionally reads <code>DYNATRACE_OAUTH_TOKEN</code> from the environment and exits without it.</p>
-<p>Settings are loaded via Pydantic; missing required values fail fast with descriptive errors.</p>
-<blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.newrelic.com/docs/apis/intro-apis/new-relic-api-keys/">New Relic API keys (New Relic docs)</a> — <em>&quot;A user key is tied to a specific New Relic user and cannot be transferred.&quot;</em>, read 12/10/2026, <a href="https://docs.dynatrace.com/latest/reference/platform-slo-v1">SLO Service Public API (DT docs)</a> — <em>&quot;Platform API endpoints use Platform token and OAuth client authentication.&quot;</em>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace provider — authentication (Dynatrace GitHub)</a> — <em>&quot;When specified, it is used in preference to <code>client_id</code>, <code>client_secret</code>&quot;</em> (the <code>platform_token</code> attribute). <strong>Derived:</strong> the New Relic page describes user-key access through the user and lists no scopes for user keys.</sub></p>
-</blockquote>
-<p><a id="cli"></a></p>
-<h2>3. <code>migrate.py</code> CLI Reference</h2>
-<h3>Subcommand inventory (post-Phase-24)</h3>
-<p>The <code>migrate.py</code> entry point registers <strong>14 subcommands</strong> (<code>main</code> branch, read 10/05/2026):</p>
-<p><code>agents, archive, audit, audit-slos, batch, compile, convert, export-monaco, export-terraform, extract-nrql, migrate, preflight, reference, scan-instrumentation</code></p>
-<table>
-<thead>
-<tr>
-<th>Subcommand</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>migrate</code></td>
-<td>Full pipeline (export → transform → import). Accepts <code>--full</code>, <code>--export-only</code>, <code>--import-only</code>, <code>--dry-run</code>, <code>--components</code>, <code>--rollback &lt;file&gt;</code>, <code>--retry &lt;file&gt;</code>, <code>--resume</code>, <code>--incremental</code>, <code>--report</code>, <code>--diff</code>, <code>--legacy</code>, <code>--canary &lt;pct&gt;</code>, <code>--canary-auto-proceed</code></td>
-</tr>
-<tr>
-<td><code>compile</code></td>
-<td>Single NRQL → DQL compilation. Flags: <code>--interactive</code>, <code>--file</code>, <code>--validate</code>, <code>--output</code></td>
-</tr>
-<tr>
-<td><code>convert</code></td>
-<td>NRQL → DQL with post-processing + auto-fix (wraps <code>compile</code> + <code>DQLFixer</code>)</td>
-</tr>
-<tr>
-<td><code>batch</code></td>
-<td>CSV / Excel batch compile (NRQL column)</td>
-</tr>
-<tr>
-<td><code>reference</code></td>
-<td>Print NRQL → DQL reference table; <code>--mappings</code> adds the aggregation, event-type and attribute mapping tables (the metric map is not printed)</td>
-</tr>
-<tr>
-<td><strong><code>preflight</code></strong></td>
-<td><strong>Phase 14.</strong> Probe target DT tenant for Gen3 API availability (Settings 2.0 / Document / Automation). Suggests <code>--legacy</code> if any surface is missing.</td>
-</tr>
-<tr>
-<td><strong><code>agents</code></strong></td>
-<td><strong>Phase 16.</strong> Per-language APM agent migration action plans (Java / .NET / Node.js / Python / Ruby / PHP / Go). Flags: <code>--language &lt;lang&gt;</code>, <code>--phase</code>, <code>--dry-run</code>.</td>
-</tr>
-<tr>
-<td><strong><code>scan-instrumentation</code></strong></td>
-<td><strong>Phase 16.</strong> Scan <strong>one source file</strong> (<code>--file</code>) for <code>newrelic.*()</code> SDK calls; print DT/OTel replacement suggestions as a diff (<code>--output</code> writes it to a file). Side-effect-free; manual apply.</td>
-</tr>
-<tr>
-<td><strong><code>archive</code></strong></td>
-<td><strong>Phase 17.</strong> Pre-decommission NRDB snapshot (resumable JSONL per event type). Requires <code>--account</code> and <code>--since</code>.</td>
-</tr>
-<tr>
-<td><strong><code>audit</code></strong></td>
-<td><strong>Phase 20.</strong> Config drift: compares a transformed baseline (<code>--baseline &lt;dynatrace_config.json&gt;</code>) with the live tenant. Reports RENAMED / DELETED / MODIFIED / EXTRA. Read-only; exits 1 on drift. Does not query New Relic.</td>
-</tr>
-<tr>
-<td><code>audit-slos</code></td>
-<td>Validate DT SLOs against live metrics for missing/invalid keys (Phase 11 + Phase 20 enrichment). DT side only; needs <code>DYNATRACE_OAUTH_TOKEN</code>.</td>
-</tr>
-<tr>
-<td><code>extract-nrql</code></td>
-<td>Extract every NRQL query from the export JSON into a flat <code>.txt</code> or <code>.csv</code> list.</td>
-</tr>
-<tr>
-<td><code>export-monaco</code></td>
-<td>Emit Monaco v2 project YAML (Gen3 default; <code>--legacy</code> for Gen2 shapes).</td>
-</tr>
-<tr>
-<td><code>export-terraform</code></td>
-<td>Emit Terraform HCL with <code>dynatrace-oss/dynatrace</code> provider (Gen3 default; <code>--legacy</code> for Gen2 shapes).</td>
-</tr>
-</tbody>
-</table>
-<blockquote>
-<p><strong>Note:</strong> No subcommand runs NRQL against New Relic and DQL against Dynatrace to compare results. Behavioral validation (NRLC-08 §4) is a manual step; <code>audit</code> compares <em>configuration</em>, not query results.</p>
-</blockquote>
-<h3><code>migrate</code> flags</h3>
-<p>These are options of the <code>migrate</code> subcommand, not global flags. There is no <code>--transform-only</code>, <code>--filter</code>, <code>--log-level</code> or <code>--no-color</code>.</p>
-<table>
-<thead>
-<tr>
-<th>Flag</th>
-<th>Purpose</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>--components &lt;list&gt;</code></td>
-<td>Restrict to specific components (see §4 for the accepted names)</td>
-</tr>
-<tr>
-<td><code>--export-only</code> / <code>--import-only</code></td>
-<td>Run one phase only; <code>--import-only</code> needs <code>--input &lt;dir&gt;</code> and writes no rollback manifest</td>
-</tr>
-<tr>
-<td><code>--dry-run</code></td>
-<td>Export and transform, skip the import (&quot;Validate without applying changes&quot;)</td>
-</tr>
-<tr>
-<td><code>--diff</code></td>
-<td>Compare the transformed entities with the live tenant — use with <code>--dry-run</code>, otherwise it runs after the import</td>
-</tr>
-<tr>
-<td><code>--output &lt;dir&gt;</code></td>
-<td>Override output directory</td>
-</tr>
-<tr>
-<td><code>--rollback &lt;file&gt;</code></td>
-<td>Delete the entities listed in a rollback manifest</td>
-</tr>
-<tr>
-<td><code>--legacy</code></td>
-<td>Gen2 output path — emits Alerting Profiles / Management Zones / Auto-Tags / Config v1 dashboards instead of Gen3 equivalents.</td>
-</tr>
-<tr>
-<td><code>--canary &lt;pct&gt;</code></td>
-<td>Phase 20. Two-wave import — import N% first, await approval, then import remainder</td>
-</tr>
-<tr>
-<td><code>--canary-auto-proceed</code></td>
-<td>In canary mode, skip the interactive prompt and proceed automatically (CI / scripted use)</td>
-</tr>
-<tr>
-<td><code>--report</code></td>
-<td>Write <code>reports/conversion-report.{json,html}</code>: one entry per transform warning that mentions NRQL or confidence, each marked MEDIUM. The <code>confidence_score</code>, <code>warning_codes</code> and <code>runbook_url</code> fields are present but empty</td>
-</tr>
-</tbody>
-</table>
-<h3>Transformer coverage</h3>
-<p><code>migrate.py</code> orchestrates 40+ entity transformers across 9 phase batches. See the <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/main/docs/COVERAGE.md">coverage matrix (migration utilities GitHub)</a> for the complete NR-surface → transformer mapping. High-level summary:</p>
 <table>
 <thead>
 <tr>
 <th>Phase</th>
-<th>Transformers added</th>
+<th>Output</th>
+<th>Step notebook</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>11</strong> (foundation)</td>
-<td>alert, dashboard, synthetic, slo, workload, infrastructure, log_parsing, tag, drop_rule</td>
+<td><strong>0 — Prepare</strong></td>
+<td>Signed readiness checklist</td>
+<td><strong>NR2DT-00</strong></td>
 </tr>
 <tr>
-<td><strong>16</strong> (P0 coverage)</td>
-<td>agents/ orchestrators (7 languages), lambda, browser_rum, mobile_rum, custom_instrumentation_translator</td>
+<td><strong>1 — Discover</strong></td>
+<td>Inventory, gap list, effort estimate</td>
+<td><strong>NR2DT-01</strong></td>
 </tr>
 <tr>
-<td><strong>17</strong> (P1 alerts + data + identity)</td>
-<td>non_nrql_alert, baseline_alert, lookup_table, maintenance_window, change_tracking, custom_event_ingest, identity, log_obfuscation, tools/nrdb_archive</td>
+<td><strong>2 — Plan and design</strong></td>
+<td>Wave plan, scope decisions, gate definitions, target architecture</td>
+<td><strong>NR2DT-02</strong>, <strong>NR2DT-03</strong></td>
 </tr>
 <tr>
-<td><strong>18</strong> (specialized products)</td>
-<td>cloud_integration, kubernetes, aiops, vulnerability, npm, ai_monitoring, prometheus</td>
+<td><strong>3 — Translate</strong></td>
+<td>A DQL query for every NRQL query you keep</td>
+<td><strong>NR2DT-04</strong></td>
 </tr>
 <tr>
-<td><strong>19</strong> (dashboard widget parity)</td>
-<td>funnel / honeycomb / event-feed / cascading vars / saved views / permissions uplift</td>
+<td><strong>4 — Build in waves</strong></td>
+<td>Rebuilt artifacts, running next to New Relic</td>
+<td><strong>NR2DT-05</strong> to <strong>NR2DT-07</strong></td>
 </tr>
 <tr>
-<td><strong>19b</strong> (nrql-engine parity)</td>
-<td>compiler/shorthands, K8s metric + entity-field overrides, 24 DQL fixer methods</td>
+<td><strong>5 — Validate</strong></td>
+<td>Three-tier validation passed, cutover pack</td>
+<td><strong>NR2DT-08</strong></td>
 </tr>
 <tr>
-<td><strong>20</strong> (operational safety)</td>
-<td>migration/canary, migration/audit, DynatraceClient.delete_entity, enriched ConversionReport</td>
-</tr>
-<tr>
-<td><strong>23</strong> (second-wave parity)</td>
-<td>key_transaction, otel_metrics, statsd, cloudwatch_metric_streams, metric_transform plugin, transformers/mappings/</td>
-</tr>
-<tr>
-<td><strong>24</strong> (third-wave parity)</td>
-<td>database_monitoring (10 engines), on_host_integration (12 techs), security_signals, custom_entity, log_archive, metric_normalization, synthetic_specialized (cert-check + broken-links), saved_filter_notebook, otel_collector, legacy/error_inbox_v1, legacy/request_naming_v1</td>
+<td><strong>6 — Cut over and decommission</strong></td>
+<td>Dynatrace is the only source of truth</td>
+<td><strong>NR2DT-09</strong></td>
 </tr>
 </tbody>
 </table>
-<p><a id="components"></a></p>
-<h2>4. Component Selection</h2>
-<p>Migrating one entity type at a time is the safe pattern. The <code>--components</code> flag accepts a comma-separated list.</p>
-<blockquote>
-<p><strong>What <code>migrate --components</code> actually accepts (<code>main</code> branch, read 10/05/2026).</strong> <code>--list-components</code> prints ten names: <code>dashboards</code>, <code>alerts</code>, <code>synthetics</code>, <code>slos</code>, <code>workloads</code>, <code>notification_channels</code>, <code>infrastructure</code>, <code>log_parsing</code>, <code>tags</code>, <code>drop_rules</code>. Of those, <code>migrate</code> exports and transforms only <code>dashboards</code>, <code>alerts</code>, <code>notification_channels</code>, <code>synthetics</code>, <code>slos</code> and <code>workloads</code>; any other name is reported as exported and produces nothing. Dependencies are added automatically — <code>alerts</code> pulls in <code>notification_channels</code>, and <code>slos</code> pulls in <code>alerts</code>. The table below maps NR surfaces to the engine's <strong>transformers</strong>; most of its first-column names are not <code>--components</code> values.</p>
-</blockquote>
+<p>Two rules hold for the whole runbook:</p>
+<ul>
+<li><strong>One gate per wave.</strong> Don't start a wave until the previous wave's gate has passed, unless the plan explicitly approves an overlap.</li>
+<li><strong>Record every object you create.</strong> Keep a change log per wave with the object's type, name, ID, creation time and the New Relic artifact it replaces. It is your rollback list (<strong>NRLC-08</strong>) and your audit trail.</li>
+</ul>
+<p><a id="prepare"></a></p>
+<h2>2. Phases 0–3: Prepare, Discover, Design, Translate</h2>
+<h3>Phase 0 — Prepare</h3>
+<ul>
+<li>[ ] New Relic and Dynatrace access confirmed for everyone who builds or validates</li>
+<li>[ ] Telemetry arrives in Dynatrace for the workloads in scope, from OneAgent, OpenTelemetry or both, chosen per workload</li>
+<li>[ ] Bucket strategy agreed (<strong>ORGNZ-02</strong>, <strong>ORGNZ-99</strong>)</li>
+<li>[ ] Host group strategy agreed (<strong>FAQ-01</strong>)</li>
+<li>[ ] A service user exists for the custom alerts you will rebuild. An anomaly detector names the user it runs as in a required <code>actor</code> field</li>
+<li>[ ] A silent test channel exists for the dual-alert window</li>
+</ul>
+<p>Queries, alerts and SLOs can only be validated against data, so telemetry comes before artifacts.</p>
+<h3>Phase 1 — Discover</h3>
+<p>Build one inventory row per New Relic artifact: name, ID, account, owner, the NRQL it contains, and whether anyone still uses it. Artifacts nobody uses are dropped here, not translated.</p>
 <table>
 <thead>
 <tr>
-<th>Component</th>
-<th>Migrates</th>
-<th>Transformer</th>
+<th>New Relic artifact</th>
+<th>Rebuild it as</th>
+<th>Detail</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>dashboards</code></td>
-<td>NR Dashboards → DT Documents (one per page), including honeycomb and event-feed tiles; funnel tiles, variable queries and defaults, and saved views arrive empty or unparseable and are rebuilt by hand (<strong>NRLC-03</strong> §4, §6)</td>
-<td><code>dashboard_transformer</code> (Phase 11 + Phase 19 widget parity)</td>
+<td>Dashboards</td>
+<td>Dashboard documents</td>
+<td><strong>NRLC-03</strong></td>
 </tr>
 <tr>
-<td><code>alerts</code></td>
-<td>NR NRQL conditions → <code>builtin:davis.anomaly-detectors</code> (static threshold for every condition, baseline conditions included) + Workflow</td>
-<td><code>alert_transformer</code> (Phase 11 + Phase 17 extensions)</td>
+<td>NRQL alert conditions</td>
+<td>Custom alerts (<code>builtin:davis.anomaly-detectors</code>)</td>
+<td><strong>NRLC-04</strong></td>
 </tr>
 <tr>
-<td><code>baseline_alerts</code></td>
-<td>NR baseline / outlier NRQL conditions → Dynatrace Intelligence adaptive detectors</td>
-<td><code>baseline_alert_transformer</code> (Phase 17) (library only; not called by <code>migrate</code>)</td>
+<td>APM and other non-NRQL conditions</td>
+<td>Dynatrace Intelligence baselines, or a custom alert</td>
+<td><strong>NRLC-04</strong></td>
 </tr>
 <tr>
-<td><code>non_nrql_alerts</code></td>
-<td>Infrastructure / Synthetic / Browser / Mobile / External-service / Multi-location-synthetic conditions</td>
-<td><code>non_nrql_alert_transformer</code> (Phase 17) (library only; not called by <code>migrate</code>)</td>
+<td>Notification channels, NR workflows</td>
+<td>Dynatrace Workflows; secrets are entered again</td>
+<td><strong>NRLC-04</strong></td>
 </tr>
 <tr>
-<td><code>lookup_tables</code></td>
-<td>NR <code>WHERE IN</code> lookups → Resource Store JSONL + DQL <code>lookup</code> subquery</td>
-<td><code>lookup_table_transformer</code> (Phase 17)</td>
+<td>Mute rules, maintenance windows</td>
+<td>Maintenance windows</td>
+<td><strong>NRLC-04</strong></td>
 </tr>
 <tr>
-<td><code>maintenance_windows</code></td>
-<td>NR scheduled + recurring maintenance + mute rules → DT maintenance-window envelopes; a mute rule's condition arrives as a LOW-confidence comment in a workflow filter</td>
-<td><code>maintenance_window_transformer</code> (Phase 17) (library only; not called by <code>migrate</code>)</td>
+<td>Synthetic monitors</td>
+<td>HTTP and browser monitors; scripted browsers are rebuilt step by step</td>
+<td><strong>NRLC-05</strong></td>
 </tr>
 <tr>
-<td><code>change_tracking</code></td>
-<td>NR deployment markers → DT events API (<code>CUSTOM_DEPLOYMENT</code>, <code>CUSTOM_CONFIGURATION</code>)</td>
-<td><code>change_tracking_transformer</code> (Phase 17)</td>
+<td>SLOs</td>
+<td>SLOs with a DQL-based indicator</td>
+<td><strong>NRLC-06</strong></td>
 </tr>
 <tr>
-<td><code>custom_event_ingest</code></td>
-<td>NR custom events → bizevent CloudEvent payloads</td>
-<td><code>custom_event_ingest_transformer</code> (Phase 17)</td>
+<td>Workloads</td>
+<td>OpenPipeline enrichment, segments and IAM policies</td>
+<td><strong>NRLC-06</strong></td>
 </tr>
 <tr>
-<td><code>synthetics</code></td>
-<td>NR Ping / Browser / Scripted API / Scripted Browser → <code>dynatrace_http_monitor</code>/<code>dynatrace_browser_monitor</code> (Config-v1, <code>ExternalSyntheticIntegration</code> scope)</td>
-<td><code>synthetic_transformer</code> (Phase 11)</td>
-</tr>
-<tr>
-<td><code>synthetics_specialized</code></td>
-<td>CERT_CHECK + BROKEN_LINKS (<code>migrate</code> sends them through <code>synthetic_transformer</code> as plain HTTP monitors)</td>
-<td><code>synthetic_specialized_transformer</code> (Phase 24) (library only; not called by <code>migrate</code>)</td>
-</tr>
-<tr>
-<td><code>slos</code></td>
-<td>NR SLOs (v1 / v2) → Platform SLOs (SLO Service Public API; <code>dynatrace_platform_slo</code>). Classic <code>builtin:monitoring.slo</code> is no longer emitted</td>
-<td><code>slo_transformer</code> (Phase 11)</td>
-</tr>
-<tr>
-<td><code>key_transactions</code></td>
-<td>NR Key Transactions → SLO + OpenPipeline enrichment + Workflow bundle</td>
-<td><code>key_transaction_transformer</code> (Phase 23) (library only; not called by <code>migrate</code>)</td>
-</tr>
-<tr>
-<td><code>workloads</code></td>
-<td>NR Workloads → Grail Filter Segment (<code>dynatrace_segment</code>) + bucket-scoped IAM</td>
-<td><code>workload_transformer</code> (Phase 11, Gen3 default)</td>
-</tr>
-<tr>
-<td><code>tags</code></td>
-<td>NR tag rules → OpenPipeline enrichment (<code>builtin:openpipeline.*</code>)</td>
-<td><code>tag_transformer</code> (Phase 11, Gen3 default)</td>
-</tr>
-<tr>
-<td><code>logs</code></td>
-<td>NR log forwarding configs → DT ingest or OneAgent log collection runbook</td>
-<td><code>log_parsing_transformer</code> + runbook (Phase 11)</td>
-</tr>
-<tr>
-<td><code>drops</code></td>
-<td>NR drop rules → OpenPipeline filter processors</td>
-<td><code>drop_rule_transformer</code> (Phase 11)</td>
-</tr>
-<tr>
-<td><code>parsing</code></td>
-<td>NR regex parsing rules → <strong>enabled</strong> OpenPipeline <code>parse</code> processors that carry the original regex text, which is not valid DPL (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/log_parsing_transformer.py">log_parsing_transformer.py @ 78cbfce (tool repo, GitHub)</a>), so rewrite each in DPL by hand; Grok rules → disabled placeholder processors, converted to DPL by hand (NRLC-07 §3)</td>
-<td><code>log_parsing_transformer</code> (Phase 11)</td>
-</tr>
-<tr>
-<td><code>log_obfuscation</code></td>
-<td>NR PII / PAN masking → OpenPipeline <code>mask</code> processors (7 presets + regex)</td>
-<td><code>log_obfuscation_transformer</code> (Phase 17)</td>
-</tr>
-<tr>
-<td><code>log_archive</code></td>
-<td>NR Log Live Archive → Grail bucket + OpenPipeline egress (S3/GCS/Azure Blob)</td>
-<td><code>log_archive_transformer</code> (Phase 24)</td>
-</tr>
-<tr>
-<td><code>notifications</code></td>
-<td>NR Notification Channels → Workflow action tasks (email/slack/pagerduty/webhook first-class; Jira/ServiceNow/OpsGenie/xMatters/VictorOps/Teams via <code>http-function</code> fallback or <code>--legacy</code> typed shapes)</td>
-<td>folded into <code>alert_transformer</code> (Phase 11 + 17)</td>
-</tr>
-<tr>
-<td><code>identity</code></td>
-<td>NR Users / Teams / Roles / SAML → IAM groups and policies through the Account Management API (rebuild by hand; the transformer's <code>builtin:iam.*</code> IDs are not Settings 2.0 schemas) + SCIM runbook</td>
-<td><code>identity_transformer</code> (Phase 17)</td>
-</tr>
-<tr>
-<td><code>cloud_integrations</code></td>
-<td>AWS (16 services) / Azure (8 resources) / GCP (8 services)</td>
-<td><code>cloud_integration_transformer</code> (Phase 18)</td>
-</tr>
-<tr>
-<td><code>kubernetes</code></td>
-<td>NR K8s → DynaKube (full-stack / host-only) + Helm values</td>
-<td><code>kubernetes_transformer</code> (Phase 18)</td>
-</tr>
-<tr>
-<td><code>aiops</code></td>
-<td>NR AI Workflows + enrichments + decisions → DT automation + Dynatrace Intelligence detectors</td>
-<td><code>aiops_transformer</code> (Phase 18)</td>
-</tr>
-<tr>
-<td><code>vulnerability</code></td>
-<td>NR Vuln Mgmt → RVA alerting + per-CVE muting</td>
-<td><code>vulnerability_transformer</code> (Phase 18)</td>
-</tr>
-<tr>
-<td><code>npm</code></td>
-<td>SNMP devices + NetFlow collector (secrets redacted)</td>
-<td><code>npm_transformer</code> (Phase 18)</td>
-</tr>
-<tr>
-<td><code>ai_monitoring</code></td>
-<td>Model registry + inference NRQL→DQL mapping</td>
-<td><code>ai_monitoring_transformer</code> (Phase 18)</td>
-</tr>
-<tr>
-<td><code>prometheus</code></td>
-<td>NR Prometheus → DT scrape + OTLP remote-write + relabel filters</td>
-<td><code>prometheus_transformer</code> (Phase 18)</td>
-</tr>
-<tr>
-<td><code>otel_metrics</code></td>
-<td>NR OTLP metrics ingest → collector YAML (the <code>builtin:otel.ingest.metrics</code> ID the transformer emits is not a Settings 2.0 schema; rebuild by hand)</td>
-<td><code>otel_metrics_transformer</code> (Phase 23)</td>
-</tr>
-<tr>
-<td><code>otel_collector</code></td>
-<td>NR OTel collector (traces + metrics + logs + 5 processor kinds)</td>
-<td><code>otel_collector_transformer</code> (Phase 24)</td>
-</tr>
-<tr>
-<td><code>statsd</code></td>
-<td>NR StatsD → ActiveGate StatsD ingest + tag-mapping translation (the <code>builtin:statsd.metrics</code> ID the transformer emits is not a Settings 2.0 schema; rebuild by hand)</td>
-<td><code>statsd_transformer</code> (Phase 23)</td>
-</tr>
-<tr>
-<td><code>cloudwatch_metric_streams</code></td>
-<td>NR Firehose path → Terraform snippet (the <code>builtin:aws.metric-streams</code> ID the transformer emits is not a Settings 2.0 schema; rebuild by hand)</td>
-<td><code>cloudwatch_metric_streams_transformer</code> (Phase 23)</td>
-</tr>
-<tr>
-<td><code>database_monitoring</code></td>
-<td>10 DB engines (MySQL / Postgres / MSSQL / Oracle / MongoDB / Redis / Cassandra / MariaDB / DB2 / HANA) → DT database extensions (the <code>builtin:dynatrace.extension.db.*</code> IDs the transformer emits are not Settings 2.0 schemas; rebuild by hand)</td>
-<td><code>database_monitoring_transformer</code> (Phase 24)</td>
-</tr>
-<tr>
-<td><code>on_host_integrations</code></td>
-<td>12 integrations (NGINX / HAProxy / Kafka / RabbitMQ / Elasticsearch / Memcached / Couchbase / Consul / Apache / etcd / Varnish / Zookeeper) → DT extensions</td>
-<td><code>on_host_integration_transformer</code> (Phase 24)</td>
-</tr>
-<tr>
-<td><code>security_signals</code></td>
-<td>NR Security Signals / IAST → AppSec envelope + per-signature OpenPipeline enrichment</td>
-<td><code>security_signals_transformer</code> (Phase 24)</td>
-</tr>
-<tr>
-<td><code>custom_entity</code></td>
-<td>NR custom entities → DT custom-device POST payload + enrichment matcher</td>
-<td><code>custom_entity_transformer</code> (Phase 24)</td>
-</tr>
-<tr>
-<td><code>metric_normalization</code></td>
-<td>NR rename / aggregate / drop rules → OpenPipeline metric processors</td>
-<td><code>metric_normalization_transformer</code> (Phase 24)</td>
-</tr>
-<tr>
-<td><code>saved_filter_notebook</code></td>
-<td>NR Data Apps → Document API <code>type=='notebook'</code> with markdown + DQL cells</td>
-<td><code>saved_filter_notebook_transformer</code> (Phase 24)</td>
+<td>Tags, parsing rules, drop rules, log forwarding</td>
+<td>OpenPipeline processing, and reconfigured forwarders</td>
+<td><strong>NRLC-07</strong></td>
 </tr>
 </tbody>
 </table>
-<p><strong>Recommended order:</strong> <code>workloads</code> first (foundations), then <code>dashboards</code>, then <code>synthetics</code>, then <code>alerts</code> (with <code>notification_channels</code>), then <code>slos</code>. Tag rules, log parsing, drop rules and the specialized surfaces in the table (cloud integrations, Kubernetes, Prometheus, database and on-host integrations, vulnerabilities, security signals, AI monitoring, OpenTelemetry, StatsD, CloudWatch metric streams, NPM, custom entities, metric normalization, saved-filter notebooks) are migrated by hand from the transformer guidance until <code>migrate</code> exports them.</p>
-<blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/settings-api/available-schemas">Settings schemas (DT docs)</a> (read 12/07/2026: no schema ID starts with <code>builtin:iam</code>, <code>builtin:otel</code>, <code>builtin:statsd</code>, <code>builtin:aws.metric-streams</code> or <code>builtin:dynatrace.extension</code>), <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py">migrate.py @ 78cbfce (migration utilities GitHub)</a> — <em>&quot;Gen3 IAM policies live under the Account Management API&quot;</em></sub></p>
-</blockquote>
-<p><a id="exports"></a></p>
-<h2>5. Export Formats — Monaco &amp; Terraform</h2>
-<p>Beyond direct API import, <code>Dynatrace-NewRelic</code> can emit <strong>config-as-code</strong> in two formats:</p>
-<h3>Monaco YAML</h3>
-<pre><code class="language-bash">python3 migrate.py export-monaco --input ./output --output ./monaco-project
+<p>These surfaces are often missed, because they are not in the dashboard and alert lists. Inventory them too, and plan each with the series that covers it:</p>
+<table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>Where to plan it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Custom instrumentation: calls to the New Relic agent API in application code</td>
+<td><strong>OTEL-04</strong></td>
+</tr>
+<tr>
+<td>Cloud provider integrations</td>
+<td><strong>CLOUD-01</strong></td>
+</tr>
+<tr>
+<td>Kubernetes</td>
+<td><strong>K8S-02</strong></td>
+</tr>
+<tr>
+<td>Database monitoring</td>
+<td><strong>DBMON-01</strong></td>
+</tr>
+<tr>
+<td>Browser and mobile monitoring</td>
+<td><strong>WEBRUM-01</strong>, <strong>MOBL-01</strong></td>
+</tr>
+<tr>
+<td>OpenTelemetry and Prometheus sources</td>
+<td><strong>OTEL-05</strong>, <strong>OTEL-07</strong></td>
+</tr>
+<tr>
+<td>Custom events</td>
+<td><strong>BIZEV-02</strong></td>
+</tr>
+<tr>
+<td>Vulnerability management</td>
+<td><strong>APPSEC-02</strong></td>
+</tr>
+<tr>
+<td>Users, teams and roles</td>
+<td><strong>IAM-03</strong>, <strong>IAM-04</strong></td>
+</tr>
+</tbody>
+</table>
+<p>To find custom instrumentation, search each source repository and list the hits for its owning team:</p>
+<pre><code class="language-bash">grep -rniE 'newrelic\.' ./app-source
 </code></pre>
-<p>Output: a Monaco v2 project (<code>manifest.yaml</code> + per-config-type directories with <code>config.yaml</code> + JSON templates), including Platform SLOs as Monaco <code>slo-v2</code> configs. Deploy it with <code>monaco deploy manifest.yaml</code>. The SaaS Upgrade Assistant (M2S series) is not a route for this project: it imports a Dynatrace Managed configuration export created in the Cluster Management Console, not a Monaco project.</p>
-<h3>Terraform HCL</h3>
-<pre><code class="language-bash">python3 migrate.py export-terraform --input ./output --output ./terraform-project
-</code></pre>
-<p>Output: HCL files using the <code>dynatrace-oss/dynatrace</code> provider, plus a <code>provider.tf</code> that declares the credential variables (<code>dynatrace_env_url</code>, <code>dynatrace_api_token</code>, <code>dynatrace_oauth_client_id</code>, <code>dynatrace_oauth_client_secret</code>) and <code>detector_actor</code>, the service-user UUID every exported anomaly detector runs as (<code>executionSettings.actor</code>). Leave it empty and the detectors fail to import. Resources: <code>dynatrace_document</code> (dashboards), <code>dynatrace_automation_workflow</code>, <code>dynatrace_segment</code>, <code>dynatrace_iam_policy</code>, <code>dynatrace_platform_slo</code> (SLOs), and <code>dynatrace_generic_setting</code> for anomaly detectors (<code>builtin:davis.anomaly-detectors</code>), synthetic tests and OpenPipeline processors (exporter on the <code>main</code> branch, read 10/14/2026). <code>--legacy</code> emits classic (Gen2) resource names instead.</p>
-<h3>Why both formats</h3>
+<p><strong>Historical data is a scope decision.</strong> This runbook moves configuration, not the event data already stored in New Relic. Decide now which data you must retain, and export it before you decommission. For logs, SaaS 1.352 adds a preview that imports NDJSON archives from cloud object storage into a Grail bucket with their original timestamps. Check that your tenant is in the preview and that your archive fits before you rely on it. Until then, a stored export remains the working path.</p>
+<h3>Phase 2 — Plan and design</h3>
 <ul>
-<li><strong>Monaco</strong> is best for one-time bootstrap and bulk deploys (<code>monaco deploy</code>)</li>
-<li><strong>Terraform</strong> is best for ongoing GitOps-style management</li>
+<li>[ ] Wave plan with owners and dates</li>
+<li>[ ] A scope decision for every gap: rebuild, redesign or drop</li>
+<li>[ ] Pass criteria written down for every gate, before the wave starts</li>
+<li>[ ] Buckets, IAM groups, OpenPipeline enrichment and routing designed</li>
+<li>[ ] A decision on configuration as code: which tool, and which types it manages (§5)</li>
 </ul>
-<p>The general guidance is <strong>Terraform as the long-term tool</strong>, with Monaco reserved for export and one-time deploys. The <strong>AUTOM</strong> series covers configuration automation tooling in depth.</p>
-<p><a id="runbook"></a></p>
-<h2>6. End-to-End Runbook</h2>
-<p>This is the operational sequence to run a complete NR→DT migration.</p>
-<h3>Prerequisites</h3>
-<ul>
-<li>[ ] NR API key + account ID configured</li>
-<li>[ ] DT Platform Token configured (OAuth / Classic tokens supported but Platform Token is the recommended default)</li>
-<li>[ ] Bucket strategy in place (see <strong>ORGNZ-02 / ORGNZ-99</strong>)</li>
-<li>[ ] Host group strategy in place (see <strong>FAQ-01</strong>)</li>
-<li>[ ] Stakeholders identified per wave</li>
-</ul>
-<h3>Phase 0 — Preflight (new in Phase 14; always do this first)</h3>
-<pre><code class="language-bash">python3 migrate.py preflight
-</code></pre>
-<p>Probes the target tenant for Settings 2.0 / Document API / Automation API availability. If any Gen3 surface is missing, the command suggests <code>--legacy</code> and exits non-zero — catch this before burning a run.</p>
-<h3>Phase 1 — Discover (pair with NR2DT-01)</h3>
-<pre><code class="language-bash"># Export from New Relic (nothing is written to Dynatrace)
-python3 migrate.py migrate --export-only --output ./inventory
-# Transform and write the conversion report without importing
-python3 migrate.py migrate --dry-run --report --output ./inventory
-</code></pre>
-<p>Do not run <code>migrate --report</code> without <code>--dry-run</code>: with neither <code>--export-only</code> nor <code>--import-only</code>, <code>migrate</code> runs export, transform <strong>and import</strong>. Review <code>inventory/exports/newrelic_export.json</code>, the conversion report (one MEDIUM entry per NRQL or confidence warning; its score, warning-code and runbook fields are empty), and gap analysis. Stakeholder sign-off on wave plan.</p>
-<p><strong>Pre-decommission archive (Phase 17):</strong></p>
-<pre><code class="language-bash">python3 migrate.py archive --account &lt;nr-account-id&gt; --since '30 days ago' \
-  --event-types Transaction,Log,SyntheticCheck --output ./nrdb-archive
-</code></pre>
-<p>Historical NRDB data is <strong>not migrated to Grail by the toolchain</strong> — archive as JSONL before decommissioning NR. For logs, SaaS 1.352 adds a Preview that imports NDJSON archives from cloud object storage into a Grail bucket with their original timestamps; check that your tenant is in the preview and that your archive's record shape fits before relying on it. Until then, the JSONL archive is the working path. Resumable per-event-type cursors let you interrupt and restart safely.</p>
-<h3>Phase 2 — Translate &amp; Stage</h3>
-<pre><code class="language-bash"># Translate NRQL inventory
-# Extract NRQL from the export (produces inventory/all-nrql.txt + .csv)
-python3 migrate.py extract-nrql --input ./inventory --output ./inventory/all-nrql.txt
-python3 migrate.py extract-nrql --input ./inventory --output ./inventory/all-nrql.csv
-
-# Translate — compile for plain DQL; batch for a CSV with confidence scores
-python3 migrate.py compile --file inventory/all-nrql.txt --output translated.dql
-python3 migrate.py batch   --file inventory/all-nrql.csv --output translated.csv
-
-# Instrumentation scan for newrelic.*() SDK calls (Phase 16) — one file per run
-python3 migrate.py scan-instrumentation --file ./app-source/checkout/Handler.java --output ./instrumentation-todos.diff
-
-# APM agent plan per language (Phase 16)
-python3 migrate.py agents --language java --dry-run
-python3 migrate.py agents --language nodejs --dry-run
-
-# Transform each component and diff against the live tenant (nothing is imported)
-python3 migrate.py migrate --dry-run --diff --report --components workloads --output ./wave0
-</code></pre>
-<h3>Phase 3 — Wave-by-Wave Import (Gen3 default)</h3>
-<p><strong>Use <code>migrate --dry-run --diff</code> before each wave and <code>--canary</code> for production tenants.</strong> Waves 1 and 3 below are full runs (export → transform → import), which is what writes <code>&lt;output&gt;/rollback-manifest.json</code>; Wave 4 uses <code>--import-only</code>, which writes no rollback manifest, and <code>--diff</code> is ignored with <code>--import-only</code>.</p>
-<pre><code class="language-bash"># Wave 0 (foundations)
-python3 migrate.py migrate --dry-run --diff --components workloads --output ./wave0
-# Gen3: segments and IAM policies are SKIPPED by the import — create them by hand (NRLC-06 §4)
-
-# Wave 1 (dashboards — read-only impact)
-# --diff matches dashboards only when DYNATRACE_OAUTH_TOKEN is set; with only an API token every dashboard shows CREATE
-python3 migrate.py migrate --dry-run --diff --components dashboards --output ./wave1
-python3 migrate.py migrate --components dashboards --output ./wave1
-
-# Wave 2 (synthetics)
-# the default (Gen3) import skips synthetic tests (tool commit 78cbfce): transform only, then create the monitors by hand from ./wave2/transformed/dynatrace_config.json (NRLC-05)
-python3 migrate.py migrate --dry-run --components synthetics --output ./wave2
-
-# Wave 3 (alerts + notification channels — dual-alert window!)
-python3 migrate.py migrate --components alerts,notification_channels --output ./wave3
-# ... wait 1–2 weeks dual-alert ...
-
-# Wave 4 (SLOs)
-python3 migrate.py migrate --dry-run --components slos --output ./wave4   # transform only (alerts re-transformed too)
-python3 migrate.py migrate --import-only --input ./wave4 --components slos  # imports SLOs only; writes NO rollback manifest — record what it creates
-python3 migrate.py audit-slos
-
-# Waves 5–6 (tags, logs, drop and parsing rules, specialized surfaces):
-# not exported by `migrate` on the current main branch — migrate by hand (NRLC-07, §4)
-</code></pre>
-<h3>Phase 4 — Validate &amp; Cutover (NRLC-08)</h3>
-<p>Per-wave validation gates:</p>
-<pre><code class="language-bash"># Config-drift audit: live tenant vs the wave's transformed baseline (Phase 20)
-python3 migrate.py audit --baseline ./wave1/transformed/dynatrace_config.json
-
-# SLO validity audit (DT side only: SLOs evaluate, metrics exist)
-python3 migrate.py audit-slos
-</code></pre>
+<h3>Phase 3 — Translate</h3>
+<ol>
+<li>Translate each NRQL query to DQL with <strong>NRLC-02</strong>.</li>
+<li>Run each DQL query in the target tenant. Read the result and any warnings, not only whether it ran.</li>
+<li>For a query without a direct DQL counterpart, choose: reformulate it, or drop the artifact.</li>
+<li>Store the NRQL and its DQL side by side in the inventory. You need the pair again for the parity check in Phase 5.</li>
+</ol>
 <blockquote>
-<p><strong>Known tool behaviour (commit <code>78cbfce</code>):</strong> <code>audit</code> reports every migrated anomaly detector and workflow as <code>DELETED</code> and exits 1, so this gate fails for any wave whose baseline holds either. The <em>Drift Detection</em> note below gives the cause and sources.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/settings-api/schemas/builtin-davis-anomaly-detectors">Anomaly detectors schema (DT docs)</a> — <em>&quot;UUID of a service user. Queries will be executed on behalf of the service user.&quot;</em>, <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 release notes (DT docs)</a> — <em>&quot;Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps.&quot;</em> and <em>&quot;Log archive import is available as a preview.&quot;</em></sub></p>
 </blockquote>
-<p>Behavioral validation — the same query run in New Relic and in Dynatrace over the same window, results compared — has no CLI command; do it by hand per NRLC-08 §4. Sign-off per wave.</p>
-<h3>Phase 5 — Decommission NR</h3>
-<p>Disable NR alert routes; archive dashboards; halt NR ingest. Retain rollback manifests for 30+ days. <code>DynatraceClient.delete_entity</code> (Phase 20) now dispatches unified Gen3 deletes — rollback actually executes.</p>
+<p><a id="waves"></a></p>
+<h2>3. Phase 4: Build Wave by Wave</h2>
+<table>
+<thead>
+<tr>
+<th>Wave</th>
+<th>Build</th>
+<th>Gate: go on when</th>
+<th>Step notebook</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0 — Foundations</strong></td>
+<td>Buckets, host groups, IAM groups, OpenPipeline enrichment</td>
+<td><strong>W0:</strong> test data lands in the right bucket, and access scopes work</td>
+<td><strong>NR2DT-05</strong></td>
+</tr>
+<tr>
+<td><strong>1 — Dashboards</strong></td>
+<td>All dashboards you keep</td>
+<td><strong>W1:</strong> a 10–20% sample matches New Relic side by side; count widgets within ±5%</td>
+<td><strong>NR2DT-05</strong></td>
+</tr>
+<tr>
+<td><strong>2 — Synthetics</strong></td>
+<td>HTTP monitors, then browser, then multi-step API</td>
+<td><strong>W2:</strong> availability within ±0.5% over at least 1 week of dual run</td>
+<td><strong>NR2DT-06</strong></td>
+</tr>
+<tr>
+<td><strong>3 — Alerts (high risk)</strong></td>
+<td>Custom alerts and workflows, routed to a silent test channel</td>
+<td><strong>W3:</strong> alert volume within ±10% over 1–2 weeks of dual alerting</td>
+<td><strong>NR2DT-05</strong></td>
+</tr>
+<tr>
+<td><strong>4 — SLOs and workloads</strong></td>
+<td>SLOs, workload enrichment, segments</td>
+<td><strong>W4:</strong> 7-day SLI difference of 0.5% or less</td>
+<td><strong>NR2DT-06</strong></td>
+</tr>
+<tr>
+<td><strong>5 — Logs, tags, drops</strong></td>
+<td>Forwarders, parsing, enrichment and drop rules</td>
+<td><strong>W5:</strong> volume matches once dropped classes are excluded; parsed fields present</td>
+<td><strong>NR2DT-07</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The tolerances are this series' recommended starting points. Agree your own in Phase 2.</p>
+<p><strong>Why this order.</strong> Foundations come first because everything else depends on buckets, access and enrichment. Dashboards are read-only, so they expose translation mistakes at low risk. SLOs wait until their underlying metrics are stable.</p>
+<h3>Repeat this loop in every wave</h3>
+<ol>
+<li><strong>Check for duplicates.</strong> Look for an object with the same name or purpose in the tenant, for example from an earlier partial migration.</li>
+<li><strong>Build one artifact of each type first</strong>, and validate it before you build the rest.</li>
+<li><strong>Record</strong> each new object in the change log.</li>
+<li><strong>Compare</strong> New Relic and Dynatrace over the same time window.</li>
+<li><strong>Pass the gate, or stop.</strong> If a gate fails, fix or roll back that wave (<strong>NRLC-08</strong>) before you start the next.</li>
+</ol>
+<h3>Extra care for Wave 3</h3>
+<ul>
+<li>Keep the New Relic conditions active and route the Dynatrace side to the silent test channel for the whole dual-alert window.</li>
+<li>Compare counts per condition, not only the total. Two opposite errors can cancel out.</li>
+<li>Promote one policy at a time: point its workflow at the production channel, then disable that policy's conditions in New Relic.</li>
+<li>Enter webhook and integration secrets again, and send a test notification through every production route.</li>
+</ul>
+<p><a id="cutover"></a></p>
+<h2>4. Phases 5–6: Validate, Cut Over, Decommission</h2>
+<h3>Phase 5 — Validate</h3>
+<p>Check every artifact on three tiers (<strong>NRLC-08</strong>):</p>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Question</th>
+<th>If it fails</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 — Syntax</td>
+<td>Does the final DQL run in the target tenant?</td>
+<td>Translate again (Phase 3)</td>
+</tr>
+<tr>
+<td>2 — Tenant</td>
+<td>Do the metrics, fields, buckets and locations it uses exist in this tenant?</td>
+<td>Fix the design or the ingest (Phase 2, Wave 0)</td>
+</tr>
+<tr>
+<td>3 — Output parity</td>
+<td>Do New Relic and Dynatrace return the same result over the same window?</td>
+<td>Correct the translation in that wave</td>
+</tr>
+</tbody>
+</table>
+<p>Don't skip Tier 3. A query can be valid and still return the wrong number.</p>
+<p><strong>Gate W6 — ready to cut over:</strong> at least 2 weeks of clean dual operation. Attach the validation results, the open manual items and the change log to the cutover ticket.</p>
+<h3>Phase 6 — Cut over and decommission</h3>
+<p>Cut over one component at a time. If a component regresses, stop and roll it back before you continue.</p>
+<table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Component</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Dashboards</td>
+<td>Give consumers the Dynatrace links; stop sharing the New Relic dashboards</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Synthetics</td>
+<td>Disable the New Relic monitors, one type at a time</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Alerts</td>
+<td>Disable the remaining New Relic conditions; critical incident routes last</td>
+</tr>
+<tr>
+<td>4</td>
+<td>SLOs</td>
+<td>Switch SLA reports to Dynatrace</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Logs</td>
+<td>Stop dual shipping, source by source</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Gate W7 — decommission:</strong> all stakeholders have signed off, and the rollback plan is still valid. Then:</p>
+<ul>
+<li>[ ] New Relic alert routing disabled, dashboards archived or read-only</li>
+<li>[ ] New Relic ingest stopped at every source, only after the dashboards are archived</li>
+<li>[ ] The data you decided to retain in Phase 1 exported, stored and readable</li>
+<li>[ ] Per-wave change logs kept for at least 30 days after cutover</li>
+<li>[ ] The New Relic contract ended or reduced, as the last step</li>
+</ul>
+<p>Rolling back removes Dynatrace configuration only. It does not remove data already ingested, and it does not restore anything you disabled in New Relic.</p>
+<p><a id="config-as-code"></a></p>
+<h2>5. Configuration as Code with Monaco and Terraform</h2>
+<p>You can build every wave in the Dynatrace apps. Bring the result under version control before cutover, so that later changes are reviewed and repeatable.</p>
+<h3>Choose one tool per configuration type</h3>
+<table>
+<thead>
+<tr>
+<th>Choose</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Terraform</strong></td>
+<td>Your team already works with it, you manage several providers in one workspace, or you want external state management</td>
+</tr>
+<tr>
+<td><strong>Monaco</strong></td>
+<td>You don't want to use Terraform, or can't</td>
+</tr>
+</tbody>
+</table>
+<p>Don't manage the same object with both: each deployment would overwrite the other's changes. <strong>AUTOM-01</strong> compares the tools; <strong>AUTOM-03</strong> covers Monaco and <strong>AUTOM-04</strong> Terraform.</p>
+<h3>What the rebuilt artifacts are called</h3>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Monaco <code>type</code></th>
+<th>Platform scopes Monaco needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dashboards, notebooks</td>
+<td><code>document</code></td>
+<td><code>document:documents:read</code>, <code>document:documents:write</code></td>
+</tr>
+<tr>
+<td>Workflows</td>
+<td><code>automation</code> (<code>resource: workflow</code>)</td>
+<td><code>automation:workflows:read</code>, <code>automation:workflows:write</code></td>
+</tr>
+<tr>
+<td>Custom alerts</td>
+<td><code>settings</code>, schema <code>builtin:davis.anomaly-detectors</code></td>
+<td><code>settings:objects:read</code>, <code>settings:objects:write</code>, <code>settings:schemas:read</code></td>
+</tr>
+<tr>
+<td>OpenPipeline (logs)</td>
+<td><code>settings</code>, schemas <code>builtin:openpipeline.logs.pipelines</code> and <code>builtin:openpipeline.logs.routing</code></td>
+<td>As for custom alerts</td>
+</tr>
+<tr>
+<td>SLOs</td>
+<td><code>slo-v2</code></td>
+<td><code>slo:slos:read</code>, <code>slo:slos:write</code>, <code>slo:objective-templates:read</code></td>
+</tr>
+<tr>
+<td>Segments</td>
+<td><code>segment</code></td>
+<td><code>storage:filter-segments:read</code>, <code>storage:filter-segments:write</code></td>
+</tr>
+<tr>
+<td>Buckets</td>
+<td><code>bucket</code></td>
+<td><code>storage:bucket-definitions:read</code>, <code>storage:bucket-definitions:write</code></td>
+</tr>
+</tbody>
+</table>
+<p>Monaco also needs <code>app-engine:apps:run</code>. The delete command needs the matching delete scopes, listed on the access-handling page. For Terraform, documents, workflows and SLOs are <code>dynatrace_document</code>, <code>dynatrace_automation_workflow</code> and <code>dynatrace_platform_slo</code>; <strong>AUTOM-04</strong> has the resource and the required credential for each of the other types, synthetic monitors and IAM included.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">SaaS 1.352 release notes (DT docs)</a> — <em>&quot;Import NDJSON archives from an external datastore into a dedicated bucket, preserving the original record timestamps.&quot;</em> and <em>&quot;Log archive import is available as a preview.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/configuration-as-code-overview">Configuration as code overview (DT docs)</a> — <em>&quot;We recommend Terraform with the Dynatrace Terraform provider if:&quot;</em>, <em>&quot;If you don't want to or can't use Terraform, we offer the Dynatrace-proprietary CaC CLI tool, Monaco.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas-type-fields">Monaco YAML type fields (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling">Monaco API support and access handling (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/monaco-manage-resources">Monaco resources (DT docs)</a> — <em>&quot;This permission is required to access Dynatrace Platform metadata endpoints.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/reference/settings-api/available-schemas">Settings schemas (DT docs)</a></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/terraform-cli-commands">Terraform CLI commands (DT docs)</a></sub></li>
+</ul>
+</blockquote>
+<h3>Adopt what you built by hand</h3>
+<p>Both tools can export existing configuration, so you don't need to write it again.</p>
+<p><strong>Monaco.</strong> The flags take the <em>names</em> of environment variables that hold the token, never the token itself:</p>
+<pre><code class="language-bash">monaco download \
+  --url &quot;$DT_TENANT_URL&quot; \
+  --platform-token DT_PLATFORM_TOKEN \
+  --output-folder ./downloaded-config \
+  --only-documents --only-automation --only-slo-v2 --only-segments --only-buckets
+</code></pre>
+<p>Download custom alerts and OpenPipeline by schema, in a second run:</p>
+<pre><code class="language-bash">monaco download \
+  --url &quot;$DT_TENANT_URL&quot; \
+  --platform-token DT_PLATFORM_TOKEN \
+  --output-folder ./downloaded-settings \
+  --settings-schema builtin:davis.anomaly-detectors,builtin:openpipeline.logs.pipelines,builtin:openpipeline.logs.routing
+</code></pre>
+<p>Add <code>--admin-access</code>, which requires <code>settings:objects:admin</code>, to include OpenPipeline configuration that other users own. Keep the <code>originObjectId</code> values the download writes: Monaco uses them to update the existing object when you redeploy.</p>
+<p><strong>Terraform.</strong> The provider executable has its own export function. Run <code>terraform init</code> first, then call the executable in the <code>.terraform/providers</code> directory:</p>
+<pre><code class="language-bash">export DYNATRACE_ENV_URL=&quot;https://&lt;env-id&gt;.apps.dynatrace.com&quot;
+export DYNATRACE_PLATFORM_TOKEN=&quot;&lt;your-platform-token&gt;&quot;
+export DYNATRACE_TARGET_FOLDER=&quot;./exported-config&quot;
+
+./terraform-provider-dynatrace -export -import-state \
+  dynatrace_document dynatrace_automation_workflow dynatrace_platform_slo
+</code></pre>
+<p><code>-import-state</code> also imports the resources into the Terraform state. The export moves files it can't process to <code>.flawed</code> and <code>.required_attention</code>, with the reason at the top of each file.</p>
+<p><strong>After either export:</strong> remove the objects the migration did not create, compare the rest with your change log, and commit only then. Exports leave out secrets, so check each credential by hand.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco commands (DT docs)</a> — <em>&quot;The name of the environment variable that contains the Dynatrace platform token.&quot;</em>, <em>&quot;Download OpenPipeline configurations of all owners, not just those owned by the current user.&quot;</em>, <em>&quot;Typically, these types contain secrets that must not be exported&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/monaco/configuration/yaml-configuration-saas">Monaco YAML configuration (DT docs)</a> — <em>&quot;automatically set when downloading the config objects.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/terraform-cli-commands">Terraform CLI commands (DT docs)</a> — <em>&quot;Initialize Terraform modules and import resources into the state.&quot;</em>, <em>&quot;This may be due to sensitive data or instances where the files require additional attention.&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/operate/terraform-api-support-access-permission-handling">Terraform API support and access handling (DT docs)</a></sub></li>
+</ul>
+</blockquote>
+<h3>Check, deploy, remove</h3>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Monaco</th>
+<th>Terraform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check the files</td>
+<td><code>monaco deploy manifest.yaml --dry-run</code></td>
+<td><code>terraform validate</code></td>
+</tr>
+<tr>
+<td>Preview the changes</td>
+<td>No equivalent: the dry run doesn't connect to Dynatrace</td>
+<td><code>terraform plan</code></td>
+</tr>
+<tr>
+<td>Deploy</td>
+<td><code>monaco deploy manifest.yaml --environment &lt;name&gt;</code></td>
+<td><code>terraform apply</code></td>
+</tr>
+<tr>
+<td>Remove</td>
+<td><code>monaco generate deletefile</code>, edit the file, then <code>monaco delete</code></td>
+<td>Remove the resource from the files, then plan and apply</td>
+</tr>
+</tbody>
+</table>
+<p>A clean Monaco dry run is not proof that a deployment will succeed: it can't validate the content of the JSON templates. Deploy to a non-production environment first.</p>
+<p><strong>Be careful with <code>monaco delete</code>.</strong> It has no dry run, and without <code>--environment</code> or <code>--group</code> it deletes from every environment in the manifest. Without <code>--project</code>, a generated delete file lists the configurations of every project. Read the file before you run it.</p>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco commands (DT docs)</a> — <em>&quot;A <code>dry-run</code> doesn't connect to Dynatrace and can't validate the content of the JSON sent to Dynatrace.&quot;</em>, <em>&quot;If neither <code>--group</code> nor <code>--environment</code> is present, all environments are used.&quot;</em>, <a href="https://docs.dynatrace.com/latest/operate/terraform-cli-commands">Terraform CLI commands (DT docs)</a> — <em>&quot;Shows changes required by the current configuration.&quot;</em> <strong>Derived:</strong> the delete command's option table lists no dry-run option.</sub></p>
 </blockquote>
 <p><a id="cicd"></a></p>
-<h2>7. CI/CD Integration Patterns</h2>
-<p>Once the migration is run, ongoing config can live in CI:</p>
-<h3>GitOps with Terraform</h3>
+<h2>6. Deploying from CI/CD</h2>
+<p>Once the configuration is in Git, let a pipeline deploy it, and stop editing the managed objects in the UI.</p>
+<table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Monaco</th>
+<th>Terraform</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pull request</td>
+<td><code>monaco deploy manifest.yaml --dry-run</code></td>
+<td><code>terraform validate</code> and <code>terraform plan</code></td>
+</tr>
+<tr>
+<td>Merge to <code>main</code></td>
+<td>Deploy to staging, then to production behind an approval</td>
+<td><code>terraform apply</code>, behind an approval</td>
+</tr>
+<tr>
+<td>Schedule</td>
+<td>Download again and compare with Git</td>
+<td><code>terraform plan</code>; any planned change is drift</td>
+</tr>
+</tbody>
+</table>
+<h3>Example: Terraform with GitHub Actions</h3>
 <pre><code class="language-yaml"># .github/workflows/dt-config.yml
 name: dt-config
-on: [push]
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+env:
+  DYNATRACE_ENV_URL: ${{ secrets.DT_ENV_URL }}
+  DYNATRACE_PLATFORM_TOKEN: ${{ secrets.DT_PLATFORM_TOKEN }}
+
 jobs:
-  apply:
+  plan:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    # Job-level env: plan and apply both need credentials.
-    env:
-      # Variables declared in the exported provider.tf
-      TF_VAR_dynatrace_env_url: ${{ secrets.DT_ENV_URL }}
-      TF_VAR_dynatrace_api_token: ${{ secrets.DT_API_TOKEN }}
-      TF_VAR_dynatrace_oauth_client_id: ${{ secrets.DT_CLIENT_ID }}
-      TF_VAR_dynatrace_oauth_client_secret: ${{ secrets.DT_CLIENT_SECRET }}
-      TF_VAR_detector_actor: ${{ secrets.DT_DETECTOR_ACTOR }}
-      # OAuth client for dynatrace_platform_slo (or a Platform Token with slo:slos:*; see §2)
-      DT_CLIENT_ID: ${{ secrets.DT_CLIENT_ID }}
-      DT_CLIENT_SECRET: ${{ secrets.DT_CLIENT_SECRET }}
-      DT_ACCOUNT_ID: ${{ secrets.DT_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: hashicorp/setup-terraform@v3
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
       - run: terraform init
-      - run: terraform plan -out=tfplan
-      - run: terraform apply tfplan
+      - run: terraform validate
+      - run: terraform plan
+
+  apply:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production   # add required reviewers to this environment in the repository settings
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform init
+      - run: terraform apply -auto-approve
 </code></pre>
-<p>The <code>TF_VAR_*</code> names match the variables in the <code>provider.tf</code> that <code>export-terraform</code> writes; if you replace that provider block with your own, use the provider's environment variables instead (<code>DYNATRACE_ENV_URL</code>, <code>DYNATRACE_API_TOKEN</code>, and <code>DT_CLIENT_ID</code> / <code>DT_CLIENT_SECRET</code> / <code>DT_ACCOUNT_ID</code> or <code>DYNATRACE_PLATFORM_TOKEN</code>). The secret names on the right are placeholders.</p>
+<p>The secret names are placeholders. Three things to settle before you use it:</p>
+<ul>
+<li><strong>State.</strong> A hosted runner keeps no files between runs, so configure a remote backend first (<strong>AUTOM-09</strong>).</li>
+<li><strong>Credentials.</strong> The example covers types that a platform token can manage. <strong>AUTOM-04</strong> lists which types need an API token or an OAuth client as well.</li>
+<li><strong>Approval.</strong> Without required reviewers on the <code>production</code> environment, every merge deploys straight away.</li>
+</ul>
+<p><strong>AUTOM-07</strong> has the Monaco pipelines, a complete drift-detection workflow, and versions for GitLab, Bitbucket, Bamboo and Azure DevOps.</p>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/index.md">Dynatrace provider — authentication (Dynatrace GitHub)</a> — <em>&quot;Define <code>DYNATRACE_ENV_URL</code> for the Dynatrace environment URL.&quot;</em>, <a href="https://github.com/dynatrace-oss/terraform-provider-dynatrace/blob/main/docs/resources/platform_slo.md">dynatrace_platform_slo resource (Dynatrace GitHub)</a> — <em>&quot;please define the environment variables <code>DT_CLIENT_ID</code>, <code>DT_CLIENT_SECRET</code>, <code>DT_ACCOUNT_ID</code>&quot;</em>, <a href="https://docs.dynatrace.com/latest/reference/platform-slo-v1">SLO Service Public API (DT docs)</a> — <em>&quot;Platform API endpoints use Platform token and OAuth client authentication.&quot;</em>, <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco commands (DT docs)</a>, <a href="https://docs.dynatrace.com/managed/best-practices/saas-upgrade-assistant/overview">SaaS Upgrade Assistant (DT docs)</a>.</sub></p>
-</blockquote>
-<h3>Drift Detection</h3>
-<p>Schedule a daily drift audit to detect manual DT changes that drifted from the GitOps source of truth — Phase 20 <code>migrate.py audit</code>:</p>
-<pre><code class="language-bash"># audit exits 1 when it finds drift; the JSON report carries drift_count and by_kind
-if ! python3 migrate.py audit --baseline ./output/transformed/dynatrace_config.json --output drift.json; then
-  alert_team &quot;DT config drift detected&quot;
-fi
-</code></pre>
-<blockquote>
-<p><strong>Known tool behaviour (commit <code>78cbfce</code>, the tool's <code>main</code> on 12/04/2026):</strong> <code>audit</code> matches anomaly detectors on <code>value.name</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migration/audit.py">audit.py (migration utilities GitHub)</a>), but the detectors the tool imports carry <code>value.title</code> and no <code>name</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/transformers/alert_transformer.py">alert_transformer.py (migration utilities GitHub)</a>). So every migrated detector is reported <code>DELETED</code>, its live copy <code>EXTRA</code>, and the command exits 1 even after a clean import. Every migrated workflow is reported <code>DELETED</code> too: the tool reads the Automation API's workflow list from a <code>workflows</code> key, but the API returns it under <code>results</code> (<a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/clients/automation_client.py">automation_client.py (migration utilities GitHub)</a>). A gate like this fails on every run whose baseline holds anomaly detectors or workflows. Check migrated detectors and workflows in the tenant directly, and re-check against your checkout of the tool.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/operate/terraform-api-support-access-permission-handling">Terraform API support and access handling (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/terraform-cli-commands">Terraform CLI commands (DT docs)</a> — <em>&quot;Shows changes required by the current configuration.&quot;</em>, <a href="https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas">Monaco commands (DT docs)</a>, <a href="https://docs.dynatrace.com/latest/operate/terraform-cli">Install Terraform CLI (DT docs)</a></sub></p>
 </blockquote>
 <h2>Summary</h2>
-<p>The toolchain is open-source, modular, and CI-friendly. <code>Dynatrace-NewRelic</code> orchestrates; <code>nrql-engine</code> translates; <code>nrql-translator</code> exposes the engine on the CLI. Together they cover discovery, translation, transformation, validation, drift audit, canary promotion, and rollback. Pair them with the bucket strategy (<strong>ORGNZ-02 / ORGNZ-99</strong>) and host grouping strategy (<strong>FAQ-01</strong>) for a complete migration foundation.</p>
+<p>Run the migration in order: prepare, discover, design, translate, build in waves, validate, cut over. Hold every gate, record every object you create, and keep New Relic running until Dynatrace has proved itself in dual operation. Then manage the result as code, with one tool per configuration type, so that the configuration you validated is the configuration you keep.</p>
 <h2>Series Complete</h2>
-<p>You've reached the end of the NRLC deep-dive series. For the procedural step-by-step migration walkthrough, see the <strong>NR2DT</strong> series (9 procedural steps + NR2DT-99 summary). For reference, NRLC covers:</p>
+<p>You've reached the end of the NRLC deep-dive series. For the step-by-step procedure, see the <strong>NR2DT</strong> series. For reference, NRLC covers:</p>
 <table>
 <thead>
 <tr>
@@ -936,12 +818,12 @@ fi
 </tr>
 <tr>
 <td>09</td>
-<td>Toolchain Reference &amp; End-to-End Runbook</td>
+<td>End-to-End Migration Runbook &amp; Configuration as Code</td>
 </tr>
 </tbody>
 </table>
 <hr />
-<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources, including the open-source <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities">NewRelic-to-Dynatrace-Migration-Utilities</a>, <a href="https://github.com/timstewart-dynatrace/nrql-engine">nrql-engine</a> (planned future home: the <a href="https://github.com/dynatrace-dma"><code>dynatrace-dma</code></a> Dynatrace Migration Assistant organization), and <a href="https://github.com/timstewart-dynatrace/nrql-translator">nrql-translator</a> projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a> and <a href="https://docs.newrelic.com">New Relic documentation</a>.</em></sub></p>
+<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>
 
 </main>
 <script>

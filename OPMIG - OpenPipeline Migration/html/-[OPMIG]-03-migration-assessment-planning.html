@@ -148,14 +148,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OPMIG-03: OpenPipeline Migration Guide: Part 3</h1>
 <blockquote>
-<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OPMIG — OpenPipeline Migration | <strong>Notebook:</strong> 3 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Migration Assessment &amp; Planning</h2>
 <hr />
 <h2>Table of Contents</h2>
 <ol>
 <li><a href="#discovery-current-data-landscape">Discovery: Current Data Landscape</a></li>
-<li><a href="#using-davis-copilot-for-discovery">Using Dynatrace Assist for Discovery</a></li>
+<li><a href="#using-davis-copilot-for-discovery">Using the Dynatrace MCP Server for Discovery</a></li>
 <li><a href="#volume-analysis">Volume Analysis</a></li>
 <li><a href="#source-inventory">Source Inventory</a></li>
 <li><a href="#parsing-requirements-analysis">Parsing Requirements Analysis</a></li>
@@ -220,9 +220,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </blockquote>
 <hr />
 <p><a id="using-davis-copilot-for-discovery"></a></p>
-<h2>Using Dynatrace Assist for Discovery</h2>
-<p>If you have access to the Dynatrace MCP Server, you can use Dynatrace Assist to assist with migration discovery.</p>
-<h3>Dynatrace Assist Capabilities</h3>
+<h2>Using the Dynatrace MCP Server for Discovery</h2>
+<p>The Dynatrace MCP server lets an AI agent you already use, such as an IDE assistant, call Dynatrace tools. You can use it to explore your log sources in natural language. <strong>Dynatrace Assist</strong> is a different product: the chat inside Dynatrace. You can ask it the same questions, without setting up a server.</p>
+<h3>MCP Server Tools</h3>
 <p>Tool names differ between Dynatrace MCP server versions. The names below are the ones the tenant-hosted Dynatrace MCP server exposed on 09/28/2026 — check your own server's tool list.</p>
 <table>
 <thead>
@@ -255,20 +255,20 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
-<h3>Example: Discovery with Dynatrace Assist</h3>
-<p><strong>Question to Dynatrace Intelligence:</strong></p>
+<h3>Example: Discovery with an AI Agent</h3>
+<p><strong>Question to your agent:</strong></p>
 <pre><code class="language-text">&quot;What are the top 10 log sources by volume in the last 7 days?&quot;
 </code></pre>
-<p><strong>Dynatrace Intelligence generates DQL:</strong></p>
+<p><strong>Generated DQL:</strong></p>
 <pre><code class="language-dql">fetch logs, from: now() - 7d
 | summarize {log_count = count()}, by: {log.source}
 | sort log_count desc
 | limit 10
 </code></pre>
-<p><strong>Question to Dynatrace Intelligence:</strong></p>
+<p><strong>Question to your agent:</strong></p>
 <pre><code class="language-text">&quot;Show me logs that might contain credit card numbers&quot;
 </code></pre>
-<p><strong>Dynatrace Intelligence generates DQL:</strong></p>
+<p><strong>Generated DQL:</strong></p>
 <pre><code class="language-dql">// Security pattern detection - look for potential credit card or payment data
 fetch logs, from: now() - 1h
 | filter contains(toString(content), &quot;card&quot;) OR contains(toString(content), &quot;payment&quot;) OR contains(toString(content), &quot;credit&quot;)
@@ -303,7 +303,7 @@ fetch logs, from: now() - 1h
 </tbody>
 </table>
 <blockquote>
-<p>💡 <strong>Tip:</strong> Use Dynatrace Assist iteratively. Ask initial questions, review results, then refine your questions based on what you discover.</p>
+<p>💡 <strong>Tip:</strong> Work iteratively. Ask initial questions, review results, then refine your questions based on what you discover.</p>
 </blockquote>
 <h3>Discovery Workflow with MCP</h3>
 <ol>
@@ -313,6 +313,9 @@ fetch logs, from: now() - 1h
 <li><strong>Analyze results</strong> — identify patterns and volumes</li>
 <li><strong>Refine</strong> — ask follow-up questions and repeat</li>
 </ol>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/dynatrace-mcp">Dynatrace MCP server (DT docs)</a> — <em>&quot;can then make use of the MCP server and its tools to execute a series of calls when fulfilling a user request&quot;</em>; <a href="https://docs.dynatrace.com/latest/intelligence/chat-with-dynatrace-assist">Dynatrace Assist (DT docs)</a> — <em>&quot;Dynatrace Assist allows you to chat with Dynatrace Intelligence&quot;</em></sub></p>
+</blockquote>
 <hr />
 <pre><code class="language-dql">// Overall data volume summary by data type
 // Understand the scale of your migration
@@ -507,7 +510,7 @@ fetch logs, from: now() - 7d
     // one countIf, so a record matching two conditions is counted once
     droppable = countIf(contains(toString(content), &quot;health&quot;) OR contains(toString(content), &quot;readiness&quot;) OR contains(toString(content), &quot;liveness&quot;) OR contains(toString(content), &quot;/metrics&quot;) OR contains(toString(content), &quot;/prometheus&quot;))
   }
-| fieldsAdd savings_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 2)
+| fieldsAdd droppable_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 2)
 </code></pre>
 <pre><code class="language-dql">// Log level distribution by source
 // Identify sources with high debug/trace output
@@ -524,7 +527,8 @@ fetch logs, from: now() - 1h
 | sort occurrences desc
 | limit 25
 </code></pre>
-<pre><code class="language-dql">// Estimate potential cost savings from dropping debug/noise
+<pre><code class="language-dql">// Estimate how many records you could stop storing by dropping debug/noise
+// Dropped logs still count for Ingest &amp; Process on DPS; dropping saves retention and query usage
 fetch logs, from: now() - 7d
 | summarize {
     total = count(),
@@ -542,6 +546,10 @@ fetch logs, from: now() - 7d
 <p><a id="migration-priority-scoring-matrix"></a></p>
 <h2>Migration Priority Scoring Matrix</h2>
 <p>Use this data-driven approach to prioritize which log sources to migrate first.</p>
+<blockquote>
+<p><strong>Droppable volume is not the same as cost saved.</strong> On DPS, dropped logs still count for Ingest &amp; Process. Dropping them saves retention and query usage only.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption">Log Analytics DPS consumption (DT docs)</a> — <em>&quot;Ingest &amp; Process is billed on the raw volume sent to Dynatrace, before enrichment and transformation, so logs you filter out or drop during processing still count.&quot;</em>, <em>&quot;Dropped logs are not stored, so they don't generate Retain or Retain with Included Queries consumption.&quot;</em></sub></p>
+</blockquote>
 <h3>Scoring Factors</h3>
 <table>
 <thead>
@@ -560,7 +568,7 @@ fetch logs, from: now() - 7d
 <td>&lt;10K logs/day</td>
 </tr>
 <tr>
-<td><strong>Cost Savings Potential</strong></td>
+<td><strong>Droppable Volume</strong></td>
 <td>25%</td>
 <td>&gt;50% droppable</td>
 <td>&lt;5% droppable</td>
@@ -588,7 +596,7 @@ fetch logs, from: now() - 7d
 <h3>Calculating Priority Score</h3>
 <pre><code class="language-text">Priority Score = 
   (Volume Score × 0.25) +
-  (Cost Savings Score × 0.25) +
+  (Droppable Volume Score × 0.25) +
   (Security Risk Score × 0.25) +
   (Parsing Complexity Score × 0.10) +
   (Business Criticality Score × 0.15)
@@ -644,7 +652,7 @@ Range: 1.0 (lowest) to 5.0 (highest)
 <td>2M logs/day</td>
 </tr>
 <tr>
-<td>Cost Savings</td>
+<td>Droppable Volume</td>
 <td>4</td>
 <td>60% debug logs droppable</td>
 </tr>
@@ -686,7 +694,7 @@ Range: 1.0 (lowest) to 5.0 (highest)
 <td>50K logs/day</td>
 </tr>
 <tr>
-<td>Cost Savings</td>
+<td>Droppable Volume</td>
 <td>3</td>
 <td>30% debug logs</td>
 </tr>
@@ -752,7 +760,7 @@ Range: 1.0 (lowest) to 5.0 (highest)
 <ul>
 <li>Priority score ≥ 3.0 and &lt; 4.0</li>
 <li>High volume sources</li>
-<li>Significant cost savings potential</li>
+<li>Large droppable volume</li>
 </ul>
 <p><strong>Typical Sources:</strong></p>
 <ul>
@@ -830,7 +838,7 @@ Range: 1.0 (lowest) to 5.0 (highest)
 <td><strong>Wave 2</strong></td>
 <td>Week 3-4</td>
 <td>10-20 high-volume sources</td>
-<td>Largest volume reductions (size them with the cost queries above)</td>
+<td>Largest volume reductions (size them with the droppable-volume queries above)</td>
 </tr>
 <tr>
 <td><strong>Wave 3</strong></td>
@@ -883,7 +891,7 @@ fetch logs, from: now() - 7d
     total_records = count(),
     daily_avg = count() / 7,
     
-    // COST SAVINGS FACTOR
+    // DROPPABLE VOLUME FACTOR
     debug_count = countIf(loglevel == &quot;DEBUG&quot;),
     trace_count = countIf(loglevel == &quot;TRACE&quot;),
     health_checks = countIf(contains(toString(content), &quot;health&quot;) or contains(toString(content), &quot;/ready&quot;)),
@@ -948,7 +956,7 @@ fetch logs, from: now() - 1h
 // DPL IPADDR matches IPv4 and IPv6 addresses anywhere in the content, including at the end of a line
 // Rough indicator: IPADDR also matches version strings such as 10.2.3.4 and a bare &quot;::&quot;
 fetch logs, from: now() - 1h
-| filter matchesPattern(content, &quot;DATA? IPADDR DATA?&quot;)
+| filter matchesPattern(content, &quot;DATA? IPADDR DATA? EOS&quot;)
 | summarize {logs_with_ip = count()}, by: {log.source}
 | sort logs_with_ip desc
 | limit 20
@@ -967,7 +975,7 @@ fetch logs, from: now() - 7d
 <p><a id="migration-priority-matrix"></a></p>
 <h2>Migration Priority Matrix</h2>
 <p>Based on your assessment, prioritize sources for migration using this framework:</p>
-<p>Score each source with the weights and tiers in <a href="#migration-priority-scoring-matrix">Migration Priority Scoring Matrix</a> (Volume 25%, Cost Savings 25%, Security Risk 25%, Parsing Complexity 10%, Business Criticality 15%), then place it in a wave:</p>
+<p>Score each source with the weights and tiers in <a href="#migration-priority-scoring-matrix">Migration Priority Scoring Matrix</a> (Volume 25%, Droppable Volume 25%, Security Risk 25%, Parsing Complexity 10%, Business Criticality 15%), then place it in a wave:</p>
 <h3>Recommended Migration Waves</h3>
 <table>
 <thead>
@@ -988,7 +996,7 @@ fetch logs, from: now() - 7d
 <tr>
 <td><strong>Wave 2</strong></td>
 <td>🟠 High</td>
-<td>High volume + cost savings</td>
+<td>High volume + large droppable share</td>
 <td>Debug-heavy apps, health checks</td>
 </tr>
 <tr>
@@ -1037,7 +1045,7 @@ fetch logs, from: now() - 7d
 <h4>Assessment Phase ✓</h4>
 <ul>
 <li>[ ] Identified parsing requirements</li>
-<li>[ ] Calculated cost savings opportunities</li>
+<li>[ ] Measured droppable volume</li>
 <li>[ ] Found sources with sensitive data</li>
 <li>[ ] Assigned migration priorities</li>
 </ul>

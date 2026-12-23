@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>NR2DT-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/10/2026</p>
+<p><strong>Series:</strong> NR2DT — New Relic to Dynatrace Migration Steps | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> April 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p><strong>Reference card for everything the NR2DT series prescribes.</strong> Use this as the post-mortem checklist and as the ongoing reference for similar migrations.</p>
@@ -195,7 +195,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>1</td>
 <td>NR2DT-01 Discover</td>
-<td>Inventory + translation report + effort estimate</td>
+<td>Inventory + classified query list + effort estimate</td>
 </tr>
 <tr>
 <td>2</td>
@@ -210,22 +210,22 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>4</td>
 <td>NR2DT-04 Translate</td>
-<td>All NRQL converted to DQL; LOW triaged</td>
+<td>All NRQL converted to DQL; queries without an equivalent redesigned or deferred</td>
 </tr>
 <tr>
 <td>5</td>
 <td>NR2DT-05 Migrate Dashboards &amp; Alerts</td>
-<td>Wave 0/1/3 imported; dual-alert window completed</td>
+<td>Wave 0/1/3 deployed; dual-alert window completed</td>
 </tr>
 <tr>
 <td>6</td>
 <td>NR2DT-06 Migrate Synthetics, SLOs &amp; Workloads</td>
-<td>Wave 2/4 in place (synthetic monitors and workload scoping created from the transformed file or by hand at tool v3.0.0); SLO 7-day delta validated</td>
+<td>Wave 2/4 in place; SLO 7-day delta validated</td>
 </tr>
 <tr>
 <td>7</td>
 <td>NR2DT-07 Migrate Logs, Tags &amp; Drops</td>
-<td>Wave 5 OpenPipeline rules applied (built from the NR2DT-03 design at tool v3.0.0); log forwarders reconfigured</td>
+<td>Wave 5 OpenPipeline rules applied from the NR2DT-03 design; log forwarders reconfigured</td>
 </tr>
 <tr>
 <td>8</td>
@@ -262,8 +262,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>1</td>
-<td>Run the translator early to size the LOW pile</td>
-<td>LOW is the dominant cost driver</td>
+<td>Classify every NRQL query early to size the redesign work</td>
+<td>Queries without a direct DQL equivalent are the dominant cost driver</td>
 </tr>
 <tr>
 <td>2</td>
@@ -282,12 +282,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>4</td>
-<td>Triage every LOW; do not let auto-translation hide them</td>
+<td>Compare each review-class query with its NRQL result over the same window</td>
 <td>Wrong DQL silently produces wrong data</td>
 </tr>
 <tr>
 <td>5</td>
-<td>Dashboards first (low risk) builds trust in the translation pipeline</td>
+<td>Dashboards first (low risk) builds trust in the translated queries</td>
 <td>Catches systemic issues before alerts</td>
 </tr>
 <tr>
@@ -301,9 +301,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Reversible per-policy</td>
 </tr>
 <tr>
+<td>5</td>
+<td>Log every object you create, with its ID</td>
+<td>Rollback and cutover evidence both depend on it</td>
+</tr>
+<tr>
 <td>6</td>
-<td>Measure the 7-day NR-vs-DT SLI delta (by hand) and run <code>audit-slos</code> before declaring SLO migration done</td>
-<td>The delta catches math drift; <code>audit-slos</code> catches invalid SLO metrics</td>
+<td>Check every SLO definition and measure the 7-day NR-vs-DT SLI delta before declaring SLO migration done</td>
+<td>The check catches missing metrics; the delta catches math drift</td>
 </tr>
 <tr>
 <td>7</td>
@@ -317,7 +322,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>9</td>
-<td>Retain rollback manifests ≥ 30 days post-cutover</td>
+<td>Retain the deployment log and configuration code ≥ 30 days post-cutover</td>
 <td>Late-discovered regressions still recoverable</td>
 </tr>
 <tr>
@@ -344,9 +349,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>Make Step 1 a hard gate</td>
 </tr>
 <tr>
-<td>Auto-translating LOW silently</td>
+<td>Accepting a translated query because it runs</td>
 <td>DT alert fires/doesn't fire when NR's equivalent did the opposite</td>
-<td>Set translator threshold; require manual triage</td>
+<td>Compare NRQL and DQL results over the same window before approving</td>
 </tr>
 <tr>
 <td>Cutting over alerts without dual-alert window</td>
@@ -376,22 +381,22 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>Skipping SLO 7-day delta check</td>
 <td>Compliance reporting drifts post-cutover</td>
-<td>Compute the 7-day NR-vs-DT SLI delta by hand before declaring Wave 4 done; <code>audit-slos</code> checks metric validity only</td>
+<td>Compute the 7-day NR-vs-DT SLI delta before declaring Wave 4 done</td>
 </tr>
 <tr>
-<td>Treating <code>migrate --diff</code> as a preview</td>
-<td>Artifacts imported during what was meant to be a dry look</td>
-<td>Preview with <code>migrate --dry-run --diff</code>; <code>--diff</code> alone imports first</td>
+<td>Treating <code>monaco deploy --dry-run</code> as a preview</td>
+<td>Deployment fails, or creates something unexpected, after a clean dry run</td>
+<td>It checks file structure and never contacts the tenant; deploy to a non-production environment first (NR2DT-05)</td>
 </tr>
 <tr>
-<td>Partial rollback with <code>--rollback … --components</code></td>
-<td>Every entity in the manifest deleted</td>
-<td><code>--components</code> is ignored by rollback; roll back from a filtered copy of the manifest, <code>--dry-run</code> first</td>
+<td>Rolling back one component with <code>terraform destroy</code></td>
+<td>Every object in the configuration deleted, foundations included</td>
+<td>Remove only that component's resources, then plan and apply (NR2DT-09)</td>
 </tr>
 <tr>
-<td>Re-running a <code>--dry-run</code> preview into an import's <code>--output</code> directory</td>
-<td><code>--rollback</code> finds an empty manifest and deletes nothing</td>
-<td>A preview rewrites <code>rollback-manifest.json</code> with no entries; use a separate <code>--output</code> directory per run and copy each import's manifest out (NR2DT-05, NR2DT-09)</td>
+<td>Creating objects by hand without recording them</td>
+<td>Rollback misses them</td>
+<td>Add each one to <code>created-objects.csv</code> when you create it</td>
 </tr>
 </tbody>
 </table>
@@ -411,7 +416,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>NRLC-01 Platform Comparison</td>
 </tr>
 <tr>
-<td>The NRQL→DQL compiler internals</td>
+<td>Translating NRQL by hand; what to check per construct</td>
 <td>NRLC-02 NRQL→DQL Translation</td>
 </tr>
 <tr>
@@ -435,12 +440,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 <td>NRLC-07 Logs, Tags &amp; Drops</td>
 </tr>
 <tr>
-<td>Three-tier validation; rollback manifest mechanics</td>
+<td>Three-tier validation; diff; rollback</td>
 <td>NRLC-08 Validation, Diff &amp; Rollback</td>
 </tr>
 <tr>
-<td>migrate.py CLI and toolchain reference</td>
-<td>NRLC-09 Toolchain Reference</td>
+<td>End-to-end manual runbook; Monaco and Terraform reference</td>
+<td>NRLC-09</td>
 </tr>
 </tbody>
 </table>
@@ -455,7 +460,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p>The procedural shape (discover → strategize → design → translate → wave migrate → validate → cutover) is platform-agnostic. The deep-dive content lives in the platform-specific deep-dive series (NRLC for New Relic, S2D for Splunk, etc.).</p>
 <hr />
-<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources, including the open-source <a href="https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities">NewRelic-to-Dynatrace-Migration-Utilities</a>, <a href="https://github.com/timstewart-dynatrace/nrql-engine">nrql-engine</a>, and <a href="https://github.com/timstewart-dynatrace/nrql-translator">nrql-translator</a> projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official <a href="https://docs.dynatrace.com/docs">Dynatrace documentation</a> and <a href="https://docs.newrelic.com">New Relic documentation</a>.</em></sub></p>
+<p><sub><em>This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.</em></sub></p>
 
 </main>
 <script>

@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-06: Organizing Your Environment</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 6 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Tags, Segments, and Naming Conventions</h2>
 <p>As your Dynatrace environment grows, organization becomes critical. This notebook covers how to structure your environment with tags, segments, and naming conventions for maintainability and access control.</p>
@@ -744,7 +744,7 @@ An EC2 instance is tagged <code>team=checkout</code>. An AWS tag rule for <code>
 </tbody>
 </table>
 <blockquote>
-<p><strong>SaaS 1.352 (staged rollout from 12/01/2026): primary-tag keys in enrichment rules.</strong> If you promote a property to a primary tag with an ingest enrichment rule, the target key can't keep a hyphen: <em>&quot;The syntax for primary_tags.</em> in the Ingest Enrichment Configuration also changes: underscores ( _ ) are now the only allowed special character.&quot;* <em>&quot;The new restrictions apply only when you create or edit rules.&quot;</em> Use, for example, <code>primary_tags.cost_center</code> as the target. (<a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a>.) Verify the release has reached your tenant.</p>
+<p><strong>SaaS 1.352 (staged rollout from 12/01/2026): primary-tag keys in enrichment rules.</strong> If you promote a property to a primary tag with an ingest enrichment rule, the target key can't keep a hyphen: <em>&quot;The syntax for primary_tags.* in the Ingest Enrichment Configuration also changes: underscores ( _ ) are now the only allowed special character.&quot;</em> <em>&quot;The new restrictions apply only when you create or edit rules.&quot;</em> Use, for example, <code>primary_tags.cost_center</code> as the target. (<a href="https://docs.dynatrace.com/latest/news/saas/sprint-352">What's new in Dynatrace SaaS 1.352 (DT docs)</a>.) Verify the release has reached your tenant.</p>
 </blockquote>
 <p><a id="querying-by-tags-and-properties"></a></p>
 <h2>6. Querying by Tags and Properties</h2>

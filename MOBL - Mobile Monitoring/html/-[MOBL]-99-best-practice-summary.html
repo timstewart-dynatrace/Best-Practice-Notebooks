@@ -268,7 +268,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>8</td>
 <td>Enable hybrid monitoring for WebView apps</td>
-<td>iOS: <code>DTXHybridApplication = true</code>; Android: <code>hybridWebView { enabled(true) }</code>. On RUM on Grail, also set the environment ID (iOS <code>DTXEnvironmentID</code>; Android <code>autoStart { environmentId }</code>)</td>
+<td>iOS: <code>DTXHybridApplication = true</code>; Android: <code>hybridWebView { enabled(true) }</code>. On RUM on Grail, also set the environment ID (iOS <code>DTXEnvironmentID</code>; Android <code>autoStart { environmentId }</code>), add the RUM JavaScript to the HTML the WebView loads, and use Mobile Agent 8.353+ with RUM JavaScript 1.353.2+ (rollout from 12/15/2026; verify both have reached your app and tenant)</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-02, MOBL-03</td>
 </tr>
@@ -289,14 +289,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>11</td>
 <td>Verify both platforms report for cross-platform apps</td>
-<td>Group <code>user.sessions</code> by <code>os.name</code> and confirm both Android and iOS sessions appear; list frontends with <code>smartscapeNodes &quot;FRONTEND&quot; | filter frontend.type == &quot;mobile&quot;</code>. Classic equivalent: <code>fetch dt.entity.mobile_application, from:-30d</code> -- <strong>not</strong> <code>dt.entity.device_application</code>, which does not exist and returns zero rows</td>
+<td>Group <code>user.sessions</code> by <code>os.name</code> and confirm both Android and iOS sessions appear; list frontends with <code>smartscapeNodes &quot;FRONTEND&quot;, from:-30d | filter frontend.type == &quot;mobile&quot;</code>. Classic equivalent: <code>fetch dt.entity.mobile_application, from:-30d</code> -- <strong>not</strong> <code>dt.entity.device_application</code>, which does not exist and returns zero rows</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-04</td>
 </tr>
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/mobile/android/enable-rum-for-android-frontends">enable-rum-for-android-frontends (DT docs)</a> and <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/enable-rum-for-ios-frontends">enable-rum-for-ios-frontends (DT docs)</a> (row 0) — <em>&quot;Under Enablement and cost control , turn on RUM .&quot;</em>, <em>&quot;user actions require OneAgent for iOS version 8.343+&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/flutter/04-privacy-and-data-collection">04-privacy-and-data-collection (DT docs)</a> (row 9) — <em>&quot;User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent.&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/dynatrace-auto-instrumentation-for-ios">dynatrace-auto-instrumentation-for-ios (DT docs)</a> (row 3) — <em>&quot;CocoaPods is deprecated. The CocoaPods Specs repository is read-only as of December 2026, so Dynatrace no longer publishes new versions of OneAgent for iOS to CocoaPods, including hotfixes and critical updates.&quot;</em>, <em>&quot;If your app still uses CocoaPods, migrate to Swift Package Manager&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/mobile/android/enable-rum-for-android-frontends">enable-rum-for-android-frontends (DT docs)</a> and <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/enable-rum-for-ios-frontends">enable-rum-for-ios-frontends (DT docs)</a> (row 0) — <em>&quot;Under Enablement and cost control , turn on RUM .&quot;</em>, <em>&quot;user actions require OneAgent for iOS version 8.343+&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/flutter/04-privacy-and-data-collection">04-privacy-and-data-collection (DT docs)</a> (row 9) — <em>&quot;User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353">What's new in OneAgent for Mobile 8.353 (DT docs)</a> (row 8) — <em>&quot;Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/11-webview-instrumentation">WebView instrumentation for iOS (DT docs)</a> (row 8) — <em>&quot;The RUM JavaScript must be present in the HTML your WebView loads&quot;</em>; <a href="https://docs.dynatrace.com/classic/observe/mobile/ios-instrumentation/dynatrace-auto-instrumentation-for-ios">dynatrace-auto-instrumentation-for-ios (DT docs)</a> (row 3) — <em>&quot;CocoaPods is deprecated. The CocoaPods Specs repository is read-only as of December 2026, so Dynatrace no longer publishes new versions of OneAgent for iOS to CocoaPods, including hotfixes and critical updates.&quot;</em>, <em>&quot;If your app still uses CocoaPods, migrate to Swift Package Manager&quot;</em></sub></p>
 </blockquote>
 <p><a id="crash-reporting-symbolication"></a></p>
 <h2>2. Crash Reporting &amp; Symbolication</h2>
@@ -478,7 +478,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>11</td>
 <td>Keep action hierarchies shallow</td>
-<td>Parent + one level of child actions (the Flutter plugin allows no deeper)</td>
+<td>Parent + one level of child actions; verify how your framework's plugin handles deeper nesting</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-05, MOBL-12</td>
 </tr>
@@ -673,7 +673,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>2</td>
 <td>Clear user tag on logout</td>
-<td>iOS: <code>Dynatrace.identifyUser(nil)</code>; Android: <code>Dynatrace.identifyUser(null)</code></td>
+<td>iOS: <code>Dynatrace.identifyUser(nil)</code>; Android: <code>Dynatrace.identifyUser(null)</code>; an empty string also works</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-09</td>
 </tr>
@@ -721,6 +721,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/09-user-and-session">User and session — iOS (DT docs)</a> (row 2) — <em>&quot;To remove the user tag (for example, on logout), pass nil or an empty string&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/android/09-user-and-session">User and session — Android (DT docs)</a> (row 2) — <em>&quot;To remove the user tag (for example, on logout), pass null or an empty string&quot;</em></sub></p>
+</blockquote>
 <p><a id="privacy-compliance"></a></p>
 <h2>7. Privacy &amp; Compliance</h2>
 <p>Best practices for GDPR, CCPA, and general data privacy compliance.</p>
@@ -738,14 +741,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>1</td>
 <td>Implement opt-in mode for GDPR compliance</td>
-<td>Turn on <strong>Enable user opt-in mode</strong> (app settings &gt; General &gt; Data privacy), then <code>DTXUserOptIn = true</code> (iOS) or <code>userOptIn(true)</code> (Android); call <code>applyUserPrivacyOptions</code> after user consent</td>
+<td>Turn on <strong>Enable user opt-in mode</strong> (New RUM: the frontend's <strong>Settings</strong> tab &gt; Data privacy; RUM Classic: app settings &gt; General &gt; Data privacy), then <code>DTXUserOptIn = true</code> (iOS) or <code>userOptIn(true)</code> (Android); call <code>applyUserPrivacyOptions</code> after user consent</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-09</td>
 </tr>
 <tr>
 <td>2</td>
 <td>Collect nothing until the user chooses</td>
-<td>In opt-in mode OneAgent sends only a single &quot;Loading <App>&quot; event (device metadata) until <code>applyUserPrivacyOptions</code> is called -- turn off auto-start and start manually after consent if nothing may be sent; <code>PERFORMANCE</code> is the anonymous level a user can choose, <code>USER_BEHAVIOR</code> the full one</td>
+<td>In opt-in mode OneAgent stays at <code>Off</code> until <code>applyUserPrivacyOptions</code> is called. New RUM: <code>Off</code> sends no data. RUM Classic: <code>Off</code> still sends a single &quot;Loading <App>&quot; event (device metadata) -- turn off auto-start and start manually after consent if nothing may be sent</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-09</td>
 </tr>
@@ -759,7 +762,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>4</td>
 <td>Provide a way to withdraw consent in app settings</td>
-<td>Set data collection level to <code>Off</code> when user revokes consent</td>
+<td>Set data collection level to <code>Off</code> and <code>crashReportingOptedIn</code> to <code>false</code> when the user revokes consent; crash reports are sent regardless of the level</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-09</td>
 </tr>
@@ -787,7 +790,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>8</td>
 <td>Display clear, plain-language consent dialog</td>
-<td>Explain what data is collected, why, and how; provide granular options for Performance vs User Behavior levels</td>
+<td>Explain what data is collected, why, and how; if you offer Performance and User Behavior as choices, describe them correctly: on New RUM both send the same data, and Performance only randomizes the identifiers</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-09</td>
 </tr>
@@ -800,6 +803,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/mobile/configure-data-privacy-settings-for-mobile-frontends">Configure data privacy settings for mobile frontends (DT docs)</a> (rows 1, 2, 8) — <em>&quot;No data is sent to Dynatrace.&quot;</em>, <em>&quot;In RUM, this level captures the same data as User behavior, with identifiers remaining randomized.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/ios/04-privacy-and-data-collection">Privacy and data collection — iOS (DT docs)</a> (row 4) — <em>&quot;Crash reports and ANRs will be sent only if crash reporting is opted in, regardless of the data collection level.&quot;</em></sub></p>
+</blockquote>
 <p><a id="dashboards-alerting"></a></p>
 <h2>8. Dashboards &amp; Alerting</h2>
 <p>Best practices for operationalizing mobile monitoring with dashboards and alerts.</p>
@@ -845,7 +851,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>5</td>
 <td>Alert on high crash rate</td>
-<td>Davis anomaly detector on a DQL crash query (<code>characteristics.has_crash</code>), static threshold on crashes per minute</td>
+<td>Custom alert on a DQL crash query (<code>characteristics.has_crash</code>), static threshold on crashes per minute; create it in Settings (SaaS 1.344+), or in the deprecated Anomaly Detection app on earlier versions</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-11</td>
 </tr>
@@ -901,7 +907,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Dictionary:</strong> <code>affected_entity_ids</code> (<code>deprecated</code>, on <code>davis.problem</code> and <code>davis.event</code>), read 12/07/2026 (row 10).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app">Anomaly Detection (DT docs)</a> (row 5) — <em>&quot;Starting with Dynatrace version 1.344, custom alerts have moved to Settings.&quot;</em> <strong>Dictionary:</strong> <code>affected_entity_ids</code> (<code>deprecated</code>, on <code>davis.problem</code> and <code>davis.event</code>), read 12/07/2026 (row 10).</sub></p>
 </blockquote>
 <p><a id="sdk-performance-optimization"></a></p>
 <h2>9. SDK Performance Optimization</h2>
@@ -1078,14 +1084,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td>5</td>
 <td>Query mobile app entities for inventory</td>
-<td>Preferred: <code>smartscapeNodes &quot;FRONTEND&quot; | filter frontend.type == &quot;mobile&quot;</code>. Classic fallback (not a complete inventory): <code>fetch dt.entity.mobile_application, from:-30d</code>. Give the classic table an explicit window: it returns only entities whose lifetime overlaps the query timeframe (default: last 2 hours). <code>dt.entity.device_application</code> does not exist -- it returns zero rows, not an error</td>
+<td>Preferred: <code>smartscapeNodes &quot;FRONTEND&quot;, from:-30d | filter frontend.type == &quot;mobile&quot;</code>. Classic fallback (not a complete inventory): <code>fetch dt.entity.mobile_application, from:-30d</code>. Give both an explicit window: they use the query timeframe (default: last 2 hours), so apps not seen recently can be missing. <code>dt.entity.device_application</code> does not exist -- it returns zero rows, not an error</td>
 <td><strong>Recommended</strong></td>
 <td>MOBL-10</td>
 </tr>
 <tr>
 <td>6</td>
 <td>Filter crashes with <code>characteristics.has_crash</code></td>
-<td>Reported errors are <code>characteristics.has_error</code> with <code>characteristics.is_api_reported</code> -- distinguish between the two</td>
+<td>Reported errors are <code>characteristics.has_error</code> with <code>characteristics.is_api_reported</code> -- distinguish between the two; Flutter and React Native crashes also carry <code>is_api_reported</code>, so exclude <code>has_crash</code> for handled errors only</td>
 <td><strong>Critical</strong></td>
 <td>MOBL-06, MOBL-10</td>
 </tr>

@@ -374,7 +374,7 @@ fieldsRename user_id = userId
 <tr>
 <td><code>SPACE</code></td>
 <td>Whitespace</td>
-<td>Spaces, tabs</td>
+<td>Spaces, tabs and line breaks</td>
 </tr>
 <tr>
 <td><code>NSPACE</code></td>
@@ -399,7 +399,7 @@ fieldsRename user_id = userId
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings">Lines and strings (DT docs)</a> — <code>DATA</code>: <em>&quot;Matches any characters until the next non-optional matcher of pattern expression.&quot;</em> <code>data record(content=&quot;a,b,c&quot;) | parse content, &quot;DATA:d ','&quot;</code> returns <code>d = &quot;a&quot;</code> (run 12/14/2026).</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings">Lines and strings (DT docs)</a> — <code>DATA</code>: <em>&quot;Matches any characters until the next non-optional matcher of pattern expression.&quot;</em> <code>data record(content=&quot;a,b,c&quot;) | parse content, &quot;DATA:d ','&quot;</code> returns <code>d = &quot;a&quot;</code> (run 12/14/2026). <code>SPACE</code>: <em>&quot;Matches all whitespace characters&quot;</em>, line feed and carriage return included.</sub></p>
 </blockquote>
 <h3>Pattern Syntax Elements</h3>
 <table>
@@ -538,7 +538,7 @@ parse content, &quot;LD? JSON:payload&quot;
 <p>The <code>T</code> separator is written as a plain letter inside <code>TIMESTAMP('…')</code> — a quoted <code>\'T\'</code> is rejected (<em>Named pattern element 'T' is not valid</em>). The parsed value keeps millisecond precision.</p>
 </blockquote>
 <pre><code class="language-dql">parse content, &quot;&quot;&quot;
-  TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSSSSZ'):k8s_timestamp SPACE
+  TIMESTAMP('yyyy-MM-ddTHH:mm:ss.fZ'):k8s_timestamp SPACE
   LD:stream SPACE LD:log_tag SPACE
   JSON:log_payload
 &quot;&quot;&quot;
@@ -546,8 +546,8 @@ parse content, &quot;LD? JSON:payload&quot;
 | fieldsAdd msg = log_payload[msg]
 </code></pre>
 <blockquote>
-<p>The fraction width in the pattern must match the log exactly, and a mismatch fails silently. Use a separate pattern for each fraction width your logs carry (for example <code>.SSSSSS</code> for microseconds).</p>
-<p><sub><strong>Live-verified 12/10/2026</strong> with <code>data record</code> on a validation tenant: this pattern parsed <code>…45.123456Z</code> (six digits) as <code>10:30:45.000</code>, and <code>.SSSSSS</code> on <code>…45.123456789Z</code> (nine digits) returned <code>10:32:48.456</code>, two minutes off. The query returned <code>ok</code>, with no error or notification.</sub></p>
+<p><strong>Use a single <code>f</code> for the fraction of a second.</strong> It matches one to nine digits, so one pattern reads milliseconds, microseconds and nanoseconds. A run of <code>S</code> must match the number of digits in the log exactly, and a mismatch gives a wrong time with no error. A timestamp with no fraction needs its own pattern.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-time-date">DPL time and date (DT docs)</a> — <em>&quot;The fraction of a second. Single 'f' letter matches numeric values up to 9 digits.&quot;</em>, <em>&quot;When used with TIMESTAMP then only up to 3 most significant digits from the value are used.&quot;</em> <strong>Live-verified</strong> with <code>data record</code> on a validation tenant: <code>.f</code> read 3-digit and 9-digit fractions correctly and returned null with no fraction (12/23/2026); <code>.SSSSSS</code> on <code>…45.123456789Z</code> returned <code>10:32:48.456</code>, two minutes off, with no error or notification (12/10/2026).</sub></p>
 </blockquote>
 <hr />
 <hr />
@@ -849,8 +849,8 @@ parse content, &quot;LD:protocol '://' LD:hostname (':' INT:port)? '/' LD:path&q
 <p><strong>OpenPipeline:</strong></p>
 <ol>
 <li>Drop processor: <code>loglevel == &quot;DEBUG&quot;</code></li>
-<li>DQL parse: <code>parse content, &quot;TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts SPACE LD:level SPACE DATA:msg&quot;</code>
-This matches only timestamps with exactly three fraction digits: on <code>2024-12-12T10:30:45Z INFO started ok</code> every field parses to null. <code>ISO8601:ts</code> in place of the <code>TIMESTAMP(…)</code> matcher parses that form (and returns null on the millisecond form), so no single matcher covers both forms (validation tenant, 11/29/2026). Six-digit fractions fail the same way: on <code>2024-12-12T10:30:45.123456Z INFO started ok</code> every field is null. <code>TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSZ'):ts</code> reads that line, but it also matches <code>.123Z</code> and reads it as <code>.000Z</code>, so never use it alone on millisecond lines. One parse handles all three forms: <code>parse content, &quot;(ISO8601:ts | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSZ'):ts | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.SSSSSSZ'):ts) SPACE LD:level SPACE DATA:msg&quot;</code>, with the <code>.SSSZ</code> alternative before the <code>.SSSSSSZ</code> one. Microseconds are truncated to milliseconds (validation tenant, 12/04/2026).</li>
+<li>DQL parse: <code>parse content, &quot;(ISO8601:ts | TIMESTAMP('yyyy-MM-ddTHH:mm:ss.fZ'):ts) SPACE LD:level SPACE DATA:msg&quot;</code>
+<code>ISO8601:ts</code> reads timestamps with no fraction (<code>2024-12-12T10:30:45Z</code>), and <code>.f</code> reads any fraction of one to nine digits. Fractions are cut to milliseconds. All four forms (0, 3, 6 and 9 digits) parsed correctly on a validation tenant (12/23/2026). Do not replace <code>.f</code> with a fixed run such as <code>.SSSSSS</code>: it also matches <code>.123Z</code> and reads it as <code>.000Z</code>.</li>
 <li>DQL add: <code>fieldsAdd env = &quot;production&quot;</code></li>
 </ol>
 <hr />

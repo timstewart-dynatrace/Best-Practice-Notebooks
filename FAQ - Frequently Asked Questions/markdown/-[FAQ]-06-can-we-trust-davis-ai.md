@@ -1,6 +1,6 @@
 # FAQ-06: Can We Trust Davis AI? A Risk and Controls Walkthrough
 
-> **Series:** FAQ — Frequently Asked Questions | **Reference:** 06 — Can We Trust Davis AI? A Risk and Controls Walkthrough | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** FAQ — Frequently Asked Questions | **Reference:** 06 — Can We Trust Davis AI? A Risk and Controls Walkthrough | **Created:** May 2026 | **Last Updated:** 12/23/2026
 
 > **Applies to: Dynatrace SaaS** on the latest Dynatrace. The generative and agentic AI it covers isn't available on Managed.
 
@@ -334,11 +334,11 @@ This surface is on the *other side of the question*. It is not Dynatrace using A
 |--------|----------------|
 | **Token cost per app/model/user** | LLM spend can explode silently; this is the single most-cited operational pain in production GenAI. |
 | **End-to-end latency** | LLM-call latency dominates user-perceived latency in most GenAI apps. Trace-level visibility into the model call vs the retrieval vs the embedding step is load-bearing for SLO. |
-| **Response-quality evaluations** | Score the quality, safety, and relevance of GenAI and agent responses with **Arize AX**, which supports LLM-as-a-judge, agent-as-a-judge, and code evaluators. |
+| **Response-quality evaluations** | Score the quality, safety, and relevance of GenAI and agent responses with **Arize AX**, using LLM-as-a-judge evaluators (one model scores the output of another) and code evaluators (fixed rules). |
 | **Model and data drift** | Changes in model accuracy due to shifting input data, and input-data stationarity monitored to anticipate them. |
 | **Vector DB and semantic-cache performance** | Vector databases and semantic caches (for example Milvus, Weaviate, Qdrant) are monitored to identify performance bottlenecks and usage anomalies in the retrieval step. |
 
-> **`dt-evals` and the Evaluations tab are being retired (AI Observability docs, updated 10/30/2026).** *"dt-evals and the Evaluations tab in the AI Observability app are being retired."* Evaluation results already written to Dynatrace remain available as business events (`event.type == "gen_ai.evaluation.result"`) for as long as your bucket retention keeps them. To run and analyze new evaluations, the page points to **Arize AX**.
+> **`dt-evals` and the Evaluations tab are being retired. Move to Arize AX before January 31, 2027.** *"dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027."* Evaluation results already written to Dynatrace remain available as business events (`event.type == "gen_ai.evaluation.result"`) for as long as your bucket retention keeps them. To move your evaluations, follow [Evaluate AI applications with Arize AX (DT docs)](https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax).
 
 ### OpenTelemetry GenAI semantic conventions
 
@@ -348,7 +348,7 @@ Dynatrace's AI Observability is compatible with the OpenTelemetry GenAI semantic
 
 In community practice, the framing that lands is AI Observability as a risk *reducer*. A common board-level concern: *we're shipping a customer-facing LLM app — what could go wrong?* The honest answer is: cost, latency, hallucination, prompt injection, drift. AI Observability — with evaluations in Arize AX for response quality — turns each of those from an unknown into a metric you can SLO against. For a security review that asks "are you taking AI risk in production?", the response is *yes, and here is the instrumentation that gives us the same posture for the AI workload that we have for the rest of the stack.*
 
-> <sub>**Sources:** [Dynatrace AI Observability (DT docs)](https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai) — *"dt-evals and the Evaluations tab in the AI Observability app are being retired."*; *"To run and analyze evaluations of your LLM applications and agents, use Arize AX"*; *"Arize AX supports LLM-as-a-judge, agent-as-a-judge, and code evaluators."*; *"Model drift: Changes in model accuracy due to shifting input data."*; vector DBs and semantic caches monitored *"to help identify performance bottlenecks and usage anomalies"* (read 11/11/2026), [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/).</sub>
+> <sub>**Sources:** [Dynatrace AI Observability (DT docs)](https://docs.dynatrace.com/latest/observe/ai-observability-for-generative-ai) — *"dt-evals receives security fixes only from January 1, 2027, and the Evaluations tab reaches end of life on January 31, 2027."*; *"Arize AX, from Arize, a Dynatrace company, is where you evaluate the quality of your LLM applications and agents."*; [Evaluate AI applications with Arize AX (DT docs)](https://docs.dynatrace.com/latest/observe/get-started/evaluate-with-arize-ax) — *"custom code evaluators or custom LLM-as-a-judge evaluators"*; *"Model drift: Changes in model accuracy due to shifting input data."*; vector DBs and semantic caches monitored *"to help identify performance bottlenecks and usage anomalies"* (read 11/11/2026), [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/).</sub>
 
 <a id="decision-framework"></a>
 ## 11. Decision Framework — When to Lean In vs Hold Back

@@ -1,6 +1,6 @@
 # OPLOGS-02: Migration to OpenPipeline
 
-> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** OPLOGS — OpenPipeline Logs | **Notebook:** 2 of 8 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Planning and Executing Your Log Migration
 This notebook guides you through assessing your current log environment and planning migration to OpenPipeline.
@@ -88,6 +88,7 @@ fetch logs, from: now() - 1h
 
 ```dql
 // Assessment Query 5: Potential drop candidates (health checks, heartbeats)
+// Dropped logs still count for Ingest & Process on DPS; dropping saves retention and query usage
 fetch logs, from: now() - 24h
 | summarize {
     total = count(),
@@ -97,7 +98,7 @@ fetch logs, from: now() - 24h
     // one countIf, so a record matching two conditions is counted once
     droppable = countIf(matchesPhrase(content, "health") OR matchesPhrase(content, "healthcheck") OR matchesPhrase(content, "heartbeat") OR loglevel == "DEBUG")
   }
-| fieldsAdd savings_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 1)
+| fieldsAdd droppable_pct = round((toDouble(droppable) / toDouble(total)) * 100, decimals: 1)
 ```
 
 <a id="migration-paths"></a>
@@ -167,8 +168,10 @@ fetch logs, from: now() - 1h
 | **Unmatched data** | Falls to the default route — the classic pipeline (`logs:default`) where it exists; watch its share |
 | **Custom Parsing** | Create pipeline with DPL parse rules |
 | **PII Masking** | Masking processors first in the Processing stage (there is no separate masking stage) |
-| **Cost Reduction** | Add drop rules for noise |
+| **Lower storage and query cost** | Add drop rules for noise (dropped logs still count for Ingest & Process on DPS) |
 | **Custom Routing** | Route to specific buckets |
+
+> <sub>**Sources:** [Log Analytics DPS consumption (DT docs)](https://docs.dynatrace.com/latest/administer/license/log-analytics/log-analytics-dps-consumption) — *"Ingest & Process is billed on the raw volume sent to Dynatrace, before enrichment and transformation, so logs you filter out or drop during processing still count."*</sub>
 
 ### Bucket Strategy
 

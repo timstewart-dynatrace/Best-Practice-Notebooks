@@ -1,6 +1,6 @@
 # WFLOW-02: Triggers & Event Types
 
-> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** WFLOW — Workflows and Alert Notifications | **Notebook:** 2 of 10 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Event-Driven Workflow Triggers
 Triggers determine when workflows execute. This notebook covers all trigger types, detected problem events, Davis events, schedules, and custom event triggers.
@@ -344,7 +344,7 @@ curl -X POST "https://<environment-id>.live.dynatrace.com/api/v2/bizevents/inges
   }'
 ```
 
-The platform token needs the `openpipeline:bizevents:ingest` scope. The same page lists two alternatives on the same `live` URL: an OAuth bearer token (*"Authentication: Access token or OAuth"*), and a Classic access token with the `bizevents.ingest` scope, sent as `Authorization: Api-Token …`. Don't send business events to the platform URL (`https://<environment-id>.apps.dynatrace.com/platform/classic/environment-api/v2/bizevents/ingest`): the page's change log removes that endpoint on 12/01/2026, and SaaS 1.353 (rollout planned from 12/14/2026) rejects external ingest requests sent through the platform URL: *"Send ingest requests to the Classic environment URL"*.
+The platform token needs the `openpipeline:bizevents:ingest` scope. The same page lists two alternatives on the same `live` URL: an OAuth bearer token (*"Authentication: Access token or OAuth"*), and a Classic access token with the `bizevents.ingest` scope, sent as `Authorization: Api-Token …`. Don't send business events to the platform URL (`https://<environment-id>.apps.dynatrace.com/platform/classic/environment-api/v2/bizevents/ingest`): the page's change log removes that endpoint on 12/01/2026, and SaaS 1.353 (staged rollout from 12/14/2026) rejects external ingest requests sent through the platform URL: *"Send ingest requests to the Classic environment URL"*.
 
 ### Event Data
 

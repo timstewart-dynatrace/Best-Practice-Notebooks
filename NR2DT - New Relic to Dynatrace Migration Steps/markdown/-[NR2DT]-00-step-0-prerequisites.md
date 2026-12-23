@@ -1,6 +1,6 @@
 # NR2DT-00: Tenant Prerequisites — Minimum Setup Before Migration
 
-> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/22/2026
+> **Series:** NR2DT — New Relic to Dynatrace Migration Steps | **Reference:** 00 — Tenant Prerequisites | **Created:** May 2026 | **Last Updated:** 12/23/2026
 
 ## Overview
 
@@ -109,50 +109,57 @@ These five items shape the target Dynatrace tenant. They do not all have to be *
 
 ### 2.1 Platform Tokens & Scopes
 
-**Recommended Approach:** issue a single Platform Token for the migration tooling with every scope listed under *Recommended token scopes for a full migrate run* at the end of `migrate.py preflight` (§2.2). Platform tokens replace Classic access tokens: existing Classic tokens keep working, but new ones can't be created in Latest Dynatrace. For tooling that calls the Dynatrace API directly, the docs describe platform tokens as the user-friendly alternative to OAuth clients.
+**Recommended Approach:** choose how migrated configuration reaches the tenant (the apps, the Settings API, Monaco or Terraform), then issue one Platform Token for that automation with every scope it needs. Platform tokens replace Classic access tokens: existing Classic tokens keep working, but new ones can't be created in Latest Dynatrace. For tooling that calls the Dynatrace API directly, the docs describe platform tokens as the user-friendly alternative to OAuth clients.
 
-**Consideration:** missing scopes only surface mid-migration when a specific component fails to write. The `migrate.py preflight` check (§2.2) catches the major ones up front.
+Scopes per object type, as the Monaco documentation lists them:
+
+| You will create | Scopes |
+|-----------------|--------|
+| Dashboards and notebooks (documents) | `document:documents:read`, `document:documents:write`, `document:documents:delete` |
+| Workflows | `automation:workflows:read`, `automation:workflows:write` |
+| SLOs | `slo:slos:read`, `slo:slos:write`, `slo:objective-templates:read` |
+| Settings objects (custom alerts, OpenPipeline) | `settings:objects:read`, `settings:objects:write`, `settings:schemas:read` |
+| Grail buckets | `storage:bucket-definitions:read`, `storage:bucket-definitions:write`, `storage:bucket-definitions:delete` |
+
+Not every resource type accepts a Platform Token. Check IAM and synthetic monitors in particular against the documentation of the mechanism you chose; **AUTOM-04** covers the Terraform side.
+
+**Consideration:** missing scopes only surface mid-migration when a specific component fails to write. Test the token for each object type first (§2.2).
 
 ```bash
-export DYNATRACE_API_TOKEN="dt0s16....."  # Platform Token
-export DYNATRACE_ENVIRONMENT_URL="https://<env-id>.live.dynatrace.com"
+# The names the Dynatrace Terraform provider reads
+export DYNATRACE_ENV_URL="https://<env-id>.apps.dynatrace.com"
+export DYNATRACE_PLATFORM_TOKEN="dt0s16....."
 ```
 
 **Where covered:**
-- NR2DT-01 § Prerequisites & Access (token variables and prefixes)
+- NR2DT-01 § Prerequisites & Access (New Relic key)
+- AUTOM-03 and AUTOM-04 — Monaco and Terraform credentials
 - IAM series — Token management lessons
 
 ---
 
-### 2.2 Run `migrate.py preflight`
+### 2.2 Test Write Access per Object Type
 
-**Recommended Approach:** run preflight before any inventory work begins. It probes the tenant for Settings 2.0, Document API, and Automation API availability, and reports `scopes_min` / `scopes_recommended` / `diagnosis` / `remediation` per check.
+**Recommended Approach:** before any inventory work begins, create one throwaway object of each type you will migrate (a dashboard, a custom alert, a workflow, an SLO, a synthetic monitor, an OpenPipeline rule) with the same mechanism and credential the migration will use. Open each one in the tenant, then delete it the same way.
 
-```bash
-python3 migrate.py preflight
-```
-
-**Consideration:** preflight uses the same token as the main run. A clean preflight is the single best signal that the tenant is fit to migrate to.
+**Consideration:** the delete half matters as much as the create half: NR2DT-09 depends on being able to remove what the migration created. `monaco deploy --dry-run` is not a substitute, because it never contacts the tenant: *"A dry-run doesn't connect to Dynatrace and can't validate the content of the JSON sent to Dynatrace."*
 
 **Trade-offs of Deferring:** the failure surfaces inside Wave 0 instead of before it, costing one wave's worth of rework.
 
-**Where covered:** NR2DT-01 § Prerequisites & Access
-
 ---
 
-### 2.3 Service User for Migrated Anomaly Detectors
+### 2.3 Service User for Migrated Custom Alerts
 
-**Recommended Approach:** create a service user for the migrated Davis anomaly detectors and set `DYNATRACE_DETECTOR_ACTOR` to its UUID in the tool's `.env` before NR2DT-05 Wave 3. Every custom alert executes as an actor, and Dynatrace recommends a service user rather than a person for alerts a team owns: *"We recommend using service users as actors for custom alerts created for a department or organization use case."*
+**Recommended Approach:** create a service user for the migrated custom alerts (Davis anomaly detectors) before NR2DT-05 Wave 3, and record its UUID where your alert definitions can use it. Every custom alert executes as an actor, and Dynatrace recommends a service user rather than a person for alerts a team owns: *"We recommend using service users as actors for custom alerts created for a department or organization use case."*
 
-```bash
-export DYNATRACE_DETECTOR_ACTOR="<service-user-uuid>"
-```
-
-**Consideration:** `migrate.py` imports NR alert conditions as Davis anomaly detectors, whose `executionSettings.actor` must be a service-user UUID. When the variable is unset, both `preflight` and `migrate` print a warning and the detectors fail to import, so Wave 3 fails on its first run.
+**Consideration:** when you create custom alerts through the API or as code, the actor is part of the definition (`executionSettings.actor`). Whoever creates them needs `iam:service-users:use`, and the service user needs read access to the data its queries touch.
 
 **Where covered:** NR2DT-05 § Wave 3
 
-> <sub>**Sources:** [Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Platform tokens replace Classic access tokens."* and *"Platform tokens are a user-friendly alternative to OAuth clients and are suited for processes and applications that integrate directly with the Dynatrace API."* (read 12/10/2026), [Anomaly Detection app (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app), [migrate.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/migrate.py), [config/settings.py @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/config/settings.py), [.env.example @ 78cbfce (tool repo, GitHub)](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities/blob/78cbfcec7cab6564103fbd6c23b915b46599dc56/.env.example), read 10/05/2026.</sub>
+> <sub>**Sources:**</sub>
+> - <sub>[Platform tokens (DT docs)](https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens) — *"Platform tokens replace Classic access tokens."* and *"Platform tokens are a user-friendly alternative to OAuth clients and are suited for processes and applications that integrate directly with the Dynatrace API."* (read 12/10/2026)</sub>
+> - <sub>[Monaco API support and access permission handling (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-api-support-and-access-handling), [Terraform API support and access permission handling (DT docs)](https://docs.dynatrace.com/latest/operate/terraform-api-support-access-permission-handling), [Monaco CLI commands (DT docs)](https://docs.dynatrace.com/latest/operate/monaco/monaco-reference/commands-saas), [Automate alerts with API (DT docs)](https://docs.dynatrace.com/latest/intelligence/set-up-anomaly-detectors-via-api), read 12/23/2026</sub>
+> - <sub>[Anomaly Detection app (DT docs)](https://docs.dynatrace.com/latest/intelligence/anomaly-detection-app), read 12/23/2026</sub>
 
 <a id="telemetry"></a>
 ## 3. Telemetry Infrastructure (Mandatory)
@@ -231,8 +238,8 @@ NR2DT-01 cannot start until every Mandatory item is ticked. Strongly Recommended
 - [ ] IAM parameterized policy shape decided; group → policy bindings drafted (§1.4)
 - [ ] OpenPipeline routing + enrichment + drop rules drafted (§1.5)
 - [ ] Platform Token issued with required scopes (§2.1)
-- [ ] `migrate.py preflight` returns clean (§2.2)
-- [ ] Service user created for anomaly detectors; `DYNATRACE_DETECTOR_ACTOR` set (§2.3)
+- [ ] One throwaway object of each type created and deleted with the migration credential (§2.2)
+- [ ] Service user created for custom alerts; UUID recorded (§2.3)
 - [ ] OneAgent / ActiveGate rollout plan in place; OneAgent/OTel split decided per workload (§3.1)
 - [ ] Log forwarder destination endpoints known (§3.2)
 - [ ] OTel collector endpoints confirmed if applicable (§3.3)
@@ -289,7 +296,7 @@ Quick lookup if a stakeholder asks *where do I learn more?*
 | `dt.security_context` tagging | FAQ-02 | ORGNZ-06, ORGNZ-07 |
 | IAM parameterized policies | IAM-11 (WORKSHOP) | IAM-04, IAM-05, IAM-99 |
 | OpenPipeline routing & enrichment | OPLOGS, OPMIG | OPIPE |
-| Platform tokens & scopes | NR2DT-01 § Access | IAM series |
+| Platform tokens & scopes | AUTOM-04 | AUTOM-03, IAM series |
 | OneAgent rollout | ONBRD | — |
 | OneAgent and OTel decision | OTEL series | ONBRD |
 | Log forwarder migration | OPMIG, OPLOGS | NR2DT-07 |
@@ -299,8 +306,8 @@ Quick lookup if a stakeholder asks *where do I learn more?*
 
 For the consolidated NR2DT runbook view: NR2DT-99 Best Practice Summary.
 
-**Next step:** **NR2DT-01 — Discover** (NR-side inventory + translation report + effort estimate).
+**Next step:** **NR2DT-01 — Discover** (NR-side inventory + classified query list + effort estimate).
 
 ---
 
-<sub>*This notebook was AI-generated from community-submitted and publicly available sources, including the open-source [NewRelic-to-Dynatrace-Migration-Utilities](https://github.com/timstewart-dynatrace/NewRelic-to-Dynatrace-Migration-Utilities), [nrql-engine](https://github.com/timstewart-dynatrace/nrql-engine), and [nrql-translator](https://github.com/timstewart-dynatrace/nrql-translator) projects. This notebook series is not officially supported by Dynatrace or New Relic. Always verify information against the official [Dynatrace documentation](https://docs.dynatrace.com/docs) and [New Relic documentation](https://docs.newrelic.com).*</sub>
+<sub>*This notebook was AI-generated from community-submitted and publicly available sources. This notebook series is not officially supported by Dynatrace. Always verify information against official Dynatrace documentation.*</sub>

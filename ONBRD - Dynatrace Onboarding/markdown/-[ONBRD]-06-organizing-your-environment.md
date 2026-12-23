@@ -1,6 +1,6 @@
 # ONBRD-06: Organizing Your Environment
 
-> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** ONBRD — Dynatrace Onboarding | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Tags, Segments, and Naming Conventions
 As your Dynatrace environment grows, organization becomes critical. This notebook covers how to structure your environment with tags, segments, and naming conventions for maintainability and access control.
@@ -312,7 +312,7 @@ For host properties, use consistent naming:
 | **Short keys** | `env` not `environment` | Query simplicity |
 | **Consistent values** | Always `prod` not sometimes `production` | Filtering works |
 
-> **SaaS 1.352 (staged rollout from 12/01/2026): primary-tag keys in enrichment rules.** If you promote a property to a primary tag with an ingest enrichment rule, the target key can't keep a hyphen: *"The syntax for primary_tags.* in the Ingest Enrichment Configuration also changes: underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* Use, for example, `primary_tags.cost_center` as the target. ([What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352).) Verify the release has reached your tenant.
+> **SaaS 1.352 (staged rollout from 12/01/2026): primary-tag keys in enrichment rules.** If you promote a property to a primary tag with an ingest enrichment rule, the target key can't keep a hyphen: *"The syntax for primary_tags.\* in the Ingest Enrichment Configuration also changes: underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* Use, for example, `primary_tags.cost_center` as the target. ([What's new in Dynatrace SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352).) Verify the release has reached your tenant.
 
 <a id="querying-by-tags-and-properties"></a>
 ## 6. Querying by Tags and Properties

@@ -28,12 +28,12 @@ This notebook walks through instrumenting **Flutter**, **React Native**, **Cordo
 |-------------|----------|
 | **Dynatrace Environment** | SaaS with Grail, with each mobile frontend created in Experience Vitals (RUM Classic frontends: RUM turned on, MOBL-02 §1) — the `user.events` queries here return nothing without it |
 | **Permissions** | `Mobile app settings` write access; `storage:user.events:read`, `storage:user.sessions:read`, `storage:smartscape:read`, `storage:buckets:read` for the queries |
-| **Flutter** | Flutter 3.24.0+ with Dart 3.0.0+ (for Flutter sections) |
+| **Flutter** | Flutter 3.24.0+ with Dart 3.0.0+ (for Flutter sections). Android builds: Gradle 8.14+, Android Gradle Plugin 8.1.1+, Java 17, Android API 23+. iOS builds: iOS 15+ |
 | **React Native** | React Native 0.62+ on Android and 0.68+ on iOS from plugin release 353 (plugin 2.351.1 is the last release for iOS apps on older React Native), with Node.js 16+ (for RN sections) |
 | **Mobile App** | At least one mobile application configured in Dynatrace |
 | **Previous Notebooks** | MOBL-01 through MOBL-03 recommended |
 
-> <sub>**Sources:** [react-native-plugin README (unpkg)](https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md) — *"NodeJS 16.0.0+ since our dependencies require NodeJS 16.0.0"*; [Initial setup for React Native frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/react-native/01-initial-setup) — *"From release 353, iOS needs React Native 0.68 or newer."*, *"stay on the last release that uses the `Dynatrace` pod: plugin 2.351.1"*, *"Android-only apps can use release 353 on React Native 0.62 or newer."*</sub>
+> <sub>**Sources:** [Initial setup for Flutter frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/flutter/01-initial-setup) (Flutter minimum versions); [react-native-plugin README (unpkg)](https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md) — *"NodeJS 16.0.0+ since our dependencies require NodeJS 16.0.0"*; [Initial setup for React Native frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/react-native/01-initial-setup) — *"From release 353, iOS needs React Native 0.68 or newer."*, *"stay on the last release that uses the `Dynatrace` pod: plugin 2.351.1"*, *"Android-only apps can use release 353 on React Native 0.62 or newer."*</sub>
 
 <a id="sdk-comparison"></a>
 
@@ -78,10 +78,12 @@ In `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  dynatrace_flutter_plugin: ^3.351.1   # current release on pub.dev, 12/14/2026
+  dynatrace_flutter_plugin: ^3.353.1   # current release on pub.dev, 12/17/2026
 ```
 
 Run `flutter pub get` to install the plugin.
+
+> **CocoaPods no longer works from plugin 3.353.1.** *"Removed CocoaPods support, iOS now requires Swift Package Manager."* Move your iOS project to Swift Package Manager before you upgrade the plugin.
 
 ### Step 2: Get and Apply the Configuration File
 
@@ -125,7 +127,7 @@ MaterialApp(
 
 > **Correction (09/28/2026).** Earlier revisions kept a plain `runApp()` ("SDK auto-starts based on dynatrace.config file") and showed a `dynatrace: configurations: android: applicationId:` YAML layout. Neither matches the plugin: the app must call `Dynatrace().start(...)`, and the config file holds per-platform `config:` strings.
 
-> <sub>**Sources:** [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin) — *"void main() => Dynatrace().start(MyApp());"*; [04-privacy-and-data-collection (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/flutter/04-privacy-and-data-collection) — *"User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent."*, *"Enabling user opt-in mode requires two steps"*; [Initial setup for Flutter frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/flutter/01-initial-setup) — *"Replace your standard `main()` function with one of the following initialization methods"*, *"Use `Dynatrace().startWithoutWidget()` if you need to control `runApp()` yourself."*, *"Initialization without a widget doesn't support automatic user interaction tracking, user actions, or Session Replay."*</sub>
+> <sub>**Sources:** [dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin) — *"void main() => Dynatrace().start(MyApp());"*; [dynatrace_flutter_plugin changelog (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin/changelog) — *"Removed CocoaPods support, iOS now requires Swift Package Manager."*; [04-privacy-and-data-collection (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/flutter/04-privacy-and-data-collection) — *"User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent."*, *"Enabling user opt-in mode requires two steps"*; [Initial setup for Flutter frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/flutter/01-initial-setup) — *"Replace your standard `main()` function with one of the following initialization methods"*, *"Use `Dynatrace().startWithoutWidget()` if you need to control `runApp()` yourself."*, *"Initialization without a widget doesn't support automatic user interaction tracking, user actions, or Session Replay."*</sub>
 
 > **Tip:** The instrumentation wizard of your frontend shows the Application ID and Beacon URL for each platform. Use exactly what it gives you for the Android and iOS sections.
 
@@ -275,9 +277,9 @@ Upload one source map per platform for every release you ship — a release with
 
 > **Correction (10/02/2026).** Earlier revisions showed a `sourceMap: { android: true, ios: true }` option in `dynatrace.config.js` and a `POST /api/v2/rum/sourcemap` upload endpoint. Neither exists — the plugin README has no such option and points to the symbol-file upload instead.
 
-> **Note (Flutter):** iOS symbol extract files and Android R8/ProGuard mapping files (MOBL-03 §6) do not cover obfuscated Dart code: *"Flutter release builds obfuscate Dart code by default, which previously left crash stack traces unreadable and forced you to run the Dart symbolizer locally against the exact build that produced the crash."* SaaS 1.353 (rollout planned from 12/14/2026, staged by tenant; verify it has reached yours before relying on it) adds server-side symbolication in Error Inspector: *"To enable symbolication, upload the Dart symbol files generated during your obfuscated release build and associate them with your app version."* Until then, running the Dart symbolizer locally against the build that crashed remains the working path.
+> **Note (Flutter):** iOS symbol extract files and Android R8/ProGuard mapping files (MOBL-03 §6) do not cover obfuscated Dart code: *"Flutter release builds obfuscate Dart code by default, which previously left crash stack traces unreadable and forced you to run the Dart symbolizer locally against the exact build that produced the crash."* SaaS 1.353 (staged rollout from 12/14/2026; verify it has reached yours before relying on it) adds server-side symbolication in Error Inspector: *"To enable symbolication, upload the Dart symbol files generated during your obfuscated release build and associate them with your app version."* Until then, running the Dart symbolizer locally against the build that crashed remains the working path.
 
-> <sub>**Sources:** [Upload and manage symbol files (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/analyze/upload-and-manage-symbol-files) — *"The Dynatrace platform lets you manage Android mapping files, iOS or tvOS symbol extract files and React Native source maps"*, *"For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB."*, *"In Dynatrace Classic, you can only upload a React Native symbol file. To use it further after uploading, you need to upgrade to the Latest Dynatrace"*; [@dynatrace/react-native-plugin README (npm)](https://www.npmjs.com/package/@dynatrace/react-native-plugin) — *"Once generated, upload your sourcemaps to Dynatrace."*; [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) (Flutter note) — *"Rollout start: December 14, 2026 (planned)"*, plus the two quotes above.</sub>
+> <sub>**Sources:** [Upload and manage symbol files (DT docs)](https://docs.dynatrace.com/classic/observe/mobile/analyze/upload-and-manage-symbol-files) — *"The Dynatrace platform lets you manage Android mapping files, iOS or tvOS symbol extract files and React Native source maps"*, *"For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB."*, *"In Dynatrace Classic, you can only upload a React Native symbol file. To use it further after uploading, you need to upgrade to the Latest Dynatrace"*; [@dynatrace/react-native-plugin README (npm)](https://www.npmjs.com/package/@dynatrace/react-native-plugin) — *"Once generated, upload your sourcemaps to Dynatrace."*; [What's new in Dynatrace SaaS 1.353 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-353) (Flutter note) — *"Rollout start: December 14, 2026"*, plus the two quotes above.</sub>
 
 ### Event Volume by Application
 
@@ -307,19 +309,26 @@ fetch user.events, from:-1h
 
 ## 6. Other Frameworks
 
-### Cordova / Ionic
+### Cordova, Ionic and Capacitor
 
-Cordova and Ionic apps run inside a WebView, and the Dynatrace Cordova plugin instruments both the WebView layer and native platform calls.
+Cordova, Ionic and Capacitor apps run inside a WebView. The Dynatrace Cordova plugin covers both layers: OneAgent for the native part, and the RUM JavaScript for the WebView. A web frontend is added next to your mobile frontend, and both share the same session data.
 
-```bash
-cordova plugin add @dynatrace/cordova-plugin --save
-```
+| Framework | Install command |
+|-----------|-----------------|
+| Cordova | `cordova plugin add @dynatrace/cordova-plugin --save` |
+| Ionic with Cordova | `ionic cordova plugin add @dynatrace/cordova-plugin --save` |
+| Capacitor, with or without Ionic | `npm install @dynatrace/cordova-plugin --save` |
 
-Configuration is managed through a `dynatrace.config.js` file similar to the React Native approach. The plugin instruments `XMLHttpRequest`, `fetch`, and page transitions within the WebView.
+Download `dynatrace.config.js` from the frontend creation wizard and put it next to `package.json`. Two settings are easy to miss:
 
-> **Hybrid apps on RUM on Grail (OneAgent for Mobile 8.353, rollout start December 15, 2026).** Starting with Mobile Agent 8.353 and RUM JavaScript 1.353.2, RUM on Grail supports Cordova, Ionic and Capacitor apps, and native apps that use a WebView. Verify that both versions have reached your app and tenant before relying on it.
+- **RUM JavaScript.** The plugin adds it to your web assets at build time. Dynatrace recommends OAuth client credentials (scopes `environment-api:rum:read` and `rum:manual-insertion-tags:read`), so each build gets the current version. You can use a local snippet file instead, but you must update it by hand. Never commit the client secret.
+- **Backend domains.** List every backend domain the app calls, plus the local address that serves the app: `http://localhost` and `https://localhost` on Android; on iOS, `app://localhost` (Cordova), `ionic://localhost` (Ionic with Cordova) or `capacitor://localhost` (Capacitor).
 
-> <sub>**Sources:** [What's new in OneAgent for Mobile 8.353 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353) — *"Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView."*</sub>
+Inside the WebView, the RUM JavaScript captures page loads and view changes, user actions, `XMLHttpRequest` and `fetch` requests, Core Web Vitals and JavaScript errors.
+
+> **Hybrid apps on RUM on Grail (OneAgent for Mobile 8.353, rollout start December 15, 2026).** Starting with Mobile Agent 8.353 and RUM JavaScript 1.353.2, RUM on Grail supports Cordova, Ionic and Capacitor apps, and native apps that use a WebView. Verify that both versions have reached your app and tenant before relying on it. The support page also lists Cordova CLI 10 and Capacitor 6 as minimum versions.
+
+> <sub>**Sources:** [What's new in OneAgent for Mobile 8.353 (DT docs)](https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-353) — *"Starting with Mobile Agent 8.353 and JavaScript Agent 1.353.2, RUM on Grail supports Cordova, Ionic, and Capacitor apps along with native apps using a WebView."*; [Initial setup for Cordova, Ionic, and Capacitor frontends (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/cordova/01-initial-setup) — *"The plugin retrieves the RUM JavaScript and injects it into your web assets at build time."*, *"For hybrid frontends like Cordova, a web frontend is automatically added to your environment alongside the mobile frontend."*; [Support and limitations for Cordova, Ionic, and Capacitor (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/cordova/02-support-and-limitations)</sub>
 
 ### Xamarin (end of support)
 
@@ -362,11 +371,11 @@ Use the following decision matrix to determine the best instrumentation path for
 
 | Criteria | Flutter | React Native | Cordova | Xamarin / MAUI |
 |----------|---------|-------------|---------|----------------|
-| **New project (2025+)** | Recommended | Recommended | Not recommended | .NET MAUI only |
+| **New project (our recommendation)** | Recommended | Recommended | Only for an existing web app | .NET MAUI only |
 | **Existing project** | If already Flutter | If already RN | If already Cordova | Xamarin: migrate to .NET MAUI |
 | **Session replay needed** | Preview (Latest Dynatrace + DPS) | Preview (Latest Dynatrace + DPS) | Not available | Not available (MOBL-08) |
 | **Team expertise** | Dart | JavaScript/TypeScript | Web technologies | C# / .NET |
-| **Plugin maturity** | Stable, active | Stable, active | Stable, less active | .NET MAUI supported; Xamarin end of support (May 2025) |
+| **Plugin status** | Supported | Supported | Supported; RUM on Grail from 8.353 (§ 6) | .NET MAUI supported; Xamarin end of support (May 2025) |
 | **Auto-instrumentation depth** | Deep | Deep | WebView only | Moderate |
 
 ### Recommendations
@@ -374,7 +383,9 @@ Use the following decision matrix to determine the best instrumentation path for
 - **Starting a new cross-platform project?** Choose Flutter or React Native. Both have first-class Dynatrace support with the broadest feature coverage.
 - **Migrating from Cordova?** Move to React Native for a smoother transition since both use JavaScript. The Dynatrace plugin API is similar.
 - **Migrating from Xamarin?** Move to .NET MAUI and the `Dynatrace.OneAgent.MAUI` package; the Xamarin package is past end of support.
-- **Need the deepest auto-instrumentation?** Flutter and React Native offer the most comprehensive out-of-the-box instrumentation, including navigation tracking, HTTP call monitoring, and crash reporting. On Flutter some of it still takes code: navigation needs `DynatraceNavigationObserver` (Flutter Step 3), HTTP calls go through the plugin's wrapper client (*"Our Flutter plugin provides a wrapper over Dart's http client."*), and the plugin page gives two statements on taps. Its *Important notes* say the manual instrumentation API *"will be required to capture actions based on Flutter layer, i.e. widgets like buttons or gestures/user input"*, while its *User interaction tracking* section, outside the *RUM Classic* section, says *"The Dynatrace Flutter plugin automatically captures user touch interactions, reporting which widget was tapped, where it sits in the widget hierarchy, and any associated text label."* That section also says *"User interaction tracking is controlled server-side. Turn on User Interactions for your mobile frontend under Experience Vitals > Settings > Enablement and cost control."* ([dynatrace_flutter_plugin (pub.dev)](https://pub.dev/packages/dynatrace_flutter_plugin)). Check which one applies to your plugin version and RUM experience, and whether User Interactions is turned on for your frontend, before you add manual actions for taps.
+- **Need the deepest auto-instrumentation?** Flutter and React Native offer the most comprehensive out-of-the-box instrumentation, including navigation tracking, HTTP call monitoring, and crash reporting. On Flutter some of it still takes code: navigation needs `DynatraceNavigationObserver` (Flutter Step 3), and HTTP calls go through the plugin's wrapper client. Taps need no extra code: the plugin *"automatically captures every tap and reports it as a user interaction event"*. For the data to reach Dynatrace, turn on **User Interactions** for the frontend: **Experience Vitals** > **Overview** > **Mobile** > your frontend > **Settings** > **Enablement and cost control**.
+
+> <sub>**Sources:** [User interactions — Flutter (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/flutter/11-user-interactions) — *"automatically captures every tap and reports it as a user interaction event"*; [Configure user interaction capturing (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/additional-configuration/user-interactions) — *"Under Enablement and cost control, turn on User Interactions"*; [Web request performance — Flutter (DT docs)](https://docs.dynatrace.com/latest/observe/mobile/flutter/06-web-request-performance) — *"a wrapper for Dart's http package that automatically instruments all requests"*</sub>
 
 ## Summary
 

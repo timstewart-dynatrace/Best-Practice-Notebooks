@@ -1,6 +1,6 @@
 # K8S-10: Metadata Telemetry Enrichment
 
-> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 10 of 14 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** K8S — Kubernetes Monitoring | **Notebook:** 10 of 14 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Enriching All Telemetry with Kubernetes Metadata
 Kubernetes metadata enrichment automatically adds labels and annotations from your Kubernetes resources to all telemetry signals. This is the **recommended approach** for adding context to your observability data because it enriches everything: metrics, logs, traces, events, and entities.
@@ -533,7 +533,7 @@ The central schema `builtin:ingest.enrichment.config` takes more than namespace 
 - **Version floors.** Workload and pod rule types need Dynatrace Operator 1.11+ and ActiveGate 1.347+. ActiveGate 1.347 is a staged rollout, so check it has reached your clusters.
 - **Restart after a label change.** *"Values resolved from Kubernetes metadata are applied when a pod starts, so restart the pods after changing a label."*
 - **The pages now agree.** The Kubernetes tag page says *"Each central configuration rule selects a source, for example, a namespace label, a workload annotation, a pod label, or a static literal value, and a target, such as a primary field or a primary tag."* and *"Workload and pod rule types require Dynatrace Operator version 1.11+ ActiveGate version 1.347+"*. Keep the `metadata.dynatrace.com` annotations for values you want to set in the manifest rather than read from an existing label.
-- **Rule and key limits (SaaS 1.352).** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352), rollout start 12/01/2026, adds limits to `builtin:ingest.enrichment.config`: *"Kubernetes, Host/Process property, and custom rules are limited to 50 rules each."* and *"The number of unique primary_tags.* target keys per scope is limited to 20."* The `primary_tags.*` syntax also changes: *"underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* SaaS 1.352 is a staged rollout, so verify it has reached your tenant before relying on these limits.
+- **Rule and key limits (SaaS 1.352).** [SaaS 1.352 (DT docs)](https://docs.dynatrace.com/latest/news/saas/sprint-352), rollout start 12/01/2026, adds limits to `builtin:ingest.enrichment.config`: *"Kubernetes, Host/Process property, and custom rules are limited to 50 rules each."* and *"The number of unique primary_tags.\* target keys per scope is limited to 20."* The `primary_tags.*` syntax also changes: *"underscores ( _ ) are now the only allowed special character."* *"The new restrictions apply only when you create or edit rules."* SaaS 1.352 is a staged rollout, so verify it has reached your tenant before relying on these limits.
 
 FAQ-26 § 5.2 compares all Kubernetes enrichment options; CLOUD-03 shows the EKS split between cluster rules and AWS-account rules.
 

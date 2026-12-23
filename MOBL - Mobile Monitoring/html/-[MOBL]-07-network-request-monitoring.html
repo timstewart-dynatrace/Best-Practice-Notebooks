@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-07: Network Request Monitoring</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 7 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Every mobile app depends on the network. Whether it is fetching user profiles, loading product catalogs, or submitting orders, HTTP(S) requests are the lifeline between a mobile frontend and its backend services. Dynatrace automatically captures these network requests from instrumented mobile apps, providing deep visibility into:</p>
@@ -168,7 +168,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <li><a href="#request-timing-breakdown">Request Timing Breakdown</a></li>
 <li><a href="#frontend-backend-correlation">Frontend-to-Backend Correlation</a></li>
 <li><a href="#querying-network-requests">Querying Network Requests</a></li>
-<li><a href="#slow-failed-requests">Slow &amp; Failed Requests</a></li>
+<li><a href="#slow-failed-requests">Request Volume &amp; Failures</a></li>
 <li><a href="#performance-optimization">Performance Optimization Tips</a></li>
 </ol>
 <hr />
@@ -228,7 +228,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Android</td>
-<td>OkHttp</td>
+<td>OkHttp 3, 4 and 5</td>
 <td>Yes</td>
 </tr>
 <tr>
@@ -243,7 +243,12 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>Flutter</td>
-<td><code>dart:io HttpClient</code>, gRPC, custom stacks</td>
+<td>Dio, with the <code>dynatrace_flutter_plugin_dio</code> plugin added</td>
+<td>Yes (separate plugin)</td>
+</tr>
+<tr>
+<td>Flutter</td>
+<td>A raw <code>dart:io HttpClient</code> that isn't wrapped with <code>Dynatrace().createHttpClient(client: IOClient())</code>, gRPC, custom stacks</td>
 <td>No -- manual web request monitoring</td>
 </tr>
 <tr>
@@ -255,6 +260,14 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <blockquote>
 <p><strong>Note:</strong> Third-party libraries that use non-standard HTTP stacks (e.g., custom socket implementations) may require manual instrumentation. Check the Dynatrace documentation for your specific SDK version.</p>
+</blockquote>
+<blockquote>
+<p><sub><strong>Sources:</strong></sub></p>
+<ul>
+<li><sub><a href="https://docs.dynatrace.com/latest/observe/mobile/ios/06-web-request-performance">Web request performance monitoring — iOS (DT docs)</a> — <em>&quot;automatically instruments web requests made using Apple's <code>URLSession</code> API and stores them as events in Grail&quot;</em></sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/observe/mobile/android/06-web-request-performance">Web request performance monitoring — Android (DT docs)</a> — <em>&quot;automatically captures all web requests made via <code>HttpUrlConnection</code> or <code>OkHttp</code>&quot;</em>; the supported OkHttp versions are 3, 4 and 5</sub></li>
+<li><sub><a href="https://docs.dynatrace.com/latest/observe/mobile/flutter/06-web-request-performance">Web request performance — Flutter (DT docs)</a> — <em>&quot;a wrapper for Dart's http package that automatically instruments all requests&quot;</em>, <em>&quot;For applications using the Dio HTTP client, Dynatrace provides a separate plugin for automatic instrumentation.&quot;</em></sub></li>
+</ul>
 </blockquote>
 <h3>Data Captured Per Request</h3>
 <p>For each intercepted network request, the SDK captures:</p>
@@ -530,7 +543,7 @@ fetch user.events, from:-2h
 | sort trace_rate asc
 </code></pre>
 <p><a id="slow-failed-requests"></a></p>
-<h2>6. Slow &amp; Failed Requests</h2>
+<h2>6. Request Volume &amp; Failures</h2>
 <p>Monitoring network request performance over time helps you detect regressions, correlate with deployments, and identify patterns. The following queries create time-series visualizations for request volume and error rates.</p>
 <h3>Request Volume Over Time</h3>
 <p>Track how network request volume changes throughout the day for each mobile application.</p>
@@ -698,7 +711,7 @@ fetch user.events, from:-24h
 <li><strong>Request timing</strong> — the phases of an HTTP request as a diagnostic framework, and what a mobile request event actually records</li>
 <li><strong>Frontend-to-backend correlation</strong> via the <code>x-dynatrace</code> header and, from OneAgent for Mobile 8.333, W3C trace context</li>
 <li><strong>DQL queries</strong> on <code>user.events</code> to retrieve, aggregate, and visualize mobile network request data</li>
-<li><strong>Slow and failed request analysis</strong> using status code grouping and time-series trends</li>
+<li><strong>Request volume and failure analysis</strong> using status code grouping and time-series trends</li>
 <li><strong>Performance optimization tips</strong> covering payload reduction, round-trip minimization, CDN usage, and adaptive behavior</li>
 </ul>
 <p>Network requests are the most tangible touchpoint between your mobile app and your backend infrastructure. Monitoring them effectively ensures you can detect, diagnose, and resolve performance issues before they impact your users.</p>
