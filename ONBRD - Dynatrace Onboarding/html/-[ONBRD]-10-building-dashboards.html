@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>ONBRD-10: Building Dashboards</h1>
 <blockquote>
-<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> ONBRD — Dynatrace Onboarding | <strong>Notebook:</strong> 10 of 10 | <strong>Created:</strong> December 2025 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Visualizing Your Data</h2>
 <p>Dashboards provide at-a-glance visibility into your environment's health and performance. This notebook covers dashboard creation, common visualization patterns, and sharing with your team.</p>
@@ -450,7 +450,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </ul>
 <p><a id="useful-queries-for-dashboards"></a></p>
 <h2>5. Useful Queries for Dashboards</h2>
-<p>These queries work well as dashboard tiles. Each sets its own timeframe with <code>from:</code>, and <em>&quot;If the timeframe is defined in the query itself, the dropdown list is disabled.&quot;</em> Remove <code>from:</code> when the tile should follow the dashboard timeframe.</p>
+<p>These queries work well as dashboard tiles. Each log, problem and metric query sets its own timeframe with <code>from:</code>; the host queries set none, so on a tile they follow the dashboard timeframe. As the dashboards docs put it, <em>&quot;If the timeframe is defined in the query itself, the dropdown list is disabled.&quot;</em> Remove <code>from:</code> when the tile should follow the dashboard timeframe.</p>
 <blockquote>
 <p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/observe/dashboards-and-notebooks/dashboards-new">Dashboards (DT docs)</a>.</sub></p>
 </blockquote>

@@ -1,6 +1,6 @@
 # OPMIG-99: Best Practice Summary
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 10 of 10 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 Recommended starting settings for migrating from classic logs to OpenPipeline. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -98,7 +98,7 @@ Recommended starting settings for migrating from classic logs to OpenPipeline. E
 | Apache/Nginx DPL pattern | `IPADDR:client_ip SPACE '-' SPACE LD:user SPACE '[' TIMESTAMP('dd/MMM/yyyy:HH:mm:ss Z'):log_time ']' SPACE '"' LD:method SPACE LD:request_path SPACE LD:protocol '"' SPACE INT:status_code SPACE INT:response_bytes` | Recommended |
 | Java/Log4j DPL pattern | `TIMESTAMP('yyyy-MM-dd HH:mm:ss,SSS'):log_timestamp SPACE '[' LD:thread ']' SPACE LD:level SPACE LD:logger SPACE '-' SPACE DATA:message` | Recommended |
 | Start key=value patterns with `LD?` | `parse` anchors at the start of the field: `LD? ('user='\|'userId='\|'user_id=') NSPACE:user_id` finds the key anywhere; without `LD?` it returns null unless the line begins with the key. `LD? IPADDR:ip` on a line beginning with the IP returns `92.168.1.100` (OPMIG-06) | Critical |
-| Grok-to-DPL conversion | `%{IP}` → `IPADDR`, `%{INT}` → `INT`, `%{WORD}` → `WORD`, `%{GREEDYDATA}` → `DATA` | Recommended |
+| Grok-to-DPL conversion | `%{IP}` → `IPADDR`, `%{INT}` → `INT`, `%{WORD}` → `WORD`, `%{GREEDYDATA}` → `DATA` (DATA stops at 4,096 characters by default; use `DATA{1,N}` for longer values) | Recommended |
 | Test patterns in DPL Architect | `https://{env}.apps.dynatrace.com/ui/apps/dynatrace.dpl.architect` | Critical |
 | Target >90% level detection rate | Query `countIf(loglevel != "NONE")/count()` per pipeline — investigate below 90%. `loglevel` is set at ingest, before your processors run, so this is not a parse-success check: confirm each parse processor's output field is non-null | Recommended |
 | Normalize missing log levels | `if(contains(content, "[ERROR]"), "ERROR", else: ...)` for logs without `loglevel` | Recommended |

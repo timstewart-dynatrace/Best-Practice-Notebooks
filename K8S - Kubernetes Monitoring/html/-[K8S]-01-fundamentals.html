@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>K8S-01: Kubernetes Monitoring Fundamentals</h1>
 <blockquote>
-<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> K8S — Kubernetes Monitoring | <strong>Notebook:</strong> 1 of 14 | <strong>Created:</strong> January 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Introduction to Kubernetes Observability with Dynatrace</h2>
 <p>Kubernetes introduces unique observability challenges: ephemeral workloads, dynamic scaling, complex networking, and multi-layer abstractions. Dynatrace provides comprehensive Kubernetes monitoring through the DynaKube operator, which deploys and manages monitoring components automatically.</p>
@@ -316,7 +316,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <tr>
 <td><strong>cloudNativeFullStack</strong></td>
 <td>Full visibility, K8s-native</td>
-<td>Privileged DaemonSet</td>
+<td>DaemonSet (unprivileged by default)</td>
 <td>Injected via webhook</td>
 </tr>
 <tr>
@@ -341,6 +341,9 @@ sub { font-size: .8em; vertical-align: baseline; }
 </table>
 <blockquote>
 <p><strong>Don't mix hostMonitoring and applicationMonitoring in one cluster:</strong> <a href="https://docs.dynatrace.com/latest/ingest/setup-on-k8s/deployment/application-observability">Application observability on Kubernetes (DT docs)</a>: <em>&quot;Don't combine <code>hostMonitoring</code> and <code>applicationMonitoring</code> in the same cluster.&quot;</em> Application-only monitoring is licensed through <a href="https://docs.dynatrace.com/latest/administer/license/app-infra-observability/container-application-monitoring">Container Application Monitoring (DT docs)</a>, <em>&quot;a DPS capability that provides complete application performance monitoring for containerized workloads, including distributed tracing.&quot;</em></p>
+</blockquote>
+<blockquote>
+<p><strong>OneAgent privileges in cloudNativeFullStack:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-guides/networking-security-compliance/selinux-enforcing">Run Dynatrace Operator with SELinux-confined containers (DT docs)</a>: on SELinux-confined nodes <em>&quot;the OneAgent and Kubernetes Log module DaemonSets can't start with their default, unprivileged security context.&quot;</em> The fix is the <code>feature.dynatrace.com/oneagent-privileged</code> annotation: <em>&quot;The annotation runs the OneAgent container and, if configured, the Kubernetes Log module container as privileged.&quot;</em> The page adds: <em>&quot;Add the annotation only if your security policy allows it.&quot;</em></p>
 </blockquote>
 <blockquote>
 <p><strong>classicFullStack and platform tokens:</strong> <a href="https://docs.dynatrace.com/latest/ingest/k8s-reference/dynakube-parameters">DynaKube parameters (DT docs)</a>: <em>&quot;Classic Full-Stack mode is not supported when using a platform token as well as in Latest Dynatrace environments.&quot;</em></p>

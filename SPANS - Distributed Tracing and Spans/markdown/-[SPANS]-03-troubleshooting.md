@@ -1,6 +1,6 @@
 # SPANS-03: Trace Analysis & Troubleshooting
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 3 of 8 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Root Cause Analysis with Distributed Traces
 This notebook teaches systematic approaches to troubleshoot issues using span data. You'll learn to identify error patterns, analyze latency, and trace problems to their root cause.
@@ -331,7 +331,7 @@ Use these patterns to find the origin of problems:
 | Downstream propagation | Error from downstream service | `span.kind == "client"` |
 | Slowest span | SLOWEST span contributing to latency | `max(duration)` |
 | External calls | Database queries or external calls | `isNotNull(db.system)` |
-| Retry patterns | Repeated similar spans | `count() by: span.name` |
+| Retry patterns | Repeated similar spans | `summarize n = count(), by:{span.name}` |
 -->
 
 > **Look for the deepest error, not the earliest one.** When a call fails, every caller above it usually fails too, and those callers **started earlier**. Picking the error span with the smallest `start_time` therefore lands on the outermost symptom. On the validation tenant, in 231 of 247 traces with more than one error span, the earliest-starting error span was the parent of another error span; the earliest-*ending* error span was a parent of another error span in 0 of 247. Use the error span that ended first as the likely origin, then confirm it has no failing child.

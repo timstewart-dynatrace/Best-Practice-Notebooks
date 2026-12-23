@@ -1,6 +1,6 @@
 # OPMIG-06: Processing, Parsing & Transformation
 
-> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** OPMIG — OpenPipeline Migration | **Notebook:** 6 of 10 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ---
 
@@ -559,8 +559,10 @@ parse content, "LD:protocol '://' LD:hostname (':' INT:port)? '/' LD:path"
 | `%{IP:client_ip}` | `IPADDR:client_ip` |
 | `%{INT:count}` | `INT:count` |
 | `%{WORD:user}` | `WORD:user` |
-| `%{GREEDYDATA:msg}` | `DATA:msg` |
+| `%{GREEDYDATA:msg}` | `DATA:msg` (matches up to 4,096 characters by default; use `DATA{1,N}:msg` for longer values) |
 | `\\s+` | `SPACE` |
+
+> <sub>**Sources:** [DPL lines and strings (DT docs)](https://docs.dynatrace.com/latest/reference/dynatrace-pattern-language/log-processing-lines-strings) — *"By default, DATA matches between 1 and 4096 characters. Append a quantifier to override: `DATA{min,max}:result`."* On the validation tenant (12/23/2026), `DATA:msg` on a 5,000-character value returned 4,096 characters with no error, and `DATA{1,10000}:msg` returned all 5,000.</sub>
 
 ### Apache Log Migration
 

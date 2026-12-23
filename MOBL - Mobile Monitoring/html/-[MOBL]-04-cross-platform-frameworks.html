@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-04: Cross-Platform Frameworks</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 4 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Cross-platform frameworks like Flutter and React Native let teams ship to iOS and Android from a single codebase. Dynatrace provides dedicated plugins for these frameworks that bridge into the native mobile SDKs, giving you auto-instrumentation, crash reporting, and custom action tracking without writing platform-specific monitoring code. (Session Replay for Flutter and React Native is available as a preview on Latest Dynatrace with DPS licensing; it is not available for Cordova, Xamarin or .NET MAUI -- see MOBL-08.)</p>
@@ -188,7 +188,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td><strong>React Native</strong></td>
-<td>React Native 0.62+ with Node.js 16+ (plugin README; for RN sections)</td>
+<td>React Native 0.62+ on Android and 0.68+ on iOS from plugin release 353 (plugin 2.351.1 is the last release for iOS apps on older React Native), with Node.js 16+ (for RN sections)</td>
 </tr>
 <tr>
 <td><strong>Mobile App</strong></td>
@@ -201,7 +201,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md">react-native-plugin README (unpkg)</a> — <em>&quot;React Native v0.62 or newer&quot;</em>; <em>&quot;NodeJS 16.0.0+ since our dependencies require NodeJS 16.0.0&quot;</em>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md">react-native-plugin README (unpkg)</a> — <em>&quot;NodeJS 16.0.0+ since our dependencies require NodeJS 16.0.0&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/react-native/01-initial-setup">Initial setup for React Native frontends (DT docs)</a> — <em>&quot;From release 353, iOS needs React Native 0.68 or newer.&quot;</em>, <em>&quot;stay on the last release that uses the <code>Dynatrace</code> pod: plugin 2.351.1&quot;</em>, <em>&quot;Android-only apps can use release 353 on React Native 0.62 or newer.&quot;</em></sub></p>
 </blockquote>
 <p><a id="sdk-comparison"></a></p>
 <h2>1. SDK Comparison</h2>
@@ -311,7 +311,7 @@ MaterialApp(
   ],
 );
 </code></pre>
-<p><code>Dynatrace().startWithoutWidget(); runApp(MyApp());</code> is the documented alternative when you cannot wrap the root widget.</p>
+<p><code>Dynatrace().startWithoutWidget(); runApp(MyApp());</code> is the documented alternative when you cannot wrap the root widget. It is not equivalent: <em>&quot;Initialization without a widget doesn't support automatic user interaction tracking, user actions, or Session Replay.&quot;</em></p>
 <blockquote>
 <p><strong>User opt-in is off by default.</strong> <em>&quot;User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent.&quot;</em> If your app needs consent before it collects data, turn on user opt-in mode (<em>&quot;Enabling user opt-in mode requires two steps&quot;</em>: the tenant's data privacy setting and the opt-in flag in <code>dynatrace.config.yaml</code>: <code>userOptIn true</code> for Android, <code>DTXUserOptIn</code> for iOS), then apply the user's choice from your consent flow (<strong>MOBL-09</strong>).</p>
 </blockquote>
@@ -319,7 +319,7 @@ MaterialApp(
 <p><strong>Correction (09/28/2026).</strong> Earlier revisions kept a plain <code>runApp()</code> (&quot;SDK auto-starts based on dynatrace.config file&quot;) and showed a <code>dynatrace: configurations: android: applicationId:</code> YAML layout. Neither matches the plugin: the app must call <code>Dynatrace().start(...)</code>, and the config file holds per-platform <code>config:</code> strings.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a> — <em>&quot;void main() =&gt; Dynatrace().start(MyApp());&quot;</em>, <em>&quot;The Flutter plugin starts only when you directly call it via start() or startWithoutWidget().&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/flutter/04-privacy-and-data-collection">04-privacy-and-data-collection (DT docs)</a> — <em>&quot;User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent.&quot;</em>, <em>&quot;Enabling user opt-in mode requires two steps&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://pub.dev/packages/dynatrace_flutter_plugin">dynatrace_flutter_plugin (pub.dev)</a> — <em>&quot;void main() =&gt; Dynatrace().start(MyApp());&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/flutter/04-privacy-and-data-collection">04-privacy-and-data-collection (DT docs)</a> — <em>&quot;User opt-in mode is optional. Without it, the agent collects data and reports crashes by default, without requiring user consent.&quot;</em>, <em>&quot;Enabling user opt-in mode requires two steps&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/flutter/01-initial-setup">Initial setup for Flutter frontends (DT docs)</a> — <em>&quot;Replace your standard <code>main()</code> function with one of the following initialization methods&quot;</em>, <em>&quot;Use <code>Dynatrace().startWithoutWidget()</code> if you need to control <code>runApp()</code> yourself.&quot;</em>, <em>&quot;Initialization without a widget doesn't support automatic user interaction tracking, user actions, or Session Replay.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Tip:</strong> The instrumentation wizard of your frontend shows the Application ID and Beacon URL for each platform. Use exactly what it gives you for the Android and iOS sections.</p>
@@ -331,7 +331,7 @@ MaterialApp(
 <pre><code class="language-bash">npm install @dynatrace/react-native-plugin
 npx instrumentDynatrace
 </code></pre>
-<p>The <code>instrumentDynatrace</code> command modifies your native project files (<code>build.gradle</code> for Android, <code>*.plist</code> for iOS) to integrate the Dynatrace mobile agent. <strong>iOS with CocoaPods:</strong> after <code>npm install</code>, run <code>pod install</code> in your <code>ios</code> directory to add the Dynatrace dependency to your Xcode project.</p>
+<p>The <code>instrumentDynatrace</code> command modifies your native project files (<code>build.gradle</code> for Android, <code>*.plist</code> for iOS) to integrate the Dynatrace mobile agent. <strong>iOS with CocoaPods:</strong> after <code>npm install</code>, run <code>pod install</code> in your <code>ios</code> directory. From plugin release 353 the iOS agent is part of the plugin package, so you don't add a <code>Dynatrace</code> pod, and you remove any <code>pod 'Dynatrace'</code> line left from an earlier setup.</p>
 <p><strong>Register the Babel plugin.</strong> The plugin README's recommended way to add auto-instrumentation is the Dynatrace Babel plugin in <code>babel.config.js</code>, which handles the auto-instrumentation of your React Native code at build time:</p>
 <pre><code class="language-javascript">// babel.config.js
 module.exports = {
@@ -405,7 +405,7 @@ module.exports = {
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://www.npmjs.com/package/@dynatrace/react-native-plugin">@dynatrace/react-native-plugin README (npm)</a> — <em>&quot;lifecycleUpdate boolean false Decide if you want to see update cycles on lifecycle actions as well.&quot;</em>; <a href="https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md">react-native-plugin README (unpkg)</a> — <em>&quot;Here is a list of all the counterparts for the options that can be used with a manual startup.&quot;</em> That table maps <code>lifecycleUpdate</code> to React <code>lifecycle.includeUpdate</code>, and <code>userOptIn</code> to Android <code>userOptIn</code> and iOS <code>DTXUserOptIn</code> with no React key. Same README — <em>&quot;If you use pods, you need to go into your ios directory and execute pod install to install the new Dynatrace dependency to your xCode project.&quot;</em>; <em>&quot;This plugin handles the auto-instrumentation of your React Native code at build time.&quot;</em>; <em>&quot;The code shown above is the new and recommended way to add our auto-instrumentation to your project by adding the babel plugin directly.&quot;</em>; <em>&quot;Whenever you change your configuration in dynatrace.config.js please use react-native start --reset-cache option.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://www.npmjs.com/package/@dynatrace/react-native-plugin">@dynatrace/react-native-plugin README (npm)</a> — <em>&quot;lifecycleUpdate boolean false Decide if you want to see update cycles on lifecycle actions as well.&quot;</em>; <a href="https://unpkg.com/@dynatrace/react-native-plugin@2.351.1/README.md">react-native-plugin README (unpkg)</a> — <em>&quot;Here is a list of all the counterparts for the options that can be used with a manual startup.&quot;</em> That table maps <code>lifecycleUpdate</code> to React <code>lifecycle.includeUpdate</code>, and <code>userOptIn</code> to Android <code>userOptIn</code> and iOS <code>DTXUserOptIn</code> with no React key. Same README — <em>&quot;This plugin handles the auto-instrumentation of your React Native code at build time.&quot;</em>; <em>&quot;The code shown above is the new and recommended way to add our auto-instrumentation to your project by adding the babel plugin directly.&quot;</em>; <em>&quot;Whenever you change your configuration in dynatrace.config.js please use react-native start --reset-cache option.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/mobile/react-native/01-initial-setup">Initial setup for React Native frontends (DT docs)</a> — <em>&quot;The iOS agent is part of the plugin package, so you don't add a <code>Dynatrace</code> pod to your Podfile.&quot;</em>, <em>&quot;If your Podfile still contains <code>pod 'Dynatrace'</code> or a <code>pod 'Dynatrace/...'</code> line from an earlier setup, remove it.&quot;</em></sub></p>
 </blockquote>
 <blockquote>
 <p><strong>Important:</strong> After changing <code>dynatrace.config.js</code>, re-run <code>npx instrumentDynatrace</code> to apply the updated configuration to native project files, and start Metro with <code>react-native start --reset-cache</code> so cached files don't mix old and new configuration.</p>
@@ -487,7 +487,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <ol>
 <li>Generate the source map with a <strong>release</strong> build (Hermes and JavaScriptCore are both supported) — see the React Native <em>debugging release builds</em> guide.</li>
 <li>Upload it to Dynatrace: <strong>Settings &gt; Web and mobile monitoring &gt; Source maps and symbol files</strong> → <strong>React Native</strong> → <strong>Upload files</strong>. Select the application and platform, enter the JavaScript bundle's file name (Android default <code>index.android.bundle</code>, iOS default <code>main.jsbundle</code>), and the bundle name and version.</li>
-<li>When a crash is reported, Dynatrace uses the uploaded source map to symbolicate the JavaScript stack trace.</li>
+<li>When a crash is reported, Dynatrace uses the uploaded source map to symbolicate the JavaScript stack trace. This applies on Latest Dynatrace only: <em>&quot;In Dynatrace Classic, you can only upload a React Native symbol file. To use it further after uploading, you need to upgrade to the Latest Dynatrace&quot;</em>.</li>
 </ol>
 <p>Upload one source map per platform for every release you ship — a release without one stays minified. Source maps and symbol files share a <strong>1 GiB</strong> storage quota per SaaS environment; older files are deleted automatically when it fills, unless you <strong>pin</strong> the ones you need to keep.</p>
 <blockquote>
@@ -497,7 +497,7 @@ smartscapeNodes &quot;FRONTEND&quot;
 <p><strong>Note (Flutter):</strong> iOS symbol extract files and Android R8/ProGuard mapping files (MOBL-03 §6) do not cover obfuscated Dart code: <em>&quot;Flutter release builds obfuscate Dart code by default, which previously left crash stack traces unreadable and forced you to run the Dart symbolizer locally against the exact build that produced the crash.&quot;</em> SaaS 1.353 (rollout planned from 12/14/2026, staged by tenant; verify it has reached yours before relying on it) adds server-side symbolication in Error Inspector: <em>&quot;To enable symbolication, upload the Dart symbol files generated during your obfuscated release build and associate them with your app version.&quot;</em> Until then, running the Dart symbolizer locally against the build that crashed remains the working path.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/analyze/upload-and-manage-symbol-files">Upload and manage symbol files (DT docs)</a> — <em>&quot;The Dynatrace platform lets you manage Android mapping files, iOS or tvOS symbol extract files and React Native source maps&quot;</em>, <em>&quot;For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB.&quot;</em>; <a href="https://www.npmjs.com/package/@dynatrace/react-native-plugin">@dynatrace/react-native-plugin README (npm)</a> — <em>&quot;Once generated, upload your sourcemaps to Dynatrace.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">What's new in Dynatrace SaaS 1.353 (DT docs)</a> (Flutter note) — <em>&quot;Rollout start: December 14, 2026 (planned)&quot;</em>, plus the two quotes above.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/mobile/analyze/upload-and-manage-symbol-files">Upload and manage symbol files (DT docs)</a> — <em>&quot;The Dynatrace platform lets you manage Android mapping files, iOS or tvOS symbol extract files and React Native source maps&quot;</em>, <em>&quot;For Dynatrace SaaS, the maximum storage size for source maps and symbol files is 1 GiB.&quot;</em>, <em>&quot;In Dynatrace Classic, you can only upload a React Native symbol file. To use it further after uploading, you need to upgrade to the Latest Dynatrace&quot;</em>; <a href="https://www.npmjs.com/package/@dynatrace/react-native-plugin">@dynatrace/react-native-plugin README (npm)</a> — <em>&quot;Once generated, upload your sourcemaps to Dynatrace.&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/saas/sprint-353">What's new in Dynatrace SaaS 1.353 (DT docs)</a> (Flutter note) — <em>&quot;Rollout start: December 14, 2026 (planned)&quot;</em>, plus the two quotes above.</sub></p>
 </blockquote>
 <h3>Event Volume by Application</h3>
 <p>Check the volume of mobile events flowing into Dynatrace, grouped by application (<code>frontend.name</code>) in the Grail <code>user.events</code> store, with one count per event type taken from the <code>characteristics.has_*</code> flags. This helps confirm that your cross-platform instrumentation is actively reporting data. The flags can overlap (a failed request is both a request and an error), so the columns need not add up to the total.</p>

@@ -1,6 +1,6 @@
 # SPANS-01: Spans & Distributed Tracing Fundamentals
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/22/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 1 of 8 | **Created:** December 2025 | **Last Updated:** 12/23/2026
 
 ## Understanding the Building Blocks of Observability
 
@@ -267,7 +267,7 @@ In this notebook, you learned:
 ✅ **What distributed tracing is** and why it's essential for modern architectures  
 ✅ **What spans are** and their core attributes  
 ✅ **Span anatomy** including trace.id, span.id, duration, and status  
-✅ **Span kinds** (server, client, internal, producer, consumer)  
+✅ **Span kinds** (server, client, internal, producer, consumer, link)  
 ✅ **Trace structure** with parent-child relationships  
 ✅ **Basic DQL queries** to fetch and explore span data  
 ✅ **Duration conversion** with duration literals (`duration / 1ms`)  

@@ -1,6 +1,6 @@
 # OTEL-01: OpenTelemetry Fundamentals
 
-> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 1 of 8 | **Created:** January 2026 | **Last Updated:** 12/22/2026
+> **Series:** OTEL — OpenTelemetry Integration | **Notebook:** 1 of 8 | **Created:** January 2026 | **Last Updated:** 12/23/2026
 
 ## Introduction to OpenTelemetry and Dynatrace
 OpenTelemetry (OTel) is the industry-standard framework for collecting telemetry data. Dynatrace fully supports OpenTelemetry through native OTLP ingestion, allowing you to leverage OTel instrumentation while benefiting from Dynatrace's AI-powered analytics — on its own, or combined with OneAgent per workload.
@@ -127,7 +127,7 @@ For environments where SVG doesn't render
 |-----------|------|
 | **API** | Defines how to instrument (language-specific interfaces) |
 | **SDK** | Implements the API, handles sampling, batching |
-| **Exporter** | Sends data to backends (OTLP, Jaeger, etc.) |
+| **Exporter** | Sends data to backends (OTLP; debug or console for local testing) |
 | **Collector** | Standalone service for processing telemetry |
 | **Instrumentation Libraries** | Pre-built instrumentation for frameworks |
 
@@ -326,7 +326,7 @@ fetch spans, from:-1h
 | **Application Security** | Runtime Vulnerability Analytics and Runtime Application Protection |
 | **Live Debugger** | Java and Node.js code modules |
 | **Real User Monitoring** | Automatic RUM JavaScript injection |
-| **Serverless (supported platforms)** | AWS Lambda layer; supported Azure Functions plans from OneAgent 1.343 |
+| **Serverless (supported platforms)** | AWS Lambda layer; supported Azure Functions plans (OneAgent 1.343+, 1.347+ or 1.349+, by plan and runtime) |
 
 ### Recommended: Both, per Workload
 
@@ -377,6 +377,7 @@ In this notebook, you learned:
 - [AWS Lambda integration (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/introduction-aws-lambda) — *"using auto-instrumentation without code changes"*
 - [Trace Lambda functions (DT docs)](https://docs.dynatrace.com/latest/ingest/amazon-web-services/aws-lambda-integration/trace-lambda-functions) — *"Dynatrace provides extensive Python, Node.js, Java, Go, and .NET monitoring capabilities"*; *"Go support for AWS Lambda is available starting with OneAgent version 1.333+."*
 - [OneAgent 1.343 release notes (DT docs)](https://docs.dynatrace.com/latest/news/oneagent/sprint-343) — Azure Functions: Python on the Flex Consumption Plan for Linux; Java and Node.js on Consumption, Premium, and Dedicated plans for Windows
+- [Serverless compute services support (DT docs)](https://docs.dynatrace.com/latest/reference/technology-support/serverless-compute-services) — Azure Functions: *"Flex Consumption and Premium Plan for Linux: OneAgent version 1.349+."* (.NET); *"Premium Plan for Linux: OneAgent version 1.347+."* (Python)
 - [OTLP Specification](https://opentelemetry.io/docs/specs/otlp/)
 - [Semantic Conventions](https://opentelemetry.io/docs/specs/semconv/)
 - [HTTP Semconv Migration Guide](https://opentelemetry.io/docs/specs/semconv/non-normative/http-migration/)

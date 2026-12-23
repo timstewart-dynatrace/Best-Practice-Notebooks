@@ -1,6 +1,6 @@
 # OPIPE-02: Span Processing & Enrichment
 
-> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** OPIPE — OpenPipeline Beyond Logs | **Notebook:** 2 of 7 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 ## Filtering, Enriching, and Routing Distributed Traces at Ingestion
 
@@ -42,7 +42,7 @@ Before configuring span processing, you need to understand what fields are avail
 
 | Field | Description | Pipeline Use |
 |-------|-------------|-------------|
-| `span.kind` | `server`, `client`, `internal`, `producer`, `consumer` | Route by span type |
+| `span.kind` | `server`, `client`, `internal`, `producer`, `consumer`, `link` | Route by span type |
 | `service.name` | Logical service name set by the OpenTelemetry SDK — present on OTel spans, rare on OneAgent spans | Route OTel spans by service |
 | `dt.service.name` | Dynatrace service name from service detection, *"equal to the Smartscape service node name"* — present on every span | Group and filter by service in DQL |
 | `span.name` | The operation name (e.g., `GET /health`) | Filter noise |
@@ -55,7 +55,7 @@ Before configuring span processing, you need to understand what fields are avail
 
 > **Which service field?** On the validation tenant (12/07/2026, one hour), `dt.service.name` was set on all 614,397 spans, while `service.name` was set on every OpenTelemetry span but on only about 1% of OneAgent spans (3,574 of 331,180). A query grouped by `service.name` puts almost every OneAgent span in one null row, so the DQL cells in this series use `dt.service.name`. For a pipeline matcher, check in the pipeline's sample-data preview that the field you match on is present on the records at that point.
 
-> <sub>**Dictionary:** `service.name` (`stable`), `dt.service.name` (`stable`), `dt.smartscape.service` (`stable`), `dt.entity.service` (`deprecated`), read 10/02/2026.</sub>
+> <sub>**Dictionary:** `service.name` (`stable`), `dt.service.name` (`stable`), `dt.smartscape.service` (`stable`), `dt.entity.service` (`deprecated`), read 10/02/2026; `span.kind` (`stable`, supported values `client`, `consumer`, `internal`, `link`, `producer`, `server`), read 12/23/2026.</sub>
 
 ### Discovering Your Span Landscape
 

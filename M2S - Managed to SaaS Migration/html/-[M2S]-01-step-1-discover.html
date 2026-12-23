@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-01: Step 1 — Discover: Understand SaaS Differences</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 1 of 9 | <strong>Phase:</strong> Plan | <strong>Step:</strong> Discover | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <p>The first step in any Managed-to-SaaS migration is understanding what you are moving to and why. This notebook helps you document the benefits of Dynatrace SaaS for your organization, take inventory of your current Managed environment, and confirm your use cases and goals for the upgrade.</p>
 <blockquote>
@@ -920,7 +920,7 @@ smartscapeNodes &quot;ACTIVEGATE&quot;, from:-24h
 </tr>
 </tbody>
 </table>
-<p><strong>SQL bind-variable capture</strong> is a <strong>self-service toggle</strong> (the docs say to <em>&quot;turn on or off Capture SQL bind values on the global level&quot;</em> and give no default, so check its current state on Managed) — <em>Settings &gt; Server-side service monitoring &gt; Deep monitoring &gt; Database &gt; &quot;Capture SQL bind values&quot;</em> (global, with an optional process-group override), <strong>not</strong> a Support request. It is DPS-gated, consumes additional trace ingress volume (which can lower the overall OneAgent capture rate on SaaS), and bind values are masked when a batch (<code>executeBatch()</code>) runs more than one command. Inventory where it is enabled on Managed so you can reproduce it deliberately — and narrowly — on SaaS.</p>
+<p><strong>SQL bind-variable capture</strong> is a <strong>self-service toggle</strong> (the docs say to <em>&quot;turn on or off Capture SQL bind values on the global level&quot;</em> and give no default, so check its current state on Managed) — <em>Settings &gt; Server-side service monitoring &gt; Deep monitoring &gt; Database &gt; &quot;Capture SQL bind values&quot;</em> (global, with an optional process-group override), <strong>not</strong> a Support request. It is DPS-gated, consumes additional trace ingress volume (which can lower the overall OneAgent capture rate on SaaS), and, for Java applications that use JDBC, bind values are masked when a batch (<code>executeBatch()</code>) runs more than one command. Inventory where it is enabled on Managed so you can reproduce it deliberately — and narrowly — on SaaS.</p>
 <p>This setting is on the documented manual-migration list: <em>&quot;Server-side service deep monitoring settings: Capture SQL bind variables&quot;</em> (<a href="https://docs.dynatrace.com/managed/shortlink/up-migrate-cfg#settings-that-require-manual-migration">Settings that require manual migration (DT docs)</a>). The SaaS Upgrade Assistant does not carry it over, so re-apply it on SaaS yourself.</p>
 <p><strong>API rate limits</strong> — the Dynatrace API returns <strong>HTTP 429</strong> when request-rate limits are exceeded. Bulk automation during migration (token recreation, configuration import, entity queries) should use backoff/retry rather than tight loops.</p>
 <h3>Settings the SaaS Upgrade Assistant Does Not Carry Over</h3>

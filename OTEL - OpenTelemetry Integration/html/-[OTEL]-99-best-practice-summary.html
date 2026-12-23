@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>OTEL-99: Best Practice Summary</h1>
 <blockquote>
-<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> OTEL — OpenTelemetry Integration | <strong>Notebook:</strong> 99 | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Introduction</h2>
 <p>This notebook consolidates every actionable best practice from the OTEL series (notebooks 01-08) into reference-ready tables. Each practice gives a concrete setting or value to start from, with a priority level and its category; adjust it to your environment. Use this as a checklist when planning, deploying, or auditing OpenTelemetry integration with Dynatrace.</p>
@@ -970,8 +970,8 @@ sub { font-size: .8em; vertical-align: baseline; }
 </tr>
 <tr>
 <td>92</td>
-<td>Verify tracer provider is not NoOp</td>
-<td>In Python: <code>print(trace.get_tracer_provider())</code> must not show <code>NoOpTracerProvider</code></td>
+<td>Verify an SDK tracer provider is set</td>
+<td>In Python: <code>print(trace.get_tracer_provider())</code> must show the SDK <code>TracerProvider</code>, not <code>ProxyTracerProvider</code></td>
 <td>Critical</td>
 <td>OTEL-08</td>
 </tr>

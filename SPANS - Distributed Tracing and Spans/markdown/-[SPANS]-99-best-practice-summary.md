@@ -1,6 +1,6 @@
 # SPANS-99: Best Practice Summary
 
-> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/22/2026
+> **Series:** SPANS — Distributed Tracing and Spans | **Notebook:** 99 | **Created:** March 2026 | **Last Updated:** 12/23/2026
 
 Recommended starting settings for distributed tracing and span analysis. Each entry gives a concrete configuration to start from; adjust it to your environment.
 
@@ -29,13 +29,15 @@ Recommended starting settings for distributed tracing and span analysis. Each en
 | Array literals | `{"a", "b"}` with curly braces and double quotes — never `('a', 'b')` | Critical |
 | NULL checks | `isNull(field)` / `isNotNull(field)` — `field == null` is rejected (*"`null` isn't allowed here"*) | Critical |
 | Multi-value matching | `in(field, {"val1", "val2"})` — never SQL `IN` | Critical |
-| `span.kind` values | Lowercase only: `"server"`, `"client"`, `"internal"`, `"producer"`, `"consumer"` | Critical |
+| `span.kind` values | Lowercase only: `"server"`, `"client"`, `"internal"`, `"producer"`, `"consumer"`, `"link"` | Critical |
 | `span.status_code` values | Lowercase `"error"` / `"ok"`; the field is **absent** when unset (most spans), so `!= "error"` does not count successes — use total minus errors | Critical |
 | String literals | Double quotes everywhere — never single quotes | Critical |
 | Grouping syntax | `summarize n = count(), by:{field}` with curly braces — never `GROUP BY` | Critical |
 | Service field | `dt.service.name` (every span) — not `service.name` (OpenTelemetry spans, rarely OneAgent ones; about 1% of OneAgent spans on the validation tenant, 12/07/2026). Joins and identity: `dt.smartscape.service` (`dt.entity.service` is deprecated) — names can repeat across applications | Critical |
 | ID fields are `uid` | `trace.id == toUid("…")` — a plain string comparison is always false and returns zero rows | Critical |
 | Always alias aggregation results | `summarize error_count = count()` — required for `sort` and `fieldsAdd` | Critical |
+
+> <sub>**Dictionary:** `span.kind` (`stable`), supported values `client`, `consumer`, `internal`, `link`, `producer`, `server`, read 12/23/2026.</sub>
 
 <a id="filtering-performance"></a>
 ## 2. Filtering & Performance
@@ -132,7 +134,7 @@ Recommended starting settings for distributed tracing and span analysis. Each en
 
 | Practice | Recommended Setting/Value | Priority |
 |----------|---------|----------|
-| Drop health check spans at ingestion | **Drop record** processor, matching condition `matchesValue(span.name, "*health*") or matchesValue(span.name, "*/ready*")` (matchers reject `contains()`) | Critical |
+| Drop health check spans at ingestion | **Drop record** processor, matching condition `matchesValue(span.name, "*health*") or matchesValue(span.name, "*/ready*") or matchesValue(span.name, "*/alive*")` (matchers reject `contains()`) | Critical |
 | Drop static asset spans | Drop record on `matchesValue(url.path, "*.js") or matchesValue(url.path, "*.css")` — measure first | Recommended |
 | Never drop error or slow spans | Leave `span.status_code == "error"` and `duration > 1s` out of every drop condition | Critical |
 | Pre-compute `duration_ms` at ingestion | DQL processor: `fieldsAdd duration_ms = duration / 1ms` | Optional |

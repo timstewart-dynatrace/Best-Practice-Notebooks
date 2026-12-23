@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>M2S-06: Step 6 — Integrate: Reconnect Integrations</h1>
 <blockquote>
-<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> M2S — Managed to SaaS Migration | <strong>Notebook:</strong> 6 of 9 | <strong>Phase:</strong> Upgrade | <strong>Step:</strong> Integrate | <strong>Created:</strong> March 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <p>With OneAgents reporting to SaaS and configurations migrated, the next challenge is ensuring every external system that depends on Dynatrace is reconnected. Dashboards need updated links, alerting channels need validation, CI/CD pipelines need new API endpoints, and ITSM integrations need reconfiguration. This notebook provides a systematic approach to reconnecting every integration point.</p>
 <blockquote>
@@ -924,6 +924,10 @@ smartscapeNodes &quot;ACTIVEGATE&quot;
 <li><strong>Test each script</strong> — Run every script and verify it completes successfully against SaaS</li>
 <li><strong>Document the mapping</strong> — Record which SaaS token replaces which Managed token</li>
 </ol>
+<blockquote>
+<p><strong>Latest Dynatrace:</strong> a SaaS environment on Latest Dynatrace no longer creates Classic access tokens: <em>&quot;Platform tokens replace Classic access tokens. You can still use your existing Classic access tokens in Latest Dynatrace, but you can't create new ones there.&quot;</em> On such an environment, step 2 creates platform tokens.</p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a> — <em>&quot;Platform tokens replace Classic access tokens.&quot;</em></sub></p>
+</blockquote>
 <h3>Meta-Monitoring Considerations</h3>
 <p>If you monitor Dynatrace itself (meta-monitoring), the health checks change:</p>
 <table>
@@ -979,7 +983,7 @@ curl -s &quot;https://{tenant}.live.dynatrace.com/api/v2/apiTokens/lookup&quot; 
   -d '{&quot;token&quot;: &quot;{SAAS_TOKEN}&quot;}' | jq '.scopes'
 </code></pre>
 <blockquote>
-<p><strong>Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).</strong> The API 1.348 changelog marks the whole <code>/apiTokens</code> endpoint family deprecated — <em>&quot;The following endpoints are deprecated&quot;</em>, covering <code>GET</code> and <code>POST /apiTokens</code>, <code>POST /apiTokens/lookup</code> and the per-token <code>GET</code>/<code>PUT</code>/<code>DELETE</code>. No successor is named. Deprecated endpoints keep working during the deprecation period, so the scope check above (<code>POST /api/v2/apiTokens/lookup</code>) and the classic token it inspects remain the working path — re-check the <a href="https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348">API 1.348 changelog (DT docs)</a> for a successor before building new automation on <code>/apiTokens/lookup</code>.</p>
+<p><strong>Deprecation — Dynatrace API 1.348 (rollout start 10/12/2026, staged tenant rollout).</strong> The API 1.348 changelog marks the whole <code>/apiTokens</code> endpoint family deprecated — <em>&quot;The following endpoints are deprecated&quot;</em>, covering <code>GET</code> and <code>POST /apiTokens</code>, <code>POST /apiTokens/lookup</code> and the per-token <code>GET</code>/<code>PUT</code>/<code>DELETE</code>. The changelog names no successor; the docs name platform tokens as the replacement for Classic access tokens (<a href="https://docs.dynatrace.com/latest/administer/tokens-and-oauth-clients/platform-tokens">Platform tokens (DT docs)</a>), and <em>&quot;<code>v2/apiTokens</code> isn't available in latest environments&quot;</em> (<a href="https://docs.dynatrace.com/latest/best-practices/set-up-your-environment/upgrade-from-access-tokens-classic">Upgrade from Classic access tokens to platform tokens (DT docs)</a>). On an environment not yet on Latest Dynatrace, deprecated endpoints keep working during the deprecation period, so the scope check above (<code>POST /api/v2/apiTokens/lookup</code>) and the classic token it inspects remain the working path — re-check the <a href="https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-348">API 1.348 changelog (DT docs)</a> for a successor before building new automation on <code>/apiTokens/lookup</code>.</p>
 </blockquote>
 <blockquote>
 <p><strong>Deprecation — Dynatrace API 1.349 (rollout start 10/27/2026, staged tenant rollout).</strong> The API 1.349 changelog marks the Environment API v2 problem endpoints (<code>GET /problems</code>, <code>GET /problems/{problemId}</code> and the problem-comment endpoints) and <code>GET /events</code>, <code>GET /events/{eventId}</code> deprecated. No successor is named. Reporting scripts and ITSM integrations that poll these endpoints are affected, so check the <a href="https://docs.dynatrace.com/latest/news/dynatrace-api/sprint-349">API 1.349 changelog (DT docs)</a> — <em>&quot;/problems GET /problems Deprecated GET /problems/{problemId} Deprecated&quot;</em>; <em>&quot;Environment API v2 /events GET /events Deprecated&quot;</em> — before you repoint them.</p>

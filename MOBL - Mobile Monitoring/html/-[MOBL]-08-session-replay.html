@@ -148,7 +148,7 @@ sub { font-size: .8em; vertical-align: baseline; }
 <main class="page">
 <h1>MOBL-08: Session Replay for Mobile</h1>
 <blockquote>
-<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/22/2026</p>
+<p><strong>Series:</strong> MOBL — Mobile Monitoring | <strong>Notebook:</strong> 8 of 12 | <strong>Created:</strong> February 2026 | <strong>Last Updated:</strong> 12/23/2026</p>
 </blockquote>
 <h2>Overview</h2>
 <p>Mobile Session Replay gives a video-like reconstruction of user sessions for debugging and UX analysis. This notebook covers enabling Session Replay (a server-side setting), configuring privacy masking in code, choosing a capture percentage to control costs, leveraging crash replay, and querying session data with DQL.</p>
@@ -327,6 +327,9 @@ For environments where SVG doesn't render
 </tbody>
 </table>
 <p>OneAgent applies <strong>Safest</strong> by default. To use Safe or Custom, set the masking level through the API.</p>
+<blockquote>
+<p><strong>Cross-platform previews: web views differ.</strong> The levels above are those of the native iOS and Android pages. In Flutter, <em>&quot;On Android, WebView content is unmasked by default at every masking level unless you explicitly mask it&quot;</em>, and <em>&quot;On iOS, WebView content isn't captured and appears blank in the replay.&quot;</em> In React Native, <em>&quot;Safe: all editable text fields and WebViews are masked.&quot;</em></p>
+</blockquote>
 <h3>Choosing the Right Level</h3>
 <ul>
 <li><strong>Safest</strong> (default) -- Use for apps handling financial, healthcare, or highly regulated data. Replays show layout and navigation but no readable content.</li>
@@ -371,7 +374,7 @@ fun MyScreen() {
 <p><strong>Tip:</strong> Start with the default <strong>Safest</strong> level or with <strong>Safe</strong>, and move to <strong>Custom</strong> only when specific elements need to be unmasked for debugging. This keeps privacy by default.</p>
 </blockquote>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/session-replay/session-replay-ios">Session Replay Classic for iOS (DT docs)</a> — <em>&quot;Safest —all the editable text fields, images, labels, web views, and switches are masked. Safe —all the editable text fields are masked.&quot;</em>, <em>&quot;Custom —by default, masks the same elements as Safest&quot;</em>, <a href="https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android">Session Replay Classic for Android (DT docs)</a>.</sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/session-replay/session-replay-ios">Session Replay Classic for iOS (DT docs)</a> — <em>&quot;Safest —all the editable text fields, images, labels, web views, and switches are masked. Safe —all the editable text fields are masked.&quot;</em>, <em>&quot;Custom —by default, masks the same elements as Safest&quot;</em>, <a href="https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android">Session Replay Classic for Android (DT docs)</a>; <a href="https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-flutter">Session Replay for Flutter (DT docs)</a> — <em>&quot;On Android, WebView content is unmasked by default at every masking level unless you explicitly mask it&quot;</em>, <em>&quot;On iOS, WebView content isn't captured and appears blank in the replay.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-react-native">Session Replay for React Native (DT docs)</a> — <em>&quot;Safe: all editable text fields and WebViews are masked.&quot;</em></sub></p>
 </blockquote>
 <p><a id="sampling-cost-control"></a></p>
 <h2>4. Sampling &amp; Cost Control</h2>
@@ -513,7 +516,7 @@ DEM units consumed = Monthly replay sessions x Avg DEM units per session
 <tr>
 <td><strong>React Native</strong></td>
 <td>Preview (Latest Dynatrace + DPS)</td>
-<td><code>@dynatrace/react-native-plugin</code> 2.349.1+ with <code>@dynatrace/react-native-session-replay</code>; register for the preview program</td>
+<td><code>@dynatrace/react-native-plugin</code> 2.349.1+ with <code>@dynatrace/react-native-session-replay</code>; from 2.353.1, install matching releases of both packages; React Native 0.67+ on Android, 0.68+ on iOS, React 16.11+; register for the preview program</td>
 </tr>
 <tr>
 <td><strong>Flutter</strong></td>
@@ -533,7 +536,7 @@ DEM units consumed = Monthly replay sessions x Avg DEM units per session
 </tbody>
 </table>
 <blockquote>
-<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android">Session Replay for Android (DT docs)</a> — <em>&quot;Kotlin Gradle plugin version 2.2.10+ is supported&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351">OneAgent for Mobile 8.351 (DT docs)</a> — <em>&quot;OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2. Projects using older Kotlin compiler versions must update their Kotlin Gradle plugin to 2.2 or higher.&quot;</em></sub></p>
+<p><sub><strong>Sources:</strong> <a href="https://docs.dynatrace.com/classic/observe/session-replay/session-replay-android">Session Replay for Android (DT docs)</a> — <em>&quot;Kotlin Gradle plugin version 2.2.10+ is supported&quot;</em>; <a href="https://docs.dynatrace.com/latest/news/oneagent-mobile/sprint-351">OneAgent for Mobile 8.351 (DT docs)</a> — <em>&quot;OneAgent for Android requires the Kotlin Gradle plugin minimum version 2.2. Projects using older Kotlin compiler versions must update their Kotlin Gradle plugin to 2.2 or higher.&quot;</em>; <a href="https://docs.dynatrace.com/latest/observe/session-replay/latest-session-replay-react-native">Session Replay for React Native (DT docs)</a> — <em>&quot;from 2.353.1+, install matching releases of both packages&quot;</em>, <em>&quot;React Native 0.67+ on Android, 0.68+ on iOS, and React 16.11+&quot;</em></sub></p>
 </blockquote>
 <p><a id="querying-session-data"></a></p>
 <h2>7. Querying Session Data</h2>
